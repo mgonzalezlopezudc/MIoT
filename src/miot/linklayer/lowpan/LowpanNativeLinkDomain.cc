@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/LowpanNativeMacBase.h"
 #include "miot/linklayer/lowpan/LowpanRadioProfile.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
@@ -49,7 +49,9 @@ void LowpanNativeLinkDomain::initialize(int stage)
     else if (stage == INITSTAGE_LINK_LAYER) {
         for (const auto& entry : peers) {
             auto& peer = entry.second;
-            auto mac = dynamic_cast<LowpanNativeMac *>(peer.networkInterface->getSubmodule("mac"));
+            auto mac = dynamic_cast<LowpanNativeMacBase *>(peer.networkInterface->getSubmodule("mac"));
+            if (!mac)
+                mac = dynamic_cast<LowpanNativeMacBase *>(peer.networkInterface->getSubmodule("bridge"));
             if (peer.radio->getMedium() != medium || mac == nullptr || mac->getLinkDomain() != this)
                 throw cRuntimeError("Native LoWPAN peer MAC/radio belongs to a different domain");
             LowpanRadioProfile::validateInputPath(peer.radio);

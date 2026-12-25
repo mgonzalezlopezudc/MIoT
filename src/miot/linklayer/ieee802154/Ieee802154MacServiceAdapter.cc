@@ -18,6 +18,14 @@ void Ieee802154MacServiceAdapter::initialize()
         upperProtocol = Protocol::getProtocol(name);
 }
 
+Ieee802154MacServiceRequestId Ieee802154MacServiceAdapter::allocateRequestId()
+{
+    Enter_Method_Silent();
+    if (lastRequestId == UINT64_MAX)
+        throw cRuntimeError("IEEE 802.15.4 service request IDs exhausted");
+    return ++lastRequestId;
+}
+
 void Ieee802154MacServiceAdapter::handleMessage(cMessage *message)
 {
     auto packet = check_and_cast<Packet *>(message);
@@ -25,9 +33,7 @@ void Ieee802154MacServiceAdapter::handleMessage(cMessage *message)
         throw cRuntimeError("Unexpected MAC service adapter input");
     auto request = packet->getTag<Ieee802154MacDataReq>()->request;
     packet->removeTag<Ieee802154MacDataReq>();
-    if (lastRequestId == UINT64_MAX)
-        throw cRuntimeError("IEEE 802.15.4 service request IDs exhausted");
-    auto id = ++lastRequestId;
+    auto id = allocateRequestId();
     auto admission = service ? service->submitData(id, packet, request) : Ieee802154MacServiceAdmission::UNAVAILABLE;
     if (admission != Ieee802154MacServiceAdmission::ACCEPTED) {
         delete packet;

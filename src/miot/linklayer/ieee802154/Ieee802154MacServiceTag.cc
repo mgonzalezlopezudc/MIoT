@@ -5,6 +5,7 @@
 namespace inet {
 
 Register_Class(Ieee802154MacDataReq);
+Register_Class(Ieee802154DeliveryDeadlineReq);
 Register_Class(Ieee802154MacDataInd);
 Register_Class(Ieee802154MacDataResultInd);
 Register_Class(Ieee802154MacPromiscuousInd);

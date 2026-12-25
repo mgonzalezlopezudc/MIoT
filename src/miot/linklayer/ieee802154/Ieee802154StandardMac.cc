@@ -5,6 +5,7 @@
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/lifecycle/NodeStatus.h"
 #include "miot/linklayer/ieee802154/Ieee802154InterfaceData.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceTag.h"
 #include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include "miot/linklayer/ieee802154/Ieee802154FrameLayout.h"
 #include "miot/linklayer/ieee802154/Ieee802154CommandCodec.h"
@@ -1905,6 +1906,17 @@ void Ieee802154StandardMac::handleStateConfirm(uint64_t id, const physicallayer:
             }
             completeData(Ieee802154MacStatus::CHANNEL_ACCESS_FAILURE);
             return;
+        }
+        // The queue's lifetime includes channel access and retries. Check again at the actual TX grant.
+        if (transaction->msdu) {
+            if (auto limit = transaction->msdu->findTag<Ieee802154DeliveryDeadlineReq>()) {
+                auto duration = Ieee802154ExchangeTiming::ppduDuration(transaction->frame->getChunkLength(), phy->getTimingParameters())
+                        + SimTime(par("maxPropagationDelay"));
+                if (!Ieee802154ExchangeTiming::fits(transaction->accessStartAt.value_or(simTime()), limit->deadline, duration)) {
+                    completeData(Ieee802154MacStatus::TRANSACTION_EXPIRED);
+                    return;
+                }
+            }
         }
         auto packet = new Packet("IEEE802154-DATA");
         packet->insertAtBack(transaction->frame);

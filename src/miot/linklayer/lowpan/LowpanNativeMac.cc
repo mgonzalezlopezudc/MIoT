@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/linklayer/lowpan/LowpanNativeMac.h"
-#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
 #include "miot/linklayer/lowpan/LowpanRadioProfile.h"
 #include "miot/linklayer/lowpan/LowpanProtocol.h"
-#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
 #include "miot/linklayer/lowpan/wire/Ieee802154FrameFormat.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
@@ -11,7 +9,6 @@
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/physicallayer/wireless/ieee802154/packetlevel/Ieee802154NarrowbandTransmitter.h"
 namespace inet { namespace lowpan {
 using physicallayer::IRadio;
@@ -26,13 +23,10 @@ LowpanNativeMac::~LowpanNativeMac()
 
 void LowpanNativeMac::initialize(int stage)
 {
-    MacProtocolBase::initialize(stage);
+    LowpanNativeMacBase::initialize(stage);
     if (stage == INITSTAGE_LOCAL) {
-        domain = getModuleFromPar<LowpanNativeLinkDomain>(par("linkDomainModule"), this);
         radio.reference(this, "radioModule", true);
-        txQueue = getQueue(gate(upperLayerInGateId));
         nextSequence = intrand(256);
-        maxLifetime = par("maxLowerDeliveryLifetime");
         maxBackoffs = par("macMaxCSMABackoffs");
         maxRetries = par("macMaxFrameRetries");
         minExponent = par("macMinBE");
@@ -44,15 +38,6 @@ void LowpanNativeMac::initialize(int stage)
         WATCH(state);
         WATCH(backoffs);
         WATCH(retries);
-    }
-    else if (stage == INITSTAGE_QUEUEING) {
-        auto queue = check_and_cast<cModule *>(txQueue.get());
-        auto boundary = dynamic_cast<LowpanNativeBoundary *>(queue->gate("in")->getPathStartGate()->getOwnerModule());
-        if (boundary) {
-            if (boundary->getParentModule() != networkInterface || boundary->getLinkDomain() != domain)
-                throw cRuntimeError("Native completion requires the same-interface native boundary and bounded queue");
-            completionProducer.reference(queue->gate("in"), true, -1);
-        }
     }
     else if (stage == INITSTAGE_LAST) {
         auto tail = LowpanRadioProfile::transmissionTail(radio.get(), SimTime(192, SIMTIME_US), domain->getMaximumPropagationDelay(networkInterface));
@@ -77,53 +62,6 @@ void LowpanNativeMac::initialize(int stage)
     }
 }
 
-void LowpanNativeMac::configureNetworkInterface()
-{
-    auto address = domain->getPeer(networkInterface).address;
-    uint64_t iid = address.getInt() ^ UINT64_C(0x0200000000000000);
-    networkInterface->setInterfaceToken(InterfaceToken(uint32_t(iid), uint32_t(iid >> 32), 64));
-    networkInterface->setMtu(1280);
-    networkInterface->setDatarate(250000);
-    networkInterface->setBroadcast(true);
-    networkInterface->setMulticast(true);
-    networkInterface->setProtocol(&lowpanProtocol);
-}
-
-bool LowpanNativeMac::isRequestValid(const LowpanAddressReq& request) const
-{
-    return request.getSrcAddress() == domain->getPeer(networkInterface).address && request.getSrcPanId() == domain->getPanId() &&
-        request.getDestPanId() == domain->getPanId() && (request.getDestAddress().isBroadcast() || domain->contains(request.getDestAddress()));
-}
-
-Ptr<const LowpanTransmissionReq> LowpanNativeMac::prepareTransmission(const LowpanAddressReq& request) const
-{
-    if (!isRequestValid(request)) throw cRuntimeError("Invalid native LoWPAN request tuple");
-    auto prepared = makeShared<LowpanTransmissionReq>();
-    prepared->setSrcAddress(request.getSrcAddress());
-    prepared->setDestAddress(request.getDestAddress());
-    prepared->setSrcPanId(request.getSrcPanId());
-    prepared->setDestPanId(request.getDestPanId());
-    prepared->setProfile(2);
-    prepared->setPayloadLimit(Ieee802154FrameFormat::getPayloadLimit(request.getDestAddress().isBroadcast()));
-    prepared->setDeliveryDeadline(simTime() + maxLifetime);
-    return prepared;
-}
-
-bool LowpanNativeMac::isPreparedValid(const Packet *packet, bool encapsulated) const
-{
-    auto request = packet->findTag<LowpanTransmissionReq>();
-    auto protocol = packet->findTag<PacketProtocolTag>();
-    if (!request || !isRequestValid(*request) || request->getProfile() != 2 ||
-        request->getPayloadLimit() != Ieee802154FrameFormat::getPayloadLimit(request->getDestAddress().isBroadcast()) ||
-        request->getDeliveryDeadline() < SIMTIME_ZERO || packet->findTag<SignalBitrateReq>() ||
-        !protocol || protocol->getProtocol() != &lowpanProtocol || packet->getDataLength().get() % 8 != 0)
-        return false;
-    if (!encapsulated) return packet->getDataLength() <= B(request->getPayloadLimit());
-    auto header = packet->peekAtFront<Ieee802154FrameHeader>();
-    return header->getSourceAddress() == request->getSrcAddress() && header->getDestinationAddress() == request->getDestAddress() &&
-        header->getPanId() == request->getDestPanId() && packet->getDataLength() <= B(Ieee802154FrameFormat::MAX_FRAME_BYTES);
-}
-
 bool LowpanNativeMac::canMeetDeadline() const
 {
     return simTime() + LowpanRadioProfile::transmissionTail(radio.get(), SimTime(192, SIMTIME_US), domain->getMaximumPropagationDelay(networkInterface)) <=
@@ -134,14 +72,6 @@ void LowpanNativeMac::appendFcs(Packet *packet) const
 {
     uint16_t checksum = crc16_ccitt(packet->peekDataAsBytes()->getBytes());
     packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>{uint8_t(checksum), uint8_t(checksum >> 8)}));
-}
-
-void LowpanNativeMac::dropEnvelope(bool expired)
-{
-    LowpanPacketDropDetails details;
-    details.setReason(OTHER_PACKET_DROP);
-    details.setLowpanReason(expired ? LOWPAN_LOWER_LIFETIME_EXPIRED : LOWPAN_ENVELOPE_INVALIDATED);
-    completeCurrentFrame(false, &details);
 }
 
 void LowpanNativeMac::startNextFrame()
@@ -184,38 +114,10 @@ void LowpanNativeMac::finishData(bool successful, PacketDropReason reason)
     completeCurrentFrame(successful, successful ? nullptr : &details);
 }
 
-void LowpanNativeMac::completeCurrentFrame(bool successful, PacketDropDetails *details)
+void LowpanNativeMac::resetAfterTransmission()
 {
-    auto packet = currentTxFrame;
-    currentTxFrame = nullptr;
-    bool previousCompleting = completing;
-    completing = true;
     state = IDLE;
     radio->setRadioMode(IRadio::RADIO_MODE_RECEIVER);
-    if (details) emit(packetDroppedSignal, packet, details);
-    if (completionProducer) completionProducer.handlePushPacketProcessed(packet, successful);
-    delete packet;
-    completing = previousCompleting;
-    startNextFrame();
-}
-
-void LowpanNativeMac::failPendingFrames()
-{
-    draining = true;
-    bool previousCompleting = completing;
-    completing = true;
-    std::vector<Packet *> frames;
-    if (currentTxFrame) { frames.push_back(currentTxFrame); currentTxFrame = nullptr; }
-    // Take every original before callbacks; native readiness rejects reentrant admission.
-    while (canDequeuePacket()) frames.push_back(dequeuePacket());
-    PacketDropDetails details;
-    details.setReason(INTERFACE_DOWN);
-    for (auto packet : frames) {
-        emit(packetDroppedSignal, packet, &details);
-        if (completionProducer) completionProducer.handlePushPacketProcessed(packet, false);
-        delete packet;
-    }
-    completing = previousCompleting;
 }
 
 void LowpanNativeMac::handleSelfMessage(cMessage *message)
@@ -262,14 +164,6 @@ void LowpanNativeMac::handleSelfMessage(cMessage *message)
         sendDown(packet);
     }
     else throw cRuntimeError("Unexpected native MAC access timer state");
-}
-
-void LowpanNativeMac::dropReceived(Packet *packet, PacketDropReason reason)
-{
-    PacketDropDetails details;
-    details.setReason(reason);
-    emit(packetDroppedSignal, packet, &details);
-    delete packet;
 }
 
 void LowpanNativeMac::handleLowerPacket(Packet *packet)
@@ -408,8 +302,4 @@ void LowpanNativeMac::handleCrashOperation(LifecycleOperation *operation)
     MacProtocolBase::handleCrashOperation(operation);
     radio->setRadioMode(IRadio::RADIO_MODE_OFF);
 }
-void LowpanNativeMac::handleUpperPacket(Packet *) { throw cRuntimeError("Native LoWPAN MAC requires its bounded pull queue"); }
-queueing::IPassivePacketSource *LowpanNativeMac::getProvider(const cGate *gate) { return gate->getId() == upperLayerInGateId ? txQueue.get() : nullptr; }
-void LowpanNativeMac::handleCanPullPacketChanged(const cGate *) { Enter_Method("handleCanPullPacketChanged"); startNextFrame(); }
-void LowpanNativeMac::handlePullPacketProcessed(Packet *, const cGate *, bool) { throw cRuntimeError("Native MAC does not support asynchronous pulls"); }
 } }

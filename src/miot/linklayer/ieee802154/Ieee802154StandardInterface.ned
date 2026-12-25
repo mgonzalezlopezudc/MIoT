@@ -3,6 +3,10 @@
 package miot.linklayer.ieee802154;
 
 import inet.networklayer.common.NetworkInterface;
+import inet.queueing.queue.PacketQueue;
+import miot.linklayer.lowpan.LowpanLayer;
+import miot.linklayer.lowpan.LowpanNativeBoundary;
+import miot.linklayer.lowpan.LowpanManagedMac;
 import miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider;
 import inet.linklayer.contract.IWirelessInterface;
 import miot.physicallayer.wireless.ieee802154.Ieee802154PhyService;
@@ -25,7 +29,11 @@ module Ieee802154StandardInterface extends NetworkInterface like IWirelessInterf
         object enhancedAckPayload = default([]);
         bool enableSuperframe = default(false); // Requires radio and management.
         string clockModule = default(""); // Empty selects simulation time.
-        bool rxOnWhenIdle = default(false);
+        bool enableLowpan = default(false); // Use the native 6LoWPAN queue and DATA service.
+        string linkDomainModule = default("");
+        bool rxOnWhenIdle = default(enableLowpan);
+        *.linkDomainModule = default(absPath(this.linkDomainModule));
+        bridge.interfaceTableModule = default(absPath(this.interfaceTableModule));
         double ccaDuration @unit(s) = default(128us);
         @class(NetworkInterface);
     gates:
@@ -33,6 +41,14 @@ module Ieee802154StandardInterface extends NetworkInterface like IWirelessInterf
         output upperLayerOut;
         input radioIn @labels(IWirelessSignal);
     submodules:
+        lowpan: LowpanLayer if enableLowpan;
+        boundary: LowpanNativeBoundary if enableLowpan {
+            macModule = "^.bridge";
+        }
+        queue: PacketQueue if enableLowpan {
+            packetCapacity = default(100);
+        }
+        bridge: LowpanManagedMac if enableLowpan;
         adapter: Ieee802154MacServiceAdapter {
             serviceModule = "^.mac";
             upperProtocol = parent.upperProtocol;
@@ -72,8 +88,21 @@ module Ieee802154StandardInterface extends NetworkInterface like IWirelessInterf
         }
         radio: Ieee802154StandardRadio if enableRadio;
     connections allowunconnected:
-        upperLayerIn --> adapter.upperLayerIn;
-        adapter.upperLayerOut --> upperLayerOut;
+        if !enableLowpan {
+            upperLayerIn --> adapter.upperLayerIn;
+            adapter.upperLayerOut --> upperLayerOut;
+        }
+        if enableLowpan {
+            upperLayerIn --> lowpan.upperLayerIn;
+            lowpan.lowerLayerOut --> boundary.in;
+            boundary.out --> queue.in;
+            queue.out --> bridge.upperLayerIn;
+            bridge.lowerLayerOut --> adapter.upperLayerIn;
+            adapter.upperLayerOut --> bridge.lowerLayerIn;
+            bridge.upperLayerOut --> boundary.lowerLayerIn;
+            boundary.upperLayerOut --> lowpan.lowerLayerIn;
+            lowpan.upperLayerOut --> upperLayerOut;
+        }
         if enableRadio {
             radioIn --> radio.radioIn;
             radio.upperLayerOut --> phy.lowerLayerIn;

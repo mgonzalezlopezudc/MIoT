@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+package miot.linklayer.lowpan;
+
+import inet.linklayer.base.MacProtocolBase;
+import inet.linklayer.contract.IMacProtocol;
+
+// Translates native 6LoWPAN queue operations into IEEE 802.15.4 DATA primitives.
+simple LowpanManagedMac extends MacProtocolBase like IMacProtocol
+{
+    parameters:
+        string linkDomainModule;
+        double maxLowerDeliveryLifetime @unit(s) = default(1s);
+        @class(LowpanManagedMac);
+        @statistic[packetSentToLower](source=packetSentToLower; record=count);
+        @statistic[packetDropped](source=packetDropped; record=count);
+}

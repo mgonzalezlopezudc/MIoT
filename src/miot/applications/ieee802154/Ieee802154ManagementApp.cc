@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 #include "miot/applications/ieee802154/Ieee802154ManagementApp.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceAdapter.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 
@@ -14,6 +15,8 @@ void Ieee802154ManagementApp::initialize()
 {
     service.reference(this,"serviceModule",true);
     management.reference(this,"serviceModule",true);
+    if (*par("dataAdapterModule").stringValue())
+        dataAdapter.reference(this, "dataAdapterModule", true);
     coordinator = par("coordinator");
     beaconOperation = par("beaconOperation");
     gtsOperation = par("gtsOperation");
@@ -21,6 +24,8 @@ void Ieee802154ManagementApp::initialize()
             par("channelNumber").intValue() < 11 || par("channelNumber").intValue() > 26 || par("cycles").intValue() < 1 ||
             (gtsOperation && !beaconOperation) || (par("enhancedBeaconOperation").boolValue() && (!gtsOperation || par("cycles").intValue() != 1)) || (beaconOperation && par("enhancedDiscovery").boolValue()) || par("gtsBatchSize").intValue() < 1 || SimTime(par("gtsBatchDelay")) <= SIMTIME_ZERO)
         throw cRuntimeError("Invalid management example PAN/channel/cycle configuration");
+    if (dataAdapter && (gtsOperation || par("enhancedData").boolValue()))
+        throw cRuntimeError("A delegated DATA client selects its own frame options and access mode");
     actionTimer = new cMessage("actionTimer");
     action = coordinator ? Action::START : Action::RESET;
     scheduleAt(SimTime(coordinator ? 1 : 2,SIMTIME_MS),actionTimer);
@@ -28,6 +33,8 @@ void Ieee802154ManagementApp::initialize()
 
 uint64_t Ieee802154ManagementApp::allocateId()
 {
+    if (dataAdapter)
+        return dataAdapter->allocateRequestId();
     if (nextId == UINT64_MAX)
         throw cRuntimeError("Native service request IDs exhausted");
     return ++nextId;
@@ -197,6 +204,11 @@ void Ieee802154ManagementApp::handleAssociateConfirm(uint64_t, const Ieee802154M
     Enter_Method("handleAssociateConfirm"); succeeded(confirm.result);
     if (confirm.associationStatus != 0)
         throw cRuntimeError("Example association rejected");
+    associations++;
+    if (dataAdapter) {
+        set("macRxOnWhenIdle", true);
+        return;
+    }
     if (par("enhancedBeaconOperation").boolValue()) {
         set("macAutoRequest",false);
         awaitingEnhancedGtsBeacon = true;
@@ -210,9 +222,15 @@ void Ieee802154ManagementApp::handleAssociateConfirm(uint64_t, const Ieee802154M
         sendData(selectedPan->coordinatorAddress,*selectedPan->coordinatorPanId,false);
 }
 
-void Ieee802154ManagementApp::handleDataConfirm(uint64_t, const Ieee802154MacDataConfirm& confirm)
+void Ieee802154ManagementApp::handleDataConfirm(uint64_t id, const Ieee802154MacDataConfirm& confirm)
 {
-    Enter_Method("handleDataConfirm"); succeeded(confirm.result); confirmedMsdus++;
+    Enter_Method("handleDataConfirm");
+    if (dataAdapter) {
+        dataAdapter->handleDataConfirm(id, confirm);
+        return;
+    }
+    succeeded(confirm.result);
+    confirmedMsdus++;
     if (!coordinator && !gtsOperation) {
         action = Action::POLL;
         scheduleAfter(SimTime(5,SIMTIME_MS),actionTimer);
@@ -221,7 +239,14 @@ void Ieee802154ManagementApp::handleDataConfirm(uint64_t, const Ieee802154MacDat
 
 void Ieee802154ManagementApp::handleDataIndication(Packet *packet, const Ieee802154MacDataIndication& indication)
 {
-    Enter_Method("handleDataIndication"); take(packet); receivedMsdus++; delete packet;
+    Enter_Method("handleDataIndication");
+    take(packet);
+    if (dataAdapter) {
+        dataAdapter->handleDataIndication(packet, indication);
+        return;
+    }
+    receivedMsdus++;
+    delete packet;
     if (coordinator)
         sendData(indication.sourceAddress,indication.effectiveSourcePanId.value(),!gtsOperation);
     else if (gtsOperation)
@@ -252,6 +277,7 @@ void Ieee802154ManagementApp::handleDisassociateIndication(const Ieee802154MacDi
 
 void Ieee802154ManagementApp::finish()
 {
+    recordScalar("associations", associations);
     recordScalar("completedCycles",completedCycles);
     recordScalar("receivedMsdus",receivedMsdus);
     recordScalar("confirmedMsdus",confirmedMsdus);

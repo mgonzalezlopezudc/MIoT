@@ -11,6 +11,7 @@ simple Ieee802154ManagementApp extends SimpleModule like IIeee802154MacServiceCl
 {
     parameters:
         string serviceModule = default("^.nic.mac");
+        string dataAdapterModule = default(""); // With an adapter, stay associated and delegate DATA to the upper layer.
         bool coordinator = default(false);
         bool beaconOperation = default(false); // Explicit opt-in to a BO3/SO1 managed PAN.
         bool enhancedBeaconOperation = default(false); // Use enhanced periodic beacons for one GTS cycle.

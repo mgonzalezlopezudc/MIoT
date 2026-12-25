@@ -17,6 +17,14 @@ class INET_API Ieee802154MacDataReq : public TagBase
     virtual std::string str() const override { return "destination=" + request.destinationAddress.str(); }
 };
 
+/** Latest permitted end of DATA reception, including propagation, on every attempt. */
+class INET_API Ieee802154DeliveryDeadlineReq : public TagBase
+{
+  public:
+    simtime_t deadline;
+    virtual Ieee802154DeliveryDeadlineReq *dup() const override { return new Ieee802154DeliveryDeadlineReq(*this); }
+};
+
 class INET_API Ieee802154MacDataInd : public TagBase
 {
   public:

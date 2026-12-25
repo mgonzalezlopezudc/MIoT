@@ -13,6 +13,8 @@
 
 namespace inet {
 
+class Ieee802154MacServiceAdapter;
+
 /** Small higher-layer policy example; protocol timing and association state belong to the MAC. */
 class INET_API Ieee802154ManagementApp : public SimpleModule,
         public IIeee802154MacServiceClient, public IIeee802154ManagementServiceClient
@@ -20,6 +22,8 @@ class INET_API Ieee802154ManagementApp : public SimpleModule,
   private:
     ModuleRefByPar<IIeee802154MacServiceProvider> service;
     ModuleRefByPar<IIeee802154ManagementServiceProvider> management;
+    ModuleRefByPar<Ieee802154MacServiceAdapter> dataAdapter;
+    int associations = 0;
     cMessage *actionTimer = nullptr;
     uint64_t nextId = 0;
     bool coordinator = false;

@@ -23,6 +23,8 @@ class INET_API Ieee802154MacServiceAdapter : public SimpleModule, public IIeee80
     void prepareIndication(Packet *packet);
 
   public:
+    // Management and DATA operations share the MAC's monotonically increasing ID space.
+    Ieee802154MacServiceRequestId allocateRequestId();
     virtual void handleDataConfirm(Ieee802154MacServiceRequestId id, const Ieee802154MacDataConfirm& confirm) override;
     virtual void handleGetConfirm(Ieee802154MacServiceRequestId id, const Ieee802154MacGetConfirm& confirm) override;
     virtual void handleSetConfirm(Ieee802154MacServiceRequestId id, const Ieee802154MacSetConfirm& confirm) override;

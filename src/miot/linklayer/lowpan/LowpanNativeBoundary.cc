@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/LowpanNativeMacBase.h"
 #include "inet/common/ModuleAccess.h"
 namespace inet { namespace lowpan {
 Define_Module(LowpanNativeBoundary);
@@ -13,12 +13,12 @@ void LowpanNativeBoundary::initialize(int stage)
 bool LowpanNativeBoundary::isMacDomainValid(cModule *module) const
 {
     domain->getPeer(networkInterface);
-    auto native = dynamic_cast<LowpanNativeMac *>(module);
+    auto native = dynamic_cast<LowpanNativeMacBase *>(module);
     return native != nullptr && native->getLinkDomain() == domain;
 }
 bool LowpanNativeBoundary::isTransmissionOperational() const
 {
-    auto native = dynamic_cast<const LowpanNativeMac *>(mac);
+    auto native = dynamic_cast<const LowpanNativeMacBase *>(mac);
     return native && native->isTransmissionOperational();
 }
 bool LowpanNativeBoundary::canPushSomePacket(const cGate *gate) const

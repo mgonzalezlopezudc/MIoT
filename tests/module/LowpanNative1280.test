@@ -1,9 +1,9 @@
 %description:
-Production IPv6 echo request/reply over the native adaptation contract and compatibility
-MAC/radio. A second run submits a valid packet exceeding one frame and observes
-RFC 4944 fragmentation/reassembly while the IPv6 MTU remains 1280.
+A 1280-byte IPv6 echo crosses the native 6LoWPAN link with an IPv6 MTU of 1280.
+Check the first fragment with INET 4.8's compressed default Hop Limit of 64
+and the original inline Hop Limit of 30 in both directions.
 
-
+%extraargs: -r 0..1
 
 %file: ExchangeCheck.cc
 #include "inet/common/InitStages.h"
@@ -28,15 +28,20 @@ class ExchangeCheck : public cSimpleModule, public cListener
     int completed = 0;
     int drops = 0;
     int replies = 0;
-    bool oversized = false;
+    bool inlineHopLimit = false;
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
     virtual void initialize(int stage) override
     {
         if (stage != INITSTAGE_LAST)
             return;
+        inlineHopLimit = par("inlineHopLimit");
         for (int i = 0; i < 2; i++) {
             auto node = getParentModule()->getSubmodule("node", i);
             auto nic = check_and_cast<NetworkInterface *>(node->getSubmodule("wlan", 0));
+            auto ipv6 = nic->getProtocolDataForUpdate<Ipv6InterfaceData>();
+            ASSERT(ipv6->getCurHopLimit() == 64);
+            if (inlineHopLimit)
+                ipv6->setCurHopLimit(30);
             ASSERT(nic->getMtu() == 1280);
             ASSERT(nic->getProtocol() == &lowpanProtocol);
             ASSERT(nic->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress() ==
@@ -46,7 +51,6 @@ class ExchangeCheck : public cSimpleModule, public cListener
             nic->getSubmodule("radio")->subscribe("transmissionStarted", this);
             if (i == 0) {
                 auto app = node->getSubmodule("app", 0);
-                oversized = app->par("packetSize").intValue() == 1232;
                 app->subscribe("pingRxSeq", this);
             }
         }
@@ -80,10 +84,12 @@ class ExchangeCheck : public cSimpleModule, public cListener
             ASSERT(mac->getSourceAddress().getMode() == LowpanAddress::EXTENDED);
             ASSERT(mac->getDestinationAddress().getMode() == LowpanAddress::EXTENDED);
             auto dispatch = packet->peekDataAt<BytesChunk>(B(21), B(1))->getBytes()[0];
-            ASSERT(oversized ? ((dispatch & 0xf8) == 0xc0 || (dispatch & 0xf8) == 0xe0) : dispatch == 0x41);
+            ASSERT((dispatch & 0xf8) == 0xc0 || (dispatch & 0xf8) == 0xe0);
             if ((dispatch & 0xf8) == 0xc0) {
-                auto bytes = packet->peekDataAt<BytesChunk>(B(25), B(4))->getBytes();
-                ASSERT(bytes == std::vector<uint8_t>({0x78, 0x33, 0x3a, 0x1e}));
+                const auto expected = inlineHopLimit ? std::vector<uint8_t>{0x78, 0x33, 0x3a, 0x1e} :
+                        std::vector<uint8_t>{0x7a, 0x33, 0x3a};
+                auto bytes = packet->peekDataAt<BytesChunk>(B(25), B(expected.size()))->getBytes();
+                ASSERT(bytes == expected);
             }
             tx++;
         }
@@ -94,7 +100,7 @@ class ExchangeCheck : public cSimpleModule, public cListener
         ASSERT(completed == 2);
         ASSERT(tx == (26));
         ASSERT(drops == 0);
-        std::cout << (oversized ? "Native IEEE802154 IPv6 echo verified\n" : "IPv6 radio echo verified\n");
+        std::cout << "Native IEEE802154 IPv6 echo verified\n";
     }
 };
 Define_Module(ExchangeCheck);
@@ -107,6 +113,7 @@ import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandSc
 simple ExchangeCheck
 {
     parameters:
+        bool inlineHopLimit;
         @display("i=block/app");
 }
 network ExchangeNetwork
@@ -122,6 +129,7 @@ network ExchangeNetwork
 [General]
 **.lowpan.headerCompression = "iphc"
 network = ExchangeNetwork
+*.check.inlineHopLimit = ${false,true}
 sim-time-limit = 500ms
 *.node[*].numPcapRecorders = 1
 *.node[*].pcapRecorder[*].helpers = "inet::lowpan::LowpanNativePcapHelper"
