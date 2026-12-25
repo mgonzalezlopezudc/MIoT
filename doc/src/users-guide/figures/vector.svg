@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="523" viewBox="0 0 900 523" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">From two vector columns to one interval</title>
+  <rect x="0" y="0" width="900" height="523" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
+  <rect x="0" y="0" width="900" height="80" rx="0" fill="#182436" stroke="none" stroke-width="1.6"/>
+  <text x="22" y="33" font-size="24" fill="white" text-anchor="start" font-weight="bold">From two vector columns to one interval</text>
+  <text x="22" y="62" font-size="17" fill="#dbe5f1" text-anchor="start" font-weight="normal">Pair the timestamp and value at the same position in the exported row.</text>
+  <rect x="14" y="94" width="872" height="190" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
+  <rect x="28" y="107" width="482" height="35" rx="18" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="44" y="131" font-size="18" fill="#235aab" text-anchor="start" font-weight="bold">A. Read the first latency sample in seconds</text>
+  <rect x="32" y="161" width="263" height="64" rx="7" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="164.0" y="187" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">vectime</text>
+  <text x="164.0" y="212" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">1.083904</text>
+  <rect x="300" y="161" width="263" height="64" rx="7" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <text x="432.0" y="187" font-size="19" fill="#7049ab" text-anchor="middle" font-weight="bold">vecvalue</text>
+  <text x="432.0" y="212" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">0.083904</text>
+  <rect x="568" y="161" width="296" height="64" rx="7" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
+  <text x="716.5" y="187" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">Start time</text>
+  <text x="716.5" y="212" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">1.083904 − 0.083904</text>
+  <text x="450" y="260" font-size="18" fill="#223a55" text-anchor="middle" font-weight="normal">A latency sample is recorded when the read completes.</text>
+  <rect x="14" y="298" width="872" height="210" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
+  <rect x="28" y="311" width="498" height="35" rx="18" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
+  <text x="44" y="335" font-size="18" fill="#087769" text-anchor="start" font-weight="bold">B. Find the other events on the same clock</text>
+  <path d="M58 416H841" stroke="#223a55" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M852 416l-13 -7v14Z" stroke="#223a55" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#223a55"/>
+  <circle cx="115" cy="416" r="8" fill="#235aab" stroke="white" stroke-width="2"/>
+  <text x="115" y="393" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">Request</text>
+  <text x="115" y="457" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">1.000000 s</text>
+  <circle cx="612" cy="416" r="8" fill="#7049ab" stroke="white" stroke-width="2"/>
+  <text x="612" y="393" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">CoAP send</text>
+  <text x="612" y="457" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">1.062880 s</text>
+  <circle cx="779" cy="416" r="8" fill="#087769" stroke="white" stroke-width="2"/>
+  <text x="779" y="393" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">Response</text>
+  <text x="779" y="457" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">1.083904 s</text>
+  <text x="365" y="449" font-size="17" fill="#7049ab" text-anchor="middle" font-weight="normal">DTLS setup</text>
+</svg>

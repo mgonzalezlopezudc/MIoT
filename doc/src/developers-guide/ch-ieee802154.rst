@@ -1,16 +1,60 @@
 IEEE 802.15.4 services and the radio
 ====================================
 
+.. figure:: figures/openings/service.svg
+   :alt: A DATA request transfers ownership on admission. The MAC confirms the outcome later.
+   :align: center
+   :width: 100%
+
+A device submitted a packet. Its MAC returned ``ACCEPTED``,
+but the coordinator has received nothing yet. Can the application
+release its copy? When can it schedule the poll for the reply?
+
+We will follow the DATA service in :ned:`ManagedPan`, then replace
+the example's two-byte payload with a 6LoWPAN fragment. See
+:doc:`/users-guide/ch-ieee802154` for the association and slot timing.
+
+Who owns the packet?
+--------------------
+
+The caller supplies a request ID and a packet. **Admission** is the
+immediate return value. A **confirmation** reports the eventual
+outcome to the initiator. An **indication** tells the client of the
+other MAC about incoming data. In particular a receiver can get the
+data while the acknowledgement is lost on the way back.
+
 .. figure:: figures/dev-mac.svg
+   :align: center
    :width: 100%
    :alt: A device submits a DATA request. Its MAC reports admission immediately and confirms the outcome later. The other MAC indicates received data to its client.
 
-When :cpp:`submitData()` returns ``ACCEPTED``, which counter should
-increase? The MAC has taken responsibility for a request. The sender
-still needs its **confirmation**, and the peer learns of a reception
-through a separate **indication**. The
-:doc:`polling experiment </showcases/ieee802154/doc/index>` uses both
-callbacks.
+   Keep the request ID for the confirmation. The receiver gets its
+   own packet through an indication and need not know that local ID.
+
+Follow :cpp:`Ieee802154ManagementApp::sendData()` in
+``src/miot/applications/ieee802154/``. Once the client has filled
+in the destination, addressing mode and transmission options, it
+hands the packet to the provider.
+
+.. code-block:: cpp
+
+   auto admission = service->submitData(allocateId(), packet, request);
+   if (admission != Ieee802154MacServiceAdmission::ACCEPTED)
+       delete packet;
+   accepted(admission);
+
+The example treats refusal as an error and deletes the packet it
+still owns. An application that intends to try again could retain
+it on refusal. On acceptance the MAC owns the packet. Retain the
+request ID and any application metadata needed by the confirmation
+handler separately.
+
+The service can call the client before the submission returns.
+Install any pending state before calling the provider and remove it
+on refusal. Use nonzero, strictly increasing IDs across all primitives.
+Even a refused request consumes its ID. Reset and restart do not
+restart the sequence. See the
+:download:`provider contract </src/miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h>`.
 
 Connect the service clients
 ---------------------------
@@ -54,6 +98,13 @@ the receiver. For an unacknowledged transmission in ``Enhanced``
 the sender lacks a link acknowledgement even if its own transmission
 completed.
 
+To instrument a cycle, record the DATA confirmation time and the
+next poll submission on the device. The example schedules its timer
+5 ms after confirmation. The interval from that timer to the first
+symbol on the channel depends on access. To isolate the wait for a
+reservation, use the :doc:`slot comparison </showcases/ieee802154/doc/index>`
+and follow the two allocation confirmations separately.
+
 Share the MAC with IPv6
 -----------------------
 
@@ -74,4 +125,5 @@ At reception the adapter clears sender-local tags. The bridge checks
 the decoded addresses, PAN and frame profile before creating
 :msg:`LowpanAddressInd`. To diagnose a missing datagram, continue at
 :doc:`ch-6lowpan`. Use ``tests/module/Ieee802154ReceiveMetadata.test``
-when changing the receive boundary.
+when changing the receive boundary. For custom clients or providers,
+see :doc:`/migration-guide/ieee802154`.

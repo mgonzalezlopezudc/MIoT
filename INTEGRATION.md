@@ -1,37 +1,67 @@
-# INET integration and source history
+# Choosing an interface for MIoT
+
+Two networks can carry the same IPv6 packet over IEEE 802.15.4 and spend
+very different amounts of time getting ready. In one, both nodes know
+their neighbors at startup. In the other, a device must discover a
+coordinator and join its network before it can send.
+
+Start with the event you want to measure. This guide connects the radio
+and network layers, explains which changes affect other INET nodes and
+shows when a link needs serialized DTLS records. The last section lists
+the source revisions for the standalone library.
 
 ## Choosing a radio interface
 
-Use `LowpanIpv6NetworkLayer` and `LowpanNativeLinkDomain` with either of
-the following interfaces. Configure individual 64-bit addresses for peers.
-The MAC uses the short broadcast address for multicast. Both paths use the same
-6LoWPAN fragment budgets, queue and completion callbacks.
+| Experiment | Interface | First configuration |
+| --- | --- | --- |
+| Compress and fragment a packet between known peers | `Ieee802154NativeLowpanInterface` | `General` in [the ping example](examples/lowpan/omnetpp.ini) |
+| Send the fragments through a managed MAC | `Ieee802154StandardInterface` with `enableLowpan = true` | `Managed` for a configured PAN or `Associated` to join it |
+| Study the association, a poll or a reservation directly | `Ieee802154StandardInterface` with `enableLowpan = false` | [ManagedPan](examples/wireless/ieee802154managed) |
+| Reuse an older 6LoWPAN network with 48-bit aliases | `Ieee802154LowpanInterface` | Pair it with `LowpanLinkDomain` |
 
-* `Ieee802154NativeLowpanInterface` uses the compact data and ACK model
-  on a configured PAN.
-* `Ieee802154StandardInterface` with `enableLowpan = true` sends each
-  fragment through the IEEE 802.15.4 MAC DATA service. The bridge keeps
-  the original until the MAC confirms the request. Unicast requests use
-  acknowledgments. The bridge retries busy requests within the fragment's
-  lifetime. Each transmission attempt must fit the remaining time, including
-  propagation. On reception the bridge checks the PAN and the decoded
-  addresses against the domain.
+### What does the link need to know?
 
-The [managed configurations](examples/lowpan/link.inc) enable management.
-`Managed` starts with matching PAN IDs. `Associated` starts unassociated,
-scans and joins the configured PAN. Its management applications use
-`dataAdapterModule` to share request IDs with the DATA service and pass DATA
-callbacks to 6LoWPAN. The network keeps static IPv6 neighbor bindings to
-extended addresses even after the coordinator assigns a short address.
-The examples use direct, unsecured, legacy DATA frames on a stationary link.
-Beacon scheduling, indirect polling and guaranteed time slots have separate
-[MAC examples](examples/wireless/ieee802154managed).
+For the first two rows, select `LowpanIpv6NetworkLayer` and provide a
+`LowpanNativeLinkDomain`. Each peer has a 64-bit radio address. The link
+domain maps an IPv6 next hop to its radio address. For example, on node 0
+the next hop `fe80::a023:4567:89ab:cdef` uses `a223456789abcdef`.
+Multicast uses the short broadcast address. Both native paths calculate
+the space left for fragments and report completion through the same
+queue interface.
 
-With `enableLowpan = false` the standard interface retains its direct MAC
-service. `Ieee802154LowpanInterface` provides compatibility with 48-bit
-aliases. INET's `Ieee802154NarrowbandInterface` keeps its default behavior.
+The compact interface implements DATA and acknowledgements on a
+preconfigured personal area network (PAN). For a managed MAC, start
+with the overrides in [link.inc](examples/lowpan/link.inc).
 
-The two branches used the same C++ address name for different contracts.
+```ini
+*.node[*].wlan[0].typename = "Ieee802154StandardInterface"
+*.node[*].wlan[0].enableLowpan = true
+*.node[*].wlan[0].enableManagement = true
+*.node[*].wlan[0].panId = 4660
+```
+
+The managed bridge keeps the original fragment and submits a copy to
+the MAC. A busy service can admit a later attempt within the fragment's
+lifetime. Each attempt must fit the remaining time, including propagation.
+Unicast uses acknowledgements. At reception the bridge checks the PAN and
+decoded addresses against the domain. In `Expired` the 3 ms lifetime runs
+out for all 13 fragments. The peer receives none.
+
+### What changes when a device joins?
+
+`Associated` starts with unassociated interfaces. The coordinator starts
+the PAN and the device scans and joins it. The management application uses
+`dataAdapterModule` to share the DATA service's request identifiers and
+forward callbacks to 6LoWPAN. The coordinator assigns a short address,
+but the static IPv6 neighbor mappings continue to use extended addresses.
+
+These examples use direct, unsecured, legacy DATA frames on a stationary
+link. To schedule beacons, poll for indirect data or request guaranteed
+time slots, follow the [managed MAC example](examples/wireless/ieee802154managed).
+INET's `Ieee802154NarrowbandInterface` retains its original behavior.
+
+The original MAC and 6LoWPAN branches used one C++ address name
+for two different interfaces.
 The managed MAC retains `Ieee802154Address`. The adaptation layer uses
 `LowpanAddress`, `LowpanAddressReq` and `LowpanAddressInd` for its wire
 addresses and tags. Include MIoT headers under `miot/` and use the `miot.*`
@@ -40,7 +70,8 @@ NED packages. The original C++ namespaces under `inet` are retained.
 ## Behavior with INET 4.8.0
 
 MIoT builds as a shared library. It does not patch the installed framework.
-Loading the library affects the entire simulation in three ways.
+Three changes apply as soon as the library loads, even on nodes where
+you have kept the original INET interface.
 
 * Network interface configuration precedes link layer initialization so both
   native stacks can look up their interfaces.
@@ -55,7 +86,9 @@ Loading the library affects the entire simulation in three ways.
 Both registry adapters check the original implementation before replacement.
 Avoid combining MIoT with another extension that replaces the same entries.
 
-Selecting `LowpanIpv6NetworkLayer` also keeps decoded IPv6 fragment headers
+### Which changes require a module selection?
+
+Selecting `LowpanIpv6NetworkLayer` keeps decoded IPv6 fragment headers
 alive during local delivery, checks address lifetimes, budgets space for the
 IPv6 header in ICMPv6 errors and honors a local request to prohibit source
 fragmentation. Select it on every endpoint that can receive duplicate
@@ -74,6 +107,9 @@ budgets. The [DTLS scenarios](examples/dtls) exercise those transport
 features directly.
 
 ## DTLS on byte-oriented links
+
+A radio that computes a frame check sequence needs a byte value for
+every part of the frame. Which bytes represent a simulated record?
 
 The default DTLS model retains the original chunks inside INET's
 `EncryptedChunk`. For computed checksums and frame check sequences, set

@@ -1,10 +1,13 @@
-# MIoT documentation
+# Building and editing the MIoT documentation
 
-Start with [installation and first run](../README.md), then
-[read the two request times](src/users-guide/ch-reading-results.rst).
-The [user guide](src/users-guide/ch-iot-overview.rst) helps you choose
-a model. The [developer guide](src/developers-guide/ch-iot-extensions.rst)
-shows where to follow a packet through the code.
+The manual follows a temperature reading from a sensor to an application.
+The NED reference shows how to configure each module. The C++ reference
+shows which method receives the packet. Build all three to follow the
+same example from a configuration entry to its implementation.
+
+To run the example first, see [installation](../README.md) and
+[reading the results](src/users-guide/ch-reading-results.rst). To check
+the diagrams and text alone, use the [manual preview](#previewing-changes).
 
 ## Showcases
 
@@ -67,12 +70,28 @@ and prepare the site in a temporary directory before replacing the output.
   a working [example](../examples/). Keep its question, figure and results
   in the adjacent `doc/` directory. Run the commands on the page with a
   fresh results directory before updating measurements.
-* Edit API descriptions on the NED, MSG and C++ declarations. The build
-  replaces the generated HTML, including the two references.
+* Edit API descriptions on the NED, MSG and C++ declarations. For the
+  reference introductions, edit [the NED title page](../src/miot/miot-index.ned)
+  and [the C++ main page](mainpage.dox). The build replaces the generated HTML.
+
+## Adding a diagram
+
+Give the reader a question to follow through the drawing. In the
+[CoAP chapter](src/users-guide/ch-coap.rst), the opening illustration
+shows an empty acknowledgement. The [exchange diagram](src/users-guide/figures/coap-identifiers.svg)
+then lets the reader match the two message IDs and the token.
+
+Keep the editable SVG beside its chapter in `figures/`. The opening
+illustrations use a 900 × 300 view box and reference the
+[device icons](../images/README.md) by relative path. The build embeds
+the PNGs in the staged SVGs so browsers can display the figures offline.
+For a detailed diagram, label each panel and explain the relationship
+between panels in the caption. Include an alternative description with
+the result a reader should take from the drawing.
 
 ## Earlier versions
 
 The [migration notes](src/migration-guide/development/) and
-[protocol evidence](project/evidence/) describe work on the original INET
-branches. Consult the [integration notes](../INTEGRATION.md) for the
+[protocol evidence](project/evidence/) cover interfaces and measurements from the
+original INET branches. The manual groups the migration notes by protocol. Consult the [integration notes](../INTEGRATION.md) for the
 standalone library and the source revisions from which it was extracted.

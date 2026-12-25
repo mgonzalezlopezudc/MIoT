@@ -1,6 +1,21 @@
-DTLS Validated Path Changes
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Wait for the new path to be confirmed
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Custom ``IDtls`` implementations must provide ``migrateLocal(handle, address, interfaceId)`` and ``rebindLocalPort(handle, port)``. Every ``ICallback`` implementation must add ``pathChanged(handle, const DtlsPath&)``. Copy the borrowed path when retaining it; it contains local address/port, peer address/port and interface ID. ``DtlsSocket`` forwards the operations, with interface ID ``-1`` selecting the interface owning the requested address. Existing send/open calls keep their runtime behavior when migration is disabled.
+Enable :par:`migrationEnabled`, :par:`connectionIdEnabled` and
+:par:`heartbeatEnabled`. A deliberate local move in 1.3 needs heartbeat
+permission and nonempty IDs in both directions. Obtain a suitable
+peer spare before moving. With migration disabled existing opens
+and sends keep their behavior.
 
-Enable ``migrationEnabled``, ``connectionIdEnabled`` and ``heartbeatEnabled``. Deliberate 1.3 local movement requires both heartbeat permissions, both nonempty CID directions and a suitable peer-provided spare; request IDs before moving. Address movement requires a wildcard-bound socket and an owned local address. Port rebinding requires one established association without a listener or half-open peer and a free target port. A ``true`` result admits validation; the path callback reports confirmation. Failure after socket replacement invalidates the handle through the existing error callback. An occupied port remains a UDP simulation configuration error.
+* For a wildcard-bound socket use ``migrateLocal(handle, address,
+  interfaceId)`` with an address owned by the node. In :cpp:`DtlsSocket`
+  the default interface ID −1 selects the owning interface.
+* Use ``rebindLocalPort(handle, port)`` for a socket with one established
+  association, no listener and no half-open peers. Choose a free port.
+  An occupied port is a UDP configuration error.
+
+Implement both operations and :cpp:`pathChanged(handle, const DtlsPath&)`.
+A true return admits validation. Wait for the callback before recording
+a confirmed move. Copy the borrowed local and peer addresses, ports
+and interface ID if you need them later. Failure after socket replacement
+invalidates the handle through :cpp:`error()`.

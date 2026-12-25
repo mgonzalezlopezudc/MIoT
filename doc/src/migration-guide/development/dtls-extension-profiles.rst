@@ -1,27 +1,23 @@
-DTLS Extension Profiles and Application Policy
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Which settings change an existing run?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Existing configurations continue to select DTLS 1.3 with optional capabilities
-disabled. Enable legacy operation explicitly with ``versions = "1.2"`` or
-``"1.3 1.2"``. A dual offer prefers 1.3; timeouts never enable fallback. Legacy
-resumption uses the same ``resumptionEnabled`` preference; setting
-``dtls12SessionTicketsEnabled = false`` selects session IDs instead of tickets.
-Legacy records account for an eight-byte explicit nonce, and CID records include
-an inner content type. Query the selected association's application budget rather
-than subtracting a fixed 1.3 expansion yourself.
+The default version is still 1.3. To use only 1.2 set
+``versions = "1.2"``. A client offering ``"1.3 1.2"`` prefers 1.3
+when both peers support it. A timeout never changes the offer.
 
-Custom ``IDtls`` engines and callbacks must implement the extension operations
-and callback methods described in the individual development migration sections
-for sessions, early data, CID updates, migration, PHA and path MTU discovery.
-Early delivery needs an explicit application admission policy and must never be
-automatically replayed after rejection. A queued application packet may receive
-``sendError`` after migration shrinks its budget without failing the association.
-Keep callback objects alive through terminal notifications and support synchronous
-callbacks when processing costs are zero.
+For 1.2, enable :par:`resumptionEnabled` and use tickets or set
+``dtls12SessionTicketsEnabled = false`` for session IDs. Legacy
+records add an eight-byte explicit nonce. A legacy record with a
+connection ID (CID) also carries an inner content type. Ask the
+association for its current payload limit before sizing a sample.
 
-``DtlsSocketIo`` now accepts optional ScenarioManager application commands. They
-act on its current client or latest accepted server association; applications
-that control multiple server associations should keep their own socket handles.
-No scenario action is scheduled by default. The sixteen configurations and
-asserting verifier in ``examples/dtls`` demonstrate the finite supported profiles.
-All cryptographic operations remain modeled placeholders.
+Keep callbacks alive through terminal notifications. A zero processing
+delay can trigger a callback inside the original call. A queued send
+can fail later through :cpp:`sendError()`. The model simulates all
+cryptographic work.
+
+:ned:`DtlsSocketIo` schedules no scenario actions by default. A command
+from :ned:`ScenarioManager` acts on its current client or most recently
+accepted server association. A server controlling several associations
+needs its own handles. Use the sixteen scenarios and verifier in
+``examples/dtls`` to check the selected profiles.

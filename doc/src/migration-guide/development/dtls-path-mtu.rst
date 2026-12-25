@@ -1,15 +1,15 @@
-DTLS path payload discovery callbacks
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Resize the next datagram
+~~~~~~~~~~~~~~~~~~~~~~~~
 
-Custom ``IDtls::ICallback`` implementations must implement
-``maximumDatagramSizeChanged(AssociationId, size_t)``. The value is the current
-maximum application datagram size; zero reports unavailable sending. Query the
-same limit with ``getMaximumDatagramSize()``. Existing associations keep the
-configured fixed UDP limit unless ``pathMtuDiscoveryEnabled`` is enabled.
+Implement :cpp:`maximumDatagramSizeChanged(AssociationId, size_t)`.
+The value counts application bytes. Zero means sending is unavailable.
+Use :cpp:`getMaximumDatagramSize()` for the current value and handle
+:cpp:`sendError()` for a queued sample that no longer fits.
 
-Discovery requires negotiated heartbeat permission. It starts at a provisional
-512-byte UDP base, positively confirms larger budgets and suspends application
-output after base failure. Small control traffic remains usable. The base is a
-simulation profile departure from RFC 8899's IPv4 recommendation and IPv6
-minimum. Cryptography remains abstract. Applications must handle explicit send
-errors when a queued datagram no longer fits a reduced budget.
+The UDP budget stays fixed unless :par:`pathMtuDiscoveryEnabled` is
+set. Discovery needs negotiated heartbeat permission. It starts with
+a provisional 512-byte UDP budget and probes for larger sizes. This
+simulation base falls below the IPv4 recommendation and IPv6 minimum
+in RFC 8899. Failure at the base suspends application output. Small
+control messages can still pass. Compare both directions in the
+:doc:`routed example </showcases/dtls/doc/index>`.

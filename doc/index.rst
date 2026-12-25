@@ -1,33 +1,44 @@
 MIoT Internet of Things Simulator
 =================================
 
-A sensor publishes a temperature while the display is offline. When the
-display reconnects, which readings will it see? MIoT lets you follow a
-reading through a radio link, a gateway and a message broker, then count
-what reaches the application.
-
-Start with :doc:`installation and first run <README>` to build MIoT
-and try a two-node network. The :doc:`user guide <users-guide/ch-iot-overview>`
-helps you choose a model. Each showcase changes one part of a working
-network. The developer guide follows the same messages through the code.
+A greenhouse sensor reports 23.5 °C. The gateway acknowledges the
+reading. Has it reached the display? Follow the packet over the radio,
+through the gateway and on to a subscriber. At each step you can see
+which device has the value and which one is still waiting.
 
 .. figure:: miot-telemetry.svg
-   :alt: A greenhouse sensor sends a temperature to a gateway. A broker distributes the reading to a display and a recorder.
+   :alt: A greenhouse sensor sends a reading to a gateway. The broker distributes it to a display and a recorder.
    :align: center
    :width: 100%
+
+   The display needs the latest value. The recorder needs every
+   sample. The broker can serve both from the same publication.
+
+Start with :doc:`installation and first run <README>` to put a sensor
+and gateway on one radio link. :doc:`users-guide/ch-reading-results`
+shows how to measure the wait for a temperature. For a new network,
+:doc:`users-guide/ch-iot-overview` explains when to ask for a value,
+when to subscribe and where to count deliveries.
 
 Choose a first experiment
 -------------------------
 
-* **Read a resource** — A server acknowledges a request immediately.
-  Find out :doc:`when the answer arrives </showcases/coap/doc/index>`
-  and :doc:`how much data fits in a protected datagram </showcases/dtls/doc/index>`.
-* **Publish a reading** — See which readings :doc:`survive a disconnect
-  </showcases/mqtt/doc/index>` and who :doc:`retries a lost publication
-  </showcases/mqttsn/doc/index>` on the way to the broker.
-* **Share a radio channel** — Count :doc:`the fragments of one IPv6
-  datagram </showcases/lowpan/doc/index>` or compare :doc:`polling with
-  reserved time slots </showcases/ieee802154/doc/index>`.
+* **Read a sensor.** The server receives a request before the value
+  is ready. See :doc:`which reply carries the temperature
+  <showcases/coap/doc/index>`. Then calculate :doc:`how much room
+  remains for the reading <showcases/dtls/doc/index>` on a routed path.
+* **Keep a record.** Stop a display while a sensor continues to send.
+  Find out :doc:`which readings survive <showcases/mqtt/doc/index>`,
+  then introduce a burst of errors and see :doc:`who repeats a lost
+  publication <showcases/mqttsn/doc/index>`.
+* **Share a channel.** Count :doc:`how many frames carry a ping
+  <showcases/lowpan/doc/index>`. Compare a device that polls for a
+  reply with one that :doc:`reserves time to receive it
+  <showcases/ieee802154/doc/index>`.
+
+Each showcase includes the configuration, measurements and commands
+to repeat it. To change how an endpoint handles a message, start with
+:doc:`developers-guide/ch-iot-extensions`.
 
 .. toctree::
    :caption: Getting started
@@ -71,15 +82,23 @@ Choose a first experiment
    developers-guide/ch-6lowpan
    developers-guide/ch-ieee802154
 
+.. toctree::
+   :caption: Migration guide
+   :maxdepth: 2
+
+   migration-guide/dtls
+   migration-guide/ieee802154
+
 .. only:: api
 
    API reference
    -------------
 
-   * Look up parameters, gates, signals and recorded statistics in
+   * Find the parameters, gates and statistics of a simulated device in
      `NED and message types <ned/index.html>`_. OMNeT++ uses the NED
      language to describe a network and its modules.
-   * Open `C++ classes and files <cpp/index.html>`_ to see which methods
-     process each packet and which objects keep the state between events.
+   * Open `C++ classes and files <cpp/index.html>`_ to trace a
+     packet from its arrival at a module to the callback that reports
+     the outcome.
 
 `MIoT source code on GitHub <https://github.com/mgonzalezlopezudc/MIoT>`_

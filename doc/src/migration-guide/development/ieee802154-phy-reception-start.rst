@@ -1,17 +1,15 @@
-IEEE 802.15.4 PHY Reception Start
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Capture the clock at the first symbol
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``IIeee802154PhyServiceClient`` has a new pure virtual callback. Custom PHY clients must implement
-the following method and rebuild their model:
+Add this callback to each :cpp:`IIeee802154PhyServiceClient`.
+Clients that do not use the information can supply an empty body.
 
 .. code-block:: c++
 
    void handleReceiveStarted(const Ieee802154PhyReceiveStart& start) override;
 
-A client that does not use reception-start information may implement it as a no-op. The record is
-borrowed for the call; copy any values needed later.
-
-Custom PHY providers used with ``enableSuperframe`` must notify the client at the actual first
-arrival symbol and include the same copied transmission ID in the matching receive indication.
-The receiver samples its local clock at that event. Do not retain pointers to the borrowed record
-or reconstruct a historical local-clock sample after reception.
+With :par:`enableSuperframe`, the PHY provider calls it at the first
+arrival symbol. Sample the local clock then. The record is borrowed
+during the call. Copy the transmission ID and any values needed later.
+Report the same ID at reception completion so the client can retrieve
+the original sample without reconstructing a past clock reading.

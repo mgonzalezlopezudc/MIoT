@@ -1,27 +1,29 @@
 # MIoT – Internet of Things Simulator
 
-How long does a sensor take to answer its first request? What happens to a
-reading while the subscriber is offline? Follow both exchanges in the
-[CoAP response](https://mgonzalezlopezudc.github.io/MIoT/showcases/coap/doc/index.html)
-and [MQTT reconnect](https://mgonzalezlopezudc.github.io/MIoT/showcases/mqtt/doc/index.html)
-showcases.
+A sensor can answer a request for the current temperature. It can also
+publish a reading every time it takes a sample. How long does the first
+answer take? Which samples can a display recover after a disconnection?
 
-Read the [MIoT documentation](https://mgonzalezlopezudc.github.io/MIoT/)
-or [build it locally](doc/README.md).
+MIoT is a library of Internet of Things simulation models for **OMNeT++
+6.5.0** and **INET 4.8.0**. You can run the two exchanges on the same
+radio network, follow individual frames and measure what reaches each
+application. This page builds the library and runs that network on Linux.
 
-MIoT is a library of Internet of Things simulation models for **INET 4.8.0** and
-**OMNeT++ 6.5.0**. It builds against a separate, unmodified INET installation.
-One simulation can load all the models.
+## Explore the models
 
-| Model | Start with |
+The [user guide](https://mgonzalezlopezudc.github.io/MIoT/users-guide/ch-iot-overview.html)
+follows a temperature reading from one device to another. Each directory
+below contains a network description and runnable configurations.
+
+| What would you like to measure? | Example |
 | --- | --- |
-| [MQTT](examples/mqtt) | Publish and subscribe over TCP, change QoS and reconnect a persistent client. |
-| [MQTT-SN](examples/mqttsn) | Forward sensor traffic through a gateway to an MQTT broker, including loss and sleeping clients. |
-| [CoAP](examples/coap) | Read a resource, observe changes and transfer blocks. |
-| [CoAP over DTLS](examples/coapdtls) | Exchange CoAP messages over a modeled DTLS association with a pre-shared key or a certificate. |
-| [DTLS](examples/dtls) | Exercise DTLS 1.2 and 1.3, resumption, early data, migration, processing costs and path MTU discovery. |
-| [6LoWPAN](examples/lowpan) | Compress and fragment IPv6 datagrams over an IEEE 802.15.4 link or route them across two PANs. |
-| [Managed IEEE 802.15.4](examples/wireless/ieee802154managed) | Scan, associate, poll and exchange data using typed frames or serialized bytes. |
+| How long does a read take if the sensor acknowledges it before answering? | [CoAP requests, observations and blocks](examples/coap) |
+| What does the first read spend on setup? | [CoAP over modeled DTLS](examples/coapdtls) |
+| How large a sample fits after a change of path? | [DTLS 1.2 and 1.3](examples/dtls) |
+| Which publications reach a returning subscriber? | [MQTT over TCP](examples/mqtt) |
+| Who keeps a command for a sleeping sensor? | [MQTT-SN and the gateway](examples/mqttsn) |
+| How many frames carry one IPv6 datagram? | [6LoWPAN on one or two radio networks](examples/lowpan) |
+| When can a coordinator reply to a device? | [IEEE 802.15.4 polling and reserved slots](examples/wireless/ieee802154managed) |
 
 ## Build on Linux
 
@@ -44,30 +46,52 @@ The build produces `src/libMIoT.so`. The `miot` launcher loads INET, MIoT
 and their NED packages. Source `setenv` in each new shell. For debug builds,
 build both projects with `MODE=debug` and use `miot --debug`.
 
-## Try a sensor network
+## Run the first example
+
+From the repository root, run the second variant of `AssociatedGateway`.
+It sends serialized radio frames. Keep the results in a new directory so
+you can identify the measurements from this run.
 
 ```bash
 cd examples/lowpan
-miot -u Cmdenv -f secure.ini -c AssociatedGateway -r 1
+out=$(mktemp -d)
+miot --release -u Cmdenv -f secure.ini -c AssociatedGateway -r 1 --result-dir="$out"
 ```
 
 Node 1 starts an IEEE 802.15.4 personal area network (PAN). Node 0 scans
-for it and joins. The two nodes then exchange IPv6 traffic using 6LoWPAN
-over the managed MAC and serialized radio frames.
+for it and joins. The two hosts can now exchange IPv6 packets over the
+radio using 6LoWPAN. Follow the applications on node 0.
 
-* Node 0 reads `/sensors/temp` twice over CoAP and modeled DTLS 1.3.
-* Its MQTT-SN client publishes `23.5` to `sensor/temperature`. On node 1 the
-  gateway forwards that publication over TCP loopback to an MQTT broker.
-  The local subscriber receives it once. DTLS applies to the CoAP exchange only.
+1. The CoAP client reads `/sensors/temp` twice. The server on node 1
+   returns `21C`. The first request opens a modeled DTLS 1.3 association
+   that the second request can reuse.
+2. The MQTT-SN client publishes `23.5` under `sensor/temperature`. On
+   node 1 the gateway translates the publication into MQTT. It reaches
+   the broker and a subscriber over local TCP connections. The two
+   readings come from separate inputs. Only the CoAP path uses DTLS.
 
-Check for one association on `management[0]`, two completed requests on
-`node[0].app[0].coap` and one delivered message on `node[1].app[3]`.
-The [6LoWPAN examples](examples/lowpan) include DTLS 1.2, preconfigured
-peers and the original `telemetry.ini` scenarios.
+**Simulation only.** MIoT models the DTLS messages and costs. Its byte
+format exposes the contents and provides no encryption or authentication.
 
-**Simulation only.** The DTLS byte format exposes the payload and supplies
-no encryption or authentication. See the [integration notes](INTEGRATION.md)
-for the record format, radio interfaces and source branches.
+### Check the result
+
+```bash
+opp_scavetool query -l -T s \
+    -f 'name =~ "associations" OR name =~ "requestCompleted:count"
+        OR name =~ "deliveredMessages:count"' "$out"/*.sca
+```
+
+Look under `LowpanNetwork`. The device joins once (`management[0]`).
+The CoAP client completes two reads (`node[0].app[0].coap`). The subscriber
+gets one publication (`node[1].app[3]`). Other clients can have a delivery
+count of zero. The [results walkthrough](https://mgonzalezlopezudc.github.io/MIoT/users-guide/ch-reading-results.html)
+shows why the first read takes 83.904 ms and the second 7.904 ms.
+
+For a closer look at one protocol, try the [delayed reply](https://mgonzalezlopezudc.github.io/MIoT/showcases/coap/doc/index.html)
+or the [offline display](https://mgonzalezlopezudc.github.io/MIoT/showcases/mqtt/doc/index.html).
+The [integration guide](INTEGRATION.md) explains how to select an interface
+and how the library works with a separate, unmodified INET installation.
+You can also [build the full documentation locally](doc/README.md).
 
 ## Verify the build
 
@@ -77,7 +101,8 @@ new output directory. To run individual OMNeT++ fixtures, build debug MIoT
 and debug INET first.
 
 ```bash
-python3 examples/dtls/verify.py --mode release --output out/dtls-report
+out=$(mktemp -d)
+python3 examples/dtls/verify.py --mode release --output "$out/dtls-report"
 make -j4 MODE=debug
 make check MODE=debug
 tests/run-test tests/protocol/mqtt/MqttConnect.test tests/unit/LowpanNativeFrame.test

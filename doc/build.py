@@ -1,5 +1,6 @@
 """Build the MIoT guides, runnable showcases and API references."""
 import argparse
+import base64
 import os
 from pathlib import Path
 import re
@@ -21,12 +22,25 @@ SITE = "https://mgonzalezlopezudc.github.io/MIoT/"
 INET_API = "https://inet.omnetpp.org/docs/4.8/api/types"
 
 
+def inline_device_icon(match):
+    # Browsers block external images in an SVG loaded through an img element.
+    # Keep one copy of each icon in the repository and embed it only for HTML.
+    icon = ROOT / "images/miot" / match[1]
+    return 'href="data:image/png;base64,' + base64.b64encode(icon.read_bytes()).decode() + '"'
+
+
 def stage_manual(source):
     source.mkdir()
     shutil.copy(DOC / "index.rst", source)
     shutil.copy(DOC / "src/miot-telemetry.svg", source)
+    shutil.copytree(DOC / "src/migration-guide", source / "migration-guide")
     for guide in ("users-guide", "developers-guide"):
         shutil.copytree(DOC / "src" / guide, source / guide)
+        for figure in (source / guide / "figures").rglob("*.svg"):
+            original = figure.read_text()
+            embedded = re.sub(r'href="(?:\.\./)+images/miot/([\w-]+\.png)"', inline_device_icon, original)
+            if embedded != original:
+                figure.write_text(embedded)
     # Keep downloads in sync with the inputs the launcher actually reads.
     for folder in ("examples", "showcases"):
         shutil.copytree(ROOT / folder, source / folder,

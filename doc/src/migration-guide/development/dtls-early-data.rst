@@ -1,6 +1,20 @@
-DTLS Early Data Callbacks
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Can the application act on an early sample?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Every ``IDtls::ICallback`` implementation must add ``earlyDataArrived(id, packet)`` and ``earlyDataStatus(id, accepted)``. The first transfers packet ownership before completed peer authentication; discard it unless the application explicitly permits that operation. The second reports the client's admission outcome, not delivery of an individual datagram. Ordinary delivery still uses ``dataArrived``. ``DtlsSocketIo`` discards early delivery by default; set ``acceptEarlyData=true`` only with an explicit application policy.
+Decide which operations the server can accept before peer
+authentication finishes. :cpp:`earlyDataArrived(id, packet)` transfers
+ownership to the callback. Discard the packet unless the application
+explicitly allows the operation. :ned:`DtlsSocketIo` discards it by
+default. Set :par:`acceptEarlyData` to permit delivery.
 
-Custom engines must implement the ``open`` overload taking ``DtlsOpenOptions`` and the ownership-transferring ``sendEarly`` operation. Existing open overloads retain their behavior. To request early data, enable both ``resumptionEnabled`` and ``earlyDataEnabled``, open with ``DtlsOpenOptions{true, true}``, and explicitly call ``sendEarly`` before the client's Finished handoff. A ticket must advertise a nonzero allowance. ``send`` never implicitly becomes an early operation. Rejected early data is not automatically resent; the application decides whether to retry after establishment.
+Implement :cpp:`open()` with :cpp:`DtlsOpenOptions` and :cpp:`sendEarly()`
+in the engine. Enable :par:`resumptionEnabled` and :par:`earlyDataEnabled`.
+With a ticket advertising a nonzero allowance, open with
+``DtlsOpenOptions{true, true}`` and call :cpp:`sendEarly()` before the
+client hands off Finished. The engine takes the packet even on refusal.
+
+Add :cpp:`earlyDataStatus(id, accepted)` to the client callback.
+It reports admission of early data as a whole. It cannot confirm
+delivery of a specific datagram. The application decides whether to
+retry after rejection. Ordinary :cpp:`send()` and :cpp:`dataArrived()`
+continue to handle ordinary traffic.

@@ -1,31 +1,46 @@
-# MQTT-SN examples
+# Following a reading through an MQTT-SN gateway
 
-These configurations run a UDP sensor, MQTT-SN gateway, TCP MQTT broker and MQTT observer. After building MIoT in debug mode, run the loss scenario from this directory.
+The sensor sends `24.0` while its outgoing link is dropping every
+packet. How does the reading get to the observer? Start on the UDP
+side of [MqttSnNetwork](MqttSnNetwork.ned). The sensor waits for the
+gateway to acknowledge the publication. Its retry timer expires
+after the link has recovered.
+
+![The sensor talks to the gateway over UDP. The gateway and observer use MQTT over TCP.](../../showcases/mqttsn/doc/network.svg)
+
+After [building and activating MIoT](../../README.md#build-on-linux),
+run these commands from `examples/mqttsn`.
 
 ```sh
-miot --debug -u Cmdenv -c Qos1Loss -r 0
+out=$(mktemp -d)
+miot --release -u Cmdenv -c Qos1Loss -r 0 --result-dir="$out"
+opp_scavetool query -l -T s -f 'name =~ "deliveredMessages:count"' "$out"/*.sca
 ```
 
-Every configuration uses seed 0 and ends at 8 seconds. Application payloads are hexadecimal bytes; `32332e35` and `32342e30` represent the text measurements 23.5 and 24.0, while command `01` is binary.
+## Count each direction separately
 
-| Configuration | What to observe | Observer deliveries | Sensor deliveries |
-| --- | --- | ---: | ---: |
-| General | Wired QoS 0 in both directions | 2 | 1 |
-| Qos1 | Acknowledged delivery and concrete downlink registration | 2 | 1 |
-| Qos2 | Independent four-message exchanges on each hop | 1 | 1 |
-| Qos1Loss | Sensor link has BER 1 from 1.15s to 1.35s; the lost publication is retried after the burst | 2 | 1 |
-| SleepingSensor | Command queues while asleep and arrives after the poll | 0 | 1 |
-| Connectionless | Predefined topic, QoS −1, no sensor CONNECT | 2 | 0 |
-| Discovery | Local IPv4 discovery before the QoS 1 exchange | 2 | 1 |
-| Wireless | The QoS 1 applications over an existing stationary Wi-Fi/IP model | 2 | 1 |
+The observer receives temperatures. The sensor receives a command.
+In [omnetpp.ini](omnetpp.ini) the hexadecimal payloads `32332e35`
+and `32342e30` spell `23.5` and `24.0`. The command `01` is one binary
+byte. All runs below use seed set 0 and end at 8 s.
 
-The scalar `deliveredMessages:count` on each application records these counts. Protocol tests check exact binary payloads; the examples provide runnable configurations and count/byte evidence. The wireless example uses IP and UDP, and sleep is application buffering. Neither configuration models a native ZigBee binding or radio energy savings.
+| Configuration | Observer deliveries | Sensor deliveries | Event to inspect |
+| --- | ---: | ---: | --- |
+| `General` | 2 | 1 | The gateway forwards a QoS 0 publication in each direction. |
+| `Qos1` | 2 | 1 | The gateway registers a concrete topic after a wildcard subscription. |
+| `Qos2` | 1 | 1 | Each hop completes its own four-message exchange. |
+| `Qos1Loss` | 2 | 1 | The outgoing bit error rate is one from 1.15 to 1.35 s. |
+| `SleepingSensor` | 0 | 1 | The sensor polls the gateway for the queued command. |
+| `Connectionless` | 2 | 0 | Predefined topic 5 lets the sensor publish at QoS −1 without CONNECT. |
+| `Discovery` | 2 | 1 | Local IPv4 discovery precedes the QoS 1 exchange. |
+| `Wireless` | 2 | 1 | The stationary sensor uses Wi-Fi, IP and UDP. |
 
-```mermaid
-flowchart LR
-    S[Sensor] <-->|UDP MQTT-SN| G[Gateway]
-    G <-->|TCP MQTT| B[Broker]
-    B <-->|TCP MQTT| O[Observer]
-```
+The [retry showcase](../../showcases/mqttsn/doc/index.rst) compares
+two runs with identical publication times. In `SleepingSensor` the
+application asks the gateway to buffer messages. To study energy use,
+add a radio power model. The wireless example uses no native ZigBee
+binding.
 
-See the [user guide](../../doc/src/users-guide/ch-mqtt-sn.rst) and [verification ledger](../../doc/project/evidence/model/mqttsn/coverage.md) for profile limits and execution results. Mermaid rendering is unverified.
+See the [user guide](../../doc/src/users-guide/ch-mqtt-sn.rst) for
+topic formats and the [original verification record](../../doc/project/evidence/model/mqttsn/coverage.md)
+for the binary payload checks.

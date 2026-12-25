@@ -1,20 +1,19 @@
-IEEE 802.15.4 versioned frame fields
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Distinguish a missing field from a zero
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Rebuild custom users of ``Ieee802154Frame`` after adding the sequence
-suppression and information-element-presence controls. Use
-``Ieee802154FrameCodec::sequenceNumber``, ``destinationPanField`` and
-``sourcePanField`` when the presence of a wire field matters: zero and
-``0xffff`` are valid values, not absence markers. Structural decoding alone
-does not enable an operational feature; the separate enhanced DATA option
-selects the supported unsecured native service and enhanced acknowledgements.
+Update users of :cpp:`Ieee802154Frame` for sequence suppression and
+the information element (IE) presence flag. Use the frame codec's
+:cpp:`sequenceNumber()`, :cpp:`destinationPanField()` and
+:cpp:`sourcePanField()`. A value of zero or ``0xffff`` can be present
+on the wire. Test presence separately.
 
-``Ieee802154InformationElements::inspect`` computes bounded fixed-prefix,
-auxiliary, IE, data and FCS regions from that frame's stored payload; it does
-not own a second copy of the frame. Its returned ordered element values can be
-used for inspection or explicit IE encoding. Protected payload and MIC stay
-opaque, and a reserved security level remains unsupported operationally.
-``inspectNested`` and ``encodeNested`` operate on short and long Nested IEs
-inside an MLME Payload IE; the enclosing payload length remains the bound.
-Unknown sub-IDs retain their form, order and contents without enabling their
-feature-specific semantics.
+:cpp:`Ieee802154InformationElements::inspect()` locates the fixed
+prefix, auxiliary fields, IEs, data and FCS in the stored payload
+without owning another frame. Use the ordered element values for
+inspection or encoding. Protected payloads and message integrity codes
+stay opaque. A reserved security level has no operational support.
+
+Use :cpp:`inspectNested()` and :cpp:`encodeNested()` for short and long
+nested IEs within an MLME Payload IE. Stay inside its length. Preserve
+the order, form and contents of unknown sub-IDs. Decoding an IE does
+not activate the feature it describes.

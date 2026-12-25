@@ -1,20 +1,18 @@
-IEEE 802.15.4 scheduled enhanced frames
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Match a scheduled frame to its reception
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Custom implementations of ``IIeee802154SuperframeProvider`` must update
-``recordReceptionStart`` to accept the optional copied CAP window and bounded
-CFP candidate values, including the original activity end and guarded ACK end.
-The provider associates them with the existing PHY
-transmission ID and returns them with the matching reception anchor. They are
-transient values, cleared with the reception anchors, and do not replace the
-authoritative schedule. A missing reception identity must not use another
-frame's reservation.
-When multiple receive grants overlap in their readiness intervals, preserve
-all copied candidates. The MAC rechecks the candidate's PAN, device identities,
-direction and live binding before using it. The original physical end bounds
-qualifying DATA activity; the guarded end bounds ACK completion.
+Update :cpp:`IIeee802154SuperframeProvider::recordReceptionStart()`
+to copy the optional CAP window and bounded CFP candidates. Save
+the original activity end and guarded ACK end with the PHY
+transmission ID. Return them with the matching reception anchor
+and clear them when that anchor retires.
 
-``Ieee802154PanDescriptor`` can carry optional simplified enhanced superframe
-and GTS values. Custom management clients should check those optionals and
-continue to treat legacy beacon content as unavailable when
-``contentAvailable`` is false.
+If several grants overlap during readiness, keep all candidates.
+At delivery the MAC rechecks the PAN, device identities, direction
+and current binding. The original end bounds DATA activity. The
+guarded end bounds ACK completion. A missing identity cannot use
+another reception's reservation. The live schedule remains authoritative.
+
+Check for the optional simplified enhanced superframe and GTS values
+in :cpp:`Ieee802154PanDescriptor`. Only use the legacy body when
+``contentAvailable`` is true.

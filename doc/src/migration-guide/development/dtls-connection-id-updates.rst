@@ -1,4 +1,16 @@
-DTLS Connection Identifier Update Interface
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Obtain a spare connection ID
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Custom ``IDtls`` implementations must implement ``requestConnectionIds(handle, count)``, ``provideConnectionIds(handle, count, immediate)`` and ``activateSpareConnectionId(handle)``. ``DtlsSocket`` forwards these operations. They return synchronous admission; callbacks are unchanged. Request admission remains busy until both ACK and fulfillment, including after request timeout. Spare availability and selection are reported by ``connectionIdsReceived`` and ``connectionIdChanged``; ``connectionIdRequestTimeout`` reports expiry. Enable ``connectionIdEnabled`` to use these operations with the production engine. ``maxReceiveConnectionIds`` defaults to four and accepts values one through four.
+Enable :par:`connectionIdEnabled`. The receive capacity
+:par:`maxReceiveConnectionIds` accepts one to four IDs and defaults
+to four. Add three operations to a custom engine. :cpp:`DtlsSocket`
+forwards each call.
+
+* ``requestConnectionIds(handle, count)`` asks the peer for IDs.
+* ``provideConnectionIds(handle, count, immediate)`` offers local IDs.
+* ``activateSpareConnectionId(handle)`` selects the oldest peer spare.
+
+The immediate return reports admission. Watch ``connectionIdsReceived``
+for availability and ``connectionIdChanged`` for selection. Even after
+``connectionIdRequestTimeout`` the request stays busy until the peer
+has acknowledged and fulfilled it. There is no separate ID callback.

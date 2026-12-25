@@ -1,70 +1,109 @@
-# DTLS over the existing UDP stack
+# How many samples fit in one DTLS association?
 
-This example uses two hosts and one Ethernet link. The client creates application datagrams through `DtlsApp`; the server's generic adapter delivers them to its sink. Both hosts use ordinary UDP/IP. The cryptographic model follows IPsec: `EncryptedChunk` carries retained logical content and overhead, without real encryption, authentication or certificate validation.
+The client makes one sample every half second. Does the server see
+twenty handshakes or twenty samples? In [DtlsNetwork](DtlsNetwork.ned)
+two hosts share one Ethernet link. The client source supplies datagrams
+to `DtlsApp`. The server adapter delivers them to a sink over the same
+association.
 
-```mermaid
-flowchart LR
-    C[Client source and DTLS] <-->|Ethernet and UDP/IP| S[Server DTLS and sink]
-```
+![A cookie exchange and handshake precede a series of datagrams.](../../doc/src/users-guide/figures/dtls-record.svg)
 
-After building MIoT in debug mode, run these scenarios from this directory.
+After [building and activating MIoT](../../README.md#build-on-linux),
+run the following commands in `examples/dtls`.
 
 ```sh
-miot --debug -u Cmdenv -c Basic -r 0
-miot --debug -u Cmdenv -c Certificate -r 0
-miot --debug -u Cmdenv -c Fragmentation -r 0
-miot --debug -u Cmdenv -c LossyHandshake -r 0
-miot --debug -u Cmdenv -c ProcessingCost -r 0
-miot --debug -u Cmdenv -c Ipv6 -r 0
+out=$(mktemp -d)
+for c in Basic Certificate Fragmentation LossyHandshake ProcessingCost Ipv6; do
+    miot --release -u Cmdenv -c "$c" -r 0 --result-dir="$out"
+done
+opp_scavetool query -l -T s \
+    -f 'name =~ "associationEstablished:count" OR name =~ "packetReceived:count"' \
+    "$out"/*.sca
 ```
 
-`Basic` demonstrates PSK-profile setup and application traffic. `Certificate` changes modeled authentication messages. `Fragmentation` makes the certificate exceed the configured UDP payload budget. `LossyHandshake` additionally introduces seeded link errors; application losses remain losses rather than becoming reliable delivery. `ProcessingCost` sends a burst faster than record processing and exposes queueing delay. `Ipv6` changes the IP stack while retaining the DTLS application.
+## Where does the time go?
 
-Inspect the DTLS engine's establishment, retransmission and processing signals and the sink's received-packet statistics. These demonstrations do not establish protocol conformance; the deterministic cases in `tests/protocol/dtls/` provide direct assertions. The default configuration uses declared UDP checksums and Ethernet FCS.
+Start at `server.app[0].dtls`. In `Basic` one establishment precedes 20
+received application datagrams in ten seconds. Follow the [configuration
+changes](omnetpp.ini) to separate setup from delivery.
 
-For links that compute checksums, enable `dtls.serializeRecords` on both peers.
-The [simulation format](../../INTEGRATION.md#dtls-on-byte-oriented-links) preserves record lengths and carries visible plaintext.
-Run `python3 examples/dtls/verify.py --mode release --serialize-records --output out/dtls-bytes` from the repository root to exercise the same scenarios in this mode.
+* `Certificate` replaces the pre-shared key (PSK) profile with modeled
+  certificate messages. `Fragmentation` raises the certificate size to
+  8,192 bytes and lowers the UDP payload limit to 500 bytes. Compare
+  the handshake traffic. Both runs still deliver 20 samples.
+* `LossyHandshake` adds a packet error probability of 0.15 and runs for
+  30 s. The handshake can retry. Of the 60 samples due in that interval,
+  50 reach the server with seed set 0.
+* `ProcessingCost` reduces the sample interval to 1 ms. Output protection
+  alone takes 2 ms. The server receives 4,949 datagrams and the run ends
+  with work queued. Compare processing delays as well as delivery counts.
+* `Ipv6` keeps the source schedule and changes the network layer.
 
-## Opt-in extension demonstrations
+The default model uses `EncryptedChunk` with declared UDP checksums and
+Ethernet frame checks. For computed checksums use `dtls.serializeRecords`
+at both ends. The [simulation bytes](../../INTEGRATION.md#dtls-on-byte-oriented-links)
+contain visible data. Neither representation performs encryption,
+authentication or certificate verification.
 
-All configurations retain seed zero. `DtlsScenarioNetwork` adds ScenarioManager to the two-host topology; its script invokes the adapter's public socket operations. The original six configurations retain their existing topology and defaults.
+## Does a change of path require a new handshake?
 
-| Configuration | Setup and required outcome |
+The [scripted network](DtlsScenarioNetwork.ned) includes a scenario manager.
+Run `miot --release -u Cmdenv -c Migration -r 0` here. The script asks for
+a spare connection ID (CID) at 1 s and rebinds the client UDP socket to
+port 44001 at 2 s. Each endpoint validates the path and keeps the original
+association. Compare this with closing and reopening the socket.
+
+| Configuration | What to check |
 | --- | --- |
-| `Reconnect` | Enable tickets. Close at 2 s and reopen at 2.5 s. Both endpoints establish twice and report the second association resumed. |
-| `EarlyData` | The same reconnect explicitly offers early data and sends one 32-byte datagram before establishment. The server explicitly accepts early delivery and disables cookies; exactly one accepted status must occur. Rejection would not trigger automatic replay. |
-| `Migration` | Negotiate CID/heartbeat/migration, request a spare at 1 s and rebind the actual client UDP socket to port 44001 at 2 s. Both endpoints report a validated path and retain one establishment. |
-| `DeferredAuthentication` | Certificate profile with PHA enabled. The server requests client authentication at 2 s; require one successful result and continuing data without reconnecting. |
-| `AlgorithmCost` | Certificate profile with AES-256/SHA-384 and P-256. Explicit 2 ms output/1 ms input protection costs produce nonzero measured service. These costs are supplied model inputs. The external PSK profile deliberately requires SHA-256. |
-| `PathMtu` | A client/router/server line has an 828-byte router egress MTU. GlobalArp and automatic routes select the only path. Real IPv4 feedback quotes 96 bytes; discovery confirms 800 UDP bytes and 770 application bytes with CID. Reverse discovery is independent. |
-| `Legacy` | Select only DTLS 1.2; require the fixed PSK/GCM profile's 37-byte record expansion and delivery. |
-| `MixedVersions` | A dual-version client meets a 1.2-only server. Actual legacy record expansion and application delivery demonstrate selection without timeout fallback. |
-| `LegacyReconnect` | The reconnect schedule selects an abbreviated 1.2 ticket exchange at both endpoints. |
-| `LegacyMigration` | The rebind schedule selects static RFC 9146 IDs; no spare request is made. Require both path callbacks and 46-byte CID record expansion. |
+| `Reconnect` | Close at 2 s and reopen at 2.5 s. Both peers establish twice and resume on the second handshake. A sample can fall in the closed interval. |
+| `EarlyData` | During resumption the client offers 32 bytes early. The server allows early data and disables cookies. Look for one accepted status. Rejection would leave any retry to the application. |
+| `DeferredAuthentication` | With certificates and post-handshake authentication enabled, the server asks at 2 s. Look for one successful result on the same association. |
+| `AlgorithmCost` | The certificate profile uses AES-256/SHA-384 and P-256. The 2 ms output and 1 ms input costs are model inputs. The external PSK profile requires SHA-256. |
+| `Legacy` | DTLS 1.2 uses a fixed PSK/GCM profile with 37 bytes of record overhead. |
+| `MixedVersions` | The dual-version client selects 1.2 with a 1.2-only server. Check delivery and 37 bytes of overhead. |
+| `LegacyReconnect` | Both peers resume with a 1.2 ticket on the same reconnect schedule. |
+| `LegacyMigration` | Static RFC 9146 IDs allow the rebind without a spare request. Check both path callbacks and 46 bytes of overhead. |
 
-Run an individual configuration using the commands above with its name. For example:
+## How large can the next datagram be?
+
+![An 828-byte outgoing MTU leaves 770 application bytes with a CID.](../../showcases/dtls/doc/budget.svg)
+
+In `PathMtu` a [router](DtlsRoutedNetwork.ned) limits packets toward
+the server to 828 bytes. GlobalArp and automatic routing select the path.
+The IPv4 error quotes 96 bytes. The client confirms a UDP payload limit
+of 800 bytes, leaving 770 for the sample. The reverse path has its own
+limit. The [showcase](../../showcases/dtls/doc/index.rst) removes the CID.
+
+## Check all sixteen configurations
+
+From the repository root, choose new output directories. Build matching
+INET and MIoT libraries for each mode you use.
 
 ```sh
-miot --debug -u Cmdenv -c Migration -r 0
+out=$(mktemp -d)
+python3 examples/dtls/verify.py --mode release --output "$out/release"
+python3 examples/dtls/verify.py --mode release --serialize-records --output "$out/bytes"
+python3 examples/dtls/verify.py --mode debug --output "$out/debug"
 ```
 
-From the checkout root, `verify.py` runs all sixteen configurations, exports selected engine scalars through `opp_scavetool -F CSV-R`, and fails on missing/ambiguous results, a failed association, absent delivery or a missing configuration-specific outcome. Output directories must be new. Logs include the commands, raw simulation output, scalar files and exports; `report.json` contains the selected endpoint measurements.
+Use `--configs Migration LegacyMigration` to select only the two moves.
+[verify.py](verify.py) exports engine scalars with `opp_scavetool`, checks
+for missing or ambiguous results, association failures, missing delivery
+and scenario-specific outcomes. Compare the endpoint values in `report.json`
+with the commands, logs, scalars and CSV exports. A single seed checks
+the examples. The [protocol tests](../../tests/protocol/dtls/) exercise
+specific exchanges and failure cases.
 
-```sh
-python3 examples/dtls/verify.py --mode debug --output /tmp/dtls-examples-debug
-python3 examples/dtls/verify.py --mode release --output /tmp/dtls-examples-release
-```
-
-Build the matching INET library first. `--configs Migration LegacyMigration` narrows the verifier to those demonstrations. Compare the two JSON reports for mode consistency; a single deterministic seed is not a statistical performance study. `ProcessingCost` deliberately ends with queued work, and the reconnect examples may discard a source packet during their explicitly closed interval. Neither behavior is an association failure.
-
-## A changing routed MTU
-
-From the repository root, use a matching debug build to check how the
-transport responds to a changing router MTU.
+For a path that changes during the run, use a matching debug build.
 
 ```sh
 tests/run-test tests/protocol/dtls/{Rfc9147PathMtuMigration,Rfc6347PathMtuMigration,Rfc6347PathMtuMigrationIpv6}.test
 ```
 
-Each case confirms the old budget, lowers the router egress MTU, requests a real interface move and checks stable handles, base reset, explicit refusal of oversized queued data and delivery of fitting data. IPv4 updates both gateway and interface. The IPv6 case uses suppressed-feedback adaptation because explicit interface selection in this checkout emits Ethernet broadcasts. It confirms a conservative budget rather than the exact link ceiling. The [legacy path reviewer document](../../tests/protocol/dtls/dtls12-paths.md) gives topology, addresses, routing, ICMP policy and expected byte budgets. This reuse adds no separate router controller or protocol behavior.
+These fixtures lower the router MTU and move the interface. Check that the
+handle survives, the limit resets, an oversized queued packet is refused
+and a fitting packet arrives. IPv4 updates the gateway and interface.
+The IPv6 fixture suppresses feedback because explicit interface selection
+in this checkout emits Ethernet broadcasts. It checks a conservative
+limit. See the [path tests](../../tests/protocol/dtls/dtls12-paths.md)
+for addresses, routes and expected budgets.

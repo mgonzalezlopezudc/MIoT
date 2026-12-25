@@ -1,18 +1,22 @@
 Fragmentation and reassembly
 ============================
 
-.. figure:: figures/dev-lowpan.svg
+.. figure:: figures/openings/offset.svg
+   :alt: The first range covers 96 bytes. Offset 12 starts the remaining 16 bytes.
+   :align: center
    :width: 100%
-   :alt: The sender chooses a 104-byte link budget. The first fragment covers bytes 0 through 95. The second covers bytes 96 through 111.
 
-The :doc:`short ping </showcases/lowpan/doc/index>` has 112 IPv6
-bytes. Why does the second fragment carry offset 12 when it begins
-at byte 96? The offset counts units of eight in the original datagram.
-The radio budget counts bytes in the encoded frame. The fragmenter
-works with both.
+A sender has room for 104 bytes. The first fragment covers only
+96 bytes of the packet, and the next carries offset 12. Which of
+these numbers belongs in the reassembly buffer?
 
-Plan the ranges
----------------
+We will follow a :doc:`short ping </showcases/lowpan/doc/index>`
+from the outgoing interface to the receiver. The important distinction
+is between bytes **transmitted** and original bytes **covered**.
+See :doc:`/users-guide/ch-6lowpan` for the header fields.
+
+Where does the interface set the limit?
+---------------------------------------
 
 Start in ``linklayer/lowpan/LowpanLayer.cc`` at
 :cpp:`processUpperPacket()`. For the native link,
@@ -21,6 +25,18 @@ destination and PAN. It supplies the payload limit and delivery
 deadline in :msg:`LowpanTransmissionReq`. The unicast header in
 :cpp:`Ieee802154FrameFormat` is longer than the broadcast header.
 Compute the budget for the chosen destination.
+
+.. figure:: figures/dev-lowpan.svg
+   :align: center
+   :width: 100%
+   :alt: The sender chooses a 104-byte link budget. The first fragment covers bytes 0 through 95. The second covers bytes 96 through 111.
+
+   Subtract the link fields once to get the payload limit. Apply the
+   fragment headers within that limit. Only original bytes advance
+   the offset.
+
+Plan the ranges
+---------------
 
 :cpp:`LowpanFragmenter::plan()` receives the original size, budgets
 for the first and later frames, the encoded header length and the
@@ -35,6 +51,25 @@ length it replaces.
 * With compression the first range includes the **original** bytes
   represented by the compressed header. Counting only its encoded
   length would move the start of every later range.
+
+Check the arithmetic directly in
+:download:`LowpanFragmenter.cc </src/miot/linklayer/lowpan/LowpanFragmenter.cc>`.
+For the full header the one-byte dispatch replaces zero original
+bytes. A 103-byte datagram just fits. Add one byte and the fragmenter
+has to make room for a fragment header as well.
+
+.. code-block:: cpp
+
+   using inet::lowpan::LowpanFragmenter;
+   auto exact = LowpanFragmenter::plan(103, 104, 104, 1, 0);
+   auto split = LowpanFragmenter::plan(104, 104, 104, 1, 0);
+   auto echo = LowpanFragmenter::plan(112, 104, 104, 1, 0);
+
+The first result is a single range ``(0, 103)``. The second gives
+``(0, 96)`` and ``(96, 8)``. The third gives ``(0, 96)`` and
+``(96, 16)``. Each pair is an offset and a length in **bytes**.
+Only the header encoder converts 96 to 12. An empty plan means
+the sender could not represent the datagram within these constraints.
 
 Follow the frame to the queue
 -----------------------------
@@ -66,9 +101,22 @@ source, destination, size and tag. Two neighbors can use the same
 tag. Including the addresses keeps their data apart. At admission
 the table reserves the entire datagram size against the byte limit.
 
-An identical repeat of a range adds no coverage. Different data for
-the same range quarantines that key. A partial overlap restarts the
-context with the new fragment. After reassembly the layer checks the
+.. figure:: figures/ranges.svg
+   :align: center
+   :width: 100%
+   :alt: The last sixteen bytes complete the packet. A repeat adds no bytes, a conflict blocks the key and an overlap restarts reassembly.
+
+   Read each row independently. The top strip marks bytes 0–95
+   already stored. The lower strip shows the new arrival. The two
+   middle rows cover the same positions but carry different data.
+
+In :cpp:`LowpanReassemblyTable::accept()` an identical repeat adds
+no coverage. Conflicting data for the same range clears the stored
+bytes and quarantines the key until expiry. A partial overlap restarts
+the context with the new fragment. In the last row the receiver now
+has bytes 88–111 and needs a new first fragment covering bytes 0–87.
+
+After reassembly the layer checks the
 IPv6 packet, emits ``reassemblyCompleted`` and calls :cpp:`deliverIpv6()`.
 For delivery to the intended socket check the application as well.
 
@@ -87,3 +135,9 @@ acknowledgements and missing fragments. It uses native unicast with
 IPHC and excludes mesh operation. See
 ``tests/protocol/6lowpan/LowpanSelectiveRecovery.test`` for a setup
 that exercises it. The basic ping uses none of these options.
+
+For a change to the calculation start with
+``tests/unit/LowpanFragmentation.test``. The controlled link in
+``tests/module/LowpanCompressionBudget.test`` varies the space for
+the first encoded header and checks the reconstructed data. Its
+small budgets isolate the adaptation layer from radio timing.

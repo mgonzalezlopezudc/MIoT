@@ -1,6 +1,15 @@
-DTLS Session Resumption Interface
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Will a reconnect reuse the session?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Existing calls to ``IDtls::open(peer, port, callback)`` retain their full-handshake behavior. To request best-effort ticket resumption, enable ``Dtls.resumptionEnabled`` and call ``open(peer, port, callback, true)``. A missing, expired or declined ticket permits the configured full handshake. ``isResumed(handle)`` reports a selected ticket after establishment. ``DtlsSocket`` forwards both operations; composed applications can set ``DtlsSocketIo.resumeSession``.
+The three-argument :cpp:`IDtls::open(peer, port, callback)` still
+requests a full handshake. Enable :par:`resumptionEnabled` and call
+``open(peer, port, callback, true)`` to try a ticket. The engine can
+fall back to the configured full handshake if a ticket is missing,
+expired or declined. Query ``isResumed(handle)`` after establishment.
+:ned:`DtlsSocketIo` exposes the preference as :par:`resumeSession`.
 
-Custom implementations of ``IDtls`` must implement the new four-argument ``open`` overload and the const ``isResumed`` query. Callback signatures are unchanged. ``TlsHandshakeParameters::Selection`` now represents authentication with ``authenticationMode`` (certificate, external PSK or ticket PSK); replace reads of ``usePsk`` with ``usesPsk()`` and select the corresponding mode when constructing a value.
+Implement the four-argument overload and the const query in custom
+engines. :cpp:`DtlsSocket` forwards both. Resumption alone needs no
+extra callback. In :cpp:`TlsHandshakeParameters::Selection`, choose
+``authenticationMode`` for a certificate, external pre-shared key
+(PSK) or ticket PSK. Replace reads of ``usePsk`` with ``usesPsk()``.

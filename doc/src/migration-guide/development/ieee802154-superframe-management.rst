@@ -1,14 +1,14 @@
-IEEE 802.15.4 Superframe Management
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Start a superframe
+~~~~~~~~~~~~~~~~~~
 
-``IIeee802154ManagementServiceProvider`` adds ``submitStartSuperframe()`` and
-``IIeee802154ManagementServiceClient`` adds ``handleStartSuperframeConfirm()``. Custom providers
-and clients must implement these methods and rebuild. The provider and client use the request and
-confirmation types in ``Ieee802154MacStartSuperframeRequest.h``; a client that does not request
-this service may treat its confirmation as unexpected. Local admission and terminal confirmation
-remain separate, and an accepted request receives one terminal confirmation.
+Implement :cpp:`submitStartSuperframe()` in the management provider
+and :cpp:`handleStartSuperframeConfirm()` in its client. Use the paired
+types in ``Ieee802154MacStartSuperframeRequest.h``. Expect one terminal
+confirmation per admitted operation. A client that never requests this
+service can flag a confirmation as unexpected.
 
-Custom ``IIeee802154SuperframeClient`` implementations must additionally implement
-``handleSuperframeCapEnd()``. Custom providers must implement the clock-target preparation,
-conversion and CAP-end methods in ``IIeee802154SuperframeProvider``. Preparation is reported
-before the target by the supplied physical readiness lead; it is not a transmission-start event.
+Implement :cpp:`handleSuperframeCapEnd()` on the superframe client.
+The provider prepares and converts clock targets and schedules the
+end of the contention access period (CAP). Preparation precedes the
+target by the physical readiness lead. Measure transmission from the
+actual start event.

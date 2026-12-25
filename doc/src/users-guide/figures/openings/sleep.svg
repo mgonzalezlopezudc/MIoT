@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">A gateway holds a command until the sensor polls</title>
+  <rect x="0" y="0" width="900" height="300" rx="18" fill="#f9fbfe" stroke="none" stroke-width="1.6"/>
+  <rect x="16" y="16" width="232" height="268" rx="14" fill="#e6f1ff" stroke="none" stroke-width="1.6"/>
+  <text x="132.0" y="58" font-size="24" fill="#235aab" text-anchor="middle" font-weight="bold">Controller</text>
+  <rect x="336" y="16" width="228" height="268" rx="14" fill="#f3edff" stroke="none" stroke-width="1.6"/>
+  <text x="450.0" y="58" font-size="24" fill="#7049ab" text-anchor="middle" font-weight="bold">Gateway</text>
+  <rect x="652" y="16" width="232" height="268" rx="14" fill="#e0f6ee" stroke="none" stroke-width="1.6"/>
+  <text x="768.0" y="58" font-size="24" fill="#087769" text-anchor="middle" font-weight="bold">Sensor</text>
+  <g transform="translate(132 134) scale(0.94)">
+  <image x="-50" y="-50" width="100" height="100" href="../../../../../images/miot/rockerswitch_vl.png"/>
+  </g>
+  <g transform="translate(450 133) scale(0.99)">
+  <rect x="-46" y="-46" width="78" height="50" rx="6" fill="white" stroke="#7049ab" stroke-width="2.6"/>
+  <path d="M-36 -36h46m-46 10h34" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="-36" y="-28" width="78" height="50" rx="6" fill="white" stroke="#7049ab" stroke-width="2.6"/>
+  <path d="M-26 -18h46m-46 10h34" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="-26" y="-10" width="78" height="50" rx="6" fill="white" stroke="#7049ab" stroke-width="2.6"/>
+  <path d="M-16 0h46m-46 10h34" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  </g>
+  <g transform="translate(768 134) scale(0.98)">
+  <image x="-50" y="-50" width="100" height="100" href="../../../../../images/miot/temperature_vl.png"/>
+  </g>
+  <path d="M210 148H350" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M361 148l-13 -7v14Z" stroke="#235aab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#235aab"/>
+  <path d="M685 112H548" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M537 112l13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
+  <path d="M537 171H674" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M685 171l-13 -7v14Z" stroke="#7049ab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#7049ab"/>
+  <text x="286" y="131" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Command</text>
+  <text x="610" y="96" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">Poll</text>
+  <text x="611" y="156" font-size="19" fill="#7049ab" text-anchor="middle" font-weight="bold">Reply</text>
+  <rect x="47.0" y="206.0" width="170" height="42" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="132" y="233.8" font-size="20" fill="#235aab" text-anchor="middle" font-weight="bold">Send 01</text>
+  <rect x="347.0" y="206.0" width="206" height="42" rx="9" fill="white" stroke="#baa2e1" stroke-width="1.6"/>
+  <text x="450" y="233.8" font-size="20" fill="#7049ab" text-anchor="middle" font-weight="bold">Wait for the poll</text>
+  <rect x="683.0" y="206.0" width="170" height="42" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
+  <text x="768" y="233.8" font-size="20" fill="#087769" text-anchor="middle" font-weight="bold">Receive 01</text>
+</svg>

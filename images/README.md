@@ -1,7 +1,12 @@
-# MIoT device icons
+# Showing a sensor and an actuator in Qtenv
 
-Set the `i` tag in a NED submodule's display string to one of the names below.
-The `miot` launcher includes this `images` directory in the OMNeT++ image path.
+In a greenhouse network, a thermometer reads the temperature and a valve
+controls the water supply. A pair of identical host symbols makes it hard
+to follow a command. Give each host the icon of the device it represents.
+
+The `miot` launcher includes this directory in the OMNeT++ image path.
+Set the `i` tag in the submodule's NED display string. The first example
+keeps the normal size. The second uses `is=l` to enlarge the valve.
 
 ```ned
 sensor: StandardHost {
@@ -11,6 +16,11 @@ actuator: StandardHost {
     @display("p=320,100;i=miot/valve;is=l");
 }
 ```
+
+The display string changes how the node looks. The applications you
+configure on the host still determine what it measures or controls.
+
+## Choose a device
 
 | | Sensor | Icon name | | Actuator | Icon name |
 | --- | --- | --- | --- | --- | --- |

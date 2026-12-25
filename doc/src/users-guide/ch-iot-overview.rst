@@ -1,38 +1,120 @@
 Choosing an IoT model
 =====================
 
-.. figure:: figures/telemetry-paths.svg
-   :alt: A client reads a named resource from a server. A publisher sends a value to a topic that a broker matches to a subscriber.
+.. figure:: figures/openings/reading.svg
+   :alt: A temperature sensor publishes 23.5. The broker matches the topic to a display, which receives four bytes.
+   :align: center
    :width: 100%
 
-A greenhouse controller needs the temperature now. A recorder wants
-every reading taken overnight. Should each device ask the sensor for
-the latest value, or should the sensor announce each new sample?
+A greenhouse controller has to decide whether to open a vent.
+A gardener wants to know how hot it got while the controller was
+offline. Both use the same thermometer. Can one reading answer both
+questions?
 
-**Internet of Things (IoT)** devices have different answers to that
-question. A controller can read a **resource**, a named item such as
-``/sensors/temp``. A recorder can subscribe to a **topic**, the name
-under which the sensor publishes readings. A **broker** receives each
-publication and finds the subscribers whose filters match its topic.
+The **Internet of Things (IoT)** connects devices that sense or change
+their surroundings. We will follow a reading from the sensor to each
+consumer, decide what information has to survive a disconnection and
+then build the two paths out of MIoT applications and radio interfaces.
 
-Follow a reading
-----------------
+What does the receiver need?
+----------------------------
 
-In the :doc:`first example </README>` the same radio carries both
-kinds of traffic. Look at the two applications on node 0.
+Suppose the sensor measured 21 °C at noon, 29 °C at 12:05 and 22 °C at
+12:10. The controller comes back at 12:11. The latest sample may be
+fresh enough to control the vent. From that sample alone the gardener
+has no way to recover the peak.
 
-1. The CoAP client uses modeled Datagram Transport Layer Security
-   (DTLS) to ask the server on node 1 for ``/sensors/temp``.
-   The server reads its resource table and replies with ``21C``.
-2. The MQTT-SN client publishes ``23.5`` under ``sensor/temperature``.
-   A **gateway** on node 1 translates the sensor protocol into MQTT.
-   The broker on that node forwards the value to a matching subscriber.
+A **resource** is an item a client can address, such as
+``/sensors/temp``. With the Constrained Application Protocol (CoAP)
+the controller sends a GET request to a server and receives a
+representation of the resource. The client can also register its
+interest in future changes. A server that holds only the latest value
+cannot answer a question about yesterday's maximum.
 
-Why do the temperatures differ? The server starts with the text in
-:download:`resources.xml </examples/coap/resources.xml>`. The publisher
-uses the four bytes in :download:`gateway.inc </examples/lowpan/gateway.inc>`.
-The two inputs are independent. If the experiment calls for both paths
-to carry the same sample, supply the same value and a common sample time.
+A sensor can instead **publish** each reading under a name called a
+**topic**. An MQTT **broker** receives the publication and compares
+its topic with the filters supplied by subscribers. The sensor can
+serve a display and a recorder without knowing either address. To keep
+the history, the recorder must receive and save the samples or have
+somewhere to collect them after an outage.
+
+.. figure:: figures/telemetry-paths.svg
+   :alt: A client reads a named resource from a server. A publisher sends a value to a topic that a broker matches to a subscriber.
+   :align: center
+   :width: 100%
+
+   Above, the client chooses when to ask. Below, the publisher chooses
+   when to send. A subscriber first tells the broker which topics it wants.
+
+How old is the reading?
+~~~~~~~~~~~~~~~~~~~~~~~
+
+A short request time can hide a stale measurement. If the controller
+asks at 12:11:00 and receives the 12:10 sample 8 ms later, the request
+took **8 ms** and the sample is **60.008 s** old. To measure age, include
+the time of measurement in the data. A response timestamp alone only
+tells us when the reply arrived.
+
+For the recorder, give each sample a sequence number as well. If the
+display receives samples 10, 10 and 12, its delivery count is three.
+It has seen two different samples and lacks number 11. The same
+temperature can occur twice, so comparing the text of the readings
+would give a different answer again.
+
+What can delay a small message?
+-------------------------------
+
+Before a client can send a request it may have to join a radio network
+and set up an association with its peer. Once it can send, the radio
+may still be busy. A long request may require several **frames**, the
+units transmitted over one link. All the pieces must reach the
+receiver before it can process that request.
+
+* **At the application**, decide whether to wait for an answer, retry
+  a message or leave a copy at a broker. Acknowledgements apply to
+  the particular exchange that generated them.
+* **At the transport**, the User Datagram Protocol (UDP) carries
+  individual datagrams. Lost datagrams can leave gaps. The Transmission
+  Control Protocol (TCP) supplies an ordered byte stream. One lost
+  segment can hold up later bytes on that connection.
+* **On the radio**, devices share a channel. Even a small sample can
+  wait for a scheduled opportunity. The delay before transmission
+  may exceed the time it takes to send the bytes.
+
+Two application paths in MIoT
+-----------------------------
+
+The :doc:`first run </README>` combines these paths on a single link.
+Start with :download:`secure.ini </examples/lowpan/secure.ini>`.
+It includes :download:`link.inc </examples/lowpan/link.inc>` for the
+network and :download:`gateway.inc </examples/lowpan/gateway.inc>`
+for the publication. Follow the arrows in each direction.
+
+.. figure:: figures/two-paths.svg
+   :alt: CoAP crosses the link in both directions. MQTT-SN crosses to node 1, where both MQTT connections use loopback.
+   :align: center
+   :width: 100%
+
+   In A the CoAP client waits for a reply from the other node. In B
+   only the sensor and gateway need the radio to exchange the reading.
+
+1. On node 0, ``app[0]`` is a :ned:`CoapDtlsClient`. It uses modeled
+   Datagram Transport Layer Security (DTLS) over UDP. The server on
+   node 1 reads :download:`resources.xml </examples/coap/resources.xml>`
+   and returns ``21C``. The conversation stays open for a second read.
+2. On node 0, ``app[1]`` is a :ned:`MqttSnClient`. It publishes the
+   four bytes spelling ``23.5`` under ``sensor/temperature``. A gateway
+   on node 1 translates MQTT for Sensor Networks (MQTT-SN) to MQTT.
+   It contacts the local broker at the IPv6 loopback address ``::1``.
+   The subscriber on the same host has requested ``sensor/#``.
+3. Both radio paths use IPv6. The 6LoWPAN layer compresses headers
+   and divides large datagrams into fragments. The IEEE 802.15.4
+   medium access control (MAC) layer handles each frame.
+
+The two temperatures come from independent inputs. To compare the age
+of a sample along these paths, first supply a common sample time and
+value. The example models the messages. It supplies no temperature
+dynamics or automatic feedback from the vent.
 
 Choose what to measure
 ----------------------

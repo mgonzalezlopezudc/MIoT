@@ -5,6 +5,8 @@ from docutils.parsers.rst.roles import GenericRole
 
 project = "MIoT"
 extensions = ["myst_parser", "sphinx.ext.githubpages"]
+# The two migration chapters include these notes in dependency order.
+exclude_patterns = ["migration-guide/development/*.rst"]
 myst_heading_anchors = 3
 html_theme = "furo"
 html_title = "MIoT documentation"

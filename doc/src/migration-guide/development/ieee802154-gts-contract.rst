@@ -1,28 +1,27 @@
-IEEE 802.15.4 GTS management contract
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Request and release reserved time
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Native management providers implement ``submitGts`` and clients implement
-``handleGtsConfirm`` and ``handleGtsIndication``. Rebuild custom providers
-and clients with these paired methods. The standard MAC accepts supported
-allocation requests from devices tracking their associated PAN coordinator.
-Confirmation follows the matching received beacon descriptor, or reports the
-appropriate failure or retirement. Allocation requests without that binding
-are refused with ``UNSUPPORTED_OPERATION``. Device deallocation uses the
-existing request with allocation disabled; coordinator deallocation additionally
-sets the native optional ``coordinatorDevice`` short-address target. The DATA
-request's default-false ``gtsTx`` field selects a matching GTS for direct DATA;
-custom callers keep contention access unless they opt in. A missing matching
-reservation returns ``INVALID_GTS`` and an exchange too large for its whole
-reservation returns ``FRAME_TOO_LONG``.
+Add :cpp:`submitGts()` to the management provider and
+:cpp:`handleGtsConfirm()` and :cpp:`handleGtsIndication()` to the client.
+A device requests a guaranteed time slot (GTS) while tracking its
+associated PAN coordinator. Without the binding the request returns
+``UNSUPPORTED_OPERATION``. Follow the matching received beacon
+descriptor for confirmation, or handle failure or retirement.
 
-The PAN coordinator now expires inactive grants and reports automatic removal
-through the existing GTS indication. Device-transmit activity requires received
-DATA; device-receive activity requires the matching ACK. Actual unacknowledged
-downlink suspends monitoring until acknowledged downlink starts. Applications
-that previously assumed grants persisted indefinitely should handle removal
-and request a new allocation when needed.
+Set ``gtsTx`` for direct DATA in a reservation. The default false
+keeps contention access. A missing grant gives ``INVALID_GTS``.
+An exchange too long for the entire reservation gives ``FRAME_TOO_LONG``.
 
-Custom superframe providers and clients also implement the paired
-``scheduleCfpBoundary``/``cancelCfpBoundary`` and ``handleCfpBoundary``
-methods. The provider schedules the supplied future physical edge; the MAC
-derives that edge from the actual beacon epoch and the selected clock.
+To release a grant, disable allocation on the request. A coordinator
+also supplies the target short address in ``coordinatorDevice``.
+Handle automatic removal through the GTS indication and request a new
+grant when needed. The coordinator counts received DATA for device
+transmission and the matching ACK for device reception. Actual
+unacknowledged downlink traffic suspends monitoring until acknowledged
+downlink resumes.
+
+The MAC derives the physical boundary of the contention-free period
+(CFP) from the received or transmitted beacon epoch and the selected
+clock. Implement :cpp:`scheduleCfpBoundary()` and :cpp:`cancelCfpBoundary()`
+at the provider and :cpp:`handleCfpBoundary()` at the client. Schedule
+the supplied future physical time.

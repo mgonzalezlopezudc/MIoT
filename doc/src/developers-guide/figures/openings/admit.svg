@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">A DTLS send can wait for the handshake</title>
+  <rect x="0" y="0" width="900" height="300" rx="18" fill="#fafbfd" stroke="none" stroke-width="1.6"/>
+  <rect x="16" y="16" width="264" height="268" rx="14" fill="#e6f1ff" stroke="none" stroke-width="1.6"/>
+  <text x="148" y="57" font-size="24" fill="#235aab" text-anchor="middle" font-weight="bold">Application</text>
+  <g transform="translate(148 127) scale(0.99)">
+  <image x="-50" y="-50" width="100" height="100" href="../../../../../images/miot/temperature_vl.png"/>
+  </g>
+  <rect x="34.0" y="190.0" width="228" height="42" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="148" y="217.8" font-size="20" fill="#235aab" text-anchor="middle" font-weight="bold">send()</text>
+  <text x="148" y="262" font-size="19" fill="#235aab" text-anchor="middle" font-weight="normal">Transfer ownership</text>
+  <rect x="318" y="16" width="264" height="268" rx="14" fill="#f3edff" stroke="none" stroke-width="1.6"/>
+  <text x="450" y="57" font-size="24" fill="#7049ab" text-anchor="middle" font-weight="bold">Engine</text>
+  <g transform="translate(450 127) scale(0.99)">
+  <rect x="-46" y="-46" width="78" height="50" rx="6" fill="white" stroke="#7049ab" stroke-width="2.6"/>
+  <path d="M-36 -36h46m-46 10h34" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="-36" y="-28" width="78" height="50" rx="6" fill="white" stroke="#7049ab" stroke-width="2.6"/>
+  <path d="M-26 -18h46m-46 10h34" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="-26" y="-10" width="78" height="50" rx="6" fill="white" stroke="#7049ab" stroke-width="2.6"/>
+  <path d="M-16 0h46m-46 10h34" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  </g>
+  <rect x="336.0" y="190.0" width="228" height="42" rx="9" fill="white" stroke="#baa2e1" stroke-width="1.6"/>
+  <text x="450" y="217.8" font-size="20" fill="#7049ab" text-anchor="middle" font-weight="bold">Pending data</text>
+  <text x="450" y="262" font-size="19" fill="#7049ab" text-anchor="middle" font-weight="normal">Wait for setup</text>
+  <rect x="620" y="16" width="264" height="268" rx="14" fill="#e0f6ee" stroke="none" stroke-width="1.6"/>
+  <text x="752" y="57" font-size="24" fill="#087769" text-anchor="middle" font-weight="bold">Transport</text>
+  <g transform="translate(752 127) scale(0.99)">
+  <rect x="-58" y="-36" width="116" height="76" rx="6" fill="#fff" stroke="#223a55" stroke-width="3"/>
+  <path d="M-54 -30L0 9L54 -30M-53 30L-17 -2M53 30L17 -2" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  </g>
+  <rect x="638.0" y="190.0" width="228" height="42" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
+  <text x="752" y="217.8" font-size="20" fill="#087769" text-anchor="middle" font-weight="bold">UDP</text>
+  <text x="752" y="262" font-size="19" fill="#087769" text-anchor="middle" font-weight="normal">Hand off a record</text>
+  <path d="M226 127H361" stroke="#5c78a7" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M372 127l-13 -7v14Z" stroke="#5c78a7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#5c78a7"/>
+  <path d="M528 127H663" stroke="#389e88" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M674 127l-13 -7v14Z" stroke="#389e88" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#389e88"/>
+</svg>

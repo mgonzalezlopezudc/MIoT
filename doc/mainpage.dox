@@ -1,0 +1,37 @@
+/**
+ * @mainpage Following a packet through MIoT
+ *
+ * A request can wait for an association, travel in several frames and
+ * finish with one application callback. Start with the object that owns
+ * the event you want to measure. The headers live under `miot/` and the
+ * C++ classes use the `inet` namespace.
+ *
+ * @section read When does a read finish?
+ *
+ * Follow inet::coap::CoapClient to inet::coap::CoapEndpointBase.
+ * The endpoint matches an acknowledgement to a message. The client
+ * measures the whole operation, including the wait for a separate answer.
+ * For a request sent over modeled DTLS, follow inet::dtls::DtlsSocket
+ * to inet::dtls::IDtls. A call to send transfers packet ownership to
+ * the engine even when the engine refuses the packet.
+ *
+ * @section publish Which session holds a reading?
+ *
+ * Start with inet::mqttsn::MqttSnGateway for a sensor publication.
+ * The gateway translates the topic and submits a new MQTT publication.
+ * Use inet::mqtt::MqttBroker to find the matching subscriptions and
+ * inet::mqtt::MqttSession to inspect pending work for one subscriber.
+ *
+ * @section frames How many frames leave the interface?
+ *
+ * Find the outgoing packet in inet::lowpan::LowpanLayer.
+ * inet::lowpan::LowpanFragmenter returns ranges in the original IPv6
+ * datagram. The link budget limits the encoded bytes in each frame.
+ * For a managed network, inet::Ieee802154ManagementApp illustrates the
+ * separate admission, confirmation and indication calls. A refused
+ * MAC DATA submission leaves ownership with the caller.
+ *
+ * See the <a href="../developers-guide/ch-iot-extensions.html">developer guide</a>
+ * for worked examples and the <a href="../ned/index.html">module reference</a>
+ * for parameters and statistics.
+ */

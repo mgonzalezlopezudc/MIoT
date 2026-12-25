@@ -1,79 +1,77 @@
-# Managed native IEEE 802.15.4 PAN
+# How does a sleeping device collect a reply?
 
-After building MIoT, run these scenarios from this directory.
+A device joins a personal area network (PAN) and sends two bytes.
+The coordinator has a reply ready while the device is asleep. In
+[ManagedPan](ManagedPan.ned) the device can poll for that reply
+or request a guaranteed time slot (GTS) for reception.
+
+![The device polls on the left. On the right each direction has a reserved allocation.](../../../showcases/ieee802154/doc/slots.svg)
+
+After [building and activating MIoT](../../../README.md#build-on-linux),
+run each [configuration](omnetpp.ini) from this directory. Run 0 uses
+typed radio frames and run 1 serializes them.
 
 ```sh
-miot -u Cmdenv -r 0,1             # Non-beacon association and polling
-miot -u Cmdenv -c Beacon -r 0,1   # Sleeping BO3/SO1 beacon PAN
-miot -u Cmdenv -c Gts -r 0,1      # Bidirectional GTS DATA
-miot -u Cmdenv -c Enhanced -r 0,1 # Unacknowledged version-2 DATA
-miot -u Cmdenv -c EnhancedDiscovery -r 0,1 # Enhanced active discovery
-miot -u Cmdenv -c EnhancedGts -r 0,1 # Enhanced periodic beacon and GTS
+out=$(mktemp -d)
+for c in General Beacon Gts Enhanced EnhancedDiscovery EnhancedGts; do
+    for r in 0 1; do
+        miot --release -u Cmdenv -c "$c" -r "$r" --result-dir="$out"
+    done
+done
+opp_scavetool query -l -T s \
+    -f 'name =~ "completedCycles" OR name =~ "receivedMsdus" OR name =~ "confirmedMsdus"' \
+    "$out"/*.sca
 ```
 
-Each pair uses typed frames and raw bytes respectively. Both peers explicitly
-instantiate `Ieee802154StandardInterface` with full EUI-64 identities over the
-scalar O-QPSK medium. The default configuration runs for 300 ms; Beacon and
-Gts each run for four simulated seconds.
+## Follow the first cycle
 
-The coordinator starts PAN 0x1234 on channel 20. The device resets, actively
-scans channels 11 and 20, chooses that PAN and associates. It sends acknowledged
-DATA; the coordinator queues an indirect reply while the device sleeps. The
-device polls after 5 ms, receives the reply, leaves, and repeats the cycle with
-a new short-address allocation. The example app supplies PAN selection and
-allocation policy through native services. It has no IP, ARP or 6LoWPAN adapter.
+Both nodes use `Ieee802154StandardInterface` with full 64-bit addresses.
+The application calls MAC services directly. There is no IP, ARP or
+6LoWPAN exchange. The radio uses a scalar O-QPSK signal model. These
+unsecured packet exchanges omit waveform details.
 
-After 300 ms, the device's `completedCycles`, `receivedMsdus` and `confirmedMsdus`
-scalars should each be 2. The coordinator should report two received and two
-confirmed MSDUs. These counts demonstrate this configured exchange; protocol
-edge cases and failures have separate fixtures under `tests/protocol/ieee802154`.
-In the optional beacon-mode policy, the coordinator uses BO3/SO1; the device
-passively scans, synchronizes to an actual beacon, and associates before its
-DATA, poll, leave and rejoin cycles.
-This configuration explicitly enables the superframe composition on the same
-`Ieee802154StandardInterface`. Its two runs each completed two device cycles
-with two received replies and two confirmed device MSDUs in the diagnostic
-campaign. Security transforms and waveform fidelity are outside this selected
-legacy unsecured profile.
+1. The coordinator starts PAN `0x1234` on channel 20. The device resets,
+   actively scans channels 11 and 20 and asks to join. The coordinator
+   assigns a short address.
+2. The device sends acknowledged DATA. The coordinator queues the
+   indirect reply. The device schedules a poll 5 ms after its outgoing
+   DATA confirmation.
+3. After the poll the device leaves. It counts the cycle when the MAC
+   confirms disassociation. The next join assigns a new short address.
 
-The optional Enhanced configuration explicitly enables version-2 DATA at both
-interfaces. The application sends it without requesting an acknowledgement;
-association, polling and departure continue to use their existing procedures.
-This is an unsecured DATA example; it does not request an enhanced ACK or use
-enhanced management frames.
-Its device sends with a short source address, so enabling
-`enhancedPanIdSuppressed` is not supported by this example's address layout;
-the PAN-omitted native profile requires both extended addresses and an
-established peer context. The default Enhanced setting keeps PAN suppression
-off. Both the default and sequence-suppressed Enhanced configurations completed
-two device cycles and two DATA deliveries and confirmations per role in each
-300 ms typed/raw E1-04 acceptance run.
+Each MAC service data unit (MSDU) represents one payload. After 300 ms
+in `General`, expect two completed cycles at `device.app`. Both applications
+report two received and two confirmed MSDUs. A poll command and its
+acknowledgement occupy the channel without adding an MSDU.
 
-`EnhancedDiscovery` selects an enhanced active scan at the device and enables
-enhanced frames at both interfaces. Since an enhanced discovery beacon does not
-itself supply the legacy PAN-coordinator flag, the app's
-`enhancedCoordinatorIsPanCoordinator` parameter supplies that role as an
-explicit example policy. The remainder of the association and exchange uses
-the existing native procedures. The request carries the device's extended
-address, and the automatic response addresses that device with the coordinator
-PAN in the Destination PAN field. This example does not enable periodic
-enhanced superframes.
+## Try a beacon schedule
 
-`EnhancedGts` starts with legacy BO3/SO1 beacons for association and its pending
-response. After the association response succeeds, the coordinator switches to
-enhanced periodic beacons; the already tracking device waits for an actual
-matching enhanced schedule before requesting GTS. This example retains the
-legacy DATA request format; the protocol fixtures separately exercise
-version-2 scheduled DATA and ACKs. The enhanced beacon does not carry the
-legacy pending-address list, so this example does not claim association while
-already tracking enhanced periodic beacons.
-This example policy supports exactly one cycle.
+In `Beacon` the device listens for a periodic beacon, synchronizes and
+joins before the same two cycles. Beacon order 3 and superframe order 1
+give an active period of 30.72 ms every 122.88 ms. The example runs for
+four seconds. See the [calculation](../../../doc/src/users-guide/ch-ieee802154.rst).
 
-The default-off bidirectional GTS policy waits for transmit and receive
-allocation confirmations, then exchanges acknowledged DATA with the coordinator
-in those reservations.
-Each run completes one device cycle and one DATA delivery and confirmation per
-role. The coordinator's policy timer attempts to reopen permit after each
-configured grant batch; a refused attempt waits for a later batch. These
-application scalars show the completed exchange; the protocol fixture also
-checks the actual radio transmission times against the advertised slots.
+In `Gts` the device waits for a transmit allocation and a receive allocation.
+It then exchanges acknowledged DATA in reserved slots and leaves after
+one cycle. Each application confirms and receives one MSDU. The coordinator
+tries to reopen allocation permission after each configured batch of grants.
+If refused it waits for another batch. The [protocol fixtures](../../../tests/protocol/ieee802154/)
+also compare transmission times with advertised slots.
+
+## Which frames change in the enhanced examples?
+
+* `Enhanced` uses version-2 DATA without an ACK request. The device
+  uses a short source address. Keep `enhancedPanIdSuppressed` off because
+  this profile needs two extended addresses and an established peer
+  context to omit the PAN. Sequence suppression is a separate choice.
+* `EnhancedDiscovery` changes the active scan. The request names the
+  device by its extended address. The response addresses that device
+  and carries the coordinator PAN as the destination PAN. The application
+  supplies `enhancedCoordinatorIsPanCoordinator` because this beacon
+  lacks the legacy coordinator flag. Periodic enhanced beacons stay off.
+* `EnhancedGts` uses legacy beacons to join and collect the pending
+  response. The coordinator then switches to enhanced periodic beacons.
+  The device waits for a matching schedule before requesting reservations.
+  The enhanced beacon lacks the legacy pending-address list. This
+  one-cycle example keeps legacy DATA. The fixtures separately exercise
+  scheduled version-2 DATA and acknowledgements.

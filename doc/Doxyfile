@@ -1,11 +1,11 @@
 PROJECT_NAME           = "MIoT C++ API"
 OUTPUT_DIRECTORY       = $(MIOT_DOC_CPP_DIR)
 HTML_OUTPUT            = .
-INPUT                  = src/miot
+INPUT                  = src/miot doc/mainpage.dox
 RECURSIVE              = YES
-FILE_PATTERNS          = *.h *.cc
+FILE_PATTERNS          = *.h *.cc *.dox
 EXCLUDE_PATTERNS       = *_m.h *_m.cc
-STRIP_FROM_PATH        = src/
+STRIP_FROM_PATH        = src/ ./
 EXTRACT_ALL            = YES
 EXTRACT_ANON_NSPACES   = YES
 ENABLE_PREPROCESSING   = YES
