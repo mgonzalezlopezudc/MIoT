@@ -2,22 +2,58 @@
 
 [Play both runs](../replay/index.html#river) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Three gauges send water levels as MQTT payloads. The dashboard warns when its
-first report reaches 3.0 m. The river stage at each station starts at 1.0 m,
-rises at 0.5 m/s to 5.0 m, and then holds. Each downstream station sees the same
-wave four seconds later, including the town four seconds past the final gauge.
+Adaptive sampling gives the downstream town **12.0 s of warning**, up from
+**7.0 s** with six-second sampling. It does so by reporting more often
+during the rise. Both runs use the same MQTT delivery path.
 
-In **Periodic**, gauges sample every six seconds. In **Adaptive**, a gauge
-takes its next sample one second after any local reading of at least 2.0 m and
-below 5.0 m. Otherwise it waits six seconds. The workloads in
-[sampling.xml](sampling.xml) replay these two schedules for the same wave, with
-times relative to each gauge's MQTT connection. The analysis checks each
-payload and sample interval against the wave and schedule, then matches sent
-packets with ordered deliveries on separate dashboard subscriptions.
+## How the dashboard learns what each gauge sees
 
-The upstream gauge reaches 3.0 m around 7.1 s. The periodic dashboard learns
-this around 12.1 s. Adaptive sampling delivers its first qualifying report
-around 7.1 s. This gives the town **7.0 s** of modeled warning with periodic
-sampling and **12.0 s** with adaptive sampling, at a cost of **24 reports**
-instead of **15**. The town's threshold crossing and propagation speed are
-scenario inputs.
+Each gauge publishes its water level to a distinct topic, such as
+`stage/0` for the upstream gauge. The gauge sends an MQTT `PUBLISH` to the
+broker, which matches the topic against subscriptions and sends the reading
+to the dashboard. The gauge needs only the broker address and topic name.
+A second dashboard can subscribe at the broker while the gauge continues
+publishing to the same destination. These runs use MQTT quality of service
+(QoS) 0 over established TCP connections. The exchange has no MQTT
+publication acknowledgement, and the
+dashboard issues a warning only when it receives a reading of at least 3.0 m.
+[MQTT client](../../../src/miot/applications/mqtt/MqttClient.cc) · [MQTT broker](../../../src/miot/applications/mqtt/MqttBroker.cc)
+
+## Why the warning arrives earlier
+
+The upstream gauge reports 2.5 m at about 6.1 s in both runs. In `Adaptive`,
+that reading triggers a one-second interval because it is at least 2.0 m and
+below 5.0 m. The dashboard receives the next value, 3.0 m, at about 7.112 s.
+In `Periodic`, the next sample comes six seconds after the 2.5 m reading,
+so the dashboard first warns at about 12.112 s upon receiving 5.0 m. The
+difference comes from when the gauges sample. The broker still forwards each
+report through the same exchange. Adaptive sampling delivers 24 reports
+across the three gauges. Periodic sampling delivers 15.
+
+## Follow the threshold crossing in Qtenv
+
+![The switch forwards the upstream report to the dashboard on the lower link.](qtenv-river.png)
+
+In `Adaptive`, the 14 bytes of TCP payload on the last hop include
+the MQTT header and topic as well as the reading.
+
+<a href="../replay/packets/stage.png">
+  <img src="../replay/packets/stage.png" alt="Two groups of four Ethernet hops show consecutive stage/0 publications one second apart.">
+</a>
+
+Read the eight rows as **two** readings on `stage/0`. Each
+`PUBLISH` (`type=3`) crosses the switch once on its way to the broker
+and again on its way to the dashboard. The topic and packet lengths
+are identical. The [workload](sampling.xml) identifies the first
+payload as 2.5 m and the second as 3.0 m. Event #1159 starts the last
+hop at 7.111 s. The analysis uses the subsequent dashboard delivery
+at 7.112 s to start the warning clock.
+
+## What determines the warning time
+
+The prescribed wave begins at 1.0 m, rises at 0.5 m/s to 5.0 m, and then
+holds. Each downstream station sees it four seconds later, including the town
+four seconds past the final gauge. The [sampling workloads](sampling.xml)
+replay the local sampling decisions. The analysis checks each payload and
+interval against the wave and schedule, then measures warning lead from the
+actual subscriber delivery to the prescribed 3.0 m crossing at the town.

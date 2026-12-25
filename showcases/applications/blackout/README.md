@@ -2,22 +2,68 @@
 
 [Play both runs](../replay/index.html#blackout) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Eight streetlights connect at staggered times. Each registers an MQTT Will,
-an offline message the broker sends when it decides that the connection has
-failed. At 1.5 s all eight outbound Ethernet links begin corrupting every
-frame. The links are restored at 20 s. The control client subscribes before
-the outage. The only difference between runs is the keepalive interval.
+Eight streetlights lose their outbound links together. With a 2 s MQTT
+keepalive, control receives all eight offline notifications within 2.66 s of
+the failure. With an 8 s keepalive, the last notification takes 11.66 s.
+The shorter interval detects this particular outage sooner, with more frequent
+liveness traffic while the connection is otherwise idle.
+
+## How MQTT reports silence
+
+Each light connects to a broker and registers a Will, a publication the broker
+can send if the connection ends unexpectedly. The control client subscribes
+to `street/+/status`. The `+` matches one topic level, so the subscription
+covers the lights' `street/light/status` topic. The broker forwards each Will
+to control with quality of service 1, which uses acknowledgements and may
+redeliver an unacknowledged message.
+
+A keepalive interval bounds how long an idle client waits before sending a
+liveness packet. Here the broken outbound link prevents those packets from
+reaching the broker. The [MIoT broker](../../../src/miot/applications/mqtt/MqttBroker.cc)
+sets a deadline at 1.5 times the keepalive after the last received MQTT packet.
+When it expires, the broker routes the light's Will. This means control can
+learn about a silent client without polling each light separately. The Will reports
+loss of contact. The cause remains unknown.
+
+## Follow the outage
+
+The lights connect at staggered times. At 1.5 s all eight outbound links begin
+corrupting every frame, and at 20 s they are restored. The different connection
+phases give the lights different expiry times even though the failure is
+simultaneous.
 
 | Keepalive | Wills received | Delay until last Will | Reconnected |
 | --- | ---: | ---: | ---: |
 | 2 s | 8 of 8 | 2.66 s | 8 of 8 |
 | 8 s | 8 of 8 | 11.66 s | 8 of 8 |
 
-The control client's delivery vector measures the Wills. Unique payload sizes
-identify the eight devices. Each client's connection vector measures its
-reconnection. These seed-zero results reflect the broker's deadline of 1.5
-times the keepalive and each failure's phase relative to the last received
-packet, plus network delivery time. They are not universal fixed latencies.
-The outage affects communication links. It does not model electric power or
-prove that the lamps themselves are dark. Reconnection is observed at the
-clients and is not an explicit online status publication to control.
+The control client's delivery vector measures the Wills, whose unique payload
+sizes identify the lights. Client connection vectors measure reconnection.
+Those results use seed zero and this particular failure timing. The delay can
+change with the time since the broker last received a packet.
+
+## Follow the first two Wills in Qtenv
+
+![The broker closes the first light's connection and sends a Will towards the control subscriber.](qtenv-blackout.png)
+
+In `ShortKeepAlive` the broker closes the silent connection with a
+TCP `FIN`. The 26-byte TCP payload on the way to `subscriber` carries
+the first Will. The light need not send a final message.
+
+<a href="../replay/packets/wills.png">
+  <img src="../replay/packets/wills.png" alt="The first two broker publications and matching control acknowledgements have identifiers 1 and 2.">
+</a>
+
+The filtered view shows each MQTT `PUBLISH` (`type=3`) and its
+`PUBACK` (`type=4`) crossing the switch. Match `id=1` at about 3.106 s
+with its acknowledgement, then find `id=2` about 150 ms later. The same
+topic carries both Wills. These identifiers pair acknowledgements with
+publications on the control connection. The analysis uses the payload
+sizes to identify the lights.
+
+## What the replay represents
+
+The replay uses recorded MQTT deliveries and client connection transitions.
+The script corrupts Ethernet frames while the lights retain power. A Will
+cannot establish whether a lamp is dark. The client records reconnection
+locally. It sends no corresponding online status publication to control.

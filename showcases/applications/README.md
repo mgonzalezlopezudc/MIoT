@@ -5,6 +5,13 @@ comparisons run entirely offline. Select **Key moment** to see where
 two policies diverge, then use the event buttons to step through the
 messages that explain the difference.
 
+Open **Packet exchange in Qtenv** under the measurements to inspect
+the packets from run 0. Select a capture for the full-size view.
+Each guide below pairs a Qtenv network capture with the packet records
+and explains why the chosen protocol helps in that setting. **Sending
+Time** gives the start of a hop in seconds. Follow **Relevant Hops**
+to distinguish a packet crossing a switch from a new application message.
+
 | Experiment | Question |
 | --- | --- |
 | [Stadium light show](stadium) | Can different receivers change colour together? |

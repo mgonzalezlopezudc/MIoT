@@ -2,21 +2,69 @@
 
 [Play both runs](../replay/index.html#drone) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-A drone flies at 20 m/s past five sensors, carrying an MQTT-SN gateway,
-MQTT broker, and subscribers. Each sensor wakes 0.4 s before the drone passes
-its closest point and has four samples to upload, spaced by 200 ms. The
-wireless model uses an IEEE 802.11 ad hoc link with a 12 m unit-disk range.
-The flight path comes from the INET mobility trace, and the range and geometry
-give roughly 0.9 to 1.1 s of contact per sensor.
+With about one second of radio contact per sensor, device setup can take up
+time otherwise available for uploading data. At seed 0, MQTT-SN
+discovery delivers **16 of 20 samples** and completes **3 of 5 sensor
+uploads**. Preconfigured connectionless publishing delivers **all 20
+samples**.
 
-In **Discovery**, a sensor searches for the gateway after a random delay of
-up to 0.8 s. The sample schedule starts once the session opens, with MQTT-SN
-topic registration before the first publish. In **Connectionless**, the
-gateway address and topic identifiers are preconfigured. QoS −1 permits
-publishing as soon as the sensor wakes, without an application acknowledgment.
+## What happens during contact
 
-At seed 0, discovery delivers **16 of 20 samples** and collects a full set from
-**3 of 5 sensors**. Connectionless delivery collects **20 of 20**, with a
-complete set from **all five sensors**. Separate topic subscriptions on the
-drone attribute application deliveries to the originating sensor. The event
-timeline records actual MQTT-SN sends and receives alongside those deliveries.
+The drone flies at 20 m/s past five sensors. Each wakes 0.4 s before the
+drone passes its closest point. MQTT-SN, MQTT for Sensor Networks, carries
+the sensor publications over UDP on an ad hoc IEEE 802.11 link. A publication
+carries a short topic identifier. The drone's gateway maps that identifier to
+the MQTT topic name and forwards the sample to an onboard MQTT broker. A
+subscriber on each topic records that sensor's deliveries.
+[MQTT-SN client](../../../src/miot/applications/mqttsn/MqttSnClient.cc) · [MQTT-SN gateway](../../../src/miot/applications/mqttsn/MqttSnGateway.cc)
+
+In `Discovery`, a sensor broadcasts `SEARCHGW` after a random delay of up
+to 0.8 s. The drone replies with `GWINFO`. The sensor opens a session with
+`CONNECT` and `CONNACK`, then obtains a topic identifier with `REGISTER`
+and `REGACK` before its first `PUBLISH`. The four-sample schedule starts
+when the session opens, with samples spaced 200 ms apart. For the fourth
+sensor, the first sample arrives at 12.299 s. Its second publication starts
+at about 12.497 s, after the radio contact ends.
+
+## What preconfiguration buys
+
+In `Connectionless`, the sensor already knows the gateway address and
+both sides know the topic identifier. The fourth sensor sends immediately
+at 11.6 s and fits all four publications into the same contact. MQTT-SN
+quality of service (QoS) −1 avoids session setup and has no MQTT-SN
+acknowledgement for successful delivery. Discovery can find a gateway and
+establish topic bindings at runtime. Connectionless operation trades that
+flexibility for more time to publish when contact is brief.
+
+## Count the setup packets in Qtenv
+
+![The fourth sensor transmits to the drone. The medium also distributes the signal to the other field radios.](qtenv-drone.png)
+
+This `Connectionless` capture uses a fixed layout to show the radios.
+The replay shows the simulated flight path. Filter the packet view to `sensor[3]` and
+`drone` during the fourth contact.
+
+<a href="../replay/packets/discovery.png">
+  <img src="../replay/packets/discovery.png" alt="Discovery exchanges six setup messages before the first MQTT-SN publication at 12.299 s.">
+</a>
+
+**Discovery.** Read the `type` values in pairs. Types 1 and 2 find the
+gateway, 4 and 5 open the session, and 10 and 11 register the topic.
+Only the last row, type 12, sends a sample. Most of the time since the
+11.6 s wake-up elapsed **before** the first search at 12.296 s. The
+six setup packets themselves take only about 3 ms here.
+
+<a href="../replay/packets/direct.png">
+  <img src="../replay/packets/direct.png" alt="Connectionless sends four type 12 publications on predefined topic 4 between 11.6 and 12.2 s.">
+</a>
+
+**Connectionless.** All four rows are publications. `kind=1` selects
+the predefined identifier, here 4 for `sample/3`. The gateway maps it
+to the same topic that discovery bound dynamically to identifier 1.
+
+## How long is the contact?
+
+The replay uses INET mobility positions, MQTT-SN packet timings, and actual
+subscriber deliveries. The 12 m unit-disk radio gives about 0.9 to 1.1 s
+of contact per sensor under the specified path. Those windows are properties
+of the modelled geometry and range.

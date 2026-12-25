@@ -87,6 +87,15 @@ dd {margin:0;font-variant-numeric:tabular-nums;font-weight:650;text-align:right}
 details {margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:12px 18px}
 summary {cursor:pointer;font-weight:600}
 summary span {font-weight:400;color:var(--muted);font-size:.85rem;margin-left:12px}
+#packets[open] {background:var(--card);padding-bottom:20px}
+#packets figure {margin:20px 0 0}
+#packets figcaption {color:#c3d2e3;max-width:85ch;line-height:1.6;margin-bottom:12px}
+#packets strong {color:var(--sea);margin-right:.7em}
+#packets figure a {display:block;overflow:auto;cursor:zoom-in;border-radius:6px}
+#packets img {display:block;width:100%;min-width:920px}
+.packet-note {color:var(--muted);font-size:.85rem;margin:14px 0 8px}
+#guide {color:var(--sea);font-weight:600}
+#guide:hover {text-decoration:underline}
 #records section {max-height:300px;overflow:auto}
 #records h3 {color:var(--ink);font-size:1rem;margin:14px 0 6px}
 #records button {display:flex;width:100%;background:none;border:none;border-top:1px solid var(--line);padding:6px 0;text-align:left;gap:18px;font-weight:400}
@@ -139,4 +148,5 @@ code {color:var(--sea);overflow-wrap:anywhere}
   .intro {font-size:.94rem}
   .headrow,.bottom {flex-wrap:wrap}
   .findings {gap:17px}
+  summary span {display:block;margin:4px 0 0}
 }

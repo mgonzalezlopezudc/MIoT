@@ -2,60 +2,93 @@ const catalog = {
   stadium: {
     title:'The stadium light show', protocol:'MQTT', still:2.646, key:2.651,
     question:'If every wristband receives the cue, why does the crowd light up in a wave?',
+    captures:[
+      ["cue", "Immediate", "The controller publishes once on arena/cue. Events #3569 and #3576 show the two Ethernet hops to the MQTT broker. It supplies a copy for each subscribed wristband. Three of the 24 copies appear below. The switch sends them within a millisecond of each other, but the links add different delays. The timestamp in the cue lets the wristbands wait for the same beat."]
+    ],
     watch:'Look at the second beat. In A, the first sector turns pink while the far side is still blue. In B, each wristband holds the cue until its local clock reaches the target. Step through the events to see the last arrivals before the flash.',
     limits:'Both runs deliver the same 72 MQTT messages over the same uneven links. Each bank of seats represents one of 24 receivers. The replay applies local timer errors of up to 1.2 ms and slows down near each beat.'
   },
   fire: {
     title:'The missing fire alarms', protocol:'IEEE 802.15.4  /  6LoWPAN', still:4.7, key:6.25,
     question:'Four sensors spot the same fire front. Should they all report at once?',
+    captures:[
+      ["alarm", "Staggered", "6LoWPAN lets one 100-byte UDP alarm travel over a radio with a 127-byte frame limit. Look for FRAG1 and FRAGN with the same tag. Each frame gets its own radio acknowledgment. Only after both fragments arrive can the gateway deliver the alarm. Staggering gives each sender time to complete both transmissions."]
+    ],
     watch:'Every two seconds the front reaches another row. Gold sensors have detected fire. They turn green when the gateway knows. In B, each sensor waits an extra 50 ms compared with its neighbour. Count the gaps left in A after the third row.',
     limits:'Each sensor sends one 100-byte UDP alarm. The radio gets one channel assessment and no frame retries. The straight front is prescribed. Results describe this deliberately tight retry budget and one random seed.'
   },
   port: {
     title:'The cold chain blind spot', protocol:'MQTT  /  QoS 1', still:4.65, key:7.3,
     question:'A container is cold again when the monitor reconnects. Did it ever get warm?',
+    captures:[
+      ["retained", "Latest", "The MQTT broker retains the most recent reading. After reconnection it acknowledges the new subscription (type 9) and sends a single publication (type 3). The 36-byte message carries 4.1 °C."],
+      ["queued", "Persistent", "The broker kept the subscription and queued both readings during the outage. Event #627 hands the 41-byte peak and the 36-byte recovery to TCP together. The monitor can now see the earlier 12 °C excursion."]
+    ],
     watch:'The sensor publishes 12 °C during the outage. After reconnection, compare the dots in the shaded interval. A fresh subscription gets the last retained value. The persistent subscription also recovers the queued peak.',
     limits:'The simulation follows three readings from one refrigerated container. A dot in the Seen row is placed at the original sample’s publication time once it arrives. The crane illustrates the setting. The monitor outage is scripted.'
   },
   conveyor: {
     title:'The conveyor belt race', protocol:'IEEE 802.15.4  /  GTS', still:1.55, key:2.89,
     question:'Will a reserved radio slot get the sorting decision to the diverter in time?',
+    captures:[
+      ["polling", "Poll", "The coordinator buffers the decision so the scanner can request it when ready. Look for COMMAND at #135 between the scan and the reply. The link is quiet and the decision follows promptly."],
+      ["reserved", "ReservedSlots", "A reserved slot gives the scanner a predictable opportunity to transmit without competing for the channel. The acknowledgment at #194 confirms the scan, but the reply slot has already passed. The intervening beacon at #208 explains the wait."]
+    ],
     watch:'Check parcel 2 in B. Its 50 ms deadline passes before the reply. The reserved downlink slot falls before the uplink, so the reply has to wait for the next beacon. The quiet link lets A collect its reply promptly by polling.',
     limits:'Each run repeats 12 scanner exchanges. The strip measures time from each scan, with the travel limit in amber. The runs start parcels at different times because each exchange includes a fresh network join. Deadlines of 10, 50 and 180 ms are applied in replay.'
   },
   greenhouse: {
     title:'A greenhouse between polls', protocol:'CoAP  /  Observe', still:7.5, key:7.5,
     question:'Can a brief burst of heat disappear between two temperature checks?',
+    captures:[
+      ["observe", "Observe", "A single CoAP subscription lets the controller react between polls. Follow message ID 15430 from the probe’s PUT to the server’s acknowledgment. A second ID, 33524, pairs the change notification with the controller’s acknowledgment. Each packet appears on both sides of the switch."]
+    ],
     watch:'From 6.1 to 8.2 s, the probe reads 30 °C. The next four-second poll comes too late. In B, CoAP Observe delivers a change notification and the vent opens. The lines at the bottom compare probe and controller readings. Green covers amber when they agree.',
     limits:'The controller opens at 28 °C and closes at 25 °C. Its decisions follow the client’s actual message arrivals. The same temperature schedule drives both runs, independent of vent position.'
   },
   drone: {
     title:'One pass over the fields', protocol:'MQTT-SN  /  Wi-Fi', still:9.18, key:15.8,
     question:'How many samples can a drone collect before it flies out of range?',
+    captures:[
+      ["discovery", "Discovery", "MQTT-SN can find a gateway and bind a topic at runtime. The fourth sensor, sensor[3], wakes at 11.6 s and waits until 12.296 s to search. Setup then takes about 3 ms. The first six rows cover discovery, connection and registration. The final row carries a sample."],
+      ["direct", "Connectionless", "With the gateway address and topic identifier already known, the same sensor starts sending at 11.6 s. All four packets are publications (type 12). QoS −1 saves setup time and gives the sender no MQTT-SN delivery confirmation."]
+    ],
     watch:'Each sensor has four samples. In A, discovery and connection setup use some of the contact window. In B, sensors know the gateway address and topic identifiers in advance. Watch which counters reach four before the aircraft moves on.',
     limits:'The drone follows a recorded INET path at 20 m/s. The oval shows a 12 m radio radius on a map with different scales along and across the flight path. Connectionless QoS −1 sends without an application acknowledgement.'
   },
   blackout: {
     title:'When the street goes silent', protocol:'MQTT  /  Last Will', still:1.25, key:7,
     question:'Eight lamps lose contact together. How long does the control room stay unaware?',
+    captures:[
+      ["wills", "ShortKeepAlive", "A lamp with a broken link cannot report its own outage. The MQTT broker publishes its stored Will when the keepalive deadline expires. Follow the first two Wills (type 3) and their acknowledgments (type 4) using identifiers 1 and 2. They alert control about 150 ms apart because the lamps connected at different times."]
+    ],
     watch:'The beams go out together at 1.5 s. A red ring appears when control receives the broker’s offline message, called a Will. The broker infers failure sooner with a short keepalive. After 20 s watch the clients reconnect.',
     limits:'A beam represents the state of a communication link. The simulation corrupts outbound frames while the lights retain power. Green rings show a local connection. Reconnection does not by itself tell the controller that the lamp is back.'
   },
   firmware: {
     title:'The overnight update', protocol:'CoAP  /  DTLS  /  6LoWPAN', still:.34, key:.351,
     question:'Can sending blocks that need four radio fragments actually finish sooner?',
+    captures:[
+      ["frames", "LargeBlocks", "CoAP Block2 lets the client request the image in pieces. Here one 256-byte block needs four 6LoWPAN fragments. Match each DATA frame from node 1 to an ACK from node 0 with the same sequence number (DSN). Two such blocks still need fewer request and response exchanges than sixteen small blocks."]
+    ],
     watch:'Each mark below the meter is a radio transmission. Small blocks avoid fragmentation, but the client requests 16 of them. Two large blocks carry the same 512 bytes. See which meter finishes first and count the exchanges it saves.',
     limits:'One meter downloads a synthetic image over a preconfigured IEEE 802.15.4 link. The clock includes modeled DTLS setup. The lower strip starts at the request and covers both radios, including link acknowledgements. Installation is outside the experiment.'
   },
   river: {
     title:'A flood warning downstream', protocol:'MQTT', still:14.5, key:10.1,
     question:'How much warning can the town gain if gauges sample faster as the river rises?',
+    captures:[
+      ["stage", "Adaptive", "MQTT routes readings by topic, so the upstream gauge can change its sampling rate without changing the dashboard’s subscription. Each group of four hops carries one stage/0 publication. The 2.5 m sample and the 3.0 m warning sample leave a second apart. Earlier sampling accounts for the extra warning time."]
+    ],
     watch:'A gauge reaching 3 m should trigger a warning. A samples every six seconds. B speeds up to one-second intervals while the water rises from 2 m. Compare the warning lead at the bridge and the number of reports needed to gain it.',
     limits:'The river follows a prescribed wave with four seconds between stations. G1–G3 show the latest reports delivered to the dashboard. The town shows its local level. The sampling schedules were calculated for this wave in advance.'
   },
   parking: {
     title:'The last parking space', protocol:'MQTT', still:8.45, key:8.8,
     question:'What happens when the overhead sign is one car behind?',
+    captures:[
+      ["occupancy", "EventDriven", "The sign subscribes to parking/+/status once for all three spaces. When space 1 fills up, the sensor sends a publication (type 3) with identifier 2. The MQTT broker forwards it with identifier 4. Each acknowledgment (type 4) refers to just one connection. Reporting the change immediately keeps the sign current for the next driver."]
+    ],
     watch:'At 8 s, all three monitored bays are taken. A still advertises space 3. B received the change as it happened. The yellow car illustrates the latest driver’s choice. A red arrow marks a wasted trip.',
     limits:'Four independent drivers pick the lowest-numbered space advertised as free. A samples every five seconds. B sends each change. The replay checks each choice against the same scripted occupancy. The drivers do not reserve or occupy a bay.'
   }
@@ -119,6 +152,28 @@ function frame(wall) {
   }
   requestAnimationFrame(frame);
 }
+function showCaptures(id) {
+  $('packets').open=false;
+  $('captures').replaceChildren();
+  for(const [name,config,description] of catalog[id].captures) {
+    const figure=document.createElement('figure');
+    const caption=document.createElement('figcaption');
+    const label=document.createElement('strong');
+    label.textContent=config;
+    caption.append(label,description);
+    const link=document.createElement('a');
+    const image=document.createElement('img');
+    image.alt=catalog[id].title+' · '+config+' packet traffic in Qtenv';
+    image.loading='lazy';
+    link.href=image.src='packets/'+name+'.png';
+    link.target='_blank';
+    link.rel='noopener';
+    link.append(image);
+    figure.append(caption,link);
+    $('captures').append(figure);
+  }
+  $('guide').href='../'+id+'/'+$('guide').dataset.page;
+}
 function details(id) {
   scene=id;pair=traces[id];duration=Math.max(...pair.map(r=>r.duration));
   const data=catalog[id],index=ids.indexOf(id);
@@ -130,6 +185,7 @@ function details(id) {
   for(const name of ['title','question','watch','limits']) $(name).textContent=data[name];
   $('panels').replaceChildren();$('records').replaceChildren();$('results').replaceChildren();
   $('log').open=false;
+  showCaptures(id);
   const ticks=$('ticks').getContext('2d');
   ticks.clearRect(0,0,1500,34);
   $('seek').max=duration;

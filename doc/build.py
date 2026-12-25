@@ -159,6 +159,9 @@ def main():
             return status
         replay = Path("showcases/applications/replay")
         shutil.copytree(source / replay, result / replay)
+        # The gallery also runs from a checkout, where the guides are Markdown.
+        gallery = result / replay / "index.html"
+        gallery.write_text(gallery.read_text().replace('data-page="README.md"', 'data-page="README.html"'))
         if not args.manual_only:
             inet = Path(os.environ.get("INET_ROOT", ROOT.parent / "inet-4.8.0")).resolve()
             build_api(work, result, inet)
