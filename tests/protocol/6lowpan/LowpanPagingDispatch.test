@@ -8,10 +8,10 @@ opaque FRAGN data; the same unknown EET crosses real A-B-C then drops at final.
 #include "inet/common/InitStages.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 using namespace inet;
@@ -27,7 +27,7 @@ class PagingCheck : public cSimpleModule, public cListener
     int scenario=0,delivered[3]{},forwarded=0,radioForwarded=0,reassembled=0,fragments=0,expirations=0,directAC=0;
     int dropNodes[3]{},tx[3]{};
     cModule *nic[3]{};
-    Ieee802154Address address[3]{Ieee802154Address("0102030405060708"),Ieee802154Address("1112131415161718"),Ieee802154Address("2122232425262728")};
+    LowpanAddress address[3]{LowpanAddress("0102030405060708"),LowpanAddress("1112131415161718"),LowpanAddress("2122232425262728")};
     std::vector<uint8_t> ip(int size=44,bool multicast=false,int protocol=59) {
         std::vector<uint8_t> bytes(size,0x5a);std::vector<uint8_t> h{0x60,0,0,0,uint8_t((size-40)>>8),uint8_t(size-40),uint8_t(protocol),64,
             0xfe,0x80,0,0,0,0,0,0,3,2,3,4,5,6,7,8,
@@ -124,13 +124,13 @@ class PagingCheck : public cSimpleModule, public cListener
             const auto& input=inputs.at(action);auto packet=new Packet(("input-"+std::to_string(action)).c_str());
             if(!input.wire.empty())packet->insertAtBack(makeShared<BytesChunk>(input.wire));
             auto boundary=check_and_cast<LowpanNativeBoundary *>(nic[input.sender]->getSubmodule("boundary"));
-            Ieee802154AddressReq request;request.setSrcAddress(address[input.sender]);request.setDestAddress(input.destination<0?Ieee802154Address("ffff"):address[input.destination]);request.setSrcPanId(4660);request.setDestPanId(4660);
+            LowpanAddressReq request;request.setSrcAddress(address[input.sender]);request.setDestAddress(input.destination<0?LowpanAddress("ffff"):address[input.destination]);request.setSrcPanId(4660);request.setDestPanId(4660);
             *packet->addTag<LowpanTransmissionReq>()=*boundary->prepareTransmission(request);packet->addTag<PacketProtocolTag>()->setProtocol(&lowpanProtocol);boundary->pushPacket(packet,boundary->gate("in"));return;
         }
         auto packet=check_and_cast<Packet *>(message);int node=message->getArrivalGate()->getIndex();
         if(scenario==1){ASSERT(delivered[1]<int(completed.size()) && packet->peekDataAsBytes()->getBytes()==completed[delivered[1]]);}
         else{int item=std::stoi(std::string(packet->getName()).substr(6));ASSERT(!inputs.at(item).expected.empty() && packet->peekDataAsBytes()->getBytes()==inputs[item].expected);received.insert(item);}
-        if(scenario==2 && node==2)ASSERT(packet->getTag<Ieee802154AddressInd>()->getSrcAddress()==address[1]);
+        if(scenario==2 && node==2)ASSERT(packet->getTag<LowpanAddressInd>()->getSrcAddress()==address[1]);
         delivered[node]++;delete packet;
     }
     void receiveSignal(cComponent *source,simsignal_t signal,cObject *object,cObject *details) override {
@@ -145,14 +145,14 @@ class PagingCheck : public cSimpleModule, public cListener
         if(signal==registerSignal("meshForwarded")){ASSERT(node==1);forwarded++;return;}
         if(signal==registerSignal("reassemblyCompleted")){reassembled++;return;}
         if(signal==registerSignal("fragmentReceived")){fragments++;return;}
-        if(signal==registerSignal("packetSentToUpper")){if(node==2 && check_and_cast<Packet *>(object)->getTag<Ieee802154AddressInd>()->getSrcAddress()==address[0])directAC++;return;}
+        if(signal==registerSignal("packetSentToUpper")){if(node==2 && check_and_cast<Packet *>(object)->getTag<LowpanAddressInd>()->getSrcAddress()==address[0])directAC++;return;}
         auto packet=check_and_cast<physicallayer::ITransmission *>(object)->getPacket();auto header=packet->peekAtFront<Ieee802154FrameHeader>();if(header->getFrameControl()==2)return;tx[node]++;
         if(scenario==2 && node==1){
             int item=std::stoi(std::string(packet->getName()).substr(6));ASSERT(item<3 || item==6);
             auto expected=inputs.at(item).wire;int prefix=item==1?1:item==2?2:0;expected[prefix]=(expected[prefix]&0xf0)|1;
             auto bytes=packet->peekDataAsBytes()->getBytes();ASSERT(bytes.size()==expected.size()+size_t(header->getChunkLength().get<B>())+2);
             ASSERT(std::equal(expected.begin(),expected.end(),bytes.begin()+header->getChunkLength().get<B>()));
-            ASSERT(header->getSourceAddress()==address[1] && header->getDestinationAddress()==(item==6?Ieee802154Address("ffff"):address[2]));radioForwarded++;
+            ASSERT(header->getSourceAddress()==address[1] && header->getDestinationAddress()==(item==6?LowpanAddress("ffff"):address[2]));radioForwarded++;
         }
     }
     void receiveSignal(cComponent *,simsignal_t,long value,cObject *) override {expirations+=value;expiryTimes.push_back(simTime());}
@@ -173,8 +173,8 @@ Define_Module(PagingCheck);
 @namespace(inet::protocoltest);
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple PagingCheck {parameters: int scenario;gates: input in[3];}
 module PagingNode {

@@ -5,8 +5,8 @@ piggybacked ACK replay, peer-scoped (endpoint, MID) keys, half-open
 EXCHANGE_LIFETIME (247s) boundary, and duplicate separate CON response handling.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -218,7 +218,7 @@ Define_ProtocolTest(coap_duplicate_suppression)
 EV << "coap_duplicate_suppression compiled\n";
 
 %file: DupCountCoapServer.ned
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapServer;
 
 simple DupCountCoapServer extends CoapServer
 {
@@ -227,7 +227,7 @@ simple DupCountCoapServer extends CoapServer
 }
 
 %file: DupTestClient.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple DupTestClient extends CoapClient
 {

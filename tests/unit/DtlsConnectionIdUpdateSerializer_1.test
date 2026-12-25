@@ -4,7 +4,7 @@ Independent octet oracles for CID update/request bodies and truncated vectors.
 #include "../DtlsTestAssertions.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
 using namespace inet;
 using namespace inet::dtls;
 %activity:

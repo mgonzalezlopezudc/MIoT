@@ -6,6 +6,8 @@ atomic version/ownership updates, deadlines, host admission independence and res
 %extraargs: -r 0..16
 
 %file: ContextCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -15,9 +17,9 @@ atomic version/ownership updates, deadlines, host admission independence and res
 #include "inet/common/lifecycle/ILifecycle.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
@@ -47,7 +49,7 @@ class ContextCheck : public cSimpleModule, public cListener
     int scenario=0,wireRa=0,wireRs=0,accepted=0,rejected=0,hostUdp=0,routerUdp=0,stateful=0,checks=0;
     int hostRouterDiscoveries=0,hostAdmissionRejections=0,goldenOptions=0;
     uint32_t version=0x12345678;
-    uint32_t initialRetransTimer=0;
+    simtime_t initialRetransTimer;
     simtime_t installed,cutoff,receiveCutoff,authorityCutoff,refreshRequest,expectedRefresh;
     bool expiryChecked=false,backoffRetired=false,capacityRetired=false;
     int preservedFragments=0,invalidatedFragments=0,fragmentDrops=0,zeroExports=0;
@@ -73,7 +75,7 @@ class ContextCheck : public cSimpleModule, public cListener
         bool left=router||hostOther;auto source=Ipv6Address(left?"fe80::211:2233:4455:6604":"fe80::211:2233:4455:6605");
         if(alias)source=Ipv6Address(0xfe800000,0,0,0x100+alias);
         auto destination=(hostOther?secondHost:router?up:host)->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress();
-        auto native=Ieee802154Address(left?"0011223344556604":"0011223344556605");
+        auto native=LowpanAddress(left?"0011223344556604":"0011223344556605");
         std::vector<uint8_t> bytes{134,0,0,0,64,0,uint8_t(routerLifetime>>8),uint8_t(routerLifetime),0,0,0,0,0,0,0,0,1,2};
         for(int i=0;i<8;i++)bytes.push_back(native.getInt()>>(8*(7-i)));bytes.insert(bytes.end(),6,0);
         if(malformed==3){bytes[14]=0x0f;bytes[15]=0xa0;}
@@ -81,7 +83,7 @@ class ContextCheck : public cSimpleModule, public cListener
         if(pio){std::vector<uint8_t> option{3,4,64,0x40,0,0,0,100,0,0,0,50,0,0,0,0};if(scenario==11){option[6]=0x27;option[7]=0x10;option[10]=0x1f;option[11]=0x40;}auto prefix=address(Ipv6Address(other || malformed==3?"2001:db8:bad::":"2001:db8:8::"));option.insert(option.end(),prefix.begin(),prefix.end());bytes.insert(bytes.end(),option.begin(),option.end());}
         if(abro){std::vector<uint8_t> option{35,3,uint8_t(serial>>8),uint8_t(serial),uint8_t(serial>>24),uint8_t(serial>>16),uint8_t(authorityMinutes>>8),uint8_t(authorityMinutes)};auto a=address(other?second:authority);option.insert(option.end(),a.begin(),a.end());bytes.insert(bytes.end(),option.begin(),option.end());if(malformed==2)bytes.insert(bytes.end(),option.begin(),option.end());}
         bytes=checksum(source,destination,bytes,58,2);std::vector<uint8_t> ip{0x60,0,0,0,uint8_t(bytes.size()>>8),uint8_t(bytes.size()),58,255};auto a=address(source),b=address(destination);ip.insert(ip.end(),a.begin(),a.end());ip.insert(ip.end(),b.begin(),b.end());ip.insert(ip.end(),bytes.begin(),bytes.end());
-        auto packet=new Packet("literal-authority-ra",makeShared<BytesChunk>(ip));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);auto request=packet->addTag<Ieee802154AddressReq>();request->setSrcAddress(native);request->setDestAddress(Ieee802154Address(hostOther?"0011223344556607":router?"0011223344556603":"0011223344556601"));request->setSrcPanId(left?4660:4661);request->setDestPanId(left?4660:4661);sendDirect(packet,getModuleByPath(left?"^.peerA.nic":"^.peerB.nic")->gate("upperLayerIn"));
+        auto packet=new Packet("literal-authority-ra",makeShared<BytesChunk>(ip));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);auto request=packet->addTag<LowpanAddressReq>();request->setSrcAddress(native);request->setDestAddress(LowpanAddress(hostOther?"0011223344556607":router?"0011223344556603":"0011223344556601"));request->setSrcPanId(left?4660:4661);request->setDestPanId(left?4660:4661);sendDirect(packet,getModuleByPath(left?"^.peerA.nic":"^.peerB.nic")->gate("upperLayerIn"));
     }
     void udp(bool toHost) {
         auto source=toHost?routerGlobal:automatic,destination=toHost?automatic:routerGlobal;
@@ -90,7 +92,7 @@ class ContextCheck : public cSimpleModule, public cListener
     void solicitOrigin() {
         auto source=Ipv6Address("fe80::211:2233:4455:6604");auto destination=Ipv6Address::ALL_ROUTERS_2;
         std::vector<uint8_t> bytes{133,0,0,0,0,0,0,0,1,2,0,0x11,0x22,0x33,0x44,0x55,0x66,4,0,0,0,0,0,0};bytes=checksum(source,destination,bytes,58,2);
-        std::vector<uint8_t> ip{0x60,0,0,0,0,uint8_t(bytes.size()),58,255};auto a=address(source),b=address(destination);ip.insert(ip.end(),a.begin(),a.end());ip.insert(ip.end(),b.begin(),b.end());ip.insert(ip.end(),bytes.begin(),bytes.end());auto packet=new Packet("origin-probe-rs",makeShared<BytesChunk>(ip));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);auto req=packet->addTag<Ieee802154AddressReq>();req->setSrcAddress(Ieee802154Address("0011223344556604"));req->setDestAddress(Ieee802154Address("ffff"));req->setSrcPanId(4660);req->setDestPanId(4660);sendDirect(packet,getModuleByPath("^.peerA.nic")->gate("upperLayerIn"));
+        std::vector<uint8_t> ip{0x60,0,0,0,0,uint8_t(bytes.size()),58,255};auto a=address(source),b=address(destination);ip.insert(ip.end(),a.begin(),a.end());ip.insert(ip.end(),b.begin(),b.end());ip.insert(ip.end(),bytes.begin(),bytes.end());auto packet=new Packet("origin-probe-rs",makeShared<BytesChunk>(ip));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);auto req=packet->addTag<LowpanAddressReq>();req->setSrcAddress(LowpanAddress("0011223344556604"));req->setDestAddress(LowpanAddress("ffff"));req->setSrcPanId(4660);req->setDestPanId(4660);sendDirect(packet,getModuleByPath("^.peerA.nic")->gate("upperLayerIn"));
     }
     void fragment(int tag,bool first) {
         std::vector<uint8_t> payload{uint8_t(first?0xc0:0xe0),80,uint8_t(tag>>8),uint8_t(tag)};
@@ -99,7 +101,7 @@ class ContextCheck : public cSimpleModule, public cListener
         std::vector<uint8_t> frame{0x41,0xdc,uint8_t(directSequence++),0x35,0x12,1,0x66,0x55,0x44,0x33,0x22,0x11,0,5,0x66,0x55,0x44,0x33,0x22,0x11,0};frame.insert(frame.end(),payload.begin(),payload.end());auto crc=crc16_ccitt(frame);frame.push_back(crc);frame.push_back(crc>>8);sendDirect(new Packet("context-fragment",makeShared<BytesChunk>(frame)),host->getSubmodule("mac")->gate("lowerLayerIn")->getPathStartGate());
     }
     void cutoffProbe() {
-        auto source=automatic,destination=Ipv6Address("2001:db8:1:0:211:2233:4455:6605");std::vector<uint8_t> ip{0x60,0,0,0,0,8,59,64};auto a=address(source),b=address(destination);ip.insert(ip.end(),a.begin(),a.end());ip.insert(ip.end(),b.begin(),b.end());ip.insert(ip.end(),8,0);auto packet=new Packet("cutoff-compression-probe",makeShared<BytesChunk>(ip));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);auto req=packet->addTag<Ieee802154AddressReq>();req->setSrcAddress(Ieee802154Address("0011223344556601"));req->setDestAddress(Ieee802154Address("0011223344556605"));req->setSrcPanId(4661);req->setDestPanId(4661);sendDirect(packet,host->gate("upperLayerIn")->getPathStartGate());
+        auto source=automatic,destination=Ipv6Address("2001:db8:1:0:211:2233:4455:6605");std::vector<uint8_t> ip{0x60,0,0,0,0,8,59,64};auto a=address(source),b=address(destination);ip.insert(ip.end(),a.begin(),a.end());ip.insert(ip.end(),b.begin(),b.end());ip.insert(ip.end(),8,0);auto packet=new Packet("cutoff-compression-probe",makeShared<BytesChunk>(ip));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);auto req=packet->addTag<LowpanAddressReq>();req->setSrcAddress(LowpanAddress("0011223344556601"));req->setDestAddress(LowpanAddress("0011223344556605"));req->setSrcPanId(4661);req->setDestPanId(4661);sendDirect(packet,host->gate("upperLayerIn")->getPathStartGate());
     }
     void graceProbe() {
         std::vector<uint8_t> frame{0x41,0xdc,uint8_t(directSequence++),0x35,0x12,1,0x66,0x55,0x44,0x33,0x22,0x11,0,5,0x66,0x55,0x44,0x33,0x22,0x11,0,0x7a,0xf3,0x50,59,1,2,3,4,5,6,7,8};auto crc=crc16_ccitt(frame);frame.push_back(crc);frame.push_back(crc>>8);sendDirect(new Packet("context-grace-probe",makeShared<BytesChunk>(frame)),host->getSubmodule("mac")->gate("lowerLayerIn")->getPathStartGate());
@@ -150,8 +152,8 @@ class ContextCheck : public cSimpleModule, public cListener
         if(std::string(packet->getName())=="context-grace-probe" && signal==registerSignal("datagramCompleted")){graceReceived++;return;}
         auto ip=packet->peekAtFront<Ipv6Header>();if(ip->getProtocolId()!=IP_PROT_IPv6_ICMP)return;
         auto type=packet->peekDataAt<BytesChunk>(B(40),B(1))->getBytes()[0];if(type==133){wireRs++;if(component==host->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted") && simTime()>SimTime(40))refreshRequest=simTime();return;}if(type!=134)return;wireRa++;
-        auto copy=packet->dup();copy->popAtFront<Ipv6Header>();auto addresses=copy->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(copy));auto ra=copy->peekAtFront<Ipv6RouterAdvertisement>();const Ipv6NdOption *abro=nullptr;for(size_t i=0;i<ra->getOptions().getOptionArraySize();i++){auto option=ra->getOptions().getOption(i);if(int(option->getType())==35){if(signal==registerSignal("datagramAccepted"))ASSERT(!abro);abro=option;}if(int(option->getType())==34 && component==down->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted")){forwardedMinutes.push_back((uint8_t(option->getPaddingBytes(4))<<8)|uint8_t(option->getPaddingBytes(5)));if(scenario==16){ASSERT((uint8_t(option->getPaddingBytes(1))&0xe0)==0 && option->getPaddingBytes(2)==0 && option->getPaddingBytes(3)==0);if(uint8_t(option->getPaddingBytes(0))>64){ASSERT(option->getOptionLength()==3);length3Forwarded++;}}}if(auto pio=dynamic_cast<const Ipv6NdPrefixInformation *>(option))if(component==down->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted"))forwardedPrefixSeconds.push_back(pio->getValidLifetime());}
-        if(abro && component==origin->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted")){uint32_t v=(uint32_t(uint8_t(abro->getPaddingBytes(2)))<<24)|(uint32_t(uint8_t(abro->getPaddingBytes(3)))<<16)|(uint32_t(uint8_t(abro->getPaddingBytes(0)))<<8)|uint8_t(abro->getPaddingBytes(1));originVersions.push_back(v);lastOriginAdvertisement=simTime();std::cout<<"origin-version="<<v<<" time="<<simTime()<<" prefixes="<<origin->getProtocolData<Ipv6InterfaceData>()->getNumAdvPrefixes()<<'\n';for(size_t i=0;i<ra->getOptions().getOptionArraySize();i++){auto option=ra->getOptions().getOption(i);if(int(option->getType())==34 && option->getPaddingBytes(4)==0 && option->getPaddingBytes(5)==0)zeroExports++;}}
+        auto copy=packet->dup();copy->popAtFront<Ipv6Header>();auto addresses=copy->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(copy));auto ra=copy->peekAtFront<Ipv6RouterAdvertisement>();const Ipv6NdOption *abro=nullptr;for(size_t i=0;i<ra->getOptions().getOptionArraySize();i++){auto option=ra->getOptions().getOption(i);if(getNdOptionType(option)==35){if(signal==registerSignal("datagramAccepted"))ASSERT(!abro);abro=option;}if(getNdOptionType(option)==34 && component==down->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted")){forwardedMinutes.push_back((uint8_t(option->getPaddingBytes(4))<<8)|uint8_t(option->getPaddingBytes(5)));if(scenario==16){ASSERT((uint8_t(option->getPaddingBytes(1))&0xe0)==0 && option->getPaddingBytes(2)==0 && option->getPaddingBytes(3)==0);if(uint8_t(option->getPaddingBytes(0))>64){ASSERT(option->getOptionLength()==3);length3Forwarded++;}}}if(auto pio=dynamic_cast<const Ipv6NdPrefixInformation *>(option))if(component==down->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted"))forwardedPrefixSeconds.push_back(pio->getValidLifetime());}
+        if(abro && component==origin->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted")){uint32_t v=(uint32_t(uint8_t(abro->getPaddingBytes(2)))<<24)|(uint32_t(uint8_t(abro->getPaddingBytes(3)))<<16)|(uint32_t(uint8_t(abro->getPaddingBytes(0)))<<8)|uint8_t(abro->getPaddingBytes(1));originVersions.push_back(v);lastOriginAdvertisement=simTime();std::cout<<"origin-version="<<v<<" time="<<simTime()<<" prefixes="<<origin->getProtocolData<Ipv6InterfaceData>()->getNumAdvPrefixes()<<'\n';for(size_t i=0;i<ra->getOptions().getOptionArraySize();i++){auto option=ra->getOptions().getOption(i);if(getNdOptionType(option)==34 && option->getPaddingBytes(4)==0 && option->getPaddingBytes(5)==0)zeroExports++;}}
         if(abro && component==origin->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted") && scenario==0){auto raw=copy->peekDataAsBytes()->getBytes();const std::vector<uint8_t> expectedAbro{0x23,3,0x56,0x78,0x12,0x34,0,2,0x20,1,0x0d,0xb8,0,0,0,0,0,0,0,0,0,0,0,0x0a};std::vector<uint8_t> expectedContext{0x22,2,0x40,0x15,0,0,0,uint8_t(std::floor((240-simTime().dbl())/60)),0x20,1,0x0d,0xb8,0,1,0,0};ASSERT(std::search(raw.begin(),raw.end(),expectedAbro.begin(),expectedAbro.end())!=raw.end());ASSERT(std::search(raw.begin(),raw.end(),expectedContext.begin(),expectedContext.end())!=raw.end());goldenOptions++;}
         if(component==down->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted") && ip->getDestAddress().isMulticast()){if(!multicastTimes.empty())ASSERT(simTime()-multicastTimes.back()>=SimTime(10));multicastTimes.push_back(simTime());}
         delete copy;
@@ -211,7 +213,7 @@ class ContextCheck : public cSimpleModule, public cListener
         if(kind==73)literal(false,true,version+1,{{5,false,1}},1,false,false,2);
         if(kind==74){ASSERT(compress(host));checks++;}
         if(kind==75){ASSERT(host->getProtocolData<Ipv6InterfaceData>()->hasAddress(Ipv6Address("2001:db8:8:0:211:2233:4455:6601")));checks++;}
-        if(kind==76 || kind==77){ASSERT(!compress(host) && context(host)->validUntil<=simTime());ASSERT(host->getProtocolData<Ipv6InterfaceData>()->hasValidAddress(manual,simTime()));ASSERT(host->getProtocolData<Ipv6InterfaceData>()->hasValidAddress(Ipv6Address("2001:db8:8:0:211:2233:4455:6601"),simTime()));checks++;}
+        if(kind==76 || kind==77){ASSERT(!compress(host) && context(host)->validUntil<=simTime());ASSERT(hasValidAddress(host->getProtocolData<Ipv6InterfaceData>(), manual,simTime()));ASSERT(hasValidAddress(host->getProtocolData<Ipv6InterfaceData>(), Ipv6Address("2001:db8:8:0:211:2233:4455:6601"),simTime()));checks++;}
         if(kind==78)literal(false,true,1,{{5,true,1}},1,true);
         if(kind==79){ASSERT(compress(host));checks++;}
         if(kind==80){ASSERT(compress(up) && compress(down) && compress(host));checks++;}
@@ -281,8 +283,8 @@ Define_Module(ContextCheck);
 import inet.node.inet.StandardHost;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 import inet.common.scenario.ScenarioManager;
 import inet.applications.contract.IApp;

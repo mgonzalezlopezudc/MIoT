@@ -4,7 +4,7 @@ occupied. ACKs must unblock restoration, and only the final restoration SUBACK
 may release new queued publications. This isolates handler state, not TCP delivery.
 
 %file: capacity.cc
-#include "inet/applications/mqttsn/MqttSnGateway.h"
+#include "miot/applications/mqttsn/MqttSnGateway.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 namespace inet::mqttsntest {
 class RestorationGateway : public mqttsn::MqttSnGateway {
@@ -41,7 +41,7 @@ Define_Module(RestorationGateway);
 }
 
 %file: test.ned
-import inet.applications.mqttsn.MqttSnGateway;
+import miot.applications.mqttsn.MqttSnGateway;
 module RestorationGateway extends MqttSnGateway { parameters: @class(::inet::mqttsntest::RestorationGateway); }
 
 %activity:
@@ -49,7 +49,7 @@ EV << "Restoration capacity fixture compiled\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 100ms
 *.broker.numApps = 1

@@ -4,7 +4,7 @@ order follows send order across identifier wrap; allocation never reuses a live
 identifier; repeated PUBREC retains the PUBREL phase until PUBCOMP.
 
 %includes:
-#include "inet/applications/mqtt/MqttSession.h"
+#include "miot/applications/mqtt/MqttSession.h"
 
 %activity:
 using namespace inet;

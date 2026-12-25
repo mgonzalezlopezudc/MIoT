@@ -12,7 +12,7 @@ The test-only subclass exposes observations; no production timing or state is ch
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
 %file: client.h
-#include "inet/applications/mqttsn/MqttSnClient.h"
+#include "miot/applications/mqttsn/MqttSnClient.h"
 namespace inet::mqttsntest {
 class ObservedClient : public mqttsn::MqttSnClient {
   public:
@@ -32,7 +32,7 @@ class ObservedClient : public mqttsn::MqttSnClient {
 namespace inet::mqttsntest { Define_Module(ObservedClient); }
 
 %file: test.ned
-import inet.applications.mqttsn.MqttSnClient;
+import miot.applications.mqttsn.MqttSnClient;
 module ObservedClient extends MqttSnClient { parameters: @class(::inet::mqttsntest::ObservedClient); }
 
 %global:
@@ -53,7 +53,7 @@ EV << "Discovery candidate expiry fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 2.4s
 *.sensor.numApps = 1

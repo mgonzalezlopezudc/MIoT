@@ -4,7 +4,7 @@ unicast. The gateway's existing MQTT broker connection uses IPv4 independently.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 
 %file: setup.cc
@@ -35,7 +35,7 @@ Define_Module(StaticIpv6Setup);
 }
 
 %file: test.ned
-import inet.tests.mqttsn.MqttSnTestNetwork;
+import miot.tests.mqttsn.MqttSnTestNetwork;
 simple StaticIpv6Setup { parameters: @class(::inet::mqttsntest::StaticIpv6Setup); }
 network StaticIpv6Network extends MqttSnTestNetwork { submodules: ipv6Setup: StaticIpv6Setup; }
 

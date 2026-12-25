@@ -4,7 +4,7 @@ preservation and invalid input rejection, without enabling a native ND caller.
 
 %file: OwnedBindingCheck.cc
 #include "inet/common/InitStages.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
 namespace inet::protocoltest {
 using namespace lowpan;
 class OwnedBindingCheck : public cSimpleModule
@@ -13,7 +13,7 @@ class OwnedBindingCheck : public cSimpleModule
     int interfaceId=-1;
     cObject firstOwner,secondOwner;
     Ipv6Address learned{"2001:db8::1"},fixed{"2001:db8::2"};
-    Ieee802154Address first{"0011223344556601"},second{"0011223344556602"};
+    LowpanAddress first{"0011223344556601"},second{"0011223344556602"};
     bool checked=false;
   protected:
     int numInitStages() const override {return NUM_INIT_STAGES;}
@@ -38,7 +38,7 @@ class OwnedBindingCheck : public cSimpleModule
             try {
                 domain->installDynamicNeighbor(invalid==0?-1:interfaceId,
                     invalid==1?Ipv6Address("ff02::1"):learned,
-                    invalid==2?Ieee802154Address("0011223344556699"):second,
+                    invalid==2?LowpanAddress("0011223344556699"):second,
                     invalid==3?SIMTIME_ZERO:SimTime(6,SIMTIME_MS),invalid==4?nullptr:&firstOwner);
             }
             catch (const cRuntimeError&) {rejected=true;}
@@ -63,8 +63,8 @@ Define_Module(OwnedBindingCheck);
 @namespace(inet::protocoltest);
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple OwnedBindingCheck {}
 module OwnedBindingNode {

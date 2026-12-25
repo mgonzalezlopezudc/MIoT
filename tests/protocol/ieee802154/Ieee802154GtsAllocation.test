@@ -6,9 +6,9 @@ advertised descriptor over the PHY. Typed and raw packet modes are exercised.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154BeaconCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacObservations.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154BeaconCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacObservations.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/clock/contract/IClock.h"
@@ -66,7 +66,7 @@ Define_ProtocolTestProgram()
 EV << "GTS allocation fixture compiled\n";
 
 %file: GtsAllocationExercise.cc
-#include "inet/linklayer/ieee802154/Ieee802154MacObservations.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacObservations.h"
 #include <algorithm>
 #include <map>
 #include "inet/common/ModuleRefByPar.h"
@@ -76,12 +76,12 @@ EV << "GTS allocation fixture compiled\n";
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
-#include "inet/linklayer/ieee802154/Ieee802154Frame_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154BeaconCodec.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
+#include "miot/linklayer/ieee802154/Ieee802154Frame_m.h"
+#include "miot/linklayer/ieee802154/Ieee802154BeaconCodec.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/clock/contract/IClock.h"
@@ -868,9 +868,9 @@ Define_Module(GtsAllocationExercise);
 
 %file: GtsAllocationFixture.ned
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
-import inet.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
 import inet.mobility.static.StationaryMobility;
 import inet.clock.model.OscillatorBasedClock;
 import inet.networklayer.common.InterfaceTable;

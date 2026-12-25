@@ -4,11 +4,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-#include "inet/applications/coap/CoapProtocolPrinter.h"
+#include "miot/applications/coap/CoapProtocolPrinter.h"
 
-#include "inet/applications/coap/CoapHeaderSerializer.h"
-#include "inet/applications/coap/CoapHeader_m.h"
-#include "inet/applications/coap/CoapProtocol.h"
+#include "miot/applications/coap/CoapHeaderSerializer.h"
+#include "miot/applications/coap/CoapHeader_m.h"
+#include "miot/applications/coap/CoapProtocol.h"
 #include "inet/common/packet/printer/ProtocolPrinterRegistry.h"
 
 namespace inet {

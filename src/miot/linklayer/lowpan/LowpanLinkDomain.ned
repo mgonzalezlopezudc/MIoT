@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.linklayer.lowpan;
+package miot.linklayer.lowpan;
 
 // One static PAN on a dedicated compatibility medium. Paths in config are
 // relative to the network root; peers name interface, native and alias attributes,

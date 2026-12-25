@@ -1,3 +1,3 @@
-package inet.examples.coapdtls;
+package miot.examples.coapdtls;
 
 @license(LGPL);

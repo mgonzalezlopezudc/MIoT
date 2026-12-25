@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/ieee802154/Ieee802154FrameHeaderSerializer.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameHeader_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameFormat.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeaderSerializer.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameFormat.h"
 #include "inet/common/packet/serializer/ChunkSerializerRegistry.h"
 namespace inet {
 Register_Serializer(Ieee802154FrameHeader, Ieee802154FrameHeaderSerializer);
@@ -15,10 +15,10 @@ void Ieee802154FrameHeaderSerializer::serializeFields(MemoryOutputStream& stream
     if ((Ieee802154FrameFormat::getHeaderLength(control) < 0) ||
         header->getChunkLength() != B(Ieee802154FrameFormat::getHeaderLength(control)))
         throw cRuntimeError("Unsupported native IEEE 802.15.4 frame control or header length");
-    if (!ack && (header->getPanId() == 0xffff || header->getSourceAddress().getMode() != Ieee802154Address::EXTENDED ||
+    if (!ack && (header->getPanId() == 0xffff || header->getSourceAddress().getMode() != LowpanAddress::EXTENDED ||
         header->getSourceAddress().getInt() == UINT64_MAX ||
         (broadcast ? !header->getDestinationAddress().isBroadcast() :
-         header->getDestinationAddress().getMode() != Ieee802154Address::EXTENDED || header->getDestinationAddress().getInt() == UINT64_MAX)))
+         header->getDestinationAddress().getMode() != LowpanAddress::EXTENDED || header->getDestinationAddress().getInt() == UINT64_MAX)))
         throw cRuntimeError("Invalid native IEEE 802.15.4 address/PAN");
     stream.writeUint16Le(control);
     stream.writeByte(header->getSequenceNumber());
@@ -54,8 +54,8 @@ const Ptr<Chunk> Ieee802154FrameHeaderSerializer::deserializeFields(MemoryInputS
             destination |= uint64_t(stream.readByte()) << (8 * i);
         for (int i = 0; i < 8; i++)
             source |= uint64_t(stream.readByte()) << (8 * i);
-        header->setDestinationAddress(Ieee802154Address(broadcast ? Ieee802154Address::SHORT : Ieee802154Address::EXTENDED, destination));
-        header->setSourceAddress(Ieee802154Address(Ieee802154Address::EXTENDED, source));
+        header->setDestinationAddress(LowpanAddress(broadcast ? LowpanAddress::SHORT : LowpanAddress::EXTENDED, destination));
+        header->setSourceAddress(LowpanAddress(LowpanAddress::EXTENDED, source));
         if (header->getPanId() == 0xffff || source == UINT64_MAX ||
             (broadcast ? destination != 0xffff : destination == UINT64_MAX))
             header->markIncorrect();

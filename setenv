@@ -1,0 +1,39 @@
+# Source from Bash. INET_ROOT and OMNETPP_ROOT can override both defaults.
+_miot_activate() {
+    local -
+    set +u
+    local project inet omnet dir quiet sourced varname __root_dir
+    project=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || return 1
+    omnet=${OMNETPP_ROOT:-${__omnetpp_root_dir:-"$HOME/omnetpp-6.5.0"}}
+    inet=${INET_ROOT:-"$project/../inet-4.8.0"}
+    if [[ -z $INET_ROOT && ! -f $inet/src/libINET.so && ! -f $inet/src/libINET_dbg.so && -d $project/../inet-4.8.0-osg ]]; then
+        inet="$project/../inet-4.8.0-osg"
+    fi
+    if [[ ! -r $omnet/Version || $(<"$omnet/Version") != omnetpp-6.5.0 || ! -x $omnet/bin/opp_makemake ]]; then
+        echo "MIoT requires OMNeT++ 6.5.0. Set OMNETPP_ROOT to its root." >&2
+        return 1
+    fi
+    if [[ ! -x $inet/bin/inet_version || $("$inet/bin/inet_version") != 4.8.0 ||
+          ! -r $inet/src/inet/features.h || ( ! -f $inet/src/libINET.so && ! -f $inet/src/libINET_dbg.so ) ]]; then
+        echo "MIoT requires INET 4.8.0. Set INET_ROOT to its built checkout." >&2
+        return 1
+    fi
+    if [[ ! $(type -P opp_makemake) -ef $omnet/bin/opp_makemake ]]; then
+        source "$omnet/setenv" -q || return 1
+    fi
+    if [[ ! $INET_ROOT -ef $inet || ! $(type -P inet) -ef $inet/bin/inet ]]; then
+        unset INET_ROOT
+        source "$inet/setenv" -q || return 1
+    fi
+    export MIOT_ROOT="$project" INET_ROOT
+    if [[ ${PATH%%:*} != "$project/bin" ]]; then
+        export PATH="$project/bin:$PATH"
+    fi
+}
+
+if _miot_activate; then
+    unset -f _miot_activate
+else
+    unset -f _miot_activate
+    return 1
+fi

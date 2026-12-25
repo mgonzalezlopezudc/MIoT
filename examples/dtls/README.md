@@ -7,15 +7,15 @@ flowchart LR
     C[Client source and DTLS] <-->|Ethernet and UDP/IP| S[Server DTLS and sink]
 ```
 
-From this directory, with the INET environment and a current debug library:
+After building MIoT in debug mode, run these scenarios from this directory.
 
 ```sh
-inet --debug -u Cmdenv -c Basic -r 0
-inet --debug -u Cmdenv -c Certificate -r 0
-inet --debug -u Cmdenv -c Fragmentation -r 0
-inet --debug -u Cmdenv -c LossyHandshake -r 0
-inet --debug -u Cmdenv -c ProcessingCost -r 0
-inet --debug -u Cmdenv -c Ipv6 -r 0
+miot --debug -u Cmdenv -c Basic -r 0
+miot --debug -u Cmdenv -c Certificate -r 0
+miot --debug -u Cmdenv -c Fragmentation -r 0
+miot --debug -u Cmdenv -c LossyHandshake -r 0
+miot --debug -u Cmdenv -c ProcessingCost -r 0
+miot --debug -u Cmdenv -c Ipv6 -r 0
 ```
 
 `Basic` demonstrates PSK-profile setup and application traffic. `Certificate` changes modeled authentication messages. `Fragmentation` makes the certificate exceed the configured UDP payload budget. `LossyHandshake` additionally introduces seeded link errors; application losses remain losses rather than becoming reliable delivery. `ProcessingCost` sends a burst faster than record processing and exposes queueing delay. `Ipv6` changes the IP stack while retaining the DTLS application.
@@ -42,7 +42,7 @@ All configurations retain seed zero. `DtlsScenarioNetwork` adds ScenarioManager 
 Run an individual configuration using the commands above with its name. For example:
 
 ```sh
-inet --debug -u Cmdenv -c Migration -r 0
+miot --debug -u Cmdenv -c Migration -r 0
 ```
 
 From the checkout root, `verify.py` runs all sixteen configurations, exports selected engine scalars through `opp_scavetool -F CSV-R`, and fails on missing/ambiguous results, a failed association, absent delivery or a missing configuration-specific outcome. Output directories must be new. Logs include the commands, raw simulation output, scalar files and exports; `report.json` contains the selected endpoint measurements.
@@ -56,12 +56,11 @@ Build the matching INET library first. `--configs Migration LegacyMigration` nar
 
 ## A changing routed MTU
 
-The temporal MTU-change demonstration reuses the production fixture that already owns router/interface control and explicit assertions. It requires the protocol-test runner and a matching debug library. From the checkout root:
+From the repository root, use a matching debug build to check how the
+transport responds to a changing router MTU.
 
 ```sh
-opp_run_protocol_tests --load . -p inet -m debug --no-build --concurrent \
-  -w '^tests/protocol/dtls$' \
-  -f '(Rfc9147PathMtuMigration|Rfc6347PathMtuMigration|Rfc6347PathMtuMigrationIpv6)\.test$'
+tests/run-test tests/protocol/dtls/{Rfc9147PathMtuMigration,Rfc6347PathMtuMigration,Rfc6347PathMtuMigrationIpv6}.test
 ```
 
 Each case confirms the old budget, lowers the router egress MTU, requests a real interface move and checks stable handles, base reset, explicit refusal of oversized queued data and delivery of fitting data. IPv4 updates both gateway and interface. The IPv6 case uses suppressed-feedback adaptation because explicit interface selection in this checkout emits Ethernet broadcasts. It confirms a conservative budget rather than the exact link ceiling. The [legacy path reviewer document](../../tests/protocol/dtls/dtls12-paths.md) gives topology, addresses, routing, ICMP policy and expected byte budgets. This reuse adds no separate router controller or protocol behavior.

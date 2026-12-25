@@ -5,7 +5,7 @@ hosts and check that their engine state and scheduled events are released.
 %file: RecoveryLifecycleFixture.cc
 #include "../DtlsTestAssertions.h"
 #include <iostream>
-#include "inet/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/Dtls.h"
 
 namespace DtlsRecoveryLifecycle_1 {
 
@@ -77,7 +77,7 @@ import inet.networks.base.WiredNetworkBase;
 import inet.node.contract.IEthernetNetworkNode;
 import inet.node.ethernet.EthernetLink;
 import inet.common.scenario.ScenarioManager;
-import inet.transportlayer.dtls.Dtls;
+import miot.transportlayer.dtls.Dtls;
 
 simple TestDtls extends Dtls
 {

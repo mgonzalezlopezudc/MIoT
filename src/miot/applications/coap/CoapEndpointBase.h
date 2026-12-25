@@ -14,13 +14,11 @@
 #include <vector>
 
 #include "inet/applications/base/ApplicationBase.h"
-#include "inet/applications/coap/CoapHeader_m.h"
+#include "miot/applications/coap/CoapHeader_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/networklayer/common/L3Address.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
-#ifdef INET_WITH_DTLS
-#include "inet/transportlayer/contract/dtls/DtlsSocket.h"
-#endif
+#include "miot/transportlayer/contract/dtls/DtlsSocket.h"
 
 namespace inet {
 namespace coap {
@@ -58,9 +56,7 @@ struct INET_API CoapPeerEndpoint
  * allocation, duplicate suppression, request-response matching, and lifecycle.
  */
 class INET_API CoapEndpointBase : public ApplicationBase, public UdpSocket::ICallback
-#ifdef INET_WITH_DTLS
     , public dtls::IDtls::ICallback
-#endif
 {
   protected:
     struct CoapDuplicateKey {
@@ -166,7 +162,6 @@ class INET_API CoapEndpointBase : public ApplicationBase, public UdpSocket::ICal
     // Socket & single reusable endpoint deadline timer
     UdpSocket socket;
     std::string dtlsModulePath;
-#ifdef INET_WITH_DTLS
     struct CoapDtlsSession {
         dtls::IDtls::AssociationId id = 0;
         CoapPeerEndpoint peer;
@@ -197,7 +192,6 @@ class INET_API CoapEndpointBase : public ApplicationBase, public UdpSocket::ICal
     std::map<long, CoapDtlsInFlightPacket> dtlsInFlightPackets;
     std::vector<CoapDtlsPendingSendError> pendingDtlsSendErrors;
     cMessage *dtlsSendErrorTimer = nullptr;
-#endif
     cMessage *deadlineTimer = nullptr;
 
     // Cryptographic / uniqueness counters surviving crash & restart
@@ -244,18 +238,27 @@ class INET_API CoapEndpointBase : public ApplicationBase, public UdpSocket::ICal
     virtual void socketErrorArrived(UdpSocket *socket, Indication *indication) override;
     virtual void socketClosed(UdpSocket *socket) override;
 
-#ifdef INET_WITH_DTLS
     using cSimpleModule::error;
     // IDtls::ICallback
     virtual void accepted(dtls::IDtls::AssociationId id, const L3Address& localAddress, int localPort, const L3Address& peerAddress, int peerPort) override;
     virtual void established(dtls::IDtls::AssociationId id) override;
     virtual void dataArrived(dtls::IDtls::AssociationId id, Packet *packet) override;
+    // This binding uses established sessions only. DTLS keeps the association
+    // handle stable across path changes and reports refused sends via sendError.
+    virtual void earlyDataArrived(dtls::IDtls::AssociationId, Packet *packet) override {
+        Enter_Method("earlyDataArrived");
+        take(packet);
+        delete packet;
+    }
+    virtual void earlyDataStatus(dtls::IDtls::AssociationId, bool) override {}
+    virtual void pathChanged(dtls::IDtls::AssociationId, const dtls::DtlsPath&) override {}
+    virtual void authenticationResult(dtls::IDtls::AssociationId, bool, const char *) override {}
+    virtual void maximumDatagramSizeChanged(dtls::IDtls::AssociationId, size_t) override {}
     virtual void sendError(dtls::IDtls::AssociationId id, long packetId, const char *reason) override;
     void error(dtls::IDtls::AssociationId id, const char *reason) override;
     void closed(dtls::IDtls::AssociationId id) override;
     void handleDtlsSendError(dtls::IDtls::AssociationId id, long packetId, const char *reason);
     void processPendingDtlsSendErrors();
-#endif
 
     // Transport helpers & session teardown hooks
     bool isDtlsMode() const { return !dtlsModulePath.empty(); }

@@ -5,8 +5,8 @@ times. A test-local MAC client supplies CCA results; PHY integration is separate
 %file: AccessFixture.cc
 #include <map>
 #include "inet/common/ModuleRefByPar.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
 
 namespace inet {
 class AccessExercise : public cSimpleModule, public IIeee802154AccessClient, public cListener
@@ -106,8 +106,8 @@ Define_Module(AccessExercise);
 
 %file: AccessFixture.ned
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.Ieee802154UnslottedAccess;
-import inet.linklayer.ieee802154.contract.IIeee802154AccessClient;
+import miot.linklayer.ieee802154.Ieee802154UnslottedAccess;
+import miot.linklayer.ieee802154.contract.IIeee802154AccessClient;
 
 simple AccessExercise extends SimpleModule like IIeee802154AccessClient
 {
@@ -125,7 +125,6 @@ network AccessTest
 %inifile: omnetpp.ini
 [General]
 network = AccessTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 1ms
 seed-set = 0
 cmdenv-express-mode = true

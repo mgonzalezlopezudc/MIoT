@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/mqtt/MqttPacketSerializer.h"
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
 
 #include "inet/common/packet/serializer/ChunkSerializerRegistry.h"
 

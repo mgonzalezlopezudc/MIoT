@@ -4,7 +4,7 @@ This review note summarizes the C2 implementation and verification scope under `
 
 ## Components Added in C2
 
-- `CoapProtocol` (`src/inet/applications/coap/CoapProtocol.h/.cc`): Feature-local `Protocol("coap", "CoAP")` descriptor and `COAP_UDP_PORT = 5683` registration on `ProtocolGroup::getUdpProtocolGroup()` via `EXECUTE_PRE_NETWORK_SETUP`.
+- `CoapProtocol` (`src/miot/applications/coap/CoapProtocol.h/.cc`): Feature-local `Protocol("coap", "CoAP")` descriptor and `COAP_UDP_PORT = 5683` registration on `ProtocolGroup::getUdpProtocolGroup()` via `EXECUTE_PRE_NETWORK_SETUP`.
 - `CoapHeader` & `CoapHeaderSerializer` (`CoapHeader.msg`, `CoapHeaderSerializer.h/.cc`): RFC 7252 fixed header, 0–8B token, sorted TLV options with nibble `13`/`14` extended delta and length encoding, minimal unsigned integer encoding (`encodeCoapUintValue`/`decodeCoapUintValue`), `0xFF` payload marker rules, and structural/format validation (`parseCoapDatagramBytes`, `validateCoapHeaderStructure`).
 - `CoapProtocolDissector` & `CoapProtocolPrinter`: Registered protocol dissector and printer for `udp.destPort == 5683 || udp.srcPort == 5683`, guaranteeing `packet->getDataLength() == B(0)` on every return path.
 - `CoapEndpointBase`, `CoapClient`, `CoapServer`: Lifecycle-managed UDP endpoints implementing RFC 7252 message parsing, silent-ignore vs Empty `RST` malformed rules, NON deduplication within `NON_LIFETIME = 145s`, 8-byte monotonic token and 16-bit MID allocation/reservation, RFC 7252 §6.4 URI decomposition, response matching (`token`, `peerAddr`, `peerPort`), critical option checks, and minimal read-only XML resource `GET` serving.

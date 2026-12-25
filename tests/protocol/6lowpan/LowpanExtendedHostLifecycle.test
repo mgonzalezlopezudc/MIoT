@@ -7,6 +7,8 @@ preserves newer service while matching current Moved retires it.
 %extraargs: -r 0..4
 
 %file: ExtendedHostLifecycleCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -17,9 +19,9 @@ preserves newer service while matching current Moved retires it.
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
 #include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
@@ -69,7 +71,7 @@ class ExtendedHostLifecycleCheck : public cSimpleModule, public LifecycleControl
     }
     const Ipv6NdOption *earo(const Ipv6NdOptions& options) const {
         const Ipv6NdOption *found=nullptr;
-        for(size_t i=0;i<options.getOptionArraySize();i++)if(int(options.getOption(i)->getType())==33){ASSERT(!found);found=options.getOption(i);}
+        for(size_t i=0;i<options.getOptionArraySize();i++)if(getNdOptionType(options.getOption(i))==33){ASSERT(!found);found=options.getOption(i);}
         return found;
     }
     Wire read(const Ipv6Address& target,const Ipv6Address& source,const Ipv6NdOption& option) const {
@@ -110,7 +112,7 @@ class ExtendedHostLifecycleCheck : public cSimpleModule, public LifecycleControl
         auto packet=new Packet(replyStatus==3?"literal-unsolicited-moved":"literal-late-success",makeShared<BytesChunk>(bytes));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::icmpv6);
         auto addresses=packet->addTag<L3AddressReq>();addresses->setSrcAddress(routerLocal);addresses->setDestAddress(saved.source);
         packet->addTag<InterfaceReq>()->setInterfaceId(router->getInterfaceId());packet->addTag<HopLimitReq>()->setHopLimit(255);
-        auto native=packet->addTag<Ieee802154AddressReq>();native->setSrcAddress(Ieee802154Address("0011223344556602"));native->setDestAddress(Ieee802154Address("0011223344556601"));native->setSrcPanId(4660);native->setDestPanId(4660);
+        auto native=packet->addTag<LowpanAddressReq>();native->setSrcAddress(LowpanAddress("0011223344556602"));native->setDestAddress(LowpanAddress("0011223344556601"));native->setSrcPanId(4660);native->setDestPanId(4660);
         sendDirect(packet,routerIp->gate("transportIn")->getPathStartGate());
     }
     void observeNs(const Packet *packet,bool atHost) {
@@ -249,7 +251,7 @@ Define_Module(ExtendedHostLifecycleCheck);
 import inet.node.inet.StandardHost;
 import inet.node.ethernet.Eth100M;
 import inet.networklayer.configurator.ipv6.Ipv6NetworkConfigurator;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple ExtendedHostLifecycleCheck { }
 network ExtendedHostLifecycleNetwork {
@@ -276,6 +278,7 @@ seed-set=0
 **.hasIpv4=false
 **.hasIpv6=true
 *.host.hasStatus=true
+*.authority.ipv6.typename="LowpanIpv6NetworkLayer"
 *.host.ipv6.typename="LowpanIpv6NetworkLayer"
 *.router.ipv6.typename="LowpanIpv6NetworkLayer"
 *.host.ipv6.neighbourDiscovery.nativeNdRole="host"

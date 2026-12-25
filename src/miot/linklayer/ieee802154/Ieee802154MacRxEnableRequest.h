@@ -5,7 +5,7 @@
 
 #include <vector>
 #include "inet/common/INETDefs.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacServiceResult.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceResult.h"
 
 namespace inet {
 

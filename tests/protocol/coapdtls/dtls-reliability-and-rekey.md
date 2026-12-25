@@ -4,7 +4,7 @@ This document explains the production change in commit C3 and the protocol test 
 
 ## Production Implementation
 
-- **DTLS Session Resolution in `sendConfirmablePing()` ([CoapEndpointBase.cc](../../../src/inet/applications/coap/CoapEndpointBase.cc)):** Resolves `peer.sessionId` through `resolveDtlsPeerSession()` when `isDtlsMode()` is active (or verifies an explicit session ID is still open and non-closing) before submitting Empty `CON` ping messages to the outbound queue.
+- **DTLS Session Resolution in `sendConfirmablePing()` ([CoapEndpointBase.cc](../../../src/miot/applications/coap/CoapEndpointBase.cc)):** Resolves `peer.sessionId` through `resolveDtlsPeerSession()` when `isDtlsMode()` is active (or verifies an explicit session ID is still open and non-closing) before submitting Empty `CON` ping messages to the outbound queue.
 - **Unchanged Backoff & Token Monotonicity:** Exponential backoff retries reuse `pumpOutboundQueue()` and `processConfirmableRetransmissions()` cleanly on the resolved `AssociationId`, and `allocateToken()` generates monotonic 8-byte tokens without reuse across DTLS epoch rotations.
 
 ## Test Verification

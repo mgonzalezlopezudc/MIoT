@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
 
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanHostRegistration.h"
-#include "inet/linklayer/lowpan/LowpanContextAdvertisements.h"
-#include "inet/linklayer/lowpan/LowpanRegistrationAuthority.h"
-#include "inet/linklayer/lowpan/LowpanRegistrationRelay.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanHostRegistration.h"
+#include "miot/linklayer/lowpan/LowpanContextAdvertisements.h"
+#include "miot/linklayer/lowpan/LowpanRegistrationAuthority.h"
+#include "miot/linklayer/lowpan/LowpanRegistrationRelay.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
@@ -215,13 +218,13 @@ bool LowpanIpv6NeighbourDiscovery::readRegistration(const Packet *packet, const 
     // RFC 6775 section 6.5: registration is bound to the arriving interface.
     auto source = packet->findTag<L3AddressInd>();
     auto hop = packet->findTag<HopLimitInd>();
-    auto native = packet->findTag<Ieee802154AddressInd>();
+    auto native = packet->findTag<LowpanAddressInd>();
     const Ipv6NdOption *sllao = nullptr;
     aro = nullptr;
     int aroCount = 0, sllaoCount = 0;
     for (size_t i = 0; i < message->getOptions().getOptionArraySize(); i++) {
         auto option = message->getOptions().getOption(i);
-        if (int(option->getType()) == 33) { aro = option; aroCount++; }
+        if (getNdOptionType(option) == 33) { aro = option; aroCount++; }
         if (option->getType() == IPv6ND_SOURCE_LINK_LAYER_ADDR_OPTION) { sllao = option; sllaoCount++; }
     }
     auto data = interface->getProtocolData<Ipv6InterfaceData>();
@@ -230,7 +233,7 @@ bool LowpanIpv6NeighbourDiscovery::readRegistration(const Packet *packet, const 
         source->getSrcAddress().toIpv6().isUnicast() && !source->getSrcAddress().toIpv6().isUnspecified() &&
         source->getDestAddress() == L3Address(message->getTargetAddress()) &&
         hop != nullptr && hop->getHopLimit() == 255 && native != nullptr &&
-        data->hasValidAddress(message->getTargetAddress(), simTime()) &&
+        hasValidAddress(data, message->getTargetAddress(), simTime()) &&
         !data->isTentativeAddress(message->getTargetAddress()) &&
         aroCount == 1 && sllaoCount == 1 && aro->getOptionLength() == 2 && aro->getPaddingBytesArraySize() == 14 &&
         sllao->getOptionLength() == 2 && sllao->getPaddingBytesArraySize() == 14 && uint8_t(aro->getPaddingBytes(0)) == 0 &&
@@ -241,8 +244,8 @@ bool LowpanIpv6NeighbourDiscovery::readRegistration(const Packet *packet, const 
             ownerValue = (ownerValue << 8) | uint8_t(aro->getPaddingBytes(i + 6));
             nativeValue = (nativeValue << 8) | uint8_t(sllao->getPaddingBytes(i));
         }
-        valid = native->getSrcAddress() == Ieee802154Address(Ieee802154Address::EXTENDED, nativeValue) &&
-            domain->contains(native->getSrcAddress()) && domain->contains(Ieee802154Address(Ieee802154Address::EXTENDED, ownerValue)) &&
+        valid = native->getSrcAddress() == LowpanAddress(LowpanAddress::EXTENDED, nativeValue) &&
+            domain->contains(native->getSrcAddress()) && domain->contains(LowpanAddress(LowpanAddress::EXTENDED, ownerValue)) &&
             native->getSrcPanId() == domain->getPanId() && native->getDestPanId() == domain->getPanId() && Icmpv6::verifyChecksum(packet);
     }
     if (!valid)
@@ -251,7 +254,7 @@ bool LowpanIpv6NeighbourDiscovery::readRegistration(const Packet *packet, const 
     int seconds = 60 * lifetime;
     auto deadline = double(seconds) >= (SIMTIME_MAX - simTime()).dbl() ?
         SIMTIME_MAX : simTime() + SimTime(seconds);
-    requested = {Ieee802154Address(Ieee802154Address::EXTENDED, ownerValue), native->getSrcAddress(),
+    requested = {LowpanAddress(LowpanAddress::EXTENDED, ownerValue), native->getSrcAddress(),
         domain, interface->getId(), deadline};
     LowpanRegistrationInfo::parse(*aro, false, requested.info);
     requested.peerSource = source->getSrcAddress().toIpv6();
@@ -313,17 +316,17 @@ int LowpanIpv6NeighbourDiscovery::readExtendedRegistration(const Packet *packet,
     aro = nullptr;
     int count = 0;
     for (size_t i = 0; i < message->getOptions().getOptionArraySize(); i++)
-        if (int(message->getOptions().getOption(i)->getType()) == 33) { aro = message->getOptions().getOption(i); count++; }
+        if (getNdOptionType(message->getOptions().getOption(i)) == 33) { aro = message->getOptions().getOption(i); count++; }
     if (count != 1 || message->isIncorrect() || message->isIncomplete() || message->getCode() != 0 ||
             message->getChunkLength() != packet->getDataLength()) return -1;
     auto parsed = LowpanRegistrationInfo::parse(*aro, true, requested.info);
     if (parsed != LowpanRegistrationInfo::VALID) return parsed == LowpanRegistrationInfo::UNSUPPORTED ? -2 : -1;
     if (!requested.info.tidKnown) return readRegistration(packet, message, interface, domain, requested, aro) ? 0 : -1;
     auto addresses = packet->findTag<L3AddressInd>();
-    Ieee802154Address peer;
+    LowpanAddress peer;
     auto data = interface->getProtocolData<Ipv6InterfaceData>();
     if (!addresses || addresses->getDestAddress().getType() != L3Address::IPv6 ||
-            !data->hasValidAddress(addresses->getDestAddress().toIpv6(), simTime()) ||
+            !hasValidAddress(data, addresses->getDestAddress().toIpv6(), simTime()) ||
             data->isTentativeAddress(addresses->getDestAddress().toIpv6()) ||
             !message->getTargetAddress().isUnicast() || message->getTargetAddress().isUnspecified() ||
             uint8_t(aro->getPaddingBytes(0)) != 0 || !readNativeSource(packet, message->getOptions(), domain, peer)) return -1;
@@ -496,7 +499,7 @@ void LowpanIpv6NeighbourDiscovery::notifyNativeMoved(const RegistrationKey& key,
         auto boundary = interface ? dynamic_cast<LowpanNativeBoundary *>(interface->getSubmodule("boundary")) : nullptr;
         auto data = interface ? interface->findProtocolData<Ipv6InterfaceData>() : nullptr;
         if (boundary && boundary->getLinkDomain() == saved.domain.get() && interface->getId() == saved.interfaceModuleId &&
-                interface->isUp() && saved.domain->contains(saved.address) && data && data->hasValidAddress(saved.replySource, simTime()) &&
+                interface->isUp() && saved.domain->contains(saved.address) && data && hasValidAddress(data, saved.replySource, simTime()) &&
                 !data->isTentativeAddress(saved.replySource)) {
             std::unique_ptr<Ipv6NdOption> option(saved.info.makeOption(3, saved.lifetimeMinutes, true));
             sendRegistrationAdvertisement(key, saved, *option, 3, saved.replySource, false);
@@ -514,7 +517,7 @@ void LowpanIpv6NeighbourDiscovery::sendRegistrationAdvertisement(const Registrat
     reply->setSolicitedFlag(solicited);
     reply->setOverrideFlag(true);
     reply->setTargetAddress(extendedRegistration && requested.info.tidKnown ? key.second : routerAddress);
-    auto response = extendedRegistration ? requested.info.makeOption(status, requested.lifetimeMinutes, true) : new Ipv6NdOption(aro);
+    auto response = extendedRegistration ? requested.info.makeOption(status, requested.lifetimeMinutes, true) : new LowpanNdOption(33, aro);
     if (!extendedRegistration) {
         response->setPaddingBytes(0, status);
         for (int i = 1; i <= 3; i++) response->setPaddingBytes(i, 0);
@@ -525,7 +528,7 @@ void LowpanIpv6NeighbourDiscovery::sendRegistrationAdvertisement(const Registrat
     // Native frames carry literal bytes, so declared checksum markers cannot cross the link.
     Icmpv6::insertChecksum(CHECKSUM_COMPUTED, reply, output);
     output->insertAtFront(reply);
-    auto request = output->addTag<Ieee802154AddressReq>();
+    auto request = output->addTag<LowpanAddressReq>();
     request->setSrcAddress(domain->getPeer(interface).address);
     request->setDestAddress(extendedRegistration && requested.info.tidKnown ? requested.address : status == 0 ? requested.address : requested.owner);
     request->setSrcPanId(domain->getPanId());
@@ -573,11 +576,11 @@ void LowpanIpv6NeighbourDiscovery::processRegistration(Packet *packet, const Ipv
 }
 
 bool LowpanIpv6NeighbourDiscovery::readNativeSource(const Packet *packet, const Ipv6NdOptions& options,
-        LowpanNativeLinkDomain *domain, Ieee802154Address& address) const
+        LowpanNativeLinkDomain *domain, LowpanAddress& address) const
 {
     auto source = packet->findTag<L3AddressInd>();
     auto hop = packet->findTag<HopLimitInd>();
-    auto native = packet->findTag<Ieee802154AddressInd>();
+    auto native = packet->findTag<LowpanAddressInd>();
     const Ipv6NdOption *sllao = nullptr;
     int count = 0;
     for (size_t i = 0; i < options.getOptionArraySize(); i++)
@@ -593,13 +596,13 @@ bool LowpanIpv6NeighbourDiscovery::readNativeSource(const Packet *packet, const 
     uint64_t value = 0;
     for (int i = 0; i < 8; i++)
         value = (value << 8) | uint8_t(sllao->getPaddingBytes(i));
-    address = Ieee802154Address(Ieee802154Address::EXTENDED, value);
+    address = LowpanAddress(LowpanAddress::EXTENDED, value);
     return address == native->getSrcAddress() && domain->contains(address) &&
         native->getSrcPanId() == domain->getPanId() && native->getDestPanId() == domain->getPanId() &&
         Icmpv6::verifyChecksum(packet);
 }
 
-Ipv6NdOption *LowpanIpv6NeighbourDiscovery::createNativeLinkOption(const Ieee802154Address& address) const
+Ipv6NdOption *LowpanIpv6NeighbourDiscovery::createNativeLinkOption(const LowpanAddress& address) const
 {
     auto option = new Ipv6NdOption();
     option->setType(IPv6ND_SOURCE_LINK_LAYER_ADDR_OPTION);
@@ -616,7 +619,7 @@ bool LowpanIpv6NeighbourDiscovery::readCapabilities(const Ipv6NdOptions& options
     int count = 0;
     for (size_t i = 0; i < options.getOptionArraySize(); i++) {
         auto option = options.getOption(i);
-        if (int(option->getType()) != 36) continue;
+        if (getNdOptionType(option) != 36) continue;
         if (++count != 1 || option->getOptionLength() != 1 || option->getPaddingBytesArraySize() != 6) return false;
         flags = uint8_t(option->getPaddingBytes(1)) & 63;
     }
@@ -634,8 +637,7 @@ void LowpanIpv6NeighbourDiscovery::appendCapabilities(Ipv6NdOptions& options, Ip
         bool solicitation, bool authorityExtended) const
 {
     if (!extendedRegistration) return;
-    auto option = new Ipv6NdOption();
-    option->setType(static_cast<Ipv6NdOptionTypes>(36)); option->setOptionLength(1); option->setPaddingBytesArraySize(6);
+    auto option = new LowpanNdOption(36); option->setOptionLength(1); option->setPaddingBytesArraySize(6);
     for (int i = 0; i < 6; i++) option->setPaddingBytes(i, 0);
     int flags = 2; // EARO; a host does not request router-capable discovery responses.
     if (registrationRouter) flags |= 16 | 4;
@@ -648,7 +650,7 @@ void LowpanIpv6NeighbourDiscovery::appendCapabilities(Ipv6NdOptions& options, Ip
 void LowpanIpv6NeighbourDiscovery::processNativeRouterSolicitation(Packet *packet, const Ipv6RouterSolicitation *message,
         NetworkInterface *interface, LowpanNativeLinkDomain *domain)
 {
-    Ieee802154Address requester;
+    LowpanAddress requester;
     int capabilities = 0;
     if (message->isIncorrect() || message->isIncomplete() || message->getCode() != 0 ||
             message->getChunkLength() != packet->getDataLength() ||
@@ -751,7 +753,7 @@ void LowpanIpv6NeighbourDiscovery::sendNativeRouterAdvertisement(const RouterAdv
     auto output = new Packet("native-router-advertisement");
     Icmpv6::insertChecksum(CHECKSUM_COMPUTED, advertisement, output);
     output->insertAtFront(advertisement);
-    auto request = output->addTag<Ieee802154AddressReq>();
+    auto request = output->addTag<LowpanAddressReq>();
     request->setSrcAddress(domain->getPeer(interface).address);
     request->setDestAddress(std::get<2>(key));
     request->setSrcPanId(domain->getPanId());
@@ -860,7 +862,7 @@ void LowpanIpv6NeighbourDiscovery::assignLinkLocalAddress(cMessage *message)
 void LowpanIpv6NeighbourDiscovery::createAndSendRaPacket(const Ipv6Address& destination, NetworkInterface *ie)
 {
     if (contextAdvertisements && dynamic_cast<LowpanNativeBoundary *>(ie->getSubmodule("boundary")))
-        contextAdvertisements->sendAdvertisements(ie, destination, Ieee802154Address("ffff"));
+        contextAdvertisements->sendAdvertisements(ie, destination, LowpanAddress("ffff"));
     else
         Ipv6NeighbourDiscovery::createAndSendRaPacket(destination, ie);
 }
@@ -879,7 +881,7 @@ void LowpanIpv6NeighbourDiscovery::processNativeNeighbourSolicitation(Packet *pa
 {
     auto addresses = packet->findTag<L3AddressInd>();
     auto hop = packet->findTag<HopLimitInd>();
-    auto native = packet->findTag<Ieee802154AddressInd>();
+    auto native = packet->findTag<LowpanAddressInd>();
     auto data = interface->getProtocolData<Ipv6InterfaceData>();
     auto target = message->getTargetAddress();
     bool valid = !message->isIncorrect() && !message->isIncomplete() && message->getCode() == 0 &&
@@ -887,17 +889,17 @@ void LowpanIpv6NeighbourDiscovery::processNativeNeighbourSolicitation(Packet *pa
         addresses->getSrcAddress().getType() == L3Address::IPv6 &&
         addresses->getDestAddress().getType() == L3Address::IPv6 && hop && hop->getHopLimit() == 255 &&
         (addresses->getSrcAddress().toIpv6().isUnicast() || addresses->getSrcAddress().toIpv6().isUnspecified()) &&
-        target.isUnicast() && !target.isUnspecified() && data->hasValidAddress(target, simTime()) &&
+        target.isUnicast() && !target.isUnspecified() && hasValidAddress(data, target, simTime()) &&
         !data->isTentativeAddress(target) && native && domain->contains(native->getSrcAddress()) &&
         native->getSrcPanId() == domain->getPanId() && native->getDestPanId() == domain->getPanId() &&
         Icmpv6::verifyChecksum(packet);
     int sourceOptions = 0;
     for (size_t i = 0; i < message->getOptions().getOptionArraySize(); i++) {
         auto option = message->getOptions().getOption(i);
-        valid &= option->getOptionLength() != 0 && int(option->getType()) != 33;
+        valid &= option->getOptionLength() != 0 && getNdOptionType(option) != 33;
         sourceOptions += option->getType() == IPv6ND_SOURCE_LINK_LAYER_ADDR_OPTION;
     }
-    Ieee802154Address source;
+    LowpanAddress source;
     if (sourceOptions != 0)
         valid &= readNativeSource(packet, message->getOptions(), domain, source);
     bool dad = addresses && addresses->getSrcAddress().getType() == L3Address::IPv6 &&
@@ -927,13 +929,43 @@ void LowpanIpv6NeighbourDiscovery::processNativeNeighbourSolicitation(Packet *pa
     auto output = new Packet("native-neighbour-advertisement");
     Icmpv6::insertChecksum(CHECKSUM_COMPUTED, reply, output);
     output->insertAtFront(reply);
-    auto request = output->addTag<Ieee802154AddressReq>();
+    auto request = output->addTag<LowpanAddressReq>();
     request->setSrcAddress(domain->getPeer(interface).address);
-    request->setDestAddress(dad ? Ieee802154Address("ffff") : native->getSrcAddress());
+    request->setDestAddress(dad ? LowpanAddress("ffff") : native->getSrcAddress());
     request->setSrcPanId(domain->getPanId());
     request->setDestPanId(domain->getPanId());
     sendPacketToIpv6Module(output, dad ? Ipv6Address::ALL_NODES_2 : addresses->getSrcAddress().toIpv6(), target, interface->getInterfaceId());
     delete packet;
+}
+
+// A relay or authority consumes these first. INET 4.8's ordinary ND cache
+// only accepts Ethernet addresses and throws on registration messages.
+static bool unsupportedByOrdinaryNd(const Icmpv6Header *icmpv6Header)
+{
+    const Ipv6NdOptions *options = nullptr;
+    if (auto message = dynamic_cast<const Ipv6RouterSolicitation *>(icmpv6Header))
+        options = &message->getOptions();
+    else if (auto message = dynamic_cast<const Ipv6RouterAdvertisement *>(icmpv6Header))
+        options = &message->getOptions();
+    else if (auto message = dynamic_cast<const Ipv6NeighbourSolicitation *>(icmpv6Header))
+        options = &message->getOptions();
+    else if (auto message = dynamic_cast<const Ipv6NeighbourAdvertisement *>(icmpv6Header))
+        options = &message->getOptions();
+    else if (auto message = dynamic_cast<const Ipv6Redirect *>(icmpv6Header))
+        options = &message->getOptions();
+
+    if (!options)
+        return dynamic_cast<const Ipv6DuplicateAddressHeader *>(icmpv6Header) != nullptr;
+
+    for (size_t i = 0; i < options->getOptionArraySize(); i++) {
+        auto option = options->getOption(i);
+        if ((getNdOptionType(option) == IPv6ND_SOURCE_LINK_LAYER_ADDR_OPTION &&
+                !dynamic_cast<const Ipv6NdSourceLinkLayerAddress *>(option)) ||
+            (getNdOptionType(option) == IPv6ND_TARGET_LINK_LAYER_ADDR_OPTION &&
+                !dynamic_cast<const Ipv6NdTargetLinkLayerAddress *>(option)))
+            return true;
+    }
+    return false;
 }
 
 void LowpanIpv6NeighbourDiscovery::processNDMessage(Packet *packet, const Icmpv6Header *message)
@@ -951,7 +983,7 @@ void LowpanIpv6NeighbourDiscovery::processNDMessage(Packet *packet, const Icmpv6
             bool sourceOption = false;
             for (size_t i = 0; i < solicitation->getOptions().getOptionArraySize(); i++)
             {
-                registration |= int(solicitation->getOptions().getOption(i)->getType()) == 33;
+                registration |= getNdOptionType(solicitation->getOptions().getOption(i)) == 33;
                 sourceOption |= solicitation->getOptions().getOption(i)->getType() == IPv6ND_SOURCE_LINK_LAYER_ADDR_OPTION;
             }
             if (extendedRegistration && registration && !sourceOption) {
@@ -978,7 +1010,7 @@ void LowpanIpv6NeighbourDiscovery::processNDMessage(Packet *packet, const Icmpv6
             return;
         }
     }
-    if (interface != nullptr && interface->getProtocol() == &lowpanProtocol) {
+    if ((interface != nullptr && interface->getProtocol() == &lowpanProtocol) || unsupportedByOrdinaryNd(message)) {
         LowpanPacketDropDetails details;
         details.setReason(OTHER_PACKET_DROP);
         details.setLowpanReason(LOWPAN_ND_UNSUPPORTED);

@@ -2,8 +2,8 @@
 Version-2 Table 7-2 wire presence, suppression and independent octets.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameLayout.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameLayout.h"
 #include <vector>
 using namespace inet;
 

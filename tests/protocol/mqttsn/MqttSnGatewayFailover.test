@@ -6,8 +6,8 @@ The old gateway must not fight the new gateway through autonomous MQTT reconnect
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqttsn/MqttSnGateway.h"
-#include "inet/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqttsn/MqttSnGateway.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
 #include "inet/common/ProtocolTag_m.h"
 
 %global:

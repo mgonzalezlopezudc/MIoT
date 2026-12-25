@@ -7,8 +7,8 @@ and responses (4.02 / RST / ignore), Proxy-Uri / Proxy-Scheme (5.05), and client
 Location-Path / Location-Query decoding.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -432,13 +432,13 @@ Define_ProtocolTest(coap_options_and_conditions)
 EV << "coap_options_and_conditions compiled\n";
 
 %file: CoapOptionsNet.ned
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapServer;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
 import inet.protocoltest.ProtocolTester;
 
-simple OptionsTestClient extends inet.applications.coap.CoapClient
+simple OptionsTestClient extends miot.applications.coap.CoapClient
 {
     parameters:
         @class(OptionsTestClient);

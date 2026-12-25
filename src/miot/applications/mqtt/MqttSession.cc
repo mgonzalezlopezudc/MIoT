@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/mqtt/MqttSession.h"
+#include "miot/applications/mqtt/MqttSession.h"
 namespace inet::mqtt {
 int MqttSession::allocateIdentifier()
 {

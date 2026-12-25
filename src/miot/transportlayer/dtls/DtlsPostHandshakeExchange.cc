@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/transportlayer/dtls/DtlsPostHandshakeExchange.h"
+#include "miot/transportlayer/dtls/DtlsPostHandshakeExchange.h"
 
 namespace inet::dtls {
 

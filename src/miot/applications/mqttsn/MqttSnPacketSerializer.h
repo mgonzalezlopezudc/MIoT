@@ -2,7 +2,7 @@
 #ifndef __INET_MQTTSNPACKETSERIALIZER_H
 #define __INET_MQTTSNPACKETSERIALIZER_H
 
-#include "inet/applications/mqttsn/MqttSnPacket_m.h"
+#include "miot/applications/mqttsn/MqttSnPacket_m.h"
 #include "inet/common/packet/serializer/FieldsChunkSerializer.h"
 
 namespace inet::mqttsn {

@@ -16,8 +16,8 @@ PHY, CCA/ED calibration, radio exchange or protocol conformance is claimed.
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/ByteCountChunk.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
 using namespace inet;
 using namespace inet::physicallayer;
 using namespace inet::units::values;
@@ -526,8 +526,8 @@ Define_Module(PhyContractClient);
 %file: PhyServiceContractTest.ned
 import inet.common.SimpleModule;
 import inet.common.scenario.ScenarioManager;
-import inet.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceProvider;
-import inet.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
+import miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceProvider;
+import miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
 simple PhyContractProvider extends SimpleModule like IIeee802154PhyServiceProvider {
     parameters: string clientModule; @class(::inet::physicallayer::PhyContractProvider); @lifecycleSupport;
 }
@@ -545,7 +545,6 @@ network PhyServiceContractTest {
 %inifile: omnetpp.ini
 [General]
 network = PhyServiceContractTest
-ned-path = .;../../../../src;../../lib
 seed-set = 0
 sim-time-limit = 7ms
 record-vector-results = false

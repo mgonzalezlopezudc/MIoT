@@ -3,8 +3,8 @@
 #define __INET_LOWPANNATIVEMAC_H
 #include "inet/linklayer/base/MacProtocolBase.h"
 #include "inet/linklayer/contract/IMacProtocol.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/contract/ILowpanMac.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/contract/ILowpanMac.h"
 #include "inet/queueing/contract/IActivePacketSink.h"
 #include "inet/queueing/common/ActivePacketSourceRef.h"
 namespace inet { namespace lowpan {
@@ -43,7 +43,7 @@ class INET_API LowpanNativeMac : public MacProtocolBase, public IMacProtocol, pu
     void completeCurrentFrame(bool successful, PacketDropDetails *details = nullptr);
     void failPendingFrames();
     void transmissionFinished();
-    bool isRequestValid(const Ieee802154AddressReq& request) const;
+    bool isRequestValid(const LowpanAddressReq& request) const;
     bool isPreparedValid(const Packet *packet, bool encapsulated) const;
     bool canMeetDeadline() const;
     void appendFcs(Packet *packet) const;
@@ -53,7 +53,7 @@ class INET_API LowpanNativeMac : public MacProtocolBase, public IMacProtocol, pu
     virtual ~LowpanNativeMac();
     const LowpanNativeLinkDomain *getLinkDomain() const { return domain; }
     bool isTransmissionOperational() const { return operationalState == OPERATING && !draining; }
-    virtual Ptr<const LowpanTransmissionReq> prepareTransmission(const Ieee802154AddressReq& request) const override;
+    virtual Ptr<const LowpanTransmissionReq> prepareTransmission(const LowpanAddressReq& request) const override;
     virtual queueing::IPassivePacketSource *getProvider(const cGate *gate) override;
     virtual void handleCanPullPacketChanged(const cGate *gate) override;
     virtual void handlePullPacketProcessed(Packet *packet, const cGate *gate, bool successful) override;

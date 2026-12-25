@@ -5,9 +5,9 @@ A broker observer receives both distinct payloads with no cross-client aliasing.
 %includes:
 #include "ProtocolTest.h"
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/applications/mqtt/MqttProtocol.h"
-#include "inet/applications/mqtt/MqttPacket_m.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 %global:
 using namespace inet;
@@ -40,7 +40,7 @@ EV << "Independent topic binding fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 2s
 *.broker.numApps = 1

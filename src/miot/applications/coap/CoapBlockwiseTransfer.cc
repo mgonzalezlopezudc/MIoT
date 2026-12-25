@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-#include "inet/applications/coap/CoapBlockwiseTransfer.h"
-#include "inet/applications/coap/CoapHeaderSerializer.h"
+#include "miot/applications/coap/CoapBlockwiseTransfer.h"
+#include "miot/applications/coap/CoapHeaderSerializer.h"
 
 namespace inet {
 namespace coap {

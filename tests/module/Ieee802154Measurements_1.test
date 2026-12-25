@@ -10,9 +10,9 @@ Controlled antenna/noise settings validate the declared model mappings, not hard
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
-#include "inet/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardRadio.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
+#include "miot/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardRadio.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmitter.h"
 
 namespace inet {
@@ -165,9 +165,9 @@ Define_Module(MeasurementsExercise);
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.common.medium.RadioMedium;
-import inet.physicallayer.wireless.ieee802154.Ieee802154PhyService;
-import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
-import inet.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
+import miot.physicallayer.wireless.ieee802154.Ieee802154PhyService;
+import miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
+import miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
 simple MeasurementsExercise extends SimpleModule like IIeee802154PhyServiceClient
 {
     parameters:
@@ -203,7 +203,6 @@ network MeasurementsTest
 %inifile: omnetpp.ini
 [General]
 network = MeasurementsTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 25ms
 seed-set = 0
 cmdenv-express-mode = true

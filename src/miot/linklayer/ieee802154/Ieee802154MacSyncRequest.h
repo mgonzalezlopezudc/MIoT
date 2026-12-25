@@ -3,8 +3,8 @@
 #ifndef __INET_IEEE802154MACSYNCREQUEST_H
 #define __INET_IEEE802154MACSYNCREQUEST_H
 
-#include "inet/linklayer/ieee802154/Ieee802154MacServiceResult.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServicePrimitives.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceResult.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServicePrimitives.h"
 
 namespace inet {
 

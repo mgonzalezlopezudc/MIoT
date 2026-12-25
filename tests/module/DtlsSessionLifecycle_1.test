@@ -7,9 +7,9 @@ must use full authentication because engine lifecycle clears the client cache.
 #include "../DtlsTestAssertions.h"
 #include <iostream>
 #include "inet/common/packet/Packet.h"
-#include "inet/transportlayer/dtls/Dtls.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
-#include "inet/transportlayer/dtls/DtlsRecordProtection.h"
+#include "miot/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsRecordProtection.h"
 
 namespace DtlsSessionLifecycle_1 {
 using namespace inet;

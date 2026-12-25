@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Build each OMNeT++ fixture separately to isolate its registered classes.
+set -e
+root=$(cd "$(dirname "$0")/.." && pwd)
+source "$root/setenv"
+export MODE=${MODE:-debug}
+if (( !$# )); then echo "Usage: tests/run-test FILE.test ..." >&2; exit 2; fi
+support="$root/out/test-support/$MODE"
+suffix=
+if [[ $MODE == debug ]]; then suffix=_dbg; fi
+for file in "$@"; do (
+    cd "$(dirname "$file")"
+    file=$(basename "$file")
+    args=(-n .)
+    includes=(-I.. -I"$root/src" -I"$root/tests" -I"$INET_ROOT/src" -I"$INET_ROOT/tests/serializer/lib")
+    if [[ $PWD == "$root/tests/protocol/"* ]] && grep -Eq 'ProtocolTest|Dtls.*Utils|CoapChecks|inet\.protocoltest' "$file"; then
+        if [[ ! -f $support/libprotocoltest$suffix.so || $root/tests/protocol/typed-interception.patch -nt $support/libprotocoltest$suffix.so ]]; then
+            "$root/tests/build-protocol-lib"
+        fi
+        includes+=(-I"$support")
+        args+=(-l "$support/protocoltest" -n "$INET_ROOT/tests/protocol/lib:$root/tests/protocol/coap/ned:$root/tests/protocol/coapdtls:$root/tests/protocol/dtls")
+    fi
+    work=$(mktemp -d .miot-test.XXXXXXXX)
+    trap 'rm -rf -- "$work"' EXIT
+    opp_test gen -w "$work" "$file"
+    if [[ $PWD == "$root/tests/serializer" ]]; then
+        cp "$INET_ROOT/tests/serializer/lib/SerializerTestLib.cc" "$work/"
+    fi
+    if compgen -G "$work/*/*.cc" >/dev/null; then
+        (
+            cd "$work"
+            opp_makemake --deep --make-so -o probe "${includes[@]}" -DINET_IMPORT \
+                -DINET_WITH_MQTT -DINET_WITH_MQTTSN -DINET_WITH_COAP -DINET_WITH_COAPDTLS -DINET_WITH_DTLS
+            make MODE="$MODE" -j"${JOBS:-2}" O=.build
+        )
+        args+=(-l "$PWD/$work/probe")
+    fi
+    if ! opp_test run -v -w "$work" -p "$root/bin/miot" -a "${args[@]}" -- "$file"; then
+        tail -n 40 "$work"/*/test.err >&2 || true
+        exit 1
+    fi
+); done

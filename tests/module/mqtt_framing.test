@@ -3,9 +3,9 @@ MQTT production framing: all short-packet split points, concatenation, malformed
 lengths and UTF-8. These helper checks do not replace TCP integration cases.
 
 %includes:
-#include "inet/applications/mqtt/MqttConnection.h"
+#include "miot/applications/mqtt/MqttConnection.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/printer/PacketPrinter.h"
 

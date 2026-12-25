@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 #include "inet/common/packet/printer/ProtocolPrinterRegistry.h"
 
 namespace inet::mqttsn {

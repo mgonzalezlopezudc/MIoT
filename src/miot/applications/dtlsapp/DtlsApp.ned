@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.applications.dtlsapp;
+package miot.applications.dtlsapp;
 
 import inet.applications.contract.IApp;
-import inet.applications.dtlsapp.DtlsSocketIo;
+import miot.applications.dtlsapp.DtlsSocketIo;
 import inet.queueing.contract.IActivePacketSource;
 import inet.queueing.contract.IPassivePacketSink;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 // Generic packet source/sink over a modeled DTLS association.
 module DtlsApp like IApp

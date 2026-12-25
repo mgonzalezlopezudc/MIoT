@@ -1,3 +1,3 @@
-package inet.examples.coap;
+package miot.examples.coap;
 
 @license(LGPL);

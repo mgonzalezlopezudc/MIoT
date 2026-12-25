@@ -27,7 +27,6 @@ EV << "rfc9147_plain_alert_local_identity compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.dtls.DtlsMultihomedNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 sim-time-limit = 10s
 seed-set = 0
 **.checksumMode = "declared"

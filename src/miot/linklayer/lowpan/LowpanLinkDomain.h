@@ -3,7 +3,7 @@
 #define __INET_LOWPANLINKDOMAIN_H
 
 #include "inet/common/SimpleModule.h"
-#include "inet/linklayer/lowpan/LowpanLinkAddressMap.h"
+#include "miot/linklayer/lowpan/LowpanLinkAddressMap.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 
@@ -16,7 +16,7 @@ class INET_API LowpanLinkDomain : public SimpleModule
     struct Peer {
         NetworkInterface *networkInterface = nullptr;
         physicallayer::IRadio *radio = nullptr;
-        Ieee802154Address address;
+        LowpanAddress address;
         MacAddress alias;
     };
 

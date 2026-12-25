@@ -9,7 +9,7 @@ production MAC and boundary. Each delivery equals independently assembled IPv6 b
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 using namespace inet;
 namespace LowpanIphcReceiveMatrix {
 class DomainCheck : public cSimpleModule {
@@ -88,13 +88,13 @@ Define_Module(DomainCheck);
 }
 
 %file: test.ned
-import inet.linklayer.lowpan.LowpanNativeMac;
-import inet.linklayer.lowpan.LowpanLayer;
-import inet.linklayer.lowpan.LowpanNativeBoundary;
+import miot.linklayer.lowpan.LowpanNativeMac;
+import miot.linklayer.lowpan.LowpanLayer;
+import miot.linklayer.lowpan.LowpanNativeBoundary;
 import inet.networklayer.common.NetworkInterface;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
 import inet.queueing.queue.PacketQueue;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;

@@ -6,15 +6,17 @@ resolution, grants lifetime65535 beyond the clock horizon and removes with zero.
 %extraargs: -r 0..1
 
 %file: ValidityCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
@@ -56,7 +58,7 @@ class ValidityCheck : public cSimpleModule, public cListener
     }
     void verifyState(bool present,simtime_t deadline=SIMTIME_ZERO) {
         auto binding=domain->resolveNeighbor(interface->getId(),registered);ASSERT(bool(binding)==present);
-        if (present) ASSERT(*binding==Ieee802154Address("0011223344556601"));
+        if (present) ASSERT(*binding==LowpanAddress("0011223344556601"));
         int found=0;
         for (int i=0;i<routes->getNumRoutes();i++) {
             auto route=routes->getRoute(i);
@@ -107,19 +109,19 @@ class ValidityCheck : public cSimpleModule, public cListener
                 else if (kind==1) {ASSERT(advertisements==1);verifyState(true,SimTime(60900,SIMTIME_MS));}
                 else if (kind==2 || kind==3) {
                     auto data=interface->getProtocolData<Ipv6InterfaceData>();
-                    ASSERT(data->hasAddress(finiteTarget) && !data->hasValidAddress(finiteTarget,simTime()));input(1);
+                    ASSERT(data->hasAddress(finiteTarget) && !hasValidAddress(data, finiteTarget,simTime()));input(1);
                 }
                 else {ASSERT(advertisements==1 && drops==2);verifyState(true,SimTime(60900,SIMTIME_MS));endSimulation();}
             }
             return;
         }
-        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<Ieee802154AddressReq>());
+        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<LowpanAddressReq>());
         auto ip=packet->popAtFront<Ipv6Header>();auto target=lateClock?routerLocal:finiteTarget;
         ASSERT(ip->getSrcAddress()==target && ip->getDestAddress()==registered && ip->getHopLimit()==255);
         auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(target);addresses->setDestAddress(registered);
         ASSERT(Icmpv6::verifyChecksum(packet));auto na=packet->peekAtFront<Ipv6NeighbourAdvertisement>();
         ASSERT(na->getTargetAddress()==target && na->getRouterFlag() && na->getSolicitedFlag() && na->getOptions().getOptionArraySize()==1);
-        auto aro=na->getOptions().getOption(0);ASSERT(int(aro->getType())==33 && aro->getOptionLength()==2 && uint8_t(aro->getPaddingBytes(0))==0);
+        auto aro=na->getOptions().getOption(0);ASSERT(getNdOptionType(aro)==33 && aro->getOptionLength()==2 && uint8_t(aro->getPaddingBytes(0))==0);
         int lifetime=(uint8_t(aro->getPaddingBytes(4))<<8)|uint8_t(aro->getPaddingBytes(5));
         ASSERT(lifetime==(lateClock?(advertisements==0?65535:0):1));advertisements++;delete packet;
     }
@@ -139,8 +141,8 @@ Define_Module(ValidityCheck);
 import inet.node.inet.StandardHost;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple ValidityCheck { parameters: bool lateClock; gates: input in; }
 module ValidityPeer {

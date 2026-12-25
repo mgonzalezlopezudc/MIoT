@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanNativeMac.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanRadioProfile.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameHeader_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameFormat.h"
+#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanRadioProfile.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameFormat.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -89,13 +89,13 @@ void LowpanNativeMac::configureNetworkInterface()
     networkInterface->setProtocol(&lowpanProtocol);
 }
 
-bool LowpanNativeMac::isRequestValid(const Ieee802154AddressReq& request) const
+bool LowpanNativeMac::isRequestValid(const LowpanAddressReq& request) const
 {
     return request.getSrcAddress() == domain->getPeer(networkInterface).address && request.getSrcPanId() == domain->getPanId() &&
         request.getDestPanId() == domain->getPanId() && (request.getDestAddress().isBroadcast() || domain->contains(request.getDestAddress()));
 }
 
-Ptr<const LowpanTransmissionReq> LowpanNativeMac::prepareTransmission(const Ieee802154AddressReq& request) const
+Ptr<const LowpanTransmissionReq> LowpanNativeMac::prepareTransmission(const LowpanAddressReq& request) const
 {
     if (!isRequestValid(request)) throw cRuntimeError("Invalid native LoWPAN request tuple");
     auto prepared = makeShared<LowpanTransmissionReq>();
@@ -327,7 +327,7 @@ void LowpanNativeMac::handleLowerPacket(Packet *packet)
     packet->removeAtFront(header->getChunkLength());
     packet->removeAtBack(B(2));
     packet->clearTags();
-    auto indication = packet->addTag<Ieee802154AddressInd>();
+    auto indication = packet->addTag<LowpanAddressInd>();
     indication->setSrcAddress(header->getSourceAddress());
     indication->setDestAddress(header->getDestinationAddress());
     indication->setSrcPanId(header->getPanId());

@@ -8,7 +8,7 @@ application delivery is claimed by this test.
 #include <iostream>
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/networklayer/contract/ipv4/Ipv4Address.h"
-#include "inet/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/Dtls.h"
 
 namespace DtlsEngineLifecycle_1 {
 
@@ -104,10 +104,10 @@ Define_Module(DtlsLifecycleFixture);
 } // namespace DtlsEngineLifecycle_1
 
 %file: TestNetwork.ned
-import inet.applications.dtlsapp.DtlsApp;
+import miot.applications.dtlsapp.DtlsApp;
 import inet.common.scenario.ScenarioManager;
 import inet.node.inet.StandardHost;
-import inet.transportlayer.dtls.Dtls;
+import miot.transportlayer.dtls.Dtls;
 
 simple TestDtls extends Dtls
 {

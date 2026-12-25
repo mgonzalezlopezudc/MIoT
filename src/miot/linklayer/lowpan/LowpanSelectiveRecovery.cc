@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanSelectiveRecovery.h"
-#include "inet/linklayer/lowpan/LowpanRecoverySource.h"
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanIpv6.h"
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
-#include "inet/linklayer/lowpan/LowpanRfragAckHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanSelectiveRecovery.h"
+#include "miot/linklayer/lowpan/LowpanRecoverySource.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanIpv6.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanRfragAckHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -213,7 +213,7 @@ void LowpanSelectiveRecovery::sendMtuError(const Record& record) const
         quote.insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(record.firstBytes.begin() + record.headerLength, record.firstBytes.end())));
     sendError(quote, ICMPv6_PACKET_TOO_BIG, 0, mtu);
 }
-std::optional<uint8_t> LowpanSelectiveRecovery::allocateTag(int ownerId, int64_t token, const Ieee802154AddressReq& peer)
+std::optional<uint8_t> LowpanSelectiveRecovery::allocateTag(int ownerId, int64_t token, const LowpanAddressReq& peer)
 {
     auto tag = tags.allocate(simTime(), addTime(simTime(), tagProtection), uint8_t(owner.intrand(256)));
     if (tag) {
@@ -230,7 +230,7 @@ void LowpanSelectiveRecovery::removeReverse(int layerId, uint8_t tag, int64_t to
     auto found = index.find(tag);
     if (found != index.end() && found->second.ownerId == owner.getId() && found->second.token == token) index.erase(found);
 }
-void LowpanSelectiveRecovery::queueControl(const Ieee802154AddressReq& peer, const Ptr<const Chunk>& bytes)
+void LowpanSelectiveRecovery::queueControl(const LowpanAddressReq& peer, const Ptr<const Chunk>& bytes)
 {
     cMethodCallContextSwitcher context(&owner); context.methodCallSilent();
     if (!owner.isNativeTransmissionOperational()) return;
@@ -242,7 +242,7 @@ void LowpanSelectiveRecovery::queueControl(const Ieee802154AddressReq& peer, con
 }
 void LowpanSelectiveRecovery::queueAck(const Key& key, uint32_t bitmap, bool marked)
 {
-    Ieee802154AddressReq peer;
+    LowpanAddressReq peer;
     peer.setSrcAddress(key.destination); peer.setDestAddress(key.source);
     peer.setSrcPanId(key.pan); peer.setDestPanId(key.pan);
     auto header = makeShared<LowpanRfragAckHeader>(); header->setDatagramTag(key.tag);
@@ -348,7 +348,7 @@ void LowpanSelectiveRecovery::handleTimer()
     }
     schedule();
 }
-void LowpanSelectiveRecovery::admit(Packet *packet, const Ieee802154AddressReq& peer, int nativePayloadLimit)
+void LowpanSelectiveRecovery::admit(Packet *packet, const LowpanAddressReq& peer, int nativePayloadLimit)
 {
     expire(); sources->admit(packet, peer, nativePayloadLimit); schedule();
 }
@@ -382,7 +382,7 @@ void LowpanSelectiveRecovery::processAck(Packet *packet)
     if (packet->getDataLength() != B(6)) { owner.dropLowpanPacket(packet, LOWPAN_MALFORMED); return; }
     auto ack = packet->peekAtFront<LowpanRfragAckHeader>(B(6), ALLOW_MALFORMED);
     if (!ack->isCorrect()) { owner.dropLowpanPacket(packet, LOWPAN_MALFORMED); return; }
-    auto peer = packet->getTag<Ieee802154AddressInd>();
+    auto peer = packet->getTag<LowpanAddressInd>();
     auto found = reverse.find(ack->getDatagramTag());
     if (found != reverse.end() && found->second.peer == peer->getSrcAddress() && found->second.pan == peer->getSrcPanId() &&
             (!found->second.nullOnly || ack->getBitmap() == 0)) {
@@ -472,7 +472,7 @@ void LowpanSelectiveRecovery::acceptReceiver(const Key& key, const Ptr<const Low
         if (record.size > record.headerLength)
             output->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(record.bytes.begin() + record.headerLength, record.bytes.end())));
         output->getRegionTags().copyTags(record.regions, B(record.headerLength), B(40), B(record.size - record.headerLength));
-        auto indication = output->addTag<Ieee802154AddressInd>();
+        auto indication = output->addTag<LowpanAddressInd>();
         indication->setSrcAddress(key.source); indication->setDestAddress(key.destination);
         indication->setSrcPanId(key.pan); indication->setDestPanId(key.pan);
         bool marked = record.marked;
@@ -594,7 +594,7 @@ void LowpanSelectiveRecovery::process(Packet *packet, bool acknowledgement)
     if (acknowledgement) { processAck(packet); schedule(); return; }
     if (packet->getDataLength() < B(6)) { owner.dropLowpanPacket(packet, LOWPAN_MALFORMED); return; }
     auto header = packet->popAtFront<LowpanRfragHeader>(B(6), ALLOW_MALFORMED);
-    auto peer = packet->getTag<Ieee802154AddressInd>();
+    auto peer = packet->getTag<LowpanAddressInd>();
     Key key{peer->getSrcAddress(), peer->getDestAddress(), peer->getSrcPanId(), header->getDatagramTag()};
     if (!header->isCorrect() || key.destination.isBroadcast()) { owner.dropLowpanPacket(packet, LOWPAN_MALFORMED); return; }
     if (header->getFragmentOffset() == 0) { processReset(packet, header, key); schedule(); return; }

@@ -33,18 +33,18 @@ EV << "GTS DATA fixture compiled\n";
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/clock/contract/IClock.h"
-#include "inet/linklayer/ieee802154/Ieee802154Frame_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154BeaconCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacObservations.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154SuperframeProvider.h"
+#include "miot/linklayer/ieee802154/Ieee802154Frame_m.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154BeaconCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacObservations.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154SuperframeProvider.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 
 namespace inet {
@@ -755,9 +755,9 @@ Define_Module(GtsDataExercise);
 
 %file: GtsDataFixture.ned
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
-import inet.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
 import inet.mobility.static.StationaryMobility;
 import inet.clock.model.OscillatorBasedClock;
 import inet.protocoltest.TapRadioMedium;

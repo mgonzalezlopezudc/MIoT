@@ -6,9 +6,9 @@ handoff, restart, crash without an alert, and establish again on the same node.
 #include "../DtlsTestAssertions.h"
 #include <iostream>
 #include "inet/common/packet/Packet.h"
-#include "inet/transportlayer/dtls/Dtls.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
-#include "inet/transportlayer/dtls/DtlsRecordProtection.h"
+#include "miot/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsRecordProtection.h"
 
 namespace DtlsRestartLifecycle_1 {
 using namespace inet;

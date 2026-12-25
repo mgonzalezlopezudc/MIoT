@@ -2,9 +2,9 @@
 #ifndef __INET_LOWPANHOSTREGISTRATION_H
 #define __INET_LOWPANHOSTREGISTRATION_H
 
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/lowpan/LowpanRegistrationInfo.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanRegistrationInfo.h"
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
 #include <optional>
 
@@ -20,8 +20,8 @@ class INET_API LowpanHostRegistration
     struct AcceptanceCorrelation {
         LowpanRegistrationInfo full;
         Ipv6Address source;
-        Ieee802154Address localNative;
-        Ieee802154Address peer;
+        LowpanAddress localNative;
+        LowpanAddress peer;
         bool updated = false;
         bool registrarRecencyKnown = false;
         simtime_t validUntil;
@@ -33,8 +33,8 @@ class INET_API LowpanHostRegistration
         bool updated = false;
         bool registrarRecencyKnown = false;
         Ipv6Address source;
-        Ieee802154Address localNative;
-        Ieee802154Address peer;
+        LowpanAddress localNative;
+        LowpanAddress peer;
         opp_component_ptr<LowpanNativeLinkDomain> domain;
         int interfaceModuleId = -1;
         std::optional<Ipv6Address> authority;
@@ -67,7 +67,7 @@ class INET_API LowpanHostRegistration
         std::optional<RegistrationCopy> copy;
     };
     struct Router {
-        Ieee802154Address address;
+        LowpanAddress address;
         opp_component_ptr<LowpanNativeLinkDomain> domain;
         int interfaceModuleId = -1;
         simtime_t validUntil;

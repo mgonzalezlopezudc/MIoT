@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanRecoveryTagAllocator.h"
+#include "miot/linklayer/lowpan/LowpanRecoveryTagAllocator.h"
 namespace inet { namespace lowpan {
 std::optional<uint8_t> LowpanRecoveryTagAllocator::allocate(simtime_t now, simtime_t deadline, uint8_t preferred)
 {

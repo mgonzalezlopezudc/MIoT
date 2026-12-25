@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanLinkDomain.h"
 
 #include "inet/common/ModuleAccess.h"
 #include "inet/linklayer/ieee802154/Ieee802154Mac.h"
-#include "inet/linklayer/lowpan/LowpanCompatibilityMac.h"
-#include "inet/linklayer/lowpan/LowpanRadioProfile.h"
+#include "miot/linklayer/lowpan/LowpanCompatibilityMac.h"
+#include "miot/linklayer/lowpan/LowpanRadioProfile.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IAntenna.h"
 #include "inet/physicallayer/wireless/common/propagation/ConstantSpeedPropagation.h"
@@ -36,7 +36,7 @@ void LowpanLinkDomain::initialize(int stage)
         for (auto element : config->getChildrenByTagName("peer")) {
             auto networkInterface = check_and_cast<NetworkInterface *>(root->getModuleByPath(requiredAttribute(element, "interface")));
             auto radio = check_and_cast<physicallayer::IRadio *>(networkInterface->getSubmodule("radio"));
-            Peer peer{networkInterface, radio, Ieee802154Address(requiredAttribute(element, "native")),
+            Peer peer{networkInterface, radio, LowpanAddress(requiredAttribute(element, "native")),
                       MacAddress(requiredAttribute(element, "alias"))};
             if (peers.count(networkInterface->getId()))
                 throw cRuntimeError("Duplicate LoWPAN domain interface");
@@ -49,7 +49,7 @@ void LowpanLinkDomain::initialize(int stage)
             auto networkInterface = check_and_cast<NetworkInterface *>(root->getModuleByPath(requiredAttribute(element, "interface")));
             getPeer(networkInterface);
             addressMap.bind(networkInterface->getId(), Ipv6Address(requiredAttribute(element, "ipv6")),
-                            Ieee802154Address(requiredAttribute(element, "native")));
+                            LowpanAddress(requiredAttribute(element, "native")));
         }
     }
     else if (stage == INITSTAGE_LINK_LAYER) {

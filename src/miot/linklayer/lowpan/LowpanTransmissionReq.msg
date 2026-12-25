@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import inet.linklayer.ieee802154.Ieee802154AddressTagBase;
+import miot.linklayer.lowpan.wire.LowpanAddressTagBase;
 
 namespace inet::lowpan;
 
 // Prepared native envelope. Payload limit is in octets, excluding MAC overhead.
-class LowpanTransmissionReq extends inet::Ieee802154AddressReq
+class LowpanTransmissionReq extends inet::LowpanAddressReq
 {
     int payloadLimit = -1;
     int profile = 0;

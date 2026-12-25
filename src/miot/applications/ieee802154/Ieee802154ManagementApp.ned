@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-package inet.applications.ieee802154;
+package miot.applications.ieee802154;
 
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
-import inet.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
 
 // Example PAN-selection/allocation policy and two complete join/data/poll/leave cycles.
 simple Ieee802154ManagementApp extends SimpleModule like IIeee802154MacServiceClient, IIeee802154ManagementServiceClient

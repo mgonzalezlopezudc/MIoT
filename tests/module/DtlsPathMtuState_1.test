@@ -5,7 +5,7 @@ does not exercise heartbeat output, ICMP delivery, queues or path routing.
 %file: MtuFixture.cc
 #include "../DtlsTestAssertions.h"
 #include <iostream>
-#include "inet/transportlayer/dtls/DtlsPathMtuState.h"
+#include "miot/transportlayer/dtls/DtlsPathMtuState.h"
 namespace DtlsPathMtuState_1 {
 using namespace inet;
 using namespace inet::dtls;

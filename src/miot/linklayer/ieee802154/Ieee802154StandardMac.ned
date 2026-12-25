@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-package inet.linklayer.ieee802154;
+package miot.linklayer.ieee802154;
 
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceProvider;
-import inet.linklayer.ieee802154.contract.IIeee802154AccessClient;
-import inet.linklayer.ieee802154.contract.IIeee802154ManagementServiceProvider;
-import inet.linklayer.ieee802154.contract.IIeee802154SuperframeClient;
-import inet.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider;
+import miot.linklayer.ieee802154.contract.IIeee802154AccessClient;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceProvider;
+import miot.linklayer.ieee802154.contract.IIeee802154SuperframeClient;
+import miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
 
 // Native service owner with explicitly selected managed receive capability.
 simple Ieee802154StandardMac extends SimpleModule like IIeee802154MacServiceProvider, IIeee802154AccessClient, IIeee802154PhyServiceClient, IIeee802154ManagementServiceProvider, IIeee802154SuperframeClient

@@ -6,8 +6,8 @@ prefix and space-delimited token filtering, deleted resource omission, 4.06
 Accept check, and 4.05 method restriction.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
 #include "CoapTestPeer.cc"

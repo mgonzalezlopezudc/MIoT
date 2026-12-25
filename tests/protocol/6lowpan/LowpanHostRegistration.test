@@ -6,6 +6,8 @@ Finite manual-address and mixed weak-host delivery checks use actual IPv6 ingres
 %extraargs: -r 0..5
 
 %file: HostCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/checksum/Checksum.h"
@@ -13,10 +15,10 @@ Finite manual-address and mixed weak-host delivery checks use actual IPv6 ingres
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
@@ -120,7 +122,7 @@ class HostCheck : public cSimpleModule, public cListener
         auto packet=new Packet("exact-deadline-na",makeShared<BytesChunk>(bytes));packet->setSchedulingPriority(-10);
         auto ip=makeShared<Ipv6Header>();ip->setSrcAddress(routerLocal);ip->setDestAddress(destination);ip->setHopLimit(255);ip->setProtocolId(IP_PROT_IPv6_ICMP);ip->setPayloadLength(B(bytes.size()));packet->insertAtFront(ip);
         packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);packet->addTag<InterfaceInd>()->setInterfaceId(host->getInterfaceId());
-        auto native=packet->addTag<Ieee802154AddressInd>();native->setSrcAddress(Ieee802154Address("0011223344556602"));native->setDestAddress(Ieee802154Address("0011223344556601"));native->setSrcPanId(4660);native->setDestPanId(4660);
+        auto native=packet->addTag<LowpanAddressInd>();native->setSrcAddress(LowpanAddress("0011223344556602"));native->setDestAddress(LowpanAddress("0011223344556601"));native->setSrcPanId(4660);native->setDestPanId(4660);
         sendDirect(packet,getModuleByPath("^.node[0].ipv6.ipv6")->gate("queueIn")->getPathStartGate());
     }
   protected:
@@ -145,7 +147,7 @@ class HostCheck : public cSimpleModule, public cListener
         Ipv6InterfaceData::AdvPrefix prefix(Ipv6Address("2001:db8:1::"),64);
         prefix.advOnLinkFlag=true;prefix.advAutonomousFlag=true;prefix.advValidLifetime=SimTime(200);prefix.advPreferredLifetime=SimTime(100);routerData->addAdvPrefix(prefix);
         if (scenario==0) host->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(manual,false,SimTime(5),SimTime(5));
-        if (scenario==2) ASSERT(domain->installDynamicNeighbor(router->getId(),automatic,Ieee802154Address("0011223344556603"),SimTime(1000),this));
+        if (scenario==2) ASSERT(domain->installDynamicNeighbor(router->getId(),automatic,LowpanAddress("0011223344556603"),SimTime(1000),this));
         step(SimTime(1,SIMTIME_MS),0,true);step(SimTime(8),8);step(SimTime(30),30);
         if (scenario==0) {
             step(SimTime(3),3);step(SimTime(4),4);step(SimTime(4500,SIMTIME_MS),45);
@@ -219,7 +221,7 @@ class HostCheck : public cSimpleModule, public cListener
                     ASSERT(advertisement->getTargetAddress()==(routerReply?routerLocal:automatic));
                     auto count=advertisement->getOptions().getOptionArraySize();ASSERT(count<=1 && advertisement->getOverrideFlag()==(count==1));
                     if (count) {auto option=advertisement->getOptions().getOption(0);ASSERT(routerReply && option->getOptionLength()==2 && option->getPaddingBytesArraySize()==14 && uint8_t(option->getPaddingBytes(7))==2);}
-                    ASSERT(!packet->findTag<Ieee802154AddressReq>());nudReplies++;
+                    ASSERT(!packet->findTag<LowpanAddressReq>());nudReplies++;
                 }
             }
             return;
@@ -228,7 +230,7 @@ class HostCheck : public cSimpleModule, public cListener
             if (header->getType()==ICMPv6_ROUTER_SOL) {ASSERT(ip->getSrcAddress()==hostLocal && ip->getDestAddress()==Ipv6Address::ALL_ROUTERS_2);rs++;rsTimes.push_back(simTime());}
             else if (header->getType()==ICMPv6_NEIGHBOUR_SOL) {
                 auto solicitation=packet->peekDataAt<Ipv6NeighbourSolicitation>(B(40));
-                bool registration=false;for (size_t i=0;i<solicitation->getOptions().getOptionArraySize();i++) registration|=int(solicitation->getOptions().getOption(i)->getType())==33;
+                bool registration=false;for (size_t i=0;i<solicitation->getOptions().getOptionArraySize();i++) registration|=getNdOptionType(solicitation->getOptions().getOption(i))==33;
                 if (!registration) return;
                 ns++;nsTimes.push_back(simTime());
                 if (ip->getSrcAddress()==configuredLater && simTime()>=SimTime(25) && simTime()<SimTime(25100,SIMTIME_MS)) laterRegistration=true;
@@ -251,7 +253,7 @@ class HostCheck : public cSimpleModule, public cListener
         else if (kind==3) literalPrefix(true,false);
         else if (kind==4) literalPrefix(false,true);
         else if (kind==45) {
-            auto info=host->getProtocolData<Ipv6InterfaceData>();ASSERT(!info->hasAddress(forbidden) && info->hasValidAddress(automatic,simTime()));
+            auto info=host->getProtocolData<Ipv6InterfaceData>();ASSERT(!info->hasAddress(forbidden) && hasValidAddress(info, automatic,simTime()));
             for (int i=0;i<info->getNumAddresses();i++) if (info->getAddress(i)==manual) ASSERT(info->getAddressExpiryTime(i)==SimTime(5));
         }
         else if (kind==5) {ASSERT(!nd->isNativeSourceUsable(host,manual));data(manual,routerLocal,9001,2);data(routerLocal,manual,9000,2,true);}
@@ -288,7 +290,7 @@ class HostCheck : public cSimpleModule, public cListener
         }
         else if (kind==251) {ASSERT(laterRegistration && nd->isNativeSourceUsable(host,configuredLater));data(configuredLater,routerLocal,9001,5);}
         else if (kind==26) {
-            ASSERT(domain->installDynamicNeighbor(router->getId(),shortLived,Ieee802154Address("0011223344556603"),SimTime(1000),this));
+            ASSERT(domain->installDynamicNeighbor(router->getId(),shortLived,LowpanAddress("0011223344556603"),SimTime(1000),this));
             host->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(shortLived,false,SimTime(26001,SIMTIME_MS),SimTime(26001,SIMTIME_MS));
         }
         else if (kind==262) {
@@ -368,8 +370,8 @@ import inet.node.inet.StandardHost;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple HostCheck { parameters: int scenario; gates: input in; }
 module HostAuxiliary {

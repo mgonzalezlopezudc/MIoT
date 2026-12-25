@@ -17,7 +17,7 @@ network TestNetwork
 #include "../DtlsTestAssertions.h"
 #include <iostream>
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/transportlayer/dtls/DtlsPostHandshakeExchange.h"
+#include "miot/transportlayer/dtls/DtlsPostHandshakeExchange.h"
 
 namespace DtlsPostHandshakeExchange_1 {
 using namespace inet;

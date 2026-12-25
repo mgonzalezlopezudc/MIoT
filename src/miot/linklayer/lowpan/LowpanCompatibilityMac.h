@@ -2,13 +2,13 @@
 #ifndef __INET_LOWPANCOMPATIBILITYMAC_H
 #define __INET_LOWPANCOMPATIBILITYMAC_H
 
-#include "inet/linklayer/ieee802154/Ieee802154Mac.h"
-#include "inet/linklayer/lowpan/LowpanLinkDomain.h"
-#include "inet/linklayer/lowpan/contract/ILowpanMac.h"
+#include "miot/linklayer/lowpan/LowpanPayloadMac.h"
+#include "miot/linklayer/lowpan/LowpanLinkDomain.h"
+#include "miot/linklayer/lowpan/contract/ILowpanMac.h"
 
 namespace inet { namespace lowpan {
 
-class INET_API LowpanCompatibilityMac : public Ieee802154Mac, public ILowpanMac
+class INET_API LowpanCompatibilityMac : public LowpanPayloadMac, public ILowpanMac
 {
   protected:
     static constexpr int HEADER_BYTES = 23;
@@ -23,14 +23,14 @@ class INET_API LowpanCompatibilityMac : public Ieee802154Mac, public ILowpanMac
     virtual void encapsulate(Packet *packet) override;
     virtual void handleSelfMessage(cMessage *message) override;
     bool isPreparedFrameValid(const Packet *packet, bool encapsulated) const;
-    bool isNativeRequestValid(const Ieee802154AddressReq& request) const;
+    bool isNativeRequestValid(const LowpanAddressReq& request) const;
     simtime_t getTransmissionTail() const;
     bool canMeetDeliveryDeadline(const Packet *packet) const;
-    MacAddress resolveAlias(const Ieee802154Address& address) const;
+    MacAddress resolveAlias(const LowpanAddress& address) const;
 
   public:
     const LowpanLinkDomain *getLinkDomain() const { return domain; }
-    virtual Ptr<const LowpanTransmissionReq> prepareTransmission(const Ieee802154AddressReq& request) const override;
+    virtual Ptr<const LowpanTransmissionReq> prepareTransmission(const LowpanAddressReq& request) const override;
 };
 
 } } // namespace inet::lowpan

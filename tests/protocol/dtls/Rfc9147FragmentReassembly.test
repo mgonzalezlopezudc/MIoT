@@ -33,7 +33,6 @@ EV << "rfc9147_fragment_reassembly compiled\n";
 
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 10s
 seed-set = 0

@@ -147,7 +147,7 @@ simple MqttScriptedPeer extends TcpTestApp { parameters: @class(::inet::mqtttest
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqtt.MqttTestNetwork
+network = miot.tests.mqtt.MqttTestNetwork
 seed-set = 0
 sim-time-limit = 30s
 *.broker.numApps = 2

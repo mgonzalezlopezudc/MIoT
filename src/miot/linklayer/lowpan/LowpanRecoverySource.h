@@ -5,7 +5,7 @@
 #include <array>
 #include <map>
 #include <optional>
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "inet/common/packet/Packet.h"
 
 namespace inet { namespace lowpan {
@@ -21,7 +21,7 @@ class INET_API LowpanRecoverySource
     struct Operation {
         std::unique_ptr<Packet> original;
         Ptr<const Chunk> header;
-        Ieee802154AddressReq peer;
+        LowpanAddressReq peer;
         std::vector<Range> ranges;
         std::array<uint8_t, 32> attempts{};
         uint32_t credit = 0;
@@ -43,7 +43,7 @@ class INET_API LowpanRecoverySource
     simtime_t computeResponseInterval(int attempts) const;
   public:
     explicit LowpanRecoverySource(LowpanSelectiveRecovery& recovery);
-    void admit(Packet *packet, const Ieee802154AddressReq& peer, int nativePayloadLimit);
+    void admit(Packet *packet, const LowpanAddressReq& peer, int nativePayloadLimit);
     void handleAck(int64_t token, uint32_t bitmap);
     void handleTransmissionCompleted(int64_t token, int64_t frameId, bool successful);
     void handleTimer();

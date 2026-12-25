@@ -6,7 +6,7 @@ ASAP, AutoOff, replacement, validation, rollover and lifecycle reentry.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 
 %global:
@@ -38,12 +38,12 @@ EV << "ieee802154_broadcast_release compiled\n";
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154BeaconCodec.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154BeaconCodec.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 namespace inet {
 class BroadcastExercise : public cSimpleModule, public cListener, public LifecycleController,
@@ -243,9 +243,9 @@ Define_Module(BroadcastExercise);
 %file: BroadcastFixture.ned
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
-import inet.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
 import inet.protocoltest.TapRadioMedium;
 simple BroadcastExercise extends SimpleModule like IIeee802154MacServiceClient, IIeee802154ManagementServiceClient
 {

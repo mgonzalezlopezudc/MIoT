@@ -3,7 +3,7 @@ Gateway keepalive expiry for a silent client with duration 60s and the declared 
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 #include "inet/common/ProtocolTag_m.h"
 
 %file: peer.cc
@@ -27,7 +27,7 @@ EV << "Duration boundary fixture compiled\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 120s
 *.broker.numApps = 1

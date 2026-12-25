@@ -4,7 +4,7 @@
 
 #include <deque>
 #include <set>
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 namespace inet::mqttsn {
 

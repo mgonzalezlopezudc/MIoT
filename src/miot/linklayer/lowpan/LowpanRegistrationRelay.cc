@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanRegistrationRelay.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
+#include "miot/linklayer/lowpan/LowpanRegistrationRelay.h"
 
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -42,7 +44,7 @@ bool LowpanRegistrationRelay::hasValidSource() const
     for (int i = 0; i < owner.ift->getNumInterfaces(); i++) {
         auto interface = owner.ift->getInterface(i);
         auto data = interface->findProtocolData<Ipv6InterfaceData>();
-        if (interface->isUp() && data && data->hasValidAddress(sourceAddress, simTime()) && !data->isTentativeAddress(sourceAddress))
+        if (interface->isUp() && data && hasValidAddress(data, sourceAddress, simTime()) && !data->isTentativeAddress(sourceAddress))
             return true;
     }
     return false;
@@ -79,7 +81,7 @@ bool LowpanRegistrationRelay::hasValidContext(const Key& key, const Pending& ent
     }
     return sourceValid && domain->contains(boundary->getLinkAddress()) &&
         ((owner.extendedRegistration && entry.requested.info.tidKnown) || domain->contains(entry.requested.owner)) &&
-        domain->contains(entry.requested.address) && data->hasValidAddress(entry.replyAddress, simTime()) &&
+        domain->contains(entry.requested.address) && hasValidAddress(data, entry.replyAddress, simTime()) &&
         !data->isTentativeAddress(entry.replyAddress);
 }
 
@@ -108,7 +110,7 @@ void LowpanRegistrationRelay::scheduleTimer()
         owner.scheduleAt(next, timer);
 }
 
-void LowpanRegistrationRelay::removeMatchingRegistration(const Key& key, const Ieee802154Address& requestedOwner)
+void LowpanRegistrationRelay::removeMatchingRegistration(const Key& key, const LowpanAddress& requestedOwner)
 {
     auto existing = owner.registrations.find(key);
     if (existing != owner.registrations.end() && existing->second.owner == requestedOwner)

@@ -8,10 +8,10 @@ and server (activeObservers == 0, no further notifications after session close).
 
 %includes:
 #include <vector>
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
 #include "../coap/CoapChecks.h"
 #include "../dtls/DtlsTestUtils.h"
 #include "ProtocolTest.h"
@@ -171,10 +171,10 @@ Define_ProtocolTestProgram()
 EV << "coap_dtls_observe compiled\n";
 
 %file: ObsTestApps.ned
-import inet.applications.coap.CoapClient;
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapClient;
+import miot.applications.coap.CoapServer;
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 simple ObsDtlsClient extends CoapClient
 {
@@ -228,7 +228,6 @@ module ObsDtlsServerApp like IApp
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.coapdtls.work
 sim-time-limit = 20s
 seed-set = 0

@@ -4,7 +4,7 @@
 
 #include "inet/applications/base/ApplicationBase.h"
 #include "inet/common/scenario/IScriptable.h"
-#include "inet/transportlayer/contract/dtls/DtlsSocket.h"
+#include "miot/transportlayer/contract/dtls/DtlsSocket.h"
 
 namespace inet::dtls {
 

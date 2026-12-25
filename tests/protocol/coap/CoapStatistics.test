@@ -9,8 +9,8 @@ supersession, local observation cache reuse (0 packets / 0 latency samples),
 retry exhaustion, and lifecycle abort.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/LifecycleOperation.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
@@ -258,8 +258,8 @@ Define_ProtocolTest(coap_statistics)
 EV << "coap_statistics compiled\n";
 
 %file: CoapStatisticsNet.ned
-import inet.applications.coap.CoapClient;
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapClient;
+import miot.applications.coap.CoapServer;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;

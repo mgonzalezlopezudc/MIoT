@@ -2,8 +2,8 @@
 Bounded short and long Nested IEs inside an MLME Payload IE.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include <vector>
 using namespace inet;
 

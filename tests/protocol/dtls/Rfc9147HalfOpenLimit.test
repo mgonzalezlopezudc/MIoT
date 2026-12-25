@@ -30,7 +30,6 @@ EV << "rfc9147_half_open_limit compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 sim-time-limit = 10s
 seed-set = 0
 **.checksumMode = "declared"

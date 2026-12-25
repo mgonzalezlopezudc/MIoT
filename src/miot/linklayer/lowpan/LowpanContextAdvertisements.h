@@ -7,8 +7,8 @@
 #include <tuple>
 #include <vector>
 
-#include "inet/linklayer/lowpan/LowpanContextTable.h"
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/lowpan/LowpanContextTable.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddress.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
 
@@ -109,7 +109,7 @@ class INET_API LowpanContextAdvertisements
     simtime_t nextHostRefresh() const;
     std::vector<int> consumeHostRefresh();
     void sendAdvertisements(NetworkInterface *interface, const Ipv6Address& destination,
-            const Ieee802154Address& nativeDestination);
+            const LowpanAddress& nativeDestination);
     void sendPeriodic(cMessage *message);
     size_t getNumGroups() const { return groups.size(); }
     bool hasAuthorityCapability(const Ipv6Address& authority) const;

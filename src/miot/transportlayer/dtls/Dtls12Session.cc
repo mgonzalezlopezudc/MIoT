@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/Dtls.h"
 
 #include <algorithm>
-#include "inet/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
 
 namespace inet::dtls {
 

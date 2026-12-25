@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanNhcCodec.h"
-#include "inet/linklayer/lowpan/LowpanNhcExtensionHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanUdpNhcCodec.h"
+#include "miot/linklayer/lowpan/LowpanNhcCodec.h"
+#include "miot/linklayer/lowpan/LowpanNhcExtensionHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanUdpNhcCodec.h"
 #include "inet/common/packet/chunk/SequenceChunk.h"
 
 namespace inet { namespace lowpan {
@@ -50,8 +50,8 @@ class Codec
 {
   public:
     const Packet& packet;
-    const Ieee802154Address& source;
-    const Ieee802154Address& destination;
+    const LowpanAddress& source;
+    const LowpanAddress& destination;
     const LowpanContextTable *contexts;
     simtime_t now;
 
@@ -218,8 +218,8 @@ class Codec
 };
 }
 
-LowpanNhcCodec::Result LowpanNhcCodec::encode(const Packet& packet, const Ieee802154Address& source,
-        const Ieee802154Address& destination, const LowpanContextTable *contexts, simtime_t now)
+LowpanNhcCodec::Result LowpanNhcCodec::encode(const Packet& packet, const LowpanAddress& source,
+        const LowpanAddress& destination, const LowpanContextTable *contexts, simtime_t now)
 {
     try {
         Codec codec{packet, source, destination, contexts, now};
@@ -232,8 +232,8 @@ LowpanNhcCodec::Result LowpanNhcCodec::encode(const Packet& packet, const Ieee80
     }
 }
 
-LowpanNhcCodec::Result LowpanNhcCodec::decode(const Packet& packet, int originalSize, const Ieee802154Address& source,
-        const Ieee802154Address& destination, const LowpanContextTable *contexts, simtime_t now)
+LowpanNhcCodec::Result LowpanNhcCodec::decode(const Packet& packet, int originalSize, const LowpanAddress& source,
+        const LowpanAddress& destination, const LowpanContextTable *contexts, simtime_t now)
 {
     try {
         Codec codec{packet, source, destination, contexts, now};

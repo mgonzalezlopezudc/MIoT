@@ -2,9 +2,9 @@
 #ifndef __INET_LOWPANCOMPATIBILITYBOUNDARY_H
 #define __INET_LOWPANCOMPATIBILITYBOUNDARY_H
 
-#include "inet/linklayer/lowpan/LowpanLinkDomain.h"
-#include "inet/linklayer/lowpan/contract/ILowpanLink.h"
-#include "inet/linklayer/lowpan/LowpanBoundaryBase.h"
+#include "miot/linklayer/lowpan/LowpanLinkDomain.h"
+#include "miot/linklayer/lowpan/contract/ILowpanLink.h"
+#include "miot/linklayer/lowpan/LowpanBoundaryBase.h"
 
 namespace inet { namespace lowpan {
 
@@ -17,9 +17,9 @@ class INET_API LowpanCompatibilityBoundary : public LowpanBoundaryBase
     virtual bool isMacDomainValid(cModule *module) const override;
 
   public:
-    virtual Ieee802154Address getLinkAddress() const override;
+    virtual LowpanAddress getLinkAddress() const override;
     virtual uint16_t getPanId() const override;
-    virtual const Ieee802154Address *resolveNeighbor(const Ipv6Address& nextHop) const override;
+    virtual const LowpanAddress *resolveNeighbor(const Ipv6Address& nextHop) const override;
 };
 
 } } // namespace inet::lowpan

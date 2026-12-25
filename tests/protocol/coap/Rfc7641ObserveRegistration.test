@@ -7,8 +7,8 @@ client local interest aggregation, and fresh observation reuse on normal GET
 without exposing Observe.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -182,7 +182,7 @@ Define_ProtocolTest(coap_observe_registration)
 EV << "coap_observe_registration compiled\n";
 
 %file: RegTestClient.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple RegTestClient extends CoapClient
 {

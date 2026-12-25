@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.linklayer.lowpan.contract;
+package miot.linklayer.lowpan.contract;
 
 moduleinterface ILowpanLink
 {

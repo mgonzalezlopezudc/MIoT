@@ -3,7 +3,7 @@
 #ifndef __INET_IEEE802154MACSTARTSUPERFRAMEREQUEST_H
 #define __INET_IEEE802154MACSTARTSUPERFRAMEREQUEST_H
 
-#include "inet/linklayer/ieee802154/Ieee802154MacBeaconRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacBeaconRequest.h"
 
 namespace inet {
 

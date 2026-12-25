@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/mqtt/MqttTopicFilter.h"
-#include "inet/applications/mqtt/MqttPacketSerializer.h"
+#include "miot/applications/mqtt/MqttTopicFilter.h"
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
 namespace inet::mqtt {
 namespace {
 std::vector<std::string> levels(const std::string& text)

@@ -7,8 +7,8 @@ expire exactly, and validated explicit native requests traverse the real radio.
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanTransmissionReq_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
 namespace inet::protocoltest {
 using namespace lowpan;
 class BindingCheck : public cSimpleModule, public cListener
@@ -18,7 +18,7 @@ class BindingCheck : public cSimpleModule, public cListener
     cObject owner,other;
     int delivered=0,dropped=0;
     Ipv6Address learned{"2001:db8::1"},fixed{"2001:db8::2"};
-    Ieee802154Address first{"0011223344556601"},second{"0011223344556602"};
+    LowpanAddress first{"0011223344556601"},second{"0011223344556602"};
   protected:
     int numInitStages() const override {return NUM_INIT_STAGES;}
     void initialize(int stage) override {
@@ -52,13 +52,13 @@ class BindingCheck : public cSimpleModule, public cListener
                 0xfe,0x80,0,0,0,0,0,0,2,0x11,0x22,0x33,0x44,0x55,0x66,2,1,2,3,4,5,6,7,8};
             auto packet=new Packet("explicit-native",makeShared<BytesChunk>(bytes));
             packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);
-            auto request=packet->addTag<Ieee802154AddressReq>();request->setSrcAddress(step==1?first:second);
+            auto request=packet->addTag<LowpanAddressReq>();request->setSrcAddress(step==1?first:second);
             request->setDestAddress(second);request->setSrcPanId(4660);request->setDestPanId(4660);send(packet,"out");return;
         }
         auto packet=check_and_cast<Packet *>(message);
-        ASSERT(!packet->findTag<Ieee802154AddressReq>() && packet->getDataLength()==B(48));
-        ASSERT(packet->getTag<Ieee802154AddressInd>()->getSrcAddress()==first);
-        ASSERT(packet->getTag<Ieee802154AddressInd>()->getDestAddress()==second);delivered++;delete packet;
+        ASSERT(!packet->findTag<LowpanAddressReq>() && packet->getDataLength()==B(48));
+        ASSERT(packet->getTag<LowpanAddressInd>()->getSrcAddress()==first);
+        ASSERT(packet->getTag<LowpanAddressInd>()->getDestAddress()==second);delivered++;delete packet;
     }
     void finish() override {
         ASSERT(delivered==1 && dropped==1);std::cout << "Owned native bindings, exact expiry and explicit requests verified\n";
@@ -71,8 +71,8 @@ Define_Module(BindingCheck);
 @namespace(inet::protocoltest);
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple BindingCheck { gates: output out; input in; }
 module BindingNode {

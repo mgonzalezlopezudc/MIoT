@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Test-only deterministic UDP peer. No production state or fault knobs are added.
-#include "inet/applications/mqttsn/MqttSnPacketSerializer.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
-#include "inet/applications/mqttsn/MqttSnSession.h"
+#include "miot/applications/mqttsn/MqttSnPacketSerializer.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnSession.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"

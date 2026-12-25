@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/mqttsn/MqttSnClient.h"
-#include "inet/applications/mqttsn/MqttSnPacketSerializer.h"
-#include "inet/applications/mqtt/MqttTopicFilter.h"
+#include "miot/applications/mqttsn/MqttSnClient.h"
+#include "miot/applications/mqttsn/MqttSnPacketSerializer.h"
+#include "miot/applications/mqtt/MqttTopicFilter.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"

@@ -11,7 +11,7 @@ raw IPv6 at the public native interface input, installs real IPv6 routes and
 configured native link-local next-hop mappings, then observes actual native
 MAC/radio traffic and byte-exact adaptation output. It has no UDP header,
 application or transport dependency. The selected configuration is defined by
-[LowpanLayer.ned](../../../src/inet/linklayer/lowpan/LowpanLayer.ned).
+[LowpanLayer.ned](../../../src/miot/linklayer/lowpan/LowpanLayer.ned).
 
 ```mermaid
 flowchart LR

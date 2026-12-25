@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanIpv6.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
+#include "miot/linklayer/lowpan/LowpanIpv6.h"
 
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6Header_m.h"
 #include "inet/networklayer/ipv6/Ipv6Header.h"
 #include "inet/networklayer/ipv6/Ipv6ExtensionHeaders.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
+#include "inet/networklayer/common/FragmentationTag_m.h"
 
 namespace inet { namespace lowpan {
 
@@ -89,6 +92,26 @@ void LowpanIpv6::resolveMACAddressAndSendPacket(Packet *packet, int interfaceId,
     fragmentPostRouting(packet, interface, MacAddress::UNSPECIFIED_ADDRESS, fromHL);
 }
 
+void LowpanIpv6::localDeliver(Packet *packet)
+{
+    // INET 4.8 retains a raw pointer after peeking at a Fragment header. A
+    // decoded byte slice is temporary, so let the packet own the typed header
+    // until the stock reassembly buffer has consumed it.
+    auto header = packet->peekAtFront<Ipv6Header>();
+    auto next = header->getProtocolId();
+    b offset = header->getChunkLength();
+    while (isIpv6ExtensionHeader(next)) {
+        auto extension = peekIpv6ExtensionHeaderAt(packet, offset, next);
+        if (next == IP_PROT_IPv6EXT_FRAGMENT) {
+            packet->replaceDataAt(extension, offset, extension->getChunkLength());
+            break;
+        }
+        next = extension->getNextHeaderProtocol();
+        offset += extension->getChunkLength();
+    }
+    Ipv6::localDeliver(packet);
+}
+
 void LowpanIpv6::localDeliverFinish(Packet *packet)
 {
     auto nativeNd = dynamic_cast<LowpanIpv6NeighbourDiscovery *>(nd.get());
@@ -106,7 +129,7 @@ void LowpanIpv6::localDeliverFinish(Packet *packet)
                 usable |= nativeNd->isNativeSourceUsable(interface, destination);
             }
             else
-                usable |= data->hasValidAddress(destination, simTime()) && !data->isTentativeAddress(destination);
+                usable |= hasValidAddress(data, destination, simTime()) && !data->isTentativeAddress(destination);
         }
         if (nativeInterface && !usable) {
             PacketDropDetails details;
@@ -134,6 +157,24 @@ void LowpanIpv6::fragmentAndSend(Packet *packet)
         if (!isNativeSourceUsable(interface, ipv6->getSrcAddress()) && !isNativeNdControl(packet)) {
             PacketDropDetails details;
             details.setReason(ADDRESS_RESOLUTION_FAILED);
+            emit(packetDroppedSignal, packet, &details);
+            numDropped++;
+            delete packet;
+            return;
+        }
+    }
+    // A DTLS path probe must measure unfragmented delivery. Apply this
+    // after routing, including reinjection, with the same MTU as INET 4.8.
+    auto fragmentation = packet->findTag<FragmentationReq>();
+    if (fragmentation && fragmentation->getDontFragment() && !packet->findTag<InterfaceInd>() &&
+            packet->peekAtFront<Ipv6Header>()->getHopLimit() > 0) {
+        int mtu = interface->getMtu();
+        auto data = interface->findProtocolData<Ipv6InterfaceData>();
+        if (data && data->getLinkMtu() != 0)
+            mtu = std::min(mtu, int(data->getLinkMtu()));
+        if (packet->getDataLength() > B(mtu)) {
+            PacketDropDetails details;
+            details.setReason(PACKET_TOO_BIG);
             emit(packetDroppedSignal, packet, &details);
             numDropped++;
             delete packet;

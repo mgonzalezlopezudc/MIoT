@@ -6,8 +6,8 @@ registration Token, while the client fetches NUM >= 1 via normal GET requests
 with Block2, no Observe option, and a fresh Token distinct from T_obs.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "ProtocolTest.h"
@@ -163,8 +163,8 @@ Define_ProtocolTest(coap_observe_block2)
 EV << "coap_observe_block2 compiled\n";
 
 %file: CoapObsBlock2Net.ned
-import inet.applications.coap.CoapClient;
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapClient;
+import miot.applications.coap.CoapServer;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;

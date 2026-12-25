@@ -2,7 +2,7 @@
 Feasible source-only RFC8931 bounds, including final sequence and first-header headroom.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanRecoverySource.h"
+#include "miot/linklayer/lowpan/LowpanRecoverySource.h"
 using namespace inet::lowpan;
 
 %activity:

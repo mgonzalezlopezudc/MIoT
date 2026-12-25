@@ -2,7 +2,7 @@ package inet.protocoltest.dtls;
 
 import inet.applications.contract.IApp;
 import inet.common.MessageDispatcher;
-import inet.transportlayer.dtls.Dtls;
+import miot.transportlayer.dtls.Dtls;
 
 simple ProbeDtls extends Dtls
 {

@@ -12,8 +12,8 @@ keeps discovery stateless. MAC bytes and decoded RA/checksum are independent che
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
@@ -52,7 +52,7 @@ class ContextDiscoveryCheck : public cSimpleModule, public cListener
             std::vector<uint8_t> ip{0x60,0,0,0,0,uint8_t(rs.size()+(scenario==1?8:0)),uint8_t(scenario==1?0:58),255};MemoryOutputStream addresses;addresses.writeIpv6Address(source);addresses.writeIpv6Address(Ipv6Address::ALL_ROUTERS_2);ip.insert(ip.end(),addresses.getData().begin(),addresses.getData().end());if(scenario==1)ip.insert(ip.end(),{58,0,1,4,0,0,0,0});ip.insert(ip.end(),rs.begin(),rs.end());
             auto packet=new Packet("global-source-discovery-rs",makeShared<BytesChunk>(ip));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);sendDirect(packet,getModuleByPath("^.peer.nic")->gate("upperLayerIn"));return;
         }
-        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<Ieee802154AddressReq>());auto ip=packet->popAtFront<Ipv6Header>();ASSERT(ip->getSrcAddress()==routerLocal && ip->getDestAddress()==source && ip->getHopLimit()==255 && ip->getProtocolId()==IP_PROT_IPv6_ICMP);auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(routerLocal);addresses->setDestAddress(source);ASSERT(Icmpv6::verifyChecksum(packet));auto ra=packet->peekAtFront<Ipv6RouterAdvertisement>();ASSERT(ra->getCode()==0 && ra->getRouterLifetime()==120 && ra->getCurHopLimit()==42 && ra->getOptions().getOptionArraySize()==1);auto sllao=ra->getOptions().getOption(0);ASSERT(sllao->getType()==IPv6ND_SOURCE_LINK_LAYER_ADDR_OPTION && sllao->getOptionLength()==2 && sllao->getPaddingBytesArraySize()==14);for(int i=0;i<8;i++)ASSERT(uint8_t(sllao->getPaddingBytes(i))==uint8_t(UINT64_C(0x0011223344556603)>>(8*(7-i))));delivered++;delete packet;
+        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<LowpanAddressReq>());auto ip=packet->popAtFront<Ipv6Header>();ASSERT(ip->getSrcAddress()==routerLocal && ip->getDestAddress()==source && ip->getHopLimit()==255 && ip->getProtocolId()==IP_PROT_IPv6_ICMP);auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(routerLocal);addresses->setDestAddress(source);ASSERT(Icmpv6::verifyChecksum(packet));auto ra=packet->peekAtFront<Ipv6RouterAdvertisement>();ASSERT(ra->getCode()==0 && ra->getRouterLifetime()==120 && ra->getCurHopLimit()==42 && ra->getOptions().getOptionArraySize()==1);auto sllao=ra->getOptions().getOption(0);ASSERT(sllao->getType()==IPv6ND_SOURCE_LINK_LAYER_ADDR_OPTION && sllao->getOptionLength()==2 && sllao->getPaddingBytesArraySize()==14);for(int i=0;i<8;i++)ASSERT(uint8_t(sllao->getPaddingBytes(i))==uint8_t(UINT64_C(0x0011223344556603)>>(8*(7-i))));delivered++;delete packet;
     }
     void finish() override {
         std::cout<<"scenario="<<scenario<<" RS="<<rsWire<<" RA="<<raWire<<" contextDependent="<<dependent<<" NHC="<<nhc<<" drops="<<drops<<" delivered="<<delivered<<'\n';
@@ -68,8 +68,8 @@ Define_Module(ContextDiscoveryCheck);
 import inet.node.inet.StandardHost;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple ContextDiscoveryCheck {parameters:int scenario;gates:input in;}
 module ContextDiscoveryPeer {

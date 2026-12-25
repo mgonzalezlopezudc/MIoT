@@ -5,7 +5,7 @@ Outgoing CIDs support peer-chosen sizes while a receiver supplies its known size
 #include "../DtlsTestAssertions.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/transportlayer/dtls/Dtls12CidHeader_m.h"
+#include "miot/transportlayer/dtls/Dtls12CidHeader_m.h"
 using namespace inet;
 using namespace inet::dtls;
 static bool rejects(const std::vector<uint8_t>& bytes) {

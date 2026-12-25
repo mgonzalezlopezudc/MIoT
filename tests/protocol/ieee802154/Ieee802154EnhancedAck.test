@@ -8,7 +8,7 @@ Native version-2 DATA and enhanced ACK through explicitly enabled peers.
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 using namespace inet;
 using namespace inet::protocoltest;
 
@@ -93,10 +93,10 @@ EV << "Enhanced ACK fixture compiled\n";
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -284,8 +284,8 @@ Define_Module(EnhancedAckExercise);
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
 import inet.protocoltest.TapRadioMedium;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
 simple EnhancedAckExercise extends SimpleModule like IIeee802154MacServiceClient {
     parameters: string serviceModule; string receiverModule; int scenario; bool suppressed; bool content; @class(::inet::EnhancedAckExercise); @signal[verificationComplete](type=long);
 }

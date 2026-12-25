@@ -3,15 +3,15 @@
 import inet.common.INETDefs;
 
 cplusplus {{
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddress.h"
 }}
 
 namespace inet;
 
-class Ieee802154Address
+class LowpanAddress
 {
     @existingClass;
     @opaque;
     @toString(.str());
-    @fromString(Ieee802154Address($));
+    @fromString(LowpanAddress($));
 }

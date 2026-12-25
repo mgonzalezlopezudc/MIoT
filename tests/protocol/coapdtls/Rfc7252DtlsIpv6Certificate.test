@@ -5,8 +5,8 @@ profile and mutual client authentication (clientAuthentication = true):
 CON GET and CON PUT requests succeed end-to-end across StandardHost6 nodes.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "../coap/CoapChecks.h"
 #include "ProtocolTest.h"
@@ -57,9 +57,9 @@ Define_ProtocolTestProgram()
 EV << "coap_dtls_ipv6_certificate compiled\n";
 
 %file: Ipv6CertTestApps.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 simple Ipv6TestCoapClient extends CoapClient
 {
@@ -88,7 +88,6 @@ module Ipv6TestDtlsClientApp like IApp
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.coapdtls.work
 sim-time-limit = 20s
 seed-set = 0
@@ -102,7 +101,7 @@ seed-set = 0
 *.host2.app[0].dtls.clientAuthentication = true
 
 *.host1.numApps = 2
-*.host1.app[0].typename = "inet.applications.coapdtls.CoapDtlsClient"
+*.host1.app[0].typename = "miot.applications.coapdtls.CoapDtlsClient"
 *.host1.app[0].coap.peerAddress = "host2"
 *.host1.app[0].coap.requestUri = "coaps://host2:5684/config/mode"
 *.host1.app[0].coap.requestMethod = "GET"
@@ -113,7 +112,7 @@ seed-set = 0
 *.host1.app[1].coap.numRequests = 0
 
 *.host2.numApps = 1
-*.host2.app[0].typename = "inet.applications.coapdtls.CoapDtlsServer"
+*.host2.app[0].typename = "miot.applications.coapdtls.CoapDtlsServer"
 *.host2.app[0].coap.resources = xml("<resources><resource path='/config/mode' contentFormat='0' methods='GET,PUT'>v6-init</resource></resources>")
 
 %contains: stdout

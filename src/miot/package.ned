@@ -1,0 +1,3 @@
+package miot;
+
+@namespace(inet);

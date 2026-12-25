@@ -29,7 +29,7 @@ add a second origin interface on PAN B.
 ## Production path and selected behavior
 
 Context distribution is opt-in; its configuration is declared in
-[LowpanIpv6NeighbourDiscovery.ned](../../../src/inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.ned).
+[LowpanIpv6NeighbourDiscovery.ned](../../../src/miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.ned).
 A `borderRouter` origin exports contexts from adaptation
 `compressionContexts`/`setCompressionContext` and prefixes from
 `Ipv6InterfaceData::AdvPrefix`, without another context configuration catalog.

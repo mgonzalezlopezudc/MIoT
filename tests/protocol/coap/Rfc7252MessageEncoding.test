@@ -6,9 +6,9 @@ RFC 7252 Sections 3 and 6.4 -- wire message encoding, option delta/length
 port dissection boundaries.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapHeaderSerializer.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapHeaderSerializer.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "CoapChecks.h"
 #include "ProtocolTest.h"
 

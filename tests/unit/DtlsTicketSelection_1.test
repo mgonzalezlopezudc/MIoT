@@ -4,8 +4,8 @@ select ticket authentication. Unknown or incompatible tickets use the ordinary
 certificate selection while preserving the offered key-share retry requirement.
 %includes:
 #include "../DtlsTestAssertions.h"
-#include "inet/transportlayer/dtls/DtlsAssociation.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsAssociation.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
 using namespace inet;
 using namespace inet::dtls;
 class TicketSelectionFixture : public DtlsAssociation

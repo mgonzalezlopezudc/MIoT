@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-package inet.transportlayer.dtls;
+package miot.transportlayer.dtls;
 
 import inet.common.SimpleModule;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 // Models DTLS 1.3 and opt-in DTLS 1.2 over UDP. Cryptographic content and verification are
 // abstracted: this model cannot provide actual confidentiality or integrity.

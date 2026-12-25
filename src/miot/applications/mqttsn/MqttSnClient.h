@@ -3,7 +3,7 @@
 #define __INET_MQTTSNCLIENT_H
 
 #include "inet/applications/base/ApplicationBase.h"
-#include "inet/applications/mqttsn/MqttSnSession.h"
+#include "miot/applications/mqttsn/MqttSnSession.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
 
 namespace inet::mqttsn {

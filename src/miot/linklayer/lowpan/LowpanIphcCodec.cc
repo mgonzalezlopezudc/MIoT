@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
 
 #include <algorithm>
 #include <array>
@@ -34,7 +34,7 @@ bool zeroRange(const AddressBytes& bytes, int begin, int end)
     return true;
 }
 
-std::optional<AddressBytes> derivedAddress(const Ieee802154Address& address, const Ipv6Address *encapsulating = nullptr)
+std::optional<AddressBytes> derivedAddress(const LowpanAddress& address, const Ipv6Address *encapsulating = nullptr)
 {
     if (encapsulating) {
         auto bytes = addressBytes(*encapsulating);
@@ -44,10 +44,10 @@ std::optional<AddressBytes> derivedAddress(const Ieee802154Address& address, con
         return bytes;
     }
     if (address.isUnspecified() || address.isBroadcast() ||
-        (address.getMode() == Ieee802154Address::SHORT && address.getInt() == 0xfffe))
+        (address.getMode() == LowpanAddress::SHORT && address.getInt() == 0xfffe))
         return std::nullopt;
     // RFC 6282 section 3.2.2: native extended U/L inversion or short IID mapping.
-    uint64_t iid = address.getMode() == Ieee802154Address::EXTENDED ?
+    uint64_t iid = address.getMode() == LowpanAddress::EXTENDED ?
         address.getInt() ^ UINT64_C(0x0200000000000000) : UINT64_C(0x000000fffe000000) | address.getInt();
     AddressBytes bytes{};
     bytes[0] = 0xfe;
@@ -57,7 +57,7 @@ std::optional<AddressBytes> derivedAddress(const Ieee802154Address& address, con
     return bytes;
 }
 
-int encodeUnicast(const AddressBytes& address, const Ieee802154Address& link, std::vector<uint8_t>& data,
+int encodeUnicast(const AddressBytes& address, const LowpanAddress& link, std::vector<uint8_t>& data,
         const Ipv6Address *encapsulating)
 {
     if (address[0] == 0xfe && address[1] == 0x80 && zeroRange(address, 2, 8)) {
@@ -96,7 +96,7 @@ int encodeMulticast(const AddressBytes& address, std::vector<uint8_t>& data)
 }
 
 std::optional<AddressBytes> statefulUnicast(int mode, const LowpanContextTable::Context& context,
-        const Ieee802154Address& link, const std::vector<uint8_t>& inlined, const Ipv6Address *encapsulating)
+        const LowpanAddress& link, const std::vector<uint8_t>& inlined, const Ipv6Address *encapsulating)
 {
     AddressBytes bytes{};
     if (mode == 3) {
@@ -131,7 +131,7 @@ struct EncodedAddress {
     std::vector<uint8_t> data;
 };
 
-EncodedAddress chooseUnicast(const AddressBytes& address, const Ieee802154Address& link,
+EncodedAddress chooseUnicast(const AddressBytes& address, const LowpanAddress& link,
         const LowpanContextTable *contexts, simtime_t now, const Ipv6Address *encapsulating)
 {
     EncodedAddress best;
@@ -191,7 +191,7 @@ int LowpanIphcCodec::getInlineLength(const LowpanIphcHeader& header)
 }
 
 Ptr<const LowpanIphcHeader> LowpanIphcCodec::encode(const Ipv6Header& ipv6,
-        const Ieee802154Address& source, const Ieee802154Address& destination, bool udpNhc,
+        const LowpanAddress& source, const LowpanAddress& destination, bool udpNhc,
         const LowpanContextTable *contexts, simtime_t now, const Ipv6Header *encapsulating)
 {
     if (ipv6.getVersion() != 6 || ipv6.getFlowLabel() > 0xfffff || ipv6.getSrcAddress().isMulticast())
@@ -261,7 +261,7 @@ Ptr<const LowpanIphcHeader> LowpanIphcCodec::encode(const Ipv6Header& ipv6,
 }
 
 Ptr<Ipv6Header> LowpanIphcCodec::decode(const LowpanIphcHeader& header, int originalSize,
-        const Ieee802154Address& source, const Ieee802154Address& destination, bool udpNhc,
+        const LowpanAddress& source, const LowpanAddress& destination, bool udpNhc,
         const LowpanContextTable *contexts, simtime_t now, const Ipv6Header *encapsulating)
 {
     int expected = getInlineLength(header);
@@ -298,7 +298,7 @@ Ptr<Ipv6Header> LowpanIphcCodec::decode(const LowpanIphcHeader& header, int orig
     ipv6->setProtocolId(header.getNh() ? IP_PROT_UDP : static_cast<IpProtocolId>(read()));
     static const uint8_t hopLimits[] = {0, 1, 64, 255};
     ipv6->setHopLimit(header.getHlim() == 0 ? read() : hopLimits[header.getHlim()]);
-    auto decodeUnicast = [&](int mode, const Ieee802154Address& link, const Ipv6Address *outer) -> std::optional<AddressBytes> {
+    auto decodeUnicast = [&](int mode, const LowpanAddress& link, const Ipv6Address *outer) -> std::optional<AddressBytes> {
         if (mode == 3)
             return derivedAddress(link, outer);
         AddressBytes bytes{};
@@ -318,7 +318,7 @@ Ptr<Ipv6Header> LowpanIphcCodec::decode(const LowpanIphcHeader& header, int orig
             return std::nullopt;
         return bytes;
     };
-    auto decodeStateful = [&](int mode, int id, const Ieee802154Address& link, const Ipv6Address *outer) -> std::optional<AddressBytes> {
+    auto decodeStateful = [&](int mode, int id, const LowpanAddress& link, const Ipv6Address *outer) -> std::optional<AddressBytes> {
         auto context = contexts ? contexts->find(id, now) : nullptr;
         if (!context)
             return std::nullopt;

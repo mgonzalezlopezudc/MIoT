@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.linklayer.lowpan;
-
-import inet.linklayer.ieee802154.Ieee802154Mac;
+package miot.linklayer.lowpan;
 
 // Non-native legacy wire profile with a truthful 23-octet header budget.
-module LowpanCompatibilityMac extends Ieee802154Mac
+module LowpanCompatibilityMac extends LowpanPayloadMac
 {
     parameters:
         string linkDomainModule = default(""); // Required shared compatibility domain.

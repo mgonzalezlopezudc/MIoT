@@ -4,7 +4,7 @@ bytes atomically, and releases advertised-body reservations when consumed.
 
 %includes:
 #include "../DtlsTestAssertions.h"
-#include "inet/transportlayer/dtls/DtlsHandshakeReassembly.h"
+#include "miot/transportlayer/dtls/DtlsHandshakeReassembly.h"
 
 using namespace inet::dtls;
 

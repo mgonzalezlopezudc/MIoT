@@ -3,7 +3,7 @@ An expired legacy session ID forces full authentication on a real reconnect.
 %includes:
 #include <set>
 #include "DtlsTestUtils.h"
-#include "inet/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -47,7 +47,6 @@ EV << "legacy resumption compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 8s
 seed-set = 0

@@ -3,10 +3,10 @@
 #ifndef __INET_IEEE802154MACSCANREQUEST_H
 #define __INET_IEEE802154MACSCANREQUEST_H
 
-#include "inet/linklayer/ieee802154/Ieee802154MacStartRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154BeaconCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
-#include "inet/linklayer/ieee802154/Ieee802154EnhancedSuperframeCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacStartRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154BeaconCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/Ieee802154EnhancedSuperframeCodec.h"
 
 namespace inet {
 

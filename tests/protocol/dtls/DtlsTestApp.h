@@ -9,7 +9,7 @@
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/chunk/BitsChunk.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
-#include "inet/transportlayer/contract/dtls/IDtls.h"
+#include "miot/transportlayer/contract/dtls/IDtls.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
 
 namespace inet::protocoltest::dtls {

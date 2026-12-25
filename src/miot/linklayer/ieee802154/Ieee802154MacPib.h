@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "inet/common/INETDefs.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacGetRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacGetRequest.h"
 
 namespace inet {
 

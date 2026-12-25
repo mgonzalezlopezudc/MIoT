@@ -48,7 +48,6 @@ EV << "version negotiation compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 6s
 seed-set = 0

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/transportlayer/tls/TlsHandshakeParameters.h"
+#include "miot/transportlayer/tls/TlsHandshakeParameters.h"
 
 #include <algorithm>
 #include <set>

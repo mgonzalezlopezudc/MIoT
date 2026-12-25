@@ -3,8 +3,8 @@
 #ifndef __INET_IEEE802154MACASSOCIATEREQUEST_H
 #define __INET_IEEE802154MACASSOCIATEREQUEST_H
 
-#include "inet/linklayer/ieee802154/Ieee802154MacAssociateResponse.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacStartRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacAssociateResponse.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacStartRequest.h"
 
 namespace inet {
 

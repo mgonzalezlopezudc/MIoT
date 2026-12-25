@@ -3,7 +3,7 @@ RFC8505 literal lollipop outcomes and length-preserving EARO metadata.
 Unknown legacy recency is separate from a genuine known TID zero.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanRegistrationInfo.h"
+#include "miot/linklayer/lowpan/LowpanRegistrationInfo.h"
 using namespace inet;
 using namespace inet::lowpan;
 

@@ -7,6 +7,8 @@ without cancelling a genuinely newer pending transaction.
 %extraargs: -r 0..6
 
 %file: ExtendedRaceCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -15,8 +17,8 @@ without cancelling a genuinely newer pending transaction.
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
@@ -46,7 +48,7 @@ class ExtendedRaceCheck : public cSimpleModule, public cListener
     int scenario=0,sequence=0,tag=1,injected=0,directInputs=0,linkLocalReplies=0,movedReplies=0,dataPackets=0,authorityRequests=0;
     const Ipv6Address commonLocal{"fe80::aa"},registered{"2001:db8:3::a"};
     const Ipv6Address relaySource{"2001:db8:1::10"},authority{"2001:db8:1::20"};
-    Ieee802154Address peer(int index) const {return Ieee802154Address(Ieee802154Address::EXTENDED,UINT64_C(0x0011223344556601)+index);}
+    LowpanAddress peer(int index) const {return LowpanAddress(LowpanAddress::EXTENDED,UINT64_C(0x0011223344556601)+index);}
     Ipv6Address routerLocal(int index) const {return Ipv6Address(index==0?"fe80::211:2233:4455:6603":"fe80::211:2233:4455:6605");}
     std::vector<uint8_t> owner(int seed) const {std::vector<uint8_t> result;for(int i=0;i<16;i++)result.push_back(uint8_t(seed+i));return result;}
     void event(double time,int kind) {scheduleAt(SimTime(time),new cMessage("extended-race-step",kind));}
@@ -90,8 +92,8 @@ class ExtendedRaceCheck : public cSimpleModule, public cListener
         auto packet=new Packet("tied-fallback-ns",makeShared<BytesChunk>(solicitationBytes(index,registered,0x71,tid,2)));
         packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);
         packet->addTag<InterfaceInd>()->setInterfaceId(native[index]->getInterfaceId());
-        auto indication=packet->addTag<Ieee802154AddressInd>();indication->setSrcAddress(peer(index));
-        indication->setDestAddress(Ieee802154Address(Ieee802154Address::EXTENDED,UINT64_C(0x0011223344556600)+(index==0?3:5)));
+        auto indication=packet->addTag<LowpanAddressInd>();indication->setSrcAddress(peer(index));
+        indication->setDestAddress(LowpanAddress(LowpanAddress::EXTENDED,UINT64_C(0x0011223344556600)+(index==0?3:5)));
         indication->setSrcPanId(4660);indication->setDestPanId(4660);
         sendDirect(packet,lrIp->gate("queueIn")->getPathStartGate());directInputs++;
     }
@@ -223,13 +225,13 @@ class ExtendedRaceCheck : public cSimpleModule, public cListener
         auto header=packet->peekAtFront<Icmpv6Header>();
         if(header->getType()==ICMPv6_ECHO_REQUEST){auto echo=packet->peekAtFront<Icmpv6EchoRequestMsg>();ASSERT(index==(scenario==3 || scenario==4?1:0) && ip->getDestAddress()==registered && echo->getIdentifier()==123 && echo->getSeqNumber()==77);dataPackets++;delete packet;return;}
         auto na=packet->peekAtFront<Ipv6NeighbourAdvertisement>();ASSERT(ip->getHopLimit()==255 && ip->getSrcAddress()==routerLocal(index) && ip->getDestAddress()==commonLocal && na->getRouterFlag() && na->getOptions().getOptionArraySize()==1);
-        auto option=na->getOptions().getOption(0);ASSERT(int(option->getType())==33 && option->getOptionLength()==3 && option->getPaddingBytesArraySize()==22);
+        auto option=na->getOptions().getOption(0);ASSERT(getNdOptionType(option)==33 && option->getOptionLength()==3 && option->getPaddingBytesArraySize()==22);
         ASSERT(uint8_t(option->getPaddingBytes(1))==0x5a && uint8_t(option->getPaddingBytes(2))==3);
         int status=uint8_t(option->getPaddingBytes(0)),tid=uint8_t(option->getPaddingBytes(3));
         int lifetime=(uint8_t(option->getPaddingBytes(4))<<8)|uint8_t(option->getPaddingBytes(5));
         int seed=na->getTargetAddress()==commonLocal?(index==0?0x31:0x41):(status==1?0x81:0x71);auto rovr=owner(seed);
         for(int i=0;i<16;i++)ASSERT(uint8_t(option->getPaddingBytes(6+i))==rovr[i]);
-        ASSERT(packet->getTag<Ieee802154AddressInd>()->getDestAddress()==peer(index));
+        ASSERT(packet->getTag<LowpanAddressInd>()->getDestAddress()==peer(index));
         if(na->getTargetAddress()==commonLocal){ASSERT(status==0 && tid==240 && lifetime==3);linkLocalReplies++;}
         else {
             ASSERT(na->getTargetAddress()==registered);advertisements[{index,status,tid,lifetime}]++;
@@ -292,8 +294,8 @@ import inet.node.ethernet.Eth100M;
 import inet.networklayer.configurator.ipv6.Ipv6NetworkConfigurator;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple ExtendedRaceCheck { gates: input in[2]; }
 module ExtendedRacePeer {
@@ -331,6 +333,7 @@ seed-set=0
 **.hasIpv4=false
 **.hasIpv6=true
 *.lr.forwarding=true
+*.authority.ipv6.typename="LowpanIpv6NetworkLayer"
 *.lr.ipv6.typename="LowpanIpv6NetworkLayer"
 *.lr.ipv6.neighbourDiscovery.nativeNdRole="router"
 *.lr.ipv6.neighbourDiscovery.extendedRegistration=true

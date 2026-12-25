@@ -19,7 +19,7 @@ EV << "MQTT-SN bounded fault fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 3s
 *.sensor.numApps = 1

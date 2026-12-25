@@ -30,7 +30,6 @@ EV << "rfc9147_fatal_during_close compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 4s
 seed-set = 0

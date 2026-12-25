@@ -12,14 +12,14 @@ adaptation delivery and explicit incomplete/semantic transit rejection.
 #include "inet/common/TimeTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
-#include "inet/linklayer/lowpan/LowpanNativeMac.h"
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
-#include "inet/linklayer/lowpan/LowpanRecoverySource.h"
-#include "inet/linklayer/lowpan/LowpanIpv6.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/lowpan/LowpanTransmissionReq_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanRecoverySource.h"
+#include "miot/linklayer/lowpan/LowpanIpv6.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
@@ -70,8 +70,8 @@ class RecoveryRawCheck : public cSimpleModule,public LifecycleController,public 
         b covered=B(offset);for(const auto& tag:tags){ASSERT(tag.getTag()->getCreationTime()==time&&tag.getStartOffset()<=covered);covered=std::max(covered,tag.getEndOffset());}ASSERT(covered>=B(offset+length));
     }
     void nativeInput(const std::vector<uint8_t>& bytes,int from=0){
-        auto boundary=check_and_cast<lowpan::LowpanNativeBoundary*>(nic[from]->getSubmodule("boundary"));Ieee802154AddressReq request;
-        request.setSrcAddress(boundary->getLinkAddress());request.setDestAddress(Ieee802154Address(from==0?"0011223344556602":"0011223344556603"));request.setSrcPanId(boundary->getPanId());request.setDestPanId(boundary->getPanId());
+        auto boundary=check_and_cast<lowpan::LowpanNativeBoundary*>(nic[from]->getSubmodule("boundary"));LowpanAddressReq request;
+        request.setSrcAddress(boundary->getLinkAddress());request.setDestAddress(LowpanAddress(from==0?"0011223344556602":"0011223344556603"));request.setSrcPanId(boundary->getPanId());request.setDestPanId(boundary->getPanId());
         auto packet=new Packet("literal-recovery",makeShared<BytesChunk>(bytes));
         if(scenario==9&&(bytes[0]&0xfe)==0xe8){int sequence=(bytes[2]>>2)&31;packet->addRegionTag<CreationTimeTag>(B(6),B(bytes.size()-6))->setCreationTime(sequence==0&&literalCount>0?SimTime(.9):SimTime(.1*(sequence+1)));}
         *packet->addTag<lowpan::LowpanTransmissionReq>()=*boundary->prepareTransmission(request);boundary->pushPacket(packet,boundary->gate("in"));literalCount++;
@@ -83,7 +83,7 @@ class RecoveryRawCheck : public cSimpleModule,public LifecycleController,public 
         return result;
     }
     void script(Packet& packet){
-        auto header=lowpan::LowpanIphcCodec::encode(*packet.peekAtFront<Ipv6Header>(B(40)),Ieee802154Address("0011223344556601"),Ieee802154Address("0011223344556602"));
+        auto header=lowpan::LowpanIphcCodec::encode(*packet.peekAtFront<Ipv6Header>(B(40)),LowpanAddress("0011223344556601"),LowpanAddress("0011223344556602"));
         Packet encoded("encoded",header);encoded.insertAtBack(packet.peekDataAt(B(40),packet.getDataLength()-B(40)));auto bytes=encoded.peekDataAsBytes()->getBytes();
         auto ranges=lowpan::LowpanRecoverySource::partition(bytes.size(),header->getChunkLength().get<B>(),71,48,80,80);
         if(scenario==9||scenario==10)ranges={{0,71},{60,80},{140,79},{219,48},{267,48}};
@@ -218,11 +218,11 @@ Define_Module(RecoveryRawCheck);
 %file: test.ned
 @namespace(inet::protocoltest);
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
-import inet.linklayer.lowpan.LowpanNativeMac;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeMac;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple RecoveryRawCheck {parameters:int scenario;}
-simple RecoveryRawLossMac extends LowpanNativeMac {@class(RecoveryRawLossMac);}
+simple RecoveryRawLossMac extends LowpanNativeMac {@signal[testRawRecoveryLoss](type=long);@class(RecoveryRawLossMac);}
 network RecoveryRawNetwork {
     submodules:
         mediumLeft:Ieee802154NarrowbandScalarRadioMedium;

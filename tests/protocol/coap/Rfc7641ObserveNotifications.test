@@ -5,8 +5,8 @@ with 1ms clock ticks, same-tick & in-flight coalescing, Observe retry header ref
 while retaining MID/token/body/ETag, and dual-stack IPv4/IPv6 notification delivery.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "ProtocolTest.h"
@@ -154,14 +154,14 @@ Define_ProtocolTest(coap_observe_notifications)
 EV << "coap_observe_notifications compiled\n";
 
 %file: CoapObsDualNet.ned
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapServer;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.networklayer.configurator.ipv6.Ipv6FlatNetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
 import inet.protocoltest.ProtocolTester;
 
-simple NotifyTestClient extends inet.applications.coap.CoapClient
+simple NotifyTestClient extends miot.applications.coap.CoapClient
 {
     parameters:
         @class(NotifyTestClient);

@@ -3,7 +3,7 @@ Reassembly accepts FRAGN-first; original coordinates, per-hop identity, exact du
 conflicts/quarantine, RFC overlap restart, admission bounds and exact expiry are explicit.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanReassemblyTable.h"
+#include "miot/linklayer/lowpan/LowpanReassemblyTable.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/TimeTag_m.h"
 using namespace inet;
@@ -11,7 +11,7 @@ using namespace inet::lowpan;
 
 %activity:
 using Table = inet::lowpan::LowpanReassemblyTable;
-Table::Key key{10, 0x1234, 0x1234, Ieee802154Address("0123456789abcdef"), Ieee802154Address("a123456789abcdef"), 80, 65535};
+Table::Key key{10, 0x1234, 0x1234, LowpanAddress("0123456789abcdef"), LowpanAddress("a123456789abcdef"), 80, 65535};
 Packet a("a", makeShared<BytesChunk>(std::vector<uint8_t>(40, 0x60)));
 Packet b("b", makeShared<BytesChunk>(std::vector<uint8_t>(40, 0x61)));
 Packet overlap("overlap", makeShared<BytesChunk>(std::vector<uint8_t>(40, 0x62)));
@@ -53,7 +53,7 @@ ASSERT(table.accept(key, 41, false, b, SimTime(5)).status == Table::INVALID);
 ASSERT(table.accept(key, 48, false, b, SimTime(5)).status == Table::INVALID);
 ASSERT(table.accept(key, 0, false, a, SimTime(5)).status == Table::INVALID);
 auto other = key;
-other.source = Ieee802154Address("1123456789abcdef");
+other.source = LowpanAddress("1123456789abcdef");
 auto third = key;
 third.tag = 0;
 ASSERT(table.accept(key, 0, true, a, SimTime(10)).status == Table::STORED);

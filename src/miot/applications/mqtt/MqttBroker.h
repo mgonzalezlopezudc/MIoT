@@ -2,8 +2,8 @@
 #ifndef __INET_MQTTBROKER_H
 #define __INET_MQTTBROKER_H
 #include "inet/applications/base/ApplicationBase.h"
-#include "inet/applications/mqtt/MqttConnection.h"
-#include "inet/applications/mqtt/MqttSession.h"
+#include "miot/applications/mqtt/MqttConnection.h"
+#include "miot/applications/mqtt/MqttSession.h"
 #include "inet/common/socket/SocketMap.h"
 
 namespace inet::mqtt {

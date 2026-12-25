@@ -8,7 +8,7 @@ forwarding after restart, using actual UDP, two PANs and matched MAC completion.
 #include "inet/common/InitStages.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
-#include "inet/linklayer/lowpan/LowpanTransmissionReq_m.h"
+#include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
@@ -25,7 +25,7 @@ class VrbLifecycleLaterReader : public cListener {
         auto packet=check_and_cast<Packet*>(object);
         auto bytes=packet->peekDataAsBytes()->getBytes();
         ASSERT(bytes==*snapshot);
-        ASSERT(packet->getTag<lowpan::LowpanTransmissionReq>()->getDestAddress()==Ieee802154Address("0011223344556604"));
+        ASSERT(packet->getTag<lowpan::LowpanTransmissionReq>()->getDestAddress()==LowpanAddress("0011223344556604"));
         reads++;
     }
 };
@@ -117,7 +117,7 @@ class VrbLifecycleCheck : public cSimpleModule,public LifecycleController,public
             if(e==1)ASSERT(lastOldSource<simTime());return;
         }
         if(source!=layer[1])return;
-        ASSERT(packet->getTag<lowpan::LowpanTransmissionReq>()->getDestAddress()==Ieee802154Address("0011223344556604"));
+        ASSERT(packet->getTag<lowpan::LowpanTransmissionReq>()->getDestAddress()==LowpanAddress("0011223344556604"));
         auto tag=uint16_t((bytes[2]<<8)|bytes[3]);tags[e].insert(tag);frameIds[e].insert(packet->getId());forwarded[e]++;
         if(e==0){
             ASSERT(forwarded[0]==1&&first&&!stopped);
@@ -151,9 +151,9 @@ Define_Module(VrbLifecycleCheck);
 %file: test.ned
 @namespace(inet::protocoltest);
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
-import inet.linklayer.lowpan.LowpanNativeMac;
-import inet.linklayer.lowpan.LowpanLayer;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeMac;
+import miot.linklayer.lowpan.LowpanLayer;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 // Declare direct public lifecycle entry without replacing production C++.
 simple VrbLifecycleMac extends LowpanNativeMac {parameters:@lifecycleSupport;}

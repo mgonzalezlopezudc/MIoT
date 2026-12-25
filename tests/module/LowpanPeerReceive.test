@@ -8,7 +8,7 @@ exactly two original IPv6 datagrams; no peer link-layer wire behavior is claimed
 #include "inet/common/InitStages.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 using namespace inet;
 namespace LowpanPeerReceive {
 class DomainCheck : public cSimpleModule {
@@ -40,9 +40,9 @@ class DomainCheck : public cSimpleModule {
         auto bytes = fragments[fragments.size() - 1 - message->getKind()/2];
         if (message->getKind()%2) bytes[3] ^= 1; // Independent reassembly key.
         auto packet = new Packet("ns3-fragment", makeShared<BytesChunk>(bytes));
-        auto ind = packet->addTag<Ieee802154AddressInd>();
-        ind->setSrcAddress(Ieee802154Address("0011223344556601"));
-        ind->setDestAddress(Ieee802154Address("0011223344556602"));
+        auto ind = packet->addTag<LowpanAddressInd>();
+        ind->setSrcAddress(LowpanAddress("0011223344556601"));
+        ind->setDestAddress(LowpanAddress("0011223344556602"));
         ind->setSrcPanId(4660); ind->setDestPanId(4660);
         send(packet, "out"); delete message;
     }
@@ -55,13 +55,13 @@ Define_Module(DomainCheck);
 }
 
 %file: test.ned
-import inet.linklayer.lowpan.LowpanNativeMac;
-import inet.linklayer.lowpan.LowpanLayer;
-import inet.linklayer.lowpan.LowpanNativeBoundary;
+import miot.linklayer.lowpan.LowpanNativeMac;
+import miot.linklayer.lowpan.LowpanLayer;
+import miot.linklayer.lowpan.LowpanNativeBoundary;
 import inet.networklayer.common.NetworkInterface;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
 import inet.queueing.queue.PacketQueue;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;

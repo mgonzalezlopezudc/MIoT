@@ -8,8 +8,8 @@ broadcast, repeated DSNs and large sequence gaps. Valid retries are delivered.
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/checksum/Checksum.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanTransmissionReq_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
 using namespace inet;
 using namespace inet::lowpan;
 namespace LowpanNativeReceive {
@@ -57,8 +57,8 @@ class ExchangeCheck : public cSimpleModule, public cListener
         auto packet = check_and_cast<Packet *>(object);
         ASSERT(packet->getDataLength() == B(1));
         ASSERT(packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0x42}));
-        auto indication = packet->getTag<Ieee802154AddressInd>();
-        ASSERT(indication->getSrcAddress() == Ieee802154Address("a123456789abcdef"));
+        auto indication = packet->getTag<LowpanAddressInd>();
+        ASSERT(indication->getSrcAddress() == LowpanAddress("a123456789abcdef"));
         ASSERT(indication->getSrcPanId() == 0x1234 && indication->getDestPanId() == 0x1234);
         ASSERT(!packet->findTag<LowpanTransmissionReq>());
         delivered++;
@@ -73,7 +73,7 @@ Define_Module(ExchangeCheck);
 
 %file: test.ned
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple ExchangeCheck
 {

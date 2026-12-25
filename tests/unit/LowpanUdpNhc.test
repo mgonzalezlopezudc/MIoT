@@ -3,7 +3,7 @@ RFC 6282 UDP NHC independent wire vectors, all port modes and compression bounda
 checksum preservation, inferred length, truncation and unsupported C=1.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanUdpNhcCodec.h"
+#include "miot/linklayer/lowpan/LowpanUdpNhcCodec.h"
 #include "inet/common/packet/Packet.h"
 using namespace inet;
 using namespace inet::lowpan;

@@ -13,10 +13,10 @@ is not a slotted algorithm.
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 namespace inet {
@@ -166,15 +166,15 @@ Define_Module(AccessWindowExercise);
 
 %file: AccessWindowFixture.ned
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.Ieee802154UnslottedAccess;
-import inet.linklayer.ieee802154.contract.IIeee802154AccessClient;
-import inet.linklayer.ieee802154.contract.IIeee802154AccessProvider;
-import inet.linklayer.ieee802154.Ieee802154StandardMac;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.Ieee802154UnslottedAccess;
+import miot.linklayer.ieee802154.contract.IIeee802154AccessClient;
+import miot.linklayer.ieee802154.contract.IIeee802154AccessProvider;
+import miot.linklayer.ieee802154.Ieee802154StandardMac;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
 import inet.networklayer.common.NetworkInterface;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.ieee802154.Ieee802154PhyService;
-import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
+import miot.physicallayer.wireless.ieee802154.Ieee802154PhyService;
+import miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple ScriptedWindowProvider extends SimpleModule like IIeee802154AccessProvider
 {

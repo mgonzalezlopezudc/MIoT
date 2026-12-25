@@ -4,14 +4,15 @@ the router returns radio NAs, learns routes, rejects malformed/duplicate/full
 registrations and removes state on zero lifetime, exact expiry and lifecycle.
 
 %file: RegistrationCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
@@ -81,7 +82,7 @@ class RegistrationCheck : public cSimpleModule, public cListener
     }
     void checkBinding(int peer,bool present) {
         auto result=domain->resolveNeighbor(interface->getId(),registered(peer));ASSERT(bool(result)==present);
-        if (present) ASSERT(*result==Ieee802154Address(Ieee802154Address::EXTENDED,UINT64_C(0x0011223344556600)+peer));
+        if (present) ASSERT(*result==LowpanAddress(LowpanAddress::EXTENDED,UINT64_C(0x0011223344556600)+peer));
     }
   protected:
     int numInitStages() const override {return NUM_INIT_STAGES;}
@@ -132,7 +133,7 @@ class RegistrationCheck : public cSimpleModule, public cListener
             }
             else if (ms==105) {checkBinding(1,false);ASSERT(!hasRoute(1));}
             else if (ms==205) {
-                ASSERT(*domain->resolveStaticNeighbor(interface->getId(),registered(4))==Ieee802154Address("0011223344556601"));
+                ASSERT(*domain->resolveStaticNeighbor(interface->getId(),registered(4))==LowpanAddress("0011223344556601"));
                 ASSERT(!hasRoute(4));checkBinding(2,true);
             }
             else if (ms==60100) {checkBinding(2,true);ASSERT(hasRoute(2));}
@@ -143,7 +144,7 @@ class RegistrationCheck : public cSimpleModule, public cListener
             return;
         }
         auto packet=check_and_cast<Packet *>(message);
-        ASSERT(!packet->findTag<Ieee802154AddressReq>());
+        ASSERT(!packet->findTag<LowpanAddressReq>());
         auto ip=packet->popAtFront<Ipv6Header>();ASSERT(ip->getProtocolId()==IP_PROT_IPv6_ICMP && ip->getSrcAddress()==routerAddress());
         auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());
         ASSERT(Icmpv6::verifyChecksum(packet));
@@ -156,7 +157,7 @@ class RegistrationCheck : public cSimpleModule, public cListener
                     ASSERT(ordinary->getRouterFlag() && !ordinary->getSolicitedFlag() && ordinary->getOverrideFlag() && ip->getHopLimit()==255);
                     ASSERT(ordinary->getTargetAddress()==routerAddress() && ordinary->getOptions().getOptionArraySize()==1);
                     auto option=ordinary->getOptions().getOption(0);ASSERT(option->getOptionLength()==2 && option->getPaddingBytesArraySize()==14 && uint8_t(option->getPaddingBytes(7))==3);
-                    ASSERT(packet->getTag<Ieee802154AddressInd>()->getDestAddress().isBroadcast());checkBinding(2,true);ASSERT(!hasRoute(1));dadReplies++;delete packet;return;
+                    ASSERT(packet->getTag<LowpanAddressInd>()->getDestAddress().isBroadcast());checkBinding(2,true);ASSERT(!hasRoute(1));dadReplies++;delete packet;return;
                 }
                 ASSERT(ordinaryReplies<2 && ordinary->getRouterFlag() && ordinary->getSolicitedFlag() && ip->getHopLimit()==255);
                 ASSERT(ordinary->getTargetAddress()==routerAddress() && ip->getDestAddress()==registered(1));
@@ -168,11 +169,11 @@ class RegistrationCheck : public cSimpleModule, public cListener
             ASSERT(advertisements<11 && ip->getHopLimit()==255);
             auto advertisement=dynamicPtrCast<const Ipv6NeighbourAdvertisement>(header);ASSERT(advertisement && advertisement->getRouterFlag() && advertisement->getSolicitedFlag());
             ASSERT(advertisement->getTargetAddress()==routerAddress() && advertisement->getOptions().getOptionArraySize()==1);
-            auto aro=advertisement->getOptions().getOption(0);ASSERT(int(aro->getType())==33 && aro->getOptionLength()==2);
+            auto aro=advertisement->getOptions().getOption(0);ASSERT(getNdOptionType(aro)==33 && aro->getOptionLength()==2);
             ASSERT(aro->getPaddingBytes(1)==0 && aro->getPaddingBytes(2)==0 && aro->getPaddingBytes(3)==0);
             ASSERT(uint8_t(aro->getPaddingBytes(0))==statuses[advertisements]);
             ASSERT(ip->getDestAddress()==(statuses[advertisements]?Ipv6Address("fe80::211:2233:4455:6602"):registered(peers[advertisements])));
-            ASSERT(packet->getTag<Ieee802154AddressInd>()->getDestAddress()==Ieee802154Address(Ieee802154Address::EXTENDED,UINT64_C(0x0011223344556600)+peers[advertisements]));
+            ASSERT(packet->getTag<LowpanAddressInd>()->getDestAddress()==LowpanAddress(LowpanAddress::EXTENDED,UINT64_C(0x0011223344556600)+peers[advertisements]));
             ASSERT(uint8_t(aro->getPaddingBytes(5))==((advertisements==5 || advertisements==7)?0:1));advertisements++;
         }
         delete packet;
@@ -194,8 +195,8 @@ import inet.node.inet.StandardHost;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple RegistrationCheck { gates: input in[2]; }
 module RegistrationPeer {

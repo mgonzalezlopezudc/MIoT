@@ -12,7 +12,7 @@ until sensor supervision expires.
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
 %file: gateway.h
-#include "inet/applications/mqttsn/MqttSnGateway.h"
+#include "miot/applications/mqttsn/MqttSnGateway.h"
 namespace inet::mqttsntest {
 class PausedGateway : public mqttsn::MqttSnGateway {
   public:
@@ -27,7 +27,7 @@ class PausedGateway : public mqttsn::MqttSnGateway {
 namespace inet::mqttsntest { Define_Module(PausedGateway); }
 
 %file: test.ned
-import inet.applications.mqttsn.MqttSnGateway;
+import miot.applications.mqttsn.MqttSnGateway;
 module PausedGateway extends MqttSnGateway { parameters: @class(::inet::mqttsntest::PausedGateway); }
 
 %global:
@@ -47,7 +47,7 @@ EV << "MQTT-SN queued Will fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 4s
 *.broker.numApps = 1

@@ -3,7 +3,7 @@ Independent literal RFC 6282 stateless unicast accept matrix, including legal
 nonminimal encodings, short-IID reconstruction, unused CID and every truncation.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 using namespace inet;
@@ -22,7 +22,7 @@ for (int sam = 0; sam < 4; sam++) for (int dam = 0; dam < 4; dam++) for (bool ci
     Packet packet("independent", makeShared<BytesChunk>(bytes));
     auto header = packet.peekAtFront<LowpanIphcHeader>();
     ASSERT(header->getChunkLength() == B(bytes.size()));
-    auto decoded = LowpanIphcCodec::decode(*header, 80, Ieee802154Address("1234"), Ieee802154Address("abcd"));
+    auto decoded = LowpanIphcCodec::decode(*header, 80, LowpanAddress("1234"), LowpanAddress("abcd"));
     ASSERT(decoded && decoded->getSrcAddress() == Ipv6Address("fe80::ff:fe00:1234"));
     ASSERT(decoded->getDestAddress() == Ipv6Address("fe80::ff:fe00:abcd"));
     ASSERT(decoded->getProtocolId() == IP_PROT_IPv6_ICMP && decoded->getPayloadLength() == B(40));

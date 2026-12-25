@@ -8,9 +8,9 @@ cleartext coap, CON GET + NON POST exchanges, and scheme / multicast rejection.
 
 %includes:
 #include <cstring>
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapProtocol.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapProtocol.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/common/ProtocolGroup.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
@@ -139,9 +139,9 @@ Define_ProtocolTestProgram()
 EV << "coap_dtls_handshake_and_exchange compiled\n";
 
 %file: TestApps.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 simple ExchangeTestCoapClient extends CoapClient
 {
@@ -170,7 +170,6 @@ module ExchangeTestDtlsClientApp like IApp
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.coapdtls.work
 sim-time-limit = 35s
 seed-set = 0
@@ -180,7 +179,7 @@ seed-set = 0
 *.linkDelay = 1ms
 
 *.host1.numApps = 3
-*.host1.app[0].typename = "inet.applications.coapdtls.CoapDtlsClient"
+*.host1.app[0].typename = "miot.applications.coapdtls.CoapDtlsClient"
 *.host1.app[0].coap.peerAddress = "host2"
 *.host1.app[0].coap.requestUri = "coaps://host2:5684/sensors/temp"
 *.host1.app[0].coap.requestMethod = "GET"
@@ -196,7 +195,7 @@ seed-set = 0
 *.host1.app[2].numRequests = 0
 
 *.host2.numApps = 1
-*.host2.app[0].typename = "inet.applications.coapdtls.CoapDtlsServer"
+*.host2.app[0].typename = "miot.applications.coapdtls.CoapDtlsServer"
 *.host2.app[0].dtls.cookieRequired = true
 *.host2.app[0].dtls.handshakeOutDelay = 3s
 *.host2.app[0].coap.resources = xml("<resources><resource path='/sensors/temp' contentFormat='0' methods='GET'>21.5C</resource><resource path='/actuators/led' contentFormat='0' methods='GET,POST,PUT'>off</resource></resources>")

@@ -3,8 +3,8 @@
 #ifndef __INET_IEEE802154MACORPHANRESPONSE_H
 #define __INET_IEEE802154MACORPHANRESPONSE_H
 
-#include "inet/linklayer/ieee802154/Ieee802154MacDataRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacStartRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacDataRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacStartRequest.h"
 
 namespace inet {
 

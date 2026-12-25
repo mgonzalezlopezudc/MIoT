@@ -3,7 +3,7 @@
 #define INET_PROTOCOLTEST_DTLSHEARTBEATTESTUTILS_H
 
 #include "DtlsTestUtils.h"
-#include "inet/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/Dtls.h"
 #include "inet/common/socket/SocketTag_m.h"
 #include "inet/transportlayer/contract/udp/UdpCommand_m.h"
 

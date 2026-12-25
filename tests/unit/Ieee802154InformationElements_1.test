@@ -2,8 +2,8 @@
 Independent version-2 IE termination, bounded regions and auxiliary security vectors.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
 #include "inet/linklayer/ieee802154/Ieee802154ProtocolDissector.h"
 #include "inet/common/packet/Packet.h"
 #include <vector>

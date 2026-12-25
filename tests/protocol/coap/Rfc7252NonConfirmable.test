@@ -6,8 +6,8 @@ and fresh execution after 145s, 4.04/4.05/4.06 status codes, and
 unmatched NON response -> RST.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
 #include "CoapTestPeer.cc"
@@ -150,7 +150,7 @@ Define_ProtocolTest(coap_non_confirmable_ipv4_and_dedup)
 EV << "coap_non_confirmable compiled\n";
 
 %file: CoapDualStackPairNet.ned
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapServer;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.networklayer.configurator.ipv6.Ipv6FlatNetworkConfigurator;
 import inet.node.ethernet.EthernetLink;

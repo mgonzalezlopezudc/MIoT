@@ -3,7 +3,7 @@ DTLS record-number reconstruction and replay window boundaries.
 
 %includes:
 #include "../DtlsTestAssertions.h"
-#include "inet/transportlayer/dtls/DtlsRecordState.h"
+#include "miot/transportlayer/dtls/DtlsRecordState.h"
 #include <limits>
 
 using namespace inet::dtls;

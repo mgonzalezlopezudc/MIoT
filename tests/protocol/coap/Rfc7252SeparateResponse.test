@@ -6,8 +6,8 @@ retransmits across a lost attempt with single client delivery; client interops
 with NON response to CON request and CON response to NON request.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -156,7 +156,7 @@ Define_ProtocolTest(coap_separate_response)
 EV << "coap_separate_response compiled\n";
 
 %file: SepTestClient.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple SepTestClient extends CoapClient
 {

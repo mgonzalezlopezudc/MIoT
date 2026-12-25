@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-#include "inet/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardTransmission.h"
+#include "miot/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardTransmission.h"
 #include "inet/common/packet/Packet.h"
 
 namespace inet {

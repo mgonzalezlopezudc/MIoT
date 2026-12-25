@@ -4,7 +4,7 @@ from IEEE Std 802.15.4-2024, 10.2.2.1 and 6.5.3. This is arithmetic evidence,
 not an operational beacon or tracking test.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154SuperframeTiming.h"
+#include "miot/linklayer/ieee802154/Ieee802154SuperframeTiming.h"
 
 using namespace inet;
 

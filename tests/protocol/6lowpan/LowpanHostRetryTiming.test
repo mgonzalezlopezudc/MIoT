@@ -6,16 +6,17 @@ a delayed NA exercise fixed fields, withdrawals and normal-epoch clock limits.
 %extraargs: -r 0..7
 
 %file: RetryCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
@@ -43,7 +44,7 @@ class RetryCheck : public cSimpleModule, public cListener
         std::vector<uint8_t> ip{0x60,0,0,0,uint8_t(bytes.size()>>8),uint8_t(bytes.size()),58,uint8_t(hop)};
         MemoryOutputStream addresses;addresses.writeIpv6Address(routerLocal);addresses.writeIpv6Address(hostLocal);ip.insert(ip.end(),addresses.getData().begin(),addresses.getData().end());ip.insert(ip.end(),bytes.begin(),bytes.end());
         auto packet=new Packet("literal-retry-control",makeShared<BytesChunk>(ip));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);
-        auto request=packet->addTag<Ieee802154AddressReq>();request->setSrcAddress(Ieee802154Address("0011223344556602"));request->setDestAddress(Ieee802154Address("0011223344556601"));request->setSrcPanId(4660);request->setDestPanId(4660);
+        auto request=packet->addTag<LowpanAddressReq>();request->setSrcAddress(LowpanAddress("0011223344556602"));request->setDestAddress(LowpanAddress("0011223344556601"));request->setSrcPanId(4660);request->setDestPanId(4660);
         sendDirect(packet,getModuleByPath("^.peer.nic")->gate("upperLayerIn"));
     }
     void ra(uint32_t retrans,int lifetime=120,int hop=255,bool badChecksum=false,bool managed=false) {
@@ -95,22 +96,22 @@ class RetryCheck : public cSimpleModule, public cListener
             if(kind==6)ASSERT(rs==2);
             if(kind==10)ra(4000);
             if(kind==11)ra(0);
-            if(kind==12)ASSERT(info->getRetransTimer()==4000 && routerPresent());
+            if(kind==12)ASSERT(info->getRetransTimer()==SimTime(4000,SIMTIME_MS) && routerPresent());
             if(kind==20)ra(2000,0);
-            if(kind==21){ASSERT(info->getRetransTimer()==2000 && !routerPresent());ra(0,0);}
-            if(kind==22){ASSERT(info->getRetransTimer()==2000);ra(3000,120,254);}
-            if(kind==23){ASSERT(info->getRetransTimer()==2000);ra(4000,120,255,true);}
-            if(kind==24){ASSERT(info->getRetransTimer()==2000);ra(5000,120,255,false,true);}
-            if(kind==25){ASSERT(info->getRetransTimer()==2000);ra(2500,0);}
-            if(kind==26)ASSERT(info->getRetransTimer()==2500 && !routerPresent());
-            if(kind==30){ASSERT(routerPresent() && !nd->isNativeSourceUsable(host,hostLocal));if(scenario==6){if(SIMTIME_MAX.dbl()<65535)ASSERT(defaultDeadline()==SIMTIME_MAX);else ASSERT(defaultDeadline().dbl()>65535);}else ASSERT(info->getRetransTimer()==UINT32_MAX);}
+            if(kind==21){ASSERT(info->getRetransTimer()==SimTime(2000,SIMTIME_MS) && !routerPresent());ra(0,0);}
+            if(kind==22){ASSERT(info->getRetransTimer()==SimTime(2000,SIMTIME_MS));ra(3000,120,254);}
+            if(kind==23){ASSERT(info->getRetransTimer()==SimTime(2000,SIMTIME_MS));ra(4000,120,255,true);}
+            if(kind==24){ASSERT(info->getRetransTimer()==SimTime(2000,SIMTIME_MS));ra(5000,120,255,false,true);}
+            if(kind==25){ASSERT(info->getRetransTimer()==SimTime(2000,SIMTIME_MS));ra(2500,0);}
+            if(kind==26)ASSERT(info->getRetransTimer()==SimTime(2500,SIMTIME_MS) && !routerPresent());
+            if(kind==30){ASSERT(routerPresent() && !nd->isNativeSourceUsable(host,hostLocal));if(scenario==6){if(SIMTIME_MAX.dbl()<65535)ASSERT(defaultDeadline()==SIMTIME_MAX);else ASSERT(defaultDeadline().dbl()>65535);}else ASSERT(info->getRetransTimer()==SimTime(UINT32_MAX,SIMTIME_MS));}
             if(kind==99)endSimulation();return;
         }
-        auto packet=check_and_cast<Packet *>(event);ASSERT(!packet->findTag<Ieee802154AddressReq>());auto ip=packet->popAtFront<Ipv6Header>();ASSERT(ip->getSrcAddress()==hostLocal);
+        auto packet=check_and_cast<Packet *>(event);ASSERT(!packet->findTag<LowpanAddressReq>());auto ip=packet->popAtFront<Ipv6Header>();ASSERT(ip->getSrcAddress()==hostLocal);
         if(ip->getProtocolId()==IP_PROT_UDP){ASSERT(scenario==0 && ip->getDestAddress()==routerLocal && packet->peekDataAsBytes()->getBytes()==checksum({0x23,0x2a,0x23,0x29,0,9,0,0,0x77},hostLocal,routerLocal,17,6));dataReceived++;delete packet;return;}
         auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(packet));auto header=packet->peekAtFront<Icmpv6Header>();
         if(header->getType()==ICMPv6_ROUTER_SOL){delete packet;return;}
-        auto message=packet->peekAtFront<Ipv6NeighbourSolicitation>();ASSERT(ip->getDestAddress()==routerLocal && ip->getHopLimit()==255 && message->getTargetAddress()==routerLocal && message->getOptions().getOptionArraySize()==2);auto aro=message->getOptions().getOption(1);ASSERT(int(aro->getType())==33 && uint8_t(aro->getPaddingBytes(5))==1);peerNs++;delete packet;
+        auto message=packet->peekAtFront<Ipv6NeighbourSolicitation>();ASSERT(ip->getDestAddress()==routerLocal && ip->getHopLimit()==255 && message->getTargetAddress()==routerLocal && message->getOptions().getOptionArraySize()==2);auto aro=message->getOptions().getOption(1);ASSERT(getNdOptionType(aro)==33 && uint8_t(aro->getPaddingBytes(5))==1);peerNs++;delete packet;
     }
     void finish() override {
         ASSERT(!nsTimes.empty() && peerNs==int(nsTimes.size()));
@@ -129,8 +130,8 @@ Define_Module(RetryCheck);
 import inet.node.inet.StandardHost;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple RetryCheck { parameters: int scenario; gates: input in; }
 module RetryPeer {

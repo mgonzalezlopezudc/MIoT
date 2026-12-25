@@ -7,11 +7,11 @@ PAN publication, coordinator activation, queued-work admission, and RESET role p
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154InterfaceData.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
+#include "miot/linklayer/ieee802154/Ieee802154InterfaceData.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
 
 namespace inet {
 class StartClient : public SimpleModule, public IIeee802154MacServiceClient, public IIeee802154ManagementServiceClient
@@ -147,9 +147,9 @@ Define_Module(StartClient);
 %file: StartFixture.ned
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
-import inet.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple StartClient extends SimpleModule like IIeee802154MacServiceClient, IIeee802154ManagementServiceClient
 {
@@ -183,7 +183,6 @@ network StartTest
 %inifile: omnetpp.ini
 [General]
 network = StartTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 2ms
 cmdenv-express-mode = true
 record-vector-results = false

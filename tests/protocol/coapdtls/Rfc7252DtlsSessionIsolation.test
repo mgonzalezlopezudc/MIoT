@@ -8,8 +8,8 @@ MIDs; (2) DTLS handshake timeout and oversized payload sendError each fail
 active requests once and drain pendingRequests to 0.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "../coap/CoapChecks.h"
 #include "CoapDtlsTestPeer.h"
@@ -156,9 +156,9 @@ Define_ProtocolTestProgram()
 EV << "coap_dtls_session_isolation compiled\n";
 
 %file: IsolationTestApps.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 simple IsolationCoapClient extends CoapClient
 {
@@ -187,7 +187,6 @@ module IsolationDtlsClientApp like IApp
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.coapdtls.work
 sim-time-limit = 20s
 seed-set = 0
@@ -212,7 +211,7 @@ seed-set = 0
 *.host1.app[2].dtls.udpPayloadLimit = 500B
 
 *.host2.numApps = 1
-*.host2.app[0].typename = "inet.applications.coapdtls.CoapDtlsServer"
+*.host2.app[0].typename = "miot.applications.coapdtls.CoapDtlsServer"
 *.host2.app[0].dtls.closeTimeout = 0s
 *.host2.app[0].coap.responseDelay = 1s
 *.host2.app[0].coap.resources = xml("<resources><resource path='/sensors/temp' contentFormat='0' methods='GET,POST'>isolated-v2</resource></resources>")

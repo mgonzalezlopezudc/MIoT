@@ -3,7 +3,7 @@ One 256-tag namespace coordinates source and swapped tags, bounded collision
 search, exhaustion, and exact guard reuse independently of incoming numeric tags.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanRecoveryTagAllocator.h"
+#include "miot/linklayer/lowpan/LowpanRecoveryTagAllocator.h"
 using namespace inet;
 using namespace inet::lowpan;
 

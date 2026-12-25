@@ -4,10 +4,10 @@ This document explains the production changes in commit C4 and the protocol test
 
 ## Production Implementation
 
-- **Client Session Teardown ([CoapClient.h](../../../src/inet/applications/coap/CoapClient.h), [CoapClient.cc](../../../src/inet/applications/coap/CoapClient.cc)):**
+- **Client Session Teardown ([CoapClient.h](../../../src/miot/applications/coap/CoapClient.h), [CoapClient.cc](../../../src/miot/applications/coap/CoapClient.cc)):**
   - `onDtlsSessionClosing(id, reason)` drains `queuedBlockTransfers` matching `id` and invokes `onRequestFailed()` before active requests fail so `failLogicalTransfer()` never launches queued transfers onto a dying association.
   - `onDtlsSessionClosed(id, reason)` terminates any remaining `observationsByPeerToken` entries bound to `id` via `terminateObservation()`, clearing `observationsByCacheKey` and emitting `activeObservationsSignal`.
-- **Server Session Teardown ([CoapServer.cc](../../../src/inet/applications/coap/CoapServer.cc)):** `onDtlsSessionClosed(id, reason)` purges `pendingSeparateResponses`, removes `observers` matching `id` via `removeObserverAndEmit()`, and erases `incomingBlock1` and `retainedBlock2` contexts bound to `id`.
+- **Server Session Teardown ([CoapServer.cc](../../../src/miot/applications/coap/CoapServer.cc)):** `onDtlsSessionClosed(id, reason)` purges `pendingSeparateResponses`, removes `observers` matching `id` via `removeObserverAndEmit()`, and erases `incomingBlock1` and `retainedBlock2` contexts bound to `id`.
 
 ## Test Verification
 

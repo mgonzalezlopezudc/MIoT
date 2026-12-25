@@ -1,15 +1,15 @@
-# 6LoWPAN native single-hop exchange
+# 6LoWPAN examples
 
-Enable `Lowpan` and `LowpanExamples`, build INET, then run:
+After building MIoT in debug mode, run the two configurations from this directory.
 
 ```
-inet --debug -u Cmdenv -f omnetpp.ini -c General -r 0
-inet --debug -u Cmdenv -f omnetpp.ini -c Uncompressed -r 0
+miot --debug -u Cmdenv -f omnetpp.ini -c General -r 0
+miot --debug -u Cmdenv -f omnetpp.ini -c Uncompressed -r 0
 ```
 
 Two IPv6 hosts exchange a 1280-octet echo datagram using native IEEE 802.15.4
 extended addresses, FCS, acknowledgments and RFC 4944 fragmentation. `General`
-uses stateless IPHC; `Uncompressed` uses the 0x41 dispatch. The IPv6 MTU stays
+uses stateless IPHC. `Uncompressed` uses the 0x41 dispatch. The IPv6 MTU stays
 1280 regardless of the destination-dependent MAC payload capacity.
 
 The domain supplies static IPv6 next-hop bindings. Native interfaces suppress
@@ -24,14 +24,28 @@ The legacy compatibility interface remains available as
 48-bit aliases. It is not a native wire format. Native capture decoding and a
 pinned ns-3 exchange of fragmented global-address UDP vectors pass independently.
 The peer reconstructs fully elided EUI addresses differently; broader interoperability
-remain outside that exchange's evidence. See the
+remains outside that exchange's evidence. See the
 [peer evidence](../../doc/project/evidence/protocol/6lowpan/checks/peer/README.md).
 
-The two-PAN route-over example uses explicit IPv6 addresses and routes in
-`route.xml` and distinct native neighbor tables on each PAN:
+## Telemetry
+
+The same link can carry two CoAP requests and a concurrent MQTT-SN publication.
+In `Gateway` the broker, gateway and subscriber share node 1. The sensor on
+node 0 publishes the reading `23.5` and reads the CoAP resource twice. The
+MQTT connection uses TCP loopback on node 1.
+
+```sh
+miot --debug -u Cmdenv -f telemetry.ini -c General -r 0
+miot --debug -u Cmdenv -f telemetry.ini -c Gateway -r 0
+```
+
+## Route over two PANs
+
+The route-over example uses explicit IPv6 addresses and routes in
+`route.xml` and distinct native neighbor tables on each PAN.
 
 ```
-inet --debug -u Cmdenv -f route.ini -c General -r 0
+miot --debug -u Cmdenv -f route.ini -c General -r 0
 ```
 
 Its UDP sink receives one 1232-byte application payload (1280 bytes including

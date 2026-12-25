@@ -31,7 +31,6 @@ EV << "PHA check compiled\n";
 *.host1.app[*].dtls.certificateBytes = 8192B
 *.host*.app[*].dtls.udpPayloadLimit = 128B
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 10s
 seed-set = 0

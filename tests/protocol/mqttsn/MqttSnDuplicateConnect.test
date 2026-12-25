@@ -3,8 +3,8 @@ Duplicate CONNECT while upstream setup is pending and after CONNACK replays acce
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqtt/MqttProtocol.h"
-#include "inet/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 #include "inet/common/ProtocolTag_m.h"
 
 %file: peer.cc
@@ -27,7 +27,7 @@ EV << "MQTT-SN deterministic scenario compiled\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 3s
 *.sensor.numApps = 1

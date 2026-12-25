@@ -7,7 +7,7 @@
 package inet.protocoltest.coapdtls;
 
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 //
 // Raw DTLS application-layer peer for injecting and inspecting arbitrary CoAP byte

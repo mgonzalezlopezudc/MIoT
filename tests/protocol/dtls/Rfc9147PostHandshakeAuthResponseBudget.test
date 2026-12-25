@@ -22,7 +22,6 @@ EV << "PHA check compiled\n";
 *.host1.app[*].dtls.maxPendingBytes = 100B
 *.host2.app[*].dtls.handshakeTimeout = 2s
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 10s
 seed-set = 0

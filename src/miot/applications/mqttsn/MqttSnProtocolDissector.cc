@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/mqttsn/MqttSnPacketSerializer.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnPacketSerializer.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 #include "inet/common/packet/dissector/ProtocolDissectorRegistry.h"
 
 namespace inet::mqttsn {

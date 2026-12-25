@@ -5,9 +5,9 @@ silent-ignore vs Reset (RST) rules, empty/NON format errors, and
 unrecognized critical options in CON vs NON requests.
 
 %includes:
-#include "inet/applications/coap/CoapHeader_m.h"
-#include "inet/applications/coap/CoapProtocol.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapHeader_m.h"
+#include "miot/applications/coap/CoapProtocol.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
@@ -214,7 +214,7 @@ Define_ProtocolTest(coap_malformed_datagrams)
 EV << "coap_malformed_datagrams compiled\n";
 
 %file: TestInjectCoapServer.ned
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapServer;
 
 simple TestInjectCoapServer extends CoapServer
 {

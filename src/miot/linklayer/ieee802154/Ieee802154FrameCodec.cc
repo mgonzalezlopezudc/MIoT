@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameLayout.h"
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameLayout.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
 
 namespace inet {
 

@@ -5,8 +5,8 @@ with byte-offset NUM recomputation, 4.13 single restart vs unqualified 4.13 fail
 and combined Block1 POST upload + retained Block2 multi-block response.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -180,7 +180,7 @@ Define_ProtocolTest(coap_block_negotiation)
 EV << "coap_block_negotiation compiled\n";
 
 %file: NegClient.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple NegClient extends CoapClient
 {

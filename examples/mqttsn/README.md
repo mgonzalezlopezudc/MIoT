@@ -1,9 +1,9 @@
 # MQTT-SN examples
 
-These configurations run a UDP sensor, MQTT-SN gateway, TCP MQTT broker and MQTT observer. Start from an INET shell with the `MqttSnExamples` feature and its dependencies enabled. From this directory run, for example:
+These configurations run a UDP sensor, MQTT-SN gateway, TCP MQTT broker and MQTT observer. After building MIoT in debug mode, run the loss scenario from this directory.
 
 ```sh
-inet --debug -u Cmdenv -c Qos1Loss -r 0
+miot --debug -u Cmdenv -c Qos1Loss -r 0
 ```
 
 Every configuration uses seed 0 and ends at 8 seconds. Application payloads are hexadecimal bytes; `32332e35` and `32342e30` represent the text measurements 23.5 and 24.0, while command `01` is binary.

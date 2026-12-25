@@ -4,7 +4,7 @@ vectors, exact variable header lengths, unsupported controls and every truncatio
 CRC16-CCITT reflected checksum is checked against the CRC-KERMIT check value.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154FrameHeader_m.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/checksum/Checksum.h"
@@ -22,8 +22,8 @@ for (int mode = 0; mode < 3; mode++) {
     header->setChunkLength(B(golden[mode].size()));
     if (mode != 2) {
         header->setPanId(0x1234);
-        header->setSourceAddress(Ieee802154Address("0123456789abcdef"));
-        header->setDestinationAddress(Ieee802154Address(mode == 0 ? "a123456789abcdef" : "ffff"));
+        header->setSourceAddress(LowpanAddress("0123456789abcdef"));
+        header->setDestinationAddress(LowpanAddress(mode == 0 ? "a123456789abcdef" : "ffff"));
     }
     Packet output("output", header);
     ASSERT(output.peekDataAsBytes()->getBytes() == golden[mode]);

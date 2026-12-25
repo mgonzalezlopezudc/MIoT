@@ -5,7 +5,7 @@ and never emits an accepted MQTT-SN SUBACK for an invalid upstream result.
 %includes:
 #include "ProtocolTest.h"
 #include "../../../mqtt/MqttScriptedPeer.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 %file: peer.cc
 #include "../../../mqtt/MqttScriptedPeer.cc"
@@ -46,7 +46,7 @@ EV << "MQTT-SN subscription result fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 2s
 *.broker.numApps = 1

@@ -3,15 +3,15 @@ RFC 6282 stateful unicast/multicast literal bytes, independent SCI/DCI and CID 0
 receive-only/expired contexts, non-octet and IID-overlapping prefixes, and truncation.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanContextTable.h"
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanContextTable.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 using namespace inet;
 using namespace inet::lowpan;
 
 %activity:
-const Ieee802154Address source("0011223344556601"), destination("0011223344556602");
+const LowpanAddress source("0011223344556601"), destination("0011223344556602");
 LowpanContextTable contexts;
 contexts.install(3,Ipv6Address("2001:db8:1::"),64,true,SimTime(10));
 contexts.install(5,Ipv6Address("2001:db8:2::"),64,true,SimTime(10));
@@ -54,7 +54,7 @@ full.install(1,Ipv6Address("2001:db8::1234"),128,true,SimTime(10));
 check("2001:db8::1234","2001:db8::1234",{0x7a,0xf7,0x11,59},full);
 Packet fullyKnown("fully-known",makeShared<BytesChunk>(std::vector<uint8_t>{0x7a,0xf7,0x11,59}));
 auto fullyKnownHeader=fullyKnown.peekAtFront<LowpanIphcHeader>();
-ASSERT(LowpanIphcCodec::decode(*fullyKnownHeader,80,Ieee802154Address(),Ieee802154Address(),false,&full,SimTime(1)));
+ASSERT(LowpanIphcCodec::decode(*fullyKnownHeader,80,LowpanAddress(),LowpanAddress(),false,&full,SimTime(1)));
 Packet literal("literal",makeShared<BytesChunk>(std::vector<uint8_t>{0x7a,0xf7,0x35,59}));
 auto header=literal.peekAtFront<LowpanIphcHeader>();
 ASSERT(!LowpanIphcCodec::decode(*header,80,source,destination,false,&contexts,SimTime(10)));

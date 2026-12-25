@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanHostRegistration.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanContextAdvertisements.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
+#include "miot/linklayer/lowpan/LowpanHostRegistration.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanContextAdvertisements.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
@@ -180,7 +182,7 @@ void LowpanHostRegistration::collectAddresses(NetworkInterface *interface)
         configured.emplace_back(data->getAddress(i), data->getAddressExpiryTime(i));
     for (const auto& entry : configured) {
         auto address = entry.first;
-        if (!address.isUnicast() || address.isUnspecified() || !data->hasValidAddress(address, simTime()))
+        if (!address.isUnicast() || address.isUnspecified() || !hasValidAddress(data, address, simTime()))
             continue;
         auto existing = addresses.find({interface->getInterfaceId(), address});
         if (existing == addresses.end()) {
@@ -288,7 +290,7 @@ bool LowpanHostRegistration::readAuthority(const Ipv6NdOptions& options, std::op
     authority.reset(); until = SIMTIME_MAX;
     for (size_t i = 0; i < options.getOptionArraySize(); i++) {
         const auto *option = options.getOption(i);
-        if (int(option->getType()) != 35) continue;
+        if (getNdOptionType(option) != 35) continue;
         if (authority || option->getOptionLength() != 3 || option->getPaddingBytesArraySize() != 22) return false;
         uint32_t words[4]{};
         for (int j = 0; j < 16; j++) words[j / 4] = (words[j / 4] << 8) | uint8_t(option->getPaddingBytes(6 + j));
@@ -316,8 +318,8 @@ bool LowpanHostRegistration::validCopy(const RouterKey& key, const RegistrationC
     if (!copy.assignment.second.isLinkLocal() && (router.authority != copy.authority ||
             (copy.authority && router.authorityUntil <= simTime()))) return false;
     auto data = interface->getProtocolData<Ipv6InterfaceData>();
-    if (!data->hasValidAddress(copy.source, simTime()) || data->isTentativeAddress(copy.source)) return false;
-    if (copy.lifetime != 0 && (!data->hasValidAddress(copy.assignment.second, simTime()) ||
+    if (!hasValidAddress(data, copy.source, simTime()) || data->isTentativeAddress(copy.source)) return false;
+    if (copy.lifetime != 0 && (!hasValidAddress(data, copy.assignment.second, simTime()) ||
             data->isTentativeAddress(copy.assignment.second))) return false;
     if (copy.updated && copy.assignment.second != copy.source) {
         auto source = router.registrations.find(copy.source);
@@ -453,7 +455,7 @@ void LowpanHostRegistration::sendExtendedRegistration(const RouterKey& key, cons
     message->addChunkLength(B(16 + aro->getOptionLength() * 8));
     auto packet = new Packet("native-host-extended-registration");
     Icmpv6::insertChecksum(CHECKSUM_COMPUTED, message, packet); packet->insertAtFront(message);
-    auto request = packet->addTag<Ieee802154AddressReq>();
+    auto request = packet->addTag<LowpanAddressReq>();
     request->setSrcAddress(copy.localNative); request->setDestAddress(copy.peer);
     request->setSrcPanId(copy.domain->getPanId()); request->setDestPanId(copy.domain->getPanId());
     owner.sendPacketToIpv6Module(packet, key.second, copy.source, key.first);
@@ -518,7 +520,7 @@ void LowpanHostRegistration::startNextExtendedRegistration(const RouterKey& key)
 void LowpanHostRegistration::processAdvertisement(Packet *packet, const Ipv6RouterAdvertisement *message,
         NetworkInterface *interface, LowpanNativeLinkDomain *domain)
 {
-    Ieee802154Address native;
+    LowpanAddress native;
     auto source = packet->findTag<L3AddressInd>();
     if (message->isIncorrect() || message->isIncomplete() || message->getCode() != 0 ||
             message->getChunkLength() != packet->getDataLength() || !source ||
@@ -544,7 +546,8 @@ void LowpanHostRegistration::processAdvertisement(Packet *packet, const Ipv6Rout
         return;
     }
     if (message->getRetransTimer() != 0)
-        interface->getProtocolDataForUpdate<Ipv6InterfaceData>()->setRetransTimer(message->getRetransTimer());
+        interface->getProtocolDataForUpdate<Ipv6InterfaceData>()->setRetransTimer(
+                message->getRetransTimer() > SIMTIME_MAX.inUnit(SIMTIME_MS) ? SIMTIME_MAX : SimTime(message->getRetransTimer(), SIMTIME_MS));
     if (owner.contextAdvertisements) {
         expireAddresses();
         collectAddresses(interface);
@@ -642,8 +645,7 @@ void LowpanHostRegistration::sendRegistration(const RouterKey& key, const Ipv6Ad
     auto message = makeShared<Ipv6NeighbourSolicitation>();
     message->setTargetAddress(key.second);
     message->getOptionsForUpdate().appendOption(owner.createNativeLinkOption(native));
-    auto aro = new Ipv6NdOption();
-    aro->setType(static_cast<Ipv6NdOptionTypes>(33));
+    auto aro = new LowpanNdOption(33);
     aro->setOptionLength(2);
     aro->setPaddingBytesArraySize(14);
     for (int i = 0; i < 14; i++) aro->setPaddingBytes(i, 0);
@@ -655,7 +657,7 @@ void LowpanHostRegistration::sendRegistration(const RouterKey& key, const Ipv6Ad
     auto packet = new Packet("native-host-registration");
     Icmpv6::insertChecksum(CHECKSUM_COMPUTED, message, packet);
     packet->insertAtFront(message);
-    auto request = packet->addTag<Ieee802154AddressReq>();
+    auto request = packet->addTag<LowpanAddressReq>();
     request->setSrcAddress(native);
     request->setDestAddress(router.address);
     request->setSrcPanId(router.domain->getPanId());
@@ -677,7 +679,7 @@ void LowpanHostRegistration::startNextRegistration(const RouterKey& key)
     std::vector<Ipv6Address> candidates;
     for (const auto& entry : addresses)
         if (entry.first.first == key.first && !entry.second.rejected &&
-                interface->getProtocolData<Ipv6InterfaceData>()->hasValidAddress(entry.first.second, simTime()))
+                hasValidAddress(interface->getProtocolData<Ipv6InterfaceData>(), entry.first.second, simTime()))
             candidates.push_back(entry.first.second);
     std::stable_sort(candidates.begin(), candidates.end(), [](const auto& a, const auto& b) {
         return a.isLinkLocal() && !b.isLinkLocal();
@@ -701,7 +703,7 @@ void LowpanHostRegistration::startNextRegistration(const RouterKey& key)
 simtime_t LowpanHostRegistration::registrationRetryDeadline(NetworkInterface *interface, bool finalAttempt) const
 {
     auto advertised = interface->getProtocolData<Ipv6InterfaceData>()->getRetransTimer();
-    double interval = std::max({1.0, retryIntervalSeconds, double(advertised) / 1000});
+    double interval = std::max({1.0, retryIntervalSeconds, advertised.dbl()});
     return deadlineAfter(simTime(), interval, finalAttempt ? 2 : 1);
 }
 
@@ -786,7 +788,7 @@ void LowpanHostRegistration::processExtendedReply(Packet *packet, const Ipv6Neig
     expireAddresses();
     auto source = packet->findTag<L3AddressInd>();
     auto hop = packet->findTag<HopLimitInd>();
-    auto native = packet->findTag<Ieee802154AddressInd>();
+    auto native = packet->findTag<LowpanAddressInd>();
     if (!source || !hop || hop->getHopLimit() != 255 || !native || message->getCode() != 0 ||
             message->isIncorrect() || message->isIncomplete() || message->getChunkLength() != packet->getDataLength() ||
             !message->getRouterFlag() || !Icmpv6::verifyChecksum(packet)) {
@@ -797,7 +799,7 @@ void LowpanHostRegistration::processExtendedReply(Packet *packet, const Ipv6Neig
     const Ipv6NdOption *aro = nullptr;
     int count = 0;
     for (size_t i = 0; i < message->getOptions().getOptionArraySize(); i++)
-        if (int(message->getOptions().getOption(i)->getType()) == 33) {aro = message->getOptions().getOption(i); count++;}
+        if (getNdOptionType(message->getOptions().getOption(i)) == 33) {aro = message->getOptions().getOption(i); count++;}
     LowpanRegistrationInfo returned;
     if (router == routers.end() || router->second.validUntil <= simTime() || count != 1 ||
             native->getSrcAddress() != router->second.address || native->getSrcPanId() != domain->getPanId() ||
@@ -891,7 +893,7 @@ void LowpanHostRegistration::processRegistrationReply(Packet *packet, const Ipv6
     expireAddresses();
     auto source = packet->findTag<L3AddressInd>();
     auto hop = packet->findTag<HopLimitInd>();
-    auto native = packet->findTag<Ieee802154AddressInd>();
+    auto native = packet->findTag<LowpanAddressInd>();
     if (!source || !hop || hop->getHopLimit() != 255 || !native || message->getCode() != 0 ||
             message->isIncorrect() || message->isIncomplete() || message->getChunkLength() != packet->getDataLength() ||
             !message->getRouterFlag() || !message->getSolicitedFlag() || !Icmpv6::verifyChecksum(packet)) {
@@ -903,7 +905,7 @@ void LowpanHostRegistration::processRegistrationReply(Packet *packet, const Ipv6
     const Ipv6NdOption *aro = nullptr;
     int count = 0;
     for (size_t i = 0; i < message->getOptions().getOptionArraySize(); i++)
-        if (int(message->getOptions().getOption(i)->getType()) == 33) { aro = message->getOptions().getOption(i); count++; }
+        if (getNdOptionType(message->getOptions().getOption(i)) == 33) { aro = message->getOptions().getOption(i); count++; }
     if (found == routers.end() || found->second.pending.isUnspecified() || found->second.validUntil <= simTime() ||
             native->getSrcAddress() != found->second.address || message->getTargetAddress() != key.second ||
             native->getSrcPanId() != domain->getPanId() || native->getDestPanId() != domain->getPanId() ||
@@ -947,7 +949,7 @@ void LowpanHostRegistration::expireAddresses()
         std::vector<AddressKey> expired;
         for (const auto& address : addresses) {
             auto interface = owner.ift ? owner.ift->getInterfaceById(address.first.first) : nullptr;
-            if (!interface || !interface->getProtocolData<Ipv6InterfaceData>()->hasValidAddress(address.first.second, simTime()))
+            if (!interface || !hasValidAddress(interface->getProtocolData<Ipv6InterfaceData>(), address.first.second, simTime()))
                 expired.push_back(address.first);
         }
         for (const auto& key : expired) removeExtendedAddress(key, false);
@@ -957,7 +959,7 @@ void LowpanHostRegistration::expireAddresses()
         auto current = it++;
         auto interface = owner.ift->getInterfaceById(current->first.first);
         if (current->second.rejected || (interface &&
-                interface->getProtocolData<Ipv6InterfaceData>()->hasValidAddress(current->first.second, simTime())))
+                hasValidAddress(interface->getProtocolData<Ipv6InterfaceData>(), current->first.second, simTime())))
             continue;
         for (auto& router : routers)
             if (router.first.first == current->first.first) {
@@ -1102,7 +1104,7 @@ bool LowpanHostRegistration::isSourceUsable(NetworkInterface *interface, const I
 {
     auto tracked = addresses.find({interface->getInterfaceId(), address});
     if (tracked == addresses.end() || tracked->second.rejected ||
-            !interface->getProtocolData<Ipv6InterfaceData>()->hasValidAddress(address, simTime()) ||
+            !hasValidAddress(interface->getProtocolData<Ipv6InterfaceData>(), address, simTime()) ||
             interface->getProtocolData<Ipv6InterfaceData>()->isTentativeAddress(address))
         return false;
     for (const auto& router : routers)

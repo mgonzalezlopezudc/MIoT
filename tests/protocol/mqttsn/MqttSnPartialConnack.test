@@ -6,7 +6,7 @@ the old prefix. Refusal followed by one acceptance bounds the observable outcome
 %includes:
 #include "ProtocolTest.h"
 #include "../../../mqtt/MqttScriptedPeer.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 %file: peer.cc
 #include "../../../mqtt/MqttScriptedPeer.cc"
@@ -44,7 +44,7 @@ EV << "MQTT-SN partial CONNACK fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 3s
 *.broker.numApps = 1

@@ -40,7 +40,7 @@ Define_Module(LifecycleCheck);
 EV << "MQTT-SN lifecycle fixture compiled\n";
 
 %file: test.ned
-import inet.tests.mqttsn.MqttSnTestNetwork;
+import miot.tests.mqttsn.MqttSnTestNetwork;
 import inet.common.scenario.ScenarioManager;
 simple LifecycleCheck { parameters: @class(::inet::mqttsntest::LifecycleCheck); }
 network LifecycleNetwork extends MqttSnTestNetwork {

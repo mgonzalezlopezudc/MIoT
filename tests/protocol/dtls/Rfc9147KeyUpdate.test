@@ -39,7 +39,6 @@ EV << "rfc9147_key_update compiled\n";
 
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 10s
 seed-set = 0

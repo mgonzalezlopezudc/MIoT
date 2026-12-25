@@ -6,7 +6,7 @@ import inet.linklayer.ieee802154.Ieee802154NarrowbandMac;
 import inet.networklayer.common.NetworkInterface;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
 import inet.queueing.queue.PacketQueue;
-import inet.linklayer.lowpan.LowpanLinkDomain;
+import miot.linklayer.lowpan.LowpanLinkDomain;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
@@ -23,7 +23,6 @@ module DomainInterface extends NetworkInterface
         queue: PacketQueue { packetCapacity = 2; }
         mac: Ieee802154NarrowbandMac {
             interfaceTableModule = "^.^.interfaceTable";
-            upperLayerProtocol = "lowpan";
             headerLength = 184b;
         }
         radio: Ieee802154NarrowbandRadio;

@@ -5,7 +5,7 @@ selection. A later disconnect and rediscovery of the same id also recover.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -28,7 +28,7 @@ EV << "MQTT-SN rediscovery of a previously attempted gateway\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 3s
 *.gateway.numApps = 1

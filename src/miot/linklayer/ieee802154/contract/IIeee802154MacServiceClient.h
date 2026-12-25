@@ -5,8 +5,8 @@
 #define __INET_IIEEE802154MACSERVICECLIENT_H
 
 #include "inet/common/INETDefs.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacDataRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacGetRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacDataRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacGetRequest.h"
 
 namespace inet {
 

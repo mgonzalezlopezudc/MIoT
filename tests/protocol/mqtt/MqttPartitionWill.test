@@ -5,7 +5,7 @@ the broker host stays reachable and receives exactly one QoS 1 notification.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqtt/MqttClient.h"
+#include "miot/applications/mqtt/MqttClient.h"
 
 %global:
 using namespace inet;

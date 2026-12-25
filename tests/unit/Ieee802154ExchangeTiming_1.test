@@ -3,7 +3,7 @@ Physical legacy exchange timing, PHY-derived ACK and readiness, SIFS/LIFS
 boundary and exact-fit comparisons. This does not implement slotted access.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154ExchangeTiming.h"
+#include "miot/linklayer/ieee802154/Ieee802154ExchangeTiming.h"
 using namespace inet;
 using namespace inet::units::values;
 

@@ -7,7 +7,7 @@ Publication association: [C35](../../../plan/done/6lowpan-publication-plan.md#c3
 
 The adaptation owner recognizes RFC 8025 paging and RFC 8066 ESC selectors
 without storing page state between packets. The shared
-[LowpanDispatchPrefix](../../../src/inet/linklayer/lowpan/LowpanDispatchPrefix.h)
+[LowpanDispatchPrefix](../../../src/miot/linklayer/lowpan/LowpanDispatchPrefix.h)
 parser serves Layer entry, Mesh interception, broadcast fragment discrimination,
 FRAG1 interpretation and local packet introspection. This adds no module, tag,
 configuration parameter, queue or codec API.

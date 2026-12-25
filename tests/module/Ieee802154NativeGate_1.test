@@ -10,7 +10,7 @@ interfaces: full EUI-64, actual DATA/ACK, opaque/configured dispatch, typed/raw.
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacServiceTag.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceTag.h"
 
 namespace inet {
 class NativeGateApp : public SimpleModule
@@ -65,7 +65,7 @@ Define_Module(NativeGateApp);
 
 %file: NativeGateFixture.ned
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.Ieee802154NarrowbandInterface;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.common.medium.RadioMedium;
 simple NativeGateApp extends SimpleModule
@@ -78,7 +78,7 @@ module NativeGateHost
     parameters: bool sender; string configuredProtocol; @networkNode;
     submodules:
         mobility: StationaryMobility;
-        nic: Ieee802154NarrowbandInterface {
+        nic: Ieee802154StandardInterface {
             panId = 4660; rxOnWhenIdle = true;
             upperProtocol = parent.configuredProtocol;
         }

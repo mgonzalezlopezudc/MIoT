@@ -3,7 +3,7 @@ Production MQTT-SN/MQTT bidirectional binary payload routing at QoS 0.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 %global:
 using namespace inet;
@@ -23,7 +23,7 @@ EV << "Production MQTT-SN routing fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 3s
 *.broker.numApps = 1

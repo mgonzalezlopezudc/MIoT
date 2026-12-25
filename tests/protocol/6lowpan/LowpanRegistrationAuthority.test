@@ -7,6 +7,7 @@ The two runs deliver the exact-expiry probe before and after the expiry timer.
 %extraargs: -r 0..1
 
 %file: AuthorityCheck.cc
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -210,6 +211,7 @@ seed-set=0
 *.authority.hasStatus=true
 *.authority.forwarding=true
 *.authority.numWlanInterfaces=0
+*.requester.ipv6.typename="LowpanIpv6NetworkLayer"
 *.authority.ipv6.typename="LowpanIpv6NetworkLayer"
 *.authority.ipv6.neighbourDiscovery.nativeNdRole="borderRouter"
 *.authority.ipv6.neighbourDiscovery.maxDuplicateAddressEntries=1
@@ -218,7 +220,8 @@ seed-set=0
 **.ipv6.neighbourDiscovery.routerBootupTime=0s
 **.ipv6.neighbourDiscovery.dupAddrDetectTransmits=0
 **.ipv6.icmpv6.checksumMode="computed"
-*.configurator.config=xml("<config><interface hosts='requester' names='eth0' address='2001:db8:1::10'/><interface hosts='transit' names='eth0' address='2001:db8:1::1'/><interface hosts='transit' names='eth1' address='2001:db8:2::1'/><interface hosts='authority' names='eth0' address='2001:db8:2::20'/></config>")
+# Reapply the zero DAD count when INET recreates the interface on restart.
+*.configurator.config=xml("<config><interface hosts='requester' names='eth0' address='2001:db8:1::10'/><interface hosts='transit' names='eth0' address='2001:db8:1::1'/><interface hosts='transit' names='eth1' address='2001:db8:2::1'/><interface hosts='authority' names='eth0' dupAddrDetectTransmits='0' address='2001:db8:2::20'/></config>")
 *.scenarioManager.script=xml("<scenario><at t='72'><crash module='authority'/></at><at t='72.1'><startup module='authority'/></at><at t='72.4'><shutdown module='authority'/></at><at t='72.5'><startup module='authority'/></at></scenario>")
 
 %contains: stdout

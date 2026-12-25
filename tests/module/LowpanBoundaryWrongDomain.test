@@ -1,10 +1,10 @@
 %file: test.ned
-import inet.linklayer.lowpan.LowpanCompatibilityMac;
-import inet.linklayer.lowpan.LowpanCompatibilityBoundary;
+import miot.linklayer.lowpan.LowpanCompatibilityMac;
+import miot.linklayer.lowpan.LowpanCompatibilityBoundary;
 import inet.networklayer.common.NetworkInterface;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
 import inet.queueing.queue.PacketQueue;
-import inet.linklayer.lowpan.LowpanLinkDomain;
+import miot.linklayer.lowpan.LowpanLinkDomain;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;

@@ -4,7 +4,7 @@
 #define __INET_IIEEE802154ACCESSCLIENT_H
 #include <optional>
 #include "inet/common/INETDefs.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacServiceResult.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceResult.h"
 
 namespace inet {
 /** Call-scoped callbacks; ordinary terminal reentry is allowed after detachment. */

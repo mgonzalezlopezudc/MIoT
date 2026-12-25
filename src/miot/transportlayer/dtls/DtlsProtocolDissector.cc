@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/transportlayer/dtls/DtlsProtocolDissector.h"
+#include "miot/transportlayer/dtls/DtlsProtocolDissector.h"
 
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/chunk/SequenceChunk.h"
 #include "inet/common/packet/dissector/ProtocolDissectorRegistry.h"
-#include "inet/transportlayer/dtls/Dtls.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
-#include "inet/transportlayer/dtls/Dtls12CidHeader_m.h"
+#include "miot/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/Dtls12CidHeader_m.h"
 
 namespace inet::dtls {
 

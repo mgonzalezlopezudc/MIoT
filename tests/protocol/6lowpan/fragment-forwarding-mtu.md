@@ -8,7 +8,7 @@ Publication association: [C39](../../../plan/done/6lowpan-publication-plan.md#c3
 The [three-case fixture](LowpanFragmentForwardingMtu.test) checks that fragment
 forwarding honors the selected IPv6 interface MTU, including a change after
 forwarding starts. The owning path is
-[LowpanFragmentForwarding](../../../src/inet/linklayer/lowpan/LowpanFragmentForwarding.cc).
+[LowpanFragmentForwarding](../../../src/miot/linklayer/lowpan/LowpanFragmentForwarding.cc).
 It reads the original length from the existing IPv6 header; compressed wire
 length cannot substitute for that value.
 

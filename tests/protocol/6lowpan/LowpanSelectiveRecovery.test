@@ -10,14 +10,14 @@ compressed-coordinate relay translation, end-to-end ACK and computed UDP deliver
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanNativeMac.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanIpv6.h"
-#include "inet/linklayer/lowpan/LowpanRfragHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanRfragAckHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanIphcHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanIpv6.h"
+#include "miot/linklayer/lowpan/LowpanRfragHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanRfragAckHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanIphcHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/icmpv6/Icmpv6Header_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
@@ -80,14 +80,14 @@ class RecoveryCheck : public cSimpleModule,public LifecycleController,public cLi
     int resource=0,sourceAborted=0,receiverStopped=0,sourceInvalidated=0;
     int packetTooBig=0;
     int lastMtu=0;
-    struct Timing {simtime_t anchor,deadline,received;Ieee802154Address source,destination;uint16_t pan;std::vector<uint8_t> wire;};
+    struct Timing {simtime_t anchor,deadline,received;LowpanAddress source,destination;uint16_t pan;std::vector<uint8_t> wire;};
     std::map<std::pair<int,int>,Timing> dataTiming;
     std::map<std::pair<int,uint32_t>,Timing> ackTiming;
     int lastData[8]{},dataMeasured=0,ackMeasured=0,roundTrips=0,xSequence=-1;
     std::optional<simtime_t> xStarted;
     simtime_t maximumResidence,maximumRoundTrip;
     void receivedTiming(Timing& timing,const Packet& packet,const std::vector<uint8_t>& wire){
-        auto peer=packet.getTag<Ieee802154AddressInd>();ASSERT(timing.wire==wire&&peer->getSrcAddress()==timing.source&&peer->getDestAddress()==timing.destination&&peer->getSrcPanId()==timing.pan&&peer->getDestPanId()==timing.pan);
+        auto peer=packet.getTag<LowpanAddressInd>();ASSERT(timing.wire==wire&&peer->getSrcAddress()==timing.source&&peer->getDestAddress()==timing.destination&&peer->getSrcPanId()==timing.pan&&peer->getDestPanId()==timing.pan);
         ASSERT(simTime()<=timing.deadline&&timing.deadline<=timing.anchor+SimTime(.05));
         if(timing.received==SIMTIME_ZERO){timing.received=simTime();maximumResidence=std::max(maximumResidence,simTime()-timing.anchor);}
     }
@@ -96,7 +96,7 @@ class RecoveryCheck : public cSimpleModule,public LifecycleController,public cLi
     void acknowledgement(uint32_t bitmap,bool wrongTag=false){
         ASSERT(sourceTag>=0);
         auto boundary=check_and_cast<LowpanNativeBoundary*>(nic[1]->getSubmodule("boundary"));
-        Ieee802154AddressReq peer;peer.setSrcAddress(boundary->getLinkAddress());peer.setDestAddress(Ieee802154Address("0011223344556601"));peer.setSrcPanId(boundary->getPanId());peer.setDestPanId(boundary->getPanId());
+        LowpanAddressReq peer;peer.setSrcAddress(boundary->getLinkAddress());peer.setDestAddress(LowpanAddress("0011223344556601"));peer.setSrcPanId(boundary->getPanId());peer.setDestPanId(boundary->getPanId());
         std::vector<uint8_t> bytes{0xea,uint8_t(sourceTag+(wrongTag?1:0)),uint8_t(bitmap>>24),uint8_t(bitmap>>16),uint8_t(bitmap>>8),uint8_t(bitmap)};
         auto packet=new Packet("literal-adverse-ack",makeShared<BytesChunk>(bytes));*packet->addTag<LowpanTransmissionReq>()=*boundary->prepareTransmission(peer);boundary->pushPacket(packet,boundary->gate("in"));
     }
@@ -139,11 +139,11 @@ class RecoveryCheck : public cSimpleModule,public LifecycleController,public cLi
     void handleMessage(cMessage *message)override{delete message;if(scenario==23){nic[2]->setMtu(1000);return;}if(scenario==21){
         auto header=makeShared<Ipv6Header>();header->setSrcAddress(Ipv6Address(address(0).c_str()));header->setDestAddress(Ipv6Address(address(15).c_str()));header->setProtocolId(IP_PROT_UDP);header->setHopLimit(64);header->setPayloadLength(B(1360));
         std::vector<uint8_t> body(1360);body[0]=0xf0;body[1]=0xb0;body[2]=0xf0;body[3]=0xbf;body[4]=5;body[5]=80;for(int i=8;i<1360;i++)body[i]=i;Packet pseudo("pseudo",header);auto raw=pseudo.peekDataAsBytes()->getBytes();uint32_t sum=1360+17;for(int i=8;i<40;i+=2)sum+=(raw[i]<<8)|raw[i+1];for(int i=0;i<1360;i+=2)sum+=(body[i]<<8)|body[i+1];while(sum>>16)sum=(sum&65535)+(sum>>16);auto checksum=uint16_t(~sum);body[6]=checksum>>8;body[7]=checksum;
-        auto iphc=LowpanIphcCodec::encode(*header,Ieee802154Address("0011223344556601"),Ieee802154Address("0011223344556602"));int h=iphc->getChunkLength().get<B>(),d=1400-40+h;Packet data("large-first",iphc);data.insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(body.begin(),body.begin()+71-h)));auto wire=data.peekDataAsBytes()->getBytes();wire.insert(wire.begin(),{0xe8,7,0x80,71,uint8_t(d>>8),uint8_t(d)});ASSERT(d-h+40==1400);snapshots[{0,7,0}]=wire;
-        auto boundary=check_and_cast<LowpanNativeBoundary*>(nic[0]->getSubmodule("boundary"));Ieee802154AddressReq peer;peer.setSrcAddress(boundary->getLinkAddress());peer.setDestAddress(Ieee802154Address("0011223344556602"));peer.setSrcPanId(4660);peer.setDestPanId(4660);auto packet=new Packet("literal-large-first",makeShared<BytesChunk>(wire));*packet->addTag<LowpanTransmissionReq>()=*boundary->prepareTransmission(peer);boundary->pushPacket(packet,boundary->gate("in"));return;
+        auto iphc=LowpanIphcCodec::encode(*header,LowpanAddress("0011223344556601"),LowpanAddress("0011223344556602"));int h=iphc->getChunkLength().get<B>(),d=1400-40+h;Packet data("large-first",iphc);data.insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(body.begin(),body.begin()+71-h)));auto wire=data.peekDataAsBytes()->getBytes();wire.insert(wire.begin(),{0xe8,7,0x80,71,uint8_t(d>>8),uint8_t(d)});ASSERT(d-h+40==1400);snapshots[{0,7,0}]=wire;
+        auto boundary=check_and_cast<LowpanNativeBoundary*>(nic[0]->getSubmodule("boundary"));LowpanAddressReq peer;peer.setSrcAddress(boundary->getLinkAddress());peer.setDestAddress(LowpanAddress("0011223344556602"));peer.setSrcPanId(4660);peer.setDestPanId(4660);auto packet=new Packet("literal-large-first",makeShared<BytesChunk>(wire));*packet->addTag<LowpanTransmissionReq>()=*boundary->prepareTransmission(peer);boundary->pushPacket(packet,boundary->gate("in"));return;
         }if(scenario==20){
         auto ack=new Packet("exact-deadline-ack",makeShared<BytesChunk>(std::vector<uint8_t>{0xea,uint8_t(sourceTag),255,255,255,255}));ack->setSchedulingPriority(-10);
-        auto indication=ack->addTag<Ieee802154AddressInd>();indication->setSrcAddress(Ieee802154Address("0011223344556602"));indication->setDestAddress(Ieee802154Address("0011223344556601"));indication->setSrcPanId(4660);indication->setDestPanId(4660);
+        auto indication=ack->addTag<LowpanAddressInd>();indication->setSrcAddress(LowpanAddress("0011223344556602"));indication->setDestAddress(LowpanAddress("0011223344556601"));indication->setSrcPanId(4660);indication->setDestPanId(4660);
         sendDirect(ack,layer[0]->gate("lowerLayerIn")->getPathStartGate());
         auto bytes=expected;bytes[7]=64;auto packet=new Packet("exact-deadline-fresh-source",makeShared<BytesChunk>(bytes));packet->setSchedulingPriority(-9);packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);packet->addTag<NextHopAddressReq>()->setNextHopAddress(nic[1]->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress());sendDirect(packet,nic[0]->gate("upperLayerIn")->getPathStartGate());return;
         }if(scenario==7||scenario==11)acknowledgement(UINT32_MAX);else if(scenario==8)acknowledgement(0xf0000000);else if(scenario==9){acknowledgement(0);scheduleAt(SimTime(.2),new cMessage("late-full"));scenario=109;}else if(scenario==109)acknowledgement(UINT32_MAX);else if(scenario==10)acknowledgement(UINT32_MAX,true);}
@@ -237,11 +237,11 @@ Define_Module(RecoveryCheck);
 %file: test.ned
 @namespace(inet::protocoltest);
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
-import inet.linklayer.lowpan.LowpanNativeMac;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeMac;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple RecoveryCheck {parameters:int scenario;}
-simple RecoveryLossMac extends LowpanNativeMac {@class(RecoveryLossMac);}
+simple RecoveryLossMac extends LowpanNativeMac {@signal[testRecoveryDropped](type=long);@class(RecoveryLossMac);}
 network RecoveryNetwork {
     submodules:
         medium[8]:Ieee802154NarrowbandScalarRadioMedium;

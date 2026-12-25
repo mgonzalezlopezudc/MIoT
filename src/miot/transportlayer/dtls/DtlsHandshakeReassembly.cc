@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/transportlayer/dtls/DtlsHandshakeReassembly.h"
+#include "miot/transportlayer/dtls/DtlsHandshakeReassembly.h"
 
 #include <algorithm>
 

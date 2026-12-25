@@ -3,13 +3,13 @@ Independent RFC8931 six-byte fragment/ACK vectors, flags, field bounds and
 page-local dispatch. Payload bytes never become outer page selectors.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanRfragHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanRfragAckHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanDispatchPrefix.h"
-#include "inet/linklayer/lowpan/LowpanProtocolDissector.h"
-#include "inet/linklayer/lowpan/LowpanProtocolPrinter.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/lowpan/LowpanIphcHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanRfragHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanRfragAckHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanDispatchPrefix.h"
+#include "miot/linklayer/lowpan/LowpanProtocolDissector.h"
+#include "miot/linklayer/lowpan/LowpanProtocolPrinter.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanIphcHeader_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 using namespace inet;
 using namespace inet::lowpan;

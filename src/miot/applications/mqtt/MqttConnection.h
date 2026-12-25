@@ -2,7 +2,7 @@
 #ifndef __INET_MQTTCONNECTION_H
 #define __INET_MQTTCONNECTION_H
 
-#include "inet/applications/mqtt/MqttPacketSerializer.h"
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
 #include "inet/transportlayer/contract/tcp/TcpSocket.h"
 
 namespace inet::mqtt {

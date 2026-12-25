@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-package inet.examples.wireless.ieee802154managed;
+package miot.examples.wireless.ieee802154managed;
 
-import inet.applications.ieee802154.Ieee802154ManagementApp;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.applications.ieee802154.Ieee802154ManagementApp;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.common.medium.RadioMedium;
 

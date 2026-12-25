@@ -23,7 +23,7 @@ def verify(mode, output, configs):
     for config in configs:
         run_dir = output / config
         run_dir.mkdir()
-        command = ["inet", f"--{mode}"] + [
+        command = ["miot", f"--{mode}"] + [
             "-u", "Cmdenv", "-c", config, "-r", "0", "--seed-set=0",
             "--cmdenv-express-mode=false", f"--result-dir={run_dir}",
         ]

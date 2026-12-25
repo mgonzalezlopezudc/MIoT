@@ -3,7 +3,7 @@
 #define __INET_LOWPANNHCCODEC_H
 
 #include "inet/common/packet/Packet.h"
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
 
 namespace inet { namespace lowpan {
 
@@ -16,10 +16,10 @@ class INET_API LowpanNhcCodec
         int originalLength = 0;
         int encodedLength = 0;
     };
-    static Result encode(const Packet& packet, const Ieee802154Address& source,
-            const Ieee802154Address& destination, const LowpanContextTable *contexts, simtime_t now);
-    static Result decode(const Packet& packet, int originalSize, const Ieee802154Address& source,
-            const Ieee802154Address& destination, const LowpanContextTable *contexts, simtime_t now);
+    static Result encode(const Packet& packet, const LowpanAddress& source,
+            const LowpanAddress& destination, const LowpanContextTable *contexts, simtime_t now);
+    static Result decode(const Packet& packet, int originalSize, const LowpanAddress& source,
+            const LowpanAddress& destination, const LowpanContextTable *contexts, simtime_t now);
 };
 
 } }

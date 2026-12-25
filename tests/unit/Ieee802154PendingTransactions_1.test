@@ -4,8 +4,8 @@ per-device FIFO, stable retry frame, expiration boundary and ownership removal.
 This does not claim production polling integration.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154PendingTransactions.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154PendingTransactions.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 using namespace inet;
 
 %activity:

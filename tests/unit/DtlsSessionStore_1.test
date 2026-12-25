@@ -5,7 +5,7 @@ selects only a compatible peer context.
 
 %includes:
 #include "../DtlsTestAssertions.h"
-#include "inet/transportlayer/dtls/DtlsSessionStore.h"
+#include "miot/transportlayer/dtls/DtlsSessionStore.h"
 using namespace inet;
 using namespace inet::dtls;
 

@@ -5,7 +5,7 @@ Expected standard values come from IEEE Std 802.15.4-2024 Tables 8-36 and
 8-37, clauses 8.2.5 and 8.2.6, clause 11.1.4, Table 12-1, and clause 13.3.3.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154MacPib.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacPib.h"
 
 #include <limits>
 #include <string>

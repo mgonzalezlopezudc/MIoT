@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/mqtt/MqttConnection.h"
+#include "miot/applications/mqtt/MqttConnection.h"
 
 #include "inet/common/packet/chunk/BytesChunk.h"
 

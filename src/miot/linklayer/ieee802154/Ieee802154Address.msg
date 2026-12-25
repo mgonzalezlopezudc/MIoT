@@ -2,7 +2,7 @@
 //
 import inet.common.INETDefs;
 cplusplus {{
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/ieee802154/Ieee802154Address.h"
 }}
 namespace inet;
 class Ieee802154Address

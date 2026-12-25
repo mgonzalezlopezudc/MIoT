@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanNativePcapHelper.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanNativePcapHelper.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 namespace inet { namespace lowpan {
 Register_Class(LowpanNativePcapHelper);
 PcapLinkType LowpanNativePcapHelper::protocolToLinkType(const Protocol *protocol) const

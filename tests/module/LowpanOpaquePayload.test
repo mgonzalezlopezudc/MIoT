@@ -1,5 +1,5 @@
 %description:
-Exercise the production Ieee802154Mac lower gate, filtering, receive state machine,
+Exercise the production LowpanPayloadMac lower gate, filtering, receive state machine,
 decapsulation and upper gate for unicast and broadcast. Inject no sender tags; check
 source/destination MacAddressInd, InterfaceInd and local payload protocol selection.
 This tests configured opaque payload selection without a standards EtherType.
@@ -96,7 +96,7 @@ Define_Module(ReceiveMetadataDriver);
 } // namespace LowpanOpaquePayload
 
 %file: test.ned
-import inet.linklayer.ieee802154.Ieee802154Mac;
+import miot.linklayer.lowpan.LowpanPayloadMac;
 import inet.networklayer.common.InterfaceTable;
 import inet.networklayer.common.NetworkInterface;
 import inet.mobility.static.StationaryMobility;
@@ -123,7 +123,7 @@ module ReceiveMetadataInterface extends NetworkInterface
     submodules:
         driver: ReceiveMetadataDriver;
         queue: DropTailQueue;
-        mac: Ieee802154Mac {
+        mac: LowpanPayloadMac {
             interfaceTableModule = "^.^.interfaceTable";
             radioModule = "^.radio";
             useMACAcks = false;

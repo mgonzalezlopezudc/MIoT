@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanRecoverySource.h"
-#include "inet/linklayer/lowpan/LowpanSelectiveRecovery.h"
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
-#include "inet/linklayer/lowpan/LowpanIpv6.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanRecoverySource.h"
+#include "miot/linklayer/lowpan/LowpanSelectiveRecovery.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanIpv6.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/common/ProtocolTag_m.h"
 
 namespace inet { namespace lowpan {
@@ -66,7 +66,7 @@ simtime_t LowpanRecoverySource::computeResponseInterval(int attempts) const
     for (int i = 1; i < attempts; i++) result = std::min(maximumRto, recovery.addTime(result, result));
     return std::max(minimumRto, result);
 }
-void LowpanRecoverySource::admit(Packet *packet, const Ieee802154AddressReq& peer, int nativePayloadLimit)
+void LowpanRecoverySource::admit(Packet *packet, const LowpanAddressReq& peer, int nativePayloadLimit)
 {
     auto& owner = recovery.owner;
     auto header = LowpanIphcCodec::encode(*packet->peekAtFront<Ipv6Header>(B(40)), peer.getSrcAddress(), peer.getDestAddress());

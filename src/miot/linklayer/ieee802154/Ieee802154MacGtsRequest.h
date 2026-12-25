@@ -5,10 +5,10 @@
 
 #include <optional>
 
-#include "inet/linklayer/ieee802154/Ieee802154GtsValues.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacServiceResult.h"
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacDataRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154GtsValues.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceResult.h"
+#include "miot/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacDataRequest.h"
 
 namespace inet {
 

@@ -6,7 +6,7 @@ fixture bypasses network initialization; it claims no wire exchange or lifecycle
 #include "../DtlsTestAssertions.h"
 #include <iostream>
 #include <limits>
-#include "inet/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/Dtls.h"
 namespace DtlsConnectionIds_1 {
 using namespace inet;
 using namespace inet::dtls;
@@ -39,7 +39,7 @@ class CidAllocatorFixture : public Dtls
 Define_Module(CidAllocatorFixture);
 }
 %file: TestNetwork.ned
-import inet.transportlayer.dtls.Dtls;
+import miot.transportlayer.dtls.Dtls;
 simple CidAllocatorFixture extends Dtls
 {
     @class(::DtlsConnectionIds_1::CidAllocatorFixture);

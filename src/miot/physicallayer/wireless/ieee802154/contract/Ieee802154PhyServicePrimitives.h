@@ -11,8 +11,8 @@
 
 #include "inet/common/INETDefs.h"
 #include "inet/common/Units.h"
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServiceResult.h"
+#include "miot/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServiceResult.h"
 
 namespace inet {
 namespace physicallayer {

@@ -3,7 +3,7 @@ Unavailable upstream TCP setup is refused with MQTT-SN congestion, never accepte
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 %global:
 using namespace inet;
@@ -25,7 +25,7 @@ EV << "Unavailable broker fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 2s
 *.gateway.numApps = 1

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanMeshHeaderSerializer.h"
-#include "inet/linklayer/lowpan/LowpanMeshHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanMeshHeaderSerializer.h"
+#include "miot/linklayer/lowpan/LowpanMeshHeader_m.h"
 #include "inet/common/packet/serializer/ChunkSerializerRegistry.h"
 namespace inet { namespace lowpan {
 Register_Serializer(LowpanMeshHeader, LowpanMeshHeaderSerializer);
@@ -10,8 +10,8 @@ void LowpanMeshHeaderSerializer::serializeFields(MemoryOutputStream& stream, con
     auto header = staticPtrCast<const LowpanMeshHeader>(chunk);
     auto source = header->getOriginator();
     auto destination = header->getFinalDestination();
-    bool shortSource = source.getMode() == Ieee802154Address::SHORT;
-    bool shortDestination = destination.getMode() == Ieee802154Address::SHORT;
+    bool shortSource = source.getMode() == LowpanAddress::SHORT;
+    bool shortDestination = destination.getMode() == LowpanAddress::SHORT;
     int length = 1 + (header->getDeepHops() ? 1 : 0) + (shortSource ? 2 : 8) + (shortDestination ? 2 : 8);
     if (source.isUnspecified() || destination.isUnspecified() || (!header->getDeepHops() && header->getHopsLeft() >= 15) ||
             header->getChunkLength() != B(length))
@@ -20,7 +20,7 @@ void LowpanMeshHeaderSerializer::serializeFields(MemoryOutputStream& stream, con
         (header->getDeepHops() ? 15 : header->getHopsLeft()));
     if (header->getDeepHops()) stream.writeByte(header->getHopsLeft());
     for (const auto& address : {source, destination})
-        for (int i = address.getMode() == Ieee802154Address::SHORT ? 1 : 7; i >= 0; i--)
+        for (int i = address.getMode() == LowpanAddress::SHORT ? 1 : 7; i >= 0; i--)
             stream.writeByte(address.getInt() >> (8 * i));
 }
 
@@ -37,7 +37,7 @@ const Ptr<Chunk> LowpanMeshHeaderSerializer::deserializeFields(MemoryInputStream
         int count = shortened ? 2 : 8;
         length += count;
         for (int i = 0; i < count; i++) value = (value << 8) | stream.readByte();
-        return Ieee802154Address(shortened ? Ieee802154Address::SHORT : Ieee802154Address::EXTENDED, value);
+        return LowpanAddress(shortened ? LowpanAddress::SHORT : LowpanAddress::EXTENDED, value);
     };
     header->setOriginator(address(dispatch & 0x20));
     header->setFinalDestination(address(dispatch & 0x10));

@@ -6,8 +6,8 @@ production slotted provider and independently timed scripted PHY confirmations.
 
 %file: SlottedBoundaryFixture.cc
 #include "inet/common/ModuleRefByPar.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
 
 namespace inet {
 class SlottedBoundaryExercise : public cSimpleModule, public cListener, public IIeee802154AccessClient
@@ -104,8 +104,8 @@ Define_Module(SlottedBoundaryExercise);
 
 %file: SlottedBoundaryFixture.ned
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.Ieee802154SlottedAccess;
-import inet.linklayer.ieee802154.contract.IIeee802154AccessClient;
+import miot.linklayer.ieee802154.Ieee802154SlottedAccess;
+import miot.linklayer.ieee802154.contract.IIeee802154AccessClient;
 simple SlottedBoundaryExercise extends SimpleModule like IIeee802154AccessClient
 {
     parameters:
@@ -123,7 +123,6 @@ network SlottedBoundaryTest
 %inifile: omnetpp.ini
 [General]
 network = SlottedBoundaryTest
-ned-path = .;../../../../src;../../lib
 *.exercise.scenario = ${scenario=0..4}
 sim-time-limit = 20ms
 seed-set = 0

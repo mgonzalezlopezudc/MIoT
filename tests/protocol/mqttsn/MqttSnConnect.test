@@ -4,8 +4,8 @@ gateway's per-sensor MQTT connection has been accepted by the production broker.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
-#include "inet/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 
 %global:
 using namespace inet;
@@ -31,7 +31,7 @@ EV << "MQTT-SN production connection fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 3s
 *.broker.numApps = 1

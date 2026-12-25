@@ -3,11 +3,12 @@ MQTT-SN production codec golden vectors, every message layout, optional fields,
 extended length boundaries, binary payloads and malformed datagram bounds.
 
 %includes:
-#include "inet/applications/mqttsn/MqttSnPacketSerializer.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqttsn/MqttSnPacketSerializer.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/Packet.h"
-#include "../../serializer/lib/ChunkFillers.h"
+#include "ChunkFillers.h"
+namespace inet { void addFillers_mqttsn(std::vector<ChunkFiller>& fillers); }
 namespace inet { std::vector<std::vector<uint8_t>> mqttSnWireVectors(); }
 
 %file: vectors.cc

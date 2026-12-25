@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanBoundaryBase.h"
+#include "miot/linklayer/lowpan/LowpanBoundaryBase.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/queueing/queue/PacketQueue.h"
 namespace inet { namespace lowpan {
 void LowpanBoundaryBase::initialize(int stage)
@@ -30,7 +30,7 @@ void LowpanBoundaryBase::initialize(int stage)
     }
 }
 
-Ptr<const LowpanTransmissionReq> LowpanBoundaryBase::prepareTransmission(const Ieee802154AddressReq& request) const
+Ptr<const LowpanTransmissionReq> LowpanBoundaryBase::prepareTransmission(const LowpanAddressReq& request) const
 {
     return mac->prepareTransmission(request);
 }

@@ -6,12 +6,12 @@ the prepared envelope and drop instead of transmitting the changed request.
 #include "inet/common/InitStages.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanIphcHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanUdpNhcHeader_m.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanIphcHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanUdpNhcHeader_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
@@ -100,8 +100,8 @@ Define_Module(ExchangeCheck);
 }
 
 %file: LossMac.cc
-#include "inet/linklayer/lowpan/LowpanNativeMac.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 using namespace inet;
@@ -130,10 +130,10 @@ Define_Module(LossMac);
 }
 
 %file: test.ned
-import inet.linklayer.lowpan.LowpanNativeMac;
+import miot.linklayer.lowpan.LowpanNativeMac;
 simple LossMac extends LowpanNativeMac { @class(LossMac); }
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple ExchangeCheck
 {

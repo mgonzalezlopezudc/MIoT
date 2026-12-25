@@ -6,8 +6,8 @@ radio integration. This is a composition check, not a successful exchange.
 %file: CompositionFixture.cc
 #include "inet/common/SimpleModule.h"
 #include "inet/common/packet/Packet.h"
-#include "inet/linklayer/ieee802154/Ieee802154InterfaceData.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacServiceTag.h"
+#include "miot/linklayer/ieee802154/Ieee802154InterfaceData.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceTag.h"
 
 namespace inet {
 class Ieee802154CompositionObserver : public SimpleModule
@@ -53,7 +53,7 @@ Define_Module(Ieee802154CompositionObserver);
 
 %file: CompositionFixture.ned
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.Ieee802154NarrowbandInterface;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
 
 simple Ieee802154CompositionObserver extends SimpleModule
 {
@@ -66,14 +66,14 @@ simple Ieee802154CompositionObserver extends SimpleModule
 network CompositionTest
 {
     submodules:
-        nic: Ieee802154NarrowbandInterface {
+        nic: Ieee802154StandardInterface {
             enableRadio = false;
             extendedAddress = "extended:02-01-12-34-56-78-9A-BC";
             shortAddress = 4660;
             panId = 43981;
         }
         observer: Ieee802154CompositionObserver;
-        defaultNic[2]: Ieee802154NarrowbandInterface { enableRadio = false; }
+        defaultNic[2]: Ieee802154StandardInterface { enableRadio = false; }
     connections allowunconnected:
         observer.out --> nic.upperLayerIn;
         nic.upperLayerOut --> observer.in;
@@ -82,7 +82,6 @@ network CompositionTest
 %inifile: omnetpp.ini
 [General]
 network = CompositionTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 1ms
 seed-set = 0
 cmdenv-express-mode = true

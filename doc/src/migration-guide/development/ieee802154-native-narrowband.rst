@@ -1,27 +1,19 @@
 Native IEEE 802.15.4 Narrowband Interface
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``Ieee802154NarrowbandInterface`` now selects the native legacy-frame O-QPSK
-model, also available as ``Ieee802154StandardInterface``. This breaking cutover
-is targeted at INET 5.0. To preserve a pre-cutover model, select
-``Ieee802154LegacyNarrowbandInterface`` explicitly. It retains the old parameters,
-48-bit upper-layer contract, queue and legacy wire representation. That type is
-deprecated for 5.0 and will not be removed before 6.0, after consumer migration
-and regression validation. The separate legacy UWB interface is retained.
+INET 4.8 retains its existing ``Ieee802154NarrowbandInterface`` with the
+48-bit address contract, queue and legacy wire representation. MIoT also
+provides the explicit alias ``Ieee802154LegacyNarrowbandInterface``.
+Existing IPv4 configurations can continue using either name.
 
-Preserving Existing IPv4 Models
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Change the interface selection explicitly:
+Select the MIoT managed interface explicitly for a native O-QPSK PAN.
 
 .. code-block:: ini
 
-   **.wlan[*].typename = "Ieee802154LegacyNarrowbandInterface"
+   **.wlan[*].typename = "Ieee802154StandardInterface"
 
-The IEEE 802.15.4 and coexistence IPv4 showcases already make this selection.
-The sensor-network showcase selects other wireless MACs and is unaffected.
-Stored legacy captures are still decoded as their original format; they are
-never reinterpreted as standard MPDUs.
+For IPv6 with the adaptation layer, use ``Ieee802154NativeLowpanInterface``
+as in ``examples/lowpan``. This interface uses a separate fixed-PAN MAC.
 
 Moving to Native Services
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -54,10 +46,8 @@ conflict and scheduled receiver control. PAN choice and address allocation are
 higher-layer policy. ``examples/wireless/ieee802154managed`` demonstrates two
 complete discover/join/DATA/sleep/POLL/leave/rejoin cycles with native clients.
 
-The default model is a packet-level selected unsecured legacy profile, not
-whole-standard or waveform support. It does not add periodic beacons, slotted
-access, GTS, enhanced frames/IEs, security transforms, TSCH, DSME or modern UWB.
-Native frames and old legacy frames are wire-incompatible. New native timing,
-real MPDU/FCS lengths, channel access and real ACK exchanges intentionally change
-trajectories; legacy configurations retain their original behavior through the
-explicit legacy type.
+The default profile is unsecured and uses packet-level simulation.
+Enable ``enableSuperframe`` for beacon scheduling and slotted access, and
+``enableEnhancedFrames`` for supported version-2 frames. Native and legacy
+frames have incompatible wire formats. The native model changes timing,
+MPDU lengths, channel access and ACK exchanges.

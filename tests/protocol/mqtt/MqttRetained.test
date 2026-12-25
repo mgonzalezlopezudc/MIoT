@@ -5,7 +5,7 @@ subscriber receives no stale value.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 
 %global:
 using namespace inet;
@@ -28,7 +28,7 @@ EV << "MQTT retained fixture compiled\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqtt.MqttTestNetwork
+network = miot.tests.mqtt.MqttTestNetwork
 seed-set = 0
 sim-time-limit = 5s
 *.broker.numApps = 1

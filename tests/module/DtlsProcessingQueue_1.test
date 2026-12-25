@@ -18,7 +18,7 @@ network TestNetwork
 #include <memory>
 #include <iostream>
 #include <vector>
-#include "inet/transportlayer/dtls/DtlsProcessingQueue.h"
+#include "miot/transportlayer/dtls/DtlsProcessingQueue.h"
 
 using namespace omnetpp;
 using namespace inet::dtls;

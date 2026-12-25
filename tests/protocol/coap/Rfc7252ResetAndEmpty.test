@@ -5,8 +5,8 @@ of Empty NON/ACK/RST, foreign-endpoint/wrong-MID ACK/RST isolation, and valid
 Empty RST immediate cancellation of CON retries.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -124,7 +124,7 @@ Define_ProtocolTest(coap_reset_and_empty)
 EV << "coap_reset_and_empty compiled\n";
 
 %file: ResetTestClient.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple ResetTestClient extends CoapClient
 {

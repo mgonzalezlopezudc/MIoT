@@ -2,7 +2,7 @@ package inet.protocoltest.dtls;
 
 import inet.applications.contract.IApp;
 import inet.common.MessageDispatcher;
-import inet.transportlayer.dtls.Dtls;
+import miot.transportlayer.dtls.Dtls;
 
 simple DtlsTestDriver
 {
@@ -19,6 +19,9 @@ simple DtlsTestDriver
         @signal[earlyPacketReceived](type=inet::Packet);
         @signal[earlyDataReceived](type=long);
         @signal[earlyDataStatus](type=long);
+        @signal[pathChanged](type=long);
+        @signal[authenticationResult](type=long);
+        @signal[maximumDatagramSizeChanged](type=long);
     gates:
         input socketIn;
         output socketOut;

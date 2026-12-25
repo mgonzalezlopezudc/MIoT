@@ -3,9 +3,9 @@
 #define __INET_MQTTSNGATEWAY_H
 
 #include "inet/applications/base/ApplicationBase.h"
-#include "inet/applications/mqttsn/MqttSnSession.h"
-#include "inet/applications/mqtt/MqttConnection.h"
-#include "inet/applications/mqtt/MqttSession.h"
+#include "miot/applications/mqttsn/MqttSnSession.h"
+#include "miot/applications/mqtt/MqttConnection.h"
+#include "miot/applications/mqtt/MqttSession.h"
 #include "inet/common/socket/SocketMap.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
 

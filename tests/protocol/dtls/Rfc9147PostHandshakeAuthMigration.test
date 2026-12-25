@@ -35,7 +35,6 @@ EV << "PHA check compiled\n";
 *.host*.app[*].dtls.migrationEnabled = true
 *.host*.app[*].dtls.heartbeatEnabled = true
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 10s
 seed-set = 0

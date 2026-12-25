@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-package inet.linklayer.ieee802154;
+package miot.linklayer.ieee802154;
 
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
 
 // Native tagged gate facade for the MCPS service. Empty upperProtocol keeps received MSDUs opaque.
 simple Ieee802154MacServiceAdapter extends SimpleModule like IIeee802154MacServiceClient

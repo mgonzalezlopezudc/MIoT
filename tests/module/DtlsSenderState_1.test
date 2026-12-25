@@ -7,8 +7,8 @@ sending-epoch boundaries without generating astronomical numbers of packets.
 #include <iostream>
 #include <limits>
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/transportlayer/dtls/Dtls.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
 
 namespace DtlsSenderState_1 {
 
@@ -133,7 +133,7 @@ Define_Module(SenderStateFixture);
 
 %file: TestNetwork.ned
 import inet.node.inet.StandardHost;
-import inet.transportlayer.dtls.Dtls;
+import miot.transportlayer.dtls.Dtls;
 
 simple TestDtls extends Dtls
 {

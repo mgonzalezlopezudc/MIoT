@@ -18,7 +18,7 @@ EV << "MQTT-SN deterministic scenario compiled\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 0.46s
 *.gateway.numApps = 1

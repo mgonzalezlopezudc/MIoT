@@ -25,9 +25,9 @@ EV << "slotted management fixture compiled\n";
 #include "inet/common/SimpleModule.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
-#include "inet/linklayer/ieee802154/Ieee802154Frame_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154BeaconCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacObservations.h"
+#include "miot/linklayer/ieee802154/Ieee802154Frame_m.h"
+#include "miot/linklayer/ieee802154/Ieee802154BeaconCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacObservations.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 namespace inet {
@@ -121,8 +121,8 @@ Define_Module(GtsManagementObserver);
 }
 
 %file: SlottedManagementFixture.ned
-import inet.applications.ieee802154.Ieee802154ManagementApp;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.applications.ieee802154.Ieee802154ManagementApp;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple GtsManagementObserver extends inet.common.SimpleModule { parameters: @class(::inet::GtsManagementObserver); @signal[verificationComplete](type=long); }

@@ -6,7 +6,7 @@ Reserved-only records cannot complete a flight; retransmission suppresses RTT sa
 #include "../DtlsTestAssertions.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
-#include "inet/transportlayer/dtls/DtlsHandshakeFlight.h"
+#include "miot/transportlayer/dtls/DtlsHandshakeFlight.h"
 
 using namespace inet;
 using namespace inet::dtls;

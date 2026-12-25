@@ -2,7 +2,7 @@
 Reject an ESDU Payload IE in local enhanced ACK configuration.
 
 %file: test.ned
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
 module AckPayloadHost {
     parameters: @networkNode;
     submodules: nic: Ieee802154StandardInterface { enableRadio = false; enableEnhancedFrames = true; }

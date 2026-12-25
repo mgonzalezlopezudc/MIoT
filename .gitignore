@@ -1,0 +1,10 @@
+/out/
+/src/Makefile
+/src/libMIoT*
+/src/**/*_m.cc
+/src/**/*_m.h
+**/results/
+**/__pycache__/
+**/.miot-test.*
+*.anf.bak
+.venv/

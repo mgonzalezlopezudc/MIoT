@@ -5,7 +5,7 @@
 Publication association: [C33](../../../plan/done/6lowpan-publication-plan.md#c33); donor `389090ca3e`. The retained setup, assertions and parent explanation below describe this behavior. Original run counts, PASS statements and temporary artifact locations refer to the donor cohort. New-prefix results are recorded separately in the publication verification manifest; none is inferred from those historical statements. Exact-parent runtime execution is not claimed unless that manifest records it.
 
 
-Native hosts can opt in to updated registration using the configuration declared in [LowpanIpv6NeighbourDiscovery.ned](../../../src/inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.ned). Default mode retains the legacy automatic host. Updated hosts advertise only E in RS capability options; the registrar roles continue to advertise their own services. The automatic consumer uses the completed [updated registrars](extended-registration.md), rather than a test-only registration path.
+Native hosts can opt in to updated registration using the configuration declared in [LowpanIpv6NeighbourDiscovery.ned](../../../src/miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.ned). Default mode retains the legacy automatic host. Updated hosts advertise only E in RS capability options; the registrar roles continue to advertise their own services. The automatic consumer uses the completed [updated registrars](extended-registration.md), rather than a test-only registration path.
 
 ```mermaid
 flowchart LR

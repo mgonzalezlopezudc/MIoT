@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanSourceFragmentation.h"
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanFrag1Header_m.h"
-#include "inet/linklayer/lowpan/LowpanFragnHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanSourceFragmentation.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanFrag1Header_m.h"
+#include "miot/linklayer/lowpan/LowpanFragnHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
 #include <cmath>
@@ -80,7 +80,7 @@ void LowpanSourceFragmentation::retire(int64_t token, bool successful, LowpanDro
     else owner.dropLowpanPacket(original.release(), reason);
 }
 void LowpanSourceFragmentation::admit(Packet *packet, const Ptr<const Chunk>& header, int headerLength,
-        const std::vector<LowpanFragmenter::Range>& ranges, const Ieee802154AddressReq& peer, int payloadLimit)
+        const std::vector<LowpanFragmenter::Range>& ranges, const LowpanAddressReq& peer, int payloadLimit)
 {
     std::vector<int64_t> expired;
     for (const auto& item : flows)

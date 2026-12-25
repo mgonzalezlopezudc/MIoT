@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanNativeProtocolDissector.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeProtocolDissector.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/dissector/ProtocolDissectorRegistry.h"

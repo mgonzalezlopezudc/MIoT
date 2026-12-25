@@ -8,10 +8,10 @@
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/SimpleModule.h"
 #include "inet/common/lifecycle/ILifecycle.h"
-#include "inet/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardRadio.h"
-#include "inet/physicallayer/wireless/ieee802154/Ieee802154EnergyObservation.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
+#include "miot/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardRadio.h"
+#include "miot/physicallayer/wireless/ieee802154/Ieee802154EnergyObservation.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
 
 namespace inet {
 namespace physicallayer {

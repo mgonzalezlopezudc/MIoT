@@ -12,7 +12,7 @@ This is the step-4 feasibility gate, not a complete PHY service provider.
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
-#include "inet/physicallayer/wireless/ieee802154/Ieee802154EnergyObservation.h"
+#include "miot/physicallayer/wireless/ieee802154/Ieee802154EnergyObservation.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 
 namespace inet {
@@ -95,7 +95,7 @@ import inet.physicallayer.wireless.common.medium.RadioMedium;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
 import inet.physicallayer.wireless.apsk.packetlevel.ApskRadio;
 import inet.physicallayer.wireless.common.contract.packetlevel.IRadio;
-import inet.linklayer.ieee802154.Ieee802154LegacyNarrowbandInterface;
+import miot.linklayer.ieee802154.Ieee802154LegacyNarrowbandInterface;
 import inet.linklayer.contract.IWirelessInterface;
 
 simple Ieee802154EnergyObserver extends SimpleModule
@@ -152,7 +152,6 @@ module EnergyLegacyHost
 %inifile: omnetpp.ini
 [General]
 network = EnergyTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 3ms
 seed-set = 0
 cmdenv-express-mode = true

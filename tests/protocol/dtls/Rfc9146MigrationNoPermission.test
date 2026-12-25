@@ -2,7 +2,7 @@
 Missing permission to probe the changed peer rejects migration without replay poisoning.
 %includes:
 #include "DtlsHeartbeatTestUtils.h"
-#include "inet/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -28,7 +28,6 @@ EV << "migration permission compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 8s
 seed-set = 0

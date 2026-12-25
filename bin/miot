@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -e
+root=$(cd "$(dirname "$0")/.." && pwd)
+if [[ ${MIOT_ROOT:-} != "$root" || -z ${INET_ROOT:-} ]]; then
+    source "$root/setenv"
+fi
+mode=${MODE:-release}
+case ${1:-} in
+    --debug|--release) mode=${1#--}; shift ;;
+esac
+folders=()
+while read -r dir; do folders+=("$root/$dir"); done < "$root/.nedfolders"
+export LD_LIBRARY_PATH="$INET_ROOT/src:$root/src${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+IFS=:
+exec "$INET_ROOT/bin/inet" "--$mode" -l "$root/src/MIoT" -n "${folders[*]}" "$@"

@@ -4,7 +4,7 @@ The subscriber receives one exact binary payload in this fault-free case.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 
 %global:
@@ -26,7 +26,7 @@ EV << "MQTT QoS 1 fixture compiled\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqtt.MqttTestNetwork
+network = miot.tests.mqtt.MqttTestNetwork
 seed-set = 0
 sim-time-limit = 4s
 *.broker.numApps = 1

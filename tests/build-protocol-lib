@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# The extended DTLS fixtures select intercepted packets by typed predicates.
+# Build the matching test harness privately, including all users of Interception.
+set -e
+root=$(cd "$(dirname "$0")/.." && pwd)
+source "$root/setenv"
+mode=${MODE:-debug}
+base="$root/out/test-support/$mode"
+mkdir -p "$base"
+cd "$base"
+cp "$INET_ROOT"/tests/protocol/lib/*.{cc,h} "$INET_ROOT/tests/protocol/lib/makefrag" .
+patch -p4 < "$root/tests/protocol/typed-interception.patch"
+opp_makemake -f --make-so -o protocoltest -DINET_IMPORT -I"$INET_ROOT/src" -L"$INET_ROOT/src" '-lINET$(D)'
+make MODE="$mode" -j"${JOBS:-2}"

@@ -7,8 +7,8 @@ oversized Size1 / assembled payload -> 4.13 + Size1,
 and exhausting/GC of maxIncomingBlockTransfers retained POST contexts -> 5.03 + Max-Age.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"

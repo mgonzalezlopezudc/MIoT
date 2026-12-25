@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-#include "inet/applications/ieee802154/Ieee802154ManagementApp.h"
+#include "miot/applications/ieee802154/Ieee802154ManagementApp.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 

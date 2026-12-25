@@ -6,8 +6,8 @@ the production slotted provider with an independently timed scripted CCA peer.
 
 %file: SlottedDeferralFixture.cc
 #include "inet/common/ModuleRefByPar.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
 
 namespace inet {
 class SlottedDeferralExercise : public cSimpleModule, public cListener, public IIeee802154AccessClient
@@ -110,8 +110,8 @@ Define_Module(SlottedDeferralExercise);
 
 %file: SlottedDeferralFixture.ned
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.Ieee802154SlottedAccess;
-import inet.linklayer.ieee802154.contract.IIeee802154AccessClient;
+import miot.linklayer.ieee802154.Ieee802154SlottedAccess;
+import miot.linklayer.ieee802154.contract.IIeee802154AccessClient;
 simple SlottedDeferralExercise extends SimpleModule like IIeee802154AccessClient
 {
     parameters:
@@ -129,7 +129,6 @@ network SlottedDeferralTest
 %inifile: omnetpp.ini
 [General]
 network = SlottedDeferralTest
-ned-path = .;../../../../src;../../lib
 *.exercise.scenario = ${scenario=0..2}
 sim-time-limit = 200ms
 seed-set = 0

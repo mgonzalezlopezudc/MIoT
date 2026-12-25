@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #ifndef __INET_LOWPANUDPNHCCODEC_H
 #define __INET_LOWPANUDPNHCCODEC_H
-#include "inet/linklayer/lowpan/LowpanUdpNhcHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanUdpNhcHeader_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 namespace inet { namespace lowpan {
 class INET_API LowpanUdpNhcCodec

@@ -33,8 +33,8 @@ EV << "ieee802154_phy_pib compiled\n";
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
 
 namespace inet {
 class NativePhyPibClient : public cSimpleModule, public IIeee802154MacServiceClient
@@ -146,8 +146,8 @@ Define_Module(NativePhyPibClient);
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.common.medium.RadioMedium;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
 simple NativePhyPibClient extends SimpleModule like IIeee802154MacServiceClient
 {
     parameters:

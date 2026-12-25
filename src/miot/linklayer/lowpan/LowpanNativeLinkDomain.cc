@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanNativeMac.h"
-#include "inet/linklayer/lowpan/LowpanRadioProfile.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/LowpanRadioProfile.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 namespace inet { namespace lowpan {
@@ -27,8 +27,8 @@ void LowpanNativeLinkDomain::initialize(int stage)
         for (auto element : config->getChildrenByTagName("peer")) {
             auto interface = check_and_cast<NetworkInterface *>(root->getModuleByPath(attribute(element, "interface")));
             auto radio = check_and_cast<physicallayer::IRadio *>(interface->getSubmodule("radio"));
-            Ieee802154Address address(attribute(element, "native"));
-            if (address.getMode() != Ieee802154Address::EXTENDED || address.getInt() == UINT64_MAX || contains(address) || peers.count(interface->getId()))
+            LowpanAddress address(attribute(element, "native"));
+            if (address.getMode() != LowpanAddress::EXTENDED || address.getInt() == UINT64_MAX || contains(address) || peers.count(interface->getId()))
                 throw cRuntimeError("Invalid or duplicate native LoWPAN domain identity/interface");
             if (element->getAttribute("alias") != nullptr)
                 throw cRuntimeError("Native LoWPAN peers must not configure compatibility aliases");
@@ -40,7 +40,7 @@ void LowpanNativeLinkDomain::initialize(int stage)
             auto interface = check_and_cast<NetworkInterface *>(root->getModuleByPath(attribute(element, "interface")));
             getPeer(interface);
             Ipv6Address nextHop(attribute(element, "ipv6"));
-            Ieee802154Address address(attribute(element, "native"));
+            LowpanAddress address(attribute(element, "native"));
             if (nextHop.isUnspecified() || nextHop.isMulticast() || !contains(address) ||
                 !neighbors.emplace(std::make_pair(interface->getId(), nextHop), address).second)
                 throw cRuntimeError("Invalid or duplicate native LoWPAN next-hop binding");
@@ -83,14 +83,14 @@ const LowpanNativeLinkDomain::Peer& LowpanNativeLinkDomain::getPeer(const Networ
     return it->second;
 }
 
-bool LowpanNativeLinkDomain::contains(const Ieee802154Address& address) const
+bool LowpanNativeLinkDomain::contains(const LowpanAddress& address) const
 {
     for (const auto& entry : peers)
         if (entry.second.address == address) return true;
     return false;
 }
 
-const Ieee802154Address *LowpanNativeLinkDomain::resolveNeighbor(int interfaceId, const Ipv6Address& nextHop) const
+const LowpanAddress *LowpanNativeLinkDomain::resolveNeighbor(int interfaceId, const Ipv6Address& nextHop) const
 {
     if (auto fixed = resolveStaticNeighbor(interfaceId, nextHop))
         return fixed;
@@ -98,14 +98,14 @@ const Ieee802154Address *LowpanNativeLinkDomain::resolveNeighbor(int interfaceId
     return dynamic == dynamicNeighbors.end() || dynamic->second.validUntil <= simTime() ? nullptr : &dynamic->second.address;
 }
 
-const Ieee802154Address *LowpanNativeLinkDomain::resolveStaticNeighbor(int interfaceModuleId, const Ipv6Address& nextHop) const
+const LowpanAddress *LowpanNativeLinkDomain::resolveStaticNeighbor(int interfaceModuleId, const Ipv6Address& nextHop) const
 {
     auto it = neighbors.find({interfaceModuleId, nextHop});
     return it == neighbors.end() ? nullptr : &it->second;
 }
 
 bool LowpanNativeLinkDomain::installDynamicNeighbor(int interfaceModuleId, const Ipv6Address& nextHop,
-        const Ieee802154Address& address, simtime_t validUntil, const cObject *owner)
+        const LowpanAddress& address, simtime_t validUntil, const cObject *owner)
 {
     Enter_Method("installDynamicNeighbor");
     if (owner == nullptr || peers.count(interfaceModuleId) == 0 || nextHop.isUnspecified() || nextHop.isMulticast() ||

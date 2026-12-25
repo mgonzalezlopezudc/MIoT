@@ -6,9 +6,9 @@
 #include <optional>
 #include <vector>
 #include "inet/clock/contract/ClockTime.h"
-#include "inet/linklayer/ieee802154/Ieee802154GtsValues.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServicePrimitives.h"
+#include "miot/linklayer/ieee802154/Ieee802154GtsValues.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServicePrimitives.h"
 
 namespace inet {
 

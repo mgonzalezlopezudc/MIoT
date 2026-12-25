@@ -5,8 +5,8 @@ re-registration using original token and request options across multiple RNG see
 fresh-notification reset of pending refresh timer, and stale non-reuse by normal GET.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -112,8 +112,8 @@ Define_ProtocolTest(coap_observe_freshness)
 EV << "coap_observe_freshness compiled\n";
 
 %file: FreshTestModules.ned
-import inet.applications.coap.CoapClient;
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapClient;
+import miot.applications.coap.CoapServer;
 
 simple FreshTestClient extends CoapClient
 {

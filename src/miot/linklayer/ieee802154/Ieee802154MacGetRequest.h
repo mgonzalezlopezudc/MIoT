@@ -11,10 +11,10 @@
 #include <variant>
 #include <vector>
 
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacServiceResult.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServicePrimitives.h"
+#include "miot/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceResult.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServicePrimitives.h"
 
 namespace inet {
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.tests.lowpan;
+package miot.tests.lowpan;
 
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanLinkDomain;
+import miot.linklayer.lowpan.LowpanLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 
 // Explicit legacy compatibility link; native-wire acceptance is a later gate.

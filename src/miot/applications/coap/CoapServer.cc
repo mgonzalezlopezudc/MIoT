@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapServer.h"
 
 #include <cctype>
 #include <cmath>
@@ -13,7 +13,7 @@
 #include <limits>
 #include <sstream>
 
-#include "inet/applications/coap/CoapHeaderSerializer.h"
+#include "miot/applications/coap/CoapHeaderSerializer.h"
 
 namespace inet {
 namespace coap {

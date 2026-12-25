@@ -7,7 +7,7 @@
 #include <optional>
 #include <tuple>
 #include "inet/common/packet/Packet.h"
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddress.h"
 
 namespace inet { namespace lowpan {
 
@@ -18,8 +18,8 @@ class INET_API LowpanReassemblyTable
         int interfaceId;
         uint16_t sourcePan;
         uint16_t destinationPan;
-        Ieee802154Address source;
-        Ieee802154Address destination;
+        LowpanAddress source;
+        LowpanAddress destination;
         uint16_t size;
         uint16_t tag;
         bool operator<(const Key& other) const;

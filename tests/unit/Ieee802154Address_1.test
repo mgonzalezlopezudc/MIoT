@@ -2,7 +2,7 @@
 Test the native IEEE 802.15.4 address value.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/ieee802154/Ieee802154Address.h"
 
 #include <functional>
 #include <sstream>

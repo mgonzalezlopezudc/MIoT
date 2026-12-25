@@ -2,8 +2,8 @@
 GTS command and typed beacon descriptor wire values, including reserved bits.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154BeaconCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154CommandCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154BeaconCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154CommandCodec.h"
 using namespace inet;
 
 %activity:

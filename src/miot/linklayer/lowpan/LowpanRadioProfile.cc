@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanRadioProfile.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameFormat.h"
+#include "miot/linklayer/lowpan/LowpanRadioProfile.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameFormat.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IAntenna.h"
 #include "inet/physicallayer/wireless/common/propagation/ConstantSpeedPropagation.h"

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.linklayer.lowpan;
+package miot.linklayer.lowpan;
 
 // Static native PAN membership and routed next-hop bindings, without aliases.
 simple LowpanNativeLinkDomain

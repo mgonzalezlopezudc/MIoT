@@ -1,24 +1,25 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanSourceFragmentation.h"
-#include "inet/linklayer/lowpan/LowpanFragmentForwarding.h"
-#include "inet/linklayer/lowpan/LowpanSelectiveRecovery.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanSourceFragmentation.h"
+#include "miot/linklayer/lowpan/LowpanFragmentForwarding.h"
+#include "miot/linklayer/lowpan/LowpanSelectiveRecovery.h"
 
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
-#include "inet/linklayer/lowpan/LowpanHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanMeshHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanBroadcastHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanExtendedDispatchHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanFrag1Header_m.h"
-#include "inet/linklayer/lowpan/LowpanFragnHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanFragmenter.h"
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
-#include "inet/linklayer/lowpan/LowpanNhcCodec.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanMeshHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanBroadcastHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanExtendedDispatchHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanFrag1Header_m.h"
+#include "miot/linklayer/lowpan/LowpanFragnHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanFragmenter.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanNhcCodec.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
 #include "inet/networklayer/common/Icmpv6Type_m.h"
@@ -189,7 +190,7 @@ void LowpanLayer::initialize(int stage)
         for (auto route : par("meshRoutes").xmlValue()->getChildren()) {
             auto final = route->getAttribute("final"), next = route->getAttribute("nextHop");
             if (strcmp(route->getTagName(), "route") || !final || !next ||
-                    !meshRoutes.emplace(Ieee802154Address(final), Ieee802154Address(next)).second)
+                    !meshRoutes.emplace(LowpanAddress(final), LowpanAddress(next)).second)
                 throw cRuntimeError("Invalid or duplicate LoWPAN mesh route");
         }
         WATCH_EXPR("numBroadcastDatagrams", broadcasts.size());
@@ -231,8 +232,8 @@ void LowpanLayer::initialize(int stage)
             auto native = dynamic_cast<LowpanNativeBoundary *>(link);
             if (!native) throw cRuntimeError("LoWPAN mesh-under requires a native interface");
             for (const auto& route : meshRoutes)
-                if (route.first.getMode() != Ieee802154Address::EXTENDED || route.first.getInt() == UINT64_MAX ||
-                        route.second.getMode() != Ieee802154Address::EXTENDED || route.second == link->getLinkAddress() ||
+                if (route.first.getMode() != LowpanAddress::EXTENDED || route.first.getInt() == UINT64_MAX ||
+                        route.second.getMode() != LowpanAddress::EXTENDED || route.second == link->getLinkAddress() ||
                         !native->getLinkDomain()->contains(route.second))
                     throw cRuntimeError("LoWPAN mesh route requires a valid extended final and native next hop");
         }
@@ -483,7 +484,7 @@ void LowpanLayer::removeRequestTags(Packet *packet) const
     packet->removeTagIfPresent<NextHopAddressReq>();
     packet->removeTagIfPresent<DispatchProtocolReq>();
     packet->removeTagIfPresent<DispatchProtocolInd>();
-    packet->removeTagIfPresent<Ieee802154AddressReq>();
+    packet->removeTagIfPresent<LowpanAddressReq>();
     packet->removeTagIfPresent<LowpanTransmissionReq>();
 }
 
@@ -498,8 +499,8 @@ void LowpanLayer::processUpperPacket(Packet *packet)
         dropLowpanPacket(packet, LOWPAN_ENVELOPE_INVALIDATED);
         return;
     }
-    Ieee802154Address destination;
-    auto explicitRequest = packet->findTag<Ieee802154AddressReq>();
+    LowpanAddress destination;
+    auto explicitRequest = packet->findTag<LowpanAddressReq>();
     auto native = dynamic_cast<LowpanNativeBoundary *>(link);
     bool multicast = packet->peekAtFront<Ipv6Header>()->getDestAddress().isMulticast();
     if (explicitRequest != nullptr && native != nullptr) {
@@ -512,7 +513,7 @@ void LowpanLayer::processUpperPacket(Packet *packet)
         }
     }
     else if (multicast)
-        destination = Ieee802154Address("ffff");
+        destination = LowpanAddress("ffff");
     else {
         auto nextHop = packet->findTag<NextHopAddressReq>();
         auto neighbor = nextHop != nullptr && nextHop->getNextHopAddress().getType() == L3Address::IPv6 ?
@@ -523,7 +524,7 @@ void LowpanLayer::processUpperPacket(Packet *packet)
         }
         destination = *neighbor;
     }
-    Ieee802154AddressReq request;
+    LowpanAddressReq request;
     auto finalDestination = destination;
     if (meshUnder && !destination.isBroadcast()) {
         auto route = meshRoutes.find(destination);
@@ -668,7 +669,7 @@ void LowpanLayer::processUpperPacket(Packet *packet)
     }
     auto acceptedDatagram = std::unique_ptr<Packet>(packet->dup());
     removeRequestTags(packet);
-    packet->removeTagIfPresent<Ieee802154AddressInd>();
+    packet->removeTagIfPresent<LowpanAddressInd>();
     packet->removeTagIfPresent<InterfaceInd>();
     packet->addTag<LowpanTransmissionReq>()->operator=(*prepared);
     if (originalHeaderLength != 0)
@@ -687,7 +688,7 @@ void LowpanLayer::processUpperPacket(Packet *packet)
 
 void LowpanLayer::processLowerPacket(Packet *packet)
 {
-    auto indication = packet->findTag<Ieee802154AddressInd>();
+    auto indication = packet->findTag<LowpanAddressInd>();
     if (indication == nullptr || indication->getSrcAddress().isUnspecified() || indication->getSrcAddress().isBroadcast() ||
         indication->getSrcPanId() != link->getPanId() || indication->getDestPanId() != link->getPanId() ||
         (indication->getDestAddress() != link->getLinkAddress() && !indication->getDestAddress().isBroadcast()) ||
@@ -727,7 +728,7 @@ void LowpanLayer::expireBroadcasts()
         if (it->second.expires <= simTime()) it = broadcasts.erase(it); else ++it;
 }
 
-bool LowpanLayer::acceptBroadcast(Packet *packet, const Ieee802154Address& originator, uint8_t sequence,
+bool LowpanLayer::acceptBroadcast(Packet *packet, const LowpanAddress& originator, uint8_t sequence,
         LowpanDispatchPrefix::State state)
 {
     auto shape = inspectMeshPayload(*packet, state);
@@ -752,10 +753,10 @@ bool LowpanLayer::acceptBroadcast(Packet *packet, const Ieee802154Address& origi
     return true;
 }
 
-void LowpanLayer::forwardMesh(Packet *packet, const Ptr<const Chunk>& header, const Ieee802154Address& destination,
+void LowpanLayer::forwardMesh(Packet *packet, const Ptr<const Chunk>& header, const LowpanAddress& destination,
         const Ptr<const Chunk>& leadingPages)
 {
-    Ieee802154AddressReq request;
+    LowpanAddressReq request;
     request.setSrcAddress(link->getLinkAddress());
     request.setDestAddress(destination);
     request.setSrcPanId(link->getPanId());
@@ -764,7 +765,7 @@ void LowpanLayer::forwardMesh(Packet *packet, const Ptr<const Chunk>& header, co
     auto envelope = makeShared<LowpanTransmissionReq>(*prepared);
     envelope->setDeliveryDeadline(std::min(prepared->getDeliveryDeadline(), meshDeadline(meshResidence)));
     removeRequestTags(packet);
-    packet->removeTagIfPresent<Ieee802154AddressInd>();
+    packet->removeTagIfPresent<LowpanAddressInd>();
     packet->removeTagIfPresent<InterfaceInd>();
     packet->insertAtFront(header);
     if (leadingPages) packet->insertAtFront(leadingPages);
@@ -786,8 +787,8 @@ void LowpanLayer::processMeshPacket(Packet *packet, LowpanDispatchPrefix::State 
     if (packet->getDataLength() <= B(length)) { dropLowpanPacket(packet, LOWPAN_MALFORMED); return; }
     auto mesh = packet->popAtFront<LowpanMeshHeader>(B(length), Chunk::PF_ALLOW_INCORRECT);
     auto originator = mesh->getOriginator(), final = mesh->getFinalDestination();
-    if (mesh->isIncorrect() || originator.getMode() != Ieee802154Address::EXTENDED ||
-            (final.getMode() != Ieee802154Address::EXTENDED && !final.isBroadcast())) {
+    if (mesh->isIncorrect() || originator.getMode() != LowpanAddress::EXTENDED ||
+            (final.getMode() != LowpanAddress::EXTENDED && !final.isBroadcast())) {
         dropLowpanPacket(packet, LOWPAN_MALFORMED); return;
     }
     using Prefix = LowpanDispatchPrefix;
@@ -818,7 +819,7 @@ void LowpanLayer::processMeshPacket(Packet *packet, LowpanDispatchPrefix::State 
         else dropLowpanPacket(packet, LOWPAN_MESH_HOP_EXHAUSTED);
         return;
     }
-    Ieee802154Address destination("ffff");
+    LowpanAddress destination("ffff");
     if (!broadcast) {
         auto route = meshRoutes.find(final);
         if (route == meshRoutes.end()) { dropLowpanPacket(packet, LOWPAN_MESH_NO_ROUTE); return; }
@@ -836,7 +837,7 @@ void LowpanLayer::processMeshPacket(Packet *packet, LowpanDispatchPrefix::State 
     }
 }
 
-void LowpanLayer::processInnerPacket(Packet *packet, const Ieee802154Address& source, const Ieee802154Address& destination,
+void LowpanLayer::processInnerPacket(Packet *packet, const LowpanAddress& source, const LowpanAddress& destination,
         LowpanDispatchPrefix::State state)
 {
     using Prefix = LowpanDispatchPrefix;
@@ -875,7 +876,7 @@ void LowpanLayer::processInnerPacket(Packet *packet, const Ieee802154Address& so
     deliverIpv6(packet);
 }
 
-void LowpanLayer::processFragment(Packet *packet, bool first, const Ieee802154Address& source, const Ieee802154Address& destination,
+void LowpanLayer::processFragment(Packet *packet, bool first, const LowpanAddress& source, const LowpanAddress& destination,
         LowpanDispatchPrefix::State state)
 {
     emit(fragmentReceivedSignal, packet);
@@ -918,14 +919,14 @@ void LowpanLayer::processFragment(Packet *packet, bool first, const Ieee802154Ad
         dropLowpanPacket(packet, LOWPAN_MALFORMED);
         return;
     }
-    auto indication = packet->getTag<Ieee802154AddressInd>();
+    auto indication = packet->getTag<LowpanAddressInd>();
     LowpanReassemblyTable::Key key{networkInterface->getId(), indication->getSrcPanId(), indication->getDestPanId(),
         source, destination, size, tag};
     auto result = reassembly->accept(key, offset, first, *packet, simTime());
     if (fragmentForwarding) fragmentForwarding->handleReassemblyChanged(key);
     scheduleExpiry();
     if (result.packet != nullptr) {
-        *result.packet->addTag<Ieee802154AddressInd>() = *indication;
+        *result.packet->addTag<LowpanAddressInd>() = *indication;
         delete packet;
         auto completed = result.packet.release();
         if (!isValidIpv6Packet(completed)) {
@@ -944,7 +945,7 @@ void LowpanLayer::processFragment(Packet *packet, bool first, const Ieee802154Ad
         delete packet;
 }
 
-bool LowpanLayer::decompressHeader(Packet *packet, int originalSize, const Ieee802154Address& source, const Ieee802154Address& destination)
+bool LowpanLayer::decompressHeader(Packet *packet, int originalSize, const LowpanAddress& source, const LowpanAddress& destination)
 {
     auto result = LowpanNhcCodec::decode(*packet, originalSize, source, destination, &compressionContexts, simTime());
     if (!result.header)

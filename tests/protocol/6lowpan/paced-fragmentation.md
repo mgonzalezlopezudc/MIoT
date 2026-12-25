@@ -8,7 +8,7 @@ Publication association: [C37](../../../plan/done/6lowpan-publication-plan.md#c3
 `LowpanPacedFragmentation.test` exercises the opt-in source scheduler through
 production adaptation, native boundaries, bounded queues, native MACs and actual
 radios. Configuration declarations live in
-[`LowpanLayer.ned`](../../../src/inet/linklayer/lowpan/LowpanLayer.ned).
+[`LowpanLayer.ned`](../../../src/miot/linklayer/lowpan/LowpanLayer.ned).
 The helper owns admitted originals, immutable encoding/ranges and native peer
 tuples. Each flow has one lower frame outstanding. A matched ACK permits the next
 frame after the configured gap; the admission deadline never moves. Source count

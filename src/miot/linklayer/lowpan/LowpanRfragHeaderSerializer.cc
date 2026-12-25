@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanRfragHeaderSerializer.h"
-#include "inet/linklayer/lowpan/LowpanRfragHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanRfragHeaderSerializer.h"
+#include "miot/linklayer/lowpan/LowpanRfragHeader_m.h"
 #include "inet/common/packet/serializer/ChunkSerializerRegistry.h"
 namespace inet { namespace lowpan {
 Register_Serializer(LowpanRfragHeader, LowpanRfragHeaderSerializer);

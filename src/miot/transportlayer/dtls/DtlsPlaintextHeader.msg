@@ -4,7 +4,7 @@
 
 import inet.common.INETDefs;
 import inet.common.packet.chunk.Chunk;
-import inet.transportlayer.tls.TlsClientHello;
+import miot.transportlayer.tls.TlsClientHello;
 
 namespace inet::dtls;
 

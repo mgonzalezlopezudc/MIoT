@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/mqtt/MqttBroker.h"
+#include "miot/applications/mqtt/MqttBroker.h"
 
-#include "inet/applications/mqtt/MqttProtocol.h"
-#include "inet/applications/mqtt/MqttTopicFilter.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqtt/MqttTopicFilter.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 

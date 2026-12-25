@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/dtlsapp/DtlsSocketIo.h"
+#include "miot/applications/dtlsapp/DtlsSocketIo.h"
 
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/XMLUtils.h"

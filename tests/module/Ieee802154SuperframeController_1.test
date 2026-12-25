@@ -14,10 +14,10 @@ outside this structural prerequisite.
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/clock/contract/IClock.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154SuperframeClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154SuperframeProvider.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154SuperframeClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154SuperframeProvider.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
 
 namespace inet {
 using namespace physicallayer;
@@ -167,12 +167,12 @@ import inet.common.SimpleModule;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.static.StationaryMobility;
 import inet.clock.model.OscillatorBasedClock;
-import inet.linklayer.ieee802154.Ieee802154SuperframeController;
-import inet.linklayer.ieee802154.contract.IIeee802154SuperframeClient;
+import miot.linklayer.ieee802154.Ieee802154SuperframeController;
+import miot.linklayer.ieee802154.contract.IIeee802154SuperframeClient;
 import inet.physicallayer.wireless.common.medium.RadioMedium;
-import inet.physicallayer.wireless.ieee802154.Ieee802154PhyService;
-import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
-import inet.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
+import miot.physicallayer.wireless.ieee802154.Ieee802154PhyService;
+import miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
+import miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
 
 simple SuperframeControllerExercise extends SimpleModule like IIeee802154PhyServiceClient, IIeee802154SuperframeClient
 {
@@ -222,7 +222,6 @@ network SuperframeControllerTest
 %inifile: omnetpp.ini
 [General]
 network = SuperframeControllerTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 1.01s
 seed-set = 0
 cmdenv-express-mode = true

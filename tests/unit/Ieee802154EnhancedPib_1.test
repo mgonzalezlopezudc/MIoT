@@ -2,7 +2,7 @@
 Enhanced PIB fields are profile-gated, copied, validated and reset by the existing PIB owner.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154MacPib.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacPib.h"
 using namespace inet;
 
 %activity:

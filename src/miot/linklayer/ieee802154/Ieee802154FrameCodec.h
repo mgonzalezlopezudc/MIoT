@@ -5,7 +5,7 @@
 
 #include <vector>
 #include <optional>
-#include "inet/linklayer/ieee802154/Ieee802154Frame_m.h"
+#include "miot/linklayer/ieee802154/Ieee802154Frame_m.h"
 
 namespace inet {
 

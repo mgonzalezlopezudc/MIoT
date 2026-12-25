@@ -10,14 +10,14 @@
 #include <set>
 #include <vector>
 
-#include "inet/transportlayer/contract/dtls/IDtls.h"
-#include "inet/transportlayer/dtls/DtlsRecordState.h"
-#include "inet/transportlayer/dtls/DtlsHandshakeReassembly.h"
-#include "inet/transportlayer/dtls/DtlsHandshakeFlight.h"
-#include "inet/transportlayer/dtls/DtlsPostHandshakeExchange.h"
-#include "inet/transportlayer/dtls/DtlsPathMtuState.h"
-#include "inet/transportlayer/dtls/DtlsSessionStore.h"
-#include "inet/transportlayer/tls/TlsHandshakeParameters.h"
+#include "miot/transportlayer/contract/dtls/IDtls.h"
+#include "miot/transportlayer/dtls/DtlsRecordState.h"
+#include "miot/transportlayer/dtls/DtlsHandshakeReassembly.h"
+#include "miot/transportlayer/dtls/DtlsHandshakeFlight.h"
+#include "miot/transportlayer/dtls/DtlsPostHandshakeExchange.h"
+#include "miot/transportlayer/dtls/DtlsPathMtuState.h"
+#include "miot/transportlayer/dtls/DtlsSessionStore.h"
+#include "miot/transportlayer/tls/TlsHandshakeParameters.h"
 
 namespace inet::dtls {
 

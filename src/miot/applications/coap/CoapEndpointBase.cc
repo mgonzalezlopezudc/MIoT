@@ -4,14 +4,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-#include "inet/applications/coap/CoapEndpointBase.h"
+#include "miot/applications/coap/CoapEndpointBase.h"
 
 #include <algorithm>
 #include <limits>
 #include <utility>
 
-#include "inet/applications/coap/CoapHeaderSerializer.h"
-#include "inet/applications/coap/CoapProtocol.h"
+#include "miot/applications/coap/CoapHeaderSerializer.h"
+#include "miot/applications/coap/CoapProtocol.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -38,10 +38,8 @@ CoapEndpointBase::~CoapEndpointBase()
 {
     cancelAndDelete(deadlineTimer);
     deadlineTimer = nullptr;
-#ifdef INET_WITH_DTLS
     cancelAndDelete(dtlsSendErrorTimer);
     dtlsSendErrorTimer = nullptr;
-#endif
 }
 
 void CoapEndpointBase::initialize(int stage)
@@ -53,10 +51,8 @@ void CoapEndpointBase::initialize(int stage)
         initializeCountersOnce();
         if (deadlineTimer == nullptr)
             deadlineTimer = new cMessage("deadlineTimer");
-#ifdef INET_WITH_DTLS
         if (dtlsSendErrorTimer == nullptr)
             dtlsSendErrorTimer = new cMessage("dtlsSendErrorTimer");
-#endif
     }
 }
 
@@ -137,15 +133,11 @@ void CoapEndpointBase::initializeCountersOnce()
 void CoapEndpointBase::bindSocket()
 {
     if (isDtlsMode()) {
-#ifdef INET_WITH_DTLS
         auto *engine = getModuleFromPar<dtls::IDtls>(par("dtlsModule"), this);
         dtlsSocket.setEngine(engine);
         dtlsSocket.setCallback(this);
         dtlsBound = true;
         return;
-#else
-        throw cRuntimeError("CoapEndpointBase dtlsModule='%s' requires the Dtls feature", dtlsModulePath.c_str());
-#endif
     }
 
     const char *localAddrStr = par("localAddress");
@@ -173,9 +165,7 @@ void CoapEndpointBase::clearTransientState(bool clearDuplicates)
     activeExchanges.clear();
     peerCongestion.clear();
     outboundQueue.clear();
-#ifdef INET_WITH_DTLS
     dtlsInFlightPackets.clear();
-#endif
 
     if (clearDuplicates) {
         conDuplicateOrder.clear();
@@ -192,11 +182,9 @@ void CoapEndpointBase::handleMessageWhenUp(cMessage *msg)
     if (msg == deadlineTimer) {
         onDeadlineTimer();
     }
-#ifdef INET_WITH_DTLS
     else if (msg == dtlsSendErrorTimer) {
         processPendingDtlsSendErrors();
     }
-#endif
     else if (msg->isSelfMessage()) {
         handleSubclassSelfMessage(msg);
     }
@@ -223,13 +211,10 @@ void CoapEndpointBase::handleStartOperation(LifecycleOperation *operation)
 void CoapEndpointBase::handleStopOperation(LifecycleOperation *operation)
 {
     cancelEvent(deadlineTimer);
-#ifdef INET_WITH_DTLS
     cancelEvent(dtlsSendErrorTimer);
     pendingDtlsSendErrors.clear();
-#endif
     clearTransientState(false);
     onEndpointStop();
-#ifdef INET_WITH_DTLS
     if (isDtlsMode()) {
         std::vector<dtls::IDtls::AssociationId> sessionIds;
         sessionIds.reserve(dtlsSessions.size());
@@ -248,7 +233,6 @@ void CoapEndpointBase::handleStopOperation(LifecycleOperation *operation)
         }
         return;
     }
-#endif
     if (socket.isOpen()) {
         socket.close();
         delayActiveOperationFinish(par("stopOperationTimeout"));
@@ -258,13 +242,10 @@ void CoapEndpointBase::handleStopOperation(LifecycleOperation *operation)
 void CoapEndpointBase::handleCrashOperation(LifecycleOperation *operation)
 {
     cancelEvent(deadlineTimer);
-#ifdef INET_WITH_DTLS
     cancelEvent(dtlsSendErrorTimer);
     pendingDtlsSendErrors.clear();
-#endif
     clearTransientState(true);
     onEndpointCrash();
-#ifdef INET_WITH_DTLS
     if (isDtlsMode()) {
         dtlsSessions.clear();
         activeClientDtlsByAddrPort.clear();
@@ -272,7 +253,6 @@ void CoapEndpointBase::handleCrashOperation(LifecycleOperation *operation)
         dtlsBound = false;
         return;
     }
-#endif
     if (operation->getRootModule() != getContainingNode(this))
         socket.destroy();
     else
@@ -499,7 +479,6 @@ void CoapEndpointBase::sendCoapPacketToPeer(const CoapPeerEndpoint& peer, Packet
         uint64_t outboundId, uint64_t requestId, const std::vector<uint8_t>& token,
         uint16_t messageId, bool isConfirmable, bool isRequest)
 {
-#ifdef INET_WITH_DTLS
     if (peer.sessionId != 0) {
         if (!dtlsBound || dtlsSessions.find(peer.sessionId) == dtlsSessions.end()) {
             delete packet;
@@ -531,7 +510,6 @@ void CoapEndpointBase::sendCoapPacketToPeer(const CoapPeerEndpoint& peer, Packet
         dtlsSocket.send(peer.sessionId, packet);
         return;
     }
-#endif
     sendCoapPacket(packet, peer.address, peer.port);
 }
 
@@ -638,13 +616,11 @@ bool CoapEndpointBase::sendConfirmablePing(const CoapPeerEndpoint& peer, uint64_
             if (!resolveDtlsPeerSession(peer.address, peer.port, resolvedPeer))
                 return false;
         }
-#ifdef INET_WITH_DTLS
         else {
             auto it = dtlsSessions.find(resolvedPeer.sessionId);
             if (it == dtlsSessions.end() || it->second.closing)
                 return false;
         }
-#endif
     }
 
     auto header = makeShared<CoapHeader>();
@@ -672,7 +648,6 @@ void CoapEndpointBase::pumpOutboundQueue(simtime_t now)
             ++idx;
             continue;
         }
-#ifdef INET_WITH_DTLS
         if (item.peer.sessionId != 0) {
             auto sessIt = dtlsSessions.find(item.peer.sessionId);
             if (sessIt == dtlsSessions.end() || !sessIt->second.established) {
@@ -681,7 +656,6 @@ void CoapEndpointBase::pumpOutboundQueue(simtime_t now)
                 continue;
             }
         }
-#endif
 
         auto& peerState = peerCongestion[item.peer];
         if (peerState.inProbingBackoff && peerState.probingEarliestAt > now) {
@@ -1335,7 +1309,6 @@ void CoapEndpointBase::handleReset(const CoapPeerEndpoint& peer, uint16_t messag
 
 void CoapEndpointBase::eraseDtlsInFlight(uint64_t outboundId, uint64_t requestId)
 {
-#ifdef INET_WITH_DTLS
     if (dtlsInFlightPackets.empty())
         return;
     for (auto it = dtlsInFlightPackets.begin(); it != dtlsInFlightPackets.end();) {
@@ -1346,7 +1319,6 @@ void CoapEndpointBase::eraseDtlsInFlight(uint64_t outboundId, uint64_t requestId
         else
             ++it;
     }
-#endif
 }
 
 bool CoapEndpointBase::resolveDtlsPeerSession(const L3Address& destAddr, int destPort, CoapPeerEndpoint& peerOut)
@@ -1355,7 +1327,6 @@ bool CoapEndpointBase::resolveDtlsPeerSession(const L3Address& destAddr, int des
         peerOut = CoapPeerEndpoint{destAddr, destPort, 0};
         return true;
     }
-#ifdef INET_WITH_DTLS
     if (!dtlsBound || destAddr.isUnspecified() || destAddr.isMulticast() || destPort <= 0 || destPort > 65535)
         return false;
 
@@ -1384,22 +1355,16 @@ bool CoapEndpointBase::resolveDtlsPeerSession(const L3Address& destAddr, int des
     activeClientDtlsByAddrPort[key] = id;
     peerOut = session.peer;
     return true;
-#else
-    return false;
-#endif
 }
 
 void CoapEndpointBase::listenOnDtls()
 {
-#ifdef INET_WITH_DTLS
     if (isDtlsMode() && dtlsBound)
         dtlsSocket.listen();
-#endif
 }
 
 void CoapEndpointBase::onDtlsSessionTerminated(uint64_t sessionId, const char *reason)
 {
-#ifdef INET_WITH_DTLS
     auto sessIt = dtlsSessions.find(sessionId);
     if (sessIt == dtlsSessions.end())
         return;
@@ -1495,10 +1460,8 @@ void CoapEndpointBase::onDtlsSessionTerminated(uint64_t sessionId, const char *r
 
     onDtlsSessionClosed(sessionId, effectiveReason);
     rescheduleDeadlineTimer();
-#endif
 }
 
-#ifdef INET_WITH_DTLS
 void CoapEndpointBase::accepted(dtls::IDtls::AssociationId id, const L3Address& localAddress, int localPort,
         const L3Address& peerAddress, int peerPort)
 {
@@ -1633,7 +1596,6 @@ void CoapEndpointBase::closed(dtls::IDtls::AssociationId id)
     Enter_Method("closed");
     onDtlsSessionTerminated(id, "DTLS session closed");
 }
-#endif
 
 } // namespace coap
 } // namespace inet

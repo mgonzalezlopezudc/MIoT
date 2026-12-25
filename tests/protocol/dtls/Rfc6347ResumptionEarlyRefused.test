@@ -3,7 +3,7 @@ Legacy resumption refuses explicit early output even with early-data configurati
 %includes:
 #include <set>
 #include "DtlsTestUtils.h"
-#include "inet/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -48,7 +48,6 @@ EV << "legacy resumption compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 6s
 seed-set = 0

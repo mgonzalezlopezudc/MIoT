@@ -3,7 +3,7 @@
 #define INET_TLSHANDSHAKESERIALIZER_H
 
 #include "inet/common/packet/serializer/FieldsChunkSerializer.h"
-#include "inet/transportlayer/tls/TlsClientHello_m.h"
+#include "miot/transportlayer/tls/TlsClientHello_m.h"
 
 namespace inet::tls {
 

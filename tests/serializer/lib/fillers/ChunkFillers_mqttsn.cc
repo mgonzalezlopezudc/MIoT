@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "../ChunkFillers.h"
+#include "ChunkFillers.h"
 #include "inet/features.h"
 #ifdef INET_WITH_MQTTSN
-#include "inet/applications/mqttsn/MqttSnPacketSerializer.h"
+#include "miot/applications/mqttsn/MqttSnPacketSerializer.h"
 #endif
 
 namespace inet {

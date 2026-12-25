@@ -4,7 +4,7 @@ connection deadlines. Completion without stale self-messages and undisposed
 objects checks timer cancellation and destruction in the real applications.
 
 %file: test.ned
-import inet.tests.mqtt.MqttTestNetwork;
+import miot.tests.mqtt.MqttTestNetwork;
 import inet.common.scenario.ScenarioManager;
 network MqttLifecycleModuleNetwork extends MqttTestNetwork {
     submodules:

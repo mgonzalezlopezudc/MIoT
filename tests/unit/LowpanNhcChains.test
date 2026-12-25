@@ -3,13 +3,13 @@ Independent RFC 6282 extension chains, nested IPHC, malformed lengths and
 first-fragment reconstruction in original IPv6 coordinates.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanNhcCodec.h"
+#include "miot/linklayer/lowpan/LowpanNhcCodec.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 using namespace inet;
 using namespace inet::lowpan;
 
 %activity:
-Ieee802154Address source("0011223344556601"),destination("0011223344556602");
+LowpanAddress source("0011223344556601"),destination("0011223344556602");
 auto base=[](int protocol,int payload) {
     std::vector<uint8_t> b{0x60,0,0,0,uint8_t(payload>>8),uint8_t(payload),uint8_t(protocol),64,
         0xfe,0x80,0,0,0,0,0,0,2,0x11,0x22,0x33,0x44,0x55,0x66,1,

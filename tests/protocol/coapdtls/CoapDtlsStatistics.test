@@ -11,12 +11,12 @@ and graceful stop abort.
 #include <map>
 #include <string>
 #include <vector>
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
 #include "../coap/CoapChecks.h"
 #include "../dtls/DtlsTestUtils.h"
 #include "ProtocolTester.h"
@@ -194,10 +194,10 @@ Define_ProtocolTestProgram()
 EV << "coap_dtls_statistics compiled\n";
 
 %file: StatTestApps.ned
-import inet.applications.coap.CoapClient;
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapClient;
+import miot.applications.coap.CoapServer;
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 simple StatDtlsClient extends CoapClient
 {
@@ -251,7 +251,6 @@ module StatDtlsServerApp like IApp
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.coapdtls.work
 sim-time-limit = 20s
 seed-set = 0

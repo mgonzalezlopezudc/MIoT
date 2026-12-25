@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/transportlayer/tls/TlsHandshakeSerializer.h"
+#include "miot/transportlayer/tls/TlsHandshakeSerializer.h"
 
 #include "inet/common/packet/serializer/ChunkSerializerRegistry.h"
 

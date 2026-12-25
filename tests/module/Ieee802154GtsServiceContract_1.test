@@ -6,11 +6,11 @@ Native closed GTS service admission and copied value lifetime; no GTS exchange i
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154InterfaceData.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
+#include "miot/linklayer/ieee802154/Ieee802154InterfaceData.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
 
 namespace inet {
 // A contract-only stand-in: it copies the value and completes the same ID.
@@ -177,9 +177,9 @@ Define_Module(GtsServiceClient);
 %file: GtsServiceFixture.ned
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
-import inet.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple GtsServiceClient extends SimpleModule like IIeee802154MacServiceClient, IIeee802154ManagementServiceClient
 {
@@ -213,7 +213,6 @@ network GtsServiceTest
 %inifile: omnetpp.ini
 [General]
 network = GtsServiceTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 2ms
 cmdenv-express-mode = true
 record-vector-results = false

@@ -13,9 +13,9 @@
 #include <string>
 #include <vector>
 
-#include "inet/applications/coap/CoapBlockwiseTransfer.h"
-#include "inet/applications/coap/CoapEndpointBase.h"
-#include "inet/applications/coap/CoapObservation.h"
+#include "miot/applications/coap/CoapBlockwiseTransfer.h"
+#include "miot/applications/coap/CoapEndpointBase.h"
+#include "miot/applications/coap/CoapObservation.h"
 
 namespace inet {
 namespace coap {

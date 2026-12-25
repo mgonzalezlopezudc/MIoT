@@ -5,10 +5,10 @@
 #include <map>
 #include <set>
 #include "inet/common/ModuleRefByPar.h"
-#include "inet/linklayer/lowpan/LowpanReassemblyTable.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/lowpan/LowpanDispatchPrefix.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanReassemblyTable.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanDispatchPrefix.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
 
 namespace inet {
@@ -26,7 +26,7 @@ class INET_API LowpanFragmentForwarding : public cListener
     struct Path {
         int interfaceModuleId = -1, layerModuleId = -1;
         Ipv6Address nextHop;
-        Ieee802154AddressReq peer;
+        LowpanAddressReq peer;
         bool operator==(const Path& other) const;
     };
     struct Range {
@@ -53,7 +53,7 @@ class INET_API LowpanFragmentForwarding : public cListener
     ModuleRefByPar<Icmpv6> icmp;
     ModuleRefByPar<LowpanIpv6> ipv6;
     opp_component_ptr<cModule> notifications;
-    std::set<Ieee802154Address> peers;
+    std::set<LowpanAddress> peers;
     std::map<Key, Record> records;
     cMessage *timer = nullptr;
     int maxRecords, maxRanges, maxPendingBytes, maxCarry, maxBytes, emissionCap, maxHops;
@@ -61,8 +61,8 @@ class INET_API LowpanFragmentForwarding : public cListener
     bool findPath(const Ipv6Header& header, Path& path) const;
     bool isPathValid(const Record& record) const;
     bool inspect(const Packet& packet, bool& control) const;
-    bool decodeFirst(const Packet& packet, int size, const Ieee802154Address& source,
-            const Ieee802154Address& destination, LowpanDispatchPrefix::State state,
+    bool decodeFirst(const Packet& packet, int size, const LowpanAddress& source,
+            const LowpanAddress& destination, LowpanDispatchPrefix::State state,
             std::unique_ptr<Packet>& original) const;
     void sendError(const Packet& quote, int type, int code) const;
     bool append(const Key& key, int offset, std::unique_ptr<Packet> data);
@@ -81,8 +81,8 @@ class INET_API LowpanFragmentForwarding : public cListener
     bool isTimer(const cMessage *message) const { return message == timer; }
     void handleTimer();
     // True consumes input. False preserves the input for ordinary reassembly.
-    bool process(Packet *packet, bool first, const Ieee802154Address& source,
-            const Ieee802154Address& destination, LowpanDispatchPrefix::State state);
+    bool process(Packet *packet, bool first, const LowpanAddress& source,
+            const LowpanAddress& destination, LowpanDispatchPrefix::State state);
     void handleReassemblyChanged(const Key& key);
     void handleTransmissionCompleted(int64_t token, int64_t frameId, bool successful);
     void handleInterfaceUnavailable(int moduleId);

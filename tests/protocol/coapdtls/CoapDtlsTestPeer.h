@@ -17,7 +17,7 @@
 #include "inet/applications/base/ApplicationBase.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/networklayer/common/L3Address.h"
-#include "inet/transportlayer/contract/dtls/DtlsSocket.h"
+#include "miot/transportlayer/contract/dtls/DtlsSocket.h"
 
 namespace inet {
 namespace protocoltest {
@@ -68,6 +68,17 @@ class INET_API CoapDtlsTestPeer : public ApplicationBase, public dtls::IDtls::IC
             const L3Address& peerAddress, int peerPort) override;
     virtual void established(dtls::IDtls::AssociationId id) override;
     virtual void dataArrived(dtls::IDtls::AssociationId id, Packet *packet) override;
+    // This binding uses established sessions only. DTLS keeps the association
+    // handle stable across path changes and reports refused sends via sendError.
+    virtual void earlyDataArrived(dtls::IDtls::AssociationId, Packet *packet) override {
+        Enter_Method("earlyDataArrived");
+        take(packet);
+        delete packet;
+    }
+    virtual void earlyDataStatus(dtls::IDtls::AssociationId, bool) override {}
+    virtual void pathChanged(dtls::IDtls::AssociationId, const dtls::DtlsPath&) override {}
+    virtual void authenticationResult(dtls::IDtls::AssociationId, bool, const char *) override {}
+    virtual void maximumDatagramSizeChanged(dtls::IDtls::AssociationId, size_t) override {}
     virtual void sendError(dtls::IDtls::AssociationId id, long packetId, const char *reason) override;
     virtual void error(dtls::IDtls::AssociationId id, const char *reason) override;
     virtual void closed(dtls::IDtls::AssociationId id) override;

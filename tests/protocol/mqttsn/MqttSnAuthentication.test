@@ -5,9 +5,9 @@ subscriber. A second gateway with a wrong password cannot admit its sensor.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqttsn/MqttSnProtocol.h"
-#include "inet/applications/mqtt/MqttProtocol.h"
-#include "inet/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 
@@ -39,7 +39,7 @@ EV << "MQTT-SN authenticated production broker forwarding\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqttsn.MqttSnTestNetwork
+network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 3s
 *.broker.numApps = 1

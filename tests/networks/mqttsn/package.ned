@@ -1,3 +1,3 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.tests.mqttsn;
+package miot.tests.mqttsn;
 @namespace(inet::mqttsntest);

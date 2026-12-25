@@ -11,10 +11,10 @@ with 5 distinct 8-byte tokens.
 %includes:
 #include <set>
 #include <vector>
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
 #include "../coap/CoapChecks.h"
 #include "CoapDtlsTestPeer.h"
 #include "CoapDtlsTestPeer.cc"
@@ -218,10 +218,10 @@ Define_ProtocolTestProgram()
 EV << "coap_dtls_reliability_and_rekey compiled\n";
 
 %file: RelTestApps.ned
-import inet.applications.coap.CoapClient;
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapClient;
+import miot.applications.coap.CoapServer;
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 simple RelTestServer extends CoapServer
 {
@@ -275,7 +275,6 @@ module RelDtlsServerApp like IApp
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.coapdtls.work
 sim-time-limit = 20s
 seed-set = 0
@@ -285,7 +284,7 @@ seed-set = 0
 *.linkDelay = 1ms
 
 *.host1.numApps = 4
-*.host1.app[0].typename = "inet.applications.coapdtls.CoapDtlsClient"
+*.host1.app[0].typename = "miot.applications.coapdtls.CoapDtlsClient"
 *.host1.app[0].coap.peerAddress = "host2"
 *.host1.app[0].coap.requestUri = "coaps://host2:5684/items/log"
 *.host1.app[0].coap.requestMethod = "PUT"
@@ -303,7 +302,7 @@ seed-set = 0
 *.host1.app[2].typename = "RelDtlsClientApp"
 *.host1.app[2].coap.numRequests = 0
 
-*.host1.app[3].typename = "inet.applications.coapdtls.CoapDtlsClient"
+*.host1.app[3].typename = "miot.applications.coapdtls.CoapDtlsClient"
 *.host1.app[3].dtls.rekeyAfterRecords = 2
 *.host1.app[3].coap.peerAddress = "host2"
 *.host1.app[3].coap.peerPort = 5686
@@ -318,7 +317,7 @@ seed-set = 0
 *.host2.app[0].typename = "RelDtlsServerApp"
 *.host2.app[0].coap.resources = xml("<resources><resource path='/items/log' contentFormat='0' methods='GET,PUT'>init</resource></resources>")
 
-*.host2.app[1].typename = "inet.applications.coapdtls.CoapDtlsServer"
+*.host2.app[1].typename = "miot.applications.coapdtls.CoapDtlsServer"
 *.host2.app[1].dtls.localPort = 5686
 *.host2.app[1].dtls.rekeyAfterRecords = 2
 *.host2.app[1].coap.resources = xml("<resources><resource path='/sensors/temp' contentFormat='0' methods='GET'>ok</resource></resources>")

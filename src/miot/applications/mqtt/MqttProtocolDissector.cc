@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/applications/mqtt/MqttPacket_m.h"
-#include "inet/applications/mqtt/MqttPacketSerializer.h"
-#include "inet/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
 #include "inet/common/packet/dissector/ProtocolDissectorRegistry.h"
 namespace inet::mqtt {
 class MqttProtocolDissector : public ProtocolDissector

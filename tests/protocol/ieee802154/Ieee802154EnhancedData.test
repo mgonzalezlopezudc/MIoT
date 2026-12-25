@@ -8,7 +8,7 @@ Native version-2 unacknowledged DATA through two explicitly enabled peers.
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/Protocol.h"
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 using namespace inet;
 using namespace inet::protocoltest;
 
@@ -63,14 +63,14 @@ EV << "Enhanced DATA fixture compiled\n";
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 namespace inet {
@@ -332,12 +332,12 @@ Define_Module(EnhancedDataExercise);
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
 import inet.protocoltest.TapRadioMedium;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
-import inet.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
-import inet.physicallayer.wireless.ieee802154.Ieee802154PhyService;
-import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
-import inet.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
+import miot.physicallayer.wireless.ieee802154.Ieee802154PhyService;
+import miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
+import miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
 simple EnhancedDataExercise extends SimpleModule like IIeee802154MacServiceClient, IIeee802154ManagementServiceClient, IIeee802154PhyServiceClient {
     parameters: string serviceModule; string childModule; string providerModule; int scenario; @class(::inet::EnhancedDataExercise); @signal[verificationComplete](type=long);
 }

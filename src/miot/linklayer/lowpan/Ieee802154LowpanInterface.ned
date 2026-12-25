@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.linklayer.lowpan;
+package miot.linklayer.lowpan;
 
 import inet.linklayer.contract.IMacProtocol;
 import inet.linklayer.contract.IWirelessInterface;
-import inet.linklayer.lowpan.contract.ILowpanLayer;
-import inet.linklayer.lowpan.contract.ILowpanLink;
+import miot.linklayer.lowpan.contract.ILowpanLayer;
+import miot.linklayer.lowpan.contract.ILowpanLink;
 import inet.networklayer.common.NetworkInterface;
 import inet.physicallayer.wireless.common.contract.packetlevel.IRadio;
 import inet.queueing.contract.IPacketQueue;

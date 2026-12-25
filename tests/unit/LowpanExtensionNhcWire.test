@@ -3,8 +3,8 @@ Independent extension LOWPAN_NHC field bytes for every EID, NH elision,
 255/256-byte length bounds, reserved encodings and nested IPv6 IID derivation.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanNhcExtensionHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanNhcExtensionHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 using namespace inet;
@@ -55,7 +55,7 @@ outer.setDestAddress(Ipv6Address("2001:db8::8877:6655:4433:2211"));
 inner.setSrcAddress(Ipv6Address("fe80::1122:3344:5566:7788"));
 inner.setDestAddress(Ipv6Address("fe80::8877:6655:4433:2211"));
 inner.setHopLimit(64);inner.setProtocolId(IP_PROT_NONE);
-Ieee802154Address nativeSource("0011223344556601"),nativeDestination("0011223344556602");
+LowpanAddress nativeSource("0011223344556601"),nativeDestination("0011223344556602");
 auto encoded=LowpanIphcCodec::encode(inner,nativeSource,nativeDestination,false,nullptr,SIMTIME_ZERO,&outer);
 Packet nested("nested-iphc",encoded);
 ASSERT(nested.peekDataAsBytes()->getBytes()==std::vector<uint8_t>({0x7a,0x33,59}));

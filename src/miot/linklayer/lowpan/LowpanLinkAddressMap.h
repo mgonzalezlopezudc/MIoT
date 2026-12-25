@@ -4,7 +4,7 @@
 
 #include <map>
 #include "inet/linklayer/common/MacAddress.h"
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddress.h"
 #include "inet/networklayer/contract/ipv6/Ipv6Address.h"
 
 namespace inet { namespace lowpan {
@@ -13,16 +13,16 @@ namespace inet { namespace lowpan {
 class INET_API LowpanLinkAddressMap
 {
   protected:
-    std::map<Ieee802154Address, MacAddress> aliases;
-    std::map<MacAddress, Ieee802154Address> identities;
-    std::map<std::pair<int, Ipv6Address>, Ieee802154Address> neighbors;
+    std::map<LowpanAddress, MacAddress> aliases;
+    std::map<MacAddress, LowpanAddress> identities;
+    std::map<std::pair<int, Ipv6Address>, LowpanAddress> neighbors;
 
   public:
-    void addPeer(const Ieee802154Address& nativeAddress, const MacAddress& alias);
-    void bind(int interfaceModuleId, const Ipv6Address& nextHop, const Ieee802154Address& nativeAddress);
-    const MacAddress *findAlias(const Ieee802154Address& nativeAddress) const;
-    const Ieee802154Address *findIdentity(const MacAddress& alias) const;
-    const Ieee802154Address *findNeighbor(int interfaceModuleId, const Ipv6Address& nextHop) const;
+    void addPeer(const LowpanAddress& nativeAddress, const MacAddress& alias);
+    void bind(int interfaceModuleId, const Ipv6Address& nextHop, const LowpanAddress& nativeAddress);
+    const MacAddress *findAlias(const LowpanAddress& nativeAddress) const;
+    const LowpanAddress *findIdentity(const MacAddress& alias) const;
+    const LowpanAddress *findNeighbor(int interfaceModuleId, const Ipv6Address& nextHop) const;
 };
 
 } } // namespace inet::lowpan

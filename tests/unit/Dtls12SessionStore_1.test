@@ -3,7 +3,7 @@ Legacy session IDs and opaque tickets share capacity but remain version-specific
 Empty identities do not match and legacy rows never authorize early data.
 %includes:
 #include "../DtlsTestAssertions.h"
-#include "inet/transportlayer/dtls/DtlsSessionStore.h"
+#include "miot/transportlayer/dtls/DtlsSessionStore.h"
 using namespace inet;
 using namespace inet::dtls;
 %activity:

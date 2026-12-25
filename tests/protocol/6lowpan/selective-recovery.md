@@ -7,7 +7,7 @@ Publication association: [C40](../../../plan/done/6lowpan-publication-plan.md#c4
 
 `LowpanSelectiveRecovery.test` exercises the opt-in RFC8931 source, receiver and
 route-over relay through actual native radios. The configuration contract lives
-in [LowpanLayer.ned](../../../src/inet/linklayer/lowpan/LowpanLayer.ned); source
+in [LowpanLayer.ned](../../../src/miot/linklayer/lowpan/LowpanLayer.ned); source
 partition settings apply to the fragmenting endpoint, including its final
 fragment. Relay rewrites obey the wire fields and actual egress envelope rather
 than imposing the source's tuning sizes on another endpoint.

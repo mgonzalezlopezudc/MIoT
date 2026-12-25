@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-package inet.linklayer.ieee802154;
+package miot.linklayer.ieee802154;
 
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.contract.IIeee802154SuperframeProvider;
+import miot.linklayer.ieee802154.contract.IIeee802154SuperframeProvider;
 
 simple Ieee802154SuperframeController extends SimpleModule like IIeee802154SuperframeProvider
 {

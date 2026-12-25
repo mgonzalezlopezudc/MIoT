@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanLinkAddressMap.h"
+#include "miot/linklayer/lowpan/LowpanLinkAddressMap.h"
 
 namespace inet { namespace lowpan {
 
-void LowpanLinkAddressMap::addPeer(const Ieee802154Address& nativeAddress, const MacAddress& alias)
+void LowpanLinkAddressMap::addPeer(const LowpanAddress& nativeAddress, const MacAddress& alias)
 {
     if (nativeAddress.isUnspecified() || nativeAddress.isBroadcast() ||
-        (nativeAddress.getMode() == Ieee802154Address::SHORT && nativeAddress.getInt() == 0xfffe) ||
+        (nativeAddress.getMode() == LowpanAddress::SHORT && nativeAddress.getInt() == 0xfffe) ||
         alias.isUnspecified() || alias.isMulticast())
         throw cRuntimeError("LoWPAN peer requires a native unicast identity and legacy unicast alias");
     if (aliases.count(nativeAddress) || identities.count(alias))
@@ -15,7 +15,7 @@ void LowpanLinkAddressMap::addPeer(const Ieee802154Address& nativeAddress, const
     identities.emplace(alias, nativeAddress);
 }
 
-void LowpanLinkAddressMap::bind(int interfaceModuleId, const Ipv6Address& nextHop, const Ieee802154Address& nativeAddress)
+void LowpanLinkAddressMap::bind(int interfaceModuleId, const Ipv6Address& nextHop, const LowpanAddress& nativeAddress)
 {
     if (interfaceModuleId < 0 || nextHop.isUnspecified() || nextHop.isMulticast() || !aliases.count(nativeAddress))
         throw cRuntimeError("Invalid LoWPAN static next-hop binding");
@@ -23,19 +23,19 @@ void LowpanLinkAddressMap::bind(int interfaceModuleId, const Ipv6Address& nextHo
         throw cRuntimeError("Duplicate LoWPAN static next-hop binding");
 }
 
-const MacAddress *LowpanLinkAddressMap::findAlias(const Ieee802154Address& nativeAddress) const
+const MacAddress *LowpanLinkAddressMap::findAlias(const LowpanAddress& nativeAddress) const
 {
     auto it = aliases.find(nativeAddress);
     return it == aliases.end() ? nullptr : &it->second;
 }
 
-const Ieee802154Address *LowpanLinkAddressMap::findIdentity(const MacAddress& alias) const
+const LowpanAddress *LowpanLinkAddressMap::findIdentity(const MacAddress& alias) const
 {
     auto it = identities.find(alias);
     return it == identities.end() ? nullptr : &it->second;
 }
 
-const Ieee802154Address *LowpanLinkAddressMap::findNeighbor(int interfaceModuleId, const Ipv6Address& nextHop) const
+const LowpanAddress *LowpanLinkAddressMap::findNeighbor(int interfaceModuleId, const Ipv6Address& nextHop) const
 {
     auto it = neighbors.find(std::make_pair(interfaceModuleId, nextHop));
     return it == neighbors.end() ? nullptr : &it->second;

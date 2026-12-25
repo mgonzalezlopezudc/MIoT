@@ -7,6 +7,8 @@ actual legacy discovery/ARO registration enables the same pinned UDP traffic.
 %extraargs: -r 0..2
 
 %file: PinnedSourceCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -15,8 +17,8 @@ actual legacy discovery/ARO registration enables the same pinned UDP traffic.
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
@@ -51,19 +53,19 @@ class PinnedSourceCheck : public cSimpleModule, public cListener
         auto checksum=internetChecksum(pseudo.getData());if(checksum==0)checksum=0xffff;bytes[6]=checksum>>8;bytes[7]=checksum;return bytes;
     }
     void sendPinned(bool automatic,uint8_t marker) {
-        auto data=host->getProtocolData<Ipv6InterfaceData>();ASSERT(data->hasValidAddress(a,simTime()) && !data->isTentativeAddress(a));
+        auto data=host->getProtocolData<Ipv6InterfaceData>();ASSERT(hasValidAddress(data, a,simTime()) && !data->isTentativeAddress(a));
         ASSERT(data->getPreferredAddress()==a && nd->isNativeSourceUsable(host,a)==(scenario==2));
         auto packet=new Packet(automatic?"pinned-native-auto":"pinned-native-explicit",makeShared<BytesChunk>(udp(marker)));
         packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::udp);auto addresses=packet->addTag<L3AddressReq>();
         addresses->setSrcAddress(automatic?Ipv6Address::UNSPECIFIED_ADDRESS:a);addresses->setDestAddress(routerLocal);
         packet->addTag<InterfaceReq>()->setInterfaceId(host->getInterfaceId());
-        auto native=packet->addTag<Ieee802154AddressReq>();native->setSrcAddress(Ieee802154Address("0011223344556601"));native->setDestAddress(Ieee802154Address("0011223344556602"));native->setSrcPanId(4660);native->setDestPanId(4660);
+        auto native=packet->addTag<LowpanAddressReq>();native->setSrcAddress(LowpanAddress("0011223344556601"));native->setDestAddress(LowpanAddress("0011223344556602"));native->setSrcPanId(4660);native->setDestPanId(4660);
         submitted++;sendDirect(packet,hostIp->gate("transportIn")->getPathStartGate());
     }
     bool validControl(const Packet *packet) const {
         Packet copy(*packet);auto ip=copy.popAtFront<Ipv6Header>();auto addresses=copy.addTagIfAbsent<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());return Icmpv6::verifyChecksum(&copy);
     }
-    const Ipv6NdOption *aro(const Ipv6NdOptions& options) const {for(size_t i=0;i<options.getOptionArraySize();i++)if(int(options.getOption(i)->getType())==33)return options.getOption(i);return nullptr;}
+    const Ipv6NdOption *aro(const Ipv6NdOptions& options) const {for(size_t i=0;i<options.getOptionArraySize();i++)if(getNdOptionType(options.getOption(i))==33)return options.getOption(i);return nullptr;}
   protected:
     int numInitStages() const override {return NUM_INIT_STAGES;}
     void initialize(int stage) override {
@@ -91,7 +93,7 @@ class PinnedSourceCheck : public cSimpleModule, public cListener
         auto ip=packet->peekAtFront<Ipv6Header>();bool atHost=component==host->getSubmodule("lowpan"),outgoing=signal==registerSignal("datagramAccepted");
         if(ip->getProtocolId()==IP_PROT_UDP){ASSERT(ip->getSrcAddress()==a && ip->getDestAddress()==routerLocal);
             if(atHost && outgoing)txUdp++;
-            if(!atHost && !outgoing){ASSERT(packet->getTag<Ieee802154AddressInd>()->getSrcAddress()==Ieee802154Address("0011223344556601") && packet->getTag<Ieee802154AddressInd>()->getDestAddress()==Ieee802154Address("0011223344556602"));rxUdp++;}return;}
+            if(!atHost && !outgoing){ASSERT(packet->getTag<LowpanAddressInd>()->getSrcAddress()==LowpanAddress("0011223344556601") && packet->getTag<LowpanAddressInd>()->getDestAddress()==LowpanAddress("0011223344556602"));rxUdp++;}return;}
         if(ip->getProtocolId()!=IP_PROT_IPv6_ICMP)return;ASSERT(validControl(packet));
         auto header=packet->peekDataAt<Icmpv6Header>(B(40));
         if(header->getType()==ICMPv6_ROUTER_SOL){ASSERT(ip->getSrcAddress()==hostLocal && ip->getDestAddress()==Ipv6Address::ALL_ROUTERS_2 && ip->getHopLimit()==255);if(atHost && outgoing)rsSent++;if(!atHost && !outgoing){rsReceived++;if(scenario<2)scheduleStimulus();}}
@@ -122,7 +124,7 @@ Define_Module(PinnedSourceCheck);
 %file: test.ned
 @namespace(inet::protocoltest);
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple PinnedSourceCheck { }
 network PinnedSourceNetwork {

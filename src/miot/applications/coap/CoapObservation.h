@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-#include "inet/applications/coap/CoapEndpointBase.h"
+#include "miot/applications/coap/CoapEndpointBase.h"
 
 namespace inet {
 namespace coap {

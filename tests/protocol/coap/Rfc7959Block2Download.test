@@ -5,8 +5,8 @@ ETag consistency, single restart on mid-transfer ETag change, early negotiation,
 missing ETag failure on multi-block response, and concurrent GET serialization.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -142,7 +142,7 @@ Define_ProtocolTest(coap_block2_download)
 EV << "coap_block2_download compiled\n";
 
 %file: Block2Client.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple Block2Client extends CoapClient
 {

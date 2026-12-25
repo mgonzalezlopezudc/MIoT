@@ -2,7 +2,7 @@
 GTS ledger union capacity, identity reservations, and separate grant and advertisement lifetimes.
 
 %includes:
-#include "inet/linklayer/ieee802154/Ieee802154GtsManager.h"
+#include "miot/linklayer/ieee802154/Ieee802154GtsManager.h"
 using namespace inet;
 
 %activity:

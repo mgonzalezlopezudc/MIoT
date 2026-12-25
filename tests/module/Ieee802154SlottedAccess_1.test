@@ -4,8 +4,8 @@ isolated role test does not establish MAC selection or radio integration.
 
 %file: SlottedAccessFixture.cc
 #include "inet/common/ModuleRefByPar.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
 
 namespace inet {
 class SlottedAccessExercise : public cSimpleModule, public IIeee802154AccessClient
@@ -70,8 +70,8 @@ Define_Module(SlottedAccessExercise);
 
 %file: SlottedAccessFixture.ned
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.Ieee802154SlottedAccess;
-import inet.linklayer.ieee802154.contract.IIeee802154AccessClient;
+import miot.linklayer.ieee802154.Ieee802154SlottedAccess;
+import miot.linklayer.ieee802154.contract.IIeee802154AccessClient;
 
 simple SlottedAccessExercise extends SimpleModule like IIeee802154AccessClient
 {
@@ -89,7 +89,6 @@ network SlottedAccessTest
 %inifile: omnetpp.ini
 [General]
 network = SlottedAccessTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 2ms
 cmdenv-express-mode = true
 record-vector-results = false

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-package inet.physicallayer.wireless.ieee802154;
+package miot.physicallayer.wireless.ieee802154;
 import inet.common.SimpleModule;
-import inet.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceProvider;
+import miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceProvider;
 
 simple Ieee802154PhyService extends SimpleModule like IIeee802154PhyServiceProvider
 {

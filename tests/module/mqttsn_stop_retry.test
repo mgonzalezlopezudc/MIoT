@@ -21,7 +21,7 @@ Define_Module(StopCheck);
 }
 
 %file: test.ned
-import inet.tests.mqttsn.MqttSnTestNetwork;
+import miot.tests.mqttsn.MqttSnTestNetwork;
 import inet.common.scenario.ScenarioManager;
 simple StopCheck { parameters: @class(::inet::mqttsntest::StopCheck); }
 network StopNetwork extends MqttSnTestNetwork { submodules: scenarioManager: ScenarioManager; check: StopCheck; }

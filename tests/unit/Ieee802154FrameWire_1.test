@@ -6,7 +6,7 @@ Exercise the registered serializer through real Packet chunk conversions.
 %includes:
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include <vector>
 using namespace inet;
 

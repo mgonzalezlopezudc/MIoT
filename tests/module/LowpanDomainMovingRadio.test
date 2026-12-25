@@ -3,8 +3,8 @@ One immutable alias domain validates its real radio participants and provides
 interface-scoped next-hop bindings. This does not claim an adaptation data plane.
 
 %file: DomainCheck.cc
-#include "inet/linklayer/lowpan/LowpanLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanCompatibilityMac.h"
+#include "miot/linklayer/lowpan/LowpanLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanCompatibilityMac.h"
 using namespace inet;
 using namespace inet::lowpan;
 namespace LowpanDomainMovingRadio {
@@ -22,13 +22,13 @@ class DomainCheck : public cSimpleModule
         ASSERT(domain->getPanId() == 0x1234);
         ASSERT(first->getMtu() == 1280 && second->getMtu() == 1280);
         ASSERT(Ipv6Address::formLinkLocalAddress(first->getInterfaceToken()) == Ipv6Address("fe80::323:4567:89ab:cdef"));
-        ASSERT(domain->getPeer(first).address == Ieee802154Address("0123456789abcdef"));
-        ASSERT(domain->getPeer(second).address == Ieee802154Address("a123456789abcdef"));
+        ASSERT(domain->getPeer(first).address == LowpanAddress("0123456789abcdef"));
+        ASSERT(domain->getPeer(second).address == LowpanAddress("a123456789abcdef"));
         const auto& map = domain->getAddressMap();
         ASSERT(*map.findNeighbor(first->getId(), Ipv6Address("fe80::1")) == domain->getPeer(second).address);
         ASSERT(*map.findNeighbor(second->getId(), Ipv6Address("fe80::1")) == domain->getPeer(first).address);
         auto mac = check_and_cast<LowpanCompatibilityMac *>(first->getSubmodule("mac"));
-        Ieee802154AddressReq request;
+        LowpanAddressReq request;
         request.setSrcAddress(domain->getPeer(first).address);
         request.setDestAddress(domain->getPeer(second).address);
         request.setSrcPanId(domain->getPanId());
@@ -36,7 +36,7 @@ class DomainCheck : public cSimpleModule
         auto prepared = mac->prepareTransmission(request);
         ASSERT(prepared->getPayloadLimit() == 104);
         ASSERT(prepared->getDestAddress() == domain->getPeer(second).address);
-        request.setDestAddress(Ieee802154Address("ffff"));
+        request.setDestAddress(LowpanAddress("ffff"));
         ASSERT(mac->prepareTransmission(request)->getPayloadLimit() == 104);
         request.setDestPanId(0x5678);
         bool rejected = false;
@@ -50,11 +50,11 @@ Define_Module(DomainCheck);
 }
 
 %file: test.ned
-import inet.linklayer.lowpan.LowpanCompatibilityMac;
+import miot.linklayer.lowpan.LowpanCompatibilityMac;
 import inet.networklayer.common.NetworkInterface;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
 import inet.queueing.queue.PacketQueue;
-import inet.linklayer.lowpan.LowpanLinkDomain;
+import miot.linklayer.lowpan.LowpanLinkDomain;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;

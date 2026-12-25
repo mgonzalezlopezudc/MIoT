@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.linklayer.lowpan;
+package miot.linklayer.lowpan;
 
 import inet.common.MessageDispatcher;
 import inet.networklayer.configurator.contract.IIpv6NodeConfigurator;
 import inet.networklayer.contract.INetworkLayer;
 import inet.networklayer.icmpv6.Icmpv6;
 import inet.networklayer.ipv6.Ipv6RoutingTable;
+
+simple LowpanIcmpv6 extends Icmpv6
+{
+    parameters:
+        @class(LowpanIcmpv6);
+}
 
 // LoWPAN composition with optional native registration; MIPv6, IPsec and MLD are outside this composition.
 module LowpanIpv6NetworkLayer like INetworkLayer
@@ -38,7 +44,7 @@ module LowpanIpv6NetworkLayer like INetworkLayer
         up: MessageDispatcher {
             @display("p=400,100;b=500,5");
         }
-        icmpv6: Icmpv6 {
+        icmpv6: LowpanIcmpv6 {
             @display("p=550,200");
         }
         lp: MessageDispatcher {

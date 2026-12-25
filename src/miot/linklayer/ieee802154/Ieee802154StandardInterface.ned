@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-package inet.linklayer.ieee802154;
+package miot.linklayer.ieee802154;
 
 import inet.networklayer.common.NetworkInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceProvider;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider;
 import inet.linklayer.contract.IWirelessInterface;
-import inet.physicallayer.wireless.ieee802154.Ieee802154PhyService;
-import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
+import miot.physicallayer.wireless.ieee802154.Ieee802154PhyService;
+import miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
 
 // Native direct-data interface with optional radio/access composition.
 module Ieee802154StandardInterface extends NetworkInterface like IWirelessInterface

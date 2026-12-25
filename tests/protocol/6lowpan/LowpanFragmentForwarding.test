@@ -10,15 +10,15 @@ adaptation repartition, fallback and real registered policy hooks are observed.
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanNativeMac.h"
-#include "inet/linklayer/lowpan/LowpanIpv6.h"
-#include "inet/linklayer/lowpan/LowpanNhcCodec.h"
-#include "inet/linklayer/lowpan/LowpanFrag1Header_m.h"
-#include "inet/linklayer/lowpan/LowpanFragnHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/lowpan/LowpanTransmissionReq_m.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/LowpanIpv6.h"
+#include "miot/linklayer/lowpan/LowpanNhcCodec.h"
+#include "miot/linklayer/lowpan/LowpanFrag1Header_m.h"
+#include "miot/linklayer/lowpan/LowpanFragnHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
@@ -74,7 +74,7 @@ class VrbCheck : public cSimpleModule,public cListener {
     bool literalCase()const{return scenario>=26&&scenario<48&&scenario!=42&&scenario!=43;}
     void input(const std::vector<uint8_t>& bytes,int from=0){
         auto boundary=check_and_cast<LowpanNativeBoundary*>(nic[from]->getSubmodule("boundary"));
-        Ieee802154AddressReq request;request.setSrcAddress(boundary->getLinkAddress());request.setDestAddress(Ieee802154Address(scenario==41?"ffff":from?"0011223344556604":"0011223344556602"));request.setSrcPanId(boundary->getPanId());request.setDestPanId(boundary->getPanId());
+        LowpanAddressReq request;request.setSrcAddress(boundary->getLinkAddress());request.setDestAddress(LowpanAddress(scenario==41?"ffff":from?"0011223344556604":"0011223344556602"));request.setSrcPanId(boundary->getPanId());request.setDestPanId(boundary->getPanId());
         auto packet=new Packet("literal-vrb-input",makeShared<BytesChunk>(bytes));*packet->addTag<LowpanTransmissionReq>()=*boundary->prepareTransmission(request);boundary->pushPacket(packet,boundary->gate("in"));
     }
     void later(double time,std::vector<uint8_t> bytes){literal.push_back(std::move(bytes));scheduleAt(SimTime(time),new cMessage("disposition-literal",literal.size()-1));}
@@ -114,7 +114,7 @@ class VrbCheck : public cSimpleModule,public cListener {
             else if(scenario==39){for(int tag=1;tag<=2;tag++){auto first=rawFirst(320,tag,59);first.insert(first.end(),56,0x55);later(.1*tag,first);later(.5+.1*tag,rawTail(320,tag,96,96));later(1+.1*tag,rawTail(320,tag,192,96));later(1.5+.1*tag,rawTail(320,tag,288,32));}}
             else if(scenario==41){auto first=rawFirst(320,0x1234,59);first.insert(first.end(),56,0x55);later(.1,first);later(61.1,first);}
             else if(scenario==46){auto first=rawFirst(320,0x1234,59,true);first.insert(first.end(),40,0x55);later(.1,first);later(59,rawTail(320,0x1234,72,80));later(118,rawTail(320,0x1234,144,80));later(150.2,first);later(150.7,rawTail(320,0x1234,80,80));later(151.2,rawTail(320,0x1234,160,80));later(151.7,rawTail(320,0x1234,240,80));scheduleAt(SimTime(91),new cMessage("fixed-local-active-deadline",-2));}
-            else if(scenario==47){Packet full("deep-compressed-header");for(int i=0;i<7;i++){auto bytes=rawFirst(320-40*i,0,i==6?59:41);bytes.erase(bytes.begin(),bytes.begin()+5);full.insertAtBack(makeShared<BytesChunk>(bytes));}full.insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(40,0x55)));LowpanContextTable contexts;contexts.install(5,Ipv6Address("2001:db8:1::"),64,true,SimTime::getMaxTime());contexts.install(6,Ipv6Address("2001:db8:2::"),64,true,SimTime::getMaxTime());auto result=LowpanNhcCodec::encode(full,Ieee802154Address("0011223344556601"),Ieee802154Address("0011223344556602"),&contexts,SIMTIME_ZERO);ASSERT(result.header&&result.originalLength==280);Packet encoded("deep-wire",result.header);auto bytes=encoded.peekDataAsBytes()->getBytes();std::vector<uint8_t> first{0xc1,64,0x12,0x34};first.insert(first.end(),bytes.begin(),bytes.end());ASSERT(first.size()<=104);later(.1,first);later(61.1,first);}
+            else if(scenario==47){Packet full("deep-compressed-header");for(int i=0;i<7;i++){auto bytes=rawFirst(320-40*i,0,i==6?59:41);bytes.erase(bytes.begin(),bytes.begin()+5);full.insertAtBack(makeShared<BytesChunk>(bytes));}full.insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(40,0x55)));LowpanContextTable contexts;contexts.install(5,Ipv6Address("2001:db8:1::"),64,true,SimTime::getMaxTime());contexts.install(6,Ipv6Address("2001:db8:2::"),64,true,SimTime::getMaxTime());auto result=LowpanNhcCodec::encode(full,LowpanAddress("0011223344556601"),LowpanAddress("0011223344556602"),&contexts,SIMTIME_ZERO);ASSERT(result.header&&result.originalLength==280);Packet encoded("deep-wire",result.header);auto bytes=encoded.peekDataAsBytes()->getBytes();std::vector<uint8_t> first{0xc1,64,0x12,0x34};first.insert(first.end(),bytes.begin(),bytes.end());ASSERT(first.size()<=104);later(.1,first);later(61.1,first);}
             else{auto first=rawFirst(320,0x1234,58);first[12]=1;first.insert(first.end(),56,0);first[45]=scenario==45?128:1;later(.1,first);} // ICMP error-to-error is suppressed at Hop Limit one.
         }
         if(scenario==13){
@@ -126,7 +126,7 @@ class VrbCheck : public cSimpleModule,public cListener {
             Packet addressesPacket("pseudo",header);auto bytes=addressesPacket.peekDataAsBytes()->getBytes();uint32_t sum=272+17;for(int i=8;i<40;i+=2)sum+=(bytes[i]<<8)|bytes[i+1];for(int i=0;i<272;i+=2)sum+=(udp[i]<<8)|udp[i+1];while(sum>>16)sum=(sum&65535)+(sum>>16);auto checksum=uint16_t(~sum);udp[6]=checksum>>8;udp[7]=checksum;
             full.insertAtBack(makeShared<BytesChunk>(udp));expected=full.peekDataAsBytes()->getBytes();expected[7]=63;
             LowpanContextTable contexts;contexts.install(5,Ipv6Address("2001:db8:1::"),64,true,SimTime::getMaxTime());contexts.install(6,Ipv6Address("2001:db8:2::"),64,true,SimTime::getMaxTime());
-            auto result=LowpanNhcCodec::encode(full,Ieee802154Address("0011223344556601"),Ieee802154Address("0011223344556602"),&contexts,SIMTIME_ZERO);ASSERT(result.header&&result.originalLength==56);
+            auto result=LowpanNhcCodec::encode(full,LowpanAddress("0011223344556601"),LowpanAddress("0011223344556602"),&contexts,SIMTIME_ZERO);ASSERT(result.header&&result.originalLength==56);
             Packet prefix("compressed",result.header);auto encoded=prefix.peekDataAsBytes()->getBytes();ASSERT((encoded[0]&4)&&encoded[3]==0xe1);
             int end=136;std::vector<uint8_t> first{0xc1,64,0x12,0x34};first.insert(first.end(),encoded.begin(),encoded.end());first.insert(first.end(),expected.begin()+56,expected.begin()+end);literal.push_back(first);
             for(int offset=end;offset<320;){int count=std::min(96,320-offset);std::vector<uint8_t> tail{0xe1,64,0x12,0x34,uint8_t(offset/8)};tail.insert(tail.end(),expected.begin()+offset,expected.begin()+offset+count);literal.push_back(tail);offset+=count;}
@@ -139,7 +139,7 @@ class VrbCheck : public cSimpleModule,public cListener {
     }
     void handleMessage(cMessage*message)override{int index=message->getKind();delete message;if(index==-2){ASSERT(scenario==46&&dropReasons[LOWPAN_LOWER_LIFETIME_EXPIRED]==1&&partialExpired==0);return;}if(scenario==13||literalCase()){literalSent++;input(literal.at(index));return;}if(scenario==9){
         auto boundary=check_and_cast<LowpanNativeBoundary*>(nic[2]->getSubmodule("boundary"));
-        Ieee802154AddressReq request;request.setSrcAddress(boundary->getLinkAddress());request.setDestAddress(Ieee802154Address("0011223344556604"));request.setSrcPanId(boundary->getPanId());request.setDestPanId(boundary->getPanId());
+        LowpanAddressReq request;request.setSrcAddress(boundary->getLinkAddress());request.setDestAddress(LowpanAddress("0011223344556604"));request.setSrcPanId(boundary->getPanId());request.setDestPanId(boundary->getPanId());
         for(const auto& bytes:savedOutput){auto packet=new Packet("replayed-local-history",makeShared<BytesChunk>(bytes));*packet->addTag<LowpanTransmissionReq>()=*boundary->prepareTransmission(request);boundary->pushPacket(packet,boundary->gate("in"));}return;
         }if(scenario==14||scenario==15||scenario==16||scenario==17||scenario==23||scenario==49){ASSERT(!firstInput.empty());auto bytes=firstInput;if(scenario==15)bytes.back()^=1;if(scenario==49){ASSERT(bFragments==1);bytes[1]=8;}if(scenario==16||scenario==17){bytes[0]=0xe5;bytes[1]=0;bytes.erase(bytes.begin()+5,bytes.end());bytes[4]=18;bytes.insert(bytes.end(),8,0x55);if(scenario==17){bytes[2]=0x78;bytes[3]=0x9a;}}if(scenario==23){bytes[2]^=0x80;}input(bytes);return;}
         if(scenario==50||scenario==51){ASSERT(secondInput.size()==101&&aFragments>=2);auto bytes=secondInput;if(scenario==50)bytes.back()^=0xff;else bytes.resize(bytes.size()-8);input(bytes);return;}
@@ -153,7 +153,7 @@ class VrbCheck : public cSimpleModule,public cListener {
         if(literalCase()){
             if(signal==registerSignal("transmissionStarted")){auto packet=check_and_cast<physicallayer::ITransmission*>(object)->getPacket();auto bytes=packet->peekDataAsBytes()->getBytes();if((bytes[0]&7)==1){wire++;auto tag=uint16_t((bytes[23]<<8)|bytes[24]);if(wireAck.count(tag))ASSERT(simTime()>=wireAck[tag]+SimTime(150,SIMTIME_MS));}return;}
             auto packet=check_and_cast<Packet*>(object);
-            if(signal==registerSignal("fragmentSent")){if(source==layer[1]&&packet->getTag<LowpanTransmissionReq>()->getDestAddress()==Ieee802154Address("0011223344556604")){auto bytes=packet->peekDataAsBytes()->getBytes();auto tag=uint16_t((bytes[2]<<8)|bytes[3]);bTags.insert(tag);frameTags.emplace(packet->getId(),tag);bFragments++;}return;}
+            if(signal==registerSignal("fragmentSent")){if(source==layer[1]&&packet->getTag<LowpanTransmissionReq>()->getDestAddress()==LowpanAddress("0011223344556604")){auto bytes=packet->peekDataAsBytes()->getBytes();auto tag=uint16_t((bytes[2]<<8)|bytes[3]);bTags.insert(tag);frameTags.emplace(packet->getId(),tag);bFragments++;}return;}
             if(signal==registerSignal("nativeFrameTransmissionSucceeded")){auto it=frameTags.find(packet->getId());if(it!=frameTags.end())wireAck[it->second]=simTime();return;}
             if(signal==registerSignal("datagramCompleted")){auto header=packet->peekAtFront<Ipv6Header>();if(source==layer[1])literalCompleted++;if(source==layer[3]){ASSERT(scenario==39&&header->getHopLimit()==63&&packet->getDataLength()==B(320));auto expectedBytes=rawFirst(320,0,59);expectedBytes.erase(expectedBytes.begin(),expectedBytes.begin()+5);expectedBytes[7]=63;expectedBytes.insert(expectedBytes.end(),280,0x55);ASSERT(packet->peekDataAsBytes()->getBytes()==expectedBytes);cReceived++;}if(source==layer[0]){Packet copy(*packet);copy.popAtFront<Ipv6Header>();auto indication=copy.addTag<L3AddressInd>();indication->setSrcAddress(header->getSrcAddress());indication->setDestAddress(header->getDestAddress());ASSERT(Icmpv6::verifyChecksum(&copy));if(scenario==45)ASSERT(copy.peekAtFront<Icmpv6Header>()->getType()==ICMPv6_TIME_EXCEEDED);else ASSERT(scenario==35||scenario==37||scenario==38||scenario==39||scenario==44||scenario==46);returnedErrors++;}}return;
         }
@@ -181,7 +181,7 @@ class VrbCheck : public cSimpleModule,public cListener {
         ASSERT(signal==registerSignal("fragmentSent"));auto bytes=packet->peekDataAsBytes()->getBytes();bool first=(bytes[0]&0xf8)==0xc0;int offset=first?0:8*bytes[4];
         if(source==layer[0]){aFragments++;lastA=simTime();if(first){firstInput=bytes;ASSERT((bytes[4]&7)==6&&((bytes[5]>>4)&3)==3&&(bytes[5]&3)==3&&bytes[6]==0x56);}else if(aFragments==2)secondInput=bytes;return;}
         auto request=packet->getTag<LowpanTransmissionReq>();
-        if(request->getDestAddress()!=Ieee802154Address("0011223344556604"))return;
+        if(request->getDestAddress()!=LowpanAddress("0011223344556604"))return;
         bFrames.insert(packet->getId());if(bFragments++==0)firstB=simTime();bTags.insert(uint16_t((bytes[2]<<8)|bytes[3]));
         savedOutput.push_back(bytes);
         ASSERT(((bytes[0]&7)<<8|bytes[1])==(scenario==13?320:1280));
@@ -214,11 +214,11 @@ Define_Module(VrbCheck);
 %file: test.ned
 @namespace(inet::protocoltest);
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
-import inet.linklayer.lowpan.LowpanNativeMac;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeMac;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple VrbCheck {parameters:int scenario;}
-simple VrbAckDropMac extends LowpanNativeMac {@class(VrbAckDropMac);}
+simple VrbAckDropMac extends LowpanNativeMac {@signal[testAckDropped](type=long);@class(VrbAckDropMac);}
 network VrbNetwork {
     submodules:
         mediumLeft:Ieee802154NarrowbandScalarRadioMedium;

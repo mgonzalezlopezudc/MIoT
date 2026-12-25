@@ -42,7 +42,6 @@ network PathMtuRestartNetwork extends TapPairNetwork
 %inifile: omnetpp.ini
 [General]
 network = PathMtuRestartNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 250s
 seed-set = 0

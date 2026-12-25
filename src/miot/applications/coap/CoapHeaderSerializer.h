@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-#include "inet/applications/coap/CoapHeader_m.h"
+#include "miot/applications/coap/CoapHeader_m.h"
 #include "inet/common/packet/serializer/FieldsChunkSerializer.h"
 
 namespace inet {

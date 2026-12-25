@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanDispatchPrefix.h"
+#include "miot/linklayer/lowpan/LowpanDispatchPrefix.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 namespace inet { namespace lowpan {
 LowpanDispatchPrefix::Result LowpanDispatchPrefix::parse(const Packet& packet, int offset, State state)

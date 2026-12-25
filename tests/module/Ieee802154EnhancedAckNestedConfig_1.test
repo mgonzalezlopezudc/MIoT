@@ -2,7 +2,7 @@
 Reject an MLME vendor Nested IE with an incomplete identifier.
 
 %file: test.ned
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
 module AckNestedHost {
     parameters: @networkNode;
     submodules: nic: Ieee802154StandardInterface { enableRadio = false; enableEnhancedFrames = true; }

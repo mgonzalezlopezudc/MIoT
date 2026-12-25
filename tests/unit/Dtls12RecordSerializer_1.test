@@ -6,9 +6,9 @@ epoch/sequence boundaries and generic dissection without enabling negotiation.
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/chunk/ByteCountChunk.h"
-#include "inet/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
-#include "inet/transportlayer/dtls/DtlsProtocolDissector.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsProtocolDissector.h"
 
 using namespace inet;
 using namespace inet::dtls;

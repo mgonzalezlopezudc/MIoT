@@ -6,9 +6,9 @@ handle empty content and keep failed input unchanged at the inner-plaintext boun
 #include "inet/common/TimeTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/chunk/ByteCountChunk.h"
-#include "inet/transportlayer/dtls/Dtls12RecordProtection.h"
-#include "inet/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
-#include "inet/transportlayer/dtls/DtlsRecordProtection.h"
+#include "miot/transportlayer/dtls/Dtls12RecordProtection.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/transportlayer/dtls/DtlsRecordProtection.h"
 namespace Dtls12CidProtection_1 {
 using namespace inet;
 using namespace inet::dtls;

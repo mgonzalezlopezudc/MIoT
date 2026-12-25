@@ -4,7 +4,7 @@
 #define __INET_IEEE802154MACSERVICETAG_H
 
 #include "inet/common/TagBase.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacDataRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacDataRequest.h"
 
 namespace inet {
 

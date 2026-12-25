@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/transportlayer/dtls/Dtls.h"
+#include "miot/transportlayer/dtls/Dtls.h"
 
 #include <algorithm>
 #include <climits>
@@ -17,10 +17,10 @@
 #include "inet/networklayer/common/Icmpv4ErrorTag_m.h"
 #include "inet/networklayer/common/Icmpv6ErrorTag_m.h"
 #include "inet/transportlayer/common/L4PortTag_m.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
-#include "inet/transportlayer/dtls/DtlsRecordProtection.h"
-#include "inet/transportlayer/dtls/Dtls12RecordProtection.h"
-#include "inet/transportlayer/tls/TlsHandshakeParameters.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsRecordProtection.h"
+#include "miot/transportlayer/dtls/Dtls12RecordProtection.h"
+#include "miot/transportlayer/tls/TlsHandshakeParameters.h"
 
 namespace inet::dtls {
 

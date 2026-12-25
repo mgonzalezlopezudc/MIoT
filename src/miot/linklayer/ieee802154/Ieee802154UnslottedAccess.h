@@ -6,8 +6,8 @@
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/SimpleModule.h"
 #include "inet/common/lifecycle/ILifecycle.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
 
 namespace inet {
 class INET_API Ieee802154UnslottedAccess : public SimpleModule, public IIeee802154AccessProvider, public ILifecycle

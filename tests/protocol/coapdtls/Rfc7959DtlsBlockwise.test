@@ -9,9 +9,9 @@ when a DTLS session closes (orphan NUM=1 on session 2 returns 4.08).
 %includes:
 #include <string>
 #include <vector>
-#include "inet/applications/coap/CoapBlockwiseTransfer.h"
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapBlockwiseTransfer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "../coap/CoapChecks.h"
 #include "CoapDtlsTestPeer.h"
@@ -236,10 +236,10 @@ Define_ProtocolTestProgram()
 EV << "coap_dtls_blockwise compiled\n";
 
 %file: BlockTestApps.ned
-import inet.applications.coap.CoapClient;
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapClient;
+import miot.applications.coap.CoapServer;
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 simple BlockDtlsClient extends CoapClient
 {
@@ -293,7 +293,6 @@ module BlockDtlsServerApp like IApp
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.coapdtls.work
 sim-time-limit = 25s
 seed-set = 0

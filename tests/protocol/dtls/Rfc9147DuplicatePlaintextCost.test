@@ -34,7 +34,6 @@ EV << "rfc9147_duplicate_plaintext_cost compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 3s
 seed-set = 0

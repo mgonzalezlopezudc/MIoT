@@ -10,8 +10,8 @@ atomic mutation, cancellation, reset and lifecycle interruption.
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
 
 namespace inet {
 using namespace physicallayer;
@@ -237,9 +237,9 @@ import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
 import inet.common.scenario.ScenarioManager;
 import inet.physicallayer.wireless.common.medium.RadioMedium;
-import inet.physicallayer.wireless.ieee802154.Ieee802154PhyService;
-import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
-import inet.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
+import miot.physicallayer.wireless.ieee802154.Ieee802154PhyService;
+import miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
+import miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
 
 simple PhyServicesExercise extends SimpleModule like IIeee802154PhyServiceClient
 {
@@ -277,7 +277,6 @@ network PhyServicesTest
 %inifile: omnetpp.ini
 [General]
 network = PhyServicesTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 9ms
 seed-set = 0
 cmdenv-express-mode = true

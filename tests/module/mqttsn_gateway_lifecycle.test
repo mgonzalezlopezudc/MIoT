@@ -40,7 +40,7 @@ Define_Module(GatewayLifecycleCheck);
 EV << "Gateway lifecycle fixture compiled\n";
 
 %file: test.ned
-import inet.tests.mqttsn.MqttSnTestNetwork;
+import miot.tests.mqttsn.MqttSnTestNetwork;
 import inet.common.scenario.ScenarioManager;
 simple GatewayLifecycleCheck { parameters: @class(::inet::mqttsntest::GatewayLifecycleCheck); }
 network GatewayLifecycleNetwork extends MqttSnTestNetwork {

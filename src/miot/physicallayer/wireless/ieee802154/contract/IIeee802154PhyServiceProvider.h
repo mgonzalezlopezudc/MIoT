@@ -4,7 +4,7 @@
 #ifndef __INET_IIEEE802154PHYSERVICEPROVIDER_H
 #define __INET_IIEEE802154PHYSERVICEPROVIDER_H
 
-#include "inet/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServicePrimitives.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/Ieee802154PhyServicePrimitives.h"
 
 namespace inet {
 

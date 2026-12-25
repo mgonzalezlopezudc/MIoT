@@ -8,8 +8,8 @@ snapshots, bounded byte release and fixed history across source restart.
 #include "inet/common/InitStages.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
-#include "inet/linklayer/lowpan/LowpanTransmissionReq_m.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
@@ -60,8 +60,8 @@ class RecoveryLifecycleCheck : public cSimpleModule,public LifecycleController,p
     void stop(){ASSERT(!stopped);stopped=true;operation(false);}
     void validatePeer(const Packet& packet,int direction){
         auto req=packet.getTag<lowpan::LowpanTransmissionReq>();
-        ASSERT(req->getSrcAddress()==Ieee802154Address(direction?"0011223344556603":"0011223344556601"));
-        ASSERT(req->getDestAddress()==Ieee802154Address(direction?"0011223344556604":"0011223344556602"));
+        ASSERT(req->getSrcAddress()==LowpanAddress(direction?"0011223344556603":"0011223344556601"));
+        ASSERT(req->getDestAddress()==LowpanAddress(direction?"0011223344556604":"0011223344556602"));
         ASSERT(req->getSrcPanId()==(direction?9029:4660)&&req->getDestPanId()==req->getSrcPanId());
     }
     std::vector<uint8_t> nativePayload(const std::vector<uint8_t>& bytes,int direction){
@@ -166,7 +166,7 @@ Define_Module(RecoveryLifecycleCheck);
 %file: test.ned
 @namespace(inet::protocoltest);
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple RecoveryLifecycleCheck {parameters:int scenario;}
 network RecoveryLifecycleNetwork {

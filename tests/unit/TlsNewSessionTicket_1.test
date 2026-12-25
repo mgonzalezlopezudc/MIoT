@@ -6,7 +6,7 @@ nonempty ticket and extensions. Truncation and an empty ticket are rejected.
 #include "../DtlsTestAssertions.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/transportlayer/tls/TlsClientHello_m.h"
+#include "miot/transportlayer/tls/TlsClientHello_m.h"
 using namespace inet;
 using namespace inet::tls;
 

@@ -7,7 +7,7 @@ Publication association: [C34](../../../plan/done/6lowpan-publication-plan.md#c3
 
 The native adaptation layer can forward outer Mesh/BC0 frames before interpreting
 their IPv6 or fragmentation payload. Its opt-in configuration and supported
-ranges are declared in [LowpanLayer.ned](../../../src/inet/linklayer/lowpan/LowpanLayer.ned).
+ranges are declared in [LowpanLayer.ned](../../../src/miot/linklayer/lowpan/LowpanLayer.ned).
 An exact final-L2-to-next-L2 route selects each unicast hop. Missing routes drop;
 there is no routing discovery, default forwarder or peer reachability inspection.
 The domain still supplies native identities and its existing radio/deadline

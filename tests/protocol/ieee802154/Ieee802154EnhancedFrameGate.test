@@ -7,7 +7,7 @@ Structurally valid version-2 frames reach the native receiver but cannot activat
 #include <algorithm>
 #include "ProtocolTest.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 using namespace inet;
 using namespace inet::protocoltest;
 
@@ -69,11 +69,11 @@ EV << "Enhanced frame gate fixture compiled\n";
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
 #include "inet/linklayer/ieee802154/Ieee802154ProtocolDissector.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
 namespace inet {
 class EnhancedFrameGateClient : public cSimpleModule, public cListener, public IIeee802154MacServiceClient
 {
@@ -180,8 +180,8 @@ Define_Module(EnhancedFrameGateClient);
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
 import inet.protocoltest.TapRadioMedium;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
 simple EnhancedFrameGateClient extends SimpleModule like IIeee802154MacServiceClient {
     parameters: string serviceModule; bool sender; int scenario; @class(::inet::EnhancedFrameGateClient);
         @signal[forensic](type=long); @signal[confirmed](type=long); @signal[dataIndicated](type=long);

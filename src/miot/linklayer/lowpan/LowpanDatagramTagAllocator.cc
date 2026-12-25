@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanDatagramTagAllocator.h"
+#include "miot/linklayer/lowpan/LowpanDatagramTagAllocator.h"
 
 namespace inet { namespace lowpan {
 

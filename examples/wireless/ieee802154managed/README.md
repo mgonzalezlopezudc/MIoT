@@ -1,14 +1,14 @@
 # Managed native IEEE 802.15.4 PAN
 
-After setting up the INET environment, run these commands from this directory:
+After building MIoT, run these scenarios from this directory.
 
 ```sh
-inet -u Cmdenv -r 0,1             # Non-beacon association and polling
-inet -u Cmdenv -c Beacon -r 0,1   # Sleeping BO3/SO1 beacon PAN
-inet -u Cmdenv -c Gts -r 0,1      # Bidirectional GTS DATA
-inet -u Cmdenv -c Enhanced -r 0,1 # Unacknowledged version-2 DATA
-inet -u Cmdenv -c EnhancedDiscovery -r 0,1 # Enhanced active discovery
-inet -u Cmdenv -c EnhancedGts -r 0,1 # Enhanced periodic beacon and GTS
+miot -u Cmdenv -r 0,1             # Non-beacon association and polling
+miot -u Cmdenv -c Beacon -r 0,1   # Sleeping BO3/SO1 beacon PAN
+miot -u Cmdenv -c Gts -r 0,1      # Bidirectional GTS DATA
+miot -u Cmdenv -c Enhanced -r 0,1 # Unacknowledged version-2 DATA
+miot -u Cmdenv -c EnhancedDiscovery -r 0,1 # Enhanced active discovery
+miot -u Cmdenv -c EnhancedGts -r 0,1 # Enhanced periodic beacon and GTS
 ```
 
 Each pair uses typed frames and raw bytes respectively. Both peers explicitly

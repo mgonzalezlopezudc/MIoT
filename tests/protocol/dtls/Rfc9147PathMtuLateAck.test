@@ -74,7 +74,6 @@ EV << "late ACK compiled\n";
 *.host*.app[*].dtls.pathMtuRaiseInterval = 20s
 *.router.ipv4.icmp.quoteLength = 64B
 network = inet.protocoltest.dtls.DtlsPathMtuNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 20s
 seed-set = 0

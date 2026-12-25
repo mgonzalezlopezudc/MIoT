@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-#include "inet/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardTransmitter.h"
-#include "inet/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardTransmission.h"
+#include "miot/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardTransmitter.h"
+#include "miot/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardTransmission.h"
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/RadioControlInfo_m.h"
 

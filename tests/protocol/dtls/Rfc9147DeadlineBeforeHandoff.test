@@ -21,7 +21,6 @@ EV << "rfc9147_deadline_before_handoff compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 sim-time-limit = 10s
 seed-set = 0
 **.checksumMode = "declared"

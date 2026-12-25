@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanFragmentForwarding.h"
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanSourceFragmentation.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanIpv6.h"
-#include "inet/linklayer/lowpan/LowpanIphcCodec.h"
-#include "inet/linklayer/lowpan/LowpanNhcCodec.h"
-#include "inet/linklayer/lowpan/LowpanHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanFrag1Header_m.h"
-#include "inet/linklayer/lowpan/LowpanFragnHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanFragmentForwarding.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanSourceFragmentation.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanIpv6.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
+#include "miot/linklayer/lowpan/LowpanNhcCodec.h"
+#include "miot/linklayer/lowpan/LowpanHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanFrag1Header_m.h"
+#include "miot/linklayer/lowpan/LowpanFragnHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -66,7 +66,7 @@ LowpanFragmentForwarding::LowpanFragmentForwarding(LowpanLayer& owner) : owner(o
         throw cRuntimeError("Incompatible effective source/path/active/history/tag forwarding bounds");
     for (auto element : owner.par("fragmentForwardingPeers").xmlValue()->getChildren()) {
         auto address = element->getAttribute("native");
-        if (strcmp(element->getTagName(), "peer") != 0 || !address || !peers.insert(Ieee802154Address(address)).second)
+        if (strcmp(element->getTagName(), "peer") != 0 || !address || !peers.insert(LowpanAddress(address)).second)
             throw cRuntimeError("Invalid or duplicate fragment forwarding peer declaration");
     }
     notifications = check_and_cast<cModule *>(owner.networkInterface->getInterfaceTable());
@@ -173,8 +173,8 @@ bool LowpanFragmentForwarding::inspect(const Packet& packet, bool& control) cons
     }
     catch (const cRuntimeError&) { return false; }
 }
-bool LowpanFragmentForwarding::decodeFirst(const Packet& packet, int size, const Ieee802154Address& source,
-        const Ieee802154Address& destination, LowpanDispatchPrefix::State state, std::unique_ptr<Packet>& original) const
+bool LowpanFragmentForwarding::decodeFirst(const Packet& packet, int size, const LowpanAddress& source,
+        const LowpanAddress& destination, LowpanDispatchPrefix::State state, std::unique_ptr<Packet>& original) const
 {
     auto input = std::unique_ptr<Packet>(packet.dup());
     input->popAtFront(B(4));
@@ -242,7 +242,7 @@ void LowpanFragmentForwarding::close(const Key& key, std::optional<LowpanDropRea
     found->second = Record(); found->second.mode = CLOSED; found->second.historyEnd = historyEnd; found->second.token = token;
     if (!wire.empty()) {
         auto notice = new Packet("lowpan-forwarding-abort", makeShared<BytesChunk>(wire));
-        auto indication = notice->addTag<Ieee802154AddressInd>();
+        auto indication = notice->addTag<LowpanAddressInd>();
         indication->setSrcAddress(key.source); indication->setDestAddress(key.destination);
         indication->setSrcPanId(key.sourcePan); indication->setDestPanId(key.destinationPan);
         owner.dropLowpanPacket(notice, *failure); // Local snapshot survives cancellation by observers.
@@ -306,15 +306,15 @@ bool LowpanFragmentForwarding::append(const Key& key, int offset, std::unique_pt
     record.pending.push_back(Range{offset, std::move(data), addTime(simTime(), residence), false});
     return true;
 }
-bool LowpanFragmentForwarding::process(Packet *packet, bool first, const Ieee802154Address& source,
-        const Ieee802154Address& destination, LowpanDispatchPrefix::State state)
+bool LowpanFragmentForwarding::process(Packet *packet, bool first, const LowpanAddress& source,
+        const LowpanAddress& destination, LowpanDispatchPrefix::State state)
 {
     if (destination.isBroadcast() || !peers.count(source)) return false;
     expire();
     if (!owner.isNativeTransmissionOperational() || packet->getDataLength() <= B(first ? 4 : 5)) {
         owner.dropLowpanPacket(packet, LOWPAN_MALFORMED); schedule(); return true;
     }
-    auto indication = packet->getTag<Ieee802154AddressInd>();
+    auto indication = packet->getTag<LowpanAddressInd>();
     uint16_t size, tag;
     int offset = 0;
     if (first) {

@@ -81,10 +81,10 @@ Examples and measurements
 -------------------------
 
 ``examples/mqtt`` contains basic QoS 0, ``Qos1``, ``Qos2``, ``Retained`` and
-``PersistentReconnect`` configurations. Run a configuration with the standard
-INET launcher from that directory, for example::
+``PersistentReconnect`` configurations. Run a configuration from that directory
+with the MIoT launcher::
 
-    inet --debug -u Cmdenv -c Qos2 -r 0
+    miot --debug -u Cmdenv -c Qos2 -r 0
 
 The applications emit standard INET packet signals at complete MQTT control
 packet boundaries; clients emit ``packetSentToUpper`` for application payload

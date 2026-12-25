@@ -3,8 +3,8 @@
 #define __INET_LOWPANIPV6NEIGHBOURDISCOVERY_H
 
 #include "inet/networklayer/icmpv6/Ipv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanRegistrationInfo.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanRegistrationInfo.h"
 #include <tuple>
 #include <set>
 
@@ -28,8 +28,8 @@ class INET_API LowpanIpv6NeighbourDiscovery : public Ipv6NeighbourDiscovery
     std::unique_ptr<LowpanContextAdvertisements> contextAdvertisements;
     bool hostAddressSubscription = false;
     struct Registration {
-        Ieee802154Address owner;
-        Ieee802154Address address;
+        LowpanAddress owner;
+        LowpanAddress address;
         opp_component_ptr<LowpanNativeLinkDomain> domain;
         int interfaceModuleId = -1;
         simtime_t validUntil;
@@ -50,7 +50,7 @@ class INET_API LowpanIpv6NeighbourDiscovery : public Ipv6NeighbourDiscovery
     double removalDelaySeconds = 5;
     int maxRegistrations = 0;
     cMessage *registrationExpiryTimer = nullptr;
-    using RouterAdvertisementKey = std::tuple<int, Ipv6Address, Ieee802154Address>;
+    using RouterAdvertisementKey = std::tuple<int, Ipv6Address, LowpanAddress>;
     std::map<RouterAdvertisementKey, simtime_t> pendingRouterAdvertisements;
     std::set<RouterAdvertisementKey> routerAdvertisementNeedsAuthority;
     cMessage *routerAdvertisementTimer = nullptr;
@@ -94,8 +94,8 @@ class INET_API LowpanIpv6NeighbourDiscovery : public Ipv6NeighbourDiscovery
     void sendRegistrationAdvertisement(const RegistrationKey& key, const Registration& requested,
             const Ipv6NdOption& aro, int status, const Ipv6Address& routerAddress, bool solicited = true);
     bool readNativeSource(const Packet *packet, const Ipv6NdOptions& options, LowpanNativeLinkDomain *domain,
-            Ieee802154Address& address) const;
-    Ipv6NdOption *createNativeLinkOption(const Ieee802154Address& address) const;
+            LowpanAddress& address) const;
+    Ipv6NdOption *createNativeLinkOption(const LowpanAddress& address) const;
     void processNativeRouterSolicitation(Packet *packet, const Ipv6RouterSolicitation *message,
             NetworkInterface *interface, LowpanNativeLinkDomain *domain);
     void sendNativeRouterAdvertisement(const RouterAdvertisementKey& key);

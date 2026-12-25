@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.applications.mqtt;
+package miot.applications.mqtt;
 import inet.common.SimpleModule;
 import inet.applications.contract.IApp;
 

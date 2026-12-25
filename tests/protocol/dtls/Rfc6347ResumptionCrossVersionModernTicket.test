@@ -3,7 +3,7 @@ One dual-version server stores both versions.
 A genuine legacy resume offer carrying its modern ticket must fall back to certificates.
 %includes:
 #include "DtlsTestUtils.h"
-#include "inet/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -38,7 +38,6 @@ EV << "issuer isolation compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 10s
 seed-set = 0

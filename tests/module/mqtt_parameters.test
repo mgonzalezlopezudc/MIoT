@@ -18,7 +18,7 @@ for (auto row:std::vector<Invalid>{
         {"MqttBroker","localPort",0},{"MqttBroker","localPort",65536},
         {"MqttBroker","connectTimeout",0},{"MqttBroker","stopOperationTimeout",0},
         {"MqttBroker","stopOperationTimeout",-1}}) {
-    auto type=cModuleType::get((std::string("inet.applications.mqtt.")+row.type).c_str());
+    auto type=cModuleType::get((std::string("miot.applications.mqtt.")+row.type).c_str());
     auto probe=type->create("probe",getSimulation()->getSystemModule());
     auto& parameter=probe->par(row.parameter);
     if (parameter.getType()==cPar::INT) parameter.setIntValue(row.value);

@@ -11,13 +11,13 @@ clears duplicate history before restart.
 
 %includes:
 #include <vector>
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/LifecycleOperation.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
 #include "../coap/CoapChecks.h"
 #include "CoapDtlsTestPeer.h"
 #include "CoapDtlsTestPeer.cc"
@@ -269,10 +269,10 @@ Define_ProtocolTestProgram()
 EV << "coap_dtls_lifecycle compiled\n";
 
 %file: LifeTestApps.ned
-import inet.applications.coap.CoapClient;
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapClient;
+import miot.applications.coap.CoapServer;
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 simple LifeDtlsClient extends CoapClient
 {
@@ -326,7 +326,6 @@ module LifeDtlsServerApp like IApp
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.coapdtls.work
 sim-time-limit = 25s
 seed-set = 0
@@ -361,7 +360,7 @@ seed-set = 0
 *.host2.app[0].dtls.closeTimeout = 0.2s
 *.host2.app[0].coap.resources = xml("<resources><resource path='/sensors/temp' contentFormat='0' methods='GET,PUT' obs='true'>20C</resource><resource path='/other' contentFormat='0' methods='GET'>other</resource><resource path='/upload' contentFormat='0' methods='GET,PUT'>old</resource></resources>")
 
-*.host2.app[1].typename = "inet.applications.coapdtls.CoapDtlsServer"
+*.host2.app[1].typename = "miot.applications.coapdtls.CoapDtlsServer"
 *.host2.app[1].dtls.localPort = 5686
 *.host2.app[1].dtls.handshakeOutDelay = 2s
 *.host2.app[1].coap.resources = xml("<resources><resource path='/sensors/temp' contentFormat='0' methods='GET'>slow</resource></resources>")

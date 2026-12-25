@@ -3,7 +3,7 @@ The selected ACK producer rejects content that cannot fit the largest supported
 fixed ACK header and FCS before a receive exchange is accepted.
 
 %file: test.ned
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
 module AckOversizeHost {
     parameters: @networkNode;
     submodules:

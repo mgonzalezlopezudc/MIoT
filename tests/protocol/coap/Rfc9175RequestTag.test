@@ -6,8 +6,8 @@ tag > 8 octets -> 4.02, Request-Tag never echoed in responses,
 CoapClient useRequestTag automatic monotonic tagging, and serialization of untagged uploads.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -147,7 +147,7 @@ Define_ProtocolTest(coap_request_tag)
 EV << "coap_request_tag compiled\n";
 
 %file: TagClient.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple TagClient extends CoapClient
 {

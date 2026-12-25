@@ -19,10 +19,10 @@ stop/start. It is a contract fixture and does not claim production MAC support.
 #include "inet/common/lifecycle/ILifecycle.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/packet/Packet.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacDataRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacGetRequest.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacDataRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacGetRequest.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
 
 namespace inet {
 
@@ -826,8 +826,8 @@ Define_Module(ContractObserver);
 
 import inet.common.SimpleModule;
 import inet.common.scenario.ScenarioManager;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceProvider;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider;
 
 simple ContractProvider like IIeee802154MacServiceProvider
 {
@@ -870,7 +870,6 @@ network MacServiceContractTest
 
 [General]
 network = MacServiceContractTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 7us
 cmdenv-express-mode = true
 record-vector-results = false

@@ -4,11 +4,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-package inet.applications.coapdtls;
+package miot.applications.coapdtls;
 
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapServer;
 import inet.applications.contract.IApp;
-import inet.transportlayer.contract.IDtls;
+import miot.transportlayer.contract.IDtls;
 
 //
 // Compound CoAP-over-DTLS 1.3 server application (RFC 7252 Section 9, coaps://, UDP port 5684).

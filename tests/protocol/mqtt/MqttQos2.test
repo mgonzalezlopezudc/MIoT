@@ -4,7 +4,7 @@ The subscriber hands the payload onward exactly once before sending PUBREC.
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 
 %global:
 using namespace inet;
@@ -32,7 +32,7 @@ EV << "MQTT QoS 2 fixture compiled\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqtt.MqttTestNetwork
+network = miot.tests.mqtt.MqttTestNetwork
 seed-set = 0
 sim-time-limit = 4s
 *.broker.numApps = 1

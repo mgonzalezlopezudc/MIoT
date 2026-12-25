@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanContextAdvertisements.h"
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
+#include "miot/linklayer/lowpan/LowpanContextAdvertisements.h"
 
-#include "inet/linklayer/lowpan/LowpanHostRegistration.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanLayer.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanHostRegistration.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
@@ -47,8 +49,7 @@ void writeAddress(Ipv6NdOption& option, int offset, const Ipv6Address& address, 
 
 Ipv6NdOption *rawOption(int type, int length)
 {
-    auto option = new Ipv6NdOption();
-    option->setType(static_cast<Ipv6NdOptionTypes>(type));
+    auto option = new LowpanNdOption(type);
     option->setOptionLength(length);
     option->setPaddingBytesArraySize(length * 8 - 2);
     for (size_t i = 0; i < option->getPaddingBytesArraySize(); i++) option->setPaddingBytes(i, 0);
@@ -128,7 +129,7 @@ LowpanContextAdvertisements::Group LowpanContextAdvertisements::parse(const Ipv6
     // Parse ABRO first; option ordering has no association semantics.
     for (size_t i = 0; i < options.getOptionArraySize(); i++) {
         auto option = options.getOption(i);
-        if (int(option->getType()) != 35) continue;
+        if (getNdOptionType(option) != 35) continue;
         if (authoritative || option->getOptionLength() != 3 || option->getPaddingBytesArraySize() != 22)
             throw cRuntimeError("Malformed or duplicate native ABRO");
         authoritative = true;
@@ -145,7 +146,7 @@ LowpanContextAdvertisements::Group LowpanContextAdvertisements::parse(const Ipv6
     }
     for (size_t i = 0; i < options.getOptionArraySize(); i++) {
         auto option = options.getOption(i);
-        if (int(option->getType()) == 34) {
+        if (getNdOptionType(option) == 34) {
             int length = option->getOptionLength();
             if ((length != 2 && length != 3) || int(option->getPaddingBytesArraySize()) != length * 8 - 2)
                 throw cRuntimeError("Malformed native 6CO");
@@ -308,7 +309,7 @@ bool LowpanContextAdvertisements::accept(const Ipv6RouterAdvertisement& message,
 void LowpanContextAdvertisements::processAdvertisement(Packet *packet, const Ipv6RouterAdvertisement *message,
         NetworkInterface *interface, LowpanNativeLinkDomain *domain)
 {
-    Ieee802154Address native;
+    LowpanAddress native;
     auto addresses = packet->findTag<L3AddressInd>();
     bool valid = !message->isIncorrect() && !message->isIncomplete() && message->getCode() == 0 &&
         message->getChunkLength() == packet->getDataLength() && addresses &&
@@ -443,7 +444,7 @@ std::vector<LowpanContextAdvertisements::GroupKey> LowpanContextAdvertisements::
 }
 
 void LowpanContextAdvertisements::sendAdvertisements(NetworkInterface *interface, const Ipv6Address& destination,
-        const Ieee802154Address& nativeDestination)
+        const LowpanAddress& nativeDestination)
 {
     updateOrigin();
     auto keys = liveGroups();
@@ -461,7 +462,7 @@ void LowpanContextAdvertisements::sendAdvertisements(NetworkInterface *interface
     auto data = interface->getProtocolData<Ipv6InterfaceData>();
     auto source = data->getLinkLocalAddress();
     if (!boundary || !interface->isUp() || !data->getAdvSendAdvertisements() || source.isUnspecified() ||
-            !data->hasValidAddress(source, simTime()) || data->isTentativeAddress(source)) return;
+            !hasValidAddress(data, source, simTime()) || data->isTentativeAddress(source)) return;
     auto domain = boundary->getLinkDomain();
     for (const auto& key : keys) {
         auto message = makeShared<Ipv6RouterAdvertisement>();
@@ -476,7 +477,7 @@ void LowpanContextAdvertisements::sendAdvertisements(NetworkInterface *interface
         owner.appendCapabilities(message->getOptionsForUpdate(), *message, false, groups.at(key).authorityExtended);
         auto output = new Packet("native-context-advertisement");
         Icmpv6::insertChecksum(CHECKSUM_COMPUTED, message, output); output->insertAtFront(message);
-        auto request = output->addTag<Ieee802154AddressReq>();
+        auto request = output->addTag<LowpanAddressReq>();
         request->setSrcAddress(boundary->getLinkAddress()); request->setDestAddress(nativeDestination);
         request->setSrcPanId(domain->getPanId()); request->setDestPanId(domain->getPanId());
         owner.sendPacketToIpv6Module(output, destination, source, interface->getInterfaceId());
@@ -534,7 +535,7 @@ void LowpanContextAdvertisements::addressReady(NetworkInterface *interface)
     if (host || origin || !interface->isUp() || !dynamic_cast<LowpanNativeBoundary *>(interface->getSubmodule("boundary"))) return;
     auto data = interface->getProtocolData<Ipv6InterfaceData>();
     auto source = data->getLinkLocalAddress();
-    if (source.isUnspecified() || !data->hasValidAddress(source, simTime()) || data->isTentativeAddress(source)) return;
+    if (source.isUnspecified() || !hasValidAddress(data, source, simTime()) || data->isTentativeAddress(source)) return;
     auto& discovery = discoveries[interface->getInterfaceId()];
     if (discovery.attempts == 0 && !discovery.active) {
         discovery.active = true;
@@ -549,7 +550,7 @@ void LowpanContextAdvertisements::sendSolicitation(NetworkInterface *interface, 
     auto boundary = dynamic_cast<LowpanNativeBoundary *>(interface->getSubmodule("boundary"));
     auto data = interface->getProtocolData<Ipv6InterfaceData>();
     auto source = data->getLinkLocalAddress();
-    if (!boundary || !interface->isUp() || source.isUnspecified() || !data->hasValidAddress(source, simTime()) ||
+    if (!boundary || !interface->isUp() || source.isUnspecified() || !hasValidAddress(data, source, simTime()) ||
             data->isTentativeAddress(source)) { discovery.active = false; discovery.next = SIMTIME_MAX; return; }
     auto message = makeShared<Ipv6RouterSolicitation>();
     message->getOptionsForUpdate().appendOption(owner.createNativeLinkOption(boundary->getLinkAddress())); message->addChunkLength(B(16));

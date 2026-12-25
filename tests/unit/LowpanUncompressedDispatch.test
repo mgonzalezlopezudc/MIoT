@@ -3,9 +3,9 @@ RFC 4944 section 5.1 literal LOWPAN_IPV6 dispatch, independent byte decoding,
 invalid typed-header rejection and bounded dissector progress.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/lowpan/LowpanProtocolDissector.h"
+#include "miot/linklayer/lowpan/LowpanHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanProtocolDissector.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 using namespace inet;
 using namespace inet::lowpan;

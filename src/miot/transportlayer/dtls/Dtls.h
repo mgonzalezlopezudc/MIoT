@@ -8,10 +8,10 @@
 #include "inet/common/Protocol.h"
 #include "inet/common/lifecycle/OperationalBase.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
-#include "inet/transportlayer/contract/dtls/IDtls.h"
+#include "miot/transportlayer/contract/dtls/IDtls.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
-#include "inet/transportlayer/dtls/DtlsProcessingQueue.h"
-#include "inet/transportlayer/dtls/DtlsAssociation.h"
+#include "miot/transportlayer/dtls/DtlsProcessingQueue.h"
+#include "miot/transportlayer/dtls/DtlsAssociation.h"
 
 namespace inet::dtls {
 

@@ -6,14 +6,14 @@ transmission deadline: the first drops and the second delivers exactly once.
 %extraargs: -r 0..1
 
 %file: DomainCheck.cc
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/queueing/queue/PacketQueue.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameHeader_m.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 using namespace inet;
 using namespace inet::lowpan;
@@ -43,9 +43,9 @@ class DomainCheck : public cSimpleModule, public cListener
     virtual void handleMessage(cMessage *message) override
     {
         if (message->isSelfMessage()) {
-            Ieee802154AddressReq request;
+            LowpanAddressReq request;
             request.setSrcAddress(boundary->getLinkAddress());
-            request.setDestAddress(Ieee802154Address(!strcmp(message->getName(), "broadcast") ? "ffff" : "a123456789abcdef"));
+            request.setDestAddress(LowpanAddress(!strcmp(message->getName(), "broadcast") ? "ffff" : "a123456789abcdef"));
             request.setSrcPanId(boundary->getPanId());
             request.setDestPanId(boundary->getPanId());
             auto prepared = boundary->prepareTransmission(request);
@@ -58,9 +58,9 @@ class DomainCheck : public cSimpleModule, public cListener
         }
         else {
             auto packet = check_and_cast<Packet *>(message);
-            const auto& indication = packet->getTag<Ieee802154AddressInd>();
-            ASSERT(indication->getSrcAddress() == Ieee802154Address("0123456789abcdef"));
-            ASSERT(indication->getDestAddress() == Ieee802154Address(received == 0 ? "ffff" : "a123456789abcdef"));
+            const auto& indication = packet->getTag<LowpanAddressInd>();
+            ASSERT(indication->getSrcAddress() == LowpanAddress("0123456789abcdef"));
+            ASSERT(indication->getDestAddress() == LowpanAddress(received == 0 ? "ffff" : "a123456789abcdef"));
             ASSERT(indication->getSrcPanId() == 0x1234 && indication->getDestPanId() == 0x1234);
             ASSERT(!packet->findTag<MacAddressInd>() && !packet->findTag<MacAddressReq>());
             ASSERT(!packet->findTag<LowpanTransmissionReq>());
@@ -96,12 +96,12 @@ Define_Module(DomainCheck);
 }
 
 %file: test.ned
-import inet.linklayer.lowpan.LowpanNativeMac;
-import inet.linklayer.lowpan.LowpanNativeBoundary;
+import miot.linklayer.lowpan.LowpanNativeMac;
+import miot.linklayer.lowpan.LowpanNativeBoundary;
 import inet.networklayer.common.NetworkInterface;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
 import inet.queueing.queue.PacketQueue;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;

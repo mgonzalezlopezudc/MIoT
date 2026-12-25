@@ -4,7 +4,7 @@ Reject a truncated CONNECT, then decode a valid following datagram without conta
 
 %includes:
 #include "ProtocolTest.h"
-#include "inet/applications/mqttsn/MqttSnPacketSerializer.h"
+#include "miot/applications/mqttsn/MqttSnPacketSerializer.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -15,6 +15,7 @@ Reject a truncated CONNECT, then decode a valid following datagram without conta
 %file: WireApp.ned
 simple WireApp like inet.applications.contract.IApp {
     parameters:
+        @signal[validated](type=long);
         bool sender = default(false);
         @class(::inet::mqttsntest::WireApp);
     gates:
@@ -23,7 +24,7 @@ simple WireApp like inet.applications.contract.IApp {
 }
 
 %file: WireApp.cc
-#include "inet/applications/mqttsn/MqttSnPacketSerializer.h"
+#include "miot/applications/mqttsn/MqttSnPacketSerializer.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -81,7 +82,7 @@ EV << "MQTT-SN wire fixture\n";
 
 %inifile: omnetpp.ini
 [General]
-network = inet.tests.mqtt.MqttTestNetwork
+network = miot.tests.mqtt.MqttTestNetwork
 seed-set = 0
 sim-time-limit = 3s
 *.publisher.numApps = 1

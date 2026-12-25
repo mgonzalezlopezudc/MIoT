@@ -9,8 +9,8 @@ valid byte packet is delivered with fresh receiver dispatch and interface metada
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
 using namespace inet;
 using namespace inet::lowpan;
@@ -62,9 +62,9 @@ class DomainCheck : public cSimpleModule, public cListener
         if (variant == 4) bytes.resize(12);
         if (!bytes.empty()) packet->insertAtBack(makeShared<BytesChunk>(bytes));
         if (variant != 5) {
-            auto ind = packet->addTag<Ieee802154AddressInd>();
-            ind->setSrcAddress(Ieee802154Address(variant == 8 ? "ffff" : "a123456789abcdef"));
-            ind->setDestAddress(Ieee802154Address(variant == 7 ? "1111222233334444" : "0123456789abcdef"));
+            auto ind = packet->addTag<LowpanAddressInd>();
+            ind->setSrcAddress(LowpanAddress(variant == 8 ? "ffff" : "a123456789abcdef"));
+            ind->setDestAddress(LowpanAddress(variant == 7 ? "1111222233334444" : "0123456789abcdef"));
             ind->setSrcPanId(variant == 6 ? 7 : 4660);
             ind->setDestPanId(4660);
         }
@@ -83,13 +83,13 @@ Define_Module(DomainCheck);
 }
 
 %file: test.ned
-import inet.linklayer.lowpan.LowpanCompatibilityMac;
-import inet.linklayer.lowpan.LowpanLayer;
-import inet.linklayer.lowpan.LowpanCompatibilityBoundary;
+import miot.linklayer.lowpan.LowpanCompatibilityMac;
+import miot.linklayer.lowpan.LowpanLayer;
+import miot.linklayer.lowpan.LowpanCompatibilityBoundary;
 import inet.networklayer.common.NetworkInterface;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
 import inet.queueing.queue.PacketQueue;
-import inet.linklayer.lowpan.LowpanLinkDomain;
+import miot.linklayer.lowpan.LowpanLinkDomain;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;

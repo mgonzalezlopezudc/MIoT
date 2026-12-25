@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-package inet.physicallayer.wireless.ieee802154.packetlevel;
+package miot.physicallayer.wireless.ieee802154.packetlevel;
+
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
 
 // Selected packet-level O-QPSK profile. The service provider owns turnaround/CCA timing.
 module Ieee802154StandardRadio extends Ieee802154NarrowbandRadio

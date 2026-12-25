@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.applications.dtlsapp;
+package miot.applications.dtlsapp;
 
 import inet.common.SimpleModule;
 

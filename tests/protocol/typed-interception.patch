@@ -1,0 +1,31 @@
+diff --git a/tests/protocol/lib/InterceptionRules.cc b/tests/protocol/lib/InterceptionRules.cc
+index 0b4adae0d9..8a5e126f4a 100644
+--- a/tests/protocol/lib/InterceptionRules.cc
++++ b/tests/protocol/lib/InterceptionRules.cc
+@@ -83,6 +83,8 @@ InterceptionRules::Rule *InterceptionRules::select(const Frame& frame)
+         }
+         if (interception.minimumBytes > 0 && packet->getByteLength() < interception.minimumBytes)
+             continue;
++        if (interception.packetPredicate && !interception.packetPredicate(packet))
++            continue;
+         // A rule counts frames, not receptions.
+         if (frame.frameId < 0 || frame.frameId != rule.lastFrameId) {
+             rule.numSelected++;
+diff --git a/tests/protocol/lib/ProtocolTest.h b/tests/protocol/lib/ProtocolTest.h
+index 1816ab81a8..59cfccc582 100644
+--- a/tests/protocol/lib/ProtocolTest.h
++++ b/tests/protocol/lib/ProtocolTest.h
+@@ -119,6 +119,7 @@ class INET_API Interception
+   public:
+     std::string tapName;          // tap module name (a sibling of the tester)
+     std::string matchExpression;  // PacketFilter expression over the dissected frame
++    std::function<bool(const Packet *)> packetPredicate; // typed inspection, AND with the expression
+     long minimumBytes = 0;        // also require the (inner) frame to be at least this big
+     std::string fromNode;         // the frame comes from this node; "" = any
+     std::string toNode;           // the frame goes to this node; "" = any
+@@ -139,4 +140,5 @@ class INET_API Interception
+     Interception& filterPacket(const char *expr) { matchExpression = expr; return *this; }
++    Interception& filterPacket(std::function<bool(const Packet *)> predicate) { packetPredicate = std::move(predicate); return *this; }
+     Interception& minBytes(long n) { minimumBytes = n; return *this; }
+     Interception& nth(int k) { occurrence = k; return *this; }
+     // Act on the k-th match and on every match after it. A rule that must remove a segment

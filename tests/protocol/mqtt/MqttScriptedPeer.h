@@ -2,7 +2,7 @@
 #ifndef __INET_MQTTSCRIPTEDPEER_H
 #define __INET_MQTTSCRIPTEDPEER_H
 #include "TcpTestApp.h"
-#include "inet/applications/mqtt/MqttConnection.h"
+#include "miot/applications/mqtt/MqttConnection.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include <functional>
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
-#include "inet/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanNativeMac.h"
 #include "inet/common/ModuleAccess.h"
 namespace inet { namespace lowpan {
 Define_Module(LowpanNativeBoundary);
@@ -36,9 +36,9 @@ void LowpanNativeBoundary::dropRefusedPacket(Packet *packet)
     handlePushPacketProcessed(packet, inputGate, false);
     dropPacket(packet, reason);
 }
-Ieee802154Address LowpanNativeBoundary::getLinkAddress() const { return domain->getPeer(networkInterface).address; }
+LowpanAddress LowpanNativeBoundary::getLinkAddress() const { return domain->getPeer(networkInterface).address; }
 uint16_t LowpanNativeBoundary::getPanId() const { return domain->getPanId(); }
-const Ieee802154Address *LowpanNativeBoundary::resolveNeighbor(const Ipv6Address& nextHop) const
+const LowpanAddress *LowpanNativeBoundary::resolveNeighbor(const Ipv6Address& nextHop) const
 {
     return domain->resolveNeighbor(networkInterface->getId(), nextHop);
 }
@@ -49,7 +49,7 @@ void LowpanNativeBoundary::handleMessage(cMessage *message)
         return;
     }
     auto packet = check_and_cast<Packet *>(message);
-    packet->getTag<Ieee802154AddressInd>(); // Native MAC owns decoded receive metadata.
+    packet->getTag<LowpanAddressInd>(); // Native MAC owns decoded receive metadata.
     send(packet, "upperLayerOut");
 }
 } }

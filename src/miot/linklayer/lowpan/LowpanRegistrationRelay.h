@@ -2,7 +2,8 @@
 #ifndef __INET_LOWPANREGISTRATIONRELAY_H
 #define __INET_LOWPANREGISTRATIONRELAY_H
 
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
 #include <optional>
 
 namespace inet { namespace lowpan {
@@ -37,7 +38,7 @@ class INET_API LowpanRegistrationRelay
     void scheduleTimer();
     void sendRequest(const Key& key);
     void complete(const Key& key, int status);
-    void removeMatchingRegistration(const Key& key, const Ieee802154Address& requestedOwner);
+    void removeMatchingRegistration(const Key& key, const LowpanAddress& requestedOwner);
     bool hasValidOptions(const Packet *packet, b offset) const;
     void processExtendedRegistration(const Key& key, const Registration& requested, const Ipv6NdOption& aro,
             const Ipv6Address& replyAddress);

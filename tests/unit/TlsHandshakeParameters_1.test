@@ -3,7 +3,7 @@ Selected DTLS 1.3 handshake offer compatibility and retry-key-share selection.
 
 %includes:
 #include "../DtlsTestAssertions.h"
-#include "inet/transportlayer/tls/TlsHandshakeParameters.h"
+#include "miot/transportlayer/tls/TlsHandshakeParameters.h"
 
 using namespace inet::tls;
 

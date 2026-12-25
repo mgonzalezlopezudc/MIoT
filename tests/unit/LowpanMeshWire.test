@@ -3,11 +3,11 @@ Independent RFC4944 Mesh/BC0 bytes, all V/F widths, direct/deep hop forms,
 canonical address octets, retained deep form and every positive truncation.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanMeshHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanBroadcastHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocolDissector.h"
-#include "inet/linklayer/lowpan/LowpanProtocolPrinter.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanMeshHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanBroadcastHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanProtocolDissector.h"
+#include "miot/linklayer/lowpan/LowpanProtocolPrinter.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 using namespace inet;
@@ -40,8 +40,8 @@ for (const auto& bytes : vectors) {
     Packet input("literal", makeShared<BytesChunk>(bytes));
     auto header = input.peekAtFront<LowpanMeshHeader>();
     bool shortSource = bytes[0] & 0x20, shortFinal = bytes[0] & 0x10;
-    ASSERT(header->getOriginator() == Ieee802154Address(shortSource ? "1234" : "0102030405060708"));
-    ASSERT(header->getFinalDestination() == Ieee802154Address(shortFinal ?
+    ASSERT(header->getOriginator() == LowpanAddress(shortSource ? "1234" : "0102030405060708"));
+    ASSERT(header->getFinalDestination() == LowpanAddress(shortFinal ?
         (bytes.back() == 0xff ? "ffff" : "abcd") : "a1a2a3a4a5a6a7a8"));
     ASSERT(header->getDeepHops() == ((bytes[0] & 15) == 15));
     ASSERT(header->getHopsLeft() == (header->getDeepHops() ? bytes[1] : 2));

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanCompatibilityMac.h"
+#include "miot/linklayer/lowpan/LowpanCompatibilityMac.h"
 
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
 #include "inet/linklayer/ieee802154/Ieee802154MacHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
-#include "inet/linklayer/lowpan/LowpanRadioProfile.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanRadioProfile.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/physicallayer/wireless/common/base/packetlevel/FlatRadioBase.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/physicallayer/wireless/ieee802154/packetlevel/Ieee802154NarrowbandTransmitter.h"
@@ -24,7 +24,7 @@ void LowpanCompatibilityMac::handleStartOperation(LifecycleOperation *operation)
 
 void LowpanCompatibilityMac::initialize(int stage)
 {
-    Ieee802154Mac::initialize(stage);
+    LowpanPayloadMac::initialize(stage);
     if (stage == INITSTAGE_LOCAL) {
         domain = getModuleFromPar<LowpanLinkDomain>(par("linkDomainModule"), this);
         maxLowerDeliveryLifetime = par("maxLowerDeliveryLifetime");
@@ -61,7 +61,7 @@ void LowpanCompatibilityMac::configureNetworkInterface()
 {
     Ieee802154Mac::configureNetworkInterface();
     const auto& address = domain->getPeer(networkInterface).address;
-    if (address.getMode() != Ieee802154Address::EXTENDED)
+    if (address.getMode() != LowpanAddress::EXTENDED)
         throw cRuntimeError("Static LoWPAN interfaces require an extended native address");
     // RFC 4944 section 6: derive the IPv6 IID from native EUI-64, never its alias.
     uint64_t iid = address.getInt() ^ UINT64_C(0x0200000000000000);
@@ -69,7 +69,7 @@ void LowpanCompatibilityMac::configureNetworkInterface()
     networkInterface->setProtocol(&lowpanProtocol);
 }
 
-Ptr<const LowpanTransmissionReq> LowpanCompatibilityMac::prepareTransmission(const Ieee802154AddressReq& request) const
+Ptr<const LowpanTransmissionReq> LowpanCompatibilityMac::prepareTransmission(const LowpanAddressReq& request) const
 {
     if (!isNativeRequestValid(request))
         throw cRuntimeError("LoWPAN transmission request differs from immutable compatibility domain");
@@ -92,10 +92,10 @@ void LowpanCompatibilityMac::encapsulate(Packet *packet)
     auto legacyRequest = packet->addTagIfAbsent<MacAddressReq>();
     legacyRequest->setSrcAddress(domain->getPeer(networkInterface).alias);
     legacyRequest->setDestAddress(resolveAlias(request->getDestAddress()));
-    Ieee802154Mac::encapsulate(packet);
+    LowpanPayloadMac::encapsulate(packet);
 }
 
-bool LowpanCompatibilityMac::isNativeRequestValid(const Ieee802154AddressReq& request) const
+bool LowpanCompatibilityMac::isNativeRequestValid(const LowpanAddressReq& request) const
 {
     const auto& peer = domain->getPeer(networkInterface);
     return request.getSrcAddress() == peer.address && networkInterface->getMacAddress() == peer.alias &&
@@ -103,7 +103,7 @@ bool LowpanCompatibilityMac::isNativeRequestValid(const Ieee802154AddressReq& re
         (request.getDestAddress().isBroadcast() || domain->getAddressMap().findAlias(request.getDestAddress()));
 }
 
-MacAddress LowpanCompatibilityMac::resolveAlias(const Ieee802154Address& address) const
+MacAddress LowpanCompatibilityMac::resolveAlias(const LowpanAddress& address) const
 {
     return address.isBroadcast() ? MacAddress::BROADCAST_ADDRESS : *domain->getAddressMap().findAlias(address);
 }

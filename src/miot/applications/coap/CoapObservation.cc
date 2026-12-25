@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-#include "inet/applications/coap/CoapObservation.h"
+#include "miot/applications/coap/CoapObservation.h"
 
 namespace inet {
 namespace coap {

@@ -6,8 +6,8 @@ queue head, queue capacity rejection (64), PROBING_RATE delay after failure,
 and full MID reservation defer until expiry.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -158,7 +158,7 @@ Define_ProtocolTest(coap_congestion_admission)
 EV << "coap_congestion_admission compiled\n";
 
 %file: CongestionTestClient.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple CongestionTestClient extends CoapClient
 {

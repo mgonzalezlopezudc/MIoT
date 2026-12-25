@@ -11,12 +11,12 @@ the ns-3.45 reference BER vectors and an independent-bit mathematical oracle.
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardTransmission.h"
+#include "miot/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardTransmission.h"
 #include "inet/physicallayer/wireless/ieee802154/packetlevel/errormodel/Ieee802154ErrorModel.h"
 #include "inet/physicallayer/wireless/common/base/packetlevel/ReceptionBase.h"
 #include "inet/physicallayer/wireless/common/base/packetlevel/SnirBase.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
-#include "inet/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceProvider.h"
+#include "miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.h"
 
 namespace inet {
 using namespace physicallayer;
@@ -123,9 +123,9 @@ Define_Module(ExternalPhyExercise);
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.common.medium.RadioMedium;
-import inet.physicallayer.wireless.ieee802154.Ieee802154PhyService;
-import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
-import inet.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
+import miot.physicallayer.wireless.ieee802154.Ieee802154PhyService;
+import miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio;
+import miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient;
 simple ExternalPhyExercise extends SimpleModule like IIeee802154PhyServiceClient
 {
     parameters: @class(::inet::ExternalPhyExercise); string providerModule;

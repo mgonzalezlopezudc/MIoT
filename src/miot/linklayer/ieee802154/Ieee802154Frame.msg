@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 import inet.common.packet.chunk.Chunk;
-import inet.linklayer.ieee802154.Ieee802154Address;
+import miot.linklayer.ieee802154.Ieee802154Address;
 namespace inet;
 
 // Complete selected O-QPSK MPDU. No upper protocol number is carried on wire.

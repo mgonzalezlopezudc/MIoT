@@ -9,7 +9,7 @@ only captured bytes, never zero-filled bytes fabricated up to orig_len.
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/recorder/PcapReader.h"
 #include "inet/common/packet/recorder/PcapWriter.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 using namespace inet;
 
 %activity:

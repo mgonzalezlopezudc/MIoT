@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-#include "inet/physicallayer/wireless/ieee802154/Ieee802154EnergyObservation.h"
+#include "miot/physicallayer/wireless/ieee802154/Ieee802154EnergyObservation.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarNoise.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarReceptionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IAntenna.h"

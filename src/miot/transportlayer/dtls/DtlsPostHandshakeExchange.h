@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "inet/transportlayer/dtls/DtlsHandshakeFlight.h"
+#include "miot/transportlayer/dtls/DtlsHandshakeFlight.h"
 
 namespace inet::dtls {
 

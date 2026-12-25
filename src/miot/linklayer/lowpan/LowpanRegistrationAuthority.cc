@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanRegistrationAuthority.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
+#include "miot/linklayer/lowpan/LowpanRegistrationAuthority.h"
 
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
 #include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
@@ -45,7 +47,7 @@ bool LowpanRegistrationAuthority::isLocalAuthorityAddress(const Ipv6Address& add
     for (int i = 0; i < owner.ift->getNumInterfaces(); i++) {
         auto interface = owner.ift->getInterface(i);
         auto data = interface->findProtocolData<Ipv6InterfaceData>();
-        if (interface->isUp() && data && data->hasValidAddress(address, simTime()) && !data->isTentativeAddress(address))
+        if (interface->isUp() && data && hasValidAddress(data, address, simTime()) && !data->isTentativeAddress(address))
             return true;
     }
     return false;
@@ -95,7 +97,7 @@ int LowpanRegistrationAuthority::checkRegistration(const Ipv6Address& address,
     uint64_t ownerValue = 0;
     for (auto byte : requestedOwner)
         ownerValue = (ownerValue << 8) | byte;
-    auto nativeOwner = Ieee802154Address(Ieee802154Address::EXTENDED, ownerValue);
+    auto nativeOwner = LowpanAddress(LowpanAddress::EXTENDED, ownerValue);
     // In the combined 6LBR model, a withdrawn DAD lease does not invalidate an
     // independently live local NCE. Consult it without changing it from DAR.
     for (const auto& registration : owner.registrations)

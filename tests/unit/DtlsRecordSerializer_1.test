@@ -8,11 +8,11 @@ DTLS record headers round-trip and malformed handshake fragment rejection.
 #include "inet/common/packet/chunk/ByteCountChunk.h"
 #include "inet/common/packet/chunk/EncryptedChunk.h"
 #include "inet/common/TimeTag_m.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
-#include "inet/transportlayer/dtls/DtlsRecordProtection.h"
-#include "inet/transportlayer/dtls/DtlsRecordState.h"
-#include "inet/transportlayer/dtls/DtlsProtocolDissector.h"
-#include "inet/transportlayer/tls/TlsHandshakeParameters.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/DtlsRecordProtection.h"
+#include "miot/transportlayer/dtls/DtlsRecordState.h"
+#include "miot/transportlayer/dtls/DtlsProtocolDissector.h"
+#include "miot/transportlayer/tls/TlsHandshakeParameters.h"
 
 using namespace inet;
 using namespace inet::dtls;

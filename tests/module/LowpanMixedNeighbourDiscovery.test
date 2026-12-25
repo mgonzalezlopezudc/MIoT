@@ -4,7 +4,7 @@ native addresses are immediately permanent and no native ND radio traffic is emi
 
 %file: ExchangeCheck.cc
 #include "inet/common/InitStages.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 using namespace inet;
@@ -50,7 +50,7 @@ Define_Module(ExchangeCheck);
 
 %file: test.ned
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanLinkDomain;
+import miot.linklayer.lowpan.LowpanLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple ExchangeCheck
 {

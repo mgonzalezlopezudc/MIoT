@@ -4,12 +4,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-#include "inet/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapClient.h"
 
 #include <cctype>
 #include <cstdlib>
 
-#include "inet/applications/coap/CoapHeaderSerializer.h"
+#include "miot/applications/coap/CoapHeaderSerializer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 
 namespace inet {

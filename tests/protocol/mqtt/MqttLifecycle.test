@@ -26,7 +26,7 @@ Define_ProtocolTestProgram()
 EV << "MQTT lifecycle fixture compiled\n";
 
 %file: test.ned
-import inet.tests.mqtt.MqttTestNetwork;
+import miot.tests.mqtt.MqttTestNetwork;
 import inet.common.scenario.ScenarioManager;
 network MqttLifecycleNetwork extends MqttTestNetwork {
     submodules:

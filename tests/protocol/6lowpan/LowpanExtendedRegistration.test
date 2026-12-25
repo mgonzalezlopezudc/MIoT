@@ -6,6 +6,8 @@ binding, parallel locations/removal, reachability and legacy interoperation are 
 %extraargs: -r 0..12
 
 %file: ExtendedCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -14,10 +16,10 @@ binding, parallel locations/removal, reachability and legacy interoperation are 
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
@@ -50,9 +52,9 @@ class ExtendedCheck : public cSimpleModule, public cListener
     simtime_t savedExpiry,firstExpiry;
     Ipv6Address a{"2001:db8:10::a"},b{"2001:db8:10::b"},c{"2001:db8:10::c"},d{"2001:db8:10::d"},e{"2001:db8:10::e"};
     Ipv6Address authority{"2001:db8:3::30"},source[2]{Ipv6Address("2001:db8:1::10"),Ipv6Address("2001:db8:2::20")};
-    Ieee802154Address peer(int node,bool alternate=false) const {return Ieee802154Address(Ieee802154Address::EXTENDED,UINT64_C(0x0011223344556601)+(alternate?16:2*node));}
-    Ieee802154Address server(int node) const {return Ieee802154Address(Ieee802154Address::EXTENDED,UINT64_C(0x0011223344556602)+2*node);}
-    Ipv6Address local(Ieee802154Address value) const {auto iid=value.getInt()^UINT64_C(0x0200000000000000);return Ipv6Address(0xfe800000,0,iid>>32,uint32_t(iid));}
+    LowpanAddress peer(int node,bool alternate=false) const {return LowpanAddress(LowpanAddress::EXTENDED,UINT64_C(0x0011223344556601)+(alternate?16:2*node));}
+    LowpanAddress server(int node) const {return LowpanAddress(LowpanAddress::EXTENDED,UINT64_C(0x0011223344556602)+2*node);}
+    Ipv6Address local(LowpanAddress value) const {auto iid=value.getInt()^UINT64_C(0x0200000000000000);return Ipv6Address(0xfe800000,0,iid>>32,uint32_t(iid));}
     std::vector<uint8_t> ownerBytes(const Input& input) const {
         std::vector<uint8_t> result;
         if(input.legacy || input.sameEui){auto value=peer(input.node,input.owner==2).getInt();for(int i=7;i>=0;i--)result.push_back(value>>(8*i));}
@@ -71,8 +73,8 @@ class ExtendedCheck : public cSimpleModule, public cListener
     void bootstrap(double time,int node,bool alternate=false){Input input{node,local(peer(node,alternate)),10+node,16,240,1,0};input.r=false;input.alternate=alternate;add(time,input);}
     void sendNative(int node,bool alternate,const Ipv6Address& from,const Ipv6Address& to,const std::vector<uint8_t>& body,const char *name,bool direct=false){
         auto packet=new Packet(name,makeShared<BytesChunk>(ipv6(checksum(body,from,to),from,to)));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);
-        if(direct){packet->setSchedulingPriority(scenario==7?-20:20);packet->addTag<InterfaceInd>()->setInterfaceId(nic[node]->getInterfaceId());auto native=packet->addTag<Ieee802154AddressInd>();native->setSrcAddress(peer(node,alternate));native->setDestAddress(server(node));native->setSrcPanId(4660+node);native->setDestPanId(4660+node);sendDirect(packet,getModuleByPath(node<2?("^.lr["+std::to_string(node)+"].ipv6.ipv6").c_str():"^.authority.ipv6.ipv6")->gate("queueIn")->getPathStartGate());return;}
-        auto request=packet->addTag<Ieee802154AddressReq>();request->setSrcAddress(peer(node,alternate));request->setDestAddress(server(node));request->setSrcPanId(4660+node);request->setDestPanId(4660+node);int index=alternate?4:node;sendDirect(packet,getModuleByPath(("^.peer["+std::to_string(index)+"].nic").c_str())->gate("upperLayerIn"));
+        if(direct){packet->setSchedulingPriority(scenario==7?-20:20);packet->addTag<InterfaceInd>()->setInterfaceId(nic[node]->getInterfaceId());auto native=packet->addTag<LowpanAddressInd>();native->setSrcAddress(peer(node,alternate));native->setDestAddress(server(node));native->setSrcPanId(4660+node);native->setDestPanId(4660+node);sendDirect(packet,getModuleByPath(node<2?("^.lr["+std::to_string(node)+"].ipv6.ipv6").c_str():"^.authority.ipv6.ipv6")->gate("queueIn")->getPathStartGate());return;}
+        auto request=packet->addTag<LowpanAddressReq>();request->setSrcAddress(peer(node,alternate));request->setDestAddress(server(node));request->setSrcPanId(4660+node);request->setDestPanId(4660+node);int index=alternate?4:node;sendDirect(packet,getModuleByPath(("^.peer["+std::to_string(index)+"].nic").c_str())->gate("upperLayerIn"));
     }
     void inject(const Input& input){
         auto from=input.source.isUnspecified()?(input.legacy?input.target:local(peer(input.node,input.alternate))):input.source;
@@ -123,7 +125,7 @@ class ExtendedCheck : public cSimpleModule, public cListener
         if(type==157){ASSERT(ip->getHopLimit()==63);authorityDar++;}else{dac++;auto value=packet->peekDataAt<Ipv6DuplicateAddressHeader>(B(40));confirmations[{value->getRegisteredAddress(),value->getTransactionId(),value->getStatus(),int(ip->getDestAddress().words()[3])}]++;}
     }
     void handleMessage(cMessage *message) override {
-        if(!message->isSelfMessage()){auto packet=check_and_cast<Packet *>(message);int peerIndex=message->getArrivalGate()->getIndex();auto ip=packet->popAtFront<Ipv6Header>();if(ip->getProtocolId()==IP_PROT_UDP){dataReceived++;delete packet;return;}if(ip->getProtocolId()!=IP_PROT_IPv6_ICMP){delete packet;return;}auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(packet));auto header=packet->peekAtFront<Icmpv6Header>();if(header->getType()==133 || header->getType()==134){auto rsHeader=dynamic_cast<const Ipv6RouterSolicitation *>(header.get());auto raHeader=dynamic_cast<const Ipv6RouterAdvertisement *>(header.get());auto& options=rsHeader?rsHeader->getOptions():raHeader->getOptions();int flags=0,abro=0;for(size_t i=0;i<options.getOptionArraySize();i++){auto option=options.getOption(i);if(int(option->getType())==36)flags=uint8_t(option->getPaddingBytes(1));if(int(option->getType())==35)abro++;}ASSERT((flags&2)!=0 || (scenario==9 && rsHeader));if(scenario==9 && rsHeader)ASSERT(flags==0);if(rsHeader){ASSERT(!(flags&32));rs++;}else{ra++;if(scenario==10 && simTime()>SimTime(3))ASSERT(abro==1 && (flags&32));}delete packet;return;}ASSERT(header->getType()==136);auto reply=packet->peekAtFront<Ipv6NeighbourAdvertisement>();const Ipv6NdOption *option=nullptr;for(size_t i=0;i<reply->getOptions().getOptionArraySize();i++)if(int(reply->getOptions().getOption(i)->getType())==33)option=reply->getOptions().getOption(i);ASSERT(option);int status=uint8_t(option->getPaddingBytes(0)),tid=uint8_t(option->getPaddingBytes(3)),lifetime=(uint8_t(option->getPaddingBytes(4))<<8)|uint8_t(option->getPaddingBytes(5));std::vector<uint8_t> rovr;for(size_t i=6;i<option->getPaddingBytesArraySize();i++)rovr.push_back(uint8_t(option->getPaddingBytes(i)));bool matched=false;for(auto& entry:wanted){auto& in=entry.input;int expectedPeer=in.legacy && in.status!=0 && in.owner==2?4:in.alternate?4:in.node;if(!entry.seen && peerIndex==expectedPeer && status==in.status && tid==(in.legacy?0:in.tid) && lifetime==in.lifetime && rovr==ownerBytes(in) && simTime()>=entry.first && simTime()<entry.last){ASSERT(reply->getSolicitedFlag());ASSERT(reply->getTargetAddress()==(in.legacy?local(server(in.node)):in.target));ASSERT(ip->getSrcAddress()==local(server(in.node)) && ip->getHopLimit()==255);ASSERT(ip->getDestAddress()==(in.legacy?(in.status==0?in.target:local(peer(in.node,in.owner==2))):(in.source.isUnspecified()?local(peer(in.node,in.alternate)):in.source)));ASSERT((uint8_t(option->getPaddingBytes(2))&0xfd)==1 && bool(uint8_t(option->getPaddingBytes(2))&2)==(in.legacy?true:in.r));ASSERT(uint8_t(option->getPaddingBytes(1))==(in.legacy?0:in.opaque));entry.seen=true;matched=true;break;}}
+        if(!message->isSelfMessage()){auto packet=check_and_cast<Packet *>(message);int peerIndex=message->getArrivalGate()->getIndex();auto ip=packet->popAtFront<Ipv6Header>();if(ip->getProtocolId()==IP_PROT_UDP){dataReceived++;delete packet;return;}if(ip->getProtocolId()!=IP_PROT_IPv6_ICMP){delete packet;return;}auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(packet));auto header=packet->peekAtFront<Icmpv6Header>();if(header->getType()==133 || header->getType()==134){auto rsHeader=dynamic_cast<const Ipv6RouterSolicitation *>(header.get());auto raHeader=dynamic_cast<const Ipv6RouterAdvertisement *>(header.get());auto& options=rsHeader?rsHeader->getOptions():raHeader->getOptions();int flags=0,abro=0;for(size_t i=0;i<options.getOptionArraySize();i++){auto option=options.getOption(i);if(getNdOptionType(option)==36)flags=uint8_t(option->getPaddingBytes(1));if(getNdOptionType(option)==35)abro++;}ASSERT((flags&2)!=0 || (scenario==9 && rsHeader));if(scenario==9 && rsHeader)ASSERT(flags==0);if(rsHeader){ASSERT(!(flags&32));rs++;}else{ra++;if(scenario==10 && simTime()>SimTime(3))ASSERT(abro==1 && (flags&32));}delete packet;return;}ASSERT(header->getType()==136);auto reply=packet->peekAtFront<Ipv6NeighbourAdvertisement>();const Ipv6NdOption *option=nullptr;for(size_t i=0;i<reply->getOptions().getOptionArraySize();i++)if(getNdOptionType(reply->getOptions().getOption(i))==33)option=reply->getOptions().getOption(i);ASSERT(option);int status=uint8_t(option->getPaddingBytes(0)),tid=uint8_t(option->getPaddingBytes(3)),lifetime=(uint8_t(option->getPaddingBytes(4))<<8)|uint8_t(option->getPaddingBytes(5));std::vector<uint8_t> rovr;for(size_t i=6;i<option->getPaddingBytesArraySize();i++)rovr.push_back(uint8_t(option->getPaddingBytes(i)));bool matched=false;for(auto& entry:wanted){auto& in=entry.input;int expectedPeer=in.legacy && in.status!=0 && in.owner==2?4:in.alternate?4:in.node;if(!entry.seen && peerIndex==expectedPeer && status==in.status && tid==(in.legacy?0:in.tid) && lifetime==in.lifetime && rovr==ownerBytes(in) && simTime()>=entry.first && simTime()<entry.last){ASSERT(reply->getSolicitedFlag());ASSERT(reply->getTargetAddress()==(in.legacy?local(server(in.node)):in.target));ASSERT(ip->getSrcAddress()==local(server(in.node)) && ip->getHopLimit()==255);ASSERT(ip->getDestAddress()==(in.legacy?(in.status==0?in.target:local(peer(in.node,in.owner==2))):(in.source.isUnspecified()?local(peer(in.node,in.alternate)):in.source)));ASSERT((uint8_t(option->getPaddingBytes(2))&0xfd)==1 && bool(uint8_t(option->getPaddingBytes(2))&2)==(in.legacy?true:in.r));ASSERT(uint8_t(option->getPaddingBytes(1))==(in.legacy?0:in.opaque));entry.seen=true;matched=true;break;}}
             if(!matched && status==3){for(const auto& in:issued)if(!in.legacy && in.target==reply->getTargetAddress() && ownerBytes(in)==rovr && in.tid==tid){ASSERT(!reply->getSolicitedFlag());matched=true;moved++;break;}}ASSERT(matched);delete packet;return;}
         int kind=message->getKind();delete message;if(kind>=1000){inject(inputs.at(kind-1000));return;}if(kind==999){endSimulation();return;}
         if(kind==1){ASSERT(route(0,a) && binding(0,a));data(0,a);checks++;}if(kind==2){ASSERT(!route(0,a) && binding(0,a));checks++;}if(kind==3){ASSERT(route(0,a) && binding(0,a));checks++;}
@@ -153,8 +155,8 @@ import inet.node.inet.Router;
 import inet.networklayer.configurator.ipv6.Ipv6NetworkConfigurator;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 import inet.common.scenario.ScenarioManager;
 simple ExtendedCheck {parameters:int scenario;gates:input in[5];}
@@ -231,7 +233,8 @@ seed-set=0
 *.domain[3].config=xml("<domain><peer interface='peer[3].nic' native='0011223344556607'/><peer interface='authority.wlan[1]' native='0011223344556608'/></domain>")
 **.ipv6.configurator.networkConfiguratorModule="configurator"
 *.configurator.assignAddressesToHosts=false
-*.configurator.config=xml("<config><interface hosts='lr[0]' names='eth0' address='2001:db8:1::10' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='lr[1]' names='eth0' address='2001:db8:2::20' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='transit' names='eth0' address='2001:db8:1::1' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='transit' names='eth1' address='2001:db8:2::1' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='transit' names='eth2' address='2001:db8:3::1' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='authority' names='eth0' address='2001:db8:3::30' advValidLifetime='120' advPreferredLifetime='60'/></config>")
+# Reapply the zero DAD count when INET recreates the interface on restart.
+*.configurator.config=xml("<config><interface hosts='lr[0]' names='eth0' dupAddrDetectTransmits='0' address='2001:db8:1::10' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='lr[1]' names='eth0' address='2001:db8:2::20' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='transit' names='eth0' address='2001:db8:1::1' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='transit' names='eth1' address='2001:db8:2::1' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='transit' names='eth2' address='2001:db8:3::1' advValidLifetime='120' advPreferredLifetime='60'/><interface hosts='authority' names='eth0' address='2001:db8:3::30' advValidLifetime='120' advPreferredLifetime='60'/></config>")
 **.ipv6.neighbourDiscovery.dupAddrDetectTransmits=0
 **.ipv6.neighbourDiscovery.routerBootupTime=0s
 **.ipv6.neighbourDiscovery.hostBootupTime=0s

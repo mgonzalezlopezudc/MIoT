@@ -2,9 +2,10 @@
 #ifndef __INET_LOWPANREGISTRATIONAUTHORITY_H
 #define __INET_LOWPANREGISTRATIONAUTHORITY_H
 
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
-#include "inet/linklayer/lowpan/LowpanRegistrationInfo.h"
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/lowpan/LowpanRegistrationInfo.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddress.h"
 #include <array>
 
 namespace inet {
@@ -19,7 +20,7 @@ class INET_API LowpanRegistrationAuthority
     using LocationKey = std::pair<int, Ipv6Address>; // native interface/source or -1/routed registrar
     struct Location {
         LowpanRegistrationInfo info;
-        Ieee802154Address nativePeer;
+        LowpanAddress nativePeer;
         Ipv6Address replySource;
         simtime_t validUntil;
         simtime_t removalUntil;

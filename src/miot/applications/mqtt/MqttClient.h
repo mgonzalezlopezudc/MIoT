@@ -2,8 +2,8 @@
 #ifndef __INET_MQTTCLIENT_H
 #define __INET_MQTTCLIENT_H
 #include "inet/applications/base/ApplicationBase.h"
-#include "inet/applications/mqtt/MqttConnection.h"
-#include "inet/applications/mqtt/MqttSession.h"
+#include "miot/applications/mqtt/MqttConnection.h"
+#include "miot/applications/mqtt/MqttSession.h"
 
 namespace inet::mqtt {
 class INET_API MqttClient : public ApplicationBase, public TcpSocket::ICallback

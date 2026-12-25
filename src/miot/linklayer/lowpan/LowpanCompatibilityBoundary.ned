@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.linklayer.lowpan;
+package miot.linklayer.lowpan;
 
 import inet.queueing.base.PacketPusherBase;
-import inet.linklayer.lowpan.contract.ILowpanLink;
+import miot.linklayer.lowpan.contract.ILowpanLink;
 
 // Reversible legacy alias boundary. The dedicated domain owns PAN isolation.
 simple LowpanCompatibilityBoundary extends PacketPusherBase like ILowpanLink

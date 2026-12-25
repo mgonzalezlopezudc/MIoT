@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.linklayer.lowpan;
+package miot.linklayer.lowpan;
 
 import inet.common.SimpleModule;
-import inet.linklayer.lowpan.contract.ILowpanLayer;
+import miot.linklayer.lowpan.contract.ILowpanLayer;
 
 // IPv6 adaptation with RFC 4944 fragmentation and configured or registered native next-hop bindings.
 simple LowpanLayer extends SimpleModule like ILowpanLayer

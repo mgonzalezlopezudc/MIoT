@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanRegistrationInfo.h"
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/LowpanRegistrationInfo.h"
 
 namespace inet { namespace lowpan {
 
@@ -21,7 +22,7 @@ LowpanRegistrationInfo::ParseResult LowpanRegistrationInfo::parse(const Ipv6NdOp
         bool updated, LowpanRegistrationInfo& result)
 {
     int length = option.getOptionLength();
-    if (int(option.getType()) != 33 || length < 2 || length > 5 ||
+    if (getNdOptionType(&option) != 33 || length < 2 || length > 5 ||
             int(option.getPaddingBytesArraySize()) != length * 8 - 2)
         return MALFORMED;
     bool known = updated && (uint8_t(option.getPaddingBytes(2)) & 1);
@@ -43,8 +44,7 @@ Ipv6NdOption *LowpanRegistrationInfo::makeOption(int status, int lifetimeMinutes
     if ((rovr.size() != 8 && rovr.size() != 16 && rovr.size() != 24 && rovr.size() != 32) ||
             lifetimeMinutes < 0 || lifetimeMinutes > 65535 || status < 0 || status > 255)
         throw cRuntimeError("Invalid native registration metadata");
-    auto option = new Ipv6NdOption();
-    option->setType(static_cast<Ipv6NdOptionTypes>(33));
+    auto option = new LowpanNdOption(33);
     option->setOptionLength(1 + rovr.size() / 8);
     option->setPaddingBytesArraySize(6 + rovr.size());
     option->setPaddingBytes(0, status);

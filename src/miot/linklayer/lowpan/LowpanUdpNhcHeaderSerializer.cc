@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanUdpNhcHeaderSerializer.h"
-#include "inet/linklayer/lowpan/LowpanUdpNhcCodec.h"
+#include "miot/linklayer/lowpan/LowpanUdpNhcHeaderSerializer.h"
+#include "miot/linklayer/lowpan/LowpanUdpNhcCodec.h"
 #include "inet/common/packet/serializer/ChunkSerializerRegistry.h"
 
 namespace inet { namespace lowpan {

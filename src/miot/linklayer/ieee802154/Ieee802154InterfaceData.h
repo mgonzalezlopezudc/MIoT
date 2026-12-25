@@ -4,7 +4,7 @@
 #define __INET_IEEE802154INTERFACEDATA_H
 
 #include "inet/common/Protocol.h"
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/ieee802154/Ieee802154Address.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 
 namespace inet {

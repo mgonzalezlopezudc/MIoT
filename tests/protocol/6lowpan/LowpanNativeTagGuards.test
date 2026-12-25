@@ -11,8 +11,8 @@ accepted frames to keep the campaign finite; no radio delivery claim is made.
 #include "inet/common/lifecycle/NodeStatus.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
-#include "inet/linklayer/lowpan/LowpanTransmissionReq_m.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
 #include "inet/queueing/queue/PacketQueue.h"
 
@@ -118,8 +118,8 @@ import inet.common.lifecycle.NodeStatus;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 import inet.queueing.queue.PacketQueue;
 simple TagLossQueue extends PacketQueue

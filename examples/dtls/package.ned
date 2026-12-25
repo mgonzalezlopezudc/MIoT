@@ -1,1 +1,1 @@
-package inet.examples.dtls;
+package miot.examples.dtls;

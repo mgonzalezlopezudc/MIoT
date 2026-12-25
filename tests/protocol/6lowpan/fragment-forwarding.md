@@ -7,7 +7,7 @@ Publication association: [C38](../../../plan/done/6lowpan-publication-plan.md#c3
 
 `LowpanFragmentForwarding.test` exercises an opt-in RFC8930 forwarding profile
 through real native MACs and radios. Configuration declarations and supported
-ranges live in [LowpanLayer.ned](../../../src/inet/linklayer/lowpan/LowpanLayer.ned).
+ranges live in [LowpanLayer.ned](../../../src/miot/linklayer/lowpan/LowpanLayer.ned).
 The ingress Layer owns dispositions, original-coordinate ranges, fixed deadlines
 and closed-identity protection; the selected egress Layer owns its shared tag
 allocator, prepared native envelope and lower-completion correlation.

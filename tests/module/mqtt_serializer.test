@@ -4,11 +4,12 @@ isolation. This avoids the unrelated full serializer library's feature assumptio
 Only MQTT is selected; the remaining registered types and serializers are skipped.
 
 %includes:
-#include "../../../serializer/lib/ChunkFillers.h"
+#include "ChunkFillers.h"
+namespace inet { void addFillers_mqtt(std::vector<ChunkFiller>& fillers); }
 #include "inet/common/packet/serializer/ChunkSerializerRegistry.h"
 
 %file: engine.cc
-#include "../../../serializer/lib/ChunkRoundTripTest.cc"
+#include "ChunkRoundTripTest.cc"
 
 %file: filler.cc
 #include "../../../serializer/lib/fillers/ChunkFillers_mqtt.cc"

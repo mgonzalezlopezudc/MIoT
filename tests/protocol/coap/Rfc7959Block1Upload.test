@@ -5,8 +5,8 @@ atomic visibility against concurrent GET before final M=0 block) and
 8192-block 128 KiB Block1 upload at 16-byte blocks without MID history eviction.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "ProtocolTest.h"
@@ -97,7 +97,7 @@ Define_ProtocolTest(coap_block1_upload)
 EV << "coap_block1_upload compiled\n";
 
 %file: Block1Client.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple Block1Client extends CoapClient
 {

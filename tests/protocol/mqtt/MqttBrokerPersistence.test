@@ -55,7 +55,7 @@ EV << "MQTT broker persistence fixture compiled\n";
 
 %file: test.ned
 import inet.protocoltest.TcpTestApp;
-import inet.tests.mqtt.MqttTestNetwork;
+import miot.tests.mqtt.MqttTestNetwork;
 import inet.common.scenario.ScenarioManager;
 simple MqttScriptedPeer extends TcpTestApp { parameters: @class(::inet::mqtttest::MqttScriptedPeer); }
 network PersistenceNetwork extends MqttTestNetwork { submodules: scenarioManager: ScenarioManager; }

@@ -7,8 +7,8 @@ incompatible format mutation emitting terminal 4.06 without Observe, and
 MAX_RETRANSMIT CON failure removing server observer.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "ProtocolTest.h"
@@ -175,7 +175,7 @@ Define_ProtocolTest(coap_observe_cancellation)
 EV << "coap_observe_cancellation compiled\n";
 
 %file: CancelTestClient.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple CancelTestClient extends CoapClient
 {

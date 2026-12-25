@@ -4,7 +4,7 @@
 #define INET_IEEE802154_MACOBSERVATIONS_H
 
 #include "inet/common/INETDefs.h"
-#include "inet/linklayer/ieee802154/Ieee802154GtsValues.h"
+#include "miot/linklayer/ieee802154/Ieee802154GtsValues.h"
 
 namespace inet {
 

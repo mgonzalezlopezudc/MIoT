@@ -8,11 +8,11 @@ and scan cancellation/reset with native terminal assertions.
 %file: DiscoveryFixture.cc
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/packet/Packet.h"
-#include "inet/linklayer/ieee802154/Ieee802154FrameCodec.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
 
 namespace inet {
 class DiscoveryExercise : public cSimpleModule, public cListener,
@@ -195,9 +195,9 @@ Define_Module(DiscoveryExercise);
 %file: DiscoveryFixture.ned
 import inet.common.SimpleModule;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.ieee802154.Ieee802154StandardInterface;
-import inet.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
-import inet.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple DiscoveryExercise extends SimpleModule like IIeee802154MacServiceClient, IIeee802154ManagementServiceClient
 {
@@ -235,7 +235,6 @@ network DiscoveryTest
 %inifile: omnetpp.ini
 [General]
 network = DiscoveryTest
-ned-path = .;../../../../src;../../lib
 sim-time-limit = 17ms
 cmdenv-express-mode = true
 record-vector-results = false

@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-package inet.applications.coap;
+package miot.applications.coap;
 
 //
 // CoAP over UDP server application hosting configurable XML resources and

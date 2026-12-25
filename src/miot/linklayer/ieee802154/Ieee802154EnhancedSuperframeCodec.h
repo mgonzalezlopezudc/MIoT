@@ -5,8 +5,8 @@
 
 #include <optional>
 #include <vector>
-#include "inet/linklayer/ieee802154/Ieee802154GtsValues.h"
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/Ieee802154GtsValues.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
 
 namespace inet {
 

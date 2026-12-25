@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/linklayer/lowpan/LowpanReassemblyTable.h"
+#include "miot/linklayer/lowpan/LowpanReassemblyTable.h"
 
 namespace inet { namespace lowpan {
 

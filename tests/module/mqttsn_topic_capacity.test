@@ -4,7 +4,7 @@ reuses an existing name, and never changes another client's mapping. This is hel
 coverage of allocation, complementary to UDP registration in MqttSnTopics.test.
 
 %includes:
-#include "inet/applications/mqttsn/MqttSnSession.h"
+#include "miot/applications/mqttsn/MqttSnSession.h"
 
 %activity:
 using namespace inet;

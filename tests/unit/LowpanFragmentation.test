@@ -3,9 +3,9 @@ Independent RFC 4944 fragment header vectors and planner original-coordinate,
 alignment and capacity boundaries, including compressed-header coverage preparation.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanFrag1Header_m.h"
-#include "inet/linklayer/lowpan/LowpanFragnHeader_m.h"
-#include "inet/linklayer/lowpan/LowpanFragmenter.h"
+#include "miot/linklayer/lowpan/LowpanFrag1Header_m.h"
+#include "miot/linklayer/lowpan/LowpanFragnHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanFragmenter.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 using namespace inet;

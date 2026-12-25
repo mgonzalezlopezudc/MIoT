@@ -3,7 +3,7 @@ Tag allocation increments and wraps, refuses a guarded next tag without skipping
 and permits reuse at the exact guard deadline.
 
 %includes:
-#include "inet/linklayer/lowpan/LowpanDatagramTagAllocator.h"
+#include "miot/linklayer/lowpan/LowpanDatagramTagAllocator.h"
 using namespace inet;
 using namespace inet::lowpan;
 

@@ -6,6 +6,8 @@ DAR/DAC cross an Ethernet transit router. A final run uses a real native 6LN.
 %extraargs: -r 0..2
 
 %file: BorderCheck.cc
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -14,9 +16,9 @@ DAR/DAC cross an Ethernet transit router. A final run uses a real native 6LN.
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
@@ -43,7 +45,7 @@ class BorderCheck : public cSimpleModule, public cListener
     Ipv6Address routerLocal{"fe80::211:2233:4455:6603"},peerLocal{"fe80::211:2233:4455:6601"};
     Ipv6Address requesterAddress{"2001:db8:1::10"},borderAddress{"2001:db8:2::20"};
     Ipv6Address automatic{"2001:db8:3:0:211:2233:4455:6604"};
-    Ieee802154Address ownerAddress(int owner) const {return Ieee802154Address(Ieee802154Address::EXTENDED,UINT64_C(0x0011223344556600)+owner);}
+    LowpanAddress ownerAddress(int owner) const {return LowpanAddress(LowpanAddress::EXTENDED,UINT64_C(0x0011223344556600)+owner);}
     NetworkInterface *nativeInterface(int index) const {return index==0?native:secondNative;}
     Ipv6Address routerAddress(int index) const {return nativeInterface(index)->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress();}
     void step(simtime_t time,int kind,int priority=0) {auto event=new cMessage("border-check",kind);event->setSchedulingPriority(priority);scheduleAt(time,event);}
@@ -182,7 +184,7 @@ class BorderCheck : public cSimpleModule, public cListener
             if(kind==22){ASSERT(dataReceived==2);endSimulation();}return;
         }
         if(scenario==2){delete message;return;} // Bare peers hear the real host's multicast RS and remain passive.
-        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<Ieee802154AddressReq>());auto ip=packet->popAtFront<Ipv6Header>();
+        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<LowpanAddressReq>());auto ip=packet->popAtFront<Ipv6Header>();
         if(ip->getProtocolId()==IP_PROT_UDP){ASSERT(ip->getSrcAddress()==routerLocal && ip->getDestAddress()==a);ASSERT(packet->peekDataAsBytes()->getBytes()==checksum({0x23,0x2a,0x23,0x29,0,9,0,0,0x77},routerLocal,a,17,6));dataReceived++;delete packet;return;}
         auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(packet));
         if(auto reply=dynamicPtrCast<const Ipv6RouterAdvertisement>(packet->peekAtFront<Icmpv6Header>())){ASSERT(ip->getSrcAddress()==routerLocal && ip->getDestAddress()==peerLocal && ip->getHopLimit()==255 && reply->getRouterLifetime()==120);ASSERT(!domain->resolveNeighbor(native->getId(),peerLocal));ra++;delete packet;return;}
@@ -190,9 +192,9 @@ class BorderCheck : public cSimpleModule, public cListener
         if(reply->getOptions().getOptionArraySize()==0){ASSERT(ip->getDestAddress()==peerLocal && reply->getRouterFlag() && reply->getSolicitedFlag() && !reply->getOverrideFlag());ordinaryNa++;delete packet;return;}
         ASSERT(!nativeReplies.empty());auto wanted=nativeReplies.front();nativeReplies.pop_front();auto target=routerAddress(wanted.interfaceIndex);
         ASSERT(ip->getSrcAddress()==target && ip->getHopLimit()==255 && reply->getTargetAddress()==target && reply->getRouterFlag() && reply->getSolicitedFlag());
-        auto aro=reply->getOptions().getOption(0);ASSERT(int(aro->getType())==33 && uint8_t(aro->getPaddingBytes(0))==wanted.status);ASSERT(((uint8_t(aro->getPaddingBytes(4))<<8)|uint8_t(aro->getPaddingBytes(5)))==wanted.lifetime);
+        auto aro=reply->getOptions().getOption(0);ASSERT(getNdOptionType(aro)==33 && uint8_t(aro->getPaddingBytes(0))==wanted.status);ASSERT(((uint8_t(aro->getPaddingBytes(4))<<8)|uint8_t(aro->getPaddingBytes(5)))==wanted.lifetime);
         auto iid=ownerAddress(wanted.owner).getInt()^UINT64_C(0x0200000000000000);auto errorDestination=Ipv6Address(0xfe800000,0,iid>>32,uint32_t(iid));
-        ASSERT(ip->getDestAddress()==(wanted.status==0?wanted.address:errorDestination));ASSERT(packet->getTag<Ieee802154AddressInd>()->getDestAddress()==ownerAddress(wanted.owner));
+        ASSERT(ip->getDestAddress()==(wanted.status==0?wanted.address:errorDestination));ASSERT(packet->getTag<LowpanAddressInd>()->getDestAddress()==ownerAddress(wanted.owner));
         for(int i=0;i<8;i++)ASSERT(uint8_t(aro->getPaddingBytes(6+i))==uint8_t(ownerAddress(wanted.owner).getInt()>>(8*(7-i))));
         for(int i=1;i<4;i++)ASSERT(uint8_t(aro->getPaddingBytes(i))==0);
         if(wanted.status==0 && wanted.lifetime>0){binding(wanted.address,true,wanted.owner,wanted.interfaceIndex);ASSERT(hasRoute(wanted.address,wanted.interfaceIndex));}
@@ -219,8 +221,8 @@ import inet.node.inet.Router;
 import inet.node.inet.StandardHost;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple BorderCheck { parameters: int scenario; int expiryPriority; gates: input in[]; }
 module BorderPeer {
@@ -263,6 +265,7 @@ seed-set=0
 **.hasIpv6=true
 *.border.hasStatus=true
 *.border.forwarding=true
+*.requester.ipv6.typename="LowpanIpv6NetworkLayer"
 *.border.ipv6.typename="LowpanIpv6NetworkLayer"
 *.border.ipv6.neighbourDiscovery.nativeNdRole="borderRouter"
 *.border.ipv6.neighbourDiscovery.maxDuplicateAddressEntries=(${case}==2 ? 64 : 2)
@@ -289,7 +292,8 @@ seed-set=0
 *.host.app[0].typename="UdpSink"
 *.border.app[0].localPort=9001
 *.host.app[0].localPort=9001
-*.configurator.config=xml("<config><interface hosts='requester' names='eth0' address='2001:db8:1::10'/><interface hosts='transit' names='eth0' address='2001:db8:1::1'/><interface hosts='transit' names='eth1' address='2001:db8:2::1'/><interface hosts='border' names='eth0' address='2001:db8:2::20'/></config>")
+# Reapply the zero DAD count when INET recreates the interface on restart.
+*.configurator.config=xml("<config><interface hosts='requester' names='eth0' address='2001:db8:1::10'/><interface hosts='transit' names='eth0' address='2001:db8:1::1'/><interface hosts='transit' names='eth1' address='2001:db8:2::1'/><interface hosts='border' names='eth0' dupAddrDetectTransmits='0' address='2001:db8:2::20'/></config>")
 *.scenarioManager.script=xml(${case}==2 ? "<scenario/>" : "<scenario><at t='88'><crash module='border'/></at><at t='89'><startup module='border'/></at><at t='90.3'><shutdown module='border'/></at><at t='90.6'><startup module='border'/></at></scenario>")
 *.domain.panId=4660
 *.domain.config=xml(${case}==2 ? "<domain><peer interface='peer[0].nic' native='0011223344556601'/><peer interface='peer[1].nic' native='0011223344556602'/><peer interface='border.wlan[0]' native='0011223344556603'/><peer interface='host.wlan[0]' native='0011223344556604'/></domain>" : "<domain><peer interface='peer[0].nic' native='0011223344556601'/><peer interface='peer[1].nic' native='0011223344556602'/><peer interface='border.wlan[0]' native='0011223344556603'/><peer interface='host.wlan[0]' native='0011223344556604'/><peer interface='border.wlan[1]' native='0011223344556605'/></domain>")

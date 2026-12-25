@@ -5,7 +5,7 @@ stale CON notification ACK without state delivery, exact-MID duplicate suppressi
 24-bit boundary wrap (16777210 -> 5), and strict T2 > T1 + 128s elapsed-time rule.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapClient.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
@@ -148,7 +148,7 @@ Define_ProtocolTest(coap_observe_reordering)
 EV << "coap_observe_reordering compiled\n";
 
 %file: OrderTestClient.ned
-import inet.applications.coap.CoapClient;
+import miot.applications.coap.CoapClient;
 
 simple OrderTestClient extends CoapClient
 {

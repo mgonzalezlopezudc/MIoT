@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "../ChunkFillers.h"
+#include "ChunkFillers.h"
 #include "inet/features.h"
 #ifdef INET_WITH_MQTT
-#include "inet/applications/mqtt/MqttPacketSerializer.h"
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
 #endif
 namespace inet {
 void addFillers_mqtt(std::vector<ChunkFiller>& fillers)

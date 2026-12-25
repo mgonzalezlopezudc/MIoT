@@ -3,18 +3,18 @@
 #ifndef __INET_IIEEE802154MANAGEMENTSERVICEPROVIDER_H
 #define __INET_IIEEE802154MANAGEMENTSERVICEPROVIDER_H
 
-#include "inet/linklayer/ieee802154/Ieee802154MacPollRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacStartRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacStartSuperframeRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacSyncRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacScanRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacBeaconRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacAssociateResponse.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacAssociateRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacDisassociateRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacOrphanResponse.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacRxEnableRequest.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacGtsRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacPollRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacStartRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacStartSuperframeRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacSyncRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacScanRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacBeaconRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacAssociateResponse.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacAssociateRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacDisassociateRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacOrphanResponse.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacRxEnableRequest.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacGtsRequest.h"
 
 namespace inet {
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.examples.lowpan;
+package miot.examples.lowpan;
 import inet.networklayer.configurator.ipv6.Ipv6NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 network LowpanRouteNetwork
 {

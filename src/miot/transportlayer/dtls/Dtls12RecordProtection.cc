@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "inet/transportlayer/dtls/Dtls12RecordProtection.h"
+#include "miot/transportlayer/dtls/Dtls12RecordProtection.h"
 
 #include "inet/common/packet/chunk/ByteCountChunk.h"
 #include "inet/common/packet/chunk/EncryptedChunk.h"
-#include "inet/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
-#include "inet/transportlayer/dtls/DtlsRecordProtection.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/transportlayer/dtls/DtlsRecordProtection.h"
 
 namespace inet::dtls {
 

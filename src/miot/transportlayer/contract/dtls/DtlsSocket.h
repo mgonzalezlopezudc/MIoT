@@ -5,7 +5,7 @@
 #ifndef INET_DTLSSOCKET_H
 #define INET_DTLSSOCKET_H
 
-#include "inet/transportlayer/contract/dtls/IDtls.h"
+#include "miot/transportlayer/contract/dtls/IDtls.h"
 
 namespace inet::dtls {
 

@@ -11,8 +11,8 @@ adaptation contract test, not a native MAC profile with these artificial budgets
 #include "inet/common/InitStages.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/queueing/base/PacketPusherBase.h"
-#include "inet/linklayer/lowpan/contract/ILowpanLink.h"
-#include "inet/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/contract/ILowpanLink.h"
+#include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
@@ -21,7 +21,7 @@ using namespace inet;
 using namespace inet::lowpan;
 namespace LowpanCompressionBudget {
 class BudgetLink : public queueing::PacketPusherBase, public ILowpanLink {
-    Ieee802154Address address{"0123456789abcdef"};
+    LowpanAddress address{"0123456789abcdef"};
     int frames = 0;
     virtual void initialize(int stage) override {
         PacketPusherBase::initialize(stage);
@@ -31,10 +31,10 @@ class BudgetLink : public queueing::PacketPusherBase, public ILowpanLink {
         }
     }
   public:
-    virtual Ieee802154Address getLinkAddress() const override { return address; }
+    virtual LowpanAddress getLinkAddress() const override { return address; }
     virtual uint16_t getPanId() const override { return 4660; }
-    virtual const Ieee802154Address *resolveNeighbor(const Ipv6Address&) const override { return &address; }
-    virtual Ptr<const LowpanTransmissionReq> prepareTransmission(const Ieee802154AddressReq& request) const override {
+    virtual const LowpanAddress *resolveNeighbor(const Ipv6Address&) const override { return &address; }
+    virtual Ptr<const LowpanTransmissionReq> prepareTransmission(const LowpanAddressReq& request) const override {
         auto result = makeShared<LowpanTransmissionReq>();
         result->setSrcAddress(request.getSrcAddress()); result->setDestAddress(request.getDestAddress());
         result->setSrcPanId(request.getSrcPanId()); result->setDestPanId(request.getDestPanId());
@@ -60,7 +60,7 @@ class BudgetLink : public queueing::PacketPusherBase, public ILowpanLink {
         // Receive only serialized bytes; do not preserve sender chunk structure/tags.
         delete packet;
         auto received = new Packet("looped-fragment", makeShared<BytesChunk>(bytes));
-        auto indication = received->addTag<Ieee802154AddressInd>();
+        auto indication = received->addTag<LowpanAddressInd>();
         indication->setSrcAddress(address); indication->setDestAddress(address);
         indication->setSrcPanId(4660); indication->setDestPanId(4660);
         send(received,"out");
@@ -102,7 +102,7 @@ Define_Module(BudgetCheck);
 
 %file: test.ned
 import inet.queueing.base.PacketPusherBase;
-import inet.linklayer.lowpan.LowpanLayer;
+import miot.linklayer.lowpan.LowpanLayer;
 import inet.networklayer.common.NetworkInterface;
 import inet.networklayer.common.InterfaceTable;
 simple BudgetLink extends PacketPusherBase { parameters: int budget; @class(BudgetLink); }

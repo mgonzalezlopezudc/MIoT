@@ -7,9 +7,9 @@
 #include "inet/common/packet/chunk/EncryptedChunk.h"
 #include "inet/common/packet/chunk/ByteCountChunk.h"
 #include "inet/common/packet/chunk/SequenceChunk.h"
-#include "inet/transportlayer/dtls/DtlsPlaintextHeader_m.h"
-#include "inet/transportlayer/dtls/Dtls12CidHeader_m.h"
-#include "inet/transportlayer/tls/TlsClientHello_m.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/Dtls12CidHeader_m.h"
+#include "miot/transportlayer/tls/TlsClientHello_m.h"
 #include "inet/transportlayer/udp/UdpHeader_m.h"
 #include "inet/networklayer/ipv4/Ipv4Header_m.h"
 

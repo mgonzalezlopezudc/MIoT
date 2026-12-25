@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-#include "inet/physicallayer/wireless/ieee802154/Ieee802154PhyService.h"
+#include "miot/physicallayer/wireless/ieee802154/Ieee802154PhyService.h"
 #include <cmath>
 #include <set>
 #include "inet/common/InitStages.h"

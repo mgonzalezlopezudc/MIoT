@@ -29,7 +29,6 @@ EV << "routed path MTU compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.dtls.DtlsPathMtuNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 14s
 seed-set = 0

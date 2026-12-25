@@ -7,9 +7,9 @@
 #include <map>
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/packet/Packet.h"
-#include "inet/linklayer/lowpan/LowpanRecoveryTagAllocator.h"
-#include "inet/linklayer/lowpan/LowpanRfragHeader_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanRecoveryTagAllocator.h"
+#include "miot/linklayer/lowpan/LowpanRfragHeader_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
 
 namespace inet {
@@ -26,7 +26,7 @@ class INET_API LowpanSelectiveRecovery : public cListener
     friend class LowpanRecoverySource;
   protected:
     struct Key {
-        Ieee802154Address source, destination;
+        LowpanAddress source, destination;
         uint16_t pan;
         uint8_t tag;
         bool operator<(const Key& other) const;
@@ -34,7 +34,7 @@ class INET_API LowpanSelectiveRecovery : public cListener
     struct Path {
         int layerId = -1, interfaceId = -1;
         Ipv6Address nextHop;
-        Ieee802154AddressReq peer;
+        LowpanAddressReq peer;
         bool operator==(const Path& other) const;
     };
     enum Phase { SOURCE, RECEIVER, RELAY, FULL, ABORT };
@@ -66,12 +66,12 @@ class INET_API LowpanSelectiveRecovery : public cListener
     struct Reverse {
         int ownerId;
         int64_t token;
-        Ieee802154Address peer;
+        LowpanAddress peer;
         uint16_t pan;
         bool nullOnly = false;
     };
     struct Control {
-        Ieee802154AddressReq peer;
+        LowpanAddressReq peer;
         Ptr<const Chunk> bytes;
         simtime_t deadline;
     };
@@ -101,10 +101,10 @@ class INET_API LowpanSelectiveRecovery : public cListener
     bool decodeFirst(const Packet& packet, int size, const Key& key, Ptr<Ipv6Header>& header, int& length) const;
     void sendError(const Packet& quote, int type, int code, int mtu = 0) const;
     void sendMtuError(const Record& record) const;
-    std::optional<uint8_t> allocateTag(int ownerId, int64_t token, const Ieee802154AddressReq& peer);
+    std::optional<uint8_t> allocateTag(int ownerId, int64_t token, const LowpanAddressReq& peer);
     void removeReverse(int layerId, uint8_t tag, int64_t token);
     void queueAck(const Key& key, uint32_t bitmap, bool marked = false);
-    void queueControl(const Ieee802154AddressReq& peer, const Ptr<const Chunk>& bytes);
+    void queueControl(const LowpanAddressReq& peer, const Ptr<const Chunk>& bytes);
     void sendControls();
     void processAck(Packet *packet);
     void processReset(Packet *packet, const Ptr<const LowpanRfragHeader>& header, const Key& key);
@@ -123,7 +123,7 @@ class INET_API LowpanSelectiveRecovery : public cListener
     ~LowpanSelectiveRecovery();
     bool isTimer(const cMessage *message) const { return message == timer; }
     void handleTimer();
-    void admit(Packet *packet, const Ieee802154AddressReq& peer, int nativePayloadLimit);
+    void admit(Packet *packet, const LowpanAddressReq& peer, int nativePayloadLimit);
     void process(Packet *packet, bool acknowledgement);
     void handleTransmissionCompleted(int64_t token, int64_t frameId, bool successful);
     void handleInterfaceUnavailable(int moduleId);

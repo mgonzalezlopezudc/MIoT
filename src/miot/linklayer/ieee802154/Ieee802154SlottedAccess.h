@@ -7,8 +7,8 @@
 #include "inet/common/SimpleModule.h"
 #include "inet/common/clock/ClockUserModuleMixin.h"
 #include "inet/common/lifecycle/ILifecycle.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
-#include "inet/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154AccessProvider.h"
 
 namespace inet {
 

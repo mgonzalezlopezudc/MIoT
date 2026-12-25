@@ -6,6 +6,8 @@ zero supersession, context invalidation, expiry and lifecycle cross real links.
 %extraargs: -r 0..3
 
 %file: RelayCheck.cc
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "miot/linklayer/lowpan/LowpanAddressValidity.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -14,10 +16,10 @@ zero supersession, context invalidation, expiry and lifecycle cross real links.
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
-#include "inet/linklayer/ieee802154/Ieee802154AddressTagBase_m.h"
-#include "inet/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
-#include "inet/linklayer/lowpan/LowpanNativeLinkDomain.h"
-#include "inet/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
@@ -47,7 +49,7 @@ class RelayCheck : public cSimpleModule, public cListener
     Ipv6Address source{"2001:db8:1::10"},authority{"2001:db8:2::20"},routerLocal{"fe80::211:2233:4455:6603"},hostLocal{"fe80::211:2233:4455:6601"};
     Ipv6Address automatic{"2001:db8:3:0:211:2233:4455:6601"},alias{"2001:db8:fe::1"};
     Ipv6Address a{"2001:db8:3::a"},b{"2001:db8:3::b"},c{"2001:db8:3::c"},d{"2001:db8:3::d"},e{"2001:db8:3::e"},f{"2001:db8:3::f"};
-    Ieee802154Address nativeAddress(int owner) const {return Ieee802154Address(Ieee802154Address::EXTENDED,UINT64_C(0x0011223344556600)+owner);}
+    LowpanAddress nativeAddress(int owner) const {return LowpanAddress(LowpanAddress::EXTENDED,UINT64_C(0x0011223344556600)+owner);}
     void step(simtime_t time,int kind,int priority=0){auto event=new cMessage("relay-step",kind);event->setSchedulingPriority(priority);scheduleAt(time,event);}
     void add(double time,Input input){inputs.push_back(input);step(SimTime(time),1000+inputs.size()-1,input.direct?-10:0);}
     void expect(double time,const Ipv6Address& address,int owner,int lifetime,int status,const Ipv6Address& target=Ipv6Address()){expected.push_back({address,target.isUnspecified()?routerLocal:target,owner,lifetime,status,SimTime(time),SimTime(time+0.1)});}
@@ -80,7 +82,10 @@ class RelayCheck : public cSimpleModule, public cListener
             add(10,{true,f,4,1});add(10.1,{true,e,2,2});add(10.2,{true,c,2,1});expect(10.2,c,2,1,2);add(10.3,{false,f,4,1});expect(10.3,f,4,1,0);add(10.4,{false,e,2,2});expect(10.4,e,2,2,0);add(10.6,{true,e,2,0});add(10.7,{false,e,2,0});expect(10.7,e,2,0,0);add(10.8,{false,e,2,2});step(SimTime(10.9),16);step(SimTime(11),99);
         }
         else {
-            info->assignAddress(alias,false,SimTime(1.5),SimTime(1.5));sourceExpiry(SimTime(3.5));Input initial{true,a,2,1};initial.target=alias;add(1,initial);add(1.5,{false,a,2,1,0,0,0,false,true});step(SimTime(1.6),20);
+            // Install after link-local DAD. Its INET 4.8 expiry scan would
+            // otherwise remove the stale row that the validity check needs.
+            step(SimTime(500,SIMTIME_MS),19);
+            Input initial{true,a,2,1};initial.target=alias;add(1,initial);add(1.5,{false,a,2,1,0,0,0,false,true});step(SimTime(1.6),20);
             add(2,{true,b,2,1});step(SimTime(2.5),21,-20);add(2.5,{false,b,2,1,0,0,0,false,true});step(SimTime(2.6),22);
             add(3,{true,c,2,1});add(3.5,{false,c,2,1,0,0,0,false,true});step(SimTime(3.6),23);
             add(4,{true,d,2,1});step(SimTime(4.5),24,-20);add(4.5,{false,d,2,1,0,0,0,false,true});step(SimTime(4.6),25);
@@ -121,7 +126,11 @@ class RelayCheck : public cSimpleModule, public cListener
             if(kind==14)data(automatic);
             if(kind==15)ASSERT(binding(automatic) && routeDeadline(automatic)==refreshOldExpiry);
             if(kind==16)ASSERT(!binding(e) && !hasRoute(e) && binding(f) && hasRoute(f));
-            if(kind==20)ASSERT(info->hasAddress(alias) && !info->hasValidAddress(alias,simTime()) && !binding(a) && !hasRoute(a));
+            if(kind==19){
+                info->assignAddress(alias,false,SimTime(1.5),SimTime(1.5));
+                sourceExpiry(SimTime(3.5));
+            }
+            if(kind==20)ASSERT(info->hasAddress(alias) && !hasValidAddress(info, alias,simTime()) && !binding(a) && !hasRoute(a));
             if(kind==21){for(int i=0;i<info->getNumAddresses();i++)if(info->getAddress(i)==routerLocal)info->tentativelyAssign(i);}
             if(kind==22){ASSERT(!binding(b) && !hasRoute(b));info->permanentlyAssign(routerLocal);}
             if(kind==23){ASSERT(!binding(c) && !hasRoute(c));sourceExpiry(SIMTIME_ZERO);}
@@ -136,7 +145,7 @@ class RelayCheck : public cSimpleModule, public cListener
             if(kind==99)endSimulation();return;
         }
         if(scenario<=1){delete message;return;}
-        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<Ieee802154AddressReq>());auto ip=packet->popAtFront<Ipv6Header>();if(ip->getProtocolId()==IP_PROT_UDP){peerData++;delete packet;return;}auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(packet));auto na=packet->peekAtFront<Ipv6NeighbourAdvertisement>();auto aro=na->getOptions().getOption(0);int status=uint8_t(aro->getPaddingBytes(0)),lifetime=(uint8_t(aro->getPaddingBytes(4))<<8)|uint8_t(aro->getPaddingBytes(5));uint64_t ownerValue=0;for(int i=0;i<8;i++)ownerValue=(ownerValue<<8)|uint8_t(aro->getPaddingBytes(6+i));bool matched=false;for(auto& wanted:expected)if(!wanted.seen && simTime()>=wanted.first && simTime()<wanted.last && nativeAddress(wanted.owner).getInt()==ownerValue && wanted.status==status && wanted.lifetime==lifetime){ASSERT(ip->getSrcAddress()==wanted.target && na->getTargetAddress()==wanted.target && na->getRouterFlag() && na->getSolicitedFlag() && ip->getHopLimit()==255);auto iid=ownerValue^UINT64_C(0x0200000000000000);ASSERT(ip->getDestAddress()==(status==0?wanted.address:Ipv6Address(0xfe800000,0,iid>>32,uint32_t(iid))));if(status==0 && lifetime==0)ASSERT(!binding(wanted.address) && !hasRoute(wanted.address));wanted.seen=true;matched=true;break;}ASSERT(matched);delete packet;
+        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<LowpanAddressReq>());auto ip=packet->popAtFront<Ipv6Header>();if(ip->getProtocolId()==IP_PROT_UDP){peerData++;delete packet;return;}auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(packet));auto na=packet->peekAtFront<Ipv6NeighbourAdvertisement>();auto aro=na->getOptions().getOption(0);int status=uint8_t(aro->getPaddingBytes(0)),lifetime=(uint8_t(aro->getPaddingBytes(4))<<8)|uint8_t(aro->getPaddingBytes(5));uint64_t ownerValue=0;for(int i=0;i<8;i++)ownerValue=(ownerValue<<8)|uint8_t(aro->getPaddingBytes(6+i));bool matched=false;for(auto& wanted:expected)if(!wanted.seen && simTime()>=wanted.first && simTime()<wanted.last && nativeAddress(wanted.owner).getInt()==ownerValue && wanted.status==status && wanted.lifetime==lifetime){ASSERT(ip->getSrcAddress()==wanted.target && na->getTargetAddress()==wanted.target && na->getRouterFlag() && na->getSolicitedFlag() && ip->getHopLimit()==255);auto iid=ownerValue^UINT64_C(0x0200000000000000);ASSERT(ip->getDestAddress()==(status==0?wanted.address:Ipv6Address(0xfe800000,0,iid>>32,uint32_t(iid))));if(status==0 && lifetime==0)ASSERT(!binding(wanted.address) && !hasRoute(wanted.address));wanted.seen=true;matched=true;break;}ASSERT(matched);delete packet;
     }
     void finish() override {
         if(scenario<=1){ASSERT(hostSuccess>=2 && hostData==(scenario==0?2:1) && lrData==1);if(scenario==0)ASSERT(refreshData && refreshCompleted && dacAtLr>=4);else{ASSERT(dar==6 && transitDar==6 && authorityDar==6 && dacAtLr==0 && hostNs==6 && nativeNa==2);ASSERT(requests[hostLocal]==3 && requests[automatic]==3);}}
@@ -157,8 +166,8 @@ import inet.node.inet.Router;
 import inet.node.inet.StandardHost;
 import inet.networklayer.common.InterfaceTable;
 import inet.mobility.static.StationaryMobility;
-import inet.linklayer.lowpan.Ieee802154NativeLowpanInterface;
-import inet.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
 simple RelayCheck { gates: input in[]; }
 module RelayPeer {
@@ -231,7 +240,8 @@ seed-set=0
 **.ipv6.neighbourDiscovery.routerBootupTime=0s
 **.ipv6.neighbourDiscovery.dupAddrDetectTransmits=0
 **.ipv6.icmpv6.checksumMode="computed"
-*.configurator.config=xml("<config><interface hosts='lr' names='eth0' address='2001:db8:1::10'/><interface hosts='transit' names='eth0' address='2001:db8:1::1'/><interface hosts='transit' names='eth1' address='2001:db8:2::1'/><interface hosts='authority' names='eth0' address='2001:db8:2::20'/></config>")
+# Reapply the zero DAD count when INET recreates the interface on restart.
+*.configurator.config=xml("<config><interface hosts='lr' names='eth0' dupAddrDetectTransmits='0' address='2001:db8:1::10'/><interface hosts='transit' names='eth0' address='2001:db8:1::1'/><interface hosts='transit' names='eth1' address='2001:db8:2::1'/><interface hosts='authority' names='eth0' address='2001:db8:2::20'/></config>")
 *.scenarioManager.script=xml(${case}==3 ? "<scenario><at t='66'><crash module='lr'/></at><at t='66.2'><startup module='lr'/></at><at t='67'><shutdown module='lr'/></at><at t='67.2'><startup module='lr'/></at></scenario>" : "<scenario/>")
 *.domain.panId=4660
 *.domain.config=xml("<domain><peer interface='host.wlan[0]' native='0011223344556601'/><peer interface='peer[0].nic' native='0011223344556602'/><peer interface='lr.wlan[0]' native='0011223344556603'/><peer interface='peer[1].nic' native='0011223344556604'/></domain>")

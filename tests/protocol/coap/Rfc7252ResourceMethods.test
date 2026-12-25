@@ -6,8 +6,8 @@ replace, optional Content-Format), POST (append and 4.15 format mismatch), DELET
 method operation.
 
 %includes:
-#include "inet/applications/coap/CoapClient.h"
-#include "inet/applications/coap/CoapServer.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/LifecycleOperation.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
@@ -354,14 +354,14 @@ Define_ProtocolTest(coap_resource_methods)
 EV << "coap_resource_methods compiled\n";
 
 %file: CoapMethodsDualNet.ned
-import inet.applications.coap.CoapServer;
+import miot.applications.coap.CoapServer;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.networklayer.configurator.ipv6.Ipv6FlatNetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
 import inet.protocoltest.ProtocolTester;
 
-simple MethodsClient extends inet.applications.coap.CoapClient
+simple MethodsClient extends miot.applications.coap.CoapClient
 {
     parameters:
         @class(MethodsClient);

@@ -3,7 +3,7 @@
 #define __INET_MQTTSESSION_H
 #include <set>
 #include <deque>
-#include "inet/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 namespace inet::mqtt {
 struct INET_API MqttSession
 {

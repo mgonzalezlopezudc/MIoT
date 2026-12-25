@@ -3,7 +3,7 @@
 #define __INET_MQTTSNPROTOCOL_H
 
 #include "inet/common/Protocol.h"
-#include "inet/applications/mqttsn/MqttSnPacket_m.h"
+#include "miot/applications/mqttsn/MqttSnPacket_m.h"
 
 namespace inet::mqttsn {
 

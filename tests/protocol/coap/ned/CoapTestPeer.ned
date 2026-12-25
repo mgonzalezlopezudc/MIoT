@@ -10,7 +10,7 @@ import inet.applications.contract.IApp;
 
 //
 // Raw UDP test peer for injecting valid and malformed CoAP datagrams
-// and recording received wire datagrams independently of inet.applications.coap.
+// and recording received wire datagrams independently of miot.applications.coap.
 //
 simple CoapTestPeer like IApp
 {

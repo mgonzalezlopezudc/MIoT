@@ -25,7 +25,6 @@ EV << "rfc9147_packed_client_hello_malformed compiled\n";
 %inifile: omnetpp.ini
 [General]
 network = inet.protocoltest.TapPairNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 5s
 seed-set = 0

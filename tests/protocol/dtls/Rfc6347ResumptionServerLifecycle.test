@@ -4,7 +4,7 @@ reconnects must fall back to full authentication. Ticket serials do not reset
 across server restart. See resumption.md for the production fixture and limits.
 %includes:
 #include "DtlsTestUtils.h"
-#include "inet/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -55,7 +55,6 @@ network TicketRestartNetwork extends TapPairNetwork
 %inifile: omnetpp.ini
 [General]
 network = TicketRestartNetwork
-ned-path = .;../..;../../../lib;../../../../../src
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 10s
 seed-set = 0

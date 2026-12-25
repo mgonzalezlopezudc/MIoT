@@ -9,9 +9,9 @@
 #include <utility>
 #include <vector>
 
-#include "inet/linklayer/ieee802154/Ieee802154Address.h"
-#include "inet/linklayer/ieee802154/Ieee802154MacServiceResult.h"
-#include "inet/linklayer/ieee802154/Ieee802154InformationElements.h"
+#include "miot/linklayer/ieee802154/Ieee802154Address.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceResult.h"
+#include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
 
 namespace inet {
 

@@ -12,8 +12,8 @@
 #include <string>
 #include <vector>
 
-#include "inet/applications/coap/CoapEndpointBase.h"
-#include "inet/applications/coap/CoapHeader_m.h"
+#include "miot/applications/coap/CoapEndpointBase.h"
+#include "miot/applications/coap/CoapHeader_m.h"
 #include "inet/common/INETDefs.h"
 
 namespace inet {

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-package inet.linklayer.ieee802154;
+package miot.linklayer.ieee802154;
 import inet.common.SimpleModule;
-import inet.linklayer.ieee802154.contract.IIeee802154AccessProvider;
+import miot.linklayer.ieee802154.contract.IIeee802154AccessProvider;
 
 simple Ieee802154UnslottedAccess extends SimpleModule like IIeee802154AccessProvider
 {
