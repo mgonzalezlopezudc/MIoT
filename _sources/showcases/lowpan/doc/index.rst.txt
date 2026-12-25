@@ -1,25 +1,44 @@
 Can one ping fit in a frame?
 ============================
 
-Both pings succeed. In one run the sender records two fragments.
-In the other it records **zero**. Where did the packet go?
+The ping application gets a reply in both runs. In one of them
+the sender records **zero fragments**. How many times did the radio
+send the request?
+
+A 6LoWPAN interface can compress an IPv6 header and divide a large
+datagram among several frames. We will keep the ping size fixed and
+change only the encoding, then compare the frame count with the
+round-trip time.
 
 How the nodes interact
 ----------------------
 
-Two stationary nodes share one IEEE 802.15.4 link. At 10 ms node 0
-sends an echo request with 64 bytes of data. Node 1 replies with
-the same payload. Both configurations use the native interface and
-the same extended addresses.
+.. figure:: network.svg
+   :align: center
+   :width: 100%
+   :alt: An echo request and reply cross the same fixed radio link. Both carry 64 bytes of echo data.
 
-Start with 127 bytes per frame. The 21-byte link header and two-byte
-frame check sequence leave **104 bytes** for 6LoWPAN. The uncompressed
-datagram needs 40 bytes for IPv6, eight for ICMPv6 and 64 for the
-payload. A one-byte dispatch identifies the uncompressed format.
-That makes 113 bytes before fragmentation.
+   Count the request at node 0 and its reassembly at node 1. The
+   ping timer also covers the return trip.
+
+The two stationary nodes use extended IEEE 802.15.4 addresses. At
+10 ms node 0 sends one ping. In ``Compressed`` the receiver can infer
+parts of the link-local IPv6 addresses from the frame. ``FullHeader``
+sets :par:`headerCompression` to ``"none"``.
+
+How much room does the request need?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The link allows 127 bytes per frame. A 21-byte header and two-byte
+frame check sequence leave **104 bytes**. Add the IPv6 header
+(40 bytes), ICMPv6 echo header (8 bytes) and data (64 bytes).
+The uncompressed packet needs 112 bytes, plus a one-byte dispatch
+that identifies the encoding. It exceeds the budget by nine bytes
+even before the fragment headers are added.
 
 .. figure:: frames.svg
    :alt: A compressed request fits in one frame. The full header requires two fragments covering 96 and 16 bytes of the original IPv6 datagram.
+   :align: center
    :width: 100%
 
    Coverage of the original 112-byte datagram in one direction.
@@ -27,6 +46,14 @@ That makes 113 bytes before fragmentation.
 
 Results
 -------
+
+One frame or two?
+~~~~~~~~~~~~~~~~~
+
+At ``node[0].wlan[0].lowpan`` compare ``fragmentSent:count`` with
+``nativeFrameTransmissionSucceeded:count``. A datagram that fits
+on its own goes straight to the link. At the receiver, only a packet
+that had to be split contributes a completed reassembly.
 
 .. list-table:: One request and one reply in 500 ms, run 0
    :header-rows: 1
@@ -80,3 +107,23 @@ Read the round-trip time in the ping output. Use the
 :download:`echo example </examples/lowpan/omnetpp.ini>` and its
 :download:`link parameters </examples/lowpan/link.inc>`. For a packet
 that needs fragmentation in both runs, see :doc:`/users-guide/ch-6lowpan`.
+
+Find the boundary
+-----------------
+
+With the same uncompressed headers, an echo payload of 55 bytes
+occupies 40 + 8 + 55 + 1 = **104 bytes**. From the same directory,
+add just one byte and compare the two runs.
+
+.. code-block:: bash
+
+   for size in 55 56; do
+       miot --release -u Cmdenv -c FullHeader -r 0 --result-dir="$out/$size" \
+           "--*.node[0].app[0].packetSize=${size}B"
+       opp_scavetool query -l -T s -f 'name =~ "fragmentSent:count"' "$out/$size"/*.sca
+   done
+
+The first echo fits exactly. Both endpoints report zero fragments.
+The second needs two frames in each direction. The discontinuity
+comes from adding fragment headers as soon as the packet no longer
+fits.

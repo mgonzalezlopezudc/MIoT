@@ -1,0 +1,11 @@
+<map id="miot/linklayer" name="miot/linklayer">
+<area shape="rect" id="node1" href="dir_29517def57d589e3325f87691358dca8.html" title="physicallayer" alt="" coords="104,216,213,244"/>
+<area shape="rect" id="node3" href="dir_f57aa58371225e42bcf305cadcb02502.html" title="ieee802154" alt="" coords="110,141,207,168"/>
+<area shape="poly" id="edge1" href="dir_000011_000019.html" alt="" coords="160,167,161,202,156,200,157,171"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000011_000019.html" title="7" alt="" coords="163,189,171,206"/>
+<area shape="rect" id="node4" href="dir_0c6d50c7ff3f77de4b5423c447dd1045.html" title="lowpan" alt="" coords="139,65,208,93"/>
+<area shape="poly" id="edge2" href="dir_000014_000011.html" alt="" coords="172,91,167,127,162,124,169,95"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000014_000011.html" title="2" alt="" coords="169,116,177,133"/>
+<area shape="rect" id="clust2" href="dir_2590b0e83623eee32ab29c9c7f2f9ef4.html" alt="" coords="27,54,219,179"/>
+<area shape="rect" id="clust1" href="dir_b6cf9ecc8b5cb1e8379c71ceb986948e.html" title="miot" alt="" coords="16,16,229,255"/>
+</map>

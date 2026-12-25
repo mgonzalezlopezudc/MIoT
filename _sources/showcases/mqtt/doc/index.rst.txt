@@ -1,24 +1,40 @@
 Which readings survive a disconnect?
 ====================================
 
-A display goes offline at 2 s and returns at 4 s. The sensor publishes
-a new value in the meantime. Can the display recover it without asking
+A sensor keeps publishing while a display is offline. When the
+display returns, can it receive the reading it missed without asking
 the sensor to send it again?
+
+An MQTT subscription can outlive a TCP connection. We will stop
+the subscriber application for two seconds and change just one flag
+in its connection request. Watch the broker during the outage and
+count deliveries after restart.
 
 How the nodes interact
 ----------------------
 
-A publisher and subscriber connect to a broker through one Ethernet
-switch. The subscriber asks for ``factory/+/temperature``. The publisher
-sends ``23.5`` and ``24.0`` one and three seconds after its connection
-acknowledgement. Both sides use quality of service level 1.
+.. figure:: network.svg
+   :align: center
+   :width: 100%
+   :alt: The publisher stays connected to the broker while the subscriber goes offline between 2 and 4 seconds.
 
-The scenario manager stops only the subscriber application. The
-publisher, broker and network stay up. The publisher's second reading
-arrives at the broker during the two-second outage.
+   The arrows show the two MQTT conversations over the switch.
+   The publisher can receive PUBACK while the subscriber is down.
+
+The subscriber asks for ``factory/+/temperature``. The plus sign
+matches the level ``line1`` in the publisher's topic. The publisher
+sends ``23.5`` and ``24.0`` one and three seconds after its own
+connection acknowledgement. Both legs use quality of service (QoS) 1.
+
+The scenario manager stops ``subscriber.app[0]`` at simulation time
+2 s and restarts it at 4 s. The publisher and broker keep running.
+In ``CleanSession`` the broker discards the subscription at disconnect.
+In ``KeepSession`` the subscriber returns with the same identifier and
+:par:`cleanSession` set to false.
 
 .. figure:: reconnect.svg
    :alt: Both subscribers get the first reading. Only the persistent session delivers the second reading after the subscriber returns.
+   :align: center
    :width: 100%
 
    Two runs with the same outage. The shaded interval shows when the
@@ -26,6 +42,14 @@ arrives at the broker during the two-second outage.
 
 Results
 -------
+
+What did the broker have at 3 seconds?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Both displays have already seen the first four bytes. When the
+second publication arrives, the broker needs an existing matching
+subscription to queue a copy. Look for an additional four bytes
+at the returning subscriber.
 
 .. list-table:: MqttNetwork.subscriber.app[0], eight seconds, run 0
    :header-rows: 1
@@ -71,3 +95,9 @@ subscriber, try ``Retained`` in the :doc:`MQTT guide </users-guide/ch-mqtt>`.
 
 The :download:`showcase configuration <../omnetpp.ini>` inherits the
 outage from :download:`PersistentReconnect </examples/mqtt/omnetpp.ini>`.
+
+Now compare the ``Retained`` example. There the subscriber arrives
+for the first time after the publication. It can still receive the
+latest value because the publisher asked the broker to store it
+under the topic. That experiment answers a different question from
+recovery of an offline session.

@@ -1,18 +1,115 @@
 Datagram Transport Layer Security (DTLS)
 ========================================
 
-.. figure:: figures/dtls-record.svg
-   :alt: The DTLS peers establish one association and use it to carry a series of application datagrams over UDP.
+.. figure:: figures/openings/association.svg
+   :alt: The client sets up one association. The server receives twenty separate 128-byte samples in ten seconds.
+   :align: center
    :width: 100%
 
-A sensor sends a sample every half second. Does it have to negotiate
-a new connection for every reading? The client and server first exchange
-handshake messages to establish an **association**, the state they
-keep for a conversation. They can then carry many samples in separate
-DTLS **records** over UDP.
+A sensor wakes every half second and sends one reading. If a
+datagram is lost on the way, does the sensor repeat the handshake,
+send the sample again or move on to the next reading?
+
+**Datagram Transport Layer Security (DTLS)** lets two applications
+exchange protected datagrams over an unreliable transport such as
+UDP. We will follow the handshake, see which messages a peer can
+recover after a loss and calculate how much room one reading needs.
+Then we will measure setup, processing and delivery in MIoT.
+
+.. important::
+
+   MIoT simulates the exchanges and their cost. The model provides
+   **no encryption or authentication**. Use fictitious data, including
+   for the identities and keys in an experiment.
+
+What survives the loss of a datagram?
+-------------------------------------
+
+Two peers first agree on a protocol version and how to protect their
+traffic. The **handshake** builds the state for a conversation, called
+an **association**. A **record** carries a piece of handshake traffic,
+an alert or application data. Several records can belong to the same
+association, each with a record number.
+
+A server can ask the client to echo a **cookie**, a value chosen by
+the server. The returning value gives the server evidence that a
+reply reached the client's address. Follow the first three arrows
+below. This check costs a trip to the client and back before the
+server sends the rest of its handshake.
+
+.. figure:: figures/dtls-record.svg
+   :alt: The DTLS peers establish one association and use it to carry a series of application datagrams over UDP.
+   :align: center
+   :width: 100%
+
+   The upper arrows belong to setup. The lower two show the beginning
+   of a stream of independent samples. The diagram omits handshake
+   acknowledgements and combines the server's reply into one arrow.
+
+A peer often has several handshake messages to send before it expects
+an answer. This group is a **flight**. A long message, for example a
+certificate, can span several records. A receiver uses the handshake
+message sequence number and fragment offsets to put the pieces back
+together even when UDP delivers them out of order.
+
+* **During setup**, the sender can retry missing handshake traffic.
+  DTLS 1.3 acknowledgements can identify records that arrived so the
+  sender can avoid repeating acknowledged pieces. DTLS 1.2 normally
+  repeats a flight. See the flight examples in
+  `RFC 9147, section 5.7 <https://www.rfc-editor.org/rfc/rfc9147.html#section-5.7>`__.
+* **After setup**, losing sample 8 need not prevent delivery of
+  sample 9. DTLS supplies no application retransmission. An application
+  that needs an answer can run a protocol such as :doc:`CoAP <ch-coap>`
+  inside the association.
+
+How large can a sample be?
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The **path maximum transmission unit (MTU)** is the smallest IP packet
+limit along the route. Count the headers from the outside in. The
+example below uses an IPv4 header without options, one UDP header
+and a single unpadded application record. A **connection ID (CID)**
+lets a peer recognize an association when the sender's address or
+port changes. Including it consumes some of the record budget.
+
+.. figure:: figures/record-space.svg
+   :alt: IPv4 and UDP leave 800 bytes. A five-byte header, eight-byte CID, inner type and sixteen-byte tag leave 770 bytes.
+   :align: center
+   :width: 100%
+
+   Start with the limit in A. In B, change just the ID length. The
+   fields have been widened for readability. These lengths apply to
+   the 1.3 record format selected in the example.
+
+.. admonition:: Can the source send 775 bytes?
+
+   The router allows 828 bytes. Subtract 20 for IPv4 and 8 for UDP.
+   The remaining 800 bytes include a five-byte record header, one byte
+   identifying the content and a 16-byte tag. That leaves **778 bytes**.
+
+   An eight-byte CID reduces the limit to **770 bytes**. The sample
+   now exceeds it by five bytes. Splitting a large handshake message
+   is a DTLS operation. Dividing this sample is up to the application.
+
+DTLS modeling in MIoT
+---------------------
+
+:ned:`DtlsApp` supplies a source, a sink and a socket adapter. The
+adapter passes samples to :ned:`Dtls`, which uses INET's UDP stack.
+Choose the load at the source and the transport profile at the engine.
+
+.. code-block:: ini
+
+   *.client.app[0].io.destAddress = "server"
+   *.client.app[0].io.destPort = 4433
+   *.server.app[0].server = true
+   *.server.app[0].dtls.localPort = 4433
+   *.client.app[0].source.initialProductionOffset = 100ms
+   *.client.app[0].source.productionInterval = 500ms
+   *.client.app[0].source.packetLength = 128B
 
 Measure setup and delivery separately
--------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 From the repository root with MIoT active, run the two-host example.
 
@@ -21,21 +118,19 @@ From the repository root with MIoT active, run the two-host example.
    cd examples/dtls
    miot --release -u Cmdenv -c Basic -r 0
 
-The first 128-byte sample becomes ready at 100 ms. In ten seconds
-the client produces 20 samples. Look at ``server.app[0].dtls`` for
+In ten seconds the client produces 20 samples of 128 bytes each,
+from 0.1 s through 9.6 s. Look at ``server.app[0].dtls`` for
 one ``associationEstablished:count`` and 20 ``packetReceived:count``.
-The establishment time describes setup. The receive count describes
-application data. Handshake messages can be retried. Once the association
-is ready, a lost application datagram still leaves a gap.
+Read the establishment time at the client to measure setup. A count
+at UDP includes the handshake packets. A count at the application
+sink excludes them.
 
-What does the model represent?
-------------------------------
+Which bytes cross the link?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-MIoT models message exchanges, record lengths, fragmentation, recovery,
-processing queues and closure. **The simulation provides no encryption
-or authentication.** Identity labels stand in for verification.
-Certificate and signature sizes affect traffic. The model performs
-no key derivation, real signatures or certificate-chain validation.
+Identity labels stand in for credential checks. Certificate and
+signature lengths change the traffic. The model omits key derivation,
+real signatures and certificate-chain validation.
 
 The default uses INET's ``EncryptedChunk`` to keep logical content
 alongside the modeled expansion. Use declared UDP checksums and Ethernet
@@ -46,12 +141,12 @@ visible content and a model-specific tag. They cannot serve as ciphertext
 for a real peer.
 
 Choose a handshake
-------------------
+~~~~~~~~~~~~~~~~~~
 
 :download:`omnetpp.ini </examples/dtls/omnetpp.ini>` selects the endpoint
 profiles. By default the endpoints use version 1.3, a pre-shared key
-(PSK) profile and a cookie. The cookie asks the client to return a
-value supplied by the server before the exchange proceeds.
+(PSK) profile and a cookie. Look for the second ClientHello
+before the first sample leaves the transport.
 
 * ``Certificate`` replaces the PSK profile with certificate messages.
   ``Fragmentation`` raises :par:`certificateBytes` to 8192 B and lowers
@@ -74,8 +169,14 @@ and the service time relative to ``Basic``. The separate input and
 output costs are simulation parameters. A hardware comparison needs
 measured values for the target device.
 
+In ten seconds the server receives 4,949 samples in ``ProcessingCost``,
+far more than in ``Basic``. To interpret this count, compare the input
+rate of 1,000 samples/s with the output processor's ceiling of 500
+samples/s for that service time. A higher delivery count can coexist
+with a growing backlog.
+
 Reconnect or change address?
-----------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 In ``Reconnect`` the client closes at 2 s and opens again at 2.5 s.
 The endpoints keep a **ticket**, a reference to saved session state.
@@ -99,15 +200,14 @@ local move. ``LegacyMigration`` uses static negotiated IDs in version
 1.2. A failed port change ends the association because the adapter
 has already replaced the old socket.
 
-How much can the application send?
-----------------------------------
+Check the limit in each direction
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The **maximum transmission unit (MTU)** limits the IP packet size on
-a link. In ``PathMtu`` the router's interface toward the server has an
-MTU of 828 bytes. Subtract 20 bytes for IPv4 and eight for UDP. The resulting 800
-bytes must hold both the record overhead and the application data.
+Run ``PathMtu`` for the routed example in the figure. The router
+limits its outgoing interface toward the server. An answer travelling
+back to the client can encounter a different limit.
 
-.. list-table:: Space used by one modeled application record without padding
+.. list-table:: Overhead per modeled application record without padding
    :header-rows: 1
 
    * - Version

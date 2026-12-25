@@ -1,0 +1,152 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>miot-index.ned</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">miot-index.ned</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <h2 class="comptitle">NED File src/miot/miot-index.ned</h2>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// SPDX-License-Identifier: LGPL-3.0-or-later
+</span><span style="color: #1a1a1a; font-style: italic; ">
+</span><span style="color: #a9a9a9; font-style: italic; ">//
+// </span><span style="color: #00008b; ">@titlepage</span><span style="color: #a9a9a9; font-style: italic; ">
+//
+// </span><span style="color: #8b0000; ">&lt;h1&gt;</span><span style="color: #a9a9a9; font-style: italic; ">MIoT modules and messages</span><span style="color: #8b0000; ">&lt;/h1&gt;</span><span style="color: #a9a9a9; font-style: italic; ">
+//
+// A client reads a temperature twice. Why does the first read take
+// longer? Start in the network, find the application on the client
+// host and compare its request timer with the transport's setup time.
+//
+// </span><span style="color: #8b0000; ">&lt;h2&gt;</span><span style="color: #a9a9a9; font-style: italic; ">Follow a read</span><span style="color: #8b0000; ">&lt;/h2&gt;</span><span style="color: #a9a9a9; font-style: italic; ">
+//
+// In </span><span style="color: #8b0000; ">&lt;a href=&quot;miot.examples.lowpan.LowpanNetwork.html&quot;&gt;</span><span style="color: #a9a9a9; font-style: italic; ">LowpanNetwork</span><span style="color: #8b0000; ">&lt;/a&gt;</span><span style="color: #a9a9a9; font-style: italic; ">,
+// the AssociatedGateway configuration in secure.ini selects a
+// </span><span style="color: #8b0000; ">&lt;a href=&quot;miot.applications.coapdtls.CoapDtlsClient.html&quot;&gt;</span><span style="color: #a9a9a9; font-style: italic; ">CoapDtlsClient</span><span style="color: #8b0000; ">&lt;/a&gt;</span><span style="color: #a9a9a9; font-style: italic; ">.
+// Expand the compound application. Its coap child records requestLatency.
+// Its dtls child records establishmentTime. The first read includes
+// establishment. The second can reuse the association.
+//
+// </span><span style="color: #8b0000; ">&lt;h2&gt;</span><span style="color: #a9a9a9; font-style: italic; ">Find the receiving application</span><span style="color: #8b0000; ">&lt;/h2&gt;</span><span style="color: #a9a9a9; font-style: italic; ">
+//
+// In the same network a sensor publishes four bytes. Follow the
+// </span><span style="color: #8b0000; ">&lt;a href=&quot;miot.applications.mqttsn.MqttSnGateway.html&quot;&gt;</span><span style="color: #a9a9a9; font-style: italic; ">MqttSnGateway</span><span style="color: #8b0000; ">&lt;/a&gt;</span><span style="color: #a9a9a9; font-style: italic; ">
+// to the broker on node 1. Find deliveredMessages and deliveredBytes
+// on the subscribing </span><span style="color: #8b0000; ">&lt;a href=&quot;miot.applications.mqtt.MqttClient.html&quot;&gt;</span><span style="color: #a9a9a9; font-style: italic; ">MqttClient</span><span style="color: #8b0000; ">&lt;/a&gt;</span><span style="color: #a9a9a9; font-style: italic; ">.
+// Both statistics use the same packet delivery signal.
+//
+// </span><span style="color: #8b0000; ">&lt;h2&gt;</span><span style="color: #a9a9a9; font-style: italic; ">Inspect the radio link</span><span style="color: #8b0000; ">&lt;/h2&gt;</span><span style="color: #a9a9a9; font-style: italic; ">
+//
+// Open </span><span style="color: #8b0000; ">&lt;a href=&quot;miot.linklayer.ieee802154.Ieee802154StandardInterface.html&quot;&gt;</span><span style="color: #a9a9a9; font-style: italic; ">Ieee802154StandardInterface</span><span style="color: #8b0000; ">&lt;/a&gt;</span><span style="color: #a9a9a9; font-style: italic; ">
+// to see where the MAC, radio and optional adaptation layer connect.
+// The diagram includes optional submodules. Check the conditions and
+// parameter values before counting instances in a run.
+//
+// See the </span><span style="color: #8b0000; ">&lt;a href=&quot;../users-guide/ch-reading-results.html&quot;&gt;</span><span style="color: #a9a9a9; font-style: italic; ">results walkthrough</span><span style="color: #8b0000; ">&lt;/a&gt;</span><span style="color: #a9a9a9; font-style: italic; ">
+// for the commands and the </span><span style="color: #8b0000; ">&lt;a href=&quot;../cpp/index.html&quot;&gt;</span><span style="color: #a9a9a9; font-style: italic; ">C++ reference</span><span style="color: #8b0000; ">&lt;/a&gt;</span><span style="color: #a9a9a9; font-style: italic; ">
+// for the methods that emit the signals.
+</span><span style="color: #1a1a1a; font-style: italic; ">
+</span><span style="color: #8b0000; font-weight: bold; ">package</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">miot</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span></pre>
+
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

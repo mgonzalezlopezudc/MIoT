@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>MIoT C++ API: Main Page</title>
+<title>MIoT C++ API: Following a packet through MIoT</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -87,10 +87,22 @@ $(function(){initNavTree('index.html','',''); });
 </div>
 </div>
 
-<div class="header">
-  <div class="headertitle"><div class="title">MIoT C++ API Documentation</div></div>
+<div><div class="header">
+  <div class="headertitle"><div class="title">Following a packet through MIoT </div></div>
 </div><!--header-->
 <div class="contents">
+<div class="textblock"><p>A request can wait for an association, travel in several frames and finish with one application callback. Start with the object that owns the event you want to measure. The headers live under <span class="tt">miot/</span> and the C++ classes use the <span class="tt"><a class="el" href="namespaceinet.html">inet</a></span> namespace.</p>
+<h1 class="doxsection"><a class="anchor" id="read"></a>
+When does a read finish?</h1>
+<p>Follow <a class="el" href="classinet_1_1coap_1_1CoapClient.html">inet::coap::CoapClient</a> to <a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html">inet::coap::CoapEndpointBase</a>. The endpoint matches an acknowledgement to a message. The client measures the whole operation, including the wait for a separate answer. For a request sent over modeled DTLS, follow <a class="el" href="classinet_1_1dtls_1_1DtlsSocket.html">inet::dtls::DtlsSocket</a> to <a class="el" href="classinet_1_1dtls_1_1IDtls.html">inet::dtls::IDtls</a>. A call to send transfers packet ownership to the engine even when the engine refuses the packet.</p>
+<h1 class="doxsection"><a class="anchor" id="publish"></a>
+Which session holds a reading?</h1>
+<p>Start with <a class="el" href="classinet_1_1mqttsn_1_1MqttSnGateway.html">inet::mqttsn::MqttSnGateway</a> for a sensor publication. The gateway translates the topic and submits a new MQTT publication. Use <a class="el" href="classinet_1_1mqtt_1_1MqttBroker.html">inet::mqtt::MqttBroker</a> to find the matching subscriptions and <a class="el" href="structinet_1_1mqtt_1_1MqttSession.html">inet::mqtt::MqttSession</a> to inspect pending work for one subscriber.</p>
+<h1 class="doxsection"><a class="anchor" id="frames"></a>
+How many frames leave the interface?</h1>
+<p>Find the outgoing packet in <a class="el" href="classinet_1_1lowpan_1_1LowpanLayer.html">inet::lowpan::LowpanLayer</a>. <a class="el" href="classinet_1_1lowpan_1_1LowpanFragmenter.html">inet::lowpan::LowpanFragmenter</a> returns ranges in the original IPv6 datagram. The link budget limits the encoded bytes in each frame. For a managed network, <a class="el" href="classinet_1_1Ieee802154ManagementApp.html">inet::Ieee802154ManagementApp</a> illustrates the separate admission, confirmation and indication calls. A refused MAC DATA submission leaves ownership with the caller.</p>
+<p>See the <a href="../developers-guide/ch-iot-extensions.html">developer guide</a> for worked examples and the <a href="../ned/index.html">module reference</a> for parameters and statistics. </p>
+</div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
 </div><!-- doc-content -->

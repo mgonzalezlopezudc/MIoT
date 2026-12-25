@@ -1,21 +1,128 @@
 IPv6 over low-power radio (6LoWPAN)
 ===================================
 
-.. figure:: figures/lowpan-route.svg
-   :alt: A router reassembles fourteen incoming fragments into one IPv6 datagram and fragments it again for a second radio network.
+.. figure:: figures/openings/datagram.svg
+   :alt: A full-header IPv6 echo request occupies fourteen fragments. The receiver reconstructs one 1,280-byte datagram.
+   :align: center
    :width: 100%
 
-A radio frame can carry at most 127 bytes here, including its link
-header and frame check sequence. How does a 1,280-byte IPv6 datagram
-get through?
+A radio can send a frame of at most 127 bytes on the link
+in this chapter. IPv6 expects the link to carry a packet of at least
+1,280 bytes. How can the interface satisfy both limits?
 
-**6LoWPAN** adapts IPv6 to low-power wireless personal area networks.
-It can omit header fields the receiver can reconstruct, then divide a
-datagram into fragments if it still needs several frames. IPv6 sees
-the complete datagram at the receiving interface.
+**IPv6 over Low-Power Wireless Personal Area Networks (6LoWPAN)**
+adds an adaptation layer between IPv6 and the radio link. We will
+calculate the space available to it, divide an echo request between
+two frames and then use MIoT to send a larger packet across two
+radio networks.
+
+Which bytes have to travel?
+---------------------------
+
+The **maximum transmission unit (MTU)** is the largest packet the
+interface offers to carry for the network layer. Below IPv6, the
+medium access control (MAC) layer has to fit addressing, data and
+a frame check sequence into each transmission. The adaptation layer
+can save space in two ways.
+
+1. With **IP header compression (IPHC)** the sender leaves out
+   information that the receiver can reconstruct. A link-local IPv6
+   address has a familiar prefix. If its remaining bits follow from
+   the radio address, the sender can omit them too. A small field
+   tells the receiver which rule to apply.
+2. With **fragmentation** the sender places successive parts of one
+   datagram in separate frames. The receiver combines these parts
+   before handing the result to IPv6. A short packet may need
+   compression alone. A long packet often needs both operations.
+
+A **dispatch** identifies the format at the front of the 6LoWPAN
+payload. For example, ``0x41`` announces an uncompressed IPv6 header.
+In an IPHC packet, the first bits identify the compressed format
+and the following fields describe what was omitted. A global prefix
+can also be represented by a shared **context**, an agreement about
+which prefix a number stands for. The receiver must have the matching
+context. See `RFC 6282 <https://www.rfc-editor.org/rfc/rfc6282.html>`__.
+
+Where does the next fragment start?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Consider a ping with 64 bytes of echo data. Add the eight-byte
+ICMPv6 echo header and 40-byte IPv6 header. The original datagram
+has **112 bytes**. Sending the full header also requires the dispatch
+byte. The choice of link addresses now matters.
+
+.. figure:: figures/frame-budget.svg
+   :alt: A 127-byte frame leaves 104 bytes. The first fragment covers twelve groups of eight original bytes. Two groups remain.
+   :align: center
+   :width: 100%
+
+   A counts bytes inside one frame with extended unicast addresses.
+   B counts groups of eight in the original IPv6 datagram. Group
+   numbers begin at zero.
+
+.. admonition:: Why the second fragment says 12
+
+   * The MAC header uses 21 bytes and the check sequence uses two.
+     Each frame has **104 bytes** left.
+   * In the first frame the fragment header uses four bytes. Subtract
+     one more for the dispatch and 99 remain. The next offset must
+     be a multiple of eight bytes. The sender takes **96 bytes**.
+   * The second header has an extra byte for the offset. Its value
+     is 96 / 8 = **12**. The second frame carries the remaining
+     112 − 96 = **16 bytes** after that five-byte header.
+
+The receiver uses the datagram size and a **tag** shared by the
+fragments, together with the link addresses, to keep simultaneous
+datagrams apart. Even with compression the offset describes a
+position in the original packet. One missing range prevents delivery.
+The basic fragmentation scheme in
+`RFC 4944, section 5.3 <https://www.rfc-editor.org/rfc/rfc4944.html#section-5.3>`__
+does not ask for that range again.
+
+6LoWPAN modeling in MIoT
+------------------------
+
+Use :ned:`LowpanIpv6NetworkLayer` for IPv6 and a radio interface
+containing :ned:`LowpanLayer` for adaptation. The latter chooses the
+header encoding and plans fragments for the selected destination.
+A short broadcast address and a 64-bit unicast address use different
+amounts of space. The calculation above applies to the unicast frames
+in the :doc:`short ping experiment </showcases/lowpan/doc/index>`.
+
+Connect two radios
+~~~~~~~~~~~~~~~~~~
+
+:download:`link.inc </examples/lowpan/link.inc>` contains the common
+settings. For a fixed pair, start with these choices.
+
+.. code-block:: ini
+
+   *.node[*].hasIpv4 = false
+   *.node[*].hasIpv6 = true
+   *.node[*].ipv6.typename = "LowpanIpv6NetworkLayer"
+   *.node[*].numWlanInterfaces = 1
+   *.node[*].wlan[0].typename = "Ieee802154NativeLowpanInterface"
+   *.node[*].wlan[0].linkDomainModule = "^.^.domain"
+
+A **personal area network (PAN)** groups the interfaces that share
+the link. The ``domain`` module gives this PAN the identifier 4660.
+A ``peer`` entry assigns an interface its native radio address.
+A ``neighbor`` entry tells that interface which radio address to use
+for a particular IPv6 next hop. The example provides both directions.
+
+For example, the peer address ``a223456789abcdef`` corresponds to
+the IPv6 next hop ``fe80::a023:4567:89ab:cdef`` on node 0. Notice
+how the universal/local bit changes in the first byte of the interface
+identifier. The configured neighbor entry supplies the mapping before
+the first ping. These runs do not measure address discovery.
+
+The native link uses stationary radios on a dedicated medium. Use
+computed checksums when the link needs serialized bytes. The older
+:ned:`Ieee802154LowpanInterface` uses 48-bit aliases.
+See :doc:`/INTEGRATION` before porting a network.
 
 Send one echo request
----------------------
+~~~~~~~~~~~~~~~~~~~~~
 
 With MIoT active, start at the repository root.
 
@@ -53,34 +160,14 @@ from the radio addresses. Changing :par:`headerCompression` to
 Try a :doc:`64-byte echo payload </showcases/lowpan/doc/index>` to see
 compression remove the need for fragmentation altogether.
 
-Connect two radios
-------------------
-
-:download:`link.inc </examples/lowpan/link.inc>` contains the common
-settings. For a fixed pair, start with these choices.
-
-.. code-block:: ini
-
-   *.node[*].hasIpv4 = false
-   *.node[*].hasIpv6 = true
-   *.node[*].ipv6.typename = "LowpanIpv6NetworkLayer"
-   *.node[*].numWlanInterfaces = 1
-   *.node[*].wlan[0].typename = "Ieee802154NativeLowpanInterface"
-   *.node[*].wlan[0].linkDomainModule = "^.^.domain"
-
-A **personal area network (PAN)** groups the interfaces that share
-the link. The ``domain`` module gives this PAN the identifier 4660.
-A ``peer`` entry assigns an interface its native radio address.
-A ``neighbor`` entry tells that interface which radio address to use
-for a particular IPv6 next hop. The example provides both directions.
-
-The native link uses stationary radios on a dedicated medium. Use
-computed checksums for the traffic you send when the link needs
-serialized bytes. The older :ned:`Ieee802154LowpanInterface` uses
-48-bit aliases. See :doc:`/INTEGRATION` before porting a network.
+At the receiver :par:`maxReassemblyDatagrams` defaults to 64 and
+:par:`maxReassemblyBytes` to 131,008 bytes. A new context reserves
+the entire original datagram size. The default :par:`reassemblyTimeout`
+is 60 s. A half-second run can therefore end with incomplete packets
+still held in memory.
 
 Which part of the link do you want to study?
---------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * ``General`` starts with fixed peers. Use it to compare compression
   and packet sizes without a network joining procedure.
@@ -94,7 +181,7 @@ Which part of the link do you want to study?
   adaptation layer and still fail before reaching the receiver.
 
 Carry application traffic
--------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 In ``examples/lowpan`` run the following configurations.
 
@@ -113,13 +200,22 @@ the conversation between the applications. To combine both workloads
 on this managed link, follow :doc:`ch-reading-results`.
 
 Route across two PANs
----------------------
+~~~~~~~~~~~~~~~~~~~~~
 
 Run ``miot --release -u Cmdenv -f route.ini -c General -r 0`` from the
 same directory. This time a UDP source sends 1,232 bytes from node 0
 to node 2. The two PANs have separate radio media. Only node 1 has
 an interface on both. :download:`route.xml </examples/lowpan/route.xml>`
 supplies addresses and routes.
+
+.. figure:: figures/lowpan-route.svg
+   :alt: A router reassembles fourteen incoming fragments into one IPv6 datagram and fragments it again for a second radio network.
+   :align: center
+   :width: 100%
+
+   Follow node 1 across the figure. It receives on PAN 4660 and
+   transmits on PAN 9029. Both links happen to use the same fragment
+   count in this configuration.
 
 Node 1 reassembles 14 fragments on ``wlan[0]``. IPv6 decrements the
 Hop Limit and selects ``wlan[1]``. The next link carries 14 new

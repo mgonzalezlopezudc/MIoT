@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="578" viewBox="0 0 900 578" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">Which packet survives a QoS 2 retry?</title>
+  <rect x="0" y="0" width="900" height="578" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
+  <rect x="0" y="0" width="900" height="80" rx="0" fill="#182436" stroke="none" stroke-width="1.6"/>
+  <text x="22" y="33" font-size="24" fill="white" text-anchor="start" font-weight="bold">Which packet survives a QoS 2 retry?</text>
+  <text x="22" y="62" font-size="17" fill="#dbe5f1" text-anchor="start" font-weight="normal">The sender keeps one outgoing entry for packet ID 17 until PUBCOMP arrives.</text>
+  <rect x="14" y="95" width="872" height="286" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
+  <rect x="28" y="108" width="554" height="35" rx="18" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="44" y="132" font-size="18" fill="#235aab" text-anchor="start" font-weight="bold">A. Follow one delivery on the subscriber connection</text>
+  <rect x="55.0" y="158.0" width="206" height="38" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="158" y="183.46" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Broker</text>
+  <path d="M158 197V368" stroke="#91a7be" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 6"/>
+  <rect x="639.0" y="158.0" width="206" height="38" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
+  <text x="742" y="183.46" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">Subscriber</text>
+  <path d="M742 197V368" stroke="#91a7be" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 6"/>
+  <path d="M158 227H731" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M742 227l-13 -7v14Z" stroke="#235aab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#235aab"/>
+  <text x="450.0" y="218" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">PUBLISH     ID 17     •     24.0</text>
+  <path d="M742 271H169" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M158 271l13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
+  <text x="450.0" y="262" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">PUBREC     ID 17</text>
+  <path d="M158 315H731" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M742 315l-13 -7v14Z" stroke="#7049ab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#7049ab"/>
+  <text x="450.0" y="306" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">PUBREL     ID 17</text>
+  <path d="M742 359H169" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M158 359l13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
+  <text x="450.0" y="350" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">PUBCOMP     ID 17</text>
+  <rect x="14" y="394" width="872" height="169" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
+  <rect x="28" y="407" width="482" height="35" rx="18" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <text x="44" y="431" font-size="18" fill="#7049ab" text-anchor="start" font-weight="bold">B. Inspect the outgoing entry at the broker</text>
+  <rect x="32" y="459" width="279" height="78" rx="7" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="172.0" y="485" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Before PUBREC</text>
+  <text x="172.0" y="510" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">Retry PUBLISH</text>
+  <rect x="316" y="459" width="279" height="78" rx="7" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <text x="456.0" y="485" font-size="19" fill="#7049ab" text-anchor="middle" font-weight="bold">After PUBREC</text>
+  <text x="456.0" y="510" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">Retry PUBREL</text>
+  <rect x="600" y="459" width="263" height="78" rx="7" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
+  <text x="732.0" y="485" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">After PUBCOMP</text>
+  <text x="732.0" y="510" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">ID 17 available</text>
+</svg>

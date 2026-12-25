@@ -1,29 +1,39 @@
 Who retries a lost publication?
 ===============================
 
-A sensor transmits a reading during a short burst of errors. The
-observer still receives both readings. Did the radio recover the
-packet, did the broker ask for another copy, or did the sensor retry?
+One publication falls inside a burst of errors. The observer
+still gets both readings. Which sender tried again?
+
+MQTT-SN uses a timer for a publication that needs an acknowledgement.
+We will place the burst on one outgoing link, find the two sends
+in the sensor's UDP vector and check how many readings the observer
+actually received.
 
 How the nodes interact
 ----------------------
 
-This experiment uses a wired sensor link so we can place the error
-burst precisely. The sensor sends MQTT-SN over UDP to a gateway.
-The gateway and observer each talk MQTT over TCP to the broker.
+.. figure:: network.svg
+   :align: center
+   :width: 100%
+   :alt: The sensor uses UDP to the gateway. The gateway and observer each use TCP to the MQTT broker.
 
-The sensor first registers the topic ``sensor/temperature`` and sends
-``23.5``. It sends ``24.0`` one second after the connection acknowledgement.
-Both publications use QoS 1, so the sensor waits for a reply from
-the gateway. The observer also sends a one-byte command back through
-the gateway.
+   The sensor and gateway exchange datagrams over Ethernet. The
+   controlled error affects only traffic leaving the sensor.
 
-In ``ErrorBurst`` the scenario manager sets the bit error rate on the
-sensor's outgoing link to one at 1.15 s and restores it to zero at
-1.35 s. ``ClearLink`` removes that change and keeps both publication times.
+The sensor registers ``sensor/temperature`` with the gateway. Its
+first reading, ``23.5``, is due 0.2 s after connection acceptance.
+It sends ``24.0`` at an offset of 1 s. The observer also publishes
+the byte ``01`` on ``command/sample`` in the reverse direction.
+
+For quality of service (QoS) 1 the sensor waits for PUBACK. Its
+:par:`retryInterval` is 200 ms. In ``ErrorBurst`` the scenario
+manager sets the outgoing bit error rate to one at 1.15 s and back
+to zero at 1.35 s. ``ClearLink`` runs exactly the same application
+schedule with an empty scenario script.
 
 .. figure:: retry.svg
    :alt: The send at 1.212087 s falls in the error burst. The sensor retries 200 ms later and receives its acknowledgement at 1.416119 s.
+   :align: center
    :width: 100%
 
    The second publication in run 0. The timer starts with the send,
@@ -31,6 +41,14 @@ sensor's outgoing link to one at 1.15 s and restores it to zero at
 
 Results
 -------
+
+Where does the extra datagram appear?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare the first two columns of counts. In the clear run the
+gateway receives as many datagrams as the sensor sends. During the
+burst only the sender's count increases. The gateway never saw the
+lost copy and has no reason to repeat it toward the broker.
 
 .. list-table:: UDP datagrams and application deliveries in eight seconds, run 0
    :header-rows: 1
@@ -80,3 +98,8 @@ In ``sensor.csv`` compare ``packetSent:vector(packetBytes)`` with
 ``packetReceived:vector(packetBytes)``. See :doc:`/users-guide/ch-mqtt-sn`
 for the retry policy. The :download:`showcase configuration <../omnetpp.ini>`
 uses the :download:`MQTT-SN example </examples/mqttsn/omnetpp.ini>`.
+
+Subtract the end of the burst from the retry time. The sensor waits
+another 62.08656 ms after the link recovers because its timer runs
+from the original send. A shorter timer could expire while the link
+is still dropping every outgoing packet.

@@ -1,25 +1,37 @@
 How much room is left for a sample?
 ===================================
 
-A router forwards IPv4 packets up to 828 bytes toward the server.
-Could the client send a 775-byte sample in one DTLS record? The answer
-depends on whether the peers negotiated a connection ID.
+Could the client send a 775-byte reading in one DTLS record?
+On the same route the answer changes when the peers add an eight-byte
+connection ID. We will calculate both limits and follow the probes
+that let the sender discover them.
 
 How the nodes interact
 ----------------------
 
-The :download:`network </examples/dtls/DtlsRoutedNetwork.ned>` has
-a client, a router and a server. Only the router's outgoing interface
-toward the server has the 828-byte maximum transmission unit (MTU).
-The peers use heartbeat probes to find how much data the path can
-carry. The router can report that a probe was too large.
+.. figure:: network.svg
+   :align: center
+   :width: 100%
+   :alt: The router limits packets heading toward the server to 828 bytes. The reverse route is measured separately.
 
-Both configurations send 128-byte samples every 500 ms. In ``WithId``
-each peer supplies an eight-byte connection ID that the other peer
-includes in its outgoing records. ``WithoutId`` disables that option.
+   Follow a probe from left to right. The router can report that it
+   cannot forward a packet of that size.
+
+In :download:`DtlsRoutedNetwork </examples/dtls/DtlsRoutedNetwork.ned>`
+only the router interface toward the server has a maximum transmission
+unit (MTU) of 828 bytes. The client starts with a provisional UDP
+payload limit of 512 bytes. A successful heartbeat probe lets it try
+a larger size. A matching IPv4 error can reveal the bottleneck.
+
+Both configurations send 128-byte samples every 500 ms over modeled
+DTLS 1.3. In ``WithId`` each peer supplies an eight-byte identifier
+that the other includes in outgoing records. ``WithoutId`` disables
+this option. The ID lets a receiver recognize the association after
+an address change. Here both addresses stay fixed.
 
 .. figure:: budget.svg
    :alt: From an 828-byte IP packet subtract 28 bytes for IPv4 and UDP. The record leaves either 778 or 770 bytes for a sample.
+   :align: center
    :width: 100%
 
    Client to server in DTLS 1.3. The application limit is the space
@@ -27,6 +39,22 @@ includes in its outgoing records. ``WithoutId`` disables that option.
 
 Results
 -------
+
+How does the limit change during discovery?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. figure:: limits.svg
+   :align: center
+   :width: 100%
+   :alt: Client limits rise from 490 to 778 bytes without a CID and from 482 to 770 bytes with one.
+
+   Read the updates in order. The horizontal axis counts reported
+   changes. It does not measure elapsed time.
+
+After two 128-byte increases, the client with an ID can send 738
+bytes. One more full increase would exceed the router's limit. The
+last update adds just 32 bytes. Both series end with the same UDP
+budget.
 
 .. list-table:: Confirmed client limits and server deliveries in ten seconds, run 0
    :header-rows: 1
@@ -80,3 +108,8 @@ and ``server.app[0].dtls`` for delivered samples.
 The :download:`showcase configuration <../omnetpp.ini>` builds on
 :download:`PathMtu </examples/dtls/omnetpp.ini>`. See
 :doc:`/users-guide/ch-dtls` for version 1.2 and processing costs.
+
+To check the calculation, add the reported overhead to each client
+limit. In both runs the resulting UDP budgets are 512, 640, 768 and
+800 bytes. A source selecting its datagram size at startup would
+see only the first of those limits.

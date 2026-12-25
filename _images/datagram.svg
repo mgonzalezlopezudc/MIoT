@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">Fourteen fragments carry one IPv6 datagram</title>
+  <rect x="0" y="0" width="900" height="300" rx="18" fill="#f9fbfe" stroke="none" stroke-width="1.6"/>
+  <rect x="16" y="16" width="236" height="268" rx="14" fill="#e6f1ff" stroke="none" stroke-width="1.6"/>
+  <text x="134.0" y="58" font-size="24" fill="#235aab" text-anchor="middle" font-weight="bold">Sender</text>
+  <rect x="648" y="16" width="236" height="268" rx="14" fill="#e0f6ee" stroke="none" stroke-width="1.6"/>
+  <text x="766.0" y="58" font-size="24" fill="#087769" text-anchor="middle" font-weight="bold">Receiver</text>
+  <g transform="translate(134 139) scale(1.08)">
+  <path d="M0 26V-16M-43 32H43" stroke="#223a55" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="-53" y="16" width="106" height="32" rx="7" fill="#496e95" stroke="#223a55" stroke-width="3"/>
+  <circle cx="12" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <circle cx="25" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <circle cx="38" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <path d="M-12.920000000000002 -26.92Q-23.75 -14 -12.920000000000002 -1.0799999999999983M12.920000000000002 -26.92Q23.75 -14 12.920000000000002 -1.0799999999999983" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M-22.44 -36.44Q-41.25 -14 -22.44 8.440000000000001M22.44 -36.44Q41.25 -14 22.44 8.440000000000001" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M-31.96 -45.96Q-58.75 -14 -31.96 17.96M31.96 -45.96Q58.75 -14 31.96 17.96" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <circle cx="0" cy="-14" r="9" fill="#a54c13" stroke="white" stroke-width="2"/>
+  </g>
+  <g transform="translate(766 139) scale(1.08)">
+  <path d="M0 26V-16M-43 32H43" stroke="#223a55" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="-53" y="16" width="106" height="32" rx="7" fill="#496e95" stroke="#223a55" stroke-width="3"/>
+  <circle cx="12" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <circle cx="25" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <circle cx="38" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <path d="M-12.920000000000002 -26.92Q-23.75 -14 -12.920000000000002 -1.0799999999999983M12.920000000000002 -26.92Q23.75 -14 12.920000000000002 -1.0799999999999983" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M-22.44 -36.44Q-41.25 -14 -22.44 8.440000000000001M22.44 -36.44Q41.25 -14 22.44 8.440000000000001" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M-31.96 -45.96Q-58.75 -14 -31.96 17.96M31.96 -45.96Q58.75 -14 31.96 17.96" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <circle cx="0" cy="-14" r="9" fill="#a54c13" stroke="white" stroke-width="2"/>
+  </g>
+  <rect x="33.5" y="214.0" width="201" height="42" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="134" y="241.8" font-size="20" fill="#235aab" text-anchor="middle" font-weight="bold">1,280 bytes</text>
+  <rect x="665.5" y="214.0" width="201" height="42" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
+  <text x="766" y="241.8" font-size="20" fill="#087769" text-anchor="middle" font-weight="bold">1,280 bytes</text>
+  <text x="450" y="76" font-size="25" fill="#7049ab" text-anchor="middle" font-weight="bold">14 fragments</text>
+  <rect x="265" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="266" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="292" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="293" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="319" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="320" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="346" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="347" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="373" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="374" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="400" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="401" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="427" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="428" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="454" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="455" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="481" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="482" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="508" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="509" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="535" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="536" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="562" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="563" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="589" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="590" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <rect x="616" y="112" width="23" height="52" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <rect x="617" y="113" width="21" height="10" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
+  <path d="M265 189H624" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M635 189l-13 -7v14Z" stroke="#7049ab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#7049ab"/>
+  <text x="450" y="234" font-size="20" fill="#7049ab" text-anchor="middle" font-weight="normal">Full IPv6 header</text>
+</svg>

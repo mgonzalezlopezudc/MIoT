@@ -25,6 +25,7 @@
 var NAVTREE =
 [
   [ "MIoT C++ API", "index.html", [
+    [ "Following a packet through MIoT", "index.html", "index" ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
@@ -82,20 +83,20 @@ var NAVTREEINDEX =
 "classinet_1_1lowpan_1_1LowpanSelectiveRecovery.html#a4d257264bf5a3e01c498357d08cb7710",
 "classinet_1_1mqtt_1_1MqttClient.html#a13012ef12d6e4c370aa0c9fbcdb9c0c1",
 "classinet_1_1mqttsn_1_1MqttSnGateway.html#a987c1206689b071d5beff39dedcfdd29af41010d36520d6b2e196cf72b69f9dca",
-"functions_func_w.html",
-"namespaceinet_1_1dtls.html#a6e2b2ec85ab6661d147039230f743f36",
-"structinet_1_1Ieee802154AccessRequest.html#a324b934be239c1e104a5e95dc380aad7",
-"structinet_1_1Ieee802154InformationElements_1_1View.html#a17a212bac22258026bd9fbb0e6dbfd27",
-"structinet_1_1Ieee802154MacGetConfirm.html#a4f520d8a721e1b32d56ddd55c8c6f8e6",
-"structinet_1_1Ieee802154PanDescriptor.html#a2a2e5563026641d03cf6b9b30ea9eace",
-"structinet_1_1coap_1_1CoapEndpointBase_1_1CoapDuplicateEntry.html#abcfe9a19f4b62c6b8e00e003444c085b",
-"structinet_1_1coap_1_1blockwise_1_1CoapBlockRequestKey.html#a0f735e2574b256ad6071b52a15078479",
-"structinet_1_1dtls_1_1DtlsHandshakeFlight_1_1Fragment.html#a6b401cfade16e7a510441ab044ff59d0",
-"structinet_1_1lowpan_1_1LowpanFragmentForwarding_1_1Record.html#a843d31a6ca4a7b43bd015cf688209bdf",
-"structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Key.html#ac522e31e92a3bb95e1a1da1ba1890cea",
-"structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Reverse.html#aeece61f8e05922696c3d3fab7d23d28b",
-"structinet_1_1mqttsn_1_1anonymous__namespace_02MqttSnPacketSerializer_8cc_03_1_1Reader.html#ab45f0eba23ac2c63ae5d74482fec5b18",
-"structinet_1_1tls_1_1TlsHandshakeParameters_1_1Preferences.html#ae0829b4d5fab1b1e39c024ea84c3b4a9"
+"functions_func_v.html",
+"namespaceinet_1_1dtls.html#a5b0032faf1301abd91a9c21fe0bbba10",
+"structinet_1_1Ieee802154AccessRequest.html",
+"structinet_1_1Ieee802154InformationElements_1_1Region.html#aec97a35e62e99465001c5b3dd120a7c1",
+"structinet_1_1Ieee802154MacDisassociateRequest.html#ab63f1db770a24c08705283aef5357381",
+"structinet_1_1Ieee802154PanDescriptor.html#a1ffe64c249c013b1a10857c8d6363402",
+"structinet_1_1coap_1_1CoapEndpointBase_1_1CoapDuplicateEntry.html#a70bdb34f2b8e23f85828d7d235d68e5c",
+"structinet_1_1coap_1_1blockwise_1_1CoapBlockRequestKey.html",
+"structinet_1_1dtls_1_1DtlsHandshakeFlight_1_1Fragment.html#a56fa50c85e64b4813c3fedef83e8724b",
+"structinet_1_1lowpan_1_1LowpanFragmentForwarding_1_1Record.html#a6b17d5fbd4337a57cacf921287dd4e37",
+"structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Key.html#a8ad34ef926ffbe0bce1ef7f165792379",
+"structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Reverse.html#a7aed7813da70d6beea28372c80c79be5",
+"structinet_1_1mqttsn_1_1anonymous__namespace_02MqttSnPacketSerializer_8cc_03_1_1Reader.html#a7a66bc6c1cb2f6a84391a232577cd27e",
+"structinet_1_1tls_1_1TlsHandshakeParameters_1_1Preferences.html#a24cd9256e365579540114772e2996421"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

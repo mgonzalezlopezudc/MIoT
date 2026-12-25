@@ -1,25 +1,40 @@
 When does the temperature arrive?
 =================================
 
-The client receives a packet just over 2 ms after asking for a
-temperature. In one run it can display the value immediately. In the
-other it must wait another half second. What was in that first packet?
+A client sends a confirmable GET. Just over 2 ms later a packet
+arrives from the server. Is it time to update the display?
+
+A CoAP server can acknowledge a request as soon as it arrives and
+send the value later. We will give the server half a second to
+prepare the answer, then remove that wait. Follow the first packet
+in each run and compare its size with the time of the first completed
+read.
 
 How the nodes interact
 ----------------------
 
-The client sends a confirmable GET for ``/sensors/temp`` at 1 s and
-again at 4 s. The server and client each connect to the same switch
-through a 100 Mbit/s Ethernet link with 0.5 ms propagation delay.
-The third host on the switch stays idle.
+.. figure:: network.svg
+   :align: center
+   :width: 100%
+   :alt: The request crosses two Ethernet links to the server. The server can wait before returning the reading.
 
-In ``Immediate`` the server puts the answer in its acknowledgement.
-In ``Delayed`` it sends an empty acknowledgement and waits 0.5 s before
-sending the value in a new confirmable message. Now the client owes
-the server an acknowledgement.
+   Only the client and server exchange CoAP messages. Each request
+   and answer crosses the switch once.
+
+At 1 s the client asks for ``/sensors/temp``. It repeats the request
+at 4 s. The two links each add 0.5 ms of propagation in either
+direction. Even an immediate answer has to travel out and back.
+Four link crossings account for 2 ms before transmission and
+switching time.
+
+In ``Immediate`` the server puts the answer in its acknowledgement
+(ACK). In ``Delayed`` the first ACK is empty. The later value travels
+in a new confirmable message, so the client must acknowledge it.
+Only the server's :par:`responseDelay` differs between runs.
 
 .. figure:: response.svg
    :alt: The quick exchange uses two messages. The delayed exchange uses four, with the value in the third message.
+   :align: center
    :width: 100%
 
    The arrows show the first exchange in each run. Times are measured
@@ -27,6 +42,14 @@ the server an acknowledgement.
 
 Results
 -------
+
+Which packet completes the read?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Look at the client's receive vector first. In ``Immediate`` the
+first 28-byte reply and the first latency sample share a timestamp.
+In ``Delayed`` there are two arrivals per read. Count the client's
+outgoing ACKs as well as its GETs when reading the send column.
 
 .. list-table:: CoapNetwork.client.app[0], two reads in 20 s, run 0
    :header-rows: 1
@@ -71,9 +94,21 @@ After sourcing ``setenv``, start at the MIoT root.
 
 Compare ``packetReceived:vector(packetBytes)`` with
 ``requestLatency:vector`` as in :doc:`/users-guide/ch-reading-results`.
-Change :par:`responseDelay` to 100 ms and locate the first packet
-that changes its arrival time.
 
 The :download:`showcase configuration <../omnetpp.ini>` extends
 :download:`the CoAP example </examples/coap/omnetpp.ini>`. See
 :doc:`/users-guide/ch-coap` for the message IDs and tokens.
+
+Change the wait without changing the exchange
+---------------------------------------------
+
+From the same directory, shorten :par:`responseDelay` to 100 ms.
+
+.. code-block:: bash
+
+   miot --release -u Cmdenv -c Delayed -r 0 --result-dir="$out/short" \
+       '--*.server.app[0].responseDelay=100ms'
+
+The first empty ACK still arrives at 1.00202416 s. The answer now
+arrives at **1.10202576 s**, exactly 400 ms earlier. Setting the delay
+all the way to zero also changes the message sequence.

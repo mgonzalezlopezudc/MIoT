@@ -1,26 +1,40 @@
 Who decides when to send the reply?
 ===================================
 
-A device sends two bytes and expects two bytes back. Can the coordinator
-send its reply as soon as it has the data? In one network it waits
-for a poll. In the other it waits for an allocated time slot.
+A device has sent two bytes to a coordinator. The reply is ready,
+but the receiver may have switched off. When can the coordinator send?
+
+We will compare a poll initiated by the device with a transmission
+scheduled by the coordinator. Both policies deliver one reply. The
+MAC counters tell us which opportunities the two devices used.
 
 How the nodes interact
 ----------------------
 
-A coordinator sends periodic beacons on channel 20. A device one metre
-away joins its personal area network, exchanges data once and leaves.
-Both runs use the same beacon schedule and a four-second observation
-window.
+.. figure:: network.svg
+   :align: center
+   :width: 100%
+   :alt: One device and one coordinator exchange two-byte payloads one metre apart on channel 20.
 
-In ``Poll`` the coordinator holds the reply. The device schedules a
-poll 5 ms after its outgoing data confirmation. In ``ReservedSlots``
-the device first requests a guaranteed time slot (GTS) allocation for
-transmission and another for reception. Each allocation covers two
-slots. The coordinator can now send in the reserved interval.
+   The drawing shows the application payloads. The scan, association,
+   beacons and link acknowledgements also occupy the channel.
+
+The device joins personal area network (PAN) 4660, exchanges data
+once and leaves. The coordinator sends periodic beacons on channel 20.
+Both runs use the same four-second observation window.
+
+* In ``Poll`` the coordinator holds the reply for indirect delivery.
+  The device schedules a Data Request command 5 ms after the MAC
+  confirms its outgoing data. That interval comes from the example
+  application.
+* In ``ReservedSlots`` the device requests one guaranteed time slot
+  (GTS) allocation for transmission and another for reception. Each
+  covers two slots. The coordinator advertises the grants in its
+  beacons before the exchange can use them.
 
 .. figure:: slots.svg
    :alt: With polling the coordinator stores the reply until a request arrives. With two allocations the device and coordinator each transmit in their reserved interval.
+   :align: center
    :width: 100%
 
    The two ways of collecting the same reply. Only the data exchange
@@ -28,6 +42,14 @@ slots. The coordinator can now send in the reserved interval.
 
 Results
 -------
+
+Did the device use both reservations?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the allocation count first. A grant tells us the coordinator
+made time available. The activity count gives separate evidence of
+traffic in those reservations. Neither number counts the application
+replies. For that measurement look at ``receivedMsdus`` on the device.
 
 .. list-table:: One cycle per configuration, run 0 with typed radio frames
    :header-rows: 1
@@ -82,3 +104,9 @@ The :download:`showcase configuration <../omnetpp.ini>` sets one cycle
 for both variants of the :download:`managed PAN example
 </examples/wireless/ieee802154managed/omnetpp.ini>`. See
 :doc:`/users-guide/ch-ieee802154` for the scan and association.
+
+Compare the 5 ms polling delay with the 3.84 ms duration of a
+two-slot grant in the :doc:`superframe calculation </users-guide/ch-ieee802154>`.
+The former is a wait before making a request. The latter is the
+length of an opportunity. To compare response times, measure from
+the same outgoing request to the incoming reply in both runs.

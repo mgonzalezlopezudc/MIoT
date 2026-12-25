@@ -454,6 +454,7 @@ var NAVTREE =
       [`src/miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader.msg`, `src-miot-linklayer-lowpan-wire-Ipv6DuplicateAddressHeader.msg.html`, null],
       [`src/miot/linklayer/lowpan/wire/LowpanAddress.msg`, `src-miot-linklayer-lowpan-wire-LowpanAddress.msg.html`, null],
       [`src/miot/linklayer/lowpan/wire/LowpanAddressTagBase.msg`, `src-miot-linklayer-lowpan-wire-LowpanAddressTagBase.msg.html`, null],
+      [`src/miot/miot-index.ned`, `src-miot-miot-index.ned.html`, null],
       [`src/miot/package.ned`, `src-miot-package.ned.html`, null],
       [`src/miot/physicallayer/package.ned`, `src-miot-physicallayer-package.ned.html`, null],
       [`src/miot/physicallayer/wireless/ieee802154/contract/IIeee802154PhyServiceClient.ned`, `src-miot-physicallayer-wireless-ieee802154-contract-IIeee802154PhyServiceClient.ned.html`, null],

@@ -1,15 +1,38 @@
 DTLS associations and callbacks
 ===============================
 
+.. figure:: figures/openings/admit.svg
+   :alt: A sample passes to the DTLS engine, waits for establishment and is handed to UDP.
+   :align: center
+   :width: 100%
+
+Your application has called :cpp:`open()` and supplied its
+first sample. The handshake is still in progress. Who owns the
+packet, and what happens if the path changes before it can leave?
+
+We will connect an application to the DTLS engine, follow a queued
+packet through an output operation and choose callbacks for recovery
+and closure. See :doc:`/users-guide/ch-dtls` for handshake flights and
+record sizes. The engine models traffic and processing costs without
+performing cryptography.
+
+Which lifetime does the handle describe?
+----------------------------------------
+
+The **association handle** identifies a conversation inside the
+engine. It can stay valid across a change of UDP port. A **packet ID**
+identifies one submission within that conversation. Rejecting that
+packet need not invalidate the handle. Start with the
+:download:`IDtls contract </src/miot/transportlayer/contract/dtls/IDtls.h>`.
+
 .. figure:: figures/dev-dtls.svg
+   :align: center
    :width: 100%
    :alt: The application hands a packet to DtlsSocket. The engine can queue it or report a send error. A successful output goes to UDP.
 
-A client has opened an association and supplied its first sample.
-Who owns the packet while the handshake is in progress? Start with
-``transportlayer/contract/dtls/IDtls.h``. The engine owns packets
-passed to :cpp:`send()` or :cpp:`sendEarly()`, including requests it
-refuses. The application keeps its callback object alive.
+   Ownership passes to the engine at :cpp:`send()` or
+   :cpp:`sendEarly()`, even when it refuses the packet. Save the
+   packet ID before the call if you need to correlate an error.
 
 Connect a socket
 ----------------
@@ -43,6 +66,20 @@ can remain usable. A terminal error can be followed by :cpp:`closed()`.
 Keep callbacks valid through that sequence. Closing normally attempts
 one close notification, subject to a deadline. A crash cancels pending
 work without sending an alert.
+
+For example, to relate an error to a sample in your own log, take
+the ID before the handoff. The callback may have run by the time the
+last line returns.
+
+.. code-block:: cpp
+
+   auto packetId = sample->getId();
+   EV_INFO << "Sending sample " << packetId << " on " << id << endl;
+   socket.send(id, sample);
+
+The application owns the callback object throughout. In particular,
+a map keyed by a UDP port would lose the entry during a successful
+rebind. Keep the handle as the key and update the path in the value.
 
 Check the processing queues
 ---------------------------
@@ -136,3 +173,5 @@ to compare the adapter callbacks and engine statistics.
 
 The sixteen fixed-seed scenarios exercise selected outcomes. For a
 change to queue admission, also check ``tests/module/DtlsProcessingQueue_1.test``.
+If you maintain a custom engine, see :doc:`/migration-guide/dtls`
+for the callbacks added with each feature.

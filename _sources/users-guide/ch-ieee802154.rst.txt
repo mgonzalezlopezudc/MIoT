@@ -1,21 +1,122 @@
 Managed IEEE 802.15.4 networks
 ==============================
 
-.. figure:: figures/managed-pan.svg
-   :alt: A device finds a coordinator, joins its network, exchanges data and leaves. The device counts a cycle after disassociation.
+.. figure:: figures/openings/pan.svg
+   :alt: The device sends a reading. The coordinator holds the reply until the device polls.
+   :align: center
    :width: 100%
 
-A sensor wakes up within range of a coordinator. How does it find the
-right network, obtain an address and collect a reply when it listens
-only occasionally?
+A sensor can send a reading and switch its receiver off while
+the coordinator prepares a reply. How do the two radios know when
+to listen to each other again?
 
-The **coordinator** manages a personal area network (PAN). The device
-scans a channel, selects a PAN and asks to join. This is called
-**association**. The media access control (MAC) layer provides these
-operations to an application that decides when to use them.
+IEEE 802.15.4 defines the physical layer (PHY) and medium access
+control (MAC) for low-rate wireless networks. We will follow a device
+as it joins a network, compare polling with a reserved transmission
+time and calculate the schedule used by MIoT's managed radio example.
+
+How does the device find its network?
+-------------------------------------
+
+A **personal area network (PAN)** groups devices under a common
+identifier. A PAN coordinator starts the network on a channel.
+A device within range still has to discover the coordinator and
+choose which network to join.
+
+* In an **active scan** a device sends a beacon request on each
+  selected channel. A coordinator can reply with a beacon describing
+  its PAN. This works even if there are no periodic beacons.
+* In a **passive scan** the device listens for beacons. A coordinator
+  that transmits periodically gives the device a timing reference.
+  A short listening interval may miss the next beacon.
+
+The device asks its chosen coordinator for **association**. An
+acknowledgement of that request only confirms receipt. The coordinator
+also decides whether to admit the device. It can assign a 16-bit
+short address that the device can use within the PAN in place of
+its 64-bit extended address. The response can wait at the coordinator
+until the device asks for it.
+
+Who starts the return transmission?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For **direct transmission** the sender tries to send to a listening
+receiver. For **indirect transmission** the coordinator stores the
+frame. The device wakes and sends a Data Request command, called a
+**poll**. The coordinator can indicate that it has something pending
+and then send the stored frame. Waiting too long risks letting that
+transaction expire.
+
+.. figure:: figures/managed-pan.svg
+   :alt: A device finds a coordinator, joins its network, exchanges data and leaves. The device counts a cycle after disassociation.
+   :align: center
+   :width: 100%
+
+   A cycle in the example ends when the device leaves. A sensor in a
+   deployed network could remain associated for many readings.
+
+A **MAC service data unit (MSDU)** is the payload offered to the
+MAC. A two-byte command can trigger several transmissions. The
+request to collect it, the link acknowledgements and the frame
+carrying the command all occupy the channel. Only the command
+contributes a received MSDU at the device.
+
+When is the channel available?
+------------------------------
+
+With **carrier sense multiple access with collision avoidance
+(CSMA/CA)**, a device waits for a random number of backoff periods
+and assesses whether the channel is clear. A busy channel can force
+another wait. Two devices may still start together. An acknowledgement
+can tell a sender that its frame arrived.
+
+In a beacon-enabled PAN, the **superframe** defines a repeating
+schedule. The active part begins with a beacon. Devices compete for
+access during the contention access period (CAP). A coordinator can
+allocate **guaranteed time slots (GTS)** in the contention-free
+period (CFP) at the end of the active part. A reservation specifies
+a direction. A device that wants to send and receive in reserved
+time needs both allocations.
+
+.. figure:: figures/superframe.svg
+   :alt: The 30.72 ms active interval occupies one quarter of 122.88 ms. Two reservations each occupy two of the sixteen slots.
+   :align: center
+   :width: 100%
+
+   A shows the complete beacon interval. B expands its first quarter.
+   The last four slots illustrate two allocations. Read the beacon
+   descriptors to find the direction and start of each actual grant.
+
+.. admonition:: How long is a two-slot allocation?
+
+   At 2.4 GHz the example uses offset quadrature phase-shift keying
+   (O-QPSK). One symbol lasts 16 µs. A base slot contains 60 symbols
+   and there are 16 slots in the active period. The base duration
+   is therefore 960 × 16 µs = **15.36 ms**.
+
+   The beacon order (BO) scales the interval between beacons.
+   With BO = 3 it is 15.36 × 8 = **122.88 ms**. The superframe
+   order (SO) scales the active duration. With SO = 1 it is
+   15.36 × 2 = **30.72 ms**. Dividing by 16 gives **1.92 ms**
+   per slot, or **3.84 ms** for two slots.
+
+The timing constants come from IEEE Std 802.15.4-2024, Table 8-36.
+The orders are choices in the example. A frame that just misses a
+reservation can wait almost a beacon interval. Reserving transmission
+time alone does not establish a bound on application response time.
+
+IEEE 802.15.4 modeling in MIoT
+------------------------------
+
+In :download:`ManagedPan.ned </examples/wireless/ieee802154managed/ManagedPan.ned>`
+each node has an :ned:`Ieee802154StandardInterface` and an
+:ned:`Ieee802154ManagementApp`. The application chooses a PAN and
+asks for MAC services. There is no IP layer in this network. The
+radio uses a scalar signal model. Use it to study frame exchanges
+and timing. It does not generate a sampled waveform.
 
 Follow a device through two cycles
-----------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 From the MIoT root, run the two representations of the same exchange.
 
@@ -30,7 +131,8 @@ The nodes are one metre apart. The management application uses PAN
 sets ``sendRawBytes`` so that the radio carries serialized bytes.
 The application follows the same steps in both runs.
 
-1. The coordinator starts the PAN. The device scans and asks to join.
+1. The coordinator starts the PAN. The device actively scans channels
+   11 and 20 and asks to join.
    The coordinator assigns a short address.
 2. The device sends two bytes. The coordinator prepares an **indirect**
    reply, which means it holds the data for the device to collect.
@@ -44,29 +146,41 @@ Both applications report two ``receivedMsdus`` each. A **MAC service
 data unit (MSDU)** is the payload handed to or from the MAC. Beacons,
 poll commands and link acknowledgements do not increase that count.
 
-Choose when the device can send
--------------------------------
+Run the same exchange on a schedule
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In ``Beacon`` the coordinator transmits periodic **beacons**. Each
-beacon gives devices a common time reference for a repeating schedule
-called a **superframe**. During the contention period a device checks
-the channel before sending.
+In ``Beacon`` the coordinator sends periodic beacons with BO = 3
+and SO = 1. The device scans passively and synchronizes to a received
+beacon. It still polls for its reply. The configuration extends the
+run to four seconds. In ``Gts`` both nodes use the reservations
+instead. The device asks for one cycle.
 
-In ``Gts`` the device requests a **guaranteed time slot (GTS)** in
-each direction. The coordinator advertises the allocations and the
-two nodes can exchange data in reserved slots. This example requests
-one cycle. To compare it with polling over the same number of cycles,
-run the :doc:`slot experiment </showcases/ieee802154/doc/index>`.
+.. code-block:: ini
+
+   [Config Beacon]
+   sim-time-limit = 4s
+   **.nic.enableSuperframe = true
+   **.app.beaconOperation = true
+
+   [Config Gts]
+   extends = Beacon
+   **.app.gtsOperation = true
+   **.app.cycles = 1
+
+To compare the policies over the same number of cycles, run the
+:doc:`slot experiment </showcases/ieee802154/doc/index>`. Inspect
+the allocation and activity counters as well as application delivery.
 
 Choose a frame format
----------------------
+~~~~~~~~~~~~~~~~~~~~~
 
 :download:`omnetpp.ini </examples/wireless/ieee802154managed/omnetpp.ini>`
 also offers three configurations with :par:`enableEnhancedFrames`.
 
 * ``Enhanced`` sends version 2 DATA without requesting an acknowledgement.
 * ``EnhancedDiscovery`` uses an enhanced beacon request in the scan.
-* ``EnhancedGts`` uses enhanced periodic beacons for a reserved exchange.
+* ``EnhancedGts`` switches to enhanced periodic beacons after association.
+  The reserved exchange still uses legacy DATA.
 
 In these examples the management application talks directly to the
 MAC. To send an IPv6 packet after joining, use :doc:`ch-6lowpan`.

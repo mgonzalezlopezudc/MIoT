@@ -146,9 +146,11 @@ var searchData=
   ['historykey_143',['historyKey',['../classinet_1_1lowpan_1_1LowpanHostRegistration.html#a5d0d3bf12eb0234ce3bd9116e9b9a719',1,'inet::lowpan::LowpanHostRegistration']]],
   ['historylifetime_144',['historyLifetime',['../classinet_1_1lowpan_1_1LowpanFragmentForwarding.html#a720d0e10c48a3322c8e11cbcde089a82',1,'inet::lowpan::LowpanFragmentForwarding::historyLifetime'],['../classinet_1_1lowpan_1_1LowpanSelectiveRecovery.html#afacc0f5dcd7ba67d25693b3d095283ee',1,'inet::lowpan::LowpanSelectiveRecovery::historyLifetime']]],
   ['holdapplication_145',['holdApplication',['../classinet_1_1dtls_1_1Dtls.html#a17516b0594fe91a00910cc83ae10fd3f',1,'inet::dtls::Dtls']]],
-  ['host_146',['host',['../structinet_1_1coap_1_1CoapParsedUri.html#a2545a00ca602e421fbebfc22c8e9a89e',1,'inet::coap::CoapParsedUri']]],
-  ['hostaddresssubscription_147',['hostAddressSubscription',['../classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aa0ce30a38b5f30d53a024719f0ee48d5',1,'inet::lowpan::LowpanIpv6NeighbourDiscovery']]],
-  ['hostregistration_148',['hostRegistration',['../classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a0c73fec3315d06247a089c9549215820',1,'inet::lowpan::LowpanIpv6NeighbourDiscovery']]],
-  ['hosttimer_149',['hostTimer',['../classinet_1_1lowpan_1_1LowpanHostRegistration.html#a6672d4662fe6ac8c6356dad0b7061226',1,'inet::lowpan::LowpanHostRegistration']]],
-  ['hrp_5fuwb_150',['HRP_UWB',['../structinet_1_1physicallayer_1_1Ieee802154PhyChannel.html#a60e994f975e4ba7ab79f832c05564dafa75c9dec44be6573995e1c53d73beb398',1,'inet::physicallayer::Ieee802154PhyChannel']]]
+  ['holds_20a_20reading_146',['Which session holds a reading?',['../index.html#publish',1,'']]],
+  ['host_147',['host',['../structinet_1_1coap_1_1CoapParsedUri.html#a2545a00ca602e421fbebfc22c8e9a89e',1,'inet::coap::CoapParsedUri']]],
+  ['hostaddresssubscription_148',['hostAddressSubscription',['../classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aa0ce30a38b5f30d53a024719f0ee48d5',1,'inet::lowpan::LowpanIpv6NeighbourDiscovery']]],
+  ['hostregistration_149',['hostRegistration',['../classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a0c73fec3315d06247a089c9549215820',1,'inet::lowpan::LowpanIpv6NeighbourDiscovery']]],
+  ['hosttimer_150',['hostTimer',['../classinet_1_1lowpan_1_1LowpanHostRegistration.html#a6672d4662fe6ac8c6356dad0b7061226',1,'inet::lowpan::LowpanHostRegistration']]],
+  ['how_20many_20frames_20leave_20the_20interface_151',['How many frames leave the interface?',['../index.html#frames',1,'']]],
+  ['hrp_5fuwb_152',['HRP_UWB',['../structinet_1_1physicallayer_1_1Ieee802154PhyChannel.html#a60e994f975e4ba7ab79f832c05564dafa75c9dec44be6573995e1c53d73beb398',1,'inet::physicallayer::Ieee802154PhyChannel']]]
 ];

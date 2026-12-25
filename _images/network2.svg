@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="262" viewBox="0 0 900 262" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">One device and one coordinator on channel 20</title>
+  <rect x="0" y="0" width="900" height="262" rx="18" fill="#f9fbfe" stroke="none" stroke-width="1.6"/>
+  <text x="450" y="39" font-size="23" fill="#223a55" text-anchor="middle" font-weight="bold">One device and one coordinator on channel 20</text>
+  <rect x="24.0" y="61" width="196" height="154" rx="14" fill="#e6f1ff" stroke="none" stroke-width="1.6"/>
+  <g transform="translate(122.0 120) scale(0.72)">
+  <path d="M0 26V-16M-43 32H43" stroke="#223a55" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="-53" y="16" width="106" height="32" rx="7" fill="#496e95" stroke="#223a55" stroke-width="3"/>
+  <circle cx="12" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <circle cx="25" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <circle cx="38" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <path d="M-12.920000000000002 -26.92Q-23.75 -14 -12.920000000000002 -1.0799999999999983M12.920000000000002 -26.92Q23.75 -14 12.920000000000002 -1.0799999999999983" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M-22.44 -36.44Q-41.25 -14 -22.44 8.440000000000001M22.44 -36.44Q41.25 -14 22.44 8.440000000000001" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M-31.96 -45.96Q-58.75 -14 -31.96 17.96M31.96 -45.96Q58.75 -14 31.96 17.96" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <circle cx="0" cy="-14" r="9" fill="#a54c13" stroke="white" stroke-width="2"/>
+  </g>
+  <text x="122.0" y="180" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Device</text>
+  <text x="122.0" y="201" font-size="15" fill="#223a55" text-anchor="middle" font-weight="normal">One cycle</text>
+  <rect x="680.0" y="61" width="196" height="154" rx="14" fill="#f3edff" stroke="none" stroke-width="1.6"/>
+  <g transform="translate(778.0 120) scale(0.72)">
+  <path d="M0 26V-16M-43 32H43" stroke="#223a55" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="-53" y="16" width="106" height="32" rx="7" fill="#496e95" stroke="#223a55" stroke-width="3"/>
+  <circle cx="12" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <circle cx="25" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <circle cx="38" cy="32" r="4" fill="#7ff1cf" stroke="#223a55" stroke-width="1"/>
+  <path d="M-12.920000000000002 -26.92Q-23.75 -14 -12.920000000000002 -1.0799999999999983M12.920000000000002 -26.92Q23.75 -14 12.920000000000002 -1.0799999999999983" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M-22.44 -36.44Q-41.25 -14 -22.44 8.440000000000001M22.44 -36.44Q41.25 -14 22.44 8.440000000000001" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M-31.96 -45.96Q-58.75 -14 -31.96 17.96M31.96 -45.96Q58.75 -14 31.96 17.96" stroke="#235aab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <circle cx="0" cy="-14" r="9" fill="#a54c13" stroke="white" stroke-width="2"/>
+  </g>
+  <text x="778.0" y="180" font-size="19" fill="#7049ab" text-anchor="middle" font-weight="bold">Coordinator</text>
+  <text x="778.0" y="201" font-size="15" fill="#223a55" text-anchor="middle" font-weight="normal">PAN 4660</text>
+  <path d="M187.0 114H702.0" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M713.0 114l-13 -7v14Z" stroke="#235aab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#235aab"/>
+  <path d="M713.0 136H198.0" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M187.0 136l13 -7v14Z" stroke="#7049ab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#7049ab"/>
+  <text x="450.0" y="98" font-size="16" fill="#235aab" text-anchor="middle" font-weight="bold">Two-byte reading    •    1 m radio link</text>
+  <text x="450.0" y="166" font-size="16" fill="#7049ab" text-anchor="middle" font-weight="bold">Two-byte reply after a poll or in a reserved slot</text>
+  <text x="450" y="244" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">Both runs use the same beacon schedule. The device leaves after one exchange.</text>
+</svg>

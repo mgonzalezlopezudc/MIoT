@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="355" viewBox="0 0 900 355" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">The client learns a larger application limit in four steps</title>
+  <rect x="0" y="0" width="900" height="355" rx="18" fill="#f9fbfe" stroke="none" stroke-width="1.6"/>
+  <text x="450" y="39" font-size="22" fill="#223a55" text-anchor="middle" font-weight="bold">Maximum application datagram at the client (bytes)</text>
+  <text x="158" y="340" font-size="17" fill="#223a55" text-anchor="middle" font-weight="bold">Initial limit</text>
+  <path d="M158 86V292" stroke="#bed1ea" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 6"/>
+  <text x="368" y="340" font-size="17" fill="#223a55" text-anchor="middle" font-weight="bold">Update 1</text>
+  <path d="M368 86V292" stroke="#bed1ea" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 6"/>
+  <text x="578" y="340" font-size="17" fill="#223a55" text-anchor="middle" font-weight="bold">Update 2</text>
+  <path d="M578 86V292" stroke="#bed1ea" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 6"/>
+  <text x="788" y="340" font-size="17" fill="#223a55" text-anchor="middle" font-weight="bold">Update 3</text>
+  <path d="M788 86V292" stroke="#bed1ea" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 6"/>
+  <path d="M158 264.40L368 192.72L578 121.04L788 103.12" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <circle cx="158" cy="264.4" r="5" fill="#235aab" stroke="white" stroke-width="1"/>
+  <text x="158" y="250.4" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">490</text>
+  <circle cx="368" cy="192.72" r="5" fill="#235aab" stroke="white" stroke-width="1"/>
+  <text x="368" y="178.72" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">618</text>
+  <circle cx="578" cy="121.04" r="5" fill="#235aab" stroke="white" stroke-width="1"/>
+  <text x="578" y="107.04" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">746</text>
+  <circle cx="788" cy="103.12" r="5" fill="#235aab" stroke="white" stroke-width="1"/>
+  <text x="788" y="89.12" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">778</text>
+  <path d="M158 268.88L368 197.20L578 125.52L788 107.60" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <circle cx="158" cy="268.88" r="5" fill="#7049ab" stroke="white" stroke-width="1"/>
+  <text x="158" y="296.88" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">482</text>
+  <circle cx="368" cy="197.2" r="5" fill="#7049ab" stroke="white" stroke-width="1"/>
+  <text x="368" y="225.2" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">610</text>
+  <circle cx="578" cy="125.52" r="5" fill="#7049ab" stroke="white" stroke-width="1"/>
+  <text x="578" y="153.52" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">738</text>
+  <circle cx="788" cy="107.6" r="5" fill="#7049ab" stroke="white" stroke-width="1"/>
+  <text x="788" y="135.6" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">770</text>
+  <text x="134" y="94" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">WithoutId</text>
+  <text x="134" y="123" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">WithId</text>
+</svg>

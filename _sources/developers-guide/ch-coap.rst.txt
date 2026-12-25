@@ -1,14 +1,59 @@
 Following a CoAP request
 ========================
 
+.. figure:: figures/openings/pending.svg
+   :alt: Request 41 is acknowledged while token A7 remains pending. The response completes the read.
+   :align: center
+   :width: 100%
+
+In the :doc:`delayed exchange </showcases/coap/doc/index>`
+the client gets its first packet back after about 2 ms. If you
+record a completion here, the measurement loses the next 500 ms.
+Which entry can the client remove safely?
+
+We will follow one confirmable GET through the endpoint, inspect the
+two lookups that outlive the send and see how a block transfer or
+observation changes the meaning of completion. The
+:doc:`user guide </users-guide/ch-coap>` explains the wire format.
+
+Why keep two tables?
+--------------------
+
+A confirmable **exchange** waits for an acknowledgement of one message.
+A **request** waits for an answer to an operation. Their lifetimes
+coincide when the server puts a successful answer in the ACK. They
+separate as soon as the server sends an empty ACK.
+
 .. figure:: figures/dev-coap.svg
+   :align: center
    :width: 100%
    :alt: The empty ACK clears the exchange keyed by peer and message ID. A pending request remains until the token matches a response.
 
-The :doc:`delayed server </showcases/coap/doc/index>` acknowledges the
-first GET after about 2 ms. Why does the client wait another 500 ms
-before it records a completion? Two objects are waiting for different
-events.
+   Break in :cpp:`handleEmptyAck()` at the middle marker. A retry of
+   this GET is no longer necessary. Its start time is still needed.
+
+For the illustrative numbers above, inspect the following state on
+the client. The peer is the server in all three rows.
+
+.. list-table:: State after each event in an ordinary separate response
+   :header-rows: 1
+
+   * - Last event
+     - ``activeExchanges``
+     - ``pendingRequests``
+   * - GET sent
+     - Peer and ID 41
+     - Token A7
+   * - Empty ACK for 41
+     - Entry removed
+     - Token A7
+   * - Answer with A7 accepted
+     - No GET exchange
+     - Request removed
+
+The application also needs a local request ID. Two operations on the
+same URI can be pending at once. Using the URI as the timer key would
+let the second overwrite the first.
 
 Follow the two lookups
 ----------------------
@@ -39,6 +84,14 @@ GET can still expire while waiting for the answer. Follow
 :cpp:`processConfirmableRetransmissions()` and :cpp:`expirePendingRequests()`
 separately.
 
+To check the timer change, set breakpoints in
+:cpp:`CoapEndpointBase::handleEmptyAck()` and
+:cpp:`CoapClient::onRequestCompleted()`. Compare ``Immediate`` with
+``Delayed``. The first uses the piggybacked response path. In the
+second, check the responding peer in addition to the token. A packet
+from another endpoint with the same token must leave the request
+pending.
+
 Count an operation that needs several packets
 ---------------------------------------------
 
@@ -54,6 +107,15 @@ a request without producing a network latency sample. In
 ``ObserveBlockwise`` the client may need follow-up GETs before it can
 deliver a single update. See :doc:`/users-guide/ch-coap` for the
 corresponding application counts.
+
+.. admonition:: Changing the latency statistic
+
+   Trace ``activeRequestStarts`` from submission to the terminal
+   callback. A retry reuses the start time. A failure or an abort
+   also releases it. Count the failures separately so that losing
+   the slowest requests cannot masquerade as an improvement in
+   completion time. For a cached observation, check whether there
+   was a network send before expecting a latency sample.
 
 Trace the DTLS binding
 ----------------------

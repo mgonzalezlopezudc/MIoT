@@ -1,14 +1,41 @@
 Reading a simulation result
 ===========================
 
-.. figure:: figures/reading-results.svg
-   :alt: The first read takes 83.904 ms including 62.880 ms of DTLS setup. The second takes 7.904 ms on the established association.
+.. figure:: figures/openings/clock.svg
+   :alt: The first read starts at 1 s. The CoAP send occurs at 1.062880 s and the answer arrives at 1.083904 s.
+   :align: center
    :width: 100%
 
-Two reads of the same resource finish in **83.904 ms** and **7.904 ms**
-in the :doc:`first run </README>`. What kept the first request waiting?
-The client records both the time it spent setting up the conversation
-and the time it took to get an answer.
+Two reads of the same temperature take **83.904 ms** and
+**7.904 ms**. Was the server slower the first time? We can account
+for much of the difference without looking inside the server.
+
+We will choose the events that bound a read, find their timestamps in
+the :doc:`first simulation </README>` and separate transport setup from
+the wait for a response. The same procedure works when an application
+shares the radio with other traffic.
+
+When does a read begin?
+-----------------------
+
+Start at the controller. It asks for a resource, waits for a transport
+association if necessary, hands off the GET and finally receives a
+response. A timer that starts at the GET misses the first wait.
+A timer that stops at an empty acknowledgement can miss the second.
+
+OMNeT++ records a **scalar** as one value for the run, for example
+the number of completed requests. A **vector** records a sequence of
+timestamped samples. Each sample has two numbers. The timestamp tells
+us when the module made the observation. The value might be a duration,
+a size or a count.
+
+.. figure:: figures/vector.svg
+   :alt: The first timestamp minus its latency gives the start time. The CoAP send falls between the start and completion.
+   :align: center
+   :width: 100%
+
+   In A both numbers happen to be times. In B the sample time of
+   a different vector, the packet size, marks the send.
 
 Repeat one run
 --------------
@@ -35,8 +62,7 @@ both nodes explicitly. Node 0 has two applications and node 1 has four.
 Read the module name first
 --------------------------
 
-A **scalar** records one value for the run. Ask OMNeT++ to list these
-counters from the ``.sca`` file.
+Ask OMNeT++ for the following counters from the ``.sca`` file.
 
 .. code-block:: bash
 
@@ -60,7 +86,6 @@ similar names.
 Time one request
 ----------------
 
-A **vector** records a sequence of values with their sample times.
 Export the timing and send vectors from the ``.vec`` file.
 
 .. code-block:: bash
@@ -96,11 +121,24 @@ starts at 1 s. The DTLS client records ``establishmentTime`` at
 1.062880 s, exactly when the CoAP client records the first
 ``packetSent`` sample. Its value, 25, is a size in bytes.
 
+.. figure:: figures/reading-results.svg
+   :alt: The first read takes 83.904 ms including 62.880 ms of DTLS setup. The second takes 7.904 ms on the established association.
+   :align: center
+   :width: 100%
+
+   Both bars begin when the application starts a read. The second
+   begins on an established association. The green sections measure
+   the time after the CoAP send in each case.
+
 The first read therefore takes **62.880 ms for setup and 21.024 ms
 from the CoAP send to the response**. The second request goes out at
-3 s on the existing association. Setup explains part of the difference.
-These vectors alone cannot tell us why the two intervals after sending
-also differ.
+3 s on the existing association.
+
+The difference between the two reads is 76 ms. Subtract 62.880 ms
+of setup. The remaining **13.120 ms** is the difference between the
+green sections. To attribute it to channel access, retries or server
+processing we would need timestamps at those stages for the same
+messages.
 
 Compare two configurations
 --------------------------

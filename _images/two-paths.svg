@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="556" viewBox="0 0 900 556" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">One radio link, two application paths</title>
+  <rect x="0" y="0" width="900" height="556" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
+  <rect x="0" y="0" width="900" height="80" rx="0" fill="#182436" stroke="none" stroke-width="1.6"/>
+  <text x="22" y="33" font-size="24" fill="white" text-anchor="start" font-weight="bold">One radio link, two application paths</text>
+  <text x="22" y="62" font-size="17" fill="#dbe5f1" text-anchor="start" font-weight="normal">The radio connects node 0 to node 1. The broker and the display both run on node 1.</text>
+  <rect x="14" y="94" width="872" height="187" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
+  <rect x="28" y="107" width="304" height="35" rx="18" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="44" y="131" font-size="18" fill="#235aab" text-anchor="start" font-weight="bold">A. Read the current value</text>
+  <rect x="63.5" y="175.0" width="211" height="42" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="169" y="202.8" font-size="20" fill="#235aab" text-anchor="middle" font-weight="bold">CoAP client</text>
+  <rect x="618.0" y="175.0" width="218" height="42" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
+  <text x="727" y="202.8" font-size="20" fill="#087769" text-anchor="middle" font-weight="bold">CoAP server</text>
+  <path d="M280 179H601" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M612 179l-13 -7v14Z" stroke="#235aab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#235aab"/>
+  <text x="447" y="167" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">GET /sensors/temp</text>
+  <path d="M612 218H291" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M280 218l13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
+  <text x="447" y="245" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">21C</text>
+  <rect x="14" y="296" width="872" height="245" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
+  <rect x="28" y="309" width="248" height="35" rx="18" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
+  <text x="44" y="333" font-size="18" fill="#7049ab" text-anchor="start" font-weight="bold">B. Publish a reading</text>
+  <rect x="58.0" y="393.0" width="148" height="42" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
+  <text x="132" y="420.8" font-size="20" fill="#235aab" text-anchor="middle" font-weight="bold">Sensor</text>
+  <rect x="300.0" y="393.0" width="154" height="42" rx="9" fill="white" stroke="#baa2e1" stroke-width="1.6"/>
+  <text x="377" y="420.8" font-size="20" fill="#7049ab" text-anchor="middle" font-weight="bold">Gateway</text>
+  <rect x="531.0" y="393.0" width="126" height="42" rx="9" fill="white" stroke="#baa2e1" stroke-width="1.6"/>
+  <text x="594" y="420.8" font-size="20" fill="#7049ab" text-anchor="middle" font-weight="bold">Broker</text>
+  <rect x="715.0" y="393.0" width="126" height="42" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
+  <text x="778" y="420.8" font-size="20" fill="#087769" text-anchor="middle" font-weight="bold">Display</text>
+  <path d="M211 414H284" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M295 414l-13 -7v14Z" stroke="#235aab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#235aab"/>
+  <path d="M459 414H514" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M525 414l-13 -7v14Z" stroke="#7049ab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#7049ab"/>
+  <path d="M662 414H698" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M709 414l-13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
+  <text x="253" y="380" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">MQTT-SN</text>
+  <text x="492" y="380" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">MQTT</text>
+  <text x="687" y="380" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">MQTT</text>
+  <path d="M58 451v13H206v-13M300 451v13H841v-13" stroke="#223a55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <text x="132" y="500" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Node 0</text>
+  <text x="571" y="500" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">Node 1   •   TCP loopback on both MQTT connections</text>
+</svg>

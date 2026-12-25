@@ -1,0 +1,58 @@
+Updating an IEEE 802.15.4 interface
+===================================
+
+An IPv4 simulation uses 48-bit addresses. Can you switch its radio
+to a managed PAN by changing one module name? The native interface
+expects different addresses, packet metadata and service calls.
+
+Use these notes to move a configuration or custom provider from an
+earlier INET branch. Rebuild clients and providers together against
+the types under ``src/miot/linklayer/ieee802154/contract/``.
+The :doc:`user guide </users-guide/ch-ieee802154>` explains the schedule.
+The :doc:`developer guide </developers-guide/ch-ieee802154>` follows
+the packet through the callbacks.
+
+.. figure:: /developers-guide/figures/dev-mac.svg
+   :align: center
+   :width: 100%
+   :alt: The MAC admits a local request and reports its outcome separately. The receiving client gets an indication.
+
+   In a custom client, keep the request ID across the call. Admission
+   transfers ownership. The confirmation reports the result.
+
+Choose the link and join a network
+----------------------------------
+
+.. include:: development/ieee802154-native-narrowband.rst
+
+.. include:: development/ieee802154-association-role.rst
+
+Synchronize the MAC and schedule access
+---------------------------------------
+
+.. include:: development/ieee802154-superframe-management.rst
+
+.. include:: development/ieee802154-phy-reception-start.rst
+
+.. include:: development/ieee802154-beacon-synchronization.rst
+
+.. include:: development/ieee802154-access-window.rst
+
+.. include:: development/ieee802154-slotted-access.rst
+
+.. include:: development/ieee802154-dual-cap.rst
+
+.. include:: development/ieee802154-gts-contract.rst
+
+Read and write enhanced frames
+------------------------------
+
+.. include:: development/ieee802154-versioned-frames.rst
+
+.. include:: development/ieee802154-enhanced-data.rst
+
+.. include:: development/ieee802154-enhanced-ack.rst
+
+.. include:: development/ieee802154-enhanced-beacon.rst
+
+.. include:: development/ieee802154-scheduled-enhanced.rst
