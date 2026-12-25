@@ -28,5 +28,5 @@ enum LowpanDropReason
 
 class LowpanPacketDropDetails extends inet::PacketDropDetails
 {
-    LowpanDropReason lowpanReason;
+    LowpanDropReason lowpanReason @editable(true);
 }

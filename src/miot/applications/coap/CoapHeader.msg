@@ -99,7 +99,7 @@ class CoapOption extends cObject
 class CoapHeader extends FieldsChunk
 {
     uint8_t version = 1;
-    CoapMessageType messageType = COAP_TYPE_NON;
+    CoapMessageType messageType @editable(true) = COAP_TYPE_NON;
     uint8_t token[];
     uint8_t code = COAP_CODE_EMPTY;
     uint16_t messageId = 0;
