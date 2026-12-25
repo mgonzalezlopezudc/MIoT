@@ -2,19 +2,34 @@
 
 ## Choosing a radio interface
 
-Select `Ieee802154NativeLowpanInterface` with `LowpanIpv6NetworkLayer` for
-6LoWPAN traffic. The native MAC carries IPv6 over a configured PAN using
-short or extended addresses, data frames and acknowledgments. The
-[telemetry example](examples/lowpan/telemetry.ini) uses fixed peers.
-`Ieee802154LowpanInterface` is the compatibility path for older scenarios
-using 48-bit aliases. It uses a dedicated payload MAC that preserves the
-source, destination and receiving interface for 6LoWPAN.
+Use `LowpanIpv6NetworkLayer` and `LowpanNativeLinkDomain` with either of
+the following interfaces. Configure individual 64-bit addresses for peers.
+The MAC uses the short broadcast address for multicast. Both paths use the same
+6LoWPAN fragment budgets, queue and completion callbacks.
 
-Select `Ieee802154StandardInterface` to simulate managed PAN operation,
-including association, beacons and guaranteed time slots. It exposes the
-native MAC service to applications, as in [ManagedPan](examples/wireless/ieee802154managed).
-There is no 6LoWPAN adapter for this service. INET's
-`Ieee802154NarrowbandInterface` keeps its default behavior.
+* `Ieee802154NativeLowpanInterface` uses the compact data and ACK model
+  on a configured PAN.
+* `Ieee802154StandardInterface` with `enableLowpan = true` sends each
+  fragment through the IEEE 802.15.4 MAC DATA service. The bridge keeps
+  the original until the MAC confirms the request. Unicast requests use
+  acknowledgments. The bridge retries busy requests within the fragment's
+  lifetime. Each transmission attempt must fit the remaining time, including
+  propagation. On reception the bridge checks the PAN and the decoded
+  addresses against the domain.
+
+The [managed configurations](examples/lowpan/link.inc) enable management.
+`Managed` starts with matching PAN IDs. `Associated` starts unassociated,
+scans and joins the configured PAN. Its management applications use
+`dataAdapterModule` to share request IDs with the DATA service and pass DATA
+callbacks to 6LoWPAN. The network keeps static IPv6 neighbor bindings to
+extended addresses even after the coordinator assigns a short address.
+The examples use direct, unsecured, legacy DATA frames on a stationary link.
+Beacon scheduling, indirect polling and guaranteed time slots have separate
+[MAC examples](examples/wireless/ieee802154managed).
+
+With `enableLowpan = false` the standard interface retains its direct MAC
+service. `Ieee802154LowpanInterface` provides compatibility with 48-bit
+aliases. INET's `Ieee802154NarrowbandInterface` keeps its default behavior.
 
 The two branches used the same C++ address name for different contracts.
 The managed MAC retains `Ieee802154Address`. The adaptation layer uses
@@ -56,9 +71,24 @@ The CoAP binding uses established DTLS associations. It discards incoming
 early data and keeps the association identity when the path changes. It
 does not add CoAP policies for deferred authentication or changing datagram
 budgets. The [DTLS scenarios](examples/dtls) exercise those transport
-features directly. Protected records retain modeled contents and sizes.
-Operations requiring serialized ciphertext, including native 6LoWPAN frame
-checksums, are unsupported.
+features directly.
+
+## DTLS on byte-oriented links
+
+The default DTLS model retains the original chunks inside INET's
+`EncryptedChunk`. For computed checksums and frame check sequences, set
+`dtls.serializeRecords = true` at **both** endpoints. The
+[CoAP example](examples/lowpan/secure.ini) does this for DTLS 1.2 and 1.3.
+The payload must itself be serializable.
+
+The simulation format keeps the modeled record length. It carries visible
+content, including the inner type when present. The 16-byte tag contains
+`MIoT-DTLS-1` followed by a zero byte and a big-endian CRC-32/ISO-HDLC over
+the content. The explicit DTLS 1.2 nonce precedes the content and is checked
+separately. A receiver can recover the record from reassembled bytes and
+reject damaged content or a mismatched marker. The CRC provides no
+authentication. Captures contain plaintext and cannot be used with a real
+DTLS peer.
 
 ## Imported revisions
 

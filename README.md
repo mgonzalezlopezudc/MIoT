@@ -39,29 +39,30 @@ build both projects with `MODE=debug` and use `miot --debug`.
 
 ```bash
 cd examples/lowpan
-miot -u Cmdenv -f telemetry.ini -c Gateway -r 0
+miot -u Cmdenv -f secure.ini -c AssociatedGateway -r 1
 ```
 
-Two IPv6 nodes share a native IEEE 802.15.4 link. Node 0 reads
-`/sensors/temp` twice over CoAP. Its MQTT-SN client also publishes `23.5`
-to `sensor/temperature`. Both exchanges cross the radio link using 6LoWPAN.
-On node 1 the gateway forwards the publication to a local MQTT broker over
-TCP loopback. A subscriber on that node receives it once.
+Node 1 starts an IEEE 802.15.4 personal area network (PAN). Node 0 scans
+for it and joins. The two nodes then exchange IPv6 traffic using 6LoWPAN
+over the managed MAC and serialized radio frames.
 
-Look for `requestCompleted:count = 2` on `node[0].app[0]` and
-`deliveredMessages:count = 1` on `node[1].app[3]` in the scalar results.
-The `General` configuration runs only the CoAP exchange.
+* Node 0 reads `/sensors/temp` twice over CoAP and modeled DTLS 1.3.
+* Its MQTT-SN client publishes `23.5` to `sensor/temperature`. On node 1 the
+  gateway forwards that publication over TCP loopback to an MQTT broker.
+  The local subscriber receives it once. DTLS applies to the CoAP exchange only.
 
-Use the [CoAP over DTLS examples](examples/coapdtls) for protected exchanges.
-DTLS represents protected content as an abstract chunk. The native radio
-needs actual bytes to calculate the frame check sequence, so this combination
-cannot carry those DTLS records. The [integration notes](INTEGRATION.md)
-explain the two IEEE 802.15.4 interfaces, other compatibility limits and
-the source branches.
+Check for one association on `management[0]`, two completed requests on
+`node[0].app[0].coap` and one delivered message on `node[1].app[3]`.
+The [6LoWPAN examples](examples/lowpan) include DTLS 1.2, preconfigured
+peers and the original `telemetry.ini` scenarios.
+
+**Simulation only.** The DTLS byte format exposes the payload and supplies
+no encryption or authentication. See the [integration notes](INTEGRATION.md)
+for the record format, radio interfaces and source branches.
 
 ## Verify the build
 
-From the repository root, `make check` runs ten simulations and checks
+From the repository root, `make check` runs 20 simulations and checks
 delivery and association counters. For the sixteen DTLS scenarios, choose a
 new output directory. To run individual OMNeT++ fixtures, build debug MIoT
 and debug INET first.
@@ -73,7 +74,7 @@ make check MODE=debug
 tests/run-test tests/protocol/mqtt/MqttConnect.test tests/unit/LowpanNativeFrame.test
 ```
 
-Run the [33 selected integration fixtures](tests/integration-tests.txt)
+Run the [36 selected integration fixtures](tests/integration-tests.txt)
 from the repository root with `xargs -a tests/integration-tests.txt tests/run-test`.
 They cover the protocol interfaces, native frames, registration, selective
 recovery and path MTU changes. The repository also contains additional

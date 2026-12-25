@@ -35,7 +35,47 @@ CASES = [
         ("LowpanNetwork.node[0].app[0]", "requestCompleted:count"): 2,
         ("LowpanNetwork.node[1].app[3]", "deliveredMessages:count"): 1,
     }),
+    ("lowpan", "telemetry.ini", "AssociatedGateway", 1, {
+        ("LowpanNetwork.management[0]", "associations"): 1,
+        ("LowpanNetwork.node[0].app[0]", "requestCompleted:count"): 2,
+        ("LowpanNetwork.node[1].app[3]", "deliveredMessages:count"): 1,
+    }),
+    ("lowpan", "secure.ini", "AssociatedGateway", 1, {
+        ("LowpanNetwork.management[0]", "associations"): 1,
+        ("LowpanNetwork.node[0].app[0].dtls", "associationEstablished:count"): 1,
+        ("LowpanNetwork.node[0].app[0].coap", "requestCompleted:count"): 2,
+        ("LowpanNetwork.node[1].app[3]", "deliveredMessages:count"): 1,
+    }),
+    ("lowpan", "omnetpp.ini", "Managed", 1, {
+        ("LowpanNetwork.node[0].app[0]", "pingRxSeq:count"): 1,
+        ("LowpanNetwork.node[0].wlan[0].lowpan", "nativeFrameTransmissionSucceeded:count"): 13,
+        ("LowpanNetwork.node[1].wlan[0].lowpan", "nativeFrameTransmissionSucceeded:count"): 13,
+    }),
+    ("lowpan", "omnetpp.ini", "Expired", 0, {
+        ("LowpanNetwork.node[0].wlan[0].lowpan", "fragmentSent:count"): 13,
+        ("LowpanNetwork.node[0].wlan[0].lowpan", "nativeFrameTransmissionFailed:count"): 13,
+        ("LowpanNetwork.node[0].wlan[0].bridge", "packetDropped:count"): 13,
+        ("LowpanNetwork.node[1].wlan[0].lowpan", "fragmentReceived:count"): 0,
+    }),
 ]
+
+# Check both endpoints after the handshake has crossed a fragmented IPv6 link.
+for native, associated, reassembled in (("General", "Associated", 2), ("Legacy", "AssociatedLegacy", 1)):
+    expected = {("LowpanNetwork.node[0].app[0].coap", "requestCompleted:count"): 2}
+    for node in ("LowpanNetwork.node[0]", "LowpanNetwork.node[1]"):
+        expected[node + ".app[0].dtls", "associationEstablished:count"] = 1
+        expected[node + ".app[0].dtls", "recordDropped:count"] = 0
+        expected[node + ".wlan[0].lowpan", "reassemblyCompleted:count"] = reassembled
+        expected[node + ".wlan[0].lowpan", "nativeFrameTransmissionFailed:count"] = 0
+    CASES.append(("lowpan", "secure.ini", native, 0, expected))
+    for run in (0, 1):
+        CASES.append(("lowpan", "secure.ini", associated, run, {
+            **expected,
+            ("LowpanNetwork.management[0]", "associations"): 1,
+            ("LowpanNetwork.node[0].wlan[0].bridge", "packetDropped:count"): 0,
+            ("LowpanNetwork.node[1].wlan[0].bridge", "packetDropped:count"): 0,
+        }))
+
 for run in (0, 1):  # Typed frames, then serialized frames.
     CASES.append(("wireless/ieee802154managed", "omnetpp.ini", "General", run, {
         ("ManagedPan.device.app", "completedCycles"): 2,

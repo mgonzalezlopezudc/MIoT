@@ -20,7 +20,11 @@ miot --debug -u Cmdenv -c Ipv6 -r 0
 
 `Basic` demonstrates PSK-profile setup and application traffic. `Certificate` changes modeled authentication messages. `Fragmentation` makes the certificate exceed the configured UDP payload budget. `LossyHandshake` additionally introduces seeded link errors; application losses remain losses rather than becoming reliable delivery. `ProcessingCost` sends a burst faster than record processing and exposes queueing delay. `Ipv6` changes the IP stack while retaining the DTLS application.
 
-Inspect the DTLS engine's establishment, retransmission and processing signals and the sink's received-packet statistics. These demonstrations do not establish protocol conformance; the deterministic cases in `tests/protocol/dtls/` provide direct assertions. Use declared UDP checksums and Ethernet FCS. Exporting an entire protected packet as real ciphertext bytes is unsupported.
+Inspect the DTLS engine's establishment, retransmission and processing signals and the sink's received-packet statistics. These demonstrations do not establish protocol conformance; the deterministic cases in `tests/protocol/dtls/` provide direct assertions. The default configuration uses declared UDP checksums and Ethernet FCS.
+
+For links that compute checksums, enable `dtls.serializeRecords` on both peers.
+The [simulation format](../../INTEGRATION.md#dtls-on-byte-oriented-links) preserves record lengths and carries visible plaintext.
+Run `python3 examples/dtls/verify.py --mode release --serialize-records --output out/dtls-bytes` from the repository root to exercise the same scenarios in this mode.
 
 ## Opt-in extension demonstrations
 

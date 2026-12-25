@@ -1,5 +1,8 @@
+tests/module/DtlsRecordBytes.test
 tests/module/Ieee802154Composition_1.test
 tests/module/Ieee802154ReceiveMetadata.test
+tests/module/LowpanNative1280.test
+tests/module/LowpanNativeIpv6Fragment.test
 tests/module/LowpanOpaquePayload.test
 tests/module/mqtt_serializer.test
 tests/module/mqttsn_serializer.test
