@@ -1,0 +1,952 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>LowpanIpv6NetworkLayer</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">LowpanIpv6NetworkLayer</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_linklayer_lowpan">miot.linklayer.lowpan</a></p>
+<h2 class="comptitle" style="float: left;">LowpanIpv6NetworkLayer</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+
+<p>LoWPAN composition with optional native registration; MIPv6, IPsec and MLD are outside this composition.</p>
+<img src="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-type.png" width="715" height="521" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv6.Ipv6NodeConfigurator.html" title="configurator : like IIpv6NodeConfigurator
+
+Ipv6NodeConfigurator [from inet] ↗: Configures the containing network node using information provided by the network's global...
+
+IIpv6NodeConfigurator [from inet] ↗
+
+Source:
+configurator: &lt;default(&quot;Ipv6NodeConfigurator&quot;)&gt; like IIpv6NodeConfigurator if typename != &quot;&quot; {
+    @display(&quot;p=100,50;is=s&quot;);
+}" alt="configurator : like IIpv6NodeConfigurator
+
+Ipv6NodeConfigurator [from inet] ↗: Configures the containing network node using information provided by the network's global...
+
+IIpv6NodeConfigurator [from inet] ↗
+
+Source:
+configurator: &lt;default(&quot;Ipv6NodeConfigurator&quot;)&gt; like IIpv6NodeConfigurator if typename != &quot;&quot; {
+    @display(&quot;p=100,50;is=s&quot;);
+}" coords="59,78,145,127">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html" title="routingTable : Ipv6RoutingTable
+[from inet] ↗
+
+IPv6 Routing Table and Neighbor Discovery data structures.
+
+Source:
+routingTable: Ipv6RoutingTable {
+    @display(&quot;p=100,100;is=s&quot;);
+}" alt="routingTable : Ipv6RoutingTable
+[from inet] ↗
+
+IPv6 Routing Table and Neighbor Discovery data structures.
+
+Source:
+routingTable: Ipv6RoutingTable {
+    @display(&quot;p=100,100;is=s&quot;);
+}" coords="59,128,146,177">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html" title="up : MessageDispatcher
+[from inet] ↗
+
+Facilitates the interconnection of applications, protocols, and network interfaces, dispatching...
+
+Source:
+up: MessageDispatcher {
+    @display(&quot;p=400,100;b=500,5&quot;);
+}" alt="up : MessageDispatcher
+[from inet] ↗
+
+Facilitates the interconnection of applications, protocols, and network interfaces, dispatching...
+
+Source:
+up: MessageDispatcher {
+    @display(&quot;p=400,100;b=500,5&quot;);
+}" coords="152,138,656,168">
+<area shape="rect" href="miot.linklayer.lowpan.LowpanIcmpv6.html" title="icmpv6 : LowpanIcmpv6
+
+Source:
+icmpv6: LowpanIcmpv6 {
+    @display(&quot;p=550,200&quot;);
+}" alt="icmpv6 : LowpanIcmpv6
+
+Source:
+icmpv6: LowpanIcmpv6 {
+    @display(&quot;p=550,200&quot;);
+}" coords="528,220,577,285">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html" title="lp : MessageDispatcher
+[from inet] ↗
+
+Facilitates the interconnection of applications, protocols, and network interfaces, dispatching...
+
+Source:
+lp: MessageDispatcher {
+    @display(&quot;p=400,300;b=500,5&quot;);
+}" alt="lp : MessageDispatcher
+[from inet] ↗
+
+Facilitates the interconnection of applications, protocols, and network interfaces, dispatching...
+
+Source:
+lp: MessageDispatcher {
+    @display(&quot;p=400,300;b=500,5&quot;);
+}" coords="152,338,656,368">
+<area shape="rect" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html" title="neighbourDiscovery : LowpanIpv6NeighbourDiscovery
+
+Source:
+neighbourDiscovery: LowpanIpv6NeighbourDiscovery {
+    @display(&quot;p=250,400&quot;);
+}" alt="neighbourDiscovery : LowpanIpv6NeighbourDiscovery
+
+Source:
+neighbourDiscovery: LowpanIpv6NeighbourDiscovery {
+    @display(&quot;p=250,400&quot;);
+}" coords="183,420,321,485">
+<area shape="rect" href="miot.linklayer.lowpan.LowpanIpv6.html" title="ipv6 : LowpanIpv6
+
+Source:
+ipv6: LowpanIpv6 {
+    @display(&quot;p=400,400&quot;);
+}" alt="ipv6 : LowpanIpv6
+
+Source:
+ipv6: LowpanIpv6 {
+    @display(&quot;p=400,400&quot;);
+}" coords="382,420,426,485">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage.png" width="1163" height="114" usemap="#miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage"/>
+<map id="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage" name="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage">
+<area shape="rect" id="node1" href="miot.linklayer.lowpan.LowpanIpv6NetworkLayer.html" target="_parent" title="Compound Module LowpanIpv6NetworkLayer" alt="" coords="565,6,755,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html" target="_parent" title="Simple Module Ipv6RoutingTable [from inet] ↗" alt="" coords="6,81,139,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.contract.IIpv6NodeConfigurator.html" target="_parent" title="Module Interface IIpv6NodeConfigurator [from inet] ↗" alt="" coords="163,81,331,109"/>
+<area shape="rect" id="node4" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html" target="_parent" title="Simple Module LowpanIpv6NeighbourDiscovery" alt="" coords="355,81,587,109"/>
+<area shape="rect" id="node5" href="miot.linklayer.lowpan.LowpanIpv6.html" target="_parent" title="Simple Module LowpanIpv6" alt="" coords="611,81,710,109"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html" target="_parent" title="Simple Module MessageDispatcher [from inet] ↗" alt="" coords="734,81,883,109"/>
+<area shape="rect" id="node7" href="miot.linklayer.lowpan.LowpanIcmpv6.html" target="_parent" title="Simple Module LowpanIcmpv6" alt="" coords="907,81,1027,109"/>
+<area shape="rect" id="node8" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="1051,81,1157,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-inheritance.png" width="201" height="114" usemap="#miot.linklayer.lowpan.LowpanIpv6NetworkLayer-inheritance"/>
+<map id="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-inheritance" name="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-inheritance">
+<area shape="rect" id="node1" href="miot.linklayer.lowpan.LowpanIpv6NetworkLayer.html" target="_parent" title="Compound Module LowpanIpv6NetworkLayer" alt="" coords="6,81,196,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.contract.INetworkLayer.html" target="_parent" title="Module Interface INetworkLayer [from inet] ↗" alt="" coords="43,6,159,33"/>
+</map>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>forwarding</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>multicastForwarding</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>interfaceTableModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=block/fork</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>ifIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>ifOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>transportIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>transportOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{numRoutes} routes\n{numDestCache} destcache entries"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>The path to the InterfaceTable module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.routes</td>
+      <td>xml</td>
+      <td>xml("<routingTable/>")</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.forwarding</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.isRouter</td>
+      <td>bool</td>
+      <td>this.forwarding</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.multicastForwarding</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.useAdminDist</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use Cisco-like administrative distances</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.advManagedFlag</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Router Advertisement defaults (applied to all router interfaces)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.advOtherConfigFlag</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>"Other configuration" (O) flag in RAs</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.advLinkMtu</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>MTU option in RAs (0 = don't include, the default of RFC 4861 section 6.2.1)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.advCurHopLimit</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>Cur Hop Limit field in RAs (0 = unspecified; 64, the value of the Assigned Numbers registry, is the default of RFC 4861 section 6.2.1)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv6.Ipv6RoutingTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html">routingTable</a>.advDefaultLifetime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Router Lifetime in RAs (-1 = auto: 3*maxRtrAdvInterval)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">up</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">up</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">up</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">up</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">up</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">up</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">up</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIcmpv6" href="miot.linklayer.lowpan.LowpanIcmpv6.html">icmpv6</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIcmpv6" href="miot.linklayer.lowpan.LowpanIcmpv6.html">icmpv6</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>The path to the InterfaceTable module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIcmpv6" href="miot.linklayer.lowpan.LowpanIcmpv6.html">icmpv6</a>.checksumMode</td>
+      <td>string</td>
+      <td>"declared"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIcmpv6" href="miot.linklayer.lowpan.LowpanIcmpv6.html">icmpv6</a>.mldModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Path to the MLD module, or "" if MLD is not enabled; MLD messages are dropped when empty</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">lp</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">lp</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">lp</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">lp</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">lp</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">lp</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">lp</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>The path to the InterfaceTable module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.checksumMode</td>
+      <td>string</td>
+      <td>"declared"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.icmpv6Module</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.mipv6Module</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.routingTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.minIntervalBetweenRAs</td>
+      <td>double</td>
+      <td>200s</td>
+      <td>
+<p>RFC 4861: MinRtrAdvInterval (0.33 * MaxRtrAdvInterval)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.maxIntervalBetweenRAs</td>
+      <td>double</td>
+      <td>600s</td>
+      <td>
+<p>RFC 4861: MaxRtrAdvInterval</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.advReachableTime</td>
+      <td>double</td>
+      <td>3600s</td>
+      <td>
+<p>advertised reachable time in RAs; hosts use it as base for NUD</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.dupAddrDetectTransmits</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>RFC 4862 Section 5.1: number of NS sent for DAD (0 = disable DAD)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.optimisticDad</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>RFC 4429 Optimistic DAD: if true, an autoconfigured address may be used as a source address while DAD is still in progress; if false (RFC 4862), packets that would use it are deferred until DAD completes</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.sendGratuitousNa</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>RFC 4861 Section 7.2.6: if true, announce each newly configured (DAD-completed) address to the all-nodes multicast address with an unsolicited (gratuitous) Neighbor Advertisement, so neighbors update their caches without waiting for Neighbor Unreachability Detection</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.detectL2Movement</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>if true (default), (re)start Router Discovery (send Router Solicitations) whenever an interface associates at the link layer (e.g. a wireless handover to a new access point); lets a mobile node detect movement and obtain a new care-of address immediately, instead of relying on frequent unsolicited Router Advertisements (cf. MIPv6 fast RAs). Set to false to restore the legacy behaviour (movement detected only from periodic Router Advertisements)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.retransTimer</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>RFC 4861 Section 10: delay between retransmitted NS messages</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.baseReachableTime</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>RFC 4861 Section 10: base value for computing random ReachableTime</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.routerBootupTime</td>
+      <td>double</td>
+      <td>uniform(0s, 0.3s)</td>
+      <td>
+<p>random startup delay before a router assigns its link-local address; routers boot faster than hosts so that RAs are available by the time hosts solicit</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.hostBootupTime</td>
+      <td>double</td>
+      <td>uniform(0.4s, 1s)</td>
+      <td>
+<p>random startup delay before a host assigns its link-local address</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.nativeNdRole</td>
+      <td>string</td>
+      <td>"static"</td>
+      <td>
+<p>Router enables native registration/RA; borderRouter additionally couples native admission to the routed DAD authority. Both require forwarding. Host uses M=0 discovery/SLAAC/registration and drops ordinary data until registered. Static retains configured bindings. Native ND always computes wire checksums; checksumMode governs ordinary interfaces.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.maxDuplicateAddressEntries</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>Positive module-wide capacity of the borderRouter DAD table; no native binding or data route is created by this table.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.maxRegistrations</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>Positive module-wide registration limit across native interfaces.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.extendedRegistration</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Updated RFC8505 registration for native host/router/borderRouter roles; false retains legacy behavior.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.nativeRegistrationOwnershipVerifier</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Updated host: contiguous hexadecimal ROVR, 8/16/24/32 bytes. Empty retains each address's first enrollment EUI64; legacy-6LR wire fallback uses the current native EUI64.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.registrationAuthoritySupportsExtended</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Administrative D capability for the configured routed authority; absence is legacy. Never supplies ABRO metadata.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.maxRegistrationLocations</td>
+      <td>int</td>
+      <td>4</td>
+      <td>
+<p>Positive live-plus-removal location bound per registered address.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.registrationRemovalDelay</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Positive finite removal protection, including local LL entries; identical zero repeats do not extend it. Model policy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.registrationAuthorityAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Router role: one non-link-local routed DAD authority; empty retains local registration.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.registrationSourceAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Assigned valid non-tentative non-loopback non-link-local DAR source; required with authority. Pending+confirmed keys share maxRegistrations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.maxPendingRouterAdvertisements</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>Positive module-wide bound for delayed unicast RA responses; identical pending requester tuples are coalesced.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.maxCandidateRouters</td>
+      <td>int</td>
+      <td>4</td>
+      <td>
+<p>Positive module-wide host router bound.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.maxHostAddresses</td>
+      <td>int</td>
+      <td>16</td>
+      <td>
+<p>Positive module-wide host bound. Updated mode counts persistent address histories, including removed/rejected keys; globals share history across interfaces, LL is interface-scoped. Legacy mode bounds address inventory.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.nativeRegistrationLifetime</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Host ARO lifetime in minutes, range 1..65535.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.nativeRegistrationRetryInterval</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>At least one second; floor for the advertised per-interface RetransTimer. Three requests per attempt, with twice the effective interval to await the final response.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.nativeRegistrationRefreshFraction</td>
+      <td>double</td>
+      <td>0.8</td>
+      <td>
+<p>Strictly between zero and one; fraction of accepted lifetime before refresh.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.contextDistribution</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Native ABRO/6CO learning and distribution. Reuses inherited RA intervals; learned CIDs must be disjoint from configured slots.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.contextAuthorityAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>borderRouter origin: explicit non-link-local unicast authority identity.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.contextInitialVersion</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Origin unsigned 32-bit version, preserved across restart; semantic updates at UINT32_MAX are rejected.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.contextAuthorityLifetime</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Origin ABRO lifetime in minutes, 0..65535; zero means the RFC default 10000 minutes.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.maxContextAuthorityGroups</td>
+      <td>int</td>
+      <td>4</td>
+      <td>
+<p>Positive module-wide bound; separate from candidate-default-router capacity.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6" href="miot.linklayer.lowpan.LowpanIpv6.html">ipv6</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{ipv6StatusText}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6" href="miot.linklayer.lowpan.LowpanIpv6.html">ipv6</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>The path to the InterfaceTable module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6" href="miot.linklayer.lowpan.LowpanIpv6.html">ipv6</a>.routingTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6" href="miot.linklayer.lowpan.LowpanIpv6.html">ipv6</a>.ipv6NeighbourDiscoveryModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6" href="miot.linklayer.lowpan.LowpanIpv6.html">ipv6</a>.icmpv6Module</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6" href="miot.linklayer.lowpan.LowpanIpv6.html">ipv6</a>.procDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6" href="miot.linklayer.lowpan.LowpanIpv6.html">ipv6</a>.sendRedirects</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>RFC 4861 Section 8.2: when a router forwards a packet back out the interface it arrived on, send the source an ICMPv6 Redirect. Disable on wireless multi-hop / ad-hoc networks (e.g. MANET routing), where the geographic next hop is not directly reachable by the source, so redirects are useless and trigger a storm.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// LoWPAN composition with optional native registration; MIPv6, IPsec and MLD are outside this composition.
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LowpanIpv6NetworkLayer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">INetworkLayer</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">forwarding</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">multicastForwarding</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">interfaceTableModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        *.</span><span style="color: #1a1a1a; ">forwarding</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">forwarding</span><span style="color: #1a1a1a; font-style: italic; ">;
+        *.</span><span style="color: #1a1a1a; ">multicastForwarding</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">multicastForwarding</span><span style="color: #1a1a1a; font-style: italic; ">;
+        *.</span><span style="color: #1a1a1a; ">interfaceTableModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">absPath</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">interfaceTableModule</span><span style="color: #1a1a1a; font-style: italic; ">));
+        *.</span><span style="color: #1a1a1a; ">routingTableModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">absPath</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;.routingTable&quot;</span><span style="color: #1a1a1a; font-style: italic; ">));
+        *.</span><span style="color: #1a1a1a; ">ipv6NeighbourDiscoveryModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">absPath</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;.neighbourDiscovery&quot;</span><span style="color: #1a1a1a; font-style: italic; ">));
+        *.</span><span style="color: #1a1a1a; ">icmpv6Module</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">absPath</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;.icmpv6&quot;</span><span style="color: #1a1a1a; font-style: italic; ">));
+        *.</span><span style="color: #1a1a1a; ">mipv6Module</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        *.</span><span style="color: #1a1a1a; ">mldModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=block/fork&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ifIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ifOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transportIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transportOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;Ipv6NodeConfigurator&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IIpv6NodeConfigurator</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> != </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,50;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">routingTable</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv6RoutingTable</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,100;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MessageDispatcher</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,100;b=500,5&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanIcmpv6</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=550,200&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MessageDispatcher</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,300;b=500,5&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">neighbourDiscovery</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanIpv6NeighbourDiscovery</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=250,400&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">ipv6</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanIpv6</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,400&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">transportIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">transportOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transportIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transportOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ipv6Out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ipv6In</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ipv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transportIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ipv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transportOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">neighbourDiscovery</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ipv6Out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ipv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ndIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">neighbourDiscovery</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ipv6In</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ipv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ndOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">ipv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">queueOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ifOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">ipv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">queueIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ifIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+File: <a href="src-miot-linklayer-lowpan-LowpanIpv6NetworkLayer.ned.html">src/miot/linklayer/lowpan/LowpanIpv6NetworkLayer.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

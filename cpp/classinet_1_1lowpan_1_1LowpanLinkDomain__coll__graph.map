@@ -1,0 +1,7 @@
+<map id="inet::lowpan::LowpanLinkDomain" name="inet::lowpan::LowpanLinkDomain">
+<area shape="rect" id="Node000001" title=" " alt="" coords="56,123,242,168"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,14,120,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="83,52,136,122,130,123,80,56"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1lowpan_1_1LowpanLinkAddressMap.html" title=" " alt="" coords="144,5,330,50"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="214,62,167,124,164,121,209,64"/>
+</map>

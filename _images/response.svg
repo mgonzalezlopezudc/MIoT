@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="341" viewBox="0 0 900 341" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
+  <title id="title">One read, two or four messages</title>
+  <rect x="0" y="0" width="900" height="341" rx="18" fill="#f7faff"/>
+  <rect x="13" y="13" width="431" height="315" rx="12" fill="#dfefff"/>
+  <text x="229" y="48" font-size="24" fill="#225d9e" font-weight="bold">Immediate</text>
+  <text x="87" y="83" font-size="20" fill="#274460">Client</text>
+  <text x="371" y="83" font-size="20" fill="#274460">Server</text>
+  <path d="M87 93L87 297" stroke="#92aac2" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M371 93L371 297" stroke="#92aac2" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="456" y="13" width="431" height="315" rx="12" fill="#d9f5ed"/>
+  <text x="672" y="48" font-size="24" fill="#087961" font-weight="bold">Delayed</text>
+  <text x="530" y="83" font-size="20" fill="#274460">Client</text>
+  <text x="814" y="83" font-size="20" fill="#274460">Server</text>
+  <path d="M530 93L530 297" stroke="#92aac2" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M814 93L814 297" stroke="#92aac2" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M87 125L357 125" stroke="#225d9e" stroke-width="3.8"/><path d="M357 117L371 125 357 133Z" fill="#225d9e"/><text x="229" y="115" font-size="20" fill="#225d9e" font-weight="bold">GET   25 B</text>
+  <path d="M371 172L101 172" stroke="#225d9e" stroke-width="3.8"/><path d="M101 164L87 172 101 180Z" fill="#225d9e"/><text x="229" y="162" font-size="20" fill="#225d9e" font-weight="bold">ACK + value   28 B</text>
+  <path d="M530 125L800 125" stroke="#087961" stroke-width="3.8"/><path d="M800 117L814 125 800 133Z" fill="#087961"/><text x="672" y="115" font-size="20" fill="#087961" font-weight="bold">GET   25 B</text>
+  <path d="M814 172L544 172" stroke="#087961" stroke-width="3.8"/><path d="M544 164L530 172 544 180Z" fill="#087961"/><text x="672" y="162" font-size="20" fill="#087961" font-weight="bold">ACK   4 B</text>
+  <rect x="539" y="183" width="266" height="31" rx="7" fill="#fff0d6"/>
+  <text x="672" y="205" font-size="19" fill="#a7500b" font-weight="bold">Wait 500 ms</text>
+  <path d="M814 253L544 253" stroke="#087961" stroke-width="3.8"/><path d="M544 245L530 253 544 261Z" fill="#087961"/><text x="672" y="243" font-size="20" fill="#087961" font-weight="bold">Value   28 B</text>
+  <path d="M530 296L800 296" stroke="#087961" stroke-width="3.8"/><path d="M800 288L814 296 800 304Z" fill="#087961"/><text x="672" y="286" font-size="20" fill="#087961" font-weight="bold">ACK   4 B</text>
+  <text x="228" y="243" font-size="23" fill="#225d9e" font-weight="bold">2.026 ms</text>
+  <text x="228" y="270" font-size="19" fill="#225d9e">to the first answer</text>
+  <text x="672" y="322" font-size="18" fill="#087961" font-weight="bold">502.026 ms to the first answer</text>
+</svg>

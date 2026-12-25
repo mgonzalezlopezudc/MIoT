@@ -1,0 +1,8 @@
+<map id="inet::Ieee802154InterfaceData" name="inet::Ieee802154InterfaceData">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,260,225,287"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="12,71,175,99"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="99,113,116,259,111,259,94,115"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1Ieee802154Address.html" title=" " alt="" coords="200,71,382,99"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="271,111,129,261,125,257,266,109"/>
+<area shape="poly" id="edge3_Node000003_Node000003" title=" " alt="" coords="329,63,357,58,382,60,401,69,409,85,406,95,399,103,376,111,346,110,316,102,315,96,347,105,375,105,396,98,402,92,404,85,398,73,381,65,357,64,331,68"/>
+</map>

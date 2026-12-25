@@ -1,0 +1,7 @@
+<map id="inet::dtls::Dtls::PrevalidationAttempt" name="inet::dtls::Dtls::PrevalidationAttempt">
+<area shape="rect" id="Node000001" title=" " alt="" coords="142,123,349,168"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1tls_1_1TlsHandshakeParameters_1_1Selection.html" title=" " alt="" coords="5,5,249,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="161,58,226,122,221,123,159,63"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1dtls_1_1DtlsHandshakeReassembly.html" title=" " alt="" coords="272,5,456,50"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="334,60,269,125,266,120,329,62"/>
+</map>

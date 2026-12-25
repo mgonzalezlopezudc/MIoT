@@ -1,0 +1,5 @@
+<map id="inet::Ieee802154MacSyncRequest" name="inet::Ieee802154MacSyncRequest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,123,247,151"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1physicallayer_1_1Ieee802154PhyChannel.html" title=" " alt="" coords="35,5,217,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="128,64,129,124,123,122,124,67"/>
+</map>

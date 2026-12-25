@@ -1,0 +1,11 @@
+<map id="inet::dtls::IDtls::ICallback" name="inet::dtls::IDtls::ICallback">
+<area shape="rect" id="Node000001" title=" " alt="" coords="228,5,352,50"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1coap_1_1CoapEndpointBase.html" title=" " alt="" coords="74,98,290,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="252,58,201,100,198,95,247,61"/>
+<area shape="rect" id="Node000005" href="$classinet_1_1dtls_1_1DtlsSocketIo.html" title=" " alt="" coords="314,98,482,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="331,57,383,97,378,97,330,62"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1coap_1_1CoapClient.html" title=" " alt="" coords="5,174,170,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="156,135,106,175,103,171,151,136"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1coap_1_1CoapServer.html" title=" " alt="" coords="194,174,362,201"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="212,133,264,173,258,173,211,138"/>
+</map>

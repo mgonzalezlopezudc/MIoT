@@ -1,0 +1,11 @@
+<map id="inet::lowpan::LowpanNativeBoundary" name="inet::lowpan::LowpanNativeBoundary">
+<area shape="rect" id="Node000001" title=" " alt="" coords="118,232,321,277"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1lowpan_1_1LowpanBoundaryBase.html" title=" " alt="" coords="93,157,346,184"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="221,198,222,233,217,230,218,202"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,81,213,109"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="141,115,203,155,198,157,141,120"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1lowpan_1_1ILowpanLink.html" title=" " alt="" coords="236,81,427,109"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="301,116,241,159,238,154,297,119"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="226,5,438,33"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="333,47,334,82,329,79,330,51"/>
+</map>

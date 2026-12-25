@@ -1,0 +1,7 @@
+<map id="inet::lowpan::LowpanLayer" name="inet::lowpan::LowpanLayer">
+<area shape="rect" id="Node000001" title=" " alt="" coords="130,98,326,126"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,214,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="154,56,212,97,206,98,152,61"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="238,14,458,42"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="319,50,249,100,246,95,314,51"/>
+</map>

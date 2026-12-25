@@ -1,0 +1,6 @@
+<map id="inet::Ieee802154MacBeaconRequestIndication" name="inet::Ieee802154MacBeaconRequestIndication">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,260,211,304"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154Address.html" title=" " alt="" coords="17,71,199,99"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="110,113,111,260,105,259,106,115"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="145,63,174,58,199,60,218,69,226,85,223,95,216,103,193,111,163,110,133,102,132,97,164,105,192,105,213,98,219,92,221,85,215,73,198,65,174,64,148,68"/>
+</map>

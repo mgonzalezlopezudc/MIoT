@@ -1,0 +1,263 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>CoapHeader.msg</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">CoapHeader.msg</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <h2 class="comptitle">Msg File src/miot/applications/coap/CoapHeader.msg</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="inet::coap::CoapMessageType" href="inet-coap-CoapMessageType.html">CoapMessageType</a></td>
+      <td><i>enum</i></td>
+      <td>
+<p>CoAP message types (RFC 7252 Section 3).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="inet::coap::CoapMessageCode" href="inet-coap-CoapMessageCode.html">CoapMessageCode</a></td>
+      <td><i>enum</i></td>
+      <td>
+<p>Standard CoAP method and response codes in c.dd wire encoding ((class &lt;&lt; 5) | detail).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="inet::coap::CoapOptionNumber" href="inet-coap-CoapOptionNumber.html">CoapOptionNumber</a></td>
+      <td><i>enum</i></td>
+      <td>
+<p>Supported CoAP option numbers (RFC 7252, RFC 7641, RFC 7959, RFC 9175).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="inet::coap::CoapOption" href="inet-coap-CoapOption.html">CoapOption</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>Ordered TLV option entry in a CoAP header.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="inet::coap::CoapHeader" href="inet-coap-CoapHeader.html">CoapHeader</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>CoAP fixed header, token, ordered options, and optional payload marker (0xFF).
+Payload bytes live in the trailing BytesChunk of the packet.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">//
+// Copyright (C) 2026 OpenSim Ltd.
+//
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+</span><span style="color: #1a1a1a; font-style: italic; ">
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">common</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">INETDefs</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">common</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">packet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">chunk</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">Chunk</span><span style="color: #1a1a1a; font-style: italic; ">;
+
+</span><span style="color: #8b0000; font-weight: bold; ">namespace</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">coap</span><span style="color: #1a1a1a; font-style: italic; ">;
+
+</span><span style="color: #a9a9a9; font-style: italic; ">//
+// CoAP message types (RFC 7252 Section 3).
+//
+</span><span style="color: #8b0000; font-weight: bold; ">enum</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapMessageType</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #1a1a1a; ">COAP_TYPE_CON</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_TYPE_NON</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_TYPE_ACK</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_TYPE_RST</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #a9a9a9; font-style: italic; ">//
+// Standard CoAP method and response codes in c.dd wire encoding ((class &lt;&lt; 5) | detail).
+//
+</span><span style="color: #8b0000; font-weight: bold; ">enum</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapMessageCode</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #1a1a1a; ">COAP_CODE_EMPTY</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;                        </span><span style="color: #a9a9a9; font-style: italic; ">// 0.00
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_GET</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;                          </span><span style="color: #a9a9a9; font-style: italic; ">// 0.01
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_POST</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">;                         </span><span style="color: #a9a9a9; font-style: italic; ">// 0.02
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_PUT</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">;                          </span><span style="color: #a9a9a9; font-style: italic; ">// 0.03
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_DELETE</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; ">;                       </span><span style="color: #a9a9a9; font-style: italic; ">// 0.04
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_CREATED</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">65</span><span style="color: #1a1a1a; font-style: italic; ">;                     </span><span style="color: #a9a9a9; font-style: italic; ">// 2.01
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_DELETED</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">66</span><span style="color: #1a1a1a; font-style: italic; ">;                     </span><span style="color: #a9a9a9; font-style: italic; ">// 2.02
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_VALID</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">67</span><span style="color: #1a1a1a; font-style: italic; ">;                       </span><span style="color: #a9a9a9; font-style: italic; ">// 2.03
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_CHANGED</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">68</span><span style="color: #1a1a1a; font-style: italic; ">;                     </span><span style="color: #a9a9a9; font-style: italic; ">// 2.04
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_CONTENT</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">69</span><span style="color: #1a1a1a; font-style: italic; ">;                     </span><span style="color: #a9a9a9; font-style: italic; ">// 2.05
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_CONTINUE</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">95</span><span style="color: #1a1a1a; font-style: italic; ">;                    </span><span style="color: #a9a9a9; font-style: italic; ">// 2.31
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_BAD_REQUEST</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">128</span><span style="color: #1a1a1a; font-style: italic; ">;                </span><span style="color: #a9a9a9; font-style: italic; ">// 4.00
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_UNAUTHORIZED</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">129</span><span style="color: #1a1a1a; font-style: italic; ">;               </span><span style="color: #a9a9a9; font-style: italic; ">// 4.01
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_BAD_OPTION</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">130</span><span style="color: #1a1a1a; font-style: italic; ">;                 </span><span style="color: #a9a9a9; font-style: italic; ">// 4.02
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_FORBIDDEN</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">131</span><span style="color: #1a1a1a; font-style: italic; ">;                  </span><span style="color: #a9a9a9; font-style: italic; ">// 4.03
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_NOT_FOUND</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">132</span><span style="color: #1a1a1a; font-style: italic; ">;                  </span><span style="color: #a9a9a9; font-style: italic; ">// 4.04
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_METHOD_NOT_ALLOWED</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">133</span><span style="color: #1a1a1a; font-style: italic; ">;         </span><span style="color: #a9a9a9; font-style: italic; ">// 4.05
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_NOT_ACCEPTABLE</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">134</span><span style="color: #1a1a1a; font-style: italic; ">;             </span><span style="color: #a9a9a9; font-style: italic; ">// 4.06
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_REQUEST_ENTITY_INCOMPLETE</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">136</span><span style="color: #1a1a1a; font-style: italic; ">;  </span><span style="color: #a9a9a9; font-style: italic; ">// 4.08
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_PRECONDITION_FAILED</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">140</span><span style="color: #1a1a1a; font-style: italic; ">;        </span><span style="color: #a9a9a9; font-style: italic; ">// 4.12
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_REQUEST_ENTITY_TOO_LARGE</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">141</span><span style="color: #1a1a1a; font-style: italic; ">;   </span><span style="color: #a9a9a9; font-style: italic; ">// 4.13
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_UNSUPPORTED_CONTENT_FORMAT</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">143</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// 4.15
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_INTERNAL_SERVER_ERROR</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">160</span><span style="color: #1a1a1a; font-style: italic; ">;      </span><span style="color: #a9a9a9; font-style: italic; ">// 5.00
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_NOT_IMPLEMENTED</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">161</span><span style="color: #1a1a1a; font-style: italic; ">;            </span><span style="color: #a9a9a9; font-style: italic; ">// 5.01
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_BAD_GATEWAY</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">162</span><span style="color: #1a1a1a; font-style: italic; ">;                </span><span style="color: #a9a9a9; font-style: italic; ">// 5.02
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_SERVICE_UNAVAILABLE</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">163</span><span style="color: #1a1a1a; font-style: italic; ">;        </span><span style="color: #a9a9a9; font-style: italic; ">// 5.03
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_GATEWAY_TIMEOUT</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">164</span><span style="color: #1a1a1a; font-style: italic; ">;            </span><span style="color: #a9a9a9; font-style: italic; ">// 5.04
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">COAP_CODE_PROXYING_NOT_SUPPORTED</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">165</span><span style="color: #1a1a1a; font-style: italic; ">;     </span><span style="color: #a9a9a9; font-style: italic; ">// 5.05
+</span><span style="color: #1a1a1a; font-style: italic; ">}
+
+</span><span style="color: #a9a9a9; font-style: italic; ">//
+// Supported CoAP option numbers (RFC 7252, RFC 7641, RFC 7959, RFC 9175).
+//
+</span><span style="color: #8b0000; font-weight: bold; ">enum</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapOptionNumber</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #1a1a1a; ">COAP_OPT_IF_MATCH</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_URI_HOST</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_ETAG</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_IF_NONE_MATCH</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_OBSERVE</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_URI_PORT</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">7</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_LOCATION_PATH</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_URI_PATH</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">11</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_CONTENT_FORMAT</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">12</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_MAX_AGE</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">14</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_URI_QUERY</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">15</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_ACCEPT</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">17</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_LOCATION_QUERY</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">20</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_BLOCK2</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">23</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_BLOCK1</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">27</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_SIZE2</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">28</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_PROXY_URI</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">35</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_PROXY_SCHEME</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">39</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_SIZE1</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">60</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">COAP_OPT_REQUEST_TAG</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">292</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #a9a9a9; font-style: italic; ">//
+// Ordered TLV option entry in a CoAP header.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">class</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapOption</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">cObject</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #1a1a1a; font-weight: bold; ">@packetData</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">uint16_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">number</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">uint8_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">value</span><span style="color: #1a1a1a; font-style: italic; ">[];
+}
+
+</span><span style="color: #a9a9a9; font-style: italic; ">//
+// CoAP fixed header, token, ordered options, and optional payload marker (0xFF).
+// Payload bytes live in the trailing BytesChunk of the packet.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">class</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapHeader</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">FieldsChunk</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #00008b; font-weight: bold; ">uint8_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">version</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">CoapMessageType</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">messageType</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@editable</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #1a1a1a; ">COAP_TYPE_NON</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">uint8_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">token</span><span style="color: #1a1a1a; font-style: italic; ">[];
+    </span><span style="color: #00008b; font-weight: bold; ">uint8_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">code</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #1a1a1a; ">COAP_CODE_EMPTY</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">uint16_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">messageId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #1a1a1a; ">CoapOption</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">options</span><span style="color: #1a1a1a; font-style: italic; ">[];
+    </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">payloadMarkerPresent</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

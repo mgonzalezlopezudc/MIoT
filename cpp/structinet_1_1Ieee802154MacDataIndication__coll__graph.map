@@ -1,0 +1,8 @@
+<map id="inet::Ieee802154MacDataIndication" name="inet::Ieee802154MacDataIndication">
+<area shape="rect" id="Node000001" title=" " alt="" coords="176,260,428,287"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154Address.html" title=" " alt="" coords="5,71,188,99"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="123,107,290,258,285,261,120,111"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="134,63,162,58,188,60,207,69,214,85,212,95,204,103,182,111,151,110,121,102,120,97,152,105,181,105,202,98,207,92,209,85,203,73,186,65,163,64,136,68"/>
+<area shape="rect" id="Node000003" href="$structinet_1_1Ieee802154MacSecurityParameters.html" title=" " alt="" coords="403,62,614,107"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="492,119,453,181,427,211,397,238,375,251,351,262,349,256,372,247,394,234,423,207,449,177,488,122"/>
+</map>

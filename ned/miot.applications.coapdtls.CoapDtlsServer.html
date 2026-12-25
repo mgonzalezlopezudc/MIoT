@@ -1,0 +1,405 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>CoapDtlsServer</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">CoapDtlsServer</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_applications_coapdtls">miot.applications.coapdtls</a></p>
+<h2 class="comptitle" style="float: left;">CoapDtlsServer</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+
+<p>Compound CoAP-over-DTLS 1.3 server application (RFC 7252 Section 9, coaps://, UDP port 5684).
+Declares dtls before coap so DTLS is OPERATING when coap binds its listener at startup.</p>
+<img src="miot.applications.coapdtls.CoapDtlsServer-type.png" width="408" height="493" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="miot.transportlayer.dtls.Dtls.html" title="dtls : like IDtls
+
+Dtls: Models DTLS 1.3 and opt-in DTLS 1.2 over UDP.
+
+IDtls: The datagram transport used by a DTLS engine to reach its peers.
+
+Source:
+dtls: &lt;default(&quot;Dtls&quot;)&gt; like IDtls {
+    localPort = default(5684);
+    @display(&quot;p=200,280&quot;);
+}" alt="dtls : like IDtls
+
+Dtls: Models DTLS 1.3 and opt-in DTLS 1.2 over UDP.
+
+IDtls: The datagram transport used by a DTLS engine to reach its peers.
+
+Source:
+dtls: &lt;default(&quot;Dtls&quot;)&gt; like IDtls {
+    localPort = default(5684);
+    @display(&quot;p=200,280&quot;);
+}" coords="182,300,226,365">
+<area shape="rect" href="miot.applications.coap.CoapServer.html" title="coap : CoapServer
+
+CoAP over UDP server application hosting configurable XML resources and serving CoAP requests per...
+
+Source:
+coap: CoapServer {
+    dtlsModule = &quot;^.dtls&quot;;
+    @display(&quot;p=200,150&quot;);
+}" alt="coap : CoapServer
+
+CoAP over UDP server application hosting configurable XML resources and serving CoAP requests per...
+
+Source:
+coap: CoapServer {
+    dtlsModule = &quot;^.dtls&quot;;
+    @display(&quot;p=200,150&quot;);
+}" coords="182,170,226,235">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.applications.coapdtls.CoapDtlsServer-usage.png" width="334" height="114" usemap="#miot.applications.coapdtls.CoapDtlsServer-usage"/>
+<map id="miot.applications.coapdtls.CoapDtlsServer-usage" name="miot.applications.coapdtls.CoapDtlsServer-usage">
+<area shape="rect" id="node1" href="miot.applications.coapdtls.CoapDtlsServer.html" target="_parent" title="Compound Module CoapDtlsServer" alt="" coords="101,6,223,33"/>
+<area shape="rect" id="node2" href="miot.applications.coap.CoapServer.html" target="_parent" title="Simple Module CoapServer" alt="" coords="6,81,102,109"/>
+<area shape="rect" id="node3" href="miot.transportlayer.contract.IDtls.html" target="_parent" title="Module Interface IDtls" alt="" coords="126,81,198,109"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="222,81,328,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.applications.coapdtls.CoapDtlsServer-inheritance.png" width="133" height="114" usemap="#miot.applications.coapdtls.CoapDtlsServer-inheritance"/>
+<map id="miot.applications.coapdtls.CoapDtlsServer-inheritance" name="miot.applications.coapdtls.CoapDtlsServer-inheritance">
+<area shape="rect" id="node1" href="miot.applications.coapdtls.CoapDtlsServer.html" target="_parent" title="Compound Module CoapDtlsServer" alt="" coords="6,81,128,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="31,6,103,33"/>
+</map>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>application</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=block/app</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>socketIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>socketOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.localAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.localPort</td>
+      <td>int</td>
+      <td>5683</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.timeToLive</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.dscp</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.tos</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.rngStream</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.ackTimeout</td>
+      <td>double</td>
+      <td>2s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.ackRandomFactor</td>
+      <td>double</td>
+      <td>1.5</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.maxRetransmit</td>
+      <td>int</td>
+      <td>4</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.nstart</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.probingRate</td>
+      <td>double</td>
+      <td>8bps</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.maxLatency</td>
+      <td>double</td>
+      <td>100s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.processingDelay</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.maxPendingRequests</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.maxPendingOutboundPerEndpoint</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.maxIncomingBlockSize</td>
+      <td>int</td>
+      <td>65536B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.preferredBlockSize</td>
+      <td>int</td>
+      <td>1024B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.maxIncomingBlockTransfers</td>
+      <td>int</td>
+      <td>16</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.maxObservers</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.stopOperationExtraTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.stopOperationTimeout</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.resources</td>
+      <td>xml</td>
+      <td>xml("<resources/>")</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.responseDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">coap</a>.defaultMaxAge</td>
+      <td>double</td>
+      <td>60s</td>
+      <td>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">//
+// Compound CoAP-over-DTLS 1.3 server application (RFC 7252 Section 9, coaps://, UDP port 5684).
+// Declares dtls before coap so DTLS is OPERATING when coap binds its listener at startup.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapDtlsServer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IApp</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@application</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=block/app&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">dtls</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;Dtls&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IDtls</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">localPort</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">5684</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=200,280&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">coap</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">CoapServer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">dtlsModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.dtls&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=200,150&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">dtls</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">dtls</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+File: <a href="src-miot-applications-coapdtls-CoapDtlsServer.ned.html">src/miot/applications/coapdtls/CoapDtlsServer.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

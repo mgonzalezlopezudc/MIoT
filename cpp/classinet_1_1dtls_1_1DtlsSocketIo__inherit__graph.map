@@ -1,0 +1,9 @@
+<map id="inet::dtls::DtlsSocketIo" name="inet::dtls::DtlsSocketIo">
+<area shape="rect" id="Node000001" title=" " alt="" coords="134,98,302,126"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,14,132,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="107,47,196,96,192,99,105,52"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1dtls_1_1IDtls_1_1ICallback.html" title=" " alt="" coords="156,5,280,50"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="220,64,220,99,216,96,216,68"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="305,14,395,42"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="318,49,240,100,238,95,313,51"/>
+</map>

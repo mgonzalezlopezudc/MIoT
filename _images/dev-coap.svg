@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="246" viewBox="0 0 900 246" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
+  <title id="title">The message and request have different lifetimes</title>
+  <rect x="0" y="0" width="900" height="246" rx="18" fill="#f7faff"/>
+  <text x="228" y="40" font-size="21" fill="#225d9e" font-weight="bold">GET sent</text>
+  <text x="493" y="40" font-size="21" fill="#7553aa" font-weight="bold">Empty ACK</text>
+  <text x="783" y="40" font-size="21" fill="#087961" font-weight="bold">Response</text>
+  <path d="M228 51L228 230" stroke="#93acc6" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M493 51L493 230" stroke="#93acc6" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M783 51L783 230" stroke="#93acc6" stroke-width="2" stroke-dasharray="6 6"/>
+  <text x="25" y="112" font-size="21" fill="#225d9e" font-weight="bold" text-anchor="start">Exchange</text>
+  <text x="25" y="190" font-size="21" fill="#087961" font-weight="bold" text-anchor="start">Request</text>
+  <rect x="228" y="74" width="265" height="59" rx="8" fill="#225d9e"/>
+  <text x="360" y="111" font-size="20" fill="#fff" font-weight="bold">Peer + message ID</text>
+  <text x="515" y="110" font-size="20" fill="#7553aa" text-anchor="start">Stop retransmissions</text>
+  <rect x="228" y="152" width="555" height="59" rx="8" fill="#087961"/>
+  <text x="505" y="190" font-size="20" fill="#fff" font-weight="bold">Token matched to the responding peer</text>
+</svg>

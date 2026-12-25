@@ -1,0 +1,8 @@
+<map id="inet::Ieee802154MacSyncLossIndication" name="inet::Ieee802154MacSyncLossIndication">
+<area shape="rect" id="Node000001" title=" " alt="" coords="32,237,249,282"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1physicallayer_1_1Ieee802154PhyChannel.html" title=" " alt="" coords="5,62,188,107"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="108,121,138,237,132,237,104,124"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1Ieee802154Address.html" title=" " alt="" coords="212,71,394,99"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="286,109,245,161,194,215,168,239,165,235,191,211,241,157,281,112"/>
+<area shape="poly" id="edge3_Node000003_Node000003" title=" " alt="" coords="345,64,372,60,396,63,414,70,421,85,419,94,412,101,390,108,361,109,332,102,331,97,362,103,389,103,409,96,414,91,416,85,410,74,395,68,372,66,347,69"/>
+</map>

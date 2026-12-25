@@ -1,0 +1,8 @@
+<map id="inet::Ieee802154MacPollRequest" name="inet::Ieee802154MacPollRequest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="186,237,420,265"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154Address.html" title=" " alt="" coords="5,71,188,99"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="117,109,163,160,192,187,223,211,269,237,263,237,220,216,188,191,159,164,115,114"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="138,64,166,60,189,63,207,70,214,85,212,94,205,101,183,108,155,109,125,102,124,97,155,103,182,103,202,96,207,91,209,85,204,74,188,68,166,66,141,69"/>
+<area shape="rect" id="Node000003" href="$structinet_1_1Ieee802154MacSecurityParameters.html" title=" " alt="" coords="403,62,614,107"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="477,117,424,166,362,215,326,239,324,234,359,211,420,162,472,119"/>
+</map>

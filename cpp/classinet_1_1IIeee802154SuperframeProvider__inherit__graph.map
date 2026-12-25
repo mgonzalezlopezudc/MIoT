@@ -1,0 +1,5 @@
+<map id="inet::IIeee802154SuperframeProvider" name="inet::IIeee802154SuperframeProvider">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,216,50"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154SuperframeController.html" title=" " alt="" coords="7,98,214,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="112,64,113,99,108,97,109,68"/>
+</map>

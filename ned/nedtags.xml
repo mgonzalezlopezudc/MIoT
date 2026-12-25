@@ -1,0 +1,299 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<tagfile>
+  <compound kind="class">
+    <name>miot.applications.coap.CoapClient</name>
+    <filename>miot.applications.coap.CoapClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.coapdtls.CoapDtlsClient</name>
+    <filename>miot.applications.coapdtls.CoapDtlsClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.coapdtls.CoapDtlsIpv6Network</name>
+    <filename>miot.examples.coapdtls.CoapDtlsIpv6Network.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.coapdtls.CoapDtlsNetwork</name>
+    <filename>miot.examples.coapdtls.CoapDtlsNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.coapdtls.CoapDtlsServer</name>
+    <filename>miot.applications.coapdtls.CoapDtlsServer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.coap.CoapEndpointBase</name>
+    <filename>miot.applications.coap.CoapEndpointBase.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.coap.CoapIpv6Network</name>
+    <filename>miot.examples.coap.CoapIpv6Network.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.coap.CoapNetwork</name>
+    <filename>miot.examples.coap.CoapNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.coap.CoapServer</name>
+    <filename>miot.applications.coap.CoapServer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>ned.DatarateChannel</name>
+    <filename>ned.DatarateChannel.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>ned.DelayChannel</name>
+    <filename>ned.DelayChannel.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.transportlayer.dtls.Dtls</name>
+    <filename>miot.transportlayer.dtls.Dtls.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.dtlsapp.DtlsApp</name>
+    <filename>miot.applications.dtlsapp.DtlsApp.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.dtls.DtlsNetwork</name>
+    <filename>miot.examples.dtls.DtlsNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.dtls.DtlsRoutedNetwork</name>
+    <filename>miot.examples.dtls.DtlsRoutedNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.dtls.DtlsScenarioNetwork</name>
+    <filename>miot.examples.dtls.DtlsScenarioNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.dtlsapp.DtlsSocketIo</name>
+    <filename>miot.applications.dtlsapp.DtlsSocketIo.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>ned.IBidirectionalChannel</name>
+    <filename>ned.IBidirectionalChannel.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>ned.IdealChannel</name>
+    <filename>ned.IdealChannel.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.transportlayer.contract.IDtls</name>
+    <filename>miot.transportlayer.contract.IDtls.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.Ieee802154LegacyNarrowbandInterface</name>
+    <filename>miot.linklayer.ieee802154.Ieee802154LegacyNarrowbandInterface.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.Ieee802154LowpanInterface</name>
+    <filename>miot.linklayer.lowpan.Ieee802154LowpanInterface.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.Ieee802154MacServiceAdapter</name>
+    <filename>miot.linklayer.ieee802154.Ieee802154MacServiceAdapter.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.ieee802154.Ieee802154ManagementApp</name>
+    <filename>miot.applications.ieee802154.Ieee802154ManagementApp.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.Ieee802154NativeLowpanInterface</name>
+    <filename>miot.linklayer.lowpan.Ieee802154NativeLowpanInterface.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.ieee802154.Ieee802154PhyService</name>
+    <filename>miot.physicallayer.wireless.ieee802154.Ieee802154PhyService.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.Ieee802154SlottedAccess</name>
+    <filename>miot.linklayer.ieee802154.Ieee802154SlottedAccess.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.Ieee802154StandardInterface</name>
+    <filename>miot.linklayer.ieee802154.Ieee802154StandardInterface.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.Ieee802154StandardMac</name>
+    <filename>miot.linklayer.ieee802154.Ieee802154StandardMac.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio</name>
+    <filename>miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardTransmitter</name>
+    <filename>miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardTransmitter.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.Ieee802154SuperframeController</name>
+    <filename>miot.linklayer.ieee802154.Ieee802154SuperframeController.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.Ieee802154UnslottedAccess</name>
+    <filename>miot.linklayer.ieee802154.Ieee802154UnslottedAccess.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.contract.IIeee802154AccessClient</name>
+    <filename>miot.linklayer.ieee802154.contract.IIeee802154AccessClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.contract.IIeee802154AccessProvider</name>
+    <filename>miot.linklayer.ieee802154.contract.IIeee802154AccessProvider.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient</name>
+    <filename>miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider</name>
+    <filename>miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient</name>
+    <filename>miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceProvider</name>
+    <filename>miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceProvider.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient</name>
+    <filename>miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceProvider</name>
+    <filename>miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceProvider.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.contract.IIeee802154SuperframeClient</name>
+    <filename>miot.linklayer.ieee802154.contract.IIeee802154SuperframeClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ieee802154.contract.IIeee802154SuperframeProvider</name>
+    <filename>miot.linklayer.ieee802154.contract.IIeee802154SuperframeProvider.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.contract.ILowpanLayer</name>
+    <filename>miot.linklayer.lowpan.contract.ILowpanLayer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.contract.ILowpanLink</name>
+    <filename>miot.linklayer.lowpan.contract.ILowpanLink.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>ned.IUnidirectionalChannel</name>
+    <filename>ned.IUnidirectionalChannel.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanCompatibilityBoundary</name>
+    <filename>miot.linklayer.lowpan.LowpanCompatibilityBoundary.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanCompatibilityMac</name>
+    <filename>miot.linklayer.lowpan.LowpanCompatibilityMac.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanIcmpv6</name>
+    <filename>miot.linklayer.lowpan.LowpanIcmpv6.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanIpv6</name>
+    <filename>miot.linklayer.lowpan.LowpanIpv6.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery</name>
+    <filename>miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanIpv6NetworkLayer</name>
+    <filename>miot.linklayer.lowpan.LowpanIpv6NetworkLayer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanLayer</name>
+    <filename>miot.linklayer.lowpan.LowpanLayer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanLinkDomain</name>
+    <filename>miot.linklayer.lowpan.LowpanLinkDomain.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanManagedMac</name>
+    <filename>miot.linklayer.lowpan.LowpanManagedMac.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanNativeBoundary</name>
+    <filename>miot.linklayer.lowpan.LowpanNativeBoundary.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanNativeLinkDomain</name>
+    <filename>miot.linklayer.lowpan.LowpanNativeLinkDomain.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanNativeMac</name>
+    <filename>miot.linklayer.lowpan.LowpanNativeMac.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.lowpan.LowpanNetwork</name>
+    <filename>miot.examples.lowpan.LowpanNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.tests.lowpan.LowpanNetwork</name>
+    <filename>miot.tests.lowpan.LowpanNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lowpan.LowpanPayloadMac</name>
+    <filename>miot.linklayer.lowpan.LowpanPayloadMac.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.lowpan.LowpanRouteNetwork</name>
+    <filename>miot.examples.lowpan.LowpanRouteNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.wireless.ieee802154managed.ManagedNode</name>
+    <filename>miot.examples.wireless.ieee802154managed.ManagedNode.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.wireless.ieee802154managed.ManagedPan</name>
+    <filename>miot.examples.wireless.ieee802154managed.ManagedPan.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.mqtt.MqttBroker</name>
+    <filename>miot.applications.mqtt.MqttBroker.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.mqtt.MqttClient</name>
+    <filename>miot.applications.mqtt.MqttClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.mqtt.MqttNetwork</name>
+    <filename>miot.examples.mqtt.MqttNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.mqttsn.MqttSnClient</name>
+    <filename>miot.applications.mqttsn.MqttSnClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.mqttsn.MqttSnGateway</name>
+    <filename>miot.applications.mqttsn.MqttSnGateway.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.mqttsn.MqttSnNetwork</name>
+    <filename>miot.examples.mqttsn.MqttSnNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.tests.mqttsn.MqttSnScriptedPeer</name>
+    <filename>miot.tests.mqttsn.MqttSnScriptedPeer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.tests.mqttsn.MqttSnTestNetwork</name>
+    <filename>miot.tests.mqttsn.MqttSnTestNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.mqttsn.MqttSnWirelessNetwork</name>
+    <filename>miot.examples.mqttsn.MqttSnWirelessNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.tests.mqtt.MqttTestNetwork</name>
+    <filename>miot.tests.mqtt.MqttTestNetwork.html</filename>
+  </compound>
+</tagfile>

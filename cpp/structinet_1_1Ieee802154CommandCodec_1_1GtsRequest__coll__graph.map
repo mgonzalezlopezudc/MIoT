@@ -1,0 +1,5 @@
+<map id="inet::Ieee802154CommandCodec::GtsRequest" name="inet::Ieee802154CommandCodec::GtsRequest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="11,106,249,151"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1Ieee802154GtsCharacteristics.html" title=" " alt="" coords="5,5,255,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="132,47,133,106,127,104,128,51"/>
+</map>

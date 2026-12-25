@@ -1,0 +1,11 @@
+<map id="inet::physicallayer::Ieee802154PhyService" name="inet::physicallayer::Ieee802154PhyService">
+<area shape="rect" id="Node000001" title=" " alt="" coords="289,88,466,132"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="66,5,180,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="195,29,242,42,291,62,338,87,332,87,289,67,240,47,196,35"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1physicallayer_1_1IIeee802154PhyServiceProvider.html" title=" " alt="" coords="5,57,241,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="256,93,291,99,286,100,257,98"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="81,125,165,153"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="180,130,290,119,286,121,181,135"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="83,177,163,205"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="178,178,240,162,322,133,327,132,241,167,179,183"/>
+</map>

@@ -1,0 +1,5 @@
+<map id="inet::lowpan::ILowpanLink" name="inet::lowpan::ILowpanLink">
+<area shape="rect" id="Node000001" title=" " alt="" coords="16,81,207,109"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,218,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="113,47,114,82,109,79,110,51"/>
+</map>

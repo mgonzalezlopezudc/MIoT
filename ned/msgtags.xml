@@ -1,0 +1,255 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<tagfile>
+  <compound kind="class">
+    <name>CoapHeader</name>
+    <filename>inet-coap-CoapHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>CoapMessageCode</name>
+    <filename>inet-coap-CoapMessageCode.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>CoapMessageType</name>
+    <filename>inet-coap-CoapMessageType.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>CoapOption</name>
+    <filename>inet-coap-CoapOption.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>CoapOptionNumber</name>
+    <filename>inet-coap-CoapOptionNumber.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12Certificate</name>
+    <filename>inet-dtls-Dtls12Certificate.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12CertificateRequest</name>
+    <filename>inet-dtls-Dtls12CertificateRequest.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12ChangeCipherSpec</name>
+    <filename>inet-dtls-Dtls12ChangeCipherSpec.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12CidHeader</name>
+    <filename>inet-dtls-Dtls12CidHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12EcdheClientKeyExchange</name>
+    <filename>inet-dtls-Dtls12EcdheClientKeyExchange.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12EcdheServerKeyExchange</name>
+    <filename>inet-dtls-Dtls12EcdheServerKeyExchange.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12ExplicitNonce</name>
+    <filename>inet-dtls-Dtls12ExplicitNonce.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12HelloVerifyRequest</name>
+    <filename>inet-dtls-Dtls12HelloVerifyRequest.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12NewSessionTicket</name>
+    <filename>inet-dtls-Dtls12NewSessionTicket.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12PskClientKeyExchange</name>
+    <filename>inet-dtls-Dtls12PskClientKeyExchange.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12PskServerKeyExchange</name>
+    <filename>inet-dtls-Dtls12PskServerKeyExchange.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Dtls12ServerHelloDone</name>
+    <filename>inet-dtls-Dtls12ServerHelloDone.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsAck</name>
+    <filename>inet-dtls-DtlsAck.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsAlert</name>
+    <filename>inet-dtls-DtlsAlert.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsCiphertextHeader</name>
+    <filename>inet-dtls-DtlsCiphertextHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsClientHello</name>
+    <filename>inet-dtls-DtlsClientHello.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsHandshakeHeader</name>
+    <filename>inet-dtls-DtlsHandshakeHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsHeartbeat</name>
+    <filename>inet-dtls-DtlsHeartbeat.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsInnerContentType</name>
+    <filename>inet-dtls-DtlsInnerContentType.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsNewConnectionId</name>
+    <filename>inet-dtls-DtlsNewConnectionId.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsPlaintextHeader</name>
+    <filename>inet-dtls-DtlsPlaintextHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>DtlsRequestConnectionId</name>
+    <filename>inet-dtls-DtlsRequestConnectionId.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Ieee802154Address</name>
+    <filename>inet-Ieee802154Address.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Ieee802154Frame</name>
+    <filename>inet-Ieee802154Frame.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Ieee802154FrameHeader</name>
+    <filename>inet-Ieee802154FrameHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>Ipv6DuplicateAddressHeader</name>
+    <filename>inet-Ipv6DuplicateAddressHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanAddress</name>
+    <filename>inet-LowpanAddress.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanAddressInd</name>
+    <filename>inet-LowpanAddressInd.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanAddressReq</name>
+    <filename>inet-LowpanAddressReq.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanAddressTagBase</name>
+    <filename>inet-LowpanAddressTagBase.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanBroadcastHeader</name>
+    <filename>inet-lowpan-LowpanBroadcastHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanDropReason</name>
+    <filename>inet-lowpan-LowpanDropReason.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanExtendedDispatchHeader</name>
+    <filename>inet-lowpan-LowpanExtendedDispatchHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanFrag1Header</name>
+    <filename>inet-lowpan-LowpanFrag1Header.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanFragnHeader</name>
+    <filename>inet-lowpan-LowpanFragnHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanHeader</name>
+    <filename>inet-lowpan-LowpanHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanIphcHeader</name>
+    <filename>inet-lowpan-LowpanIphcHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanMeshHeader</name>
+    <filename>inet-lowpan-LowpanMeshHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanNhcExtensionHeader</name>
+    <filename>inet-lowpan-LowpanNhcExtensionHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanPacketDropDetails</name>
+    <filename>inet-lowpan-LowpanPacketDropDetails.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanPageHeader</name>
+    <filename>inet-lowpan-LowpanPageHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanRfragAckHeader</name>
+    <filename>inet-lowpan-LowpanRfragAckHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanRfragHeader</name>
+    <filename>inet-lowpan-LowpanRfragHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanTransmissionReq</name>
+    <filename>inet-lowpan-LowpanTransmissionReq.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>LowpanUdpNhcHeader</name>
+    <filename>inet-lowpan-LowpanUdpNhcHeader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>MqttPacket</name>
+    <filename>inet-mqtt-MqttPacket.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>MqttPacketType</name>
+    <filename>inet-mqtt-MqttPacketType.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>MqttSnPacket</name>
+    <filename>inet-mqttsn-MqttSnPacket.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>MqttSnPacketType</name>
+    <filename>inet-mqttsn-MqttSnPacketType.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TlsCertificate</name>
+    <filename>inet-tls-TlsCertificate.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TlsCertificateRequest</name>
+    <filename>inet-tls-TlsCertificateRequest.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TlsCertificateVerify</name>
+    <filename>inet-tls-TlsCertificateVerify.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TlsClientHello</name>
+    <filename>inet-tls-TlsClientHello.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TlsEncryptedExtensions</name>
+    <filename>inet-tls-TlsEncryptedExtensions.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TlsFinished</name>
+    <filename>inet-tls-TlsFinished.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TlsKeyUpdate</name>
+    <filename>inet-tls-TlsKeyUpdate.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TlsNewSessionTicket</name>
+    <filename>inet-tls-TlsNewSessionTicket.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TlsServerHello</name>
+    <filename>inet-tls-TlsServerHello.html</filename>
+  </compound>
+</tagfile>

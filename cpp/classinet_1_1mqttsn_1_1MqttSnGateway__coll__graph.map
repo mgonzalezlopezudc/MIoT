@@ -1,0 +1,15 @@
+<map id="inet::mqttsn::MqttSnGateway" name="inet::mqttsn::MqttSnGateway">
+<area shape="rect" id="Node000001" title=" " alt="" coords="659,84,871,112"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="390,5,516,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="526,35,709,83,704,84,525,40"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="374,57,532,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="547,77,661,88,656,89,548,82"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="376,109,530,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="544,113,661,106,656,107,545,118"/>
+<area shape="rect" id="Node000005" href="$structinet_1_1mqttsn_1_1MqttSnGateway_1_1Peer.html" title=" " alt="" coords="347,161,559,206"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="574,156,634,140,724,113,729,112,636,145,575,161"/>
+<area shape="rect" id="Node000006" href="$structinet_1_1mqttsn_1_1MqttSnSession.html" title=" " alt="" coords="5,143,210,170"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="225,163,349,174,344,176,225,168"/>
+<area shape="rect" id="Node000007" href="$structinet_1_1mqtt_1_1MqttSession.html" title=" " alt="" coords="21,195,194,222"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="210,204,322,198,343,198,349,198,323,203,210,209"/>
+</map>

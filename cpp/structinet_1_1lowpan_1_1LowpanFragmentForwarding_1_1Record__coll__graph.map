@@ -1,0 +1,5 @@
+<map id="inet::lowpan::LowpanFragmentForwarding::Record" name="inet::lowpan::LowpanFragmentForwarding::Record">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,123,227,168"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1lowpan_1_1LowpanFragmentForwarding_1_1Path.html" title=" " alt="" coords="5,5,227,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="118,64,119,123,113,122,114,68"/>
+</map>

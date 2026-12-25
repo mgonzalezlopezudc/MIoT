@@ -1,0 +1,27 @@
+var structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record =
+[
+    [ "activeEnd", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#abaf14ba6f035f9406380d6407c1500a9", null ],
+    [ "bitmap", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#ae707be0de18ec0a4f89e4782d213f9e3", null ],
+    [ "bytes", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a71a95df29483651e77430168d87ae72d", null ],
+    [ "covered", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a9601fd502b98e14960076a7aeb1e9111", null ],
+    [ "delta", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#ad8c85cd8ed2f079b9e8ecdf97a7d6069", null ],
+    [ "firstBytes", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#ad83d4ea4a20b194ad98ef52ea74cabf8", null ],
+    [ "fullEnd", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#ab4af2a8558d06ac11680dd55ca838d17", null ],
+    [ "headerLength", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#adce0e66d29cfb2b2ac1dfaa42bc7be81", null ],
+    [ "historyEnd", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a17c593580fb4788af07aa57f7575fe7e", null ],
+    [ "inFlight", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a0e6baad66f3ac02abcdeacfbc2e809c3", null ],
+    [ "inFlightBytes", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#ae3fa3e0654559222e66381e9f667f957", null ],
+    [ "ipv6", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a13db9420bd5b44f810639330cdb0351e", null ],
+    [ "marked", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#ac3131b74a9b8779b58f7aff476b47f35", null ],
+    [ "nextSend", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a9901a5a90faa350023696504ea284e22", null ],
+    [ "outgoingTag", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#acad32cdad08122ec23810b883f4b58a4", null ],
+    [ "outputHeader", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a9662afec2de6f1e672a056f32112a798", null ],
+    [ "path", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a88edd7dbaed443823188c9e44509a71c", null ],
+    [ "pending", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a2fc68a98acad16464c7f6eac2bd8705d", null ],
+    [ "phase", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a46b45266729b34323ede7bffeedcc0bd", null ],
+    [ "regions", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a40ef0fdfeed834ff3c355466ded7a30d", null ],
+    [ "shapes", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#af90a7ea095756b15a78de84842308b67", null ],
+    [ "size", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a207b5ef4d974c2f5afe9536056447380", null ],
+    [ "submittedShapes", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#ac4cf12aed10815e34c0654215b8ba5e2", null ],
+    [ "token", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html#a9a50f462d35a22875d7dba0b832edaa6", null ]
+];

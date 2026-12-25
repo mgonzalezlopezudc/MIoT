@@ -1,0 +1,1215 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>ManagedNode</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">ManagedNode</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_examples_wireless_ieee802154managed">miot.examples.wireless.ieee802154managed</a></p>
+<h2 class="comptitle" style="float: left;">ManagedNode</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.examples.wireless.ieee802154managed.ManagedNode-type.png" width="500" height="223" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility;" alt="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility;" coords="74,100,130,165">
+<area shape="rect" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html" title="nic : Ieee802154StandardInterface
+
+Native direct-data interface with optional radio/access composition.
+
+Source:
+nic: Ieee802154StandardInterface {
+    extendedAddress = parent.extendedAddress;
+    enableManagement = true;
+    rxOnWhenIdle = parent.coordinator;
+    shortAddress = parent.coordinator ? 1 : 65535;
+    mac.isPanCoordinator = parent.coordinator;
+    mac.clientModule = &quot;^.^.app&quot;;
+    mac.manageme..." alt="nic : Ieee802154StandardInterface
+
+Native direct-data interface with optional radio/access composition.
+
+Source:
+nic: Ieee802154StandardInterface {
+    extendedAddress = parent.extendedAddress;
+    enableManagement = true;
+    rxOnWhenIdle = parent.coordinator;
+    shortAddress = parent.coordinator ? 1 : 65535;
+    mac.isPanCoordinator = parent.coordinator;
+    mac.clientModule = &quot;^.^.app&quot;;
+    mac.manageme..." coords="232,100,276,165">
+<area shape="rect" href="miot.applications.ieee802154.Ieee802154ManagementApp.html" title="app : Ieee802154ManagementApp
+
+Example PAN-selection/allocation policy and two complete join/data/poll/leave cycles.
+
+Source:
+app: Ieee802154ManagementApp {
+    coordinator = parent.coordinator;
+    serviceModule = &quot;^.nic.mac&quot;;
+}" alt="app : Ieee802154ManagementApp
+
+Example PAN-selection/allocation policy and two complete join/data/poll/leave cycles.
+
+Source:
+app: Ieee802154ManagementApp {
+    coordinator = parent.coordinator;
+    serviceModule = &quot;^.nic.mac&quot;;
+}" coords="382,100,426,165">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.examples.wireless.ieee802154managed.ManagedNode-usage.png" width="622" height="190" usemap="#miot.examples.wireless.ieee802154managed.ManagedNode-usage"/>
+<map id="miot.examples.wireless.ieee802154managed.ManagedNode-usage" name="miot.examples.wireless.ieee802154managed.ManagedNode-usage">
+<area shape="rect" id="node1" href="miot.examples.wireless.ieee802154managed.ManagedNode.html" target="_parent" title="Compound Module ManagedNode" alt="" coords="289,81,405,109"/>
+<area shape="rect" id="node2" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html" target="_parent" title="Compound Module Ieee802154StandardInterface" alt="" coords="6,157,219,185"/>
+<area shape="rect" id="node3" href="miot.applications.ieee802154.Ieee802154ManagementApp.html" target="_parent" title="Simple Module Ieee802154ManagementApp" alt="" coords="243,157,451,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="475,157,616,185"/>
+<area shape="rect" id="node5" href="miot.examples.wireless.ieee802154managed.ManagedPan.html" target="_parent" title="Network ManagedPan" alt="" coords="295,6,399,33"/>
+</map>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.wireless.ieee802154managed.ManagedPan" href="miot.examples.wireless.ieee802154managed.ManagedPan.html">ManagedPan</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>coordinator</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>extendedAddress</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>networkNode</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"p: {position}\nv: {velocity}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.subjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p>The module path that determines the subject module, the motion of which this mobility model describes. The default value is the parent module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.coordinateSystemModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The module path of the geographic coordinate system module; optional, empty disables geographic conversion (and the {geo_position} directive)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update of the subject module's position by modifying its display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinX</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum x position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinY</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum y position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinZ</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum z position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxX</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum x position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxY</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum y position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxZ</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum z position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialX</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinX, this.constraintAreaMaxX)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialY</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinY, this.constraintAreaMaxY)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialZ</td>
+      <td>double</td>
+      <td>nanToZero(uniform(this.constraintAreaMinZ, this.constraintAreaMaxZ))</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLatitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLongitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialAltitude</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialHeading</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialElevation</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialBank</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables one-time initialization from the subject module's display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update from the subject module's display string for dragging and rotating it</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"rec: %n pks"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.verbose</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Whether to log packets on the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.recordEmptyPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if zero length packets are recorded or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.enableConvertingPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if converting packets to link type is allowed or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.pcapFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The PCAP file to be written, suggested value: pcapFile = "${resultdir}/${configname}-#${runnumber}" + fullpath() + ".pcap"</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.fileFormat</td>
+      <td>string</td>
+      <td>"pcapng"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.snaplen</td>
+      <td>int</td>
+      <td>65535</td>
+      <td>
+<p>Maximum number of bytes to record per packet</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.timePrecision</td>
+      <td>int</td>
+      <td>6</td>
+      <td>
+<p>Time precision in recorded file. pcap supports only 6 (usec) or 9 (nanosec), pcapng supports more values (see 'if_tsresol' option in pcapng file format).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpBadFrames</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enable dump of frames with hasBitError</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.sendingSignalNames</td>
+      <td>string</td>
+      <td>"transmissionEnded"</td>
+      <td>
+<p>Space-separated list of outbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.receivingSignalNames</td>
+      <td>string</td>
+      <td>"receptionEnded"</td>
+      <td>
+<p>Space-separated list of inbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpProtocols</td>
+      <td>string</td>
+      <td>"ethernetmac ethernetmacnofcs ppp ieee80211mac"</td>
+      <td>
+<p>Space-separated list of protocol names as defined in the Protocol class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.packetFilter</td>
+      <td>object</td>
+      <td>"*"</td>
+      <td>
+<p>Which packets are considered, matches all packets by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.helpers</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Usable PcapRecorder::IHelper helpers for accept packettype and store/convert packet as specified linktype
+currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
+"inet::physicallayer::Ieee80211RadiotapPcapRecorderHelper" (IEEE 802.11 frames as Radiotap records)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.alwaysFlush</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Flush the pcapFile after each write to ensure that all packets are captured in case of a crash</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.headerCompression</td>
+      <td>string</td>
+      <td>"iphc"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.compressionContexts</td>
+      <td>xml</td>
+      <td>xml("<contexts/>")</td>
+      <td>
+<p>At most 16 context elements: id, canonical prefix, prefixLength, compress (default true), absolute validUntil (default unlimited).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxReassemblyDatagrams</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxReassemblyBytes</td>
+      <td>int</td>
+      <td>131008B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.reassemblyTimeout</td>
+      <td>double</td>
+      <td>60s</td>
+      <td>
+<p>RFC 4944 maximum is 60 seconds.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.meshUnder</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Native-only configured L2 mesh; optimized ND remains one-hop.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.nativeFragmentPacing</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Native unicast data only; Mesh unsupported. Control/broadcast remain immediate.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.nativeFragmentForwarding</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Requires native pacing, no Mesh, and declared &lt;=8-hop compatible data deployment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.nativeSelectiveRecovery</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>RFC8931 native unicast, requires IPHC/no Mesh; ND/broadcast stay ordinary.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxRecoveryRecords</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>Combined source, receiver, relay and protection records; no live eviction.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxRecoveryBytes</td>
+      <td>int</td>
+      <td>32768B</td>
+      <td>
+<p>All distinct retained original/encoded data, receiver reservation and queued relay/control bytes.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxRecoveryControls</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxRecoveryPendingFrames</td>
+      <td>int</td>
+      <td>4</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxRecoveryPendingBytes</td>
+      <td>int</td>
+      <td>512B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryPayloadLimit</td>
+      <td>int</td>
+      <td>0B</td>
+      <td>
+<p>Optional smaller adaptation cap; native envelope remains unchanged.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryPathPayloadLimit</td>
+      <td>int</td>
+      <td>94B</td>
+      <td>
+<p>Declared minimum across &lt;=8 links, never inferred remotely.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryWindow</td>
+      <td>int</td>
+      <td>32</td>
+      <td>
+<p>1..32, frozen ascending batches.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryMinFragmentSize</td>
+      <td>int</td>
+      <td>48B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryOptFragmentSize</td>
+      <td>int</td>
+      <td>80B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryMaxFragmentSize</td>
+      <td>int</td>
+      <td>80B</td>
+      <td>
+<p>Source-only tuning, includes final fragment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryResidence</td>
+      <td>double</td>
+      <td>50ms</td>
+      <td>
+<p>Ingress-to-delivery budget, including queue/MAC; &lt;=50ms.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryGap</td>
+      <td>double</td>
+      <td>150ms</td>
+      <td>
+<p>After matched lower terminal result; controls bypass data gap.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryOperationLifetime</td>
+      <td>double</td>
+      <td>45s</td>
+      <td>
+<p>Fixed source horizon, independent of terminal callbacks.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryInitialRto</td>
+      <td>double</td>
+      <td>2.4s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryMinRto</td>
+      <td>double</td>
+      <td>850ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryMaxRto</td>
+      <td>double</td>
+      <td>9.6s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryIncompleteLifetime</td>
+      <td>double</td>
+      <td>60s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryFullLifetime</td>
+      <td>double</td>
+      <td>30s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryHistoryLifetime</td>
+      <td>double</td>
+      <td>120s</td>
+      <td>
+<p>Fixed first-seen ceiling, never renewed by duplicates/reset.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.recoveryTagProtection</td>
+      <td>double</td>
+      <td>166s</td>
+      <td>
+<p>Covers source horizon, both declared8-link paths and identity history.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.fragmentForwardingPeers</td>
+      <td>xml</td>
+      <td>xml("<peers/>")</td>
+      <td>
+<p>Administrative actual-native peer allowlist, scoped by this interface/PAN. Empty keeps ingress ordinary.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.routingTableModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.icmpv6Module</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.ipv6Module</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Same-node LowpanIpv6; forwarding/recovery apply their policy-hook eligibility rules.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxForwardingRecords</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>1..64, including ordinary dispositions and closed identities.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxForwardingRanges</td>
+      <td>int</td>
+      <td>4</td>
+      <td>
+<p>1..4 pending input ranges; carry is additional.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxForwardingPendingBytes</td>
+      <td>int</td>
+      <td>512B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxForwardingCarryBytes</td>
+      <td>int</td>
+      <td>128B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxForwardingBytes</td>
+      <td>int</td>
+      <td>32768B</td>
+      <td>
+<p>Aggregate retained pending/carry originals, excluding bounded header/range metadata.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.forwardingPayloadLimit</td>
+      <td>int</td>
+      <td>0B</td>
+      <td>
+<p>0: native envelope; otherwise 13..127, further limited by actual envelope. No MAC MTU change.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.forwardingMaxHops</td>
+      <td>int</td>
+      <td>8</td>
+      <td>
+<p>Declared deployment maximum, 1..8; never inferred from IPv6 Hop Limit.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.forwardingResidence</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>Finite &gt;=one tick and &lt;=1s, anchored at ingress, includes queue/MAC/propagation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.forwardingGap</td>
+      <td>double</td>
+      <td>150ms</td>
+      <td>
+<p>Finite &gt;=one tick, after prior matched lower success.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.forwardingActiveLifetime</td>
+      <td>double</td>
+      <td>90s</td>
+      <td>
+<p>&lt;=90s; must exceed effective source residence + hop residence +60s.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.forwardingHistoryLifetime</td>
+      <td>double</td>
+      <td>120s</td>
+      <td>
+<p>&lt;=120s; outlives active; source protection must cover full path/history sum.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxPacedSourceDatagrams</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxPacedSourceBytes</td>
+      <td>int</td>
+      <td>32768B</td>
+      <td>
+<p>Retained originals; bounded per-flow header/range metadata is additional.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.sourceFragmentGap</td>
+      <td>double</td>
+      <td>500ms</td>
+      <td>
+<p>After previous matched ACK; at least one simulation tick.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.sourceFragmentResidence</td>
+      <td>double</td>
+      <td>20s</td>
+      <td>
+<p>Fixed admission-to-last-delivery horizon, never refreshed.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.sourceTagProtection</td>
+      <td>double</td>
+      <td>150s</td>
+      <td>
+<p>At least residence plus maximum 60s endpoint retention; effective clock durations saturate.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.meshRoutes</td>
+      <td>xml</td>
+      <td>xml("<routes/>")</td>
+      <td>
+<p>Exact route elements: final and nextHop native extended addresses; duplicate finals rejected.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.meshHops</td>
+      <td>int</td>
+      <td>8</td>
+      <td>
+<p>Initial transmission budget, 0..255; zero refuses source transmission.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.meshResidence</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>Finite &gt;= one simulation tick; quantized per-hop queue/MAC/propagation budget, uniform across participants.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.broadcastRetention</td>
+      <td>double</td>
+      <td>60s</td>
+      <td>
+<p>Finite &gt;= one tick; quantized first-arrival retention, uniform across participants. Large durations saturate at clock range.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.maxBroadcastDatagrams</td>
+      <td>int</td>
+      <td>256</td>
+      <td>
+<p>Positive record count; each has a fixed 256-offset bitmap. No live eviction.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanNativeBoundary" href="miot.linklayer.lowpan.LowpanNativeBoundary.html">boundary</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanNativeBoundary" href="miot.linklayer.lowpan.LowpanNativeBoundary.html">boundary</a>.linkDomainModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Required shared native domain.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.queueing.queue.PacketQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html">queue</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"contains %p pk (%l) pushed %u\npulled %o removed %r dropped %d"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.queueing.queue.PacketQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html">queue</a>.packetCapacity</td>
+      <td>int</td>
+      <td>100</td>
+      <td>
+<p>Maximum number of packets in the queue, no limit by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.queueing.queue.PacketQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html">queue</a>.dataCapacity</td>
+      <td>int</td>
+      <td>-1b</td>
+      <td>
+<p>Maximum total length of packets in the queue, no limit by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.queueing.queue.PacketQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html">queue</a>.dropperClass</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines which packets are dropped when the queue is overloaded, packets are not dropped by default; the parameter must be the name of a C++ class which implements the IPacketDropperFunction C++ interface and is registered via Register_Class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.queueing.queue.PacketQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html">queue</a>.comparatorClass</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the order of packets in the queue, insertion order by default; the parameter must be the name of a C++ class which implements the IPacketComparatorFunction C++ interface and is registered via Register_Class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.queueing.queue.PacketQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html">queue</a>.bufferModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Relative module path to the IPacketBuffer module used by this queue, implicit buffer by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.linkDomainModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.maxLowerDeliveryLifetime</td>
+      <td>double</td>
+      <td>1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter" href="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter.html">adapter</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider" href="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html">mac</a>.clientModule</td>
+      <td>string</td>
+      <td>"^.adapter"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.ieee802154.Ieee802154UnslottedAccess" href="miot.linklayer.ieee802154.Ieee802154UnslottedAccess.html">access</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.ieee802154.Ieee802154UnslottedAccess" href="miot.linklayer.ieee802154.Ieee802154UnslottedAccess.html">access</a>.backoffRng</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.ieee802154.Ieee802154SlottedAccess" href="miot.linklayer.ieee802154.Ieee802154SlottedAccess.html">slottedAccess</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.ieee802154.Ieee802154SlottedAccess" href="miot.linklayer.ieee802154.Ieee802154SlottedAccess.html">slottedAccess</a>.backoffRng</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.ieee802154.Ieee802154SuperframeController" href="miot.linklayer.ieee802154.Ieee802154SuperframeController.html">superframeController</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.physicallayer.wireless.ieee802154.Ieee802154PhyService" href="miot.physicallayer.wireless.ieee802154.Ieee802154PhyService.html">phy</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.physicallayer.wireless.ieee802154.Ieee802154PhyService" href="miot.physicallayer.wireless.ieee802154.Ieee802154PhyService.html">phy</a>.channelNumber</td>
+      <td>int</td>
+      <td>20</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.physicallayer.wireless.ieee802154.Ieee802154PhyService" href="miot.physicallayer.wireless.ieee802154.Ieee802154PhyService.html">phy</a>.ccaEdThreshold</td>
+      <td>double</td>
+      <td>-85dBm</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.dataAdapterModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>With an adapter, stay associated and delegate DATA to the upper layer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.beaconOperation</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Explicit opt-in to a BO3/SO1 managed PAN.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.enhancedBeaconOperation</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use enhanced periodic beacons for one GTS cycle.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.gtsOperation</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Opt in to a bidirectional GTS exchange.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.enhancedData</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select unacknowledged version-2 DATA.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.enhancedDiscovery</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use an Enhanced Beacon Request in active scans.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.enhancedCoordinatorIsPanCoordinator</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Application policy when the beacon does not advertise that role.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.enhancedSequenceSuppressed</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.enhancedPanIdSuppressed</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.gtsBatchSize</td>
+      <td>int</td>
+      <td>2</td>
+      <td>
+<p>Reopen permit once after each batch of grants.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.gtsBatchDelay</td>
+      <td>double</td>
+      <td>0.5s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.panId</td>
+      <td>int</td>
+      <td>4660</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.channelNumber</td>
+      <td>int</td>
+      <td>20</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ieee802154.Ieee802154ManagementApp" href="miot.applications.ieee802154.Ieee802154ManagementApp.html">app</a>.cycles</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ManagedNode</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">extendedAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">nic</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154StandardInterface</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">extendedAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">extendedAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">enableManagement</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">rxOnWhenIdle</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">shortAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">65535</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">isPanCoordinator</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">clientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.app&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">managementClientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.app&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
+        </span><span style="color: #1a1a1a; ">app</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154ManagementApp</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">serviceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.nic.mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+}
+
+</span></pre>
+File: <a href="examples-wireless-ieee802154managed-ManagedPan.ned.html">examples/wireless/ieee802154managed/ManagedPan.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

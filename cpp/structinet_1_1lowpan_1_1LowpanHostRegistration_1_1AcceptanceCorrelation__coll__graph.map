@@ -1,0 +1,7 @@
+<map id="inet::lowpan::LowpanHostRegistration::AcceptanceCorrelation" name="inet::lowpan::LowpanHostRegistration::AcceptanceCorrelation">
+<area shape="rect" id="Node000001" title=" " alt="" coords="125,128,381,173"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1lowpan_1_1LowpanRegistrationInfo.html" title=" " alt="" coords="5,5,269,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="160,42,236,128,231,129,157,47"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1LowpanAddress.html" title=" " alt="" coords="292,5,448,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="351,44,274,130,271,126,346,45"/>
+</map>

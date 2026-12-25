@@ -1,0 +1,7 @@
+<map id="inet::lowpan::LowpanHostRegistration" name="inet::lowpan::LowpanHostRegistration">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,200,195,245"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html" title=" " alt="" coords="6,82,194,127"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="102,141,103,200,97,199,98,145"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="9,5,191,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="101,46,103,82,97,81,99,51"/>
+</map>

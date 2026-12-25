@@ -1,0 +1,5 @@
+<map id="inet::lowpan::LowpanHostRegistration::Router" name="inet::lowpan::LowpanHostRegistration::Router">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,195,151"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1LowpanAddress.html" title=" " alt="" coords="22,5,178,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="102,47,103,106,97,105,98,51"/>
+</map>

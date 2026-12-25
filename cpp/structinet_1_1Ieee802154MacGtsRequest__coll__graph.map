@@ -1,0 +1,7 @@
+<map id="inet::Ieee802154MacGtsRequest" name="inet::Ieee802154MacGtsRequest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="140,123,373,151"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1Ieee802154GtsCharacteristics.html" title=" " alt="" coords="5,14,255,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="158,49,244,122,238,123,156,54"/>
+<area shape="rect" id="Node000003" href="$structinet_1_1Ieee802154MacSecurityParameters.html" title=" " alt="" coords="278,5,488,50"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="360,61,322,101,285,125,283,120,319,97,355,63"/>
+</map>

@@ -1,0 +1,7 @@
+<map id="inet::IIeee802154AccessProvider" name="inet::IIeee802154AccessProvider">
+<area shape="rect" id="Node000001" title=" " alt="" coords="115,5,349,33"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154SlottedAccess.html" title=" " alt="" coords="5,90,227,117"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="204,42,136,91,133,87,199,43"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1Ieee802154UnslottedAccess.html" title=" " alt="" coords="251,81,445,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="264,40,320,80,315,80,262,45"/>
+</map>

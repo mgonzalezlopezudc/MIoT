@@ -1,0 +1,7 @@
+<map id="inet::coap::CoapEndpointBase::CoapDuplicateEntry" name="inet::coap::CoapEndpointBase::CoapDuplicateEntry">
+<area shape="rect" id="Node000001" title=" " alt="" coords="16,224,207,268"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1coap_1_1CoapEndpointBase_1_1CoapDuplicateKey.html" title=" " alt="" coords="20,106,203,151"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="113,165,114,224,109,222,110,168"/>
+<area shape="rect" id="Node000003" href="$structinet_1_1coap_1_1CoapPeerEndpoint.html" title=" " alt="" coords="5,5,218,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="113,46,114,106,109,105,110,51"/>
+</map>

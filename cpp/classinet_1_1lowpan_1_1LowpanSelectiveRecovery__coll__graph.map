@@ -1,0 +1,21 @@
+<map id="inet::lowpan::LowpanSelectiveRecovery" name="inet::lowpan::LowpanSelectiveRecovery">
+<area shape="rect" id="Node000001" title=" " alt="" coords="1005,117,1224,162"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="758,74,839,102"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="854,90,981,106,1022,117,1017,117,980,112,854,95"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1lowpan_1_1LowpanLayer.html" title=" " alt="" coords="701,126,896,154"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="912,137,1007,139,1002,140,912,142"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="275,5,483,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="498,29,584,46,626,60,666,80,674,88,679,96,683,104,690,111,716,126,711,125,687,115,678,107,674,99,670,91,663,85,624,65,582,51,499,34"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="269,74,489,102"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="505,90,665,106,746,125,741,125,664,112,505,96"/>
+<area shape="rect" id="Node000006" href="$classinet_1_1lowpan_1_1ILowpanLink.html" title=" " alt="" coords="284,126,474,154"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="489,137,703,139,698,140,490,142"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="5,126,218,154"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="233,137,286,139,281,141,234,142"/>
+<area shape="rect" id="Node000008" href="$classinet_1_1lowpan_1_1LowpanDatagramTagAllocator.html" title=" " alt="" coords="267,177,491,222"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="506,187,664,167,733,155,738,154,665,173,507,192"/>
+<area shape="rect" id="Node000009" href="$classinet_1_1lowpan_1_1LowpanContextTable.html" title=" " alt="" coords="274,247,484,291"/>
+<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="500,270,542,265,585,256,626,240,663,217,672,205,674,192,676,177,686,163,703,155,708,153,690,167,681,179,679,193,676,207,666,221,628,245,586,261,543,270,500,276"/>
+<area shape="rect" id="Node000010" href="$classinet_1_1lowpan_1_1LowpanRecoveryTagAllocator.html" title=" " alt="" coords="688,177,909,222"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="924,178,980,167,1013,163,1019,162,981,173,925,183"/>
+</map>

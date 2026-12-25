@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="282" viewBox="0 0 900 282" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
+  <title id="title">One admitted DATA request at the sender</title>
+  <rect x="0" y="0" width="900" height="282" rx="18" fill="#f7faff"/>
+  <rect x="20" y="14" width="234" height="50" rx="12" fill="#dfefff"/>
+  <text x="137" y="47" font-size="23" fill="#225d9e" font-weight="bold">Local client</text>
+  <path d="M137 64L137 232" stroke="#9fb5cb" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="646" y="14" width="234" height="50" rx="12" fill="#d9f5ed"/>
+  <text x="763" y="47" font-size="23" fill="#087961" font-weight="bold">Local MAC</text>
+  <path d="M763 64L763 232" stroke="#9fb5cb" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M137 111L749 111" stroke="#225d9e" stroke-width="3.8"/><path d="M749 103L763 111 749 119Z" fill="#225d9e"/><text x="450" y="101" font-size="21" fill="#225d9e" font-weight="bold">submitData(id, packet, request)</text>
+  <path d="M763 164L151 164" stroke="#087961" stroke-width="3.8"/><path d="M151 156L137 164 151 172Z" fill="#087961"/><text x="450" y="154" font-size="21" fill="#087961" font-weight="bold">Admission    ACCEPTED</text>
+  <path d="M763 217L151 217" stroke="#7553aa" stroke-width="3.8"/><path d="M151 209L137 217 151 225Z" fill="#7553aa"/><text x="450" y="207" font-size="21" fill="#7553aa" font-weight="bold">handleDataConfirm(id, confirm)</text>
+  <text x="450" y="264" font-size="20" fill="#274460">At the peer, handleDataIndication() delivers the received payload.</text>
+</svg>

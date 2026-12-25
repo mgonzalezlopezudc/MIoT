@@ -1,0 +1,7 @@
+<map id="inet::IIeee802154MacServiceClient" name="inet::IIeee802154MacServiceClient">
+<area shape="rect" id="Node000001" title=" " alt="" coords="127,5,337,50"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154MacServiceAdapter.html" title=" " alt="" coords="5,98,211,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="193,58,139,100,136,95,188,60"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1Ieee802154ManagementApp.html" title=" " alt="" coords="235,106,477,134"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="275,57,341,106,335,106,273,62"/>
+</map>

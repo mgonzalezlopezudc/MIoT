@@ -1,0 +1,24 @@
+<map id="inet::dtls::DtlsAssociation" name="inet::dtls::DtlsAssociation">
+<area shape="rect" id="Node000001" title=" " alt="" coords="757,377,944,405"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1dtls_1_1Dtls.html" title=" " alt="" coords="447,161,560,189"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="548,194,636,240,734,300,790,339,835,377,830,376,786,344,732,304,633,245,547,199"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="62,57,192,85"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="206,85,249,95,364,128,461,160,456,162,362,133,248,100,208,90"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="48,109,206,137"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="221,134,449,166,445,169,222,139"/>
+<area shape="rect" id="Node000005" href="$classinet_1_1dtls_1_1IDtls.html" title=" " alt="" coords="69,161,185,189"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="200,173,448,173,445,177,201,178"/>
+<area shape="rect" id="Node000006" href="$structinet_1_1tls_1_1TlsHandshakeParameters_1_1Preferences.html" title=" " alt="" coords="5,213,249,258"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="263,217,357,203,449,186,444,189,358,208,265,222"/>
+<area shape="rect" id="Node000007" href="$classinet_1_1dtls_1_1IDtls_1_1ICallback.html" title=" " alt="" coords="65,290,189,335"/>
+<area shape="poly" id="edge9_Node000001_Node000007" title=" " alt="" coords="205,312,442,324,588,338,733,358,805,377,800,377,733,363,587,343,441,329,205,317"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="203,293,279,272,357,246,422,216,479,188,475,191,424,221,359,251,280,277,206,297"/>
+<area shape="rect" id="Node000008" href="$classinet_1_1dtls_1_1DtlsSessionStore.html" title=" " alt="" coords="29,5,225,33"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="219,35,250,43,318,71,383,102,482,160,477,161,380,107,315,75,248,48,221,40"/>
+<area shape="rect" id="Node000009" href="$classinet_1_1dtls_1_1DtlsHandshakeReassembly.html" title=" " alt="" coords="411,369,596,414"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="611,389,759,391,754,392,611,394"/>
+<area shape="rect" id="Node000010" href="$structinet_1_1tls_1_1TlsHandshakeParameters_1_1Offer.html" title=" " alt="" coords="382,438,625,483"/>
+<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="640,437,732,419,795,406,801,405,734,424,641,442"/>
+<area shape="rect" id="Node000011" href="$structinet_1_1tls_1_1TlsHandshakeParameters_1_1Selection.html" title=" " alt="" coords="382,508,625,552"/>
+<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="632,500,683,485,732,466,787,435,829,407,834,405,790,439,734,471,684,490,633,506"/>
+</map>

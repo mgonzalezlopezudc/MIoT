@@ -1,0 +1,67 @@
+var Ieee802154MacServiceResult_8h =
+[
+    [ "inet::Ieee802154MacServiceRequestId", "namespaceinet.html#aa8eef316e35cccd8d24dd4b4e1dc7c00", null ],
+    [ "inet::Ieee802154MacServiceResult", "namespaceinet.html#a499ad184240e7d645c1671d087b6843d", null ],
+    [ "inet::Ieee802154MacServiceAbortReason", "namespaceinet.html#a7f989fb530c2a21e3acde51768b1f498", [
+      [ "inet::Ieee802154MacServiceAbortReason::CANCELLED", "namespaceinet.html#a7f989fb530c2a21e3acde51768b1f498a9f935beb31030ad0d4d26126c0f39bf2", null ],
+      [ "inet::Ieee802154MacServiceAbortReason::RESET", "namespaceinet.html#a7f989fb530c2a21e3acde51768b1f498ab5859d8721cfdc0312b2838b9c985bc1", null ],
+      [ "inet::Ieee802154MacServiceAbortReason::STOPPED", "namespaceinet.html#a7f989fb530c2a21e3acde51768b1f498a09d4d696b4e935115b9313e3c412509a", null ],
+      [ "inet::Ieee802154MacServiceAbortReason::PURGED", "namespaceinet.html#a7f989fb530c2a21e3acde51768b1f498aca7bbff8c5ea675a9a77e0e72a9beeeb", null ],
+      [ "inet::Ieee802154MacServiceAbortReason::DISASSOCIATED", "namespaceinet.html#a7f989fb530c2a21e3acde51768b1f498a7302b74573f3c11d882a261684c4cc11", null ],
+      [ "inet::Ieee802154MacServiceAbortReason::IGNORED", "namespaceinet.html#a7f989fb530c2a21e3acde51768b1f498a92c30de24509d2778c9515bab375d253", null ]
+    ] ],
+    [ "inet::Ieee802154MacServiceAdmission", "namespaceinet.html#af57d9e42bca7f7df8d6991abdab5b04a", [
+      [ "inet::Ieee802154MacServiceAdmission::ACCEPTED", "namespaceinet.html#af57d9e42bca7f7df8d6991abdab5b04aaa806f1d2c42338ef5fa6497b66153e79", null ],
+      [ "inet::Ieee802154MacServiceAdmission::BUSY", "namespaceinet.html#af57d9e42bca7f7df8d6991abdab5b04aa802706a9238e2928077f97736854bad4", null ],
+      [ "inet::Ieee802154MacServiceAdmission::UNAVAILABLE", "namespaceinet.html#af57d9e42bca7f7df8d6991abdab5b04aa084f4ca2c0fe703e46514a144b4d6ead", null ],
+      [ "inet::Ieee802154MacServiceAdmission::INVALID_REQUEST", "namespaceinet.html#af57d9e42bca7f7df8d6991abdab5b04aab8c9d7ce4c399c56136475f36309020f", null ],
+      [ "inet::Ieee802154MacServiceAdmission::UNSUPPORTED_OPERATION", "namespaceinet.html#af57d9e42bca7f7df8d6991abdab5b04aa5a2ff7a2f2c3b40268e57995408f8e9d", null ]
+    ] ],
+    [ "inet::Ieee802154MacServiceCancelResult", "namespaceinet.html#a48dc6d779bd42b34e2ff8df83e12d134", [
+      [ "inet::Ieee802154MacServiceCancelResult::CANCELLED", "namespaceinet.html#a48dc6d779bd42b34e2ff8df83e12d134a9f935beb31030ad0d4d26126c0f39bf2", null ],
+      [ "inet::Ieee802154MacServiceCancelResult::NOT_PENDING", "namespaceinet.html#a48dc6d779bd42b34e2ff8df83e12d134ada6ab6c841768b0b58c3255f2f613691", null ],
+      [ "inet::Ieee802154MacServiceCancelResult::NOT_CANCELLABLE", "namespaceinet.html#a48dc6d779bd42b34e2ff8df83e12d134abdec47a9ead5ee2b655661f4fc64e482", null ]
+    ] ],
+    [ "inet::Ieee802154MacStatus", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bca", [
+      [ "inet::Ieee802154MacStatus::SUCCESS", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaad0749aaba8b833466dfcbb0428e4f89c", null ],
+      [ "inet::Ieee802154MacStatus::INVALID_ADDRESS", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa865c16f9916ff3298a555db1c0069be1", null ],
+      [ "inet::Ieee802154MacStatus::INVALID_PARAMETER", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaafeb1a30cb74c35aaf4ea067736109e30", null ],
+      [ "inet::Ieee802154MacStatus::FRAME_TOO_LONG", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa5c64ccdf3d721903929ce00f0a06b927", null ],
+      [ "inet::Ieee802154MacStatus::CHANNEL_ACCESS_FAILURE", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa35278e43ed31c175b12f044765b024cb", null ],
+      [ "inet::Ieee802154MacStatus::NO_ACK", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaade1654cf7413fb0f961aca68ecb55281", null ],
+      [ "inet::Ieee802154MacStatus::TRANSACTION_OVERFLOW", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa01baeeeea0e5cd4166aff71668958c26", null ],
+      [ "inet::Ieee802154MacStatus::TRANSACTION_EXPIRED", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa56a774698f3ee491673d1b58bffd15f8", null ],
+      [ "inet::Ieee802154MacStatus::UNSUPPORTED_DATARATE", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa02ec6b80b5d0cd70588473765413a36e", null ],
+      [ "inet::Ieee802154MacStatus::UNSUPPORTED_SECURITY", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaae2b247a7e0c9783900339ea64996a54a", null ],
+      [ "inet::Ieee802154MacStatus::ACK_RCVD_NODSN_NOSA", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaaf0b3551d889a3a23040d6aa611382b57", null ],
+      [ "inet::Ieee802154MacStatus::UNSUPPORTED_ATTRIBUTE", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa13a82b3ed818629f5fd749552faf22d4", null ],
+      [ "inet::Ieee802154MacStatus::READ_ONLY", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa47c7e7cb36a953a8c47e02000036bb44", null ],
+      [ "inet::Ieee802154MacStatus::INVALID_INDEX", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaaf059dd129fb8a61588d41ba6df391a4e", null ],
+      [ "inet::Ieee802154MacStatus::COUNTER_ERROR", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaab4c6dc2ffccb3868fed774f2f81057b2", null ],
+      [ "inet::Ieee802154MacStatus::IMPROPER_IE_SECURITY", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaaee9c5a964cb2d9392ea069bab4c3b3fa", null ],
+      [ "inet::Ieee802154MacStatus::IMPROPER_KEY_TYPE", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa5f8b4aabc1b26004c37496676f3de49f", null ],
+      [ "inet::Ieee802154MacStatus::IMPROPER_SECURITY_LEVEL", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa6ef02bd8274186c36557a4c10b91baf9", null ],
+      [ "inet::Ieee802154MacStatus::KEY_LENGTH_MISMATCH", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa81d2ff1bd5b8234f72e9fa4c9e729208", null ],
+      [ "inet::Ieee802154MacStatus::SECURITY_ERROR", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaac041dabc97f7899a87611057481c478f", null ],
+      [ "inet::Ieee802154MacStatus::UNAVAILABLE_DEVICE", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa490e24e622abdb55cb39b7cd47ca262c", null ],
+      [ "inet::Ieee802154MacStatus::UNAVAILABLE_KEY", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaadfcdf7cb60aeca9715a76cad7defcd77", null ],
+      [ "inet::Ieee802154MacStatus::UNAVAILABLE_SECURITY_LEVEL", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa4144028bc7fa4ebf1fc83100421b531a", null ],
+      [ "inet::Ieee802154MacStatus::UNSUPPORTED_ALGORITHM", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa0e349c9a1a47564394518743728c625a", null ],
+      [ "inet::Ieee802154MacStatus::UNSUPPORTED_LEGACY", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaad7009f81b536fc1e6ebe80af34d63232", null ],
+      [ "inet::Ieee802154MacStatus::NO_DATA", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaaee69335f36c559202930f685b01c009e", null ],
+      [ "inet::Ieee802154MacStatus::INVALID_HANDLE", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa91bf81a15031ab01510ec064d6004db5", null ],
+      [ "inet::Ieee802154MacStatus::UNSUPPORTED_FEATURE", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaafcf13cf6c0cb58ed532f8cd174f1038c", null ],
+      [ "inet::Ieee802154MacStatus::NO_SHORT_ADDRESS", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa1d809c56256c9bfcc645e3fd88aa2082", null ],
+      [ "inet::Ieee802154MacStatus::LIMIT_REACHED", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa46f427ee6eb173991b54a0f1ce2b1720", null ],
+      [ "inet::Ieee802154MacStatus::BAD_CHANNEL", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa3fa3c25fa72d9e69b9931b8e25b95aa1", null ],
+      [ "inet::Ieee802154MacStatus::NO_BEACON", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa07328ff932fbdc9a8c22bbe835fbbcd0", null ],
+      [ "inet::Ieee802154MacStatus::PAST_TIME", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa2863fca25daebaed7a3c81a01bcabc36", null ],
+      [ "inet::Ieee802154MacStatus::RANGING_NOT_SUPPORTED", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa79aeca84a2538aa7c9b8fd215ec0e321", null ],
+      [ "inet::Ieee802154MacStatus::TRACKING_OFF", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa4765305f1f3c72f8b70e99c79c14bae9", null ],
+      [ "inet::Ieee802154MacStatus::SUPERFRAME_OVERLAP", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaadeec0182b3c00b2192fa4c6431518105", null ],
+      [ "inet::Ieee802154MacStatus::ON_TIME_TOO_LONG", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa55452920de7f0773cce02b8e32cc15df", null ],
+      [ "inet::Ieee802154MacStatus::DENIED", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa66d5e0b0ce726b4aeb4ddf6c25b6c12b", null ],
+      [ "inet::Ieee802154MacStatus::INVALID_GTS", "namespaceinet.html#a742011436e32aa43794f2dc568cd8bcaa0e5c16d44d389f40270ba38837f47dff", null ]
+    ] ],
+    [ "inet::IEEE802154_INVALID_REQUEST_ID", "namespaceinet.html#a54d8b27086dfde59f48005abf985f81e", null ]
+];

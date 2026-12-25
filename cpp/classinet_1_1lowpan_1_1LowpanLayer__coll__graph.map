@@ -1,0 +1,15 @@
+<map id="inet::lowpan::LowpanLayer" name="inet::lowpan::LowpanLayer">
+<area shape="rect" id="Node000001" title=" " alt="" coords="688,126,884,154"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="275,5,483,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="499,41,582,57,665,80,717,101,762,126,757,125,715,106,663,85,580,62,499,46"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="269,74,489,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="505,90,584,96,665,106,739,125,733,125,664,112,584,101,505,95"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1lowpan_1_1ILowpanLink.html" title=" " alt="" coords="284,126,474,154"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="489,137,690,139,685,140,490,142"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,126,218,154"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="233,137,286,139,281,141,234,142"/>
+<area shape="rect" id="Node000006" href="$classinet_1_1lowpan_1_1LowpanDatagramTagAllocator.html" title=" " alt="" coords="267,177,491,222"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="507,188,664,167,731,155,737,154,665,173,507,193"/>
+<area shape="rect" id="Node000007" href="$classinet_1_1lowpan_1_1LowpanContextTable.html" title=" " alt="" coords="274,247,484,291"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="500,257,581,242,663,217,722,185,766,155,770,153,724,190,665,222,583,247,500,262"/>
+</map>

@@ -1,0 +1,5 @@
+<map id="inet::dtls::DtlsAssociation::CandidatePath" name="inet::dtls::DtlsAssociation::CandidatePath">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,193,151"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1dtls_1_1DtlsPath.html" title=" " alt="" coords="29,5,169,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="101,47,102,106,96,105,97,51"/>
+</map>

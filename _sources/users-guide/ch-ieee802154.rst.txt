@@ -1,0 +1,74 @@
+Managed IEEE 802.15.4 networks
+==============================
+
+.. figure:: figures/managed-pan.svg
+   :alt: A device finds a coordinator, joins its network, exchanges data and leaves. The device counts a cycle after disassociation.
+   :width: 100%
+
+A sensor wakes up within range of a coordinator. How does it find the
+right network, obtain an address and collect a reply when it listens
+only occasionally?
+
+The **coordinator** manages a personal area network (PAN). The device
+scans a channel, selects a PAN and asks to join. This is called
+**association**. The media access control (MAC) layer provides these
+operations to an application that decides when to use them.
+
+Follow a device through two cycles
+----------------------------------
+
+From the MIoT root, run the two representations of the same exchange.
+
+.. code-block:: bash
+
+   cd examples/wireless/ieee802154managed
+   miot --release -u Cmdenv -c General -r 0
+   miot --release -u Cmdenv -c General -r 1
+
+The nodes are one metre apart. The management application uses PAN
+4660 on channel 20. Run 0 passes typed frames to the radio. Run 1
+sets ``sendRawBytes`` so that the radio carries serialized bytes.
+The application follows the same steps in both runs.
+
+1. The coordinator starts the PAN. The device scans and asks to join.
+   The coordinator assigns a short address.
+2. The device sends two bytes. The coordinator prepares an **indirect**
+   reply, which means it holds the data for the device to collect.
+3. Five milliseconds after its data confirmation the device polls
+   the coordinator. This delay comes from the example application.
+4. The device leaves the PAN. When the MAC confirms disassociation,
+   the device records a completed cycle. It repeats the procedure once.
+
+In each 300 ms run, ``device.app`` reports two ``completedCycles``.
+Both applications report two ``receivedMsdus`` each. A **MAC service
+data unit (MSDU)** is the payload handed to or from the MAC. Beacons,
+poll commands and link acknowledgements do not increase that count.
+
+Choose when the device can send
+-------------------------------
+
+In ``Beacon`` the coordinator transmits periodic **beacons**. Each
+beacon gives devices a common time reference for a repeating schedule
+called a **superframe**. During the contention period a device checks
+the channel before sending.
+
+In ``Gts`` the device requests a **guaranteed time slot (GTS)** in
+each direction. The coordinator advertises the allocations and the
+two nodes can exchange data in reserved slots. This example requests
+one cycle. To compare it with polling over the same number of cycles,
+run the :doc:`slot experiment </showcases/ieee802154/doc/index>`.
+
+Choose a frame format
+---------------------
+
+:download:`omnetpp.ini </examples/wireless/ieee802154managed/omnetpp.ini>`
+also offers three configurations with :par:`enableEnhancedFrames`.
+
+* ``Enhanced`` sends version 2 DATA without requesting an acknowledgement.
+* ``EnhancedDiscovery`` uses an enhanced beacon request in the scan.
+* ``EnhancedGts`` uses enhanced periodic beacons for a reserved exchange.
+
+In these examples the management application talks directly to the
+MAC. To send an IPv6 packet after joining, use :doc:`ch-6lowpan`.
+For the callbacks that implement each step, see
+:doc:`/developers-guide/ch-ieee802154`.

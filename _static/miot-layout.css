@@ -1,0 +1,106 @@
+:root {
+  --miot-sidebar-width: 300px;
+}
+
+/* Keep the reading column and navigation widths aligned with RODAS. */
+.main {
+  min-width: 0;
+}
+
+.content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem) 3rem;
+}
+
+#miot-sidebar-toggle,
+#miot-sidebar-resizer {
+  display: none;
+}
+
+@media (min-width: 63.001em) {
+  .sidebar-drawer {
+    position: relative;
+    flex: 0 0 var(--miot-sidebar-width);
+    width: var(--miot-sidebar-width);
+    min-width: 0;
+  }
+
+  .sidebar-container {
+    width: 100%;
+  }
+
+  html.miot-sidebar-hidden .sidebar-drawer {
+    display: none;
+  }
+
+  #miot-sidebar-toggle {
+    position: fixed;
+    z-index: 15;
+    top: calc(var(--header-height) + 0.4rem);
+    left: calc(var(--miot-sidebar-width) + 0.5rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: var(--color-background-primary);
+    color: var(--color-foreground-primary);
+    cursor: pointer;
+  }
+
+  .no-js #miot-sidebar-toggle,
+  .no-js #miot-sidebar-resizer {
+    display: none;
+  }
+
+  html.miot-sidebar-hidden #miot-sidebar-toggle {
+    left: 0.5rem;
+  }
+
+  #miot-sidebar-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  #miot-sidebar-toggle:hover,
+  #miot-sidebar-resizer:focus-visible {
+    background: var(--color-background-hover);
+  }
+
+  #miot-sidebar-resizer {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: -4px;
+    bottom: 0;
+    display: block;
+    width: 8px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+}
+
+/* Furo already uses the contents drawer at narrower widths. */
+@media (min-width: 82.001em) {
+  .toc-content-icon:not(.no-toc) {
+    display: flex;
+  }
+
+  .toc-drawer {
+    position: fixed;
+    top: 0;
+    right: -15em;
+    height: 100vh;
+    border-left: 1px solid var(--color-background-muted);
+  }
+
+  .toc-tree {
+    border-left: none;
+    font-size: var(--toc-font-size--mobile);
+  }
+}

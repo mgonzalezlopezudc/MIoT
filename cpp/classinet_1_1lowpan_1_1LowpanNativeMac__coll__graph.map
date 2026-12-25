@@ -1,0 +1,17 @@
+<map id="inet::lowpan::LowpanNativeMac" name="inet::lowpan::LowpanNativeMac">
+<area shape="rect" id="Node000001" title=" " alt="" coords="730,109,959,137"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1lowpan_1_1LowpanNativeMacBase.html" title=" " alt="" coords="478,101,681,146"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="696,121,732,123,727,123,697,126"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="204,5,338,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="345,35,374,43,525,100,520,101,372,48,346,40"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="218,57,324,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="339,80,480,105,475,107,339,85"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="169,109,373,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="389,121,481,123,476,124,389,126"/>
+<area shape="rect" id="Node000006" href="$classinet_1_1lowpan_1_1ILowpanMac.html" title=" " alt="" coords="176,161,366,189"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="372,156,480,140,475,141,373,161"/>
+<area shape="rect" id="Node000007" href="$classinet_1_1lowpan_1_1LowpanNativeLinkDomain.html" title=" " alt="" coords="170,213,372,258"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="381,206,453,182,534,147,539,145,455,187,382,211"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="5,221,120,249"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="135,233,172,235,167,235,136,238"/>
+</map>

@@ -1,0 +1,8 @@
+<map id="inet::coap::blockwise::CoapClientBlockTransfer" name="inet::coap::blockwise::CoapClientBlockTransfer">
+<area shape="rect" id="Node000001" title=" " alt="" coords="17,224,206,268"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1coap_1_1CoapPeerEndpoint.html" title=" " alt="" coords="5,5,218,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,46,105,106,106,170,111,224,106,222,101,170,100,106,107,50"/>
+<area shape="rect" id="Node000003" href="$structinet_1_1coap_1_1blockwise_1_1CoapBlockRequestKey.html" title=" " alt="" coords="152,106,327,151"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="139,40,216,104,211,106,138,46"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="207,160,137,225,134,221,202,162"/>
+</map>

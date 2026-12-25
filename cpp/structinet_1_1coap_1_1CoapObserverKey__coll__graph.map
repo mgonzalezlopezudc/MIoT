@@ -1,0 +1,5 @@
+<map id="inet::coap::CoapObserverKey" name="inet::coap::CoapObserverKey">
+<area shape="rect" id="Node000001" title=" " alt="" coords="7,106,216,134"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1coap_1_1CoapPeerEndpoint.html" title=" " alt="" coords="5,5,218,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="114,47,114,106,109,105,109,50"/>
+</map>

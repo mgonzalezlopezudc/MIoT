@@ -1,0 +1,19 @@
+<map id="inet::lowpan::LowpanSourceFragmentation" name="inet::lowpan::LowpanSourceFragmentation">
+<area shape="rect" id="Node000001" title=" " alt="" coords="980,91,1183,135"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="746,74,826,102"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="842,90,982,104,977,105,842,95"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1lowpan_1_1LowpanLayer.html" title=" " alt="" coords="688,126,884,154"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="899,134,955,130,982,130,976,130,956,135,899,139"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="275,5,483,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="498,29,584,46,626,60,666,80,674,88,679,96,683,104,690,111,715,125,710,125,687,115,678,107,674,99,670,91,663,85,624,65,582,51,499,34"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="269,74,489,102"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="505,90,584,96,665,106,739,125,733,125,664,112,584,101,505,95"/>
+<area shape="rect" id="Node000006" href="$classinet_1_1lowpan_1_1ILowpanLink.html" title=" " alt="" coords="284,126,474,154"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="489,137,690,139,685,140,490,142"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="5,126,218,154"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="233,137,286,139,281,141,234,142"/>
+<area shape="rect" id="Node000008" href="$classinet_1_1lowpan_1_1LowpanDatagramTagAllocator.html" title=" " alt="" coords="267,177,491,222"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="507,188,664,167,731,155,737,154,665,173,507,193"/>
+<area shape="rect" id="Node000009" href="$classinet_1_1lowpan_1_1LowpanContextTable.html" title=" " alt="" coords="274,247,484,291"/>
+<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="500,257,581,242,663,217,722,185,766,155,770,153,724,190,665,222,583,247,500,262"/>
+</map>

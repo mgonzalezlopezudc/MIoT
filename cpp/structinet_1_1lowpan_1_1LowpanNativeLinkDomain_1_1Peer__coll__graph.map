@@ -1,0 +1,5 @@
+<map id="inet::lowpan::LowpanNativeLinkDomain::Peer" name="inet::lowpan::LowpanNativeLinkDomain::Peer">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,208,151"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1LowpanAddress.html" title=" " alt="" coords="28,5,185,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="108,47,109,106,104,105,105,51"/>
+</map>

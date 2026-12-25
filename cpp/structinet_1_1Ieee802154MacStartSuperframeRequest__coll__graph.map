@@ -1,0 +1,7 @@
+<map id="inet::Ieee802154MacStartSuperframeRequest" name="inet::Ieee802154MacStartSuperframeRequest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="112,145,300,190"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1physicallayer_1_1Ieee802154PhyChannel.html" title=" " alt="" coords="5,5,188,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="124,60,191,144,186,146,122,65"/>
+<area shape="rect" id="Node000003" href="$structinet_1_1Ieee802154MacSecurityParameters.html" title=" " alt="" coords="211,5,422,50"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="292,61,225,147,221,143,287,63"/>
+</map>

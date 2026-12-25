@@ -1,0 +1,5 @@
+<map id="inet::Ieee802154MacGtsConfirm" name="inet::Ieee802154MacGtsConfirm">
+<area shape="rect" id="Node000001" title=" " alt="" coords="15,106,245,134"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1Ieee802154GtsCharacteristics.html" title=" " alt="" coords="5,5,255,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="132,47,132,106,128,104,128,50"/>
+</map>

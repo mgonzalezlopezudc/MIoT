@@ -1,0 +1,10 @@
+<map id="inet::Ieee802154PanDescriptor" name="inet::Ieee802154PanDescriptor">
+<area shape="rect" id="Node000001" title=" " alt="" coords="406,248,626,276"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154Address.html" title=" " alt="" coords="23,188,206,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="221,210,382,232,454,247,449,248,381,237,221,215"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="77,171,91,164,114,162,137,164,150,170,155,179,149,189,145,186,149,179,147,174,135,169,115,167,92,169,81,175"/>
+<area shape="rect" id="Node000003" href="$structinet_1_1physicallayer_1_1Ieee802154PhyChannel.html" title=" " alt="" coords="23,240,206,284"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="221,260,407,261,403,264,222,265"/>
+<area shape="rect" id="Node000004" href="$structinet_1_1Ieee802154BeaconCodec_1_1Content.html" title=" " alt="" coords="5,309,224,354"/>
+<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="239,313,381,290,453,277,458,276,382,295,240,318"/>
+</map>

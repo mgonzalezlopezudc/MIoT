@@ -1,0 +1,11 @@
+<map id="inet::lowpan::ILowpanMac" name="inet::lowpan::ILowpanMac">
+<area shape="rect" id="Node000001" title=" " alt="" coords="178,5,368,33"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1lowpan_1_1LowpanCompatibilityMac.html" title=" " alt="" coords="5,90,280,117"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="237,43,165,91,162,87,242,40"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1lowpan_1_1LowpanNativeMacBase.html" title=" " alt="" coords="304,81,506,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="308,39,373,80,367,81,307,44"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1lowpan_1_1LowpanManagedMac.html" title=" " alt="" coords="151,174,398,201"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="360,134,296,176,294,171,355,135"/>
+<area shape="rect" id="Node000005" href="$classinet_1_1lowpan_1_1LowpanNativeMac.html" title=" " alt="" coords="421,174,650,201"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="453,132,518,173,512,173,452,137"/>
+</map>
