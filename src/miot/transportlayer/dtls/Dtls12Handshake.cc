@@ -258,14 +258,14 @@ void DtlsAssociation::protectRecord(Packet *packet, uint8_t type, uint64_t epoch
         bool withCid = isDtls12() && epoch != 0 && cidNegotiated && !cid.empty();
         if (isDtls12() && epoch != 0) {
             if (withCid)
-                Dtls12RecordProtection::protectCid(packet, uint16_t(epoch), number, type);
+                Dtls12RecordProtection::protectCid(packet, uint16_t(epoch), number, type, engine.par("serializeRecords").boolValue());
             else
-                Dtls12RecordProtection::protect(packet, uint16_t(epoch), number);
+                Dtls12RecordProtection::protect(packet, uint16_t(epoch), number, engine.par("serializeRecords").boolValue());
         }
         packet->insertAtFront(makeRecordHeader12(type, epoch, number, packet->getDataLength().get<B>(), withCid ? cid : std::vector<uint8_t>{}));
     }
     else {
-        DtlsRecordProtection::protect(packet,type);
+        DtlsRecordProtection::protect(packet,type, engine.par("serializeRecords").boolValue());
         packet->insertAtFront(makeRecordHeader(epoch,number,packet->getDataLength().get<B>(),&cid));
     }
 }

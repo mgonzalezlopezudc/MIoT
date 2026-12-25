@@ -2,6 +2,7 @@
 #include "miot/transportlayer/dtls/Dtls.h"
 
 #include <algorithm>
+#include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/chunk/EncryptedChunk.h"
 #include "inet/common/packet/chunk/SliceChunk.h"
 #include "inet/networklayer/common/FragmentationTag_m.h"
@@ -282,25 +283,33 @@ void DtlsAssociation::handlePacketTooBig(const Packet *quote, int mtu)
                 if (header->getConnectionId(i) != sent.cid[i])
                     return;
         }
-        // Only read the quoted native prefix: type, payload length and the eight-byte token.
-        // Raw ciphertext cannot supply this modeled correlation metadata and is ignored.
-        Ptr<const Chunk> prefix = copy->peekDataAt(b(0), B(11));
-        while (auto slice = dynamicPtrCast<const SliceChunk>(prefix)) {
-            if (slice->getOffset() != b(0) || slice->getChunkLength() < B(11))
+        // A short ICMP quote may contain only the heartbeat type, length and eight-byte token.
+        if (engine.par("serializeRecords").boolValue()) {
+            auto prefix = copy->peekAtFront<BytesChunk>(B(11));
+            const auto& bytes = prefix->getBytes();
+            if (bytes[0] != 1 || bytes[1] != 0 || bytes[2] != 8 ||
+                    !std::equal(probe->payload.begin(), probe->payload.end(), bytes.begin() + 3, bytes.end()))
                 return;
-            prefix = slice->getChunk();
         }
-        auto encrypted = dynamicPtrCast<const EncryptedChunk>(prefix);
-        auto expectedBody = probe->udpBytes - headerBytes - nonceBytes - DtlsRecordProtection::TAG_BYTES - innerBytes;
-        if (!encrypted || !encrypted->getChunk() || encrypted->getChunkLength() != B(expectedBody + innerBytes))
-            return;
-        Packet retained("quoted DTLS probe metadata", encrypted->getChunk());
-        auto heartbeat = retained.peekAtFront<DtlsHeartbeat>(B(expectedBody));
-        if (heartbeat->getType() != 1 || heartbeat->getPayloadArraySize() != probe->payload.size())
-            return;
-        for (size_t i = 0; i < probe->payload.size(); ++i)
-            if (heartbeat->getPayload(i) != probe->payload[i])
+        else {
+            Ptr<const Chunk> prefix = copy->peekDataAt(b(0), B(11));
+            while (auto slice = dynamicPtrCast<const SliceChunk>(prefix)) {
+                if (slice->getOffset() != b(0) || slice->getChunkLength() < B(11))
+                    return;
+                prefix = slice->getChunk();
+            }
+            auto encrypted = dynamicPtrCast<const EncryptedChunk>(prefix);
+            auto expectedBody = probe->udpBytes - headerBytes - nonceBytes - DtlsRecordProtection::TAG_BYTES - innerBytes;
+            if (!encrypted || !encrypted->getChunk() || encrypted->getChunkLength() != B(expectedBody + innerBytes))
                 return;
+            Packet retained("quoted DTLS probe metadata", encrypted->getChunk());
+            auto heartbeat = retained.peekAtFront<DtlsHeartbeat>(B(expectedBody));
+            if (heartbeat->getType() != 1 || heartbeat->getPayloadArraySize() != probe->payload.size())
+                return;
+            for (size_t i = 0; i < probe->payload.size(); ++i)
+                if (heartbeat->getPayload(i) != probe->payload[i])
+                    return;
+        }
     }
     catch (const cRuntimeError&) {
         return;

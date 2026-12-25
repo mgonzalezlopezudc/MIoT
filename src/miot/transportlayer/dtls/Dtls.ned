@@ -17,6 +17,7 @@ simple Dtls extends SimpleModule like IDtls
         string localAddress = default("");
         int localPort = default(-1);
         string versions = default("1.3"); // Allowed versions; prefer 1.3 when both are offered
+        bool serializeRecords = default(false); // Both peers must opt in. Plaintext with a simulation tag for byte-oriented links.
         bool cookieRequired = default(true);
         bool offerInitialKeyShare = default(true);
         bool clientAuthentication = default(false);

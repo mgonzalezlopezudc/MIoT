@@ -72,7 +72,7 @@ void Dtls::sendEarly(AssociationId id, Packet *packet, ICallback *requester)
         auto number = current->second->nextEarlyRecord++;
         current->second->processingPacketIds.erase(packetId);
         auto packet = retained->get();
-        DtlsRecordProtection::protect(packet, 23);
+        DtlsRecordProtection::protect(packet, 23, par("serializeRecords").boolValue());
         auto header = current->second->makeRecordHeader(1, number, packet->getDataLength().get<B>());
         packet->insertAtFront(header);
         packet->addTagIfAbsent<PacketProtocolTag>()->setProtocol(&dtlsProtocol);

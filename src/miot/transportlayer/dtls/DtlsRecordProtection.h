@@ -14,10 +14,10 @@ class INET_API DtlsRecordProtection
     static constexpr int MAX_CONTENT_BYTES = 1 << 14;
     static constexpr int MAX_INNER_BYTES = MAX_CONTENT_BYTES + 1;
     static constexpr int MAX_CIPHERTEXT_BYTES = MAX_CONTENT_BYTES + 256;
-    static void protect(Packet *packet, uint8_t innerContentType);
+    static void protect(Packet *packet, uint8_t innerContentType, bool serializeRecords = false);
     // On success replaces the protected payload with its retained content.
     // A false result leaves the packet unchanged. No cryptographic check occurs.
-    static bool unprotect(Packet *packet, uint8_t& innerContentType);
+    static bool unprotect(Packet *packet, uint8_t& innerContentType, bool serializeRecords = false);
 };
 
 } // namespace inet::dtls

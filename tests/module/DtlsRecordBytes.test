@@ -1,0 +1,92 @@
+%description:
+DTLS records survive a byte-only link in the opt-in format. Check DTLS 1.3,
+DTLS 1.2 with and without a connection ID, empty payloads, region tags and
+rejection of malformed records without consuming the packet.
+%file: Fixture.cc
+#include <iostream>
+#include "inet/common/TimeTag_m.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "miot/transportlayer/dtls/Dtls12RecordProtection.h"
+#include "miot/transportlayer/dtls/DtlsRecordProtection.h"
+
+namespace DtlsRecordBytesTest {
+using namespace inet;
+using namespace inet::dtls;
+
+static void check(bool valid)
+{
+    if (!valid)
+        throw cRuntimeError("DTLS byte representation invariant failed");
+}
+
+class Fixture : public cSimpleModule
+{
+  protected:
+    enum Format { CURRENT, LEGACY, LEGACY_CID };
+
+    void exercise(Format format, const std::vector<uint8_t>& content)
+    {
+        Packet original("original");
+        if (!content.empty()) {
+            original.insertAtBack(makeShared<BytesChunk>(content));
+            original.addRegionTag<CreationTimeTag>(B(1), B(1))->setCreationTime(SimTime(123));
+        }
+        if (format == CURRENT)
+            DtlsRecordProtection::protect(&original, 23, true);
+        else if (format == LEGACY)
+            Dtls12RecordProtection::protect(&original, 1, 9, true);
+        else
+            Dtls12RecordProtection::protectCid(&original, 1, 9, 23, true);
+        auto bytes = original.peekDataAsBytes()->getBytes();
+        check(bytes.size() == content.size() + (format == CURRENT ? 17 : format == LEGACY ? 24 : 25));
+        auto decode = [format](Packet& packet, bool serialize) {
+            uint8_t type = 0;
+            if (format == CURRENT)
+                return DtlsRecordProtection::unprotect(&packet, type, serialize) && type == 23;
+            if (format == LEGACY)
+                return Dtls12RecordProtection::unprotect(&packet, 1, 9, serialize);
+            return Dtls12RecordProtection::unprotectCid(&packet, 1, 9, type, serialize) && type == 23;
+        };
+
+        // A fresh byte vector removes all sender-side chunks, tags and offsets.
+        Packet wire("wire", makeShared<BytesChunk>(bytes));
+        check(decode(wire, true));
+        check(wire.getDataLength() == B(content.size()));
+        if (!content.empty())
+            check(wire.peekDataAsBytes()->getBytes() == content);
+        check(decode(original, true));
+        if (!content.empty())
+            check(original.getRegionTag<CreationTimeTag>(B(1), B(1))->getCreationTime() == SimTime(123));
+
+        for (auto index : {size_t(0), bytes.size() - 16, bytes.size() - 1}) {
+            auto corrupted = bytes;
+            corrupted[index] ^= 1;
+            Packet bad("bad", makeShared<BytesChunk>(corrupted));
+            auto before = bad.peekData();
+            check(!decode(bad, true) && bad.peekData() == before);
+        }
+        Packet mismatch("mismatch", makeShared<BytesChunk>(bytes));
+        check(!decode(mismatch, false));
+    }
+
+    void initialize() override
+    {
+        for (auto format : {CURRENT, LEGACY, LEGACY_CID}) {
+            exercise(format, {});
+            exercise(format, {1, 2, 0});
+        }
+        std::cout << "DTLS byte representation PASS\n";
+    }
+};
+Define_Module(Fixture);
+}
+%file: TestNetwork.ned
+simple Fixture { @class(::DtlsRecordBytesTest::Fixture); }
+network TestNetwork { submodules: fixture: Fixture; }
+%inifile: omnetpp.ini
+[General]
+network = TestNetwork
+ned-path = .;../../../../src
+sim-time-limit = 1s
+%contains: stdout
+DTLS byte representation PASS

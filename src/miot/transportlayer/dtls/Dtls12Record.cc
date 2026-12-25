@@ -210,8 +210,8 @@ bool Dtls::receiveRecord12(Packet *packet, const DtlsPath& path, size_t datagram
             }
             if (!readActive) { emit(recordDroppedSignal,long(UNKNOWN_EPOCH)); return; }
             if (!value.receiveEpoch3->isAcceptable(number)) { emit(recordDroppedSignal,long(REPLAY)); return; }
-            bool valid=cidRecord ? Dtls12RecordProtection::unprotectCid(retained->get(),1,number,contentType) :
-                Dtls12RecordProtection::unprotect(retained->get(),1,number);
+            bool valid=cidRecord ? Dtls12RecordProtection::unprotectCid(retained->get(),1,number,contentType, par("serializeRecords").boolValue()) :
+                Dtls12RecordProtection::unprotect(retained->get(),1,number, par("serializeRecords").boolValue());
             if (!valid) { emit(recordDroppedSignal,long(MALFORMED_RECORD)); return; }
             if (changed) {
                 if (!cidRecord || !value.considerPath(path,fresh)) { emit(recordDroppedSignal,long(UNSUPPORTED_PATH)); return; }

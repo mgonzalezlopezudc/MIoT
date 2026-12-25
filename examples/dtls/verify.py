@@ -16,7 +16,7 @@ CONFIGS = (
 )
 
 
-def verify(mode, output, configs):
+def verify(mode, output, configs, serialize_records=False):
     here = Path(__file__).resolve().parent
     output.mkdir(parents=True, exist_ok=False)
     report = {}
@@ -27,6 +27,8 @@ def verify(mode, output, configs):
             "-u", "Cmdenv", "-c", config, "-r", "0", "--seed-set=0",
             "--cmdenv-express-mode=false", f"--result-dir={run_dir}",
         ]
+        if serialize_records:
+            command.append("--**.dtls.serializeRecords=true")
         (run_dir / "command.json").write_text(json.dumps(command) + "\n")
         with (run_dir / "simulation.log").open("w") as log:
             subprocess.run(command, cwd=here, stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -84,7 +86,8 @@ def verify(mode, output, configs):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("debug", "release"), required=True)
+    parser.add_argument("--serialize-records", action="store_true", help="use MIoT simulation bytes at both endpoints")
     parser.add_argument("--output", type=Path, required=True, help="new directory outside the example")
     parser.add_argument("--configs", nargs="+", choices=CONFIGS, default=CONFIGS)
     args = parser.parse_args()
-    verify(args.mode, args.output.resolve(), args.configs)
+    verify(args.mode, args.output.resolve(), args.configs, args.serialize_records)

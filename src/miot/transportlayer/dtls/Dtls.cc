@@ -411,13 +411,13 @@ void Dtls::sendAlert(const L3Address& localAddress, const L3Address& peerAddress
     auto packet = std::make_shared<std::unique_ptr<Packet>>(new Packet("DTLS fatal alert", alert));
     if (encrypted && legacy) {
         if (cid.empty())
-            Dtls12RecordProtection::protect(packet->get(),uint16_t(epoch),sequence);
+            Dtls12RecordProtection::protect(packet->get(),uint16_t(epoch),sequence, par("serializeRecords").boolValue());
         else
-            Dtls12RecordProtection::protectCid(packet->get(),uint16_t(epoch),sequence,21);
+            Dtls12RecordProtection::protectCid(packet->get(),uint16_t(epoch),sequence,21, par("serializeRecords").boolValue());
         (*packet)->insertAtFront(Association::makeRecordHeader12(21,epoch,sequence,(*packet)->getDataLength().get<B>(),cid));
     }
     else if (encrypted) {
-        DtlsRecordProtection::protect(packet->get(), 21);
+        DtlsRecordProtection::protect(packet->get(), 21, par("serializeRecords").boolValue());
         auto header = makeShared<DtlsCiphertextHeader>();
         header->setEpochBits(epoch & 3);
         header->setSequenceNumber(sequence & 0xffff);
@@ -1369,7 +1369,7 @@ void Dtls::sendAcknowledgements(AssociationId id, uint64_t sendEpoch, const std:
                 packet->insertAtFront(header);
             }
             else {
-                DtlsRecordProtection::protect(packet, 26);
+                DtlsRecordProtection::protect(packet, 26, par("serializeRecords").boolValue());
                 auto header = it->second->makeRecordHeader(actualEpoch, number, packet->getDataLength().get<B>());
                 packet->insertAtFront(header);
                 emit(recordOverheadSignal, (long)it->second->recordOverhead());
@@ -2210,7 +2210,7 @@ void Dtls::handleAvailableProtectedHandshake(AssociationId id, uint16_t epoch, u
             return;
         }
         uint8_t contentType;
-        if (!DtlsRecordProtection::unprotect(retained->get(), contentType)) {
+        if (!DtlsRecordProtection::unprotect(retained->get(), contentType, par("serializeRecords").boolValue())) {
             emit(recordDroppedSignal, (long)MALFORMED_RECORD);
             return;
         }
