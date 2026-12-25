@@ -4,13 +4,70 @@
 
 <a href="../replay/index.html#firmware">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-A client pulls a 512-byte firmware resource over CoAP Block2 on a native IEEE 802.15.4 6LoWPAN link. Block2 retrieves a resource using successive requests for chunks. Both runs establish a modeled DTLS 1.3 association with a pre-shared key and a cookie exchange. Byte-oriented DTLS simulation mode transports the record bytes and a simulation tag through 6LoWPAN.
+A client downloads a 512-byte firmware resource over a single IEEE 802.15.4
+hop. On this link, raising the CoAP block limit from 32 to 256 bytes cuts the
+download from 273.34 to 149.25 ms, even though each large response requires
+four link fragments.
+
+## How a firmware block crosses the link
+
+The Constrained Application Protocol (CoAP) client sends a GET request for
+`/firmware/image`. CoAP Block2 gives the server a way to return a large
+resource in numbered chunks with a flag that says whether more data follows.
+The client can request the next block as soon as the current one arrives.
+This lets a constrained endpoint fetch the image a portion at a time and tune
+how much it sends with each exchange.
+[MIoT CoAP server](../../../src/miot/applications/coap/CoapServer.cc)
+
+Both runs establish a modelled Datagram Transport Layer Security (DTLS) 1.3
+association with a pre-shared key and a cookie exchange. The handshake takes
+76.64 ms. Both block sizes use one association for the whole download, so
+extra blocks incur additional record headers and exchanges without repeating
+the handshake. MIoT models the DTLS record overhead with plaintext bytes and
+a simulation tag. This run measures transfer costs and makes no claim about
+encryption strength.
+[MIoT DTLS record protection](../../../src/miot/transportlayer/dtls/DtlsRecordProtection.cc)
+
+6LoWPAN adapts the IPv6 traffic to IEEE 802.15.4 by compressing headers and
+fragmenting packets that exceed the link frame budget. For the first 256-byte
+block, the server produces a CoAP response at 287.68 ms. Its 6LoWPAN layer
+makes four fragments. The receiver reassembles the IPv6 packet before the
+CoAP response reaches the client at 320.42 ms. The client then fetches the
+second block.
+[MIoT 6LoWPAN adaptation](../../../src/miot/linklayer/lowpan/LowpanLayer.cc)
+
+## Count the frames in Qtenv
+
+![The firmware server at node 1 sends the first data fragment to the client at node 0.](qtenv-firmware.png)
+
+The red bar shows one transmission during the first large response in
+`LargeBlocks`. To see how much work one CoAP block creates, follow the
+two radio directions separately.
+
+<a href="../replay/packets/frames.png">
+  <img src="../replay/packets/frames.png" alt="Node 1 sends four data frames with sequence numbers 110 through 113. Node 0 acknowledges each frame.">
+</a>
+
+Events #437, #459, #481 and #504 send three 124-byte frames and one
+54-byte frame. Each return `ACK` repeats the preceding data sequence
+number (`DSN`). These are link acknowledgements for four fragments of
+**one** response. The frame lengths include protocol overhead. Adding
+them would overstate the 256 bytes of firmware delivered to CoAP.
+
+## Where the airtime goes
 
 | Block payload limit | CoAP responses | Firmware 6LoWPAN fragments | Radio frames | Time to complete |
 |---|---:|---:|---:|---:|
 | 32 B | 16 | 0 | 94 | 273.34 ms |
 | 256 B | 2 | 8 | 50 | 149.25 ms |
 
-Completion time runs from the first request attempt through CoAP reassembly and includes the 76.64 ms DTLS setup. The frame timeline uses both radios' transmission state changes and includes handshake traffic and MAC acknowledgements. Firmware fragment counts use the server's 6LoWPAN trace after the handshake. Each 256-byte block requires four fragments, but the savings from eliminating fourteen CoAP request/response exchanges outweigh that extra airtime on this link.
+The larger block eliminates fourteen CoAP request and response exchanges. The
+trade-off is that all four fragments of a response must arrive for CoAP to
+use the block. The experiment does not vary the loss rate. Summed radio
+airtime falls from 171.84 to 92.93 ms, including both nodes, DTLS handshake
+traffic and link acknowledgements. The fragment column counts server
+fragments generated for the firmware after the handshake.
 
-The workload is a synthetic resource downloaded over a single preconfigured hop in one seeded run. The replay shows transfer and reassembly through the CoAP client.
+The replay follows the measured traffic through CoAP reassembly of the
+synthetic image. Completion is the instant the client finishes the download.
+The workload covers transfer over a single preconfigured hop at seed 0.

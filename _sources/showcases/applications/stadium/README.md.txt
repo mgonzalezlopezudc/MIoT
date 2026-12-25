@@ -4,13 +4,65 @@
 
 <a href="../replay/index.html#stadium">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Twenty-four MQTT wristbands in six seating sectors receive three color cues from a show controller. Each publication carries an absolute execution time and an RGB color. The MQTT broker forwards the same publications in both runs. The modeled sector paths impose 4–70 ms of one-way delay on the wristband links to represent uneven distribution delays.
+Twenty-four wristbands in six seating sectors receive the same three colour
+cues. Lighting each wristband on receipt spreads a flash over 66.15 ms.
+Giving the wristbands a beat to aim for brings that spread down to 2.40 ms
+with the same deliveries.
 
-The replay reads actual MQTT application delivery times. `Immediate` changes the color upon delivery. `Timed` holds the color until the specified beat, with local timer errors of −1.2 to +1.2 ms. A cue that misses its local trigger time lights on arrival. The playback model assumes pre-synchronized clocks and instantaneous LEDs.
+## One cue reaches every subscriber
+
+The wristbands subscribe to `arena/cue` using MQTT over TCP. The show
+controller publishes just once per beat. The broker matches the topic and
+forwards a copy over each subscriber's TCP connection. A new wristband can
+join by subscribing, without any change to the controller. This workload uses
+MQTT quality of service level 0, which hands off each publication to TCP
+without an MQTT delivery acknowledgement.
+[MIoT MQTT broker](../../../src/miot/applications/mqtt/MqttBroker.cc)
+
+The first publication leaves the controller at about 1.108 s and reaches the
+broker at 1.110 s. The broker sends 24 copies. The first wristband receives
+its copy at about 1.115 s and the last at 1.181 s. Each copy carries the same
+colour and the same target time of 1.240 s. The switched Ethernet model uses
+4–70 ms of one-way delay on the wristband links as a proxy for uneven
+distribution delays across the arena.
+[Cue workload](cues.xml)
+
+## Follow the first cue in Qtenv
+
+![Qtenv shows the switch sending copies of a cue towards the wristbands.](qtenv-stadium.png)
+
+In `Immediate`, the red markers show packets still in flight at about
+1.129 s. The bulbs identify receivers. Their icons stay yellow regardless
+of the colour in the cue.
+
+<a href="../replay/packets/cue.png">
+  <img src="../replay/packets/cue.png" alt="Selected hops of the first MQTT publication from control through the broker to three wristbands.">
+</a>
+
+Read the **Relevant Hops** column from top to bottom. Events #3569 and
+#3576 carry one `PUBLISH` (`type=3`) from the controller to the broker.
+The next rows show three of the broker's 24 copies leaving for separate
+connections. The switch sends them within a fraction of a millisecond
+of each other. **Sending Time** is in seconds and excludes the remaining
+link delay. Compare it with the arrival times in the replay to see why
+a single publication can still produce a visible wave.
+
+## What makes the flash line up
+
+The replay uses measured MQTT application delivery times. `Immediate` changes
+colour at delivery. `Timed` queues the colour for the time in the cue, with a
+prescribed local timer error of −1.2 to +1.2 ms. A cue that reaches a
+wristband after its local trigger time lights it on arrival. This policy
+trades a short wait before the beat for predictable coordination, provided
+the publication arrives in time.
 
 | Actuation policy | MQTT deliveries | Worst flash spread | Beats within 5 ms |
 |---|---:|---:|---:|
 | On receipt | 72/72 | 66.15 ms | 0/3 |
 | Timed | 72/72 | 2.40 ms | 3/3 |
 
-Flash spread is the interval between the first and last wristband firing for a cue. Every cue in this run arrives at least 58.76 ms before its beat, so local timer error determines the timed spread.
+Flash spread is the interval between the first and last wristband firing for
+a cue. Every delivery is at least 58.76 ms early in these runs, so local
+timer error determines the timed spread. The replay assumes synchronised
+clocks with the stated errors and instantaneous LED actuation. MQTT itself
+provides no shared clock.

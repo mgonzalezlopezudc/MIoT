@@ -4,20 +4,60 @@
 
 <a href="../replay/index.html#greenhouse">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-A temperature probe updates a CoAP resource over Ethernet. The controller
-opens a vent at 28 °C or above and closes it at 25 °C or below. Between those
-thresholds the vent holds its previous state, so small changes near either
-threshold leave the actuator steady.
+CoAP Observe catches a two-second temperature spike that four-second polling
+misses. It also uses **16 controller-side CoAP messages**, compared with **22**
+for polling over the same 43 s run.
 
-In **Poll**, the controller issues a confirmable GET every four seconds. In
-**Observe**, a single GET establishes a CoAP Observe relation. The server
-then sends every change to the client. A short hot period from 6.1 to 8.2 s
-falls between two polls, so polling never opens the vent for that episode.
-Observe opens it about 2 ms after the probe update is sent.
+## One temperature resource, two ways to read it
 
-The controller-side application sends and receives **22 CoAP messages** under
-polling and **16** under Observe, including notification acknowledgments.
-The replay applies the same two-threshold rule to reading times measured at
-the CoAP client. Its temperature inputs are the scripted probe readings, and
-its vent transitions represent the controller's decisions. The temperature
+The Constrained Application Protocol (CoAP) exposes the latest reading as
+a named resource over UDP. The probe writes to `/temperature` with a PUT
+and the controller reads that same resource. It opens the vent at 28 °C or
+above and closes it at 25 °C or below. Using separate thresholds lets the vent hold its
+state through small fluctuations.
+
+In `Poll`, the controller sends a confirmable GET every four seconds and
+the server returns the current reading in its acknowledgement. Each exchange
+takes a snapshot. The reads at 5 and 9 s return 24 °C and 23 °C, while the
+temperature reaches 30 °C between them, from 6.1 to 8.2 s. The controller
+never sees the high reading.
+
+In `Observe`, the initial GET includes an Observe option. MIoT's server
+registers the client as an observer and returns the current reading. When
+the probe writes 30 °C at 6.1 s, the server sends a confirmable notification
+to the controller. An empty acknowledgement confirms receipt of that
+notification. The replay opens the vent when the notification arrives at
+6.102 s and closes it when the next update delivers 23 °C.
+[CoAP server](../../../src/miot/applications/coap/CoapServer.cc) · [CoAP client](../../../src/miot/applications/coap/CoapClient.cc)
+
+## Trace the 30 °C update in Qtenv
+
+![The switch sends CoapNotification to the vent client and CoapResponse to the temperature probe.](qtenv-greenhouse.png)
+
+The two packets leave the switch almost together in `Observe`. The probe
+(`updater`) needs confirmation that its write succeeded. The controller
+(`client`) needs the new temperature.
+
+<a href="../replay/packets/observe.png">
+  <img src="../replay/packets/observe.png" alt="Two CoAP message IDs distinguish the PUT and response from the notification and its empty acknowledgement.">
+</a>
+
+Use the message ID (`MID`) to pair the rows. The PUT (`CON 0.03`) has
+ID 15430. The server confirms the change with `ACK 2.04` using that
+ID. The separate notification (`CON 2.05`) has ID 33524. The controller
+returns `ACK 0.00` with that ID. Each packet appears on both sides of
+the Ethernet switch. Only the second exchange contributes to the
+controller's message count.
+
+## What changes on the wire
+
+The polling run sends 11 GETs and receives 11 responses. The Observe run
+exchanges one GET and its response, then seven notification and
+acknowledgement pairs. These counts cover the controller. The probe's seven
+writes happen in both runs. Observe replaces repeated reads of a quiet
+resource with traffic driven by changes. Polling sets a fixed reading
+cadence, which can suit a controller that only needs periodic snapshots.
+
+The simulation carries the UDP traffic over Ethernet. The replay applies
+the same vent rule to readings measured at the CoAP client. Its temperature
 trace is prescribed and continues independently of vent state.

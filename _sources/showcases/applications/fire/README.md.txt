@@ -4,23 +4,62 @@
 
 <a href="../replay/index.html#fire">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Twelve sensors mark the passage of a prescribed fire front on an incident map.
-Four sensors detect the fire at each of the 2, 4 and 6 s scan ticks. Each sends
-one 100-byte UDP alarm over MIoT's native IEEE 802.15.4 MAC and 6LoWPAN
-adaptation. The gateway sits beyond the last row of sensors.
+At seed 0, the gateway maps **3 of 12 alarms** when each row reports at once
+and **12 of 12** when its sensors report 50 ms apart. Both runs use the same
+IEEE 802.15.4 radio settings. The difference is when an alarm first contends
+for the channel.
 
-In **Simultaneous**, each row reports together. In **Staggered**, the same four
-alarms start 0, 50, 100 and 150 ms after the scan tick. The two runs use the
-same radio, addressing, and MAC settings. The MAC makes one channel assessment
-after its initial random backoff and allows zero frame retries. This deliberately
-short retry budget exposes the effect of contention on a one-shot alarm.
+## How an alarm reaches the gateway
 
-With seed 0, the gateway maps **3 of 12 alarms** from simultaneous reporting
-and **12 of 12** after staggering. The replay shows when the front actually
-reaches each sensor and colors the gateway map from the per-sensor packet
-arrivals. The analysis checks arrivals identified in the event log against
-the UDP sink's receipt vector and counter.
+Four sensors detect a prescribed fire front at each of the 2, 4 and 6 s scan
+ticks. Each sends one UDP alarm with a 100-byte payload to a gateway beyond
+the last row.
 
-The front is a straight line advancing through equally spaced rows. The
-example models the reporting policy and wireless link using a fixed set of
-threshold crossings.
+UDP lets the sensor send an alarm without first opening a transport
+connection. IEEE 802.15.4 provides a shared, short-range radio link, and
+6LoWPAN lets the sensor use IPv6 and UDP over the radio despite the 127-byte
+frame limit. MIoT compresses the IPv6 and UDP headers and divides this alarm
+into two fragments. The gateway acknowledges each radio frame separately
+and reassembles the datagram when both fragments have arrived. The incident
+map marks an alarm only when the UDP sink receives the reassembled datagram.
+[6LoWPAN adaptation](../../../src/miot/linklayer/lowpan/LowpanLayer.cc) · [Native IEEE 802.15.4 MAC](../../../src/miot/linklayer/lowpan/LowpanNativeMac.cc)
+
+## Follow one alarm in Qtenv
+
+![Radio paths for the upper-left sensor's first transmission, including the path to the gateway below.](qtenv-fire.png)
+
+The red paths show one radio transmission from the upper-left sensor
+in `Staggered`. The medium also presents the signal to other radios.
+Only the path to the gateway at the bottom matters for this alarm.
+
+<a href="../replay/packets/alarm.png">
+  <img src="../replay/packets/alarm.png" alt="The gateway acknowledges FRAG1 and FRAGN separately for sensor zero.">
+</a>
+
+The packet view filters for that pair of radios. The first fragment
+(`FRAG1`) and the subsequent fragment (`FRAGN`) share datagram tag 0.
+The offset of 136 counts bytes in the original 148-byte IPv6 datagram,
+including its headers. The **Length** column instead counts bytes in
+each transmitted frame. The first `native-ack` confirms only the first
+frame. The gateway still needs event #106 to reconstruct the alarm.
+
+## Why a short delay improves coverage
+
+After an initial random backoff, each sensor checks whether the channel is
+clear before transmitting. Several alarms starting at the same tick can
+contend for the same clear interval. The configured retry budget allows one
+channel assessment per frame and zero frame retries, so a busy channel or
+an unacknowledged transmission can leave the gateway with an incomplete
+datagram.
+
+In `Staggered`, the four sensors in a row wait 0, 50, 100 and 150 ms after
+detection. At the first tick, the first sensor transmits both fragments and
+the sink receives the alarm at about 2.009 s. The second sensor starts at
+2.050 s, after that exchange has ended. The extra wait trades a bounded delay
+before sending for less overlap in this workload.
+
+The fire front is a straight line advancing through equally spaced rows. The
+replay compares those prescribed threshold crossings with the alarms
+delivered by the actual simulation. The analysis checks each named alarm in
+the event log against the UDP receipt vector and counter. The delivery
+counts describe this geometry, seed, and retry budget.

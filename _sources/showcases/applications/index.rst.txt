@@ -24,6 +24,41 @@ to move both clocks, then choose **Scene** to inspect the outcome. The
 count at the right includes simultaneous events even when their marks
 overlap.
 
+Read a packet exchange in Qtenv
+-------------------------------
+
+Open **Packet exchange in Qtenv** below a scene's measurements. Each
+capture comes from run 0 in Qtenv, the graphical interface to OMNeT++.
+The guides below pair these packet records with a view of the network
+during the exchange. Select a packet capture in the gallery to enlarge it.
+
+Try the :doc:`greenhouse <greenhouse/README>`. A probe reports a hot
+reading at 6.1 s. The network view shows two packets leaving the switch.
+Which one opens the vent? Follow **Relevant Hops** to the controller
+and match message ID 33524 to its acknowledgment. **Sending Time** gives
+the start of each hop in seconds. Use the replay's event record to find
+when the reading reached the application.
+
+To inspect this exchange yourself, build MIoT and run the following
+commands from the project root.
+
+.. code-block:: bash
+
+   source setenv
+   cd showcases/applications/greenhouse
+   miot --release -u Qtenv -c Observe -r 0
+
+Press **Ctrl+F5** and stop at 6.2 s. In the network's log inspector,
+select **Message/Packet Traffic** and filter for ``CoapNotification``.
+Remove the filter to see the write and the acknowledgment as well.
+The screenshots use the packet printer's innermost protocol information
+and show the active line filter. Event numbers identify sends within
+that run. The same packet can appear again on a different link.
+
+Canvas positions are schematic. In the radio examples, red paths show
+signals sent into the medium. Use the receiver's recorded deliveries
+to tell which messages arrived.
+
 Choose an experiment
 --------------------
 

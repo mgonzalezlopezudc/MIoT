@@ -1,0 +1,6 @@
+<mqtt>
+    <!-- Each payload encodes the absolute execution time in milliseconds and the RGB color. -->
+    <publish at="1s" topic="arena/cue" payload="3132343023343665376666"/>
+    <publish at="2.5s" topic="arena/cue" payload="3237343023666635386139"/>
+    <publish at="4s" topic="arena/cue" payload="3432343023666663643535"/>
+</mqtt>
