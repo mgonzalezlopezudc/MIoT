@@ -11,6 +11,11 @@ the diagrams and text alone, use the [manual preview](#previewing-changes).
 
 ## Showcases
 
+The [application gallery](../showcases/applications/README.md) compares ten
+pairs of runs. Each scene uses its own README as the manual page. After
+editing an experiment, use `python3 showcases/applications/run.py --check`
+to verify the recorded data and open the local replay to check the visuals.
+
 | Model | Experiment |
 | --- | --- |
 | CoAP | [When does the temperature arrive?](../showcases/coap/doc/index.rst) |

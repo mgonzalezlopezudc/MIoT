@@ -1,0 +1,27 @@
+<domain>
+    <peer interface="gateway.wlan[0]" native="a223456789abcdef"/>
+    <peer interface="sensor[0].wlan[0]" native="0223456789abcd00"/>
+    <peer interface="sensor[1].wlan[0]" native="0223456789abcd01"/>
+    <peer interface="sensor[2].wlan[0]" native="0223456789abcd02"/>
+    <peer interface="sensor[3].wlan[0]" native="0223456789abcd03"/>
+    <peer interface="sensor[4].wlan[0]" native="0223456789abcd04"/>
+    <peer interface="sensor[5].wlan[0]" native="0223456789abcd05"/>
+    <peer interface="sensor[6].wlan[0]" native="0223456789abcd06"/>
+    <peer interface="sensor[7].wlan[0]" native="0223456789abcd07"/>
+    <peer interface="sensor[8].wlan[0]" native="0223456789abcd08"/>
+    <peer interface="sensor[9].wlan[0]" native="0223456789abcd09"/>
+    <peer interface="sensor[10].wlan[0]" native="0223456789abcd0a"/>
+    <peer interface="sensor[11].wlan[0]" native="0223456789abcd0b"/>
+    <neighbor interface="sensor[0].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[1].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[2].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[3].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[4].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[5].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[6].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[7].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[8].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[9].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[10].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+    <neighbor interface="sensor[11].wlan[0]" ipv6="fe80::a023:4567:89ab:cdef" native="a223456789abcdef"/>
+</domain>

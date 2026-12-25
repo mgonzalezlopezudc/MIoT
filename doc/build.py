@@ -45,6 +45,18 @@ def stage_manual(source):
     for folder in ("examples", "showcases"):
         shutil.copytree(ROOT / folder, source / folder,
                         ignore=shutil.ignore_patterns("results", "__pycache__", "*.md"))
+    # MyST treats relative file links as downloads. The browser needs to open
+    # the replay in place so that the neighbouring scripts and styles load.
+    def replay_links(markdown):
+        return re.sub(r"\[([^\]]+)\]\(((?:showcases/applications/|\.\./)replay/index\.html(?:#\w+)?)\)",
+                      r'<a href="\2">\1</a>', markdown)
+
+    applications = Path("showcases/applications")
+    for guide in (ROOT / applications).glob("*/README.md"):
+        title, body = replay_links(guide.read_text()).split("\n", 1)
+        preview = (f'<iframe class="replay-preview" title="{title.lstrip("# ")} comparison" '
+                   f'src="../replay/index.html?preview#{guide.parent.name}"></iframe>')
+        (source / guide.relative_to(ROOT)).write_text(f"{title}\n\n{preview}\n{body}")
     (source / "src").symlink_to(ROOT / "src", target_is_directory=True)
 
     def repository_link(match):
@@ -55,6 +67,9 @@ def stage_manual(source):
     for name in ("README.md", "INTEGRATION.md"):
         # Navigate within the current manual, including offline previews.
         text = (ROOT / name).read_text().replace(f"]({SITE})", "](index.rst)")
+        replay = "showcases/applications/replay/index.html"
+        text = replay_links(text.replace(f"]({SITE}{replay})", f"]({replay})"))
+        text = text.replace("](showcases/applications)", "](showcases/applications/index.rst)")
         text = re.sub(rf"\]\({re.escape(SITE)}([\w/-]+)\.html\)", r"](\1.rst)", text)
         text = re.sub(r"\]\(((?:examples/|tests/|src/|doc/|LICENSE.md|COPYING)[^)]*)\)", repository_link, text)
         (source / name).write_text(text)
@@ -142,6 +157,8 @@ def main():
                               str(source), str(result)])
         if status:
             return status
+        replay = Path("showcases/applications/replay")
+        shutil.copytree(source / replay, result / replay)
         if not args.manual_only:
             inet = Path(os.environ.get("INET_ROOT", ROOT.parent / "inet-4.8.0")).resolve()
             build_api(work, result, inet)

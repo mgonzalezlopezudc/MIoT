@@ -1,0 +1,48 @@
+# MIoT application showcases
+
+Open [the gallery](replay/index.html) directly in a browser. The ten
+comparisons run entirely offline. Select **Key moment** to see where
+two policies diverge, then use the event buttons to step through the
+messages that explain the difference.
+
+| Experiment | Question |
+| --- | --- |
+| [Stadium light show](stadium) | Can different receivers change colour together? |
+| [Wildfire alarms](fire) | How many simultaneous alarms reach the gateway? |
+| [Refrigerated container](port) | Does the monitor learn about a spike during an outage? |
+| [Conveyor sorting](conveyor) | Does the reply make the diverter deadline? |
+| [Greenhouse](greenhouse) | Can a short hot spell fall between polls? |
+| [Drone flyby](drone) | How much data fits in a short radio contact? |
+| [Streetlight outage](blackout) | When does control notice a failed link? |
+| [Firmware download](firmware) | Can larger blocks save time despite fragmentation? |
+| [Rising river](river) | What does an extra five seconds of warning cost? |
+| [Parking guidance](parking) | Does the sign still point to an empty space? |
+
+## Repeat the experiments
+
+After [building the release library](../../README.md), from the project root run
+
+```bash
+source setenv
+python3 showcases/applications/run.py --check
+```
+
+This runs 20 simulations, checks the outcomes and compares the extracted
+traces with [the gallery data](replay/traces.js). To keep the event logs,
+scalars, vectors, and extracted JSON for selected experiments, use
+
+```bash
+output=$(mktemp -d)
+python3 showcases/applications/run.py drone firmware --output "$output"
+```
+
+Each folder contains the network configuration and a Python analysis that
+separates measured protocol events from the workload and decision rules.
+For example, the greenhouse uses real CoAP arrival times and a prescribed
+temperature trace. A vent opening does not change the trace. Results describe
+these workloads and seed 0.
+
+After reviewing an intentional change, regenerate all saved measurements
+with `python3 showcases/applications/run.py --refresh`. Reopen the gallery
+and repeat the check. The replay uses seconds internally and expands brief
+intervals in the stadium and firmware scenes.

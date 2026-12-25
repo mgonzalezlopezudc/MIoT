@@ -1,0 +1,57 @@
+<sampling>
+    <periodic>
+        <mqtt gauge="0">
+            <publish at="0s" topic="stage/0" payload="312e30" />
+            <publish at="6s" topic="stage/0" payload="322e35" />
+            <publish at="12s" topic="stage/0" payload="352e30" />
+            <publish at="18s" topic="stage/0" payload="352e30" />
+            <publish at="24s" topic="stage/0" payload="352e30" />
+        </mqtt>
+        <mqtt gauge="1">
+            <publish at="0s" topic="stage/1" payload="312e30" />
+            <publish at="6s" topic="stage/1" payload="312e30" />
+            <publish at="12s" topic="stage/1" payload="332e35" />
+            <publish at="18s" topic="stage/1" payload="352e30" />
+            <publish at="24s" topic="stage/1" payload="352e30" />
+        </mqtt>
+        <mqtt gauge="2">
+            <publish at="0s" topic="stage/2" payload="312e30" />
+            <publish at="6s" topic="stage/2" payload="312e30" />
+            <publish at="12s" topic="stage/2" payload="312e35" />
+            <publish at="18s" topic="stage/2" payload="342e35" />
+            <publish at="24s" topic="stage/2" payload="352e30" />
+        </mqtt>
+    </periodic>
+    <adaptive>
+        <mqtt gauge="0">
+            <publish at="0s" topic="stage/0" payload="312e30" />
+            <publish at="6s" topic="stage/0" payload="322e35" />
+            <publish at="7s" topic="stage/0" payload="332e30" />
+            <publish at="8s" topic="stage/0" payload="332e35" />
+            <publish at="9s" topic="stage/0" payload="342e30" />
+            <publish at="10s" topic="stage/0" payload="342e35" />
+            <publish at="11s" topic="stage/0" payload="352e30" />
+            <publish at="17s" topic="stage/0" payload="352e30" />
+            <publish at="23s" topic="stage/0" payload="352e30" />
+            <publish at="29s" topic="stage/0" payload="352e30" />
+        </mqtt>
+        <mqtt gauge="1">
+            <publish at="0s" topic="stage/1" payload="312e30" />
+            <publish at="6s" topic="stage/1" payload="312e30" />
+            <publish at="12s" topic="stage/1" payload="332e35" />
+            <publish at="13s" topic="stage/1" payload="342e30" />
+            <publish at="14s" topic="stage/1" payload="342e35" />
+            <publish at="15s" topic="stage/1" payload="352e30" />
+            <publish at="21s" topic="stage/1" payload="352e30" />
+            <publish at="27s" topic="stage/1" payload="352e30" />
+        </mqtt>
+        <mqtt gauge="2">
+            <publish at="0s" topic="stage/2" payload="312e30" />
+            <publish at="6s" topic="stage/2" payload="312e30" />
+            <publish at="12s" topic="stage/2" payload="312e35" />
+            <publish at="18s" topic="stage/2" payload="342e35" />
+            <publish at="19s" topic="stage/2" payload="352e30" />
+            <publish at="25s" topic="stage/2" payload="352e30" />
+        </mqtt>
+    </adaptive>
+</sampling>

@@ -104,3 +104,13 @@
     font-size: var(--toc-font-size--mobile);
   }
 }
+
+/* A still from the same two traces as the interactive comparison. */
+.replay-preview {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1280 / 420;
+    height: auto;
+    border: 0;
+    border-radius: 0.6rem;
+}

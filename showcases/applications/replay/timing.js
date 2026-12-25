@@ -1,0 +1,83 @@
+// Each lane contains timestamps from the same run as its illustration.
+// Keep measured traffic separate from scheduled inputs and replay decisions.
+const violet='#c5a6ff';
+const tracks={
+  stadium:r=>[
+    ['Cue arrivals',mint,r.cues.map(c=>c.received)],
+    ['Target beats',gold,[...new Set(r.cues.map(c=>c.target))]],
+    ['Lights switched',violet,r.cues.map(c=>c.lit)]],
+  fire:r=>[
+    ['Fire detections',gold,r.sensors.map(s=>s.detected)],
+    ['Alarms sent',mint,r.sensors.map(s=>s.sent)],
+    ['At gateway',mint,r.sensors.map(s=>s.reported).filter(t=>t!==null)]],
+  port:r=>[
+    ['Publications',mint,r.temperatures.filter(d=>d.source==='published').map(d=>d.time)],
+    ['Stop / restart',gold,[2,7]],
+    ['At monitor',mint,r.temperatures.filter(d=>d.source==='received').map(d=>d.time)]],
+  conveyor:r=>[
+    ['Scan requests',mint,r.packages.map(p=>p.scanned)],
+    ['Report on air',mint,r.packages.map(p=>p.uplink)],
+    ['At controller',mint,r.packages.map(p=>p.coordinator)],
+    ['Reply on air',mint,r.packages.map(p=>p.downlink)],
+    ['At scanner',mint,r.packages.map(p=>p.decision)],
+    ['Deadlines',gold,r.packages.map(p=>p.deadline)]],
+  greenhouse:r=>[
+    ['Probe updates',mint,r.temperature.slice(1).map(p=>p[0])],
+    ['Client sends',mint,r.outgoing],
+    ['Readings in',mint,r.readings.map(p=>p[0])],
+    ['Vent changes',violet,r.vent.slice(1).map(p=>p[0])]],
+  drone:r=>[
+    ['Contact starts',gold,r.contacts.map(p=>p[1])],
+    ['Sensor sends',mint,r.sensors.flatMap(s=>s.uplink)],
+    ['Sensor receives',mint,r.sensors.flatMap(s=>s.downlink)],
+    ['Samples stored',mint,r.sensors.flatMap(s=>s.received)],
+    ['Contact ends',gold,r.contacts.map(p=>p[2])]],
+  blackout:r=>[
+    ['Connected',mint,r.devices.map(d=>d.events[0][0])],
+    ['Links fail',gold,r.devices.map(d=>d.events[1][0])],
+    ['Wills received',mint,r.devices.map(d=>d.events[2][0])],
+    ['Links restored',gold,r.devices.map(d=>d.events[3][0])],
+    ['Reconnected',mint,r.devices.map(d=>d.events[4][0])]],
+  firmware:r=>[
+    ['Meter radio TX',mint,r.frames.filter(f=>!f.node).map(f=>f.time)],
+    ['Server radio TX',mint,r.frames.filter(f=>f.node).map(f=>f.time)],
+    ['Fragments sent',mint,r.fragments.map(f=>f.time)],
+    ['CoAP blocks in',mint,r.blocks.map(b=>b.time)]],
+  river:r=>[
+    ['Gauge sends',mint,r.gauges.flatMap(g=>g.samples.map(s=>s[0]))],
+    ['At dashboard',mint,r.gauges.flatMap(g=>g.samples.map(s=>s[1]))],
+    ['Warning',violet,[r.warning]],
+    ['Town at 3 m',gold,[r.town.arrival]]],
+  parking:r=>[
+    ['Bay readings',gold,r.devices.flatMap(d=>d.events.map(e=>e[0]))],
+    ['Sign updates',mint,r.devices.flatMap(d=>d.displayed.map(e=>e[0]))],
+    ['Driver checks',gold,r.decisions.map(d=>d.time)],
+    ['Wrong choices',violet,r.decisions.filter(d=>d.success===false).map(d=>d.time)]]
+};
+
+function drawTracks(canvas,rows,now,duration) {
+  ctx=canvas.getContext('2d');
+  ctx.save();ctx.scale(canvas.width/W,canvas.height/H);
+  box(0,0,W,H,'#0b1826');
+  const x=t=>166+405*t/duration;
+  for(const [a,c,name] of [[22,mint,'Network'],[152,gold,'Scenario'],[284,violet,'Decision']]){
+    dot(a,28,5,c);label(name,a+14,28,ice,14,'left');
+  }
+  label('Count so far',616,28,'#b4c6de',14,'right');
+  for(let n=0;n<5;n++){
+    const t=n*duration/4;
+    line([x(t),60,x(t),292],'#293b50');
+    label(Number(t.toFixed(4))+' s',x(t),311,'#a6c1d9',13);
+  }
+  rows.forEach(([name,color,ts],i)=>{
+    const y=60+(i+.5)*232/rows.length;
+    label(name,17,y,ice,15,'left');
+    label(ts.filter(t=>t<=now).length,615,y,color,16,'right');
+    line([166,y,571,y],'#2d4459');
+    for(const t of ts) box(x(t)-1.5,y-10,3,20,t<=now?color:'#536779',1.5);
+  });
+  line([x(now),54,x(now),292],ice,1.3);
+  poly([x(now)-5,50,x(now)+5,50,x(now),58],ice);
+  label('Select a row to jump to the nearest mark. Simultaneous events overlap.',320,340,'#bbccdc',14);
+  ctx.restore();
+}

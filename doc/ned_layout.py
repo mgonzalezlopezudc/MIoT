@@ -51,6 +51,18 @@ def arrange(inet, miot):
     position(examples / "wireless/ieee802154managed/ManagedPan.ned", mobility=(100, 80),
              nic=(250, 80), app=(400, 80), radioMedium=(250, 60), coordinator=(100, 160), device=(400, 160))
 
+    applications = miot / "showcases/applications"
+    position(applications / "CityNetwork.ned", publisher=(415, 105), switch=(620, 105),
+             scenarioManager=(400, 310), broker=(810, 105), subscriber=(810, 295))
+    position(applications / "stadium/Stadium.ned", control=(350, 110), switch=(575, 110),
+             broker=(795, 110), wristband=(390, 255))
+    position(applications / "river/RiverNetwork.ned", gauge=(350, 105), switch=(535, 105),
+             broker=(705, 105), dashboard=(705, 295))
+    position(applications / "fire/FireNetwork.ned", radioMedium=(85, 65), domain=(290, 65),
+             sensor=(85, 200), gateway=(290, 200))
+    position(applications / "drone/DroneNetwork.ned", radioMedium=(370, 75),
+             drone=(550, 170), sensor=(370, 285))
+
     tests = miot / "tests/networks"
     position(tests / "mqtt/MqttTestNetwork.ned", publisher=(345, 85), subscriber=(345, 205),
              observer=(345, 325), switch=(490, 205), broker=(620, 205))

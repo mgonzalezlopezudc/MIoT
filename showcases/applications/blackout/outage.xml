@@ -1,0 +1,22 @@
+<scenario>
+    <at t="1.5">
+        <set-channel-param src-module="publisher[0]" src-gate="ethg$o[0]" par="ber" value="1" />
+        <set-channel-param src-module="publisher[1]" src-gate="ethg$o[0]" par="ber" value="1" />
+        <set-channel-param src-module="publisher[2]" src-gate="ethg$o[0]" par="ber" value="1" />
+        <set-channel-param src-module="publisher[3]" src-gate="ethg$o[0]" par="ber" value="1" />
+        <set-channel-param src-module="publisher[4]" src-gate="ethg$o[0]" par="ber" value="1" />
+        <set-channel-param src-module="publisher[5]" src-gate="ethg$o[0]" par="ber" value="1" />
+        <set-channel-param src-module="publisher[6]" src-gate="ethg$o[0]" par="ber" value="1" />
+        <set-channel-param src-module="publisher[7]" src-gate="ethg$o[0]" par="ber" value="1" />
+    </at>
+    <at t="20">
+        <set-channel-param src-module="publisher[0]" src-gate="ethg$o[0]" par="ber" value="0" />
+        <set-channel-param src-module="publisher[1]" src-gate="ethg$o[0]" par="ber" value="0" />
+        <set-channel-param src-module="publisher[2]" src-gate="ethg$o[0]" par="ber" value="0" />
+        <set-channel-param src-module="publisher[3]" src-gate="ethg$o[0]" par="ber" value="0" />
+        <set-channel-param src-module="publisher[4]" src-gate="ethg$o[0]" par="ber" value="0" />
+        <set-channel-param src-module="publisher[5]" src-gate="ethg$o[0]" par="ber" value="0" />
+        <set-channel-param src-module="publisher[6]" src-gate="ethg$o[0]" par="ber" value="0" />
+        <set-channel-param src-module="publisher[7]" src-gate="ethg$o[0]" par="ber" value="0" />
+    </at>
+</scenario>
