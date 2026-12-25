@@ -1,0 +1,431 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>RiverGaugeClient</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">RiverGaugeClient</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_showcases_applications_river">miot.showcases.applications.river</a></p>
+<h2 class="comptitle" style="float: left;">RiverGaugeClient</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #ff000040;">
+    <span class="mdl-chip__text">simple module</span>
+</span><div style="clear: both;"/>
+
+<p>Record the handoff of each MQTT publication to TCP.</p>
+<img src="miot.showcases.applications.river.RiverGaugeClient-type.png" width="162" height="40" alt="RiverGaugeClient"/>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.showcases.applications.river.RiverGaugeClient-inheritance.png" width="146" height="114" usemap="#miot.showcases.applications.river.RiverGaugeClient-inheritance"/>
+<map id="miot.showcases.applications.river.RiverGaugeClient-inheritance" name="miot.showcases.applications.river.RiverGaugeClient-inheritance">
+<area shape="rect" id="node1" href="miot.showcases.applications.river.RiverGaugeClient.html" target="_parent" title="Simple Module RiverGaugeClient" alt="" coords="6,81,141,109"/>
+<area shape="rect" id="node2" href="miot.applications.mqtt.MqttClient.html" target="_parent" title="Simple Module MqttClient" alt="" coords="29,6,118,33"/>
+</map>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.mqtt.MqttClient" href="miot.applications.mqtt.MqttClient.html">MqttClient</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>MQTT 3.1.1 client. Workload offsets are measured from the first accepted CONNACK.
+Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use hex.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>localAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Empty selects an unspecified local address.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>localPort</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+-1 selects an ephemeral port.
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>connectAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Empty leaves the client inactive.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>connectPort</td>
+      <td>int</td>
+      <td>1883</td>
+      <td>
+<p>TCP server port, 1..65535.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>clientIdentifier</td>
+      <td>string</td>
+      <td>"client"</td>
+      <td>
+<p>Configure a unique identifier; initial profile accepts 1..23 ASCII alphanumeric bytes.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>cleanSession</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>False preserves eligible exchanges across disconnects.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>keepAlive</td>
+      <td>int</td>
+      <td>0s</td>
+      <td>
+<p>Integer seconds, 0 disables liveness pings, maximum 65535s.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>userName</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Empty omits authentication unless password is provided.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>password</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Sent even when empty if a username is configured. Plain TCP credentials are not encrypted.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>willTopic</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Empty disables the connection Will.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>willPayload</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Hexadecimal binary Will payload.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>willQos</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>0, 1 or 2.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>willRetain</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>workload</td>
+      <td>xml</td>
+      <td>xml("<mqtt/>")</td>
+      <td>
+<p>Ordered subscribe, unsubscribe, publish elements with at, filter/topic, qos, retain and payload attributes.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>startTime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Nonnegative initial connection time.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>reconnectInterval</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>Strictly positive delay between attempts.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>connectTimeout</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Positive bound including TCP and CONNACK.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>pingResponseTimeout</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Positive bound after PINGREQ.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>stopOperationTimeout</td>
+      <td>double</td>
+      <td>5s</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>MqttClient</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>lifecycleSupport</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=block/wrxtx</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>socketIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>socketOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>packetSentToLower</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetReceivedFromLower</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetSentToUpper</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>connectionChanged</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Statistics</h3>
+<table class="statisticstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="title">Title</th>
+      <th class="source">Source</th>
+      <th class="record">Record</th>
+      <th class="unit">Unit</th>
+      <th class="interpolationmode">Interpolation Mode</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>deliveredMessages</td>
+      <td></td>
+      <td>packetSentToUpper</td>
+      <td>count</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>deliveredBytes</td>
+      <td></td>
+      <td>packetBytes(packetSentToUpper)</td>
+      <td>sum</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>transmitted</td>
+      <td></td>
+      <td>packetSentToLower</td>
+      <td>vector(packetBytes)</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Record the handoff of each MQTT publication to TCP.
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">RiverGaugeClient</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MqttClient</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">transmitted</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">packetSentToLower</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;vector(packetBytes)&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+}
+
+</span></pre>
+File: <a href="showcases-applications-river-RiverNetwork.ned.html">showcases/applications/river/RiverNetwork.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

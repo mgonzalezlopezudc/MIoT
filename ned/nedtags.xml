@@ -1,6 +1,14 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
 <tagfile>
   <compound kind="class">
+    <name>miot.showcases.applications.CityMqttClient</name>
+    <filename>miot.showcases.applications.CityMqttClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.CityNetwork</name>
+    <filename>miot.showcases.applications.CityNetwork.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.applications.coap.CoapClient</name>
     <filename>miot.applications.coap.CoapClient.html</filename>
   </compound>
@@ -45,6 +53,10 @@
     <filename>ned.DelayChannel.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.showcases.applications.drone.DroneNetwork</name>
+    <filename>miot.showcases.applications.drone.DroneNetwork.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.transportlayer.dtls.Dtls</name>
     <filename>miot.transportlayer.dtls.Dtls.html</filename>
   </compound>
@@ -67,6 +79,18 @@
   <compound kind="class">
     <name>miot.applications.dtlsapp.DtlsSocketIo</name>
     <filename>miot.applications.dtlsapp.DtlsSocketIo.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.fire.FireNetwork</name>
+    <filename>miot.showcases.applications.fire.FireNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.drone.FlightMobility</name>
+    <filename>miot.showcases.applications.drone.FlightMobility.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.drone.FlybySensorClient</name>
+    <filename>miot.showcases.applications.drone.FlybySensorClient.html</filename>
   </compound>
   <compound kind="class">
     <name>ned.IBidirectionalChannel</name>
@@ -295,5 +319,17 @@
   <compound kind="class">
     <name>miot.tests.mqtt.MqttTestNetwork</name>
     <filename>miot.tests.mqtt.MqttTestNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.river.RiverGaugeClient</name>
+    <filename>miot.showcases.applications.river.RiverGaugeClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.river.RiverNetwork</name>
+    <filename>miot.showcases.applications.river.RiverNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.stadium.Stadium</name>
+    <filename>miot.showcases.applications.stadium.Stadium.html</filename>
   </compound>
 </tagfile>

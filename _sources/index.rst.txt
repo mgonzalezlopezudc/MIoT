@@ -23,6 +23,11 @@ when to subscribe and where to count deliveries.
 Choose a first experiment
 -------------------------
 
+Start with the :doc:`application showcases <showcases/applications/index>`.
+Play two runs together and step through the messages that explain a
+missed fire alarm, a mistimed light show or the extra warning a town
+gets before a flood.
+
 * **Read a sensor.** The server receives a request before the value
   is ready. See :doc:`which reply carries the temperature
   <showcases/coap/doc/index>`. Then calculate :doc:`how much room
@@ -64,6 +69,7 @@ to repeat it. To change how an endpoint handles a message, start with
    :caption: Showcases
    :maxdepth: 4
 
+   showcases/applications/index
    showcases/coap/doc/index
    showcases/dtls/doc/index
    showcases/mqtt/doc/index

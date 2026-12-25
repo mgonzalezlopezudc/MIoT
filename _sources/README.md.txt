@@ -9,6 +9,16 @@ MIoT is a library of Internet of Things simulation models for **OMNeT++
 radio network, follow individual frames and measure what reaches each
 application. This page builds the library and runs that network on Linux.
 
+## Play the application showcases
+
+Open <a href="showcases/applications/replay/index.html">the interactive gallery</a>
+or launch `showcases/applications/replay/index.html` locally to play all ten
+animated comparisons offline.
+Watch a stadium change colour, follow a drone across a farm or race a
+radio message against a moving conveyor. Select **Key moment** to pause
+where two policies diverge. The [experiment guide](showcases/applications/index.rst)
+explains how to reproduce all 20 runs.
+
 ## Explore the models
 
 The [user guide](users-guide/ch-iot-overview.rst)
