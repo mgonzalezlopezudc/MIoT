@@ -1,92 +1,123 @@
 MQTT-SN sensor messaging
 ========================
 
-MQTT-SN v1.2 applications exchange compact messages over UDP and bridge them to an
-MQTT 3.1.1 broker. Place ``MqttSnClient`` and ``MqttSnGateway`` in ordinary host
-application slots. Configure the sensor's ``gatewayAddress`` and the gateway's
-``brokerAddress``. The default UDP port is 1884; the broker TCP port is 1883.
+.. figure:: figures/mqttsn-sleep.svg
+   :alt: A gateway holds a command during the sensor's sleep interval and sends it when the sensor polls.
+   :width: 100%
 
-The gateway uses a separate MQTT connection for each connected sensor and a shared
-connection for connectionless publications and Wills. Use distinct sensor ClientIds
-and a unique ``gatewayClientIdentifier`` for each gateway. The supplied MQTT broker
-accepts 1–23 ASCII alphanumeric bytes for these identifiers. The sensor's identity is
-preserved upstream, so another MQTT client using it can take over its connection.
+A battery-powered sensor asks to sleep for five seconds. While it
+sleeps, a controller sends a command. Who keeps the command until
+the sensor listens again?
 
-Topics and workloads
---------------------
+**MQTT for Sensor Networks (MQTT-SN)** places a gateway between the
+sensor and the MQTT broker. In MIoT the sensor uses MQTT-SN 1.2 over
+UDP. The gateway speaks :doc:`MQTT 3.1.1 <ch-mqtt>` over TCP to the
+broker. The gateway can keep a sensor's session while it sleeps.
 
-The sensor registers a normal topic before publishing using its two-octet id.
-Wildcard subscriptions can require a gateway-originated registration before the
-first concrete downlink message. Predefined ids require matching configuration at
-both ends. ``topicKind=2`` denotes a two-octet short topic name; ``topicKind=1``
-selects a predefined ``topicId``. Their namespaces are distinct from normal ids.
+Follow a command
+----------------
 
-The XML workload uses nondecreasing ``at`` offsets from the first accepted CONNACK.
-In connectionless mode its origin is application start. Binary payloads are hex:
+Run this example from the repository root with MIoT active.
+
+.. code-block:: bash
+
+   cd examples/mqttsn
+   miot --release -u Cmdenv -c SleepingSensor -r 0
+
+The sensor's workload in :download:`omnetpp.ini </examples/mqttsn/omnetpp.ini>`
+uses offsets from its first accepted connection acknowledgement.
 
 .. code-block:: xml
 
    <mqttsn>
-     <subscribe at="0s" filter="commands/+" qos="1"/>
-     <publish at="1s" topic="sensors/value" qos="1" payload="00ff41"/>
-     <sleep at="2s" duration="5s"/>
-     <poll at="4s"/>
+     <subscribe at="0s" filter="command/+" qos="1"/>
+     <sleep at="0.5s" duration="5s"/>
+     <poll at="3s"/>
    </mqttsn>
 
-Supported actions include ``subscribe``, ``unsubscribe``, ``publish``, ``sleep``,
-``poll``, ``willTopic`` and ``willMessage``. The latter two independently replace
-the stored Will topic/flags or binary payload. An empty Will topic deletes the Will.
-Ordinary stop/start resumes the workload cursor; crash/start restarts the workload
-and first uses a clean session to discard incompatible remote state.
+The observer publishes the byte ``01`` to ``command/sample`` on its
+own workload clock. The sensor polls before the five seconds are up.
+The gateway delivers pending work and finishes outstanding exchanges
+before it returns PINGRESP. Look for one delivered message and one
+byte at ``sensor.app[0]``. The sleep request preserves the session even
+with a clean session on connect. It changes application behavior.
+To measure energy consumption you also need a radio power model.
 
-Delivery and sleeping
+Change the workload
+-------------------
+
+List actions in time order. You can combine ``publish``, ``subscribe``
+and ``unsubscribe`` with the sleep and poll actions above. Write payload
+bytes in hexadecimal. For example, ``payload="00ff41"`` sends three bytes.
+Use whole seconds for the sleep duration.
+
+A **Will** tells the gateway what to publish if it loses contact with
+the sensor. The ``willTopic`` action changes the topic, quality of service
+(QoS) and retain flag. The ``willMessage`` action replaces the payload. An
+empty Will topic deletes the Will.
+
+After an orderly stop, the client resumes at the next action. After
+a crash it starts the workload again and first requests a clean session
+to discard any exchanges left at the gateway.
+
+Connect the two sides
 ---------------------
 
-QoS 0 sends without acknowledgement. QoS 1 retransmits and can deliver duplicates.
-QoS 2 tracks PUBLISH/PUBREC/PUBREL/PUBCOMP so a repeat does not cause another payload
-handoff inside the retained session. The gateway terminates each hop independently;
-gateway acceptance into its queue is not final subscriber delivery. QoS -1 permits
-connectionless publishing with predefined or short topics and forwards at MQTT QoS 0.
+Put :ned:`MqttSnClient` and :ned:`MqttSnGateway` in host application
+slots. Set the sensor's :par:`gatewayAddress` and the gateway's
+:par:`brokerAddress`. The default ports are UDP 1884 and TCP 1883.
 
-``retryInterval`` and ``retryCount`` control datagram requests awaiting a reply;
-the default is 10 seconds and three retransmissions after the original message.
-Congestion responses defer publishing for ``congestionWait`` (default six minutes).
-TCP owns loss recovery on an established MQTT connection.
+The gateway opens an MQTT connection for each connected sensor. It
+preserves the client identifier, so give each sensor a distinct name.
+The shared connection for connectionless publications and Wills needs
+its own :par:`gatewayClientIdentifier`. Use 1 to 23 ASCII letters or
+digits with the supplied broker.
 
-QoS 0 error feedback carries no publication identifier. The model matches its
-TopicId to the latest QoS 0 representation sent in that session. A predefined-topic
-error cannot invalidate an unrelated normal-topic binding with the same number.
-Late feedback after that number changes representation remains ambiguous.
+In ``Discovery`` an empty gateway address enables a local IPv4 search
+on :par:`discoveryInterface`. SEARCHGW and GWINFO use a broadcast with
+a time to live of one hop. A gateway advertises while its shared broker
+connection is active. For IPv6, specify a unicast gateway as in the
+:doc:`telemetry example <ch-reading-results>`. ``Wireless`` uses Wi-Fi
+and IP for the sensor link.
 
-Sleep preserves the session even with Clean Session true. The gateway buffers data
-and suspends downlink retries while asleep. A poll carries ClientId; delivery and any
-unfinished handshake finish before PINGRESP closes the drain. New application work
-returns to active state through CONNECT. Application sleep does not switch off a
-radio and is not by itself an energy model.
+How does a topic fit in two bytes?
+----------------------------------
 
-Discovery and failure limits
-----------------------------
+For a **normal topic**, the sender registers the name and then uses
+a two-byte number. After a wildcard subscription the gateway may need
+to register the concrete downlink topic with the sensor. The first
+command can therefore take an extra exchange.
 
-An empty ``gatewayAddress`` enables local IPv4 discovery on ``discoveryInterface``.
-SEARCHGW/GWINFO use the configured broadcast address and TTL 1. Gateways advertise
-only while their shared MQTT connection is active. Advertisement durations, keepalive
-and sleep fields are whole seconds; local retry/search timers can be fractional.
-IPv6 unicast requires a configured gateway; IPv6 discovery is not supported.
+A **predefined topic** uses ``topicKind="1"`` and a ``topicId``
+configured at both ends. In ``Connectionless`` both peers map 5 to
+``sensor/temperature``. The sensor can publish at QoS −1 without
+connecting and the gateway forwards at MQTT QoS 0. Workload time now
+starts when the application starts. A **short topic** uses
+``topicKind="2"`` and a two-byte name. These three forms have separate
+namespaces.
 
-Switching gateways clears old normal bindings and uses a clean initial session,
-then restores desired subscriptions. It cannot migrate the old gateway's exchange
-memory. After per-sensor TCP failure the gateway waits for a fresh sensor CONNECT,
-preventing competing gateways from continuously taking over the same ClientId.
+What if a datagram goes missing?
+--------------------------------
 
-State and queues are held in memory. A gateway or broker crash can lose accepted data;
-exactly-once continuity and Will delivery across those failures are not promised.
-Native ZigBee/IEEE 802.15.4 binding, forwarder encapsulation, aggregation, encryption
-and durable storage are outside this profile. Initial forwarding queues have no
-configurable capacity limit. MQTT-SN messages occupy one UDP datagram and are limited
-to 65507 bytes in this binding; MQTT-SN itself performs no fragmentation.
+QoS 0 sends once. QoS 1 retries and can produce duplicates. QoS 2
+remembers a four-message exchange within the session. A gateway
+acknowledgement tells you about the sensor leg. Look at the observer's
+``deliveredMessages:count`` for subscriber delivery.
 
-Run the configurations in ``examples/mqttsn`` for wired QoS 0/1/2, a temporary
-sensor-link error burst with QoS 1 recovery, connectionless
-publishing, discovery, sleeping sensors and an existing Wi-Fi/IP transport model.
-Signals distinguish sent/received control packets, session changes and delivered
-application payloads. Use the NED declarations for parameter and statistic details.
+By default the sender waits 10 s between attempts and permits three
+retries. The :doc:`error burst </showcases/mqttsn/doc/index>` shortens
+:par:`retryInterval` to 200 ms. A congestion response has a separate
+:par:`congestionWait` of six minutes by default. TCP handles loss on
+the established broker connection.
+
+A sleeping client returns to active work through CONNECT. Switching
+gateways clears the old normal topic bindings and restores desired
+subscriptions in a new session. If the per-sensor TCP connection fails,
+the gateway waits for another sensor CONNECT. A gateway or broker crash
+can lose queued data. The queues reside in memory without a configurable
+capacity limit.
+
+Each MQTT-SN message occupies one UDP datagram, up to 65,507 bytes in
+this binding. The IP link may fragment it. The model omits native
+ZigBee transport, forwarder encapsulation, aggregation and encryption.
+See :doc:`/developers-guide/ch-mqtt` for retries and topic matching.

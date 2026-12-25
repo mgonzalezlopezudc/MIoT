@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="285" viewBox="0 0 900 285" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
+  <title id="title">Readings delivered before and after the outage</title>
+  <rect x="0" y="0" width="900" height="285" rx="18" fill="#f7faff"/>
+  <rect x="451" y="21" width="250" height="211" rx="12" fill="#fff0d6"/>
+  <text x="576" y="48" font-size="21" fill="#a7500b" font-weight="bold">Subscriber offline</text>
+  <text x="182" y="93" font-size="21" fill="#225d9e" font-weight="bold" text-anchor="end">Publisher</text>
+  <path d="M201 86L826 86" stroke="#96acbd" stroke-width="2"/>
+  <text x="182" y="151" font-size="21" fill="#087961" font-weight="bold" text-anchor="end">CleanSession</text>
+  <path d="M201 144L826 144" stroke="#96acbd" stroke-width="2"/>
+  <text x="182" y="209" font-size="21" fill="#7553aa" font-weight="bold" text-anchor="end">KeepSession</text>
+  <path d="M201 202L826 202" stroke="#96acbd" stroke-width="2"/>
+  <path d="M201 61L201 232" stroke="#afbec9" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="201" y="259" font-size="19" fill="#274460">0 s</text>
+  <path d="M326 61L326 232" stroke="#afbec9" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="326" y="259" font-size="19" fill="#274460">1 s</text>
+  <path d="M451 61L451 232" stroke="#afbec9" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="451" y="259" font-size="19" fill="#274460">2 s</text>
+  <path d="M576 61L576 232" stroke="#afbec9" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="576" y="259" font-size="19" fill="#274460">3 s</text>
+  <path d="M701 61L701 232" stroke="#afbec9" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="701" y="259" font-size="19" fill="#274460">4 s</text>
+  <path d="M826 61L826 232" stroke="#afbec9" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="826" y="259" font-size="19" fill="#274460">5 s</text>
+  <rect x="297" y="66" width="84" height="38" rx="9" fill="#225d9e"/>
+  <text x="339" y="92" font-size="20" fill="#fff" font-weight="bold">23.5</text>
+  <rect x="297" y="124" width="84" height="38" rx="9" fill="#087961"/>
+  <text x="339" y="150" font-size="20" fill="#fff" font-weight="bold">23.5</text>
+  <rect x="297" y="182" width="84" height="38" rx="9" fill="#7553aa"/>
+  <text x="339" y="208" font-size="20" fill="#fff" font-weight="bold">23.5</text>
+  <rect x="547" y="66" width="84" height="38" rx="9" fill="#225d9e"/>
+  <text x="589" y="92" font-size="20" fill="#fff" font-weight="bold">24.0</text>
+  <rect x="706" y="182" width="84" height="38" rx="9" fill="#7553aa"/>
+  <text x="748" y="208" font-size="20" fill="#fff" font-weight="bold">24.0</text>
+  <text x="767" y="136" font-size="18" fill="#274460">No delivery</text>
+</svg>

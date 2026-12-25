@@ -1,107 +1,146 @@
-MQTT
-====
+MQTT publish and subscribe
+==========================
 
-The MQTT applications model MQTT 3.1.1 publish/subscribe messaging over the
-existing TCP/IP stack. ``MqttClient`` can publish, subscribe, or do both.
-``MqttBroker`` accepts independent client connections and routes publications
-through their topic filters. Install them in the usual host ``app[]`` slots.
+.. figure:: figures/mqtt-delivery.svg
+   :alt: The publisher and broker exchange a publication and an acknowledgement. The broker and subscriber have their own exchange.
+   :width: 100%
+
+A publisher receives an acknowledgement for a temperature reading.
+Can the display still miss that reading? Yes. In MQTT the publisher
+talks to the broker over one TCP connection. The broker talks to the
+display over another. Either connection can close while the other
+continues to carry readings.
+
+Subscribe to a production line
+------------------------------
+
+Start at the repository root with MIoT active.
+
+.. code-block:: bash
+
+   cd examples/mqtt
+   miot --release -u Cmdenv -c General -r 0
+
+Three hosts share an Ethernet switch. The publisher sends ``23.5``,
+``24.0`` and ``24.5`` to ``factory/line1/temperature``. On the subscriber,
+the :par:`workload` parameter of :ned:`MqttClient` contains one action.
+
+.. code-block:: xml
+
+   <mqtt>
+     <subscribe at="0s" filter="factory/+/temperature"/>
+   </mqtt>
+
+The ``+`` matches one level, so the same subscription would also pick
+up readings from ``line2``. A trailing ``#`` matches the remaining
+levels. If several live filters match, the broker forwards one copy
+at the highest matching granted quality of service, capped by the
+quality of the incoming publication.
+
+Look at ``subscriber.app[0]``. The three deliveries account for 12
+payload bytes. In the XML a payload is hexadecimal. The four bytes
+``32332e35`` spell ``23.5``. The MQTT headers and TCP traffic make the
+transfer larger than those four bytes.
 
 Configure a client
 ------------------
 
-Set ``connectAddress`` to the broker host, ``connectPort`` to its listening port
-(1883 by default), and ``clientIdentifier`` to a unique nonempty identifier.
-The initial broker policy accepts 1 to 23 ASCII alphanumeric characters.
-``startTime`` controls the first connection attempt. The client sends CONNECT
-after TCP establishment and waits for an accepted CONNACK before starting work.
-An empty destination leaves the default client inactive. Configure a unique
-identifier when enabling it; the default identifier is intended for a single client.
+Place :ned:`MqttBroker` and the clients in host ``app[]`` slots.
+Set :par:`connectAddress` to the broker and :par:`connectPort` to its
+listening port, normally 1883. An empty address leaves the client
+inactive. Give each client a distinct :par:`clientIdentifier`. The broker
+accepts 1 to 23 ASCII letters or digits. A new connection with the same
+identifier can displace an existing one.
 
-The ``workload`` XML parameter contains ordered ``subscribe``, ``unsubscribe``
-and ``publish`` actions. ``at`` is a nonnegative time offset from the first
-accepted CONNACK; equal offsets preserve XML order. Topics and filters are UTF-8.
-Payload strings are hexadecimal binary bytes, so ``0041ff`` represents three
-bytes, including a leading zero. For example::
+At :par:`startTime` the client attempts a TCP connection. It sends
+CONNECT and waits for the broker's reply, CONNACK. The first accepted
+CONNACK starts the workload clock. For example, a publish action with
+``at="1s"`` becomes due one second **after acceptance**.
 
-    *.sensor.app[0].typename = "MqttClient"
-    *.sensor.app[0].clientIdentifier = "sensor1"
-    *.sensor.app[0].connectAddress = "broker"
-    *.sensor.app[0].workload = xml("<mqtt><subscribe at='0s' filter='factory/+/command' qos='1'/><publish at='1s' topic='factory/line1/temperature' qos='1' payload='32332e35'/></mqtt>")
+The same client can publish and subscribe. List ``subscribe``,
+``unsubscribe`` and ``publish`` actions in order of increasing time,
+starting at zero or later. Equal offsets preserve XML order.
+A subscribe or unsubscribe waits for its acknowledgement before the
+next action proceeds. The client reports a refused subscription.
+Work that becomes due while disconnected waits for reconnection.
 
-A subscription action waits for SUBACK or UNSUBACK before later workload
-actions proceed. Refused SUBACK results are reported without an immediate retry
-loop. If disconnected, due actions wait for reconnection. Desired subscriptions
-are restored when the broker has no prior session; a resumed session reissues
-only an interrupted subscription mutation. Replayed QoS exchanges continue
-independently so they can free identifiers needed by restoration.
+Choose a delivery policy
+------------------------
 
-Delivery and stored state
--------------------------
+**Quality of service (QoS)** determines which MQTT exchanges a sender
+keeps until the peer replies. Both legs make this choice independently.
 
-QoS 0 sends once without an MQTT acknowledgement. QoS 1 retains the publication
-until PUBACK and can deliver duplicates after recovery. QoS 2 uses the
-PUBLISH/PUBREC/PUBREL/PUBCOMP exchange and suppresses repeated application
-handoffs within a session. The publisher-to-broker and broker-to-subscriber
-legs have independent identifiers and QoS state. A publisher acknowledgement
-does not prove delivery to every subscriber.
+.. list-table:: One publication on one MQTT connection
+   :header-rows: 1
 
-``cleanSession=false`` preserves eligible session state across network
-disconnection. Persistent subscribers receive queued QoS 1/2 messages after
-reconnection; offline QoS 0 storage is disabled. Ordinary application stop/start
-retains eligible state, whereas crash discards runtime state. A crashed client
-first reconnects with Clean Session true to remove incompatible broker state.
-Broker sessions and retained records are in memory and do not survive crash.
+   * - QoS
+     - Messages
+     - What happens after an interruption?
+   * - 0
+     - PUBLISH
+     - MQTT sends once. A reading can be lost.
+   * - 1
+     - PUBLISH, PUBACK
+     - A resumed sender can repeat an unacknowledged publication.
+       The receiver may see a duplicate.
+   * - 2
+     - PUBLISH, PUBREC, PUBREL, PUBCOMP
+     - The receiver remembers the exchange and hands off the value
+       once within the retained session.
 
-``retain=true`` on a publication stores its latest topic value at the broker
-for future subscriptions. A zero-byte retained payload deletes the stored value
-and is still forwarded to current matching subscribers. Retained records are
-independent of client sessions. Overlapping live subscriptions produce one copy
-at the highest matching granted QoS, capped by the incoming publication's QoS.
+Try ``General``, ``Qos1`` and ``Qos2`` in
+:download:`omnetpp.ini </examples/mqtt/omnetpp.ini>`. The publisher
+sends three, two and one readings respectively. To compare overhead
+per reading, account for those different workloads.
 
-Liveness and shutdown
----------------------
+Which readings survive?
+-----------------------
 
-``keepAlive`` is an integer number of seconds from 0 through 65535; zero
-disables idle pings. A nonzero value causes an idle client to send PINGREQ and
-the broker to disconnect after 1.5 times that interval without a complete
-control packet. Client timing is measured at the TCP handoff, not completion
-of transmission on the wire; prolonged TCP backpressure is a fidelity limit.
-``pingResponseTimeout`` independently bounds the wait for a response (5s by
-default), and ``connectTimeout`` bounds TCP establishment plus CONNACK (5s).
-``reconnectInterval`` is a fixed positive retry delay (1s by default).
+* **A late subscriber** can receive the latest value for a topic.
+  In ``Retained`` the publisher sets ``retain="true"`` and the subscriber
+  starts at 2 s. A retained publication with an empty payload removes
+  the stored value and still reaches current matching subscribers.
+* **A returning subscriber** can recover queued readings. In
+  ``PersistentReconnect`` it sets ``cleanSession = false``. The broker
+  keeps eligible QoS 1 and 2 publications while the client is offline.
+  Offline QoS 0 storage is disabled. Compare this with the
+  :doc:`clean session </showcases/mqtt/doc/index>`.
+* **A crashed subscriber** loses its local state and first reconnects
+  with a clean session. An orderly stop and restart can preserve it.
+  The broker stores sessions and retained records in memory. A broker
+  crash loses both.
 
-Set ``willTopic``, hexadecimal ``willPayload``, ``willQos`` and ``willRetain``
-to register a connection Will. A valid DISCONNECT suppresses it; abnormal
-closure, detected network failure, keepalive expiry and identifier takeover
-cause the broker to publish it. A partition is detected later, not at partition
-onset. Orderly client stop sends DISCONNECT and then closes TCP without further
-MQTT control packets. Broker crash provides no Will-delivery guarantee.
+When does the broker detect a failure?
+--------------------------------------
 
-Examples and measurements
--------------------------
+Set :par:`keepAlive` to a whole number of seconds from 1 to 65535.
+An idle client sends PINGREQ. The broker disconnects a client after
+1.5 times the interval without a complete control packet. Zero disables
+the idle check. The client measures time at the handoff to TCP, so a
+backlog in TCP can delay what the broker sees.
 
-``examples/mqtt`` contains basic QoS 0, ``Qos1``, ``Qos2``, ``Retained`` and
-``PersistentReconnect`` configurations. Run a configuration from that directory
-with the MIoT launcher::
+The client waits up to 5 s for a ping reply (:par:`pingResponseTimeout`).
+A separate 5 s timeout covers TCP setup and CONNACK (:par:`connectTimeout`).
+After a failure it waits 1 s before trying again (:par:`reconnectInterval`).
 
-    miot --debug -u Cmdenv -c Qos2 -r 0
+A **Will** is a publication the broker makes on detecting an abnormal
+disconnect, including a keepalive expiry or an identifier takeover.
+Configure ``willTopic``, hexadecimal ``willPayload``, ``willQos`` and
+``willRetain``. An orderly DISCONNECT cancels the Will. A partition
+can precede detection by several seconds.
 
-The applications emit standard INET packet signals at complete MQTT control
-packet boundaries; clients emit ``packetSentToUpper`` for application payload
-handoff. ``deliveredMessages`` counts those handoffs and ``deliveredBytes`` sums
-payload bytes, including duplicate deliveries. Divide by the stated observation
-interval for delivered-payload throughput. MQTT/TCP traffic and distinct
-application data are different quantities; the initial measurements do not
-deduplicate QoS 1 deliveries or compute general end-to-end delay.
+What the counts include
+-----------------------
 
-Supported scope
----------------
+``deliveredMessages`` and ``deliveredBytes`` count application handoffs,
+including duplicates. Divide the payload bytes by an explicit observation
+interval to obtain bytes per second. To count distinct readings, supply
+a sample identifier.
 
-The model includes actual MQTT bytes and all three QoS levels. It omits MQTT 5.0,
-MQTT-SN, WebSockets, TLS, broker bridges/clustering, external authentication
-services, durable storage and CPU/disk timing. A configured broker
-``userName``/``password`` pair enables deterministic exact-match admission;
-anonymous access is the default. Credentials on plain TCP are not secure.
-There is no configurable broker capacity model: finite experiments must fit
-host memory. Malformed wire input is rejected at the protocol boundary rather
-than silently acknowledged.
+The model encodes MQTT 3.1.1 over plain TCP. The broker accepts anonymous
+clients by default. If you set :par:`userName` and :par:`password`, the broker
+compares the values directly. Use dummy values. The model omits TLS,
+MQTT 5.0, WebSockets, clustering, durable storage and processor or disk
+timing. Keep queues small enough for available host memory. For UDP
+sensors, see :doc:`ch-mqtt-sn`. For session recovery in the code, see
+:doc:`/developers-guide/ch-mqtt`.

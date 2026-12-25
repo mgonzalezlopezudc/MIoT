@@ -18,3 +18,7 @@ clean:
 
 check: all
 	python3 tests/check-examples.py --mode $(MODE)
+
+.PHONY: docs
+docs:
+	INET_ROOT="$(INET_ROOT)" python3 doc/build.py

@@ -1,0 +1,95 @@
+"""Space out optional components that opp_neddoc draws simultaneously."""
+import re
+import shutil
+
+
+def position(path, **coordinates):
+    """Change display coordinates only in the temporary NED projects."""
+    text = path.read_text()
+    for name, (x, y) in coordinates.items():
+        display = f'@display("p={x},{y}");'
+        pattern = rf'(^ +{name}(?:\[.*?\])?: [^;{{\n]+)(;|\{{[^{{}}]*\}})'
+
+        def place(match):
+            body = match[2]
+            if body == ";":
+                body = "{ " + display + " }"
+            elif '@display("p=' in body:
+                body = re.sub(r'@display\("p=\d+,\d+', f'@display("p={x},{y}', body)
+            else:
+                body = body[:-1] + display + " }"
+            return match[1] + body
+
+        text, count = re.subn(pattern, place, text, flags=re.MULTILINE)
+        if count != 1:
+            raise ValueError(f"Expected one submodule named {name} in {path}")
+    path.write_text(text)
+
+
+def arrange(inet, miot):
+    # The IDE renders the full vector expression even when the vector is empty.
+    position(inet / "networks/base/NetworkBase.ned", pcapRecorder=(145, 55),
+             visualizer=(145, 130), configurator=(145, 205), moduleDump=(145, 280))
+    position(inet / "networks/base/WiredNetworkBase.ned", macForwardingTableConfigurator=(145, 355))
+    position(inet / "networklayer/common/NetworkInterface.ned", pcapRecorder=(145, 75), clock=(145, 180))
+    position(inet / "linklayer/ieee802154/Ieee802154NarrowbandInterface.ned",
+             queue=(330, 75), mac=(475, 75), radio=(475, 180))
+
+    examples = miot / "examples"
+    position(examples / "dtls/DtlsNetwork.ned", client=(340, 200), server=(575, 200))
+    position(examples / "dtls/DtlsScenarioNetwork.ned", scenarioManager=(455, 80))
+    position(examples / "dtls/DtlsRoutedNetwork.ned", client=(325, 200), router=(465, 200), server=(605, 200))
+    position(examples / "mqtt/MqttNetwork.ned", publisher=(345, 95), subscriber=(345, 270),
+             switch=(490, 180), broker=(620, 180), scenarioManager=(490, 350))
+    position(examples / "mqttsn/MqttSnNetwork.ned", sensor=(340, 95), gateway=(340, 270),
+             switch=(480, 180), broker=(620, 95), observer=(620, 270), scenarioManager=(480, 350))
+    position(examples / "mqttsn/MqttSnWirelessNetwork.ned", sensor=(335, 65), gateway=(335, 245),
+             radioMedium=(465, 155), broker=(600, 65), observer=(600, 245))
+    position(examples / "lowpan/LowpanRouteNetwork.ned", mediumLeft=(100, 65), mediumRight=(415, 65),
+             domainLeft=(100, 180), domainRight=(415, 180), node=(260, 180), configurator=(260, 65))
+    position(examples / "lowpan/LowpanNetwork.ned", management=(300, 160))
+    position(examples / "wireless/ieee802154managed/ManagedPan.ned", mobility=(100, 80),
+             nic=(250, 80), app=(400, 80), radioMedium=(250, 60), coordinator=(100, 160), device=(400, 160))
+
+    tests = miot / "tests/networks"
+    position(tests / "mqtt/MqttTestNetwork.ned", publisher=(345, 85), subscriber=(345, 205),
+             observer=(345, 325), switch=(490, 205), broker=(620, 205))
+    position(tests / "mqttsn/MqttSnTestNetwork.ned", sensor=(350, 85), secondSensor=(350, 205),
+             observer=(350, 325), switch=(490, 205), gateway=(630, 85), alternative=(630, 205), broker=(630, 325))
+
+    link = miot / "src/miot/linklayer"
+    position(link / "lowpan/Ieee802154LowpanInterface.ned", lowpan=(355, 65), boundary=(355, 205),
+             queue=(460, 110), mac=(565, 205), radio=(565, 325))
+    position(link / "ieee802154/Ieee802154StandardInterface.ned", lowpan=(340, 65), boundary=(340, 210),
+             queue=(440, 140), bridge=(540, 210), adapter=(675, 210), mac=(675, 340),
+             access=(110, 340), slottedAccess=(255, 340), superframeController=(470, 340),
+             phy=(520, 460), radio=(675, 460))
+
+
+def use_diagram(page, layout):
+    """Transfer the image and hit boxes, preserving the original NED in tooltips and listings."""
+    image = page.stem + "-type.png"
+    if not (layout / image).is_file():
+        return
+    diagram = re.compile(r'<img [^>]+usemap="#type-diagram".*?</map>', re.DOTALL)
+    sizes = re.compile(r'(?:width|height|coords)="[\d,-]+"')
+    text = page.read_text()
+    original = diagram.search(text)
+    if not original:
+        return
+    # A simple type has just an icon and a label. The IDE adds a self-link
+    # below the image, at the offset used for the first child of a compound.
+    if original[0].count("<area ") == 1 and f'href="{page.name}" title=""' in original[0]:
+        label = page.stem.split(".")[-1]
+        icon = original[0].split(' ismap=')[0] + f' alt="{label}"/>'
+        page.write_text(text[:original.start()] + icon + text[original.end():])
+        return
+    updated = diagram.search((layout / page.name).read_text())
+    # Each tooltip starts with the submodule name and type, followed by its source.
+    titles = re.compile(r'<area [^>]*?title="([^"\n]+)')
+    if not updated or titles.findall(original[0]) != titles.findall(updated[0]):
+        raise ValueError(f"Unexpected diagram map in {page.name}")
+    values = iter(sizes.findall(updated[0]))
+    replacement = sizes.sub(lambda _: next(values), original[0])
+    page.write_text(text[:original.start()] + replacement + text[original.end():])
+    shutil.copyfile(layout / image, page.parent / image)

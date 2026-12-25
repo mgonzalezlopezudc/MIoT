@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+  <title id="title">A temperature reading leaves the greenhouse</title>
+  <desc id="desc">The sensor sends 23.5 over a radio link to a gateway. A broker forwards the reading to a display and a recorder.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="1200" height="460" rx="20"/></clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#8fcef5"/><stop offset=".62" stop-color="#f2faf9"/><stop offset="1" stop-color="#ffebba"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1">
+      <stop stop-color="#eaffff"/><stop offset="1" stop-color="#67c6c6"/>
+    </linearGradient>
+    <linearGradient id="grass" x2=".2" y2="1">
+      <stop stop-color="#9dd681"/><stop offset="1" stop-color="#4ca982"/>
+    </linearGradient>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#fbf4df"/><stop offset="1" stop-color="#efd6b1"/>
+    </linearGradient>
+    <g id="tree">
+      <path d="M-5 0L-2-75H5L7 0" fill="#7c7862"/>
+      <path d="M-28-53Q-24-99 0-115Q20-109 28-55Q32-25 0-25Q-31-25-28-53" fill="#36877b"/>
+      <path d="M0-115Q20-109 28-55Q32-25 0-25" fill="#226c6d"/>
+    </g>
+    <g id="plant">
+      <path d="M0 0V-66M0-25L-20-43M0-49L18-60" stroke="#206e54" stroke-width="5" fill="none"/>
+      <path d="M2-55Q-7-91-35-81Q-33-57 2-55M0-15Q16-51 36-39Q34-14 0-15" fill="#198465"/>
+      <path d="M-1-25Q-39-21-40-53Q-13-57-1-25M0-46Q36-53 34-82Q6-82 0-46" fill="#56ab57"/>
+      <circle cx="-11" cy="-38" r="8" fill="#f1753b"/><circle cx="16" cy="-49" r="7" fill="#e75236"/>
+    </g>
+    <g id="rack">
+      <rect width="110" height="32" rx="5" fill="#244563"/><rect x="5" y="4" width="100" height="20" rx="4" fill="#43647f"/>
+      <path d="M14 14h37" stroke="#1b364d" stroke-width="6" stroke-dasharray="4 3"/>
+      <circle cx="90" cy="14" r="4" fill="#5cfbb3"/><circle cx="77" cy="14" r="4" fill="#ffcc5e"/>
+    </g>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" viewBox="0 0 7 6">
+      <path d="M0 0L7 3 0 6 1.4 3Z" fill="#1265bd"/>
+    </marker>
+  </defs>
+  <g clip-path="url(#frame)" font-family="DejaVu Sans, sans-serif" text-anchor="middle" fill="#173955">
+    <rect width="1200" height="460" fill="url(#sky)"/>
+    <circle cx="90" cy="78" r="61" fill="#fff5c9" opacity=".45"/><circle cx="90" cy="78" r="43" fill="#ffe593"/>
+    <path d="M166 90q-3-18 25-18a33 33 0 0 1 62 0q28-3 29 18M829 84q0-24 34-21a44 44 0 0 1 85-3q32-6 44 24" fill="#fff" opacity=".8"/>
+    <path d="M0 227L130 126 237 211 398 110 595 252 780 117 893 207 1130 94 1200 165V385H0" fill="#93bace"/>
+    <path d="M0 204Q134 158 295 255T617 217T919 215T1200 200V413H0" fill="#71b3a5"/>
+    <path d="M0 268Q282 229 535 276Q836 326 1200 236V460H0" fill="url(#grass)"/>
+    <path d="M314 460L618 283H650L537 460M620 460L680 300H700L798 460" fill="#c6e383" opacity=".7"/>
+    <use href="#tree" x="30" y="300"/><use href="#tree" x="497" y="309"/><use href="#tree" x="548" y="323"/>
+    <use href="#tree" x="1168" y="294"/>
+    <!-- A glazed growing house with rows of tomato plants. -->
+    <ellipse cx="249" cy="397" rx="229" ry="17" fill="#307975" opacity=".52"/>
+    <path d="M52 385V216L196 119H336L458 216V385Z" fill="url(#glass)" stroke="#276e81" stroke-width="7"/>
+    <path d="M196 119L339 216H458L336 119Z" fill="#8fcede"/>
+    <path d="M52 216L196 119 339 216Z" fill="#ddf8ff"/>
+    <path d="M52 216H458M339 216V385M196 120V216M270 120L400 216V385M108 216V379M281 216V379" fill="none" stroke="#518ba1" stroke-width="6"/>
+    <path d="M70 282L123 229M84 288L120 252M367 279L414 232" fill="none" stroke="#fff" stroke-width="9" opacity=".62"/>
+    <use href="#plant" x="91" y="373"/><use href="#plant" x="171" y="373"/><use href="#plant" x="255" y="373"/>
+    <use href="#plant" x="333" y="373"/><use href="#plant" x="415" y="373"/>
+    <path d="M47 369H464V395H47Z" fill="#31768b"/><path d="M47 369H464" stroke="#619bb1" stroke-width="8"/>
+    <path d="M172 156H220V198H172Z" fill="#377b8d"/><path d="M176 165H216M176 177H216M176 189H216" stroke="#9cd5d3" stroke-width="5"/>
+    <!-- A sensor and the outdoor gateway. -->
+    <path d="M327 368V201" stroke="#214b69" stroke-width="10"/>
+    <rect x="272" y="209" width="110" height="86" rx="12" fill="#f8ffff" stroke="#25486a" stroke-width="6"/>
+    <rect x="283" y="222" width="88" height="37" rx="6" fill="#203f58"/>
+    <text x="327" y="250" font-size="26" font-weight="bold" fill="#8fffe4">23.5</text>
+    <circle cx="294" cy="277" r="6" fill="#08b88f"/><path d="M313 277H366" stroke="#7ca0ab" stroke-width="9" stroke-dasharray="4 4"/>
+    <path d="M359 206V158" stroke="#193d60" stroke-width="7" stroke-linecap="round"/>
+    <g stroke="#1265bd" fill="none" stroke-width="5" stroke-linecap="round">
+      <path d="M372 142Q391 150 384 169M380 127Q410 139 399 170M388 112Q431 129 415 174"/>
+      <path d="M421 125Q501 80 582 135" stroke-dasharray="8 11" marker-end="url(#arrow)"/>
+    </g>
+    <rect x="423" y="42" width="167" height="43" rx="21" fill="#fff"/>
+    <text x="506" y="71" font-size="23" font-weight="bold">MQTT-SN</text>
+    <ellipse cx="601" cy="399" rx="66" ry="12" fill="#488a73"/>
+    <path d="M600 395V214" stroke="#455d71" stroke-width="19"/><path d="M597 396V240" stroke="#879aab" stroke-width="6"/>
+    <path d="M600 205V134" stroke="#244563" stroke-width="9" stroke-linecap="round"/>
+    <rect x="548" y="190" width="105" height="95" rx="10" fill="#f0fafc" stroke="#25486a" stroke-width="6"/>
+    <rect x="562" y="205" width="78" height="37" rx="5" fill="#347692"/>
+    <path d="M572 223h55" stroke="#99d4e4" stroke-width="12" stroke-dasharray="4 5"/>
+    <circle cx="578" cy="263" r="6" fill="#09ba92"/><circle cx="600" cy="263" r="6" fill="#f3a229"/>
+    <rect x="536" y="293" width="130" height="39" rx="12" fill="#fff" opacity=".95"/>
+    <text x="601" y="321" font-size="22" font-weight="bold">Gateway</text>
+    <!-- Cutaway of the station with the broker and two local subscribers. -->
+    <path d="M743 386V155H1143V386Z" fill="url(#wall)" stroke="#9a7156" stroke-width="5"/>
+    <path d="M717 162L757 101H1125L1164 162Z" fill="#295170"/><path d="M721 157H1159" stroke="#477799" stroke-width="12"/>
+    <path d="M730 386H1156" stroke="#4b667a" stroke-width="22"/>
+    <g stroke="#1265bd" stroke-width="5" fill="none" marker-end="url(#arrow)">
+      <path d="M655 236H785"/><path d="M908 255H951V221H986"/><path d="M951 255V320H986"/>
+    </g>
+    <rect x="667" y="187" width="95" height="37" rx="12" fill="#fff" opacity=".95"/>
+    <text x="714" y="214" font-size="21" font-weight="bold">MQTT</text>
+    <use href="#rack" x="796" y="200"/><use href="#rack" x="796" y="235"/><use href="#rack" x="796" y="270"/>
+    <text x="851" y="339" font-size="23" font-weight="bold">Broker</text>
+    <path d="M1055 246V264M1020 266H1090" stroke="#32546b" stroke-width="9"/>
+    <rect x="997" y="183" width="120" height="67" rx="8" fill="#173955" stroke="#476982" stroke-width="6"/>
+    <text x="1057" y="229" fill="#9ef8e2" font-size="33" font-weight="bold">23.5</text>
+    <rect x="997" y="292" width="120" height="67" rx="6" fill="#f6fcff" stroke="#476982" stroke-width="5"/>
+    <path d="M1009 337L1026 323 1045 330 1064 305 1082 320 1104 309" fill="none" stroke="#0a947e" stroke-width="5"/>
+    <path d="M1009 347H1104" stroke="#9cbacb" stroke-width="3"/>
+  </g>
+</svg>

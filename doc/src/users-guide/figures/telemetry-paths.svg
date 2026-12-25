@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="293" viewBox="0 0 900 293" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
+  <title id="title">Two ways to get a reading</title>
+  <rect x="0" y="0" width="900" height="293" rx="18" fill="#f7faff"/>
+  <rect x="16" y="16" width="868" height="121" rx="12" fill="#dfefff"/>
+  <rect x="16" y="152" width="868" height="125" rx="12" fill="#d9f5ed"/>
+  <text x="126" y="86" font-size="23" fill="#225d9e" font-weight="bold">Client</text>
+  <text x="774" y="86" font-size="23" fill="#225d9e" font-weight="bold">Server</text>
+  <path d="M196 67L690 67" stroke="#225d9e" stroke-width="3.8"/><path d="M690 59L704 67 690 75Z" fill="#225d9e"/><text x="450" y="57" font-size="21" fill="#225d9e" font-weight="bold">GET /sensors/temp</text>
+  <path d="M704 118L210 118" stroke="#225d9e" stroke-width="3.8"/><path d="M210 110L196 118 210 126Z" fill="#225d9e"/><text x="450" y="108" font-size="21" fill="#225d9e" font-weight="bold">21C</text>
+  <text x="114" y="228" font-size="23" fill="#087961" font-weight="bold">Publisher</text>
+  <text x="450" y="228" font-size="23" fill="#087961" font-weight="bold">Broker</text>
+  <text x="774" y="228" font-size="23" fill="#087961" font-weight="bold">Subscriber</text>
+  <path d="M196 222L367 222" stroke="#087961" stroke-width="3.8"/><path d="M367 214L381 222 367 230Z" fill="#087961"/><text x="288.5" y="212" font-size="21" fill="#087961" font-weight="bold">23.5</text>
+  <path d="M517 222L673 222" stroke="#087961" stroke-width="3.8"/><path d="M673 214L687 222 673 230Z" fill="#087961"/><text x="602" y="212" font-size="21" fill="#087961" font-weight="bold">23.5</text>
+  <text x="450" y="260" font-size="20" fill="#087961">Topic   sensor/temperature</text>
+</svg>

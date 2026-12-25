@@ -1,168 +1,137 @@
-Datagram Transport Layer Security
-================================
+Datagram Transport Layer Security (DTLS)
+========================================
 
-The DTLS model runs over ordinary UDP/IP in a host application slot. It models
-handshake messages, cookie validation, fragmentation, recovery, record numbering,
-application datagrams and closure. DTLS 1.3 is the default. Optional capabilities
-are disabled unless explicitly configured.
+.. figure:: figures/dtls-record.svg
+   :alt: The DTLS peers establish one association and use it to carry a series of application datagrams over UDP.
+   :width: 100%
 
-Model fidelity
---------------
+A sensor sends a sample every half second. Does it have to negotiate
+a new connection for every reading? The client and server first exchange
+handshake messages to establish an **association**, the state they
+keep for a conversation. They can then carry many samples in separate
+DTLS **records** over UDP.
 
-Cryptography follows INET's IPsec abstraction: an ``EncryptedChunk`` retains
-logical content while accounting for expansion and directional processing time.
-There is no actual AEAD, key derivation, signature or certificate-chain validation.
-Compatible identity labels represent modeled authentication success. These models
-measure simulated traffic and timing; they do not establish security or hardware
-performance. Use declared UDP checksums and Ethernet FCS. Exporting arbitrary
-protected packets as real ciphertext bytes is unsupported.
+Measure setup and delivery separately
+-------------------------------------
 
-The default profile uses AES-128-GCM/SHA-256 with X25519 and external PSK, or
-modeled ECDSA certificate authentication when ``profile = "certificate"``.
-DTLS 1.3 additionally supports the finite AES-256-GCM/SHA-384 and
-ChaCha20-Poly1305/SHA-256 profiles, P-256 key shares and modeled RSA-PSS signatures.
-Select preferences through ``cipherSuites``, ``keyExchangeGroups`` and
-``signatureSchemes``. Certificate/signature bodies remain sized placeholders.
-Algorithm-specific delay parameters inherit the generic directional costs unless
-explicitly set. Their values are simulation inputs, not measured algorithm speeds.
-The configured external PSK uses SHA-256; select the certificate profile for the
-AES-256/SHA-384 demonstration rather than combining it with that PSK.
+From the repository root with MIoT active, run the two-host example.
 
-Composition and application API
--------------------------------
+.. code-block:: bash
 
-``DtlsApp`` composes a generic source/sink, ``DtlsSocketIo`` and a replaceable
-``IDtls`` engine. Existing host UDP/IP modules carry its packets; hosts need no
-additional transport submodule. The default adapter sends client source packets
-to the current association and delivers received packets to its sink. Applications
-that need multiple handles or finer admission policy should use ``DtlsSocket``
-with their own callback implementation.
+   cd examples/dtls
+   miot --release -u Cmdenv -c Basic -r 0
 
-``open`` returns a stable association handle or zero when admission fails.
-Packets passed to ``send`` or ``sendEarly`` transfer ownership to the engine,
-including refusal paths. Normal ``send`` waits for establishment as necessary;
-application datagrams retain UDP loss semantics. A later ``sendError`` identifies
-the refused packet. It does not imply association failure. Keep callbacks alive
-through the terminal ``error``/``closed`` sequence, and handle synchronous callbacks
-when configured service cost is zero. Application callbacks may close a handle.
+The first 128-byte sample becomes ready at 100 ms. In ten seconds
+the client produces 20 samples. Look at ``server.app[0].dtls`` for
+one ``associationEstablished:count`` and 20 ``packetReceived:count``.
+The establishment time describes setup. The receive count describes
+application data. Handshake messages can be retried. Once the association
+is ready, a lost application datagram still leaves a gap.
 
-Custom callbacks must implement ``earlyDataArrived``, ``earlyDataStatus``,
-``pathChanged``, ``authenticationResult`` and ``maximumDatagramSizeChanged`` in
-addition to the original association callbacks. Early delivery requires an
-explicit application policy; ordinary data must not silently stand in for it.
-For dynamic budgets, query ``getMaximumDatagramSize`` after establishment and
-consume budget-change callbacks. Zero means that application output is currently
-unavailable. A queued datagram may become too large after a path change and receive
-``sendError``; the engine never splits an application datagram into DTLS messages.
+What does the model represent?
+------------------------------
 
-Session and early-data policy
------------------------------
+MIoT models message exchanges, record lengths, fragmentation, recovery,
+processing queues and closure. **The simulation provides no encryption
+or authentication.** Identity labels stand in for verification.
+Certificate and signature sizes affect traffic. The model performs
+no key derivation, real signatures or certificate-chain validation.
 
-Enable ``resumptionEnabled`` to issue and cache modeled opaque tickets. The store
-is bounded by ``maxSessions`` and ``ticketLifetime`` and is cleared by engine
-stop/crash. Normal association close preserves eligible sessions. ``open`` with
-resume intent falls back to a full handshake when no compatible live entry exists;
-``isResumed`` reports the actual outcome. Tickets are stateful simulated identities,
-not stateless encrypted credentials.
+The default uses INET's ``EncryptedChunk`` to keep logical content
+alongside the modeled expansion. Use declared UDP checksums and Ethernet
+frame checks with this representation. For a link that needs actual
+bytes, such as the :doc:`native radio <ch-6lowpan>`, set
+``serializeRecords = true`` at both peers. The simulation bytes contain
+visible content and a model-specific tag. They cannot serve as ciphertext
+for a real peer.
 
-DTLS 1.3 early data additionally requires ``earlyDataEnabled``, a compatible unused
-saved allowance, explicit ``DtlsOpenOptions::offerEarlyData`` and ``sendEarly``.
-The application receives a separate early status and delivery callback. Cookie
-retry rejects early data. The acceptance example therefore deliberately disables
-the server cookie policy. Rejected early data is never replayed automatically as
-ordinary data. The bounded ticket store models one-use admission; it cannot prove
-cryptographic anti-replay or security across independent servers.
+Choose a handshake
+------------------
 
-Connection IDs, migration and authentication
---------------------------------------------
+:download:`omnetpp.ini </examples/dtls/omnetpp.ini>` selects the endpoint
+profiles. By default the endpoints use version 1.3, a pre-shared key
+(PSK) profile and a cookie. The cookie asks the client to return a
+value supplied by the server before the exchange proceeds.
 
-``connectionIdEnabled`` negotiates eight-byte local receive IDs. Setting
-``receiveConnectionId = false`` offers an empty receive ID; directional overhead
-then differs. DTLS 1.3 can request/provide spare IDs and activate one through the
-socket API. DTLS 1.2 uses a static negotiated CID and refuses those update APIs.
+* ``Certificate`` replaces the PSK profile with certificate messages.
+  ``Fragmentation`` raises :par:`certificateBytes` to 8192 B and lowers
+  :par:`udpPayloadLimit` to 500 B. A handshake message now needs several
+  datagrams. ``LossyHandshake`` adds link errors. Compare
+  ``handshakeRetransmission:count`` with application deliveries.
+* ``Legacy`` sets ``versions = "1.2"`` at both ends. In ``MixedVersions``
+  the client offers ``"1.3 1.2"`` and the server accepts only 1.2.
+  Peers prefer 1.3 when both support it. A timeout alone never selects
+  an older version.
+* ``DeferredAuthentication`` asks the client for a certificate after
+  establishment. Enable :par:`postHandshakeAuthEnabled` at both ends.
+  Only one request can be active. This option requires 1.3.
 
-Migration requires ``migrationEnabled``, negotiated nonempty CIDs and heartbeat
-permission. ``migrateLocal`` selects an owned local address/interface;
-``rebindLocalPort`` replaces the actual client UDP socket and is restricted to one
-association without a listener. DTLS 1.3 local moves require a spare peer CID.
-The destination changes only after a fresh correlated heartbeat response. A
-successful move preserves the association handle. A failed rebind validation
-terminates that handle because the old socket has been replaced. This is modeled
-heartbeat validation, not RFC 9853 or cryptographic path authentication.
+Keep the application workload fixed when comparing delay. In
+``ProcessingCost`` a new packet arrives every millisecond while output
+protection alone takes 2 ms. Work accumulates in the output queue and
+some is still waiting at the cutoff. The example changes both the load
+and the service time relative to ``Basic``. The separate input and
+output costs are simulation parameters. A hardware comparison needs
+measured values for the target device.
 
-``postHandshakeAuthEnabled`` lets a DTLS 1.3 server request a client certificate
-later using ``requestClientAuthentication``. One request may be active. Query
-``getPeerAuthentication`` for its current modeled snapshot. Tickets preserve the
-snapshot at issuance; later authentication does not retroactively rewrite them.
-DTLS 1.2 refuses this API and refuses renegotiation with no_renegotiation.
+Reconnect or change address?
+----------------------------
 
-Path budgets and record service
---------------------------------
+In ``Reconnect`` the client closes at 2 s and opens again at 2.5 s.
+The endpoints keep a **ticket**, a reference to saved session state.
+With :par:`resumptionEnabled`, a compatible live ticket can shorten
+the second handshake. The endpoints establish twice. Expired tickets
+or a missing entry lead to a full handshake. :par:`ticketLifetime`
+and :par:`maxSessions` bound the store. Stopping or crashing the engine
+clears it.
 
-``pathMtuDiscoveryEnabled`` uses heartbeat to confirm a directional UDP budget.
-The configured ``pathMtuBase`` defaults to 512 bytes: this is an explicit small-MTU
-simulation departure from RFC 8899's IPv4/IPv6 bases. Search increases in 128-byte
-steps with three actual attempts per size, exponentially spaced from
-``pathMtuProbeTimeout``. Confirmation and upward search have separate intervals.
-Typed ICMP quotations are correlated with the current probe; truncated, raw,
-stale or ordinary-application quotes do not change the budget. ICMP is not
-authenticated. Migration resets confirmation to the base. Unconfirmed/error paths
-may suspend application output while retaining small control exchanges.
+``EarlyData`` offers one 32-byte datagram during resumption. It requires
+version 1.3, an unused allowance, explicit sender and receiver choices
+and :par:`earlyDataEnabled`. The example disables the cookie requirement
+because a cookie retry rejects early data. The application decides what
+to do after rejection. MIoT never resends it automatically.
 
-Startup rejects a base that cannot carry a heartbeat for every allowed version
-and the configured CID profile. A mixed-version offer therefore needs room for
-legacy expansion even if a particular peer later selects 1.3. Negotiated peer
-CID lengths are checked again by the association.
+In ``Migration`` the client changes its local UDP port to 44001 at 2 s.
+The peers use **connection IDs** (CIDs) to recognize the association
+and a heartbeat exchange to check the new path. Look for one
+establishment per endpoint. Version 1.3 needs a spare peer ID for the
+local move. ``LegacyMigration`` uses static negotiated IDs in version
+1.2. A failed port change ends the association because the adapter
+has already replaced the old socket.
 
-DTLS 1.3 record overhead is 22 bytes plus an outgoing CID. DTLS 1.2 uses 37 bytes
-without CID, or 38 plus the CID length, including its explicit nonce and inner
-content type. No-padding application limits are 16384 bytes normally and 16383
-for legacy CID records. The query also applies the current UDP budget. Discovery
-sets the existing don't-fragment request. In this checkout, explicit interface
-selection for IPv6 emits Ethernet broadcasts, which can suppress ICMPv6 feedback;
-loss-based confirmation remains conservative in that case.
+How much can the application send?
+----------------------------------
 
-Input and output have independent service queues. Zero-cost work can finish
-synchronously; positive costs schedule completion. Retransmissions use fresh
-record numbers and retain logical handshake content without charging its service
-twice. A stalled peer does not occupy the shared processor while waiting for credit
-or a control response. Application data is never made reliable by handshake retry.
+The **maximum transmission unit (MTU)** limits the IP packet size on
+a link. In ``PathMtu`` the router's interface toward the server has an
+MTU of 828 bytes. Subtract 20 bytes for IPv4 and eight for UDP. The resulting 800
+bytes must hold both the record overhead and the application data.
 
-Legacy version selection
-------------------------
+.. list-table:: Space used by one modeled application record without padding
+   :header-rows: 1
 
-Set ``versions = "1.2"`` or ``"1.3 1.2"`` to permit legacy operation. A dual offer
-prefers 1.3; a timeout never triggers fallback. Legacy profiles are fixed
-PSK-AES-128-GCM/SHA-256 or ECDHE-ECDSA-AES-128-GCM/SHA-256 with P-256/ECDSA.
-Legacy records use full numbers, HelloVerifyRequest cookies, CCS and whole-flight
-retry. The final sender retains its response for 240 seconds independently of the
-120-second default handshake deadline. With resumption enabled,
-``dtls12SessionTicketsEnabled = false`` selects session-ID-only operation;
-otherwise opaque tickets are permitted. Each resumed association negotiates fresh
-CIDs. Early data, KeyUpdate, deferred authentication and dynamic CID updates are
-unavailable in 1.2. Reaching its configured record-use bound fails the association
-rather than invoking KeyUpdate.
+   * - Version
+     - No CID
+     - With an 8-byte outgoing CID
+   * - DTLS 1.3
+     - 22 B
+     - 30 B
+   * - DTLS 1.2
+     - 37 B
+     - 46 B
 
-Lifecycle, scenarios and observation
------------------------------------
+The :doc:`path experiment </showcases/dtls/doc/index>` shows the client
+confirm a **770-byte** limit. Each direction has its own limit. An endpoint
+can offer an empty receive ID with ``receiveConnectionId = false``.
 
-Graceful close attempts one close_notify and completes without reliable peer
-notification. A deadline bounds delayed processing. Crash cancels work without
-sending an alert; restart binds a fresh socket. Observe establishment, failure,
-record overhead, retransmission and processing signals together with source/sink
-statistics. Observers publish completed facts and do not drive protocol decisions.
+With :par:`pathMtuDiscoveryEnabled`, heartbeat probes start at a
+configured base of 512 UDP bytes and search upward in 128-byte steps.
+This small base is a simulation choice. The sender allows three attempts
+per size with increasing waits from :par:`pathMtuProbeTimeout`.
+Successful migration resets confirmation to the base. A smaller budget
+can cause a queued datagram to be refused. DTLS leaves application
+segmentation to the sender.
 
-``DtlsSocketIo`` implements ScenarioManager's ``IScriptable`` contract for opt-in
-application actions: ``close-dtls``, ``open-dtls`` (optional ``early="true"``),
-``send-early-dtls`` (a 32-byte demonstration datagram), ``request-dtls-cid``,
-``rebind-dtls`` (required integer ``port``) and ``authenticate-dtls``. Reopen uses
-its ``resumeSession`` preference. Commands act on the current client handle or
-latest accepted server handle and require an operating adapter. Use a custom
-application for multiple independently controlled server associations.
-
-``examples/dtls`` includes standalone configurations and a fixed-seed verifier
-for all sixteen demonstrations. Its README also gives the asserting routed
-MTU-change fixture command. Those deterministic checks demonstrate selected
-outcomes; protocol tests and their reviewer documents state the wider behavior
-coverage and limits. No stored statistical or fingerprint baseline is refreshed
-by the example verifier.
+For an application using this transport, see :doc:`ch-coap`. For callback
+ownership, path changes and version-specific limits, see
+:doc:`/developers-guide/ch-dtls`.

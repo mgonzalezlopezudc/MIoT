@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="304" viewBox="0 0 900 304" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
+  <title id="title">Two ways to collect a reply</title>
+  <rect x="0" y="0" width="900" height="304" rx="18" fill="#f7faff"/>
+  <rect x="16" y="15" width="426" height="274" rx="12" fill="#dfefff"/>
+  <text x="229" y="54" font-size="24" fill="#225d9e" font-weight="bold">Poll</text>
+  <text x="84" y="95" font-size="20" fill="#274460">Device</text>
+  <text x="359" y="95" font-size="20" fill="#274460">Coordinator</text>
+  <path d="M84 108L84 268" stroke="#95aec4" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M359 108L359 268" stroke="#95aec4" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="458" y="15" width="426" height="274" rx="12" fill="#d9f5ed"/>
+  <text x="671" y="54" font-size="24" fill="#087961" font-weight="bold">ReservedSlots</text>
+  <text x="526" y="95" font-size="20" fill="#274460">Device</text>
+  <text x="801" y="95" font-size="20" fill="#274460">Coordinator</text>
+  <path d="M526 108L526 268" stroke="#95aec4" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M801 108L801 268" stroke="#95aec4" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M84 150L345 150" stroke="#225d9e" stroke-width="3.8"/><path d="M345 142L359 150 345 158Z" fill="#225d9e"/><text x="221.5" y="140" font-size="20" fill="#225d9e" font-weight="bold">Data</text>
+  <path d="M84 207L345 207" stroke="#7553aa" stroke-width="3.8"/><path d="M345 199L359 207 345 215Z" fill="#7553aa"/><text x="221.5" y="197" font-size="20" fill="#7553aa" font-weight="bold">Poll</text>
+  <path d="M359 264L98 264" stroke="#225d9e" stroke-width="3.8"/><path d="M98 256L84 264 98 272Z" fill="#225d9e"/><text x="221.5" y="254" font-size="20" fill="#225d9e" font-weight="bold">Reply</text>
+  <rect x="528" y="118" width="270" height="66" rx="6" fill="#fff"/>
+  <rect x="528" y="205" width="270" height="66" rx="6" fill="#fff"/>
+  <path d="M528 169L784 169" stroke="#087961" stroke-width="3.8"/><path d="M784 161L798 169 784 177Z" fill="#087961"/><text x="663" y="159" font-size="19" fill="#087961" font-weight="bold">Transmit allocation</text>
+  <path d="M798 256L542 256" stroke="#087961" stroke-width="3.8"/><path d="M542 248L528 256 542 264Z" fill="#087961"/><text x="663" y="246" font-size="19" fill="#087961" font-weight="bold">Receive allocation</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="283" viewBox="0 0 900 283" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
+  <title id="title">The error burst and the second publication</title>
+  <rect x="0" y="0" width="900" height="283" rx="18" fill="#f7faff"/>
+  <rect x="205" y="55" width="390" height="174" rx="8" fill="#ffe5e2"/>
+  <text x="400" y="82" font-size="21" fill="#b43c43" font-weight="bold">Outgoing link errors</text>
+  <path d="M107 125L802 125" stroke="#274460" stroke-width="3"/>
+  <path d="M107 204L802 204" stroke="#274460" stroke-width="3"/>
+  <text x="104" y="114" font-size="20" fill="#225d9e" font-weight="bold">ClearLink</text>
+  <text x="116" y="193" font-size="20" fill="#087961" font-weight="bold">ErrorBurst</text>
+  <path d="M205 93L205 233" stroke="#a4b8ca" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="205" y="257" font-size="19" fill="#274460">1.15 s</text>
+  <path d="M400 93L400 233" stroke="#a4b8ca" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="400" y="257" font-size="19" fill="#274460">1.25 s</text>
+  <path d="M595 93L595 233" stroke="#a4b8ca" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="595" y="257" font-size="19" fill="#274460">1.35 s</text>
+  <path d="M790 93L790 233" stroke="#a4b8ca" stroke-width="1" stroke-dasharray="6 6"/>
+  <text x="790" y="257" font-size="19" fill="#274460">1.45 s</text>
+  <circle cx="326" cy="125" r="9" fill="#225d9e"/>
+  <text x="326" y="112" font-size="20" fill="#225d9e" font-weight="bold">Send</text>
+  <path d="M318 196L334 212" stroke="#b43c43" stroke-width="5"/>
+  <path d="M318 212L334 196" stroke="#b43c43" stroke-width="5"/>
+  <text x="326" y="190" font-size="20" fill="#b43c43" font-weight="bold">Lost</text>
+  <circle cx="716" cy="204" r="9" fill="#087961"/>
+  <text x="716" y="190" font-size="20" fill="#087961" font-weight="bold">Retry</text>
+  <path d="M343 166L687 166" stroke="#7553aa" stroke-width="3.8"/><path d="M687 158L701 166 687 174Z" fill="#7553aa"/>
+  <text x="519" y="155" font-size="22" fill="#7553aa" font-weight="bold">200 ms</text>
+  <text x="450" y="35" font-size="23" fill="#274460" font-weight="bold">Time at the sensor</text>
+</svg>

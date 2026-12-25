@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 144" width="180" height="144">
+  <title>MIoT</title>
+  <defs>
+    <linearGradient id="wave" x2="0.8" y2="1">
+      <stop stop-color="#16cbb5"/><stop offset="1" stop-color="#1261d7"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#wave)" stroke-width="12" stroke-linecap="round" fill="none">
+    <path d="M37 68a53 53 0 0 1 106 0M59 68a31 31 0 0 1 62 0"/>
+    <path d="M90 69v29m-7-21L43 110m54-33 40 33"/>
+  </g>
+  <circle cx="90" cy="68" r="13" fill="#ffb332" stroke="#1469cc" stroke-width="5"/>
+  <g fill="#f3ffff" stroke="#1261d7" stroke-width="7">
+    <circle cx="36" cy="116" r="13"/><circle cx="144" cy="116" r="13"/>
+  </g>
+  <rect x="73" y="98" width="34" height="34" rx="8" fill="#16b499" stroke="#1261d7" stroke-width="6"/>
+</svg>

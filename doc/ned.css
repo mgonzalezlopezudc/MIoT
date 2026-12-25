@@ -1,0 +1,36 @@
+/* Keep the return link above the NED generator's absolutely positioned tree. */
+.drawer > a {
+    padding: 8px 12px;
+    font-weight: bold;
+}
+
+#side-nav {
+    top: 40px;
+    height: calc(100% - 40px);
+}
+
+/* The generator pins the tree open at high zoom. On narrow screens the
+   drawer needs to move completely off the page, even after a resize. */
+@media screen and (max-width: 700px) {
+    .mdl-layout__drawer {
+        max-width: 90vw;
+        transform: translateX(-101%) !important;
+    }
+
+    .mdl-layout__drawer.is-visible {
+        transform: translateX(0) !important;
+    }
+
+    .mdl-layout--fixed-drawer > .mdl-layout__content {
+        margin-left: 0 !important;
+    }
+
+    .mdl-layout__obfuscator,
+    .mdl-layout__drawer-button {
+        display: block !important;
+    }
+
+    .mdl-layout__header-row {
+        padding-left: 56px !important;
+    }
+}

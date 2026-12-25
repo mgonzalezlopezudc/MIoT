@@ -8,3 +8,4 @@
 **/.miot-test.*
 *.anf.bak
 .venv/
+/doc/_build/

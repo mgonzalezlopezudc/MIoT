@@ -1,0 +1,77 @@
+IEEE 802.15.4 services and the radio
+====================================
+
+.. figure:: figures/dev-mac.svg
+   :width: 100%
+   :alt: A device submits a DATA request. Its MAC reports admission immediately and confirms the outcome later. The other MAC indicates received data to its client.
+
+When :cpp:`submitData()` returns ``ACCEPTED``, which counter should
+increase? The MAC has taken responsibility for a request. The sender
+still needs its **confirmation**, and the peer learns of a reception
+through a separate **indication**. The
+:doc:`polling experiment </showcases/ieee802154/doc/index>` uses both
+callbacks.
+
+Connect the service clients
+---------------------------
+
+Read :download:`ManagedPan.ned </examples/wireless/ieee802154managed/ManagedPan.ned>`
+alongside ``applications/ieee802154/Ieee802154ManagementApp.cc``.
+The application's ``serviceModule`` points at ``^.nic.mac``.
+The MAC's ``clientModule`` and ``managementClientModule`` point
+back to the application. The two roles share a module in this
+example. Their operations use C++ calls, so tracing gates alone
+misses the requests.
+
+:ned:`Ieee802154StandardInterface` combines the MAC with an access
+provider and :ned:`Ieee802154PhyService`. The latter handles physical
+layer requests through the radio. Enabling the superframe adds a
+controller for the schedule and a slotted access provider.
+The application chooses which service to ask for. The MAC and
+providers decide when the operation can take place.
+
+Trace a reply
+-------------
+
+1. :cpp:`handleScanConfirm()` and :cpp:`associateSelectedPan()` lead
+   to an association request. The coordinator handles the indication
+   and submits its response.
+2. On the device, :cpp:`handleAssociateConfirm()` checks the result
+   and association status. For ordinary data, :cpp:`sendData()`
+   creates a packet with the cycle number and ``0x42``. A refused
+   submission leaves the packet with the caller, which deletes it.
+3. The coordinator's :cpp:`handleDataIndication()` takes the received
+   packet and prepares a reply. For indirect transmission the reply
+   waits at the coordinator. The device schedules a poll in
+   :cpp:`handleDataConfirm()`. Poll confirmation triggers disassociation.
+4. With reserved slots, :cpp:`handleGtsConfirm()` requests a receive
+   allocation after the transmit allocation. The device submits DATA
+   after the grants and leaves on receiving the reply. In either
+   configuration :cpp:`handleDisassociateConfirm()` completes the cycle.
+
+Inspect ``confirmedMsdus`` on the sender and ``receivedMsdus`` on
+the receiver. For an unacknowledged transmission in ``Enhanced``
+the sender lacks a link acknowledgement even if its own transmission
+completed.
+
+Share the MAC with IPv6
+-----------------------
+
+In ``AssociatedGateway`` the management application still handles the
+join. Its :par:`dataAdapterModule` points at
+:ned:`Ieee802154MacServiceAdapter`. Both use the adapter's request ID
+allocator. Once associated, the device enables reception while idle
+and delegates DATA callbacks to the adapter.
+
+:cpp:`LowpanManagedMac` keeps the original queued fragment for completion
+and sends a copy through the adapter. The copy carries an
+:msg:`Ieee802154MacDataReq` and a delivery deadline. If the MAC is
+busy, the bridge tries admission again after 320 µs or reaches the
+deadline first. This wait is distinct from a link retry after a
+transmission failure.
+
+At reception the adapter clears sender-local tags. The bridge checks
+the decoded addresses, PAN and frame profile before creating
+:msg:`LowpanAddressInd`. To diagnose a missing datagram, continue at
+:doc:`ch-6lowpan`. Use ``tests/module/Ieee802154ReceiveMetadata.test``
+when changing the receive boundary.

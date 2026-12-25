@@ -1,4 +1,13 @@
-# MIoT
+# MIoT – Internet of Things Simulator
+
+How long does a sensor take to answer its first request? What happens to a
+reading while the subscriber is offline? Follow both exchanges in the
+[CoAP response](https://mgonzalezlopezudc.github.io/MIoT/showcases/coap/doc/index.html)
+and [MQTT reconnect](https://mgonzalezlopezudc.github.io/MIoT/showcases/mqtt/doc/index.html)
+showcases.
+
+Read the [MIoT documentation](https://mgonzalezlopezudc.github.io/MIoT/)
+or [build it locally](doc/README.md).
 
 MIoT is a library of Internet of Things simulation models for **INET 4.8.0** and
 **OMNeT++ 6.5.0**. It builds against a separate, unmodified INET installation.
