@@ -90,6 +90,29 @@ to start a fresh preview.
   reference introductions, edit [the NED title page](../src/miot/miot-index.ned)
   and [the C++ main page](mainpage.dox). The build replaces the generated HTML.
 
+## Capturing a page in Chromium
+
+For a repeatable screenshot, run `doc/find-playwright` from the repository
+root. It lists Python interpreters with a Playwright package in the local
+documentation environment, `.venv` or a sibling project's documentation
+environment. The search only checks these paths and runs none of the
+interpreters. Choose a trusted installation, or install Playwright once
+in the documentation environment you created above.
+
+```bash
+doc/_build/venv/bin/python -m pip install playwright
+doc/_build/venv/bin/python -m playwright install --only-shell chromium
+```
+
+Set `browser_python` to the interpreter you chose. With the local server
+running on port 8000, capture the CoAP chapter at phone width.
+
+```bash
+browser_python=doc/_build/venv/bin/python
+"$browser_python" -m playwright screenshot --viewport-size 390,844 \
+    http://localhost:8000/users-guide/ch-coap.html doc/_build/coap-mobile.png
+```
+
 ## Adding a diagram
 
 Give the reader a question to follow through the drawing. In the
