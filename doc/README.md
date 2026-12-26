@@ -86,8 +86,11 @@ Give the reader a question to follow through the drawing. In the
 shows an empty acknowledgement. The [exchange diagram](src/users-guide/figures/coap-identifiers.svg)
 then lets the reader match the two message IDs and the token.
 
-Keep the editable SVG beside its chapter in `figures/`. The opening
-illustrations use a 900 × 300 view box. Reuse the
+For each user guide chapter, keep the opening landscape and its exact
+generation prompt together in [figures/landscapes](src/users-guide/figures/landscapes/).
+Use a 2:1 PNG and matching filenames such as `coap.png` and `coap.prompt.txt`.
+
+Keep editable SVG diagrams beside the chapter in `figures/`. Reuse the
 [device icons](../images/README.md) for sensors and actuators and
 the [vector icons](src/icons/) for roles such as the broker and gateway.
 Use a relative path from the diagram, for example

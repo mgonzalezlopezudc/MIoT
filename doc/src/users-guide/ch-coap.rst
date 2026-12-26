@@ -1,8 +1,8 @@
 Constrained Application Protocol (CoAP)
 =======================================
 
-.. figure:: figures/openings/separate.svg
-   :alt: An empty acknowledgement stops retries while the sensor prepares a temperature response.
+.. figure:: figures/landscapes/coap.png
+   :alt: A green light confirms that the orchard sensor received the request. The controller’s display is still blank.
    :align: center
    :width: 100%
 

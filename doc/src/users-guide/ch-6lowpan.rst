@@ -1,8 +1,8 @@
 IPv6 over low-power radio (6LoWPAN)
 ===================================
 
-.. figure:: figures/openings/datagram.svg
-   :alt: A full-header IPv6 echo request occupies fourteen fragments. The receiver reconstructs one 1,280-byte datagram.
+.. figure:: figures/landscapes/6lowpan.png
+   :alt: A river gauge sends a fragmented packet across two radio networks via a router at the footbridge.
    :align: center
    :width: 100%
 

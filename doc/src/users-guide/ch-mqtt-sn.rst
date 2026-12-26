@@ -1,8 +1,8 @@
 MQTT-SN sensor messaging
 ========================
 
-.. figure:: figures/openings/sleep.svg
-   :alt: The gateway saves a command and delivers the byte 01 after the sleeping sensor polls.
+.. figure:: figures/landscapes/mqtt-sn.png
+   :alt: A command from the farmhouse waits at a solar-powered gateway while a vineyard sensor sleeps.
    :align: center
    :width: 100%
 
