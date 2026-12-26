@@ -35,6 +35,9 @@ Play two runs together and step through the messages that explain a
 missed fire alarm, a mistimed light show or the extra warning a town
 gets before a flood.
 
+* **Check a remote site.** Compare a leak warning, a refrigerator
+  alarm and a morning collection list in :doc:`LoRaWAN in the field
+  <showcases/lorawan/doc/index>`.
 * **Read a sensor.** The server receives a request before the value
   is ready. See :doc:`which reply carries the temperature
   <showcases/coap/doc/index>`. Then calculate :doc:`how much room
@@ -77,6 +80,7 @@ to repeat it. To change how an endpoint handles a message, start with
    :maxdepth: 4
 
    showcases/applications/index
+   showcases/lorawan/doc/index
    showcases/coap/doc/index
    showcases/dtls/doc/index
    showcases/mqtt/doc/index

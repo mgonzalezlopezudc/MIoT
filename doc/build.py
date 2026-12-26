@@ -154,6 +154,8 @@ def build_manual(work, source, api):
                           str(source), str(result)])
     if status:
         return status
+    field = Path("showcases/lorawan/replay")
+    shutil.copytree(source / field, result / field, dirs_exist_ok=True)
     replay = Path("showcases/applications/replay")
     if (result / replay).exists():
         shutil.rmtree(result / replay)

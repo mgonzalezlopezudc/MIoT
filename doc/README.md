@@ -19,6 +19,7 @@ to verify the recorded data and open the local replay to check the visuals.
 | Model | Experiment |
 | --- | --- |
 | Bluetooth LE | [Bike computer](../showcases/applications/cadence), [espresso scale](../showcases/applications/espresso) and [baggage reader](../showcases/applications/baggage) |
+| LoRaWAN | [Water meters, refrigeration and waste collection](../showcases/lorawan/doc/index.rst) |
 | CoAP | [When does the temperature arrive?](../showcases/coap/doc/index.rst) |
 | DTLS | [How much room is left for a sample?](../showcases/dtls/doc/index.rst) |
 | MQTT | [Which readings survive a disconnect?](../showcases/mqtt/doc/index.rst) |

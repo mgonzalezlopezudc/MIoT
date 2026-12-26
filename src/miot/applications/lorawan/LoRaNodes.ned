@@ -6,7 +6,19 @@ import inet.mobility.static.StationaryMobility;
 import miot.physicallayer.wireless.lora.LoRaRadio;
 import miot.linklayer.lorawan.ClassAMac;
 
-simple LoRaApplication
+moduleinterface ILoRaSink
+{
+    gates:
+        input in;
+}
+
+moduleinterface ILoRaSensor extends ILoRaSink
+{
+    gates:
+        output out;
+}
+
+simple LoRaApplication like ILoRaSink
 {
     parameters:
         @class(LoRaApplication);
@@ -14,7 +26,7 @@ simple LoRaApplication
         input in;
 }
 
-simple LoRaSensor extends LoRaApplication
+simple LoRaSensor extends LoRaApplication like ILoRaSensor
 {
     parameters:
         @class(LoRaSensor);
@@ -35,7 +47,7 @@ module LoRaDevice
         @display("i=miot/temperature");
     submodules:
         mobility: StationaryMobility;
-        sensor: LoRaSensor;
+        sensor: <default("LoRaSensor")> like ILoRaSensor;
         mac: ClassAMac;
         radio: LoRaRadio {
             initialRadioMode = "sleep";
@@ -176,7 +188,7 @@ module LoRaServer extends StandardHost
     submodules:
         networkServer: LoRaNetworkServer;
         joinService: LoRaJoinService;
-        sink: LoRaApplication;
+        sink: <default("LoRaApplication")> like ILoRaSink;
     connections allowunconnected:
         networkServer.socketOut --> at.in++;
         networkServer.socketIn <-- at.out++;

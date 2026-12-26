@@ -60,16 +60,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **288**. Files matching the [initial batch audit](quality/baseline.sha256) · **515**.
+Files with a [per-file review](quality/reviews.csv) · **289**. Files matching the [initial batch audit](quality/baseline.sha256) · **515**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 208 | 224 |
-| Regression | 422 | 484 |
+| Regression | 423 | 487 |
 | Mixed | 3 | — |
 | Weak | 170 | 173 |
 | Unresolved | 0 | 0 |
-| **Total** | **803** | **881** |
+| **Total** | **804** | **884** |
 
 ## Open claims
 
@@ -1134,6 +1134,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/port`](#showcasesapplicationsport) | 1 | 0 | 0 | 0 | 1 | 0 |
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests`](#tests) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 131 | 18 | 99 | 1 | 13 | 0 |
 | [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -1252,6 +1253,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [scenario.py](../showcases/applications/stadium/scenario.py) | Baseline | Regression | 0 | 1 | 0 | Timed playback predicts at most 5 ms spread on the same arrivals that yield at least 60 ms on receipt. |
+
+### `showcases/lorawan`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [verify.py](../showcases/lorawan/verify.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In run 0 the distant meter transmits nine times at each rate. DR5 yields no distant deliveries and DR2 delivers the third-sample reports with the last two alarms set. |
 
 ### `tests`
 

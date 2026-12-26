@@ -24,6 +24,10 @@ For **Bluetooth LE**, follow a [bike computer](showcases/applications/replay/ind
 through a sprint, [stop an espresso shot by weight](showcases/applications/replay/index.html#espresso)
 or [identify bags on a moving belt](showcases/applications/replay/index.html#baggage).
 
+In [LoRaWAN in the field](showcases/lorawan/doc/index.rst), investigate a
+possible leak, a refrigerator alarm and a morning waste collection route.
+Open `showcases/lorawan/replay/index.html` to compare all three pairs offline.
+
 ## Explore the models
 
 In the [user guide](https://mgonzalezlopezudc.github.io/MIoT/users-guide/ch-iot-overview.html),
