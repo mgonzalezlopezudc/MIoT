@@ -1,8 +1,8 @@
 Reading a simulation result
 ===========================
 
-.. figure:: figures/openings/clock.svg
-   :alt: The first read starts at 1 s. The CoAP send occurs at 1.062880 s and the answer arrives at 1.083904 s.
+.. figure:: figures/landscapes/reading-results.png
+   :alt: At a field station, an engineer compares two read times on a laptop. Only the first includes the long setup interval.
    :align: center
    :width: 100%
 

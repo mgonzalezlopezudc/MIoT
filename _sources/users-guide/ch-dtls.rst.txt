@@ -1,8 +1,8 @@
 Datagram Transport Layer Security (DTLS)
 ========================================
 
-.. figure:: figures/openings/association.svg
-   :alt: The client sets up one association. The server receives twenty separate 128-byte samples in ten seconds.
+.. figure:: figures/landscapes/dtls.png
+   :alt: A monitoring buoy and a coastal station exchange handshake messages across an inlet.
    :align: center
    :width: 100%
 

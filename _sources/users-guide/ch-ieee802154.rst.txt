@@ -1,8 +1,8 @@
 Managed IEEE 802.15.4 networks
 ==============================
 
-.. figure:: figures/openings/pan.svg
-   :alt: The device sends a reading. The coordinator holds the reply until the device polls.
+.. figure:: figures/landscapes/ieee802154.png
+   :alt: A coordinator broadcasts timing beacons to three sensors in a marsh. One sensor is awake and listening.
    :align: center
    :width: 100%
 

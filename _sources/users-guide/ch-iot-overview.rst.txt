@@ -1,8 +1,8 @@
 Choosing an IoT model
 =====================
 
-.. figure:: figures/openings/reading.svg
-   :alt: A temperature sensor publishes 23.5. The broker matches the topic to a display, which receives four bytes.
+.. figure:: figures/landscapes/iot-overview.png
+   :alt: Beneath open greenhouse vents, a gardener checks the day’s temperature peak on a tablet beside the sensor.
    :align: center
    :width: 100%
 

@@ -1,8 +1,8 @@
 MQTT publish and subscribe
 ==========================
 
-.. figure:: figures/openings/offline.svg
-   :alt: A broker keeps the reading 24.0 for a disconnected display and delivers it when the session resumes.
+.. figure:: figures/landscapes/mqtt.png
+   :alt: A broker forwards a temperature reading from a packing line to both a wall display and a chart recorder.
    :align: center
    :width: 100%
 
