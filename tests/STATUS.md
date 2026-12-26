@@ -57,16 +57,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **271**. Files matching the [initial batch audit](quality/baseline.sha256) · **519**.
+Files with a [per-file review](quality/reviews.csv) · **272**. Files matching the [initial batch audit](quality/baseline.sha256) · **519**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 208 | 224 |
-| Regression | 409 | 434 |
+| Regression | 410 | 436 |
 | Mixed | 3 | — |
 | Weak | 170 | 173 |
 | Unresolved | 0 | 0 |
-| **Total** | **790** | **831** |
+| **Total** | **791** | **833** |
 
 ## Open claims
 
@@ -1140,7 +1140,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/runner`](#testsrunner) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 52 | 25 | 24 | 1 | 2 | 0 |
+| [`tests/unit`](#testsunit) | 53 | 25 | 25 | 1 | 2 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 
 ### `examples/dtls`
@@ -2061,6 +2061,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanStatefulContexts.test](unit/LowpanStatefulContexts.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the supplied RFC 6282 stateful address vectors, a present CID extension carries the separate source and destination selectors and CID clear selects context zero. The decoder reconstructs both IPv6 addresses from the selected contexts and the applicable inline or link-layer bits. |
 | [LowpanUdpNhc.test](unit/LowpanUdpNhc.test) | Baseline | Regression | 0 | 1 | 0 | UDP compression chooses the expected port representation and retains checksum bytes. |
 | [LowpanUncompressedDispatch.test](unit/LowpanUncompressedDispatch.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The uncompressed IPv6 dispatch is the single octet 0x41. |
+| [SenmlCbor_1.test](unit/SenmlCbor_1.test) | gpt-6.1-terra | Regression | 0 | 2 | 0 | One four-record pack matches the chosen definite CBOR bytes in both directions. A reversed two-entry map also decodes. |
 | [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) | gpt-6.2-sol | Weak | 0 | 0 | 1 | Negotiation honors offered parameters and preference order. |
 | [TlsHandshakeSerializer_1.test](unit/TlsHandshakeSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | TLS and DTLS bodies preserve different cookie framing and selected lengths. |
 | [TlsNewSessionTicket_1.test](unit/TlsNewSessionTicket_1.test) | Baseline | Regression | 0 | 1 | 0 | Session ticket serialization preserves fields and rejects truncation. |

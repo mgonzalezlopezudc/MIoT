@@ -1,0 +1,49 @@
+%description:
+A definite-length SenML CBOR pack with full names and a single value per record.
+%includes:
+#include "miot/applications/lwm2m/Senml.h"
+using namespace inet::lwm2m;
+%activity:
+auto check = [](bool ok) {
+    if (!ok)
+        throw cRuntimeError("SenML profile mismatch");
+};
+// Independently written CBOR. Labels 0, 2, 3, 4 and 8 denote n, v, vs, vb and vd.
+const Bytes wire{0x84, 0xa2,0,0x63,'a','/','b',2,0x19,1,0,
+    0xa2,0,0x61,'b',3,0x61,'x', 0xa2,0,0x61,'c',4,0xf5,
+    0xa2,0,0x61,'d',8,0x42,0,0xff};
+const Records expected{{"a/b",{Resource::INTEGER,"256"}},{"b",{Resource::STRING,"x"}},
+    {"c",{Resource::BOOLEAN,"1"}},{"d",{Resource::BINARY,std::string("\0\xff",2)}}};
+check(SENML == 112 && encodeSenml(expected) == wire);
+Records got;
+check(decodeSenml(wire, got) && got.size() == expected.size());
+for (const auto& [name, value] : expected)
+    check(got.at(name).type == value.type && got.at(name).value == value.value);
+check(decodeSenml({0x81,0xa2,2,23,0,0x61,'z'}, got) && got.size() == 1 &&
+      got.at("z").type == Resource::INTEGER && got.at("z").value == "23");
+auto reject = [&](const Bytes& bytes) {
+    check(!decodeSenml(bytes, got) && got.size() == 1 &&
+          got.at("z").type == Resource::INTEGER && got.at("z").value == "23");
+};
+for (size_t n = 0; n < wire.size(); ++n)
+    reject(Bytes(wire.begin(), wire.begin() + n));
+auto extra = wire;
+extra.push_back(0);
+reject(extra);
+reject({0x80});
+reject({0x81,0xa2,0,0x62,'/','x',2,1});
+reject({0x81,0xa2,0,0x62,'a',' ',2,1});
+reject({0x81,0xa2,0,0x61,'a',2,0x1a,0x80,0,0,0});
+reject({0x82,0xa2,0,0x61,'a',2,1,0xa2,0,0x61,'a',2,2});
+reject({0x81,0xa2,0,0x61,'a',0,0x61,'b'});
+for (const Records& invalid : std::vector<Records>{{}, {{"/x",{Resource::INTEGER,"1"}}},
+        {{"x",{Resource::BOOLEAN,"2"}}}, {{"x",{Resource::INTEGER,"2147483648"}}},
+        {{"x",{Resource::STRING,"\n"}}}}) {
+    bool rejected = false;
+    try { encodeSenml(invalid); }
+    catch (const cRuntimeError&) { rejected = true; }
+    check(rejected);
+}
+EV << "SenML wire checks passed\n";
+%contains: stdout
+SenML wire checks passed
