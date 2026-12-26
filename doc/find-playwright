@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# List likely Python environments without running code from other checkouts.
+set -eu
+cd "$(dirname "$0")/.."
+shopt -s nullglob
+for env in doc/_build/venv .venv ../*/doc/_build/venv; do
+    [[ "$env" == ../* && "$env" -ef doc/_build/venv ]] && continue
+    [[ -x "$env/bin/python" ]] || continue
+    for module in "$env"/lib/python*/site-packages/playwright/sync_api/__init__.py; do
+        [[ -f "$module" ]] || continue
+        printf '%s\n' "$env/bin/python"
+        break
+    done
+done

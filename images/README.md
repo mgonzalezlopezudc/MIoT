@@ -50,3 +50,18 @@ Edit the original SVGs in [doc/src/icons](../doc/src/icons). To refresh an
 icon, render it at each size from the repository root. For example, use
 `rsvg-convert -w 60 -h 60 doc/src/icons/broker.svg -o images/miot/broker_l.png`
 for the large broker.
+
+## Rendering icons without a desktop
+
+For an automated Qtenv capture on Linux with Qt 6, check whether Qt
+provides its offscreen platform plugin.
+
+```bash
+test -r "$(qtpaths6 --plugin-dir)/platforms/libqoffscreen.so" && echo "Offscreen plugin found"
+```
+
+If `qtpaths6` belongs to the Qt installation used by Qtenv and the plugin
+is available, prefix the capture command with `QT_QPA_PLATFORM=offscreen`.
+Qt can then draw the network without an X server. Your capture script
+still has to start the run, save the image and exit. Leave the variable
+unset for an interactive session.
