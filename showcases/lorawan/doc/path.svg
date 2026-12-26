@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="336" viewBox="0 0 920 336" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" fill="#14373f">
+  <title id="title">Two gateways hear one refrigerator alarm</title>
+  <desc id="desc">The probe sends one frame over the air. Gateways A and B send separate UDP reports to the network server, which passes one measurement to the desk.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#007668"/></marker>
+  </defs>
+  <rect width="920" height="336" rx="14" fill="#f3f8f7"/>
+  <g font-size="19" font-weight="bold">
+    <text x="126" y="37">One radio frame</text>
+    <text x="421" y="37">Two UDP reports</text>
+    <text x="736" y="37">One alarm at the desk</text>
+  </g>
+  <g fill="none" stroke="#007668" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M152 159L309 99" stroke-dasharray="7 5"/>
+    <path d="M152 180L309 242" stroke-dasharray="7 5"/>
+    <path d="M389 96L600 151"/>
+    <path d="M389 243L600 187"/>
+    <path d="M685 169H790"/>
+  </g>
+  <image href="../../../images/miot/temperature_vl.png" x="68" y="129" width="80" height="80"/>
+  <image href="../../../doc/src/icons/gateway.svg" x="316" y="58" width="69" height="69"/>
+  <image href="../../../doc/src/icons/gateway.svg" x="316" y="206" width="69" height="69"/>
+  <image href="../../../doc/src/icons/broker.svg" x="607" y="133" width="71" height="71"/>
+  <image href="../../../doc/src/icons/display.svg" x="797" y="133" width="71" height="71"/>
+  <g font-weight="bold">
+    <text x="108" y="233">Air probe</text>
+    <text x="350" y="150">Gateway A</text>
+    <text x="350" y="298">Gateway B</text>
+    <text x="643" y="228">Server</text>
+    <text x="833" y="228">Desk</text>
+  </g>
+  <g fill="#03685b">
+    <text x="228" y="176">23 B</text>
+    <text x="506" y="102">78 B</text>
+    <text x="506" y="254">78 B</text>
+    <text x="738" y="155">10 B</text>
+  </g>
+  <text x="108" y="259" fill="#ab421f">9.8 °C</text>
+  <text x="643" y="254">Merge copies</text>
+  <text x="833" y="254" fill="#ab421f">9.8 °C</text>
+  <text x="739" y="299" font-size="16" fill="#486469">Two roles on one host</text>
+  <path d="M576 267v6h326v-6" fill="none" stroke="#88a8a2" stroke-width="2"/>
+</svg>

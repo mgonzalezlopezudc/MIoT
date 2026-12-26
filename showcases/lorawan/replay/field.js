@@ -82,6 +82,10 @@ const scenes = {
         title: "Did the leak warning reach the utility?",
         intro: "The distant meter records water use every hour. After 24 nonzero hourly readings, it sends a warning. A lower data rate (DR) can help a weak signal reach the gateway.",
         names: ["FastMeters", "EdgeMeter"], labels: ["DR5 at both meters", "DR2 at the distant meter"],
+        packets: [
+            ["fastmeters-packets", "Event #500 sends the warning. Seven radio paths appear, but neither gateway forwards it."],
+            ["edgemeter-packets", "The slower uplink at #584 reaches gateway A. Look for its new 78-byte report at #597."]
+        ],
         focus: 86413, draw: water,
         legend: "Distant meter only · Green means received, rust means missing, pale means pending. The near meter is in the event list."
     },
@@ -89,6 +93,10 @@ const scenes = {
         title: "Did the refrigerator get too warm?",
         intro: "The cabinet door opens during restocking. Both probes sample once a minute. Only one sends an extra report after three readings above 8 °C.",
         names: ["Periodic", "LocalAlarm"], labels: ["Every 20 minutes", "Also send alarm changes"],
+        packets: [
+            ["periodic-routine", "Six gateway reports carry three routine readings. None covers the warm spell at 601 s."],
+            ["localalarm-packets", "The alert at #56 generates two reports. At #88 the server asks A to send the acknowledgement at #97."]
+        ],
         focus: 660, draw: cold,
         legend: "Line · local air probe. Dots · readings delivered to the desk. Shading · above the example threshold."
     },
@@ -96,6 +104,10 @@ const scenes = {
         title: "Which bins make the morning route?",
         intro: "Twelve bins take a second reading together at 03:00:01 elapsed. Dispatch needs fresh readings of at least 80% by 03:06:00.",
         names: ["FleetBurst", "Staggered"], labels: ["One-second upload window", "Five-minute upload window"],
+        packets: [
+            ["fleetburst-pair", "Bins 8 and 9 overlap for 5.915 ms on the same channel. Both gateways lose both frames."],
+            ["staggered-pair", "Bin 9 now transmits almost a minute after bin 8. Two reports at #953 and #958 deliver one update."]
+        ],
         focus: 11160, draw: bins,
         legend: "Bin ID · last delivered fill. Grey means old, green means below 80%, rust means collect. Empty outlines have no data."
     }
@@ -126,7 +138,7 @@ function render(t) {
              <div class="metric"><strong>${result}</strong><span>${state}</span></div><p>${note}</p>
              <div class="traffic">${scope} · ${tx.length} uplink${tx.length === 1 ? "" : "s"} · ${(airtime*1000).toFixed(1)} ms on air</div>`;
     });
-    if ($("details").open) {
+    if ($("#events").open) {
         const current = events.findLastIndex(e => e[0] <= time);
         const log = $(".log");
         log.querySelector("[aria-current]")?.removeAttribute("aria-current");
@@ -169,6 +181,11 @@ function selectScene() {
     $("h1").textContent = scene.title;
     $("#intro").textContent = scene.intro;
     $("#legend").textContent = scene.legend;
+    $("#captures").innerHTML = scene.packets.map(([file, note], i) =>
+        `<figure><figcaption><strong>${scene.names[i]}</strong> · ${note}</figcaption>
+         <a href="packets/${file}.png"><img loading="lazy" src="packets/${file}.png"
+         alt="Qtenv packet table for ${scene.names[i]}"></a></figure>`).join("");
+    $("#guide").href = `../doc/${key}.${$("#exchange").dataset.guide}`;
     slider.max = runs[scene.names[0]].end;
     events = [];
     scene.names.forEach((name, j) => runs[name].sites.forEach((site, i) => {
@@ -195,6 +212,6 @@ $("#prev").onclick = () => jump(times.findLast(t => t < time) ?? 0);
 $("#next").onclick = () => jump(times.find(t => t > time) ?? +slider.max);
 $("#key").onclick = () => jump(scene.focus);
 slider.oninput = () => jump(+slider.value);
-$("details").ontoggle = () => render(time);
+$("#events").ontoggle = () => render(time);
 window.onhashchange = selectScene;
 selectScene();

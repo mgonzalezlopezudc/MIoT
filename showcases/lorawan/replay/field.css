@@ -34,7 +34,13 @@ article p{font-size:15px;min-height:44px}
 .traffic{font-size:13px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 footer{padding:15px 2px 22px;align-items:baseline}
 footer span:last-child{white-space:nowrap}
-details{border-top:1px solid var(--line);padding-top:16px}
+details{border-top:1px solid var(--line);padding:16px 0}
+#exchange p{margin:12px 0}
+#captures figure{margin:18px 0}
+#captures a{display:block;padding:0;overflow:auto;border-color:var(--line)}
+#captures img{display:block;width:100%;min-width:850px}
+#captures figcaption{margin-bottom:8px;font-size:15px}
+#guide{display:inline-block;color:var(--green);text-decoration:underline}
 summary{cursor:pointer;font-weight:600}
 .log{max-height:270px;overflow:auto;margin-top:12px}
 .log button{border:0;border-radius:0;font:14px/1.4 monospace;text-align:left;width:100%;border-bottom:1px solid #e6ece7}
