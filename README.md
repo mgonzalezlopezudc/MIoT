@@ -147,6 +147,32 @@ INET untouched.
 The [original evidence](doc/project/evidence) records results in the source
 branches. Those results and historical paths predate this port.
 
+### Reusing compiled objects across checkouts
+
+If OMNeT++ uses ccache with Clang or GCC, give each build the same
+relative directory in its debug information. This lets ccache reuse
+unchanged objects when a fresh export or a generated test probe has a
+different absolute path. Use the option on both the first and later
+builds, with the same compiler, build mode and INET installation.
+
+```bash
+flags='-fdebug-prefix-map=$(CURDIR)=.'
+make -j4 MODE=release CFLAGS_EXTRA="$flags"
+```
+
+For a C++ fixture, build MIoT and INET in debug mode first. Pass the
+same option to the fixture's own build each time you run it.
+
+```bash
+CFLAGS_EXTRA="$flags" tests/run-test tests/unit/DtlsRecordState_1.test
+```
+
+The single quotes let Make expand `$(CURDIR)` inside each build directory.
+If you already pass extra flags, append this option to them. The first
+compilation still does the work. Compare `ccache -s` before and after a
+rerun to see the hits. Debuggers may need a source search path for these
+objects. Omit the option if you need absolute paths in debug information.
+
 ## License
 
 [GNU Lesser General Public License, version 3 or later](LICENSE.md).
