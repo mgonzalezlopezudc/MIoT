@@ -60,16 +60,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **282**. Files matching the [initial batch audit](quality/baseline.sha256) · **516**.
+Files with a [per-file review](quality/reviews.csv) · **284**. Files matching the [initial batch audit](quality/baseline.sha256) · **516**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 208 | 224 |
-| Regression | 417 | 461 |
+| Regression | 419 | 481 |
 | Mixed | 3 | — |
 | Weak | 170 | 173 |
 | Unresolved | 0 | 0 |
-| **Total** | **798** | **858** |
+| **Total** | **800** | **878** |
 
 ## Open claims
 
@@ -1119,6 +1119,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [`examples/ble`](#examplesble) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`examples/dtls`](#examplesdtls) | 1 | 0 | 0 | 0 | 1 | 0 |
+| [`examples/lorawan`](#exampleslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications`](#showcasesapplications) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/blackout`](#showcasesapplicationsblackout) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/conveyor`](#showcasesapplicationsconveyor) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -1144,7 +1145,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/runner`](#testsrunner) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 54 | 25 | 26 | 1 | 2 | 0 |
+| [`tests/unit`](#testsunit) | 55 | 25 | 27 | 1 | 2 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 
 ### `examples/ble`
@@ -1158,6 +1159,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [verify.py](../examples/dtls/verify.py) | Baseline | Weak | 0 | 1 | 1 | Both endpoints independently report resumption or path validation. |
+
+### `examples/lorawan`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [verify.py](../examples/lorawan/verify.py) | gpt-6.2-sol | Regression | 0 | 15 | 0 | In the delay sweep both gateways report one uplink and the sink gets one reading. The 955 and 1955 ms limits admit a reply at equality and move or lose it one tick later. |
 
 ### `showcases/applications`
 
@@ -2058,6 +2065,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154PendingTransactions_1.test](unit/Ieee802154PendingTransactions_1.test) | Baseline | Regression | 0 | 1 | 0 | Polling selects a stable FIFO entry per PAN and address and hides it exactly at expiry. |
 | [Ieee802154SuperframeTiming_1.test](unit/Ieee802154SuperframeTiming_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested conventional orders, geometry returns the specified beacon, active and slot durations in symbols; BO 15 ignores SO and SO 15 has no active duration. A selected 24-bit timestamp conversion wraps at 2^24 16-microsecond periods. |
 | [Ipv6NdRegistrationWire.test](unit/Ipv6NdRegistrationWire.test) | Baseline | Regression | 0 | 1 | 0 | DAR and DAC vectors retain ownership fields. Raw ND options survive rewriting. |
+| [LoRaWan.test](unit/LoRaWan.test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Selected DR5 symbol steps and DR5/DR0 downlink durations match the explicit-header LoRa calculation. |
 | [LowpanDatagramTags.test](unit/LowpanDatagramTags.test) | Baseline | Regression | 0 | 1 | 0 | The tag allocator blocks reuse until the guard expires even across wrap. |
 | [LowpanExtensionNhcWire.test](unit/LowpanExtensionNhcWire.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | With assertions enabled, selected extension NHC encodings preserve their EID and body bytes, and the tested length boundary accepts 255 and rejects 256 body octets. |
 | [LowpanFragmentation.test](unit/LowpanFragmentation.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested sizes and modeled budgets, fragment plans cover the original datagram contiguously, align nonfinal ends, and fit the calculated wire budget. |

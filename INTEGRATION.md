@@ -19,6 +19,7 @@ the radio interface that gives you the events you want to measure.
 | Schedule a radio on hopping channels | `Ieee802154StandardInterface` with `enableTsch`, `enableEnhancedFrames` and `enableLowpan` | [Pair](examples/wireless/tsch/) for prealigned clocks or [Bootstrap](examples/sixtisch/) to scan for a beacon |
 | Reuse an older 6LoWPAN network with 48-bit aliases | `Ieee802154LowpanInterface` | Pair it with `LowpanLinkDomain` |
 | Trace discovery or an attribute notification | `BleDevice` with `BleController` and `BleRadio` | [Active and LostAck](examples/ble/) |
+| Time a Class A reply through two gateways | `LoRaDevice` with `ClassAMac` and `LoRaRadio` | [FirstWindow](examples/lorawan/) |
 
 ### What does the link need to know?
 
@@ -64,6 +65,16 @@ handle. Use `SEND` with a logical link identifier of 2 for the start of
 an L2CAP frame and 1 for a continuation, up to 27 bytes each. A successful
 `COMPLETE` means the controller accepted the command. Observe `RECEIVE`
 at the peer to check delivery. Discard partial data on `CLOSED`.
+
+### Send a reading over LoRaWAN
+
+Connect the sensor to the [Class A MAC](src/miot/linklayer/lorawan/ClassAMac.ned)
+with `PortData` messages. The device has no IP stack. INET's packet radio
+and scalar medium handle signal propagation, and MIoT supplies the LoRa
+airtime and reception rules. Each [gateway](src/miot/applications/lorawan/LoRaNodes.ned)
+forwards received bytes and metadata over a separate INET UDP/IPv4 path.
+When changing the link rate or propagation time, update the server's
+delay estimate as described in the [timing experiment](examples/lorawan/).
 
 ### Add routing or scheduled access
 

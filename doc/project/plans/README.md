@@ -8,6 +8,7 @@ outside the checked examples.
 
 | Plan | Runnable profile | Selected run 0 observation |
 | --- | --- | --- |
+| [LoRaWAN](lorawan.md) | [Class A timing, retries and activation](../../../examples/lorawan/README.md) | Two reports deliver one reading. The reply reaches RX1 at 2.102912 s or RX2 at 4.216768 s. With 2.2 s return delay it stays queued. |
 | [Bluetooth LE](bluetooth-le.md) | [LE 1M discovery, connection events and attribute delivery](../../../examples/ble/README.md) | The scanner learns the name at 10.788 ms. LostAck delivers one sample after two transmissions. |
 | [RPL](rpl.md) | [Collection, repair, both downward modes, compressed routes and leaf registration](../../../examples/rpl/README.md) | The diamond delivers 43 of 44 readings in the link failure run. The storing and non-storing chains complete four CoAP GETs each. |
 | [TSCH and 6TiSCH](tsch-6tisch.md) | [Radio timing](../../../examples/wireless/tsch/README.md), [cell negotiation](../../../examples/sixtisch/README.md), [enrollment](../../../examples/sixtisch/join.md) and [interference](../../../examples/sixtisch/comparison.md) | The enrolled node delivers its first negotiated reading at 3.156 s. Security uses simulation markers. |

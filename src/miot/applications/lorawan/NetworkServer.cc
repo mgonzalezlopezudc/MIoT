@@ -1,0 +1,354 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include "Backhaul.h"
+#include <list>
+
+namespace inet::lorawan {
+
+class LoRaJoinService : public cSimpleModule {
+    int lastDevNonce = -1, nextJoinNonce = 0, ignored = 0;
+    JoinAccept config;
+
+    void initialize() override
+    {
+        lastDevNonce = par("lastDevNonce");
+        nextJoinNonce = par("nextJoinNonce");
+        if (nextJoinNonce < 0 || nextJoinNonce > (1 << 24) || lastDevNonce < -1 || lastDevNonce > 65535)
+            throw cRuntimeError("Invalid join service nonce state");
+        config.offset = par("offset");
+        config.rx2Rate = par("rx2Rate");
+        config.delay = par("delay");
+        config.channels = fromHex(par("channelList").stdstringValue());
+        config.encode(0);
+    }
+
+    void finish() override
+    {
+        recordScalar("lastDevNonce", lastDevNonce);
+        recordScalar("nextJoinNonce", nextJoinNonce);
+        recordScalar("ignored", ignored);
+    }
+
+  public:
+    std::optional<JoinAccept> authorize(const JoinRequest &j, uint32_t address)
+    {
+        Enter_Method("authorize");
+        if (j.deviceEui != uint64_t(par("deviceEui").intValue()) || j.joinEui != uint64_t(par("joinEui").intValue()) ||
+            j.nonce <= lastDevNonce || nextJoinNonce >= 1 << 24) {
+            ++ignored;
+            return {};
+        }
+        lastDevNonce = j.nonce;
+        JoinAccept a = config;
+        a.nonce = nextJoinNonce++;
+        a.address = address;
+        return a;
+    }
+};
+
+Define_Module(LoRaJoinService);
+
+struct Session {
+    Keys keys;
+    Settings settings;
+    uint64_t nextUp = 0, nextDown = 0;
+    Bytes last, requested;
+    int attempts = 0, replies = 0;
+    bool awaitingAck = false, commandsSent = false;
+};
+
+struct Collection {
+    simtime_t end, cutoff;
+    std::vector<Report> copies;
+    cMessage *timer = nullptr;
+};
+
+class LoRaNetworkServer : public Backhaul {
+    // One provisioned OTAA identity and a configured range of ABP addresses.
+    std::map<uint32_t, Session> sessions;
+    std::optional<Session> pending;
+    std::list<Collection> groups;
+
+    struct Gateway {
+        simtime_t offset, returnDelay, busyStart, busyEnd, free;
+        double duty = 1;
+    };
+
+    std::array<Gateway, 2> gateways;
+    uint32_t base = 0, root = 0;
+    Bytes reply, commands;
+    int reports = 0, lateCopies = 0, decisions = 0, missed = 0, rejected = 0, excess = 0, downAcks = 0, confirmedSessions = 0;
+    int scheduled = 0, readings = 0, overflow = 0;
+
+    void initialize(int stage) override
+    {
+        Backhaul::initialize(stage);
+        if (stage != INITSTAGE_LOCAL)
+            return;
+        base = par("address").intValue();
+        root = par("rootKey").intValue();
+        reply = fromHex(par("reply").stdstringValue());
+        commands = fromHex(par("commands").stdstringValue());
+        if (par("devices").intValue() < 0 || par("replyCount").intValue() < 0 || commands.size() > 15 ||
+            par("nextUp").intValue() < 0 || uint64_t(par("nextUp").intValue()) > counterLimit || par("nextDown").intValue() < 0 ||
+            uint64_t(par("nextDown").intValue()) > counterLimit || par("collection").doubleValue() < 0 ||
+            par("decision").doubleValue() < 0 || par("preparation").doubleValue() < 0 || par("linkRate").doubleValue() <= 0 ||
+            par("skew").doubleValue() < 0 || par("skew").doubleValue() >= 1 ||
+            par("collection").doubleValue() + par("decision").doubleValue() >= par("retention").doubleValue() ||
+            par("groupLimit").intValue() < 1 || par("nbTrans").intValue() < 1 || par("nbTrans").intValue() > 15)
+            throw cRuntimeError("Invalid collection or repetition parameters");
+        for (int i = 0; i < 2; ++i) {
+            auto &g = gateways[i];
+            g.offset = par(i ? "offsetB" : "offsetA");
+            g.returnDelay = par(i ? "returnB" : "returnA");
+            g.busyStart = par(i ? "busyStartB" : "busyStartA");
+            g.busyEnd = par(i ? "busyEndB" : "busyEndA");
+            g.duty = par(i ? "dutyB" : "dutyA");
+            if (g.duty < 0 || g.duty > 1 || g.returnDelay < 0 || g.busyEnd < g.busyStart)
+                throw cRuntimeError("Invalid gateway budget or timing");
+        }
+        for (int i = 0; i < par("devices").intValue(); ++i) {
+            Session &s = sessions[base + i];
+            s.keys = {uint32_t(par("networkKey").intValue()), uint32_t(par("applicationKey").intValue())};
+            s.nextUp = par("nextUp").intValue();
+            s.nextDown = par("nextDown").intValue();
+            s.settings.nbTrans = par("nbTrans");
+            s.replies = par("replyCount");
+        }
+    }
+
+    void collect(Report r)
+    {
+        ++reports;
+        if (r.gateway >= int(gateways.size()))
+            return;
+        auto end = r.timestamp - gateways[r.gateway].offset;
+        EV_INFO << "Report id=" << r.gateway << " end=" << end << " arrival=" << simTime() << " wire=" << hex(r.wire) << endl;
+        auto age = simtime_t(par("retention"));
+        if (end > simTime() || simTime() - end >= age) {
+            ++lateCopies;
+            return;
+        }
+        groups.remove_if([&](auto &c) { return !c.timer && simTime() - c.end >= age; });
+        for (auto &c : groups) {
+            auto &first = c.copies.front();
+            if (first.dr == r.dr && first.hz == r.hz && first.wire == r.wire && fabs(c.end - end) <= simtime_t(par("skew"))) {
+                if (!c.timer || simTime() >= c.cutoff)
+                    ++lateCopies;
+                else if (std::none_of(c.copies.begin(), c.copies.end(), [&](auto &copy) { return copy.gateway == r.gateway; }))
+                    c.copies.push_back(r);
+                return;
+            }
+        }
+        if (groups.size() >= size_t(par("groupLimit").intValue())) {
+            ++overflow;
+            return;
+        }
+        auto timer = new cMessage("select gateway");
+        groups.push_back({end, simTime() + simtime_t(par("collection")), {r}, timer});
+        timer->setContextPointer(&groups.back());
+        scheduleAt(groups.back().cutoff + simtime_t(par("decision")), timer);
+    }
+
+    bool reserve(Collection &c, const Settings &settings, const Bytes &wire, bool join)
+    {
+        std::sort(c.copies.begin(), c.copies.end(),
+                  [](auto &a, auto &b) { return a.snr != b.snr ? a.snr > b.snr : a.gateway < b.gateway; });
+        for (int window = 1; window <= 2; ++window) {
+            for (auto &copy : c.copies) {
+                auto &g = gateways[copy.gateway];
+                int dr = window == 1 ? Settings::rx1Rate(copy.dr, settings.offset) : settings.rx2Rate;
+                if (wire.size() > size_t(Settings::macLimit(dr) + 5))
+                    continue;
+                auto duration = LoRaMode::at(dr).airtime(wire.size(), true);
+                auto at = copy.timestamp - g.offset + (join ? 5 : settings.delay) + window - 1;
+                // Configured total delay is for a 14-byte PHYPayload. Charge
+                // the difference at the configured PPP serialization rate.
+                auto delay = g.returnDelay + SimTime(8.0 * (int(wire.size()) - 14) / par("linkRate").doubleValue());
+                auto deadline = at - simtime_t(par("preparation")) - delay;
+                EV_INFO << "RX" << window << " gateway=" << copy.gateway << " deadline=" << deadline << " decision=" << simTime()
+                        << " target=" << at << endl;
+                if (simTime() > deadline || !g.duty || at < g.free || (at < g.busyEnd && at + duration > g.busyStart))
+                    continue;
+                g.free = at + duration / g.duty;
+                Report command = copy;
+                command.timestamp = at + g.offset;
+                command.hz = window == 1 ? copy.hz : settings.rx2Hz;
+                command.dr = dr;
+                command.wire = wire;
+                EV_INFO << "Reserved RX" << window << " id=" << copy.gateway << " localStart=" << command.timestamp
+                        << " free=" << g.free << endl;
+                socket.sendTo(command.packet(true), copy.source, port);
+                ++scheduled;
+                return true;
+            }
+        }
+        ++missed;
+        return false;
+    }
+
+    void join(Collection &c, const JoinRequest &j)
+    {
+        auto service = check_and_cast<LoRaJoinService *>(getParentModule()->getSubmodule("joinService"));
+        auto accept = service->authorize(j, base);
+        if (!accept)
+            return;
+        auto bytes = accept->encode(root);
+        if (reserve(c, Settings{}, bytes, true)) {
+            pending.emplace();
+            pending->keys = accept->session(root, j.nonce);
+            pending->settings = accept->settings(c.copies.front().dr);
+            pending->replies = par("replyCount");
+        }
+    }
+
+    void decide(Collection &c)
+    {
+        ++decisions;
+        auto &copy = c.copies.front();
+        auto &wire = copy.wire;
+        if (auto request = JoinRequest::decode(wire, root)) {
+            join(c, *request);
+            return;
+        }
+        if (wire.size() < 12) {
+            ++rejected;
+            return;
+        }
+        uint32_t address = readLe(wire, 1, 4);
+        std::optional<Frame> f;
+        if (address == base && pending) {
+            f = Frame::decode(wire, pending->keys, copy.dr, false, 0);
+            if (f) {
+                sessions[base] = *pending;
+                pending.reset();
+                ++confirmedSessions;
+            }
+        }
+        auto it = sessions.find(address);
+        if (it == sessions.end()) {
+            ++rejected;
+            return;
+        }
+        Session &s = it->second;
+        if (!f)
+            f = Frame::decode(wire, s.keys, copy.dr, false, s.nextUp, true);
+        if (!f) {
+            ++rejected;
+            return;
+        }
+        if (f->counter < s.nextUp) {
+            if (s.last != wire || (f->adr && s.attempts >= s.settings.nbTrans)) {
+                ++excess;
+                return;
+            }
+        } else {
+            s.last = wire;
+            s.attempts = 0;
+            s.nextUp = uint64_t(f->counter) + 1;
+            if (s.awaitingAck && f->ack)
+                ++downAcks;
+            s.awaitingAck = false;
+            if (f->port > 0) {
+                ++readings;
+                send(new PortData(f->port, f->payload, f->confirmed, f->counter), "applicationOut");
+            }
+            if (!s.requested.empty()) {
+                // Commit only settings for which the expected answers arrived.
+                auto candidate = s.settings;
+                Bytes sticky;
+                auto expected = candidate.commands(s.requested, f->adr, sticky);
+                sticky.insert(sticky.end(), expected.begin(), expected.end());
+                if (sticky == (f->port == 0 ? f->payload : f->options)) {
+                    s.settings = candidate;
+                    s.requested.clear();
+                }
+            }
+        }
+        ++s.attempts;
+        EV_INFO << "Validated up=" << f->counter << " attempt=" << s.attempts << " copies=" << c.copies.size()
+                << " options=" << hex(f->options) << " ack=" << f->ack << endl;
+        bool respond = s.replies > 0;
+        bool ack = f->confirmed && par("acknowledge").boolValue();
+        if ((!respond && !ack && !f->adrAckReq) || s.nextDown >= counterLimit)
+            return;
+        Frame down;
+        down.down = true;
+        down.address = address;
+        down.ack = ack;
+        down.adr = par("adaptive");
+        down.counter = s.nextDown;
+        if (respond) {
+            down.confirmed = par("confirmed");
+            if (!s.commandsSent)
+                down.options = commands;
+            if (down.adr && f->adr) {
+                auto best = std::max_element(c.copies.begin(), c.copies.end(), [](auto &a, auto &b) { return a.snr < b.snr; });
+                int dr = best->snr >= 0 ? 5 : std::max(0, copy.dr - 1);
+                down.options.insert(down.options.end(), {3, uint8_t((dr << 4) | 15), 7, 0, uint8_t(s.settings.nbTrans)});
+            }
+            if (par("portZero").boolValue() && !down.options.empty()) {
+                down.port = 0;
+                down.payload.swap(down.options);
+            } else if (!reply.empty()) {
+                down.port = par("replyPort");
+                down.payload = reply;
+            }
+        }
+        // Build once at the largest profile limit. Each candidate slot is
+        // checked again at its own rate before a counter is consumed.
+        if (reserve(c, s.settings, down.encode(s.keys, 5), false)) {
+            ++s.nextDown;
+            s.awaitingAck = down.confirmed;
+            if (respond) {
+                --s.replies;
+                s.commandsSent = true;
+                const auto &sent = down.port == 0 ? down.payload : down.options;
+                if (!sent.empty())
+                    s.requested = sent;
+            }
+        }
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg->isSelfMessage()) {
+            auto &c = *static_cast<Collection *>(msg->getContextPointer());
+            c.timer = nullptr;
+            delete msg;
+            decide(c);
+        } else
+            collect(Report::parse(check_and_cast<Packet *>(msg), false));
+    }
+
+    void finish() override
+    {
+        recordScalar("reports", reports);
+        recordScalar("decisions", decisions);
+        recordScalar("lateCopies", lateCopies);
+        recordScalar("overflow", overflow);
+        recordScalar("scheduled", scheduled);
+        recordScalar("missed", missed);
+        recordScalar("uniqueReadings", readings);
+        recordScalar("rejected", rejected);
+        recordScalar("excess", excess);
+        recordScalar("downlinkAcks", downAcks);
+        recordScalar("pendingSession", pending.has_value());
+        recordScalar("confirmedSessions", confirmedSessions);
+        if (sessions.count(base)) {
+            auto &s = sessions.at(base);
+            recordScalar("nextDown", s.nextDown);
+            recordScalar("nextUp", s.nextUp);
+            recordScalar("queued", s.replies);
+        }
+    }
+
+  public:
+    ~LoRaNetworkServer() override
+    {
+        for (auto &c : groups)
+            cancelAndDelete(c.timer);
+    }
+};
+
+Define_Module(LoRaNetworkServer);
+} // namespace inet::lorawan

@@ -44,6 +44,7 @@ Choose an example to see its network, configuration and measurements.
 | Who keeps a command for a sleeping sensor? | [MQTT-SN and the gateway](examples/mqttsn) |
 | How many frames carry one IPv6 datagram? | [6LoWPAN on one or two radio networks](examples/lowpan) |
 | How can two radio transmissions deliver just one sample? | [Bluetooth LE discovery and subscription](examples/ble/) |
+| Can a gateway reply before the sensor falls asleep? | [LoRaWAN Class A receive windows](examples/lorawan/) |
 | When can a coordinator reply to a device? | [IEEE 802.15.4 polling and reserved slots](examples/wireless/ieee802154managed) |
 | How long does a failed parent interrupt collection? | [RPL routing and repair](examples/rpl/) |
 | Which channel carries the retry? | [Time Slotted Channel Hopping](examples/wireless/tsch/) |

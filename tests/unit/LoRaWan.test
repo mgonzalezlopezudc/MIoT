@@ -1,0 +1,85 @@
+%description:
+EU868 timing, frame boundaries, counter reconstruction and MAC command vectors.
+
+%includes:
+#include "miot/linklayer/lorawan/LoRaWan.h"
+using namespace inet::lorawan;
+
+%activity:
+auto require = [](bool ok, const char *what) {
+    if (!ok)
+        throw cRuntimeError("LoRaWAN mismatch: %s", what);
+};
+auto fast = LoRaMode::at(5);
+auto slow = LoRaMode::at(0);
+require(fast.airtime(25, false) == SimTime(61696, SIMTIME_US), "25 octets");
+require(fast.airtime(26, false) == SimTime(61696, SIMTIME_US), "last before step");
+require(fast.airtime(27, false) == SimTime(66816, SIMTIME_US), "first after step");
+require(fast.airtime(14, true) == SimTime(41216, SIMTIME_US), "RX1");
+require(slow.airtime(14, true) == SimTime(1155072, SIMTIME_US), "RX2");
+for (int dr = 0; dr <= 5; dr++) {
+    const int limit[] = {59, 59, 59, 123, 250, 250};
+    require(Settings::macLimit(dr) == limit[dr], "MACPayload");
+    for (int offset = 0; offset <= 5; offset++)
+        require(Settings::rx1Rate(dr, offset) == std::max(0, dr - offset), "RX1 mapping");
+}
+for (int n : {0, 2}) {
+    Frame f;
+    f.port = 10;
+    if (n)
+        f.options = {3, 7};
+    f.payload.resize(51 - n);
+    auto bytes = f.encode({}, 0);
+    require(bytes.size() == 64 && Settings::applicationLimit(0, n) == 51 - n, "DR0 fit");
+    f.payload.push_back(1);
+    bool rejected = false;
+    try { f.encode({}, 0); } catch (const cRuntimeError&) { rejected = true; }
+    require(rejected, "one octet too many");
+}
+// Literal little-endian wire vectors include independent simulation markers.
+const Bytes up = {0x80,0xad,0x1b,0x01,0x26,0xe2,0xff,0xff,3,7,10,0x12,0x34,0x5a,0xaa,0xf3,0x16};
+Frame u;
+u.counter = 65535;
+u.adr = u.ack = u.adrAckReq = u.confirmed = true;
+u.port = 10;
+u.payload = {0x12, 0x34};
+u.options = {3, 7};
+require(u.encode({}, 5) == up, "confirmed uplink");
+const Bytes down = {0xa0,0xad,0x1b,0x01,0x26,0xb2,0,0,8,2,11,0xff,0x93,0xb9,0xec,0xb5};
+auto d = Frame::decode(down, {}, 5, true, 65536);
+require(d && d->address == 0x26011bad && d->ack && d->confirmed && d->adr && !d->adrAckReq &&
+        d->pending && d->down && d->counter == 65536 && d->options == Bytes{8,2} &&
+        d->port == 11 && d->payload == Bytes{255}, "downlink after rollover");
+require(!Frame::decode(down, {}, 5, true, 65537), "stale downlink");
+require(!Frame::decode(down, {2,2}, 5, true, 65536), "network context");
+require(!Frame::decode(down, {1,3}, 5, true, 65536), "application context");
+u.counter = 0xffffffff;
+auto last = u.encode({}, 5);
+require(Frame::decode(last, {}, 5, false, 0xffffffff).has_value(), "final counter");
+require(!Frame::decode(last, {}, 5, false, 1ULL << 32), "exhaustion");
+const Bytes both = {0x60,0xad,0x1b,1,0x26,2,0,0,8,2,0,8,2,0x0d,0x6f,0x1e,0x16};
+const Bytes opts = {0x60,0xad,0x1b,1,0x26,2,0,0,8,2,0x7d,7,0xba,0x8e};
+const Bytes zero = {0x60,0xad,0x1b,1,0x26,0,0,0,0,8,2,0xfd,0,0x5f,0x13};
+require(!Frame::decode(both, {}, 5, true, 0), "two command locations");
+auto a = Frame::decode(opts, {}, 5, true, 0);
+auto b = Frame::decode(zero, {}, 5, true, 0);
+require(a && b && a->port == -1 && b->port == 0 && a->options == Bytes{8,2} &&
+        a->options == b->payload && a->counter == 0 && b->counter == 0, "command controls");
+Settings s;
+Bytes sticky;
+auto ans = s.commands({3,0x41,2,0,3,4,7,5,0x12,0xd2,0xad,0x84,8,3}, true, sticky);
+require(ans == Bytes{3,7,4} && sticky == Bytes{5,7,8} && s.rate == 4 && s.power == 1 &&
+        s.nbTrans == 3 && s.enabled.to_ulong() == 2 && s.dutyExponent == 7 &&
+        s.offset == 1 && s.rx2Rate == 2 && s.rx2Hz == 869525000 && s.delay == 3, "settings");
+ans = s.commands({3,0x68,0,0,1,5,0x67,0,0,0}, true, sticky);
+require(ans == Bytes{3,0} && sticky == Bytes{5,0} && s.rate == 4 && s.power == 1 &&
+        s.nbTrans == 3 && s.enabled.to_ulong() == 2 && s.offset == 1 && s.rx2Rate == 2 &&
+        s.rx2Hz == 869525000, "negative status");
+s.backoff(96);
+require(s.power == 0 && s.rate == 4, "power first");
+s.backoff(128);
+require(s.rate == 3, "rate second");
+std::cout << "LoRaWAN vectors passed\n";
+
+%contains: stdout
+LoRaWAN vectors passed
