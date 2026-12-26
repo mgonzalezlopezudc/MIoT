@@ -14,10 +14,10 @@ handle the failure?
    Keep the packet ID for a send error and the association handle for
    the next sample. The two lifetimes can end at different times.
 
-Use these notes when bringing an engine or callback from the original
-INET branches into MIoT. Rebuild against the
+If you're porting a callback or engine from the original INET
+branches, rebuild against the
 :download:`current interface </src/miot/transportlayer/contract/dtls/IDtls.h>`.
-The notes describe changes introduced at different times. A custom
+The branches added these features at different times. A custom
 engine must implement the full interface even with optional features
 disabled. For a first application, start with :doc:`/developers-guide/ch-dtls`.
 

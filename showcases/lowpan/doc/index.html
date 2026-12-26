@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -637,13 +637,13 @@
 <p>The ping application gets a reply in both runs. In one of them
 the sender records <strong>zero fragments</strong>. How many times did the radio
 send the request?</p>
-<p>A ping sends an IPv6 echo request and waits for its reply. Each
-can take more than one radio <strong>frame</strong>, the unit sent over the
-link. The 6LoWPAN layer between IPv6 and the radio can shorten
-headers and divide an oversized packet into <strong>fragments</strong>, each
-carried by a separate frame. We will keep the ping size fixed and
-change only the encoding, then compare the frame count with the
-round-trip time.</p>
+<p>A ping sends an IPv6 echo request and waits for a reply. Each
+travels in one or more radio <strong>frames</strong>. The 6LoWPAN layer can
+shorten the headers. If the packet still won’t fit, it splits the
+packet into <strong>fragments</strong>, each carried in its own frame.</p>
+<p>Keep the ping size fixed and change only the header encoding.
+Count successful data frames alongside fragments, then compare
+the round-trip times.</p>
 <section id="how-the-nodes-interact">
 <h2>How the nodes interact<a class="headerlink" href="#how-the-nodes-interact" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">
@@ -756,9 +756,9 @@ add just one byte and compare the two runs.</p>
 </pre></div>
 </div>
 <p>The first echo fits exactly. Both endpoints report zero fragments.
-The second needs two frames in each direction. The discontinuity
-comes from adding fragment headers as soon as the packet no longer
-fits.</p>
+Add one byte and both endpoints need two frames. As soon as
+the packet exceeds the limit, the sender has to make room for
+fragment headers too.</p>
 </section>
 </section>
 

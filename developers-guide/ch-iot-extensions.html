@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -638,14 +638,13 @@
 <a class="reference internal image-reference" href="../_images/observe.svg"><img alt="The sensor publishes over MQTT-SN, the gateway translates and the observer receives four bytes." src="../_images/observe.svg" style="width: 100%;" />
 </a>
 </figure>
-<p>You want to count the temperature readings delivered to a
-controller. The packet trace includes a topic registration, a
-publication, acknowledgements and TCP segments. Which event would
-you subscribe to?</p>
-<p>We will start with the observer in <a class="reference internal" href="../users-guide/ch-reading-results.html"><span class="doc">Reading a simulation result</span></a>,
-trace a statistic back to its signal and follow the code that delivers
-the packet. Then we will connect a second application to the host and
-choose a test for a change to the model.</p>
+<p>The sensor publishes one temperature. A radio trace shows a topic
+registration, a publication and acknowledgements, but it never
+shows the controller taking delivery. That last step happens on
+a different connection, entirely inside node 1.</p>
+<p>Start at the observer in <a class="reference internal" href="../users-guide/ch-reading-results.html"><span class="doc">Reading a simulation result</span></a>.
+To count the readings that reach it, trace the delivery statistic
+back to the line of C++ that hands over the packet.</p>
 <section id="which-object-owns-the-measurement">
 <h2>Which object owns the measurement?<a class="headerlink" href="#which-object-owns-the-measurement" title="Link to this heading">¶</a></h2>
 <p>An OMNeT++ module <strong>emits a signal</strong> when an event of interest occurs.
@@ -742,9 +741,8 @@ connections allowunconnected:
 </pre></div>
 </div>
 <p>Read <code class="docutils literal notranslate"><span class="pre">^.dtls</span></code> relative to <code class="docutils literal notranslate"><span class="pre">coap</span></code>. Move up to the compound
-application and select its <code class="docutils literal notranslate"><span class="pre">dtls</span></code> child. A path to a sibling and
-a gate connection serve different purposes. The client calls the
-engine through the module path. UDP uses the socket gates.
+application and select its <code class="docutils literal notranslate"><span class="pre">dtls</span></code> child. The client uses this path to call the
+engine directly. UDP traffic travels through the socket gates.
 See <a class="reference internal" href="ch-coap.html"><span class="doc">Following a CoAP request</span></a> for why the declaration order also matters when
 a host stops.</p>
 <p>To change when an application generates traffic, keep the same host

@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -638,14 +638,14 @@
 <a class="reference internal image-reference" href="../_images/mqtt-sn.png"><img alt="A command from the farmhouse waits at a solar-powered gateway while a vineyard sensor sleeps." src="../_images/mqtt-sn.png" style="width: 100%;" />
 </a>
 </figure>
-<p>A controller sends a command to a battery-powered sensor. The
-sensor has asked to sleep for five seconds. Can it collect the command
-early, and how will it know when it can go back to sleep?</p>
-<p><strong>MQTT for Sensor Networks (MQTT-SN)</strong> extends publish/subscribe
-messaging to devices that can exchange short messages without keeping
-a TCP connection open. We will follow a command through the gateway,
-see how a topic name fits into two bytes and configure a sleeping
-sensor in MIoT.</p>
+<p>Half a second after connecting, a vineyard sensor asks to sleep
+for five seconds. While it sleeps, a command arrives at the gateway.
+Three seconds into the session the sensor wakes and polls. Does the
+gateway have to wait out the rest of the five seconds?</p>
+<p>The sensor can collect its command early. <strong>MQTT for Sensor Networks
+(MQTT-SN)</strong> lets it publish and subscribe without keeping a TCP
+connection open. The gateway keeps the session open and holds the
+command until the sensor asks for it.</p>
 <section id="what-does-the-gateway-do">
 <h2>What does the gateway do?<a class="headerlink" href="#what-does-the-gateway-do" title="Link to this heading">¶</a></h2>
 <p>In <a class="reference internal" href="ch-mqtt.html"><span class="doc">MQTT</span></a>, a sensor publishes a reading under a
@@ -661,8 +661,8 @@ CONNECT and waits for the gateway to accept it with CONNACK. This
 creates an application <strong>session</strong>. The gateway can now associate a
 client identifier with subscriptions, topic numbers and work still
 awaiting acknowledgement.</p>
-<p>Imagine the sensor publishes a temperature at quality of service
-(QoS) 1. That level asks the receiver to acknowledge each publication.
+<p>When the sensor publishes a temperature at quality of service
+(QoS) 1, it asks the receiver to acknowledge each publication.
 The sensor sends PUBLISH and waits for PUBACK from the gateway.
 If the acknowledgement fails to arrive, it can send PUBLISH again.
 If only the acknowledgement was lost, two copies may reach the gateway.
@@ -773,9 +773,10 @@ uses offsets from its first accepted connection acknowledgement.</p>
 own workload clock. The sensor polls before the five seconds are up.
 The gateway delivers pending work and finishes outstanding exchanges
 before it returns PINGRESP. Look for one delivered message and one
-byte at <code class="docutils literal notranslate"><span class="pre">sensor.app[0]</span></code>. The sleep request preserves the session even
-with a clean session on connect. It changes application behavior.
-To measure energy consumption you also need a radio power model.</p>
+byte at <code class="docutils literal notranslate"><span class="pre">sensor.app[0]</span></code>.</p>
+<p>Even if the sensor connected with a clean session, the gateway
+keeps the session during sleep. This example tells you when the
+application wakes. To measure energy use, add a radio power model.</p>
 </section>
 <section id="change-the-workload">
 <h3>Change the workload<a class="headerlink" href="#change-the-workload" title="Link to this heading">¶</a></h3>

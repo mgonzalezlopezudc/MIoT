@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,14 +634,13 @@
         <article role="main" id="furo-main-content">
           <section id="choosing-an-interface-for-miot">
 <h1>Choosing an interface for MIoT<a class="headerlink" href="#choosing-an-interface-for-miot" title="Link to this heading">¶</a></h1>
-<p>Two networks can carry the same IPv6 packet over IEEE 802.15.4 and spend
-very different amounts of time getting ready. In one, both nodes know
-their neighbors at startup. In the other, a device must discover a
-coordinator and join its network before it can send.</p>
-<p>Start with the event you want to measure. This guide connects the radio
-and network layers, explains which changes affect other INET nodes and
-shows when a link needs serialized DTLS records. The last section lists
-the source revisions for the standalone library.</p>
+<p>Send the same IPv6 packet over two IEEE 802.15.4 networks. On one,
+the sender already knows its neighbor and can queue the packet at
+startup. On the other, the device must find a coordinator and join
+the network first.</p>
+<p>If you’re timing the join, you need to see the scan and the association.
+If you’re counting fragments, you can start with two known peers. Choose
+the radio interface that gives you the events you want to measure.</p>
 <section id="choosing-a-radio-interface">
 <h2>Choosing a radio interface<a class="headerlink" href="#choosing-a-radio-interface" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -690,12 +689,13 @@ with the overrides in <a class="reference external" href="https://github.com/mgo
 <span class="na">*.node[*].wlan[0].panId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4660</span>
 </pre></div>
 </div>
-<p>The managed bridge keeps the original fragment and submits a copy to
-the MAC. A busy service can admit a later attempt within the fragment’s
-lifetime. Each attempt must fit the remaining time, including propagation.
-Unicast uses acknowledgements. At reception the bridge checks the PAN and
-decoded addresses against the domain. In <code class="docutils literal notranslate"><span class="pre">Expired</span></code> the 3 ms lifetime runs
-out for all 13 fragments. The peer receives none.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">Expired</span></code>, all 13 fragments reach the end of their 3 ms lifetime.
+The peer receives none. To see why, follow one fragment through the
+managed bridge. The bridge keeps the original and submits a copy to
+the MAC. If the service is busy, the bridge can try again, but each
+attempt must fit the time left, including propagation.</p>
+<p>Unicast frames use acknowledgements. At the receiver the bridge checks
+the PAN and the decoded addresses against the link domain.</p>
 </section>
 <section id="what-changes-when-a-device-joins">
 <h3>What changes when a device joins?<a class="headerlink" href="#what-changes-when-a-device-joins" title="Link to this heading">¶</a></h3>
@@ -756,8 +756,8 @@ features directly.</p>
 </section>
 <section id="dtls-on-byte-oriented-links">
 <h2>DTLS on byte-oriented links<a class="headerlink" href="#dtls-on-byte-oriented-links" title="Link to this heading">¶</a></h2>
-<p>A radio that computes a frame check sequence needs a byte value for
-every part of the frame. Which bytes represent a simulated record?</p>
+<p>If the radio computes a frame check sequence, it needs the bytes of
+the entire frame, including any simulated DTLS record.</p>
 <p>The default DTLS model retains the original chunks inside INET’s
 <code class="docutils literal notranslate"><span class="pre">EncryptedChunk</span></code>. For computed checksums and frame check sequences, set
 <code class="docutils literal notranslate"><span class="pre">dtls.serializeRecords</span> <span class="pre">=</span> <span class="pre">true</span></code> at <strong>both</strong> endpoints. The

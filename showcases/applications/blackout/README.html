@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -636,11 +636,12 @@
 <h1>Streetlight outage detection<a class="headerlink" href="#streetlight-outage-detection" title="Link to this heading">¶</a></h1>
 <iframe class="replay-preview" title="Streetlight outage detection comparison" src="../replay/index.html?preview#blackout"></iframe>
 <p><a href="../replay/index.html#blackout">Play both runs</a> · <a class="reference download internal" download="" href="../../../_downloads/8b379c0f9f7144d974b3096bf81bbae1/omnetpp.ini"><span class="xref download myst">Simulation settings</span></a> · <a class="reference download internal" download="" href="../../../_downloads/3a3dfbbe7705da37e661337c30ec44dc/scenario.py"><span class="xref download myst">Trace analysis</span></a></p>
-<p>Eight streetlights lose their outbound links together. With a 2 s MQTT
-keepalive, control receives all eight offline notifications within 2.66 s of
-the failure. With an 8 s keepalive, the last notification takes 11.66 s.
-The shorter interval detects this particular outage sooner, with more frequent
-liveness traffic while the connection is otherwise idle.</p>
+<p>At 1.5 s all eight streetlight icons go dark together. The lamps still
+have power. They’ve lost their outbound links, and the control room
+learns about each failure at a different time.</p>
+<p>With a 2 s MQTT keepalive, control receives all eight notifications
+within 2.66 s of the outage. With an 8 s keepalive the last one takes
+11.66 s. Earlier detection costs more frequent traffic on idle links.</p>
 <section id="how-mqtt-reports-silence">
 <h2>How MQTT reports silence<a class="headerlink" href="#how-mqtt-reports-silence" title="Link to this heading">¶</a></h2>
 <p>Each light connects to a broker and registers a Will, a publication the broker
@@ -653,9 +654,8 @@ redeliver an unacknowledged message.</p>
 liveness packet. Here the broken outbound link prevents those packets from
 reaching the broker. The <a class="reference download internal" download="" href="../../../_downloads/3171b34bcee4e9cc1dbeef941deab865/MqttBroker.cc"><span class="xref download myst">MIoT broker</span></a>
 sets a deadline at 1.5 times the keepalive after the last received MQTT packet.
-When it expires, the broker routes the light’s Will. This means control can
-learn about a silent client without polling each light separately. The Will reports
-loss of contact. The cause remains unknown.</p>
+When it expires, the broker routes the light’s Will. Control learns that a light
+has gone silent without polling it. The Will can’t tell control why.</p>
 </section>
 <section id="follow-the-outage">
 <h2>Follow the outage<a class="headerlink" href="#follow-the-outage" title="Link to this heading">¶</a></h2>

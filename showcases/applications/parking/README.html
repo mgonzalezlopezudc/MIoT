@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -636,19 +636,19 @@
 <h1>Parking guidance<a class="headerlink" href="#parking-guidance" title="Link to this heading">¶</a></h1>
 <iframe class="replay-preview" title="Parking guidance comparison" src="../replay/index.html?preview#parking"></iframe>
 <p><a href="../replay/index.html#parking">Play both runs</a> · <a class="reference download internal" download="" href="../../../_downloads/e20999ae495a8811d360346fb89d030f/omnetpp.ini"><span class="xref download myst">Simulation settings</span></a> · <a class="reference download internal" download="" href="../../../_downloads/a50104c9c5208b2509041c6acecfc423/scenario.py"><span class="xref download myst">Trace analysis</span></a></p>
-<p>In this three-space lot, event-driven MQTT updates help the display track
-occupancy before the next driver checks it. Four independent checks produce
-three wrong space choices with the selected periodic schedule and none with
-the event schedule. Both runs use the same occupancy changes and driver arrival times.</p>
+<p>At 4 s the sign directs a driver to space 1. Someone parked there
+almost a second ago. Every MQTT message could arrive on time and
+the sign would still be wrong. The sensor hasn’t sent the update yet.</p>
+<p>With periodic reports, three of four drivers pick an occupied space.
+When sensors report each change, none do. Both runs use the same
+three spaces, occupancy changes and driver arrival times.</p>
 <section id="how-an-update-reaches-a-driver">
 <h2>How an update reaches a driver<a class="headerlink" href="#how-an-update-reaches-a-driver" title="Link to this heading">¶</a></h2>
 <p>Each sensor publishes its space’s state to its own MQTT topic. The display
 subscribes to <code class="docutils literal notranslate"><span class="pre">parking/+/status</span></code>, where <code class="docutils literal notranslate"><span class="pre">+</span></code> matches a single space identifier.
-The broker matches each publication to that subscription and forwards it.
-This publish–subscribe arrangement lets one display receive updates from
-multiple sensors without connecting separately to each one. The
-<a class="reference download internal" download="" href="../../../_downloads/3171b34bcee4e9cc1dbeef941deab865/MqttBroker.cc"><span class="xref download myst">MIoT broker</span></a> performs the
-topic matching and forwarding.</p>
+The <a class="reference download internal" download="" href="../../../_downloads/3171b34bcee4e9cc1dbeef941deab865/MqttBroker.cc"><span class="xref download myst">MIoT broker</span></a>
+matches each publication to that subscription and forwards it. One
+connection to the broker lets the display follow all three sensors.</p>
 <p>Publications and subscriptions use quality of service 1, or QoS 1. Each leg
 uses acknowledgements, with possible retransmission and duplicate delivery.
 QoS 1 helps deliver a publication but cannot make an old measurement current.

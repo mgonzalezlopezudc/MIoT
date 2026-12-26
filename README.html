@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,13 +634,13 @@
         <article role="main" id="furo-main-content">
           <section id="miot-internet-of-things-simulator">
 <span id="miot--internet-of-things-simulator"></span><h1>MIoT – Internet of Things Simulator<a class="headerlink" href="#miot-internet-of-things-simulator" title="Link to this heading">¶</a></h1>
-<p>A sensor can answer a request for the current temperature. It can also
-publish a reading every time it takes a sample. How long does the first
-answer take? Which samples can a display recover after a disconnection?</p>
+<p>At 1 s a controller asks for the temperature. The answer takes
+83.904 ms. At 3 s it asks the same sensor again and gets the same
+temperature in 7.904 ms. Where did the extra 76 ms go?</p>
 <p>MIoT is a library of Internet of Things simulation models for <strong>OMNeT++
-6.5.0</strong> and <strong>INET 4.8.0</strong>. You can run the two exchanges on the same
-radio network, follow individual frames and measure what reaches each
-application. This page builds the library and runs that network on Linux.</p>
+6.5.0</strong> and <strong>INET 4.8.0</strong>. Build it on Linux and run the example below
+to trace both reads over the radio. On the same network, follow a
+published reading from a sensor through a gateway to a subscriber.</p>
 <section id="play-the-application-showcases">
 <h2>Play the application showcases<a class="headerlink" href="#play-the-application-showcases" title="Link to this heading">¶</a></h2>
 <p>Open <a href="showcases/applications/replay/index.html">the interactive gallery</a>
@@ -648,8 +648,9 @@ or launch <code class="docutils literal notranslate"><span class="pre">showcases
 animated comparisons offline.
 Watch a stadium change colour, follow a drone across a farm or race a
 radio message against a moving conveyor. Select <strong>Key moment</strong> to pause
-where two policies diverge. The <a class="reference internal" href="showcases/applications/index.html"><span class="std std-doc">experiment guide</span></a>
-explains how to reproduce all 20 runs.</p>
+both runs where the outcomes begin to differ. The
+<a class="reference internal" href="showcases/applications/index.html"><span class="std std-doc">experiment guide</span></a> explains how to reproduce
+all 20 runs.</p>
 </section>
 <section id="explore-the-models">
 <h2>Explore the models<a class="headerlink" href="#explore-the-models" title="Link to this heading">¶</a></h2>
@@ -657,10 +658,10 @@ explains how to reproduce all 20 runs.</p>
 a controller asks a sensor for the current value using <strong>CoAP</strong>. A
 recorder subscribes to a stream of readings using <strong>MQTT</strong>. A sensor
 that speaks <strong>MQTT-SN</strong> can reach the same broker through a gateway.
-These are application choices. On the radio, <strong>IEEE 802.15.4</strong> governs
-access to the channel and <strong>6LoWPAN</strong> fits IPv6 packets into the frames.
-The CoAP client can also use <strong>DTLS</strong> to model the cost of protecting
-the exchange.</p>
+On the radio, <strong>IEEE 802.15.4</strong> decides when a device may transmit.
+<strong>6LoWPAN</strong> compresses IPv6 headers and splits large packets across
+frames. To measure the cost of protecting a CoAP exchange, enable
+modeled <strong>DTLS</strong>.</p>
 <p>Each directory below contains a network description and runnable
 configurations.</p>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -729,8 +730,8 @@ for it and joins. The two hosts can now exchange IPv6 packets over the
 radio using 6LoWPAN. Follow the applications on node 0.</p>
 <ol class="arabic simple">
 <li><p>The CoAP client reads <code class="docutils literal notranslate"><span class="pre">/sensors/temp</span></code> twice. The server on node 1
-returns <code class="docutils literal notranslate"><span class="pre">21C</span></code>. The first request opens a modeled DTLS 1.3 association
-that the second request can reuse.</p></li>
+returns <code class="docutils literal notranslate"><span class="pre">21C</span></code>. The first read includes <strong>62.880 ms</strong> to set up
+a modeled DTLS 1.3 association. The second reuses it.</p></li>
 <li><p>The MQTT-SN client publishes <code class="docutils literal notranslate"><span class="pre">23.5</span></code> under <code class="docutils literal notranslate"><span class="pre">sensor/temperature</span></code>. On
 node 1 the gateway translates the publication into MQTT. It reaches
 the broker and a subscriber over local TCP connections. The two
@@ -749,7 +750,8 @@ format exposes the contents and provides no encryption or authentication.</p>
 The CoAP client completes two reads (<code class="docutils literal notranslate"><span class="pre">node[0].app[0].coap</span></code>). The subscriber
 gets one publication (<code class="docutils literal notranslate"><span class="pre">node[1].app[3]</span></code>). Other clients can have a delivery
 count of zero. The <a class="reference internal" href="users-guide/ch-reading-results.html"><span class="std std-doc">results walkthrough</span></a>
-shows why the first read takes 83.904 ms and the second 7.904 ms.</p>
+shows how to measure the remaining <strong>13.120 ms</strong> of the difference
+after setup. The two read times alone can’t tell you what caused it.</p>
 <p>For a closer look at one protocol, try the <a class="reference internal" href="showcases/coap/doc/index.html"><span class="std std-doc">delayed reply</span></a>
 or the <a class="reference internal" href="showcases/mqtt/doc/index.html"><span class="std std-doc">offline display</span></a>.
 The <a class="reference internal" href="INTEGRATION.html"><span class="std std-doc">integration guide</span></a> explains how to select an interface

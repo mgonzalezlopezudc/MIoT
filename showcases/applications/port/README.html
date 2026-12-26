@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -636,11 +636,12 @@
 <h1>Refrigerated container monitoring<a class="headerlink" href="#refrigerated-container-monitoring" title="Link to this heading">¶</a></h1>
 <iframe class="replay-preview" title="Refrigerated container monitoring comparison" src="../replay/index.html?preview#port"></iframe>
 <p><a href="../replay/index.html#port">Play both runs</a> · <a class="reference download internal" download="" href="../../../_downloads/2ed3995208f22b10e5835e53e8cd3c93/omnetpp.ini"><span class="xref download myst">Simulation settings</span></a> · <a class="reference download internal" download="" href="../../../_downloads/7dafd7775af4b6dc434510761393295c/scenario.py"><span class="xref download myst">Trace analysis</span></a></p>
-<p>A monitor that returns after a connection outage sees the container’s latest
-temperature in both runs. Only the persistent MQTT session also recovers the
-12.0 °C spike that occurred while the monitor was away. The distinction
-matters when a brief excursion can require investigation even after the
-container has cooled again.</p>
+<p>The monitor comes back online and shows 4.1 °C. The container has
+cooled down. Did it get too warm while the connection was down?</p>
+<p>Both runs recover the latest temperature. Only the persistent MQTT
+session also delivers the <strong>12.0 °C</strong> reading that might prompt an
+investigation. Look for two publications in a single TCP segment
+when the monitor reconnects.</p>
 <section id="how-the-readings-reach-the-monitor">
 <h2>How the readings reach the monitor<a class="headerlink" href="#how-the-readings-reach-the-monitor" title="Link to this heading">¶</a></h2>
 <p>The container publishes to <code class="docutils literal notranslate"><span class="pre">port/container/temperature</span></code>. The monitor subscribes
@@ -707,10 +708,10 @@ then 12.0 °C during the outage, then 4.1 °C before the monitor returns.</p>
 </tbody>
 </table>
 </div>
-<p>Persistent delivery preserves the excursion in this run, at the cost of
-session state and queued messages at the broker. It depends on a subscription
-established before disconnection and on eligible QoS. It is not a general
-replacement for durable archival storage.</p>
+<p>To recover the spike, the monitor needed a subscription before the
+outage and a QoS level eligible for queueing. The broker had to keep
+that session and its messages. For a durable temperature history,
+archive the readings separately.</p>
 </section>
 <section id="what-is-measured">
 <h2>What is measured<a class="headerlink" href="#what-is-measured" title="Link to this heading">¶</a></h2>

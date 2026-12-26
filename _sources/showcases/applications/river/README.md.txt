@@ -4,9 +4,13 @@
 
 <a href="../replay/index.html#river">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Adaptive sampling gives the downstream town **12.0 s of warning**, up from
-**7.0 s** with six-second sampling. It does so by reporting more often
-during the rise. Both runs use the same MQTT delivery path.
+At about 6.1 s the upstream gauge reports 2.5 m. The dashboard warns
+the town at 3.0 m. Should the gauge wait another six seconds to look?
+
+Sampling again after one second gives the town **12.0 s of warning**
+instead of **7.0 s**. The MQTT delivery path stays the same. Across
+the three gauges, the extra five seconds of warning cost nine more
+reports.
 
 ## How the dashboard learns what each gauge sees
 
@@ -16,9 +20,9 @@ broker, which matches the topic against subscriptions and sends the reading
 to the dashboard. The gauge needs only the broker address and topic name.
 A second dashboard can subscribe at the broker while the gauge continues
 publishing to the same destination. These runs use MQTT quality of service
-(QoS) 0 over established TCP connections. The exchange has no MQTT
-publication acknowledgement, and the
-dashboard issues a warning only when it receives a reading of at least 3.0 m.
+(QoS) 0 over established TCP connections. MQTT sends no
+publication acknowledgement at this level. The dashboard issues a
+warning only when it receives a reading of at least 3.0 m.
 [MQTT client](../../../src/miot/applications/mqtt/MqttClient.cc) · [MQTT broker](../../../src/miot/applications/mqtt/MqttBroker.cc)
 
 ## Why the warning arrives earlier

@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -638,15 +638,17 @@
 <a class="reference internal image-reference" href="../_images/coap.png"><img alt="A green light confirms that the orchard sensor received the request. The controller’s display is still blank." src="../_images/coap.png" style="width: 100%;" />
 </a>
 </figure>
-<p>A controller asks a sensor for the temperature. A reply arrives
-after 2 ms. A hundred milliseconds later the display is still blank.
-What has the sensor told the controller?</p>
-<p>The sensor may have said only “I got your request.” The
-<strong>Constrained Application Protocol (CoAP)</strong> lets a client read or
-change a named item on a server. It separates receipt of a message
-from the answer to a request. That distinction matters on a lossy
-link. The controller can stop repeating the request while the
-sensor is still taking the measurement.</p>
+<p>Two milliseconds after a controller asks for the temperature,
+the sensor replies. A hundred milliseconds later the display is
+still blank. Should the controller ask again?</p>
+<p>If the reply was an empty acknowledgement, the sensor has said
+only “I got your request.” The controller can stop repeating the
+request while the sensor finishes the measurement. It still has
+to wait for the temperature.</p>
+<p>The <strong>Constrained Application Protocol (CoAP)</strong> lets a client read
+or change a named item on a server. On a lossy link, it helps to
+track two events separately. Did the message arrive? Did the
+client get an answer?</p>
 <section id="what-travels-in-a-get">
 <h2>What travels in a GET?<a class="headerlink" href="#what-travels-in-a-get" title="Link to this heading">¶</a></h2>
 <p>The client chooses a <strong>method</strong>, the operation it wants the server
@@ -693,10 +695,10 @@ when it sends the temperature. This read takes four messages.</span><a class="he
 </section>
 <section id="how-does-the-client-recognize-a-late-answer">
 <h3>How does the client recognize a late answer?<a class="headerlink" href="#how-does-the-client-recognize-a-late-answer" title="Link to this heading">¶</a></h3>
-<p>Imagine that the controller asks for temperature and then humidity
-from the same sensor. Both readings take time. Even if the humidity
-arrives first, the controller can put it on the right display by
-looking up the token it chose for that request.</p>
+<p>The controller asks one sensor for temperature, then humidity.
+The humidity reading arrives first. The controller knows where
+to display it because the reply carries the token it chose for
+the humidity request.</p>
 <figure class="align-center" id="id2">
 <a class="reference internal image-reference" href="../_images/coap-identifiers.svg"><img alt="The sensor acknowledges message 41. Token A7 connects message 87 to the original GET. The client acknowledges 87." src="../_images/coap-identifiers.svg" style="width: 100%;" />
 </a>
@@ -802,10 +804,10 @@ request <code class="docutils literal notranslate"><span class="pre">/.well-know
 to see the server return matching links.</p>
 <p>To see both response policies on these links, run the
 <a class="reference internal" href="../showcases/coap/doc/index.html"><span class="doc">temperature showcase</span></a>. The server
-reads the resource when it handles the request. A positive
-<code class="docutils literal notranslate"><span class="pre">responseDelay</span></code> delays sending that answer. If another client
-writes a new temperature during the wait, the delayed response still
-carries the earlier value.</p>
+reads the resource when it handles the request. With a positive
+<code class="docutils literal notranslate"><span class="pre">responseDelay</span></code>, the server waits before sending that answer.
+If another client writes a new temperature in the meantime, the
+delayed response still carries the earlier value.</p>
 </section>
 <section id="who-retries-a-lost-request">
 <h3>Who retries a lost request?<a class="headerlink" href="#who-retries-a-lost-request" title="Link to this heading">¶</a></h3>

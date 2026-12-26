@@ -4,10 +4,13 @@
 
 <a href="../replay/index.html#fire">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-At seed 0, the gateway maps **3 of 12 alarms** when each row reports at once
-and **12 of 12** when its sensors report 50 ms apart. Both runs use the same
-IEEE 802.15.4 radio settings. The difference is when an alarm first contends
-for the channel.
+Four sensors spot the fire at the same instant. Should they all send
+their alarms straight away? Repeat that decision across three rows of
+sensors and the gateway maps **3 of 12 alarms** at seed 0.
+
+Space the reports in each row 50 ms apart and the gateway maps
+**12 of 12**. Both runs use the same IEEE 802.15.4 radio settings.
+Only the time each alarm first competes for the channel changes.
 
 ## How an alarm reaches the gateway
 
@@ -55,8 +58,8 @@ datagram.
 In `Staggered`, the four sensors in a row wait 0, 50, 100 and 150 ms after
 detection. At the first tick, the first sensor transmits both fragments and
 the sink receives the alarm at about 2.009 s. The second sensor starts at
-2.050 s, after that exchange has ended. The extra wait trades a bounded delay
-before sending for less overlap in this workload.
+2.050 s, after that exchange has ended. The last sensor waits 150 ms
+before it even tries to send. That delay reduces overlap in this workload.
 
 The fire front is a straight line advancing through equally spaced rows. The
 replay compares those prescribed threshold crossings with the alarms

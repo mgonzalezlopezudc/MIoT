@@ -1,16 +1,15 @@
 When does the temperature arrive?
 =================================
 
-A controller asks a sensor for the temperature. Just over 2 ms
-later a packet arrives from the sensor. Is it time to update the
-display?
+In both runs the controller gets a packet back just over 2 ms
+after asking for the temperature. In one run it can update the
+display straight away. In the other it waits another half second.
 
-The controller is a CoAP client. Its GET asks to read a value.
-Making the message **confirmable** asks the server to acknowledge
-receipt. The server can do that before it sends the value.
-We will delay the answer by half a second, then remove that wait.
-Follow the first packet
-in each run and compare its size with the time of the first completed
+Check the size of that first reply. The controller sends a
+**confirmable** CoAP GET to ask the sensor to acknowledge receipt.
+A four-byte acknowledgement tells the controller it can stop
+retrying. A 28-byte reply in this experiment also carries the
+temperature. Compare the arrival time of each with the first completed
 read.
 
 How the nodes interact
@@ -34,8 +33,8 @@ In ``Immediate`` the server puts the answer in its acknowledgement
 (ACK). In ``Delayed`` the first ACK is empty. The later value travels
 in a new confirmable message, so the client must acknowledge it.
 Only the server's :par:`responseDelay` differs between runs.
-The sensor returns the value it read when the request arrived.
-The delay models the wait to send that value.
+The sensor reads the value when the request arrives, even in the
+delayed run. The half second models the wait to send that value.
 
 .. figure:: response.svg
    :alt: The quick exchange uses two messages. The delayed exchange uses four, with the value in the third message.

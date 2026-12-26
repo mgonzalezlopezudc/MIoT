@@ -6,25 +6,24 @@ Choosing an IoT model
    :align: center
    :width: 100%
 
-A greenhouse controller has to decide whether to open a vent.
-A gardener wants to know how hot it got while the controller was
-offline. Both use the same thermometer. Can one reading answer both
-questions?
+At noon a greenhouse thermometer reads 21 °C. Five minutes later
+it reads 29 °C. By 12:10 the temperature has fallen to 22 °C.
+The vent controller comes back online at 12:11 and asks for the
+latest reading.
 
-The **Internet of Things (IoT)** connects devices that sense or change
-their surroundings. A battery-powered thermometer may have little
-memory and spend much of the day with its radio off. Such a device
-is often called **constrained**. Even when a reading takes only four
-bytes, it matters how often the device wakes, how many messages it
-exchanges and who can store a message while it sleeps.
+That 22 °C may be fresh enough to decide whether to open the vent.
+The gardener wants to know how hot it got during the outage. Where
+can the gardener find the 29 °C reading?
 
 What does the receiver need?
 ----------------------------
 
-Suppose the sensor measured 21 °C at noon, 29 °C at 12:05 and 22 °C at
-12:10. The controller comes back at 12:11. The latest sample may be
-fresh enough to control the vent. From that sample alone the gardener
-has no way to recover the peak.
+The **Internet of Things (IoT)** connects devices that sense or change
+their surroundings. A battery-powered thermometer may have little
+memory and spend much of the day with its radio off. We call such
+a device **constrained**. Even a four-byte reading leaves us with
+a choice about how often to wake the device and where to keep its
+samples while it sleeps.
 
 A **resource** is an item a client can address, such as
 ``/sensors/temp``. With the Constrained Application Protocol (CoAP)
@@ -82,11 +81,10 @@ took **8 ms** and the sample is **60.008 s** old. To measure age, include
 the time of measurement in the data. A response timestamp alone only
 tells us when the reply arrived.
 
-For the recorder, give each sample a sequence number as well. If the
-display receives samples 10, 10 and 12, its delivery count is three.
-It has seen two different samples and lacks number 11. The same
-temperature can occur twice, so comparing the text of the readings
-would give a different answer again.
+Give each sample a sequence number as well. A recorder that receives
+samples 10, 10 and 12 counts three deliveries. It has only two distinct
+samples and is missing number 11. Comparing the temperatures won't
+settle the question. Two consecutive samples can have the same value.
 
 What can delay a small message?
 -------------------------------
@@ -148,8 +146,8 @@ for the publication. Follow the arrows in each direction.
 
 The two temperatures come from independent inputs. To compare the age
 of a sample along these paths, first supply a common sample time and
-value. The example models the messages. It supplies no temperature
-dynamics or automatic feedback from the vent.
+value. The example models the messages. It doesn't simulate changes in
+greenhouse temperature or feedback from the vent.
 
 .. _reading-on-the-radio:
 

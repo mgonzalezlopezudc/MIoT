@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -642,10 +642,11 @@
 the client gets its first packet back after about 2 ms. If you
 record a completion here, the measurement loses the next 500 ms.
 Which entry can the client remove safely?</p>
-<p>We will follow one confirmable GET through the endpoint, inspect the
-two lookups that outlive the send and see how a block transfer or
-observation changes the meaning of completion. The
-<a class="reference internal" href="../users-guide/ch-coap.html"><span class="doc">user guide</span></a> explains the wire format.</p>
+<p>Remove the retry entry for message 41. Keep the start time for
+the GET until the answer with token A7 arrives or the request
+ends in failure. These example identifiers let you follow the two
+lookups independently. See the <a class="reference internal" href="../users-guide/ch-coap.html"><span class="doc">user guide</span></a>
+for the wire format.</p>
 <section id="why-keep-two-tables">
 <h2>Why keep two tables?<a class="headerlink" href="#why-keep-two-tables" title="Link to this heading">¶</a></h2>
 <p>A confirmable <strong>exchange</strong> waits for an acknowledgement of one message.
@@ -718,7 +719,7 @@ has an entry. A lost ACK can cause a message retry. An acknowledged
 GET can still expire while waiting for the answer. Follow
 <code class="docutils literal notranslate"><span class="pre">processConfirmableRetransmissions()</span></code> and <code class="docutils literal notranslate"><span class="pre">expirePendingRequests()</span></code>
 separately.</p>
-<p>To check the timer change, set breakpoints in
+<p>To see where the timers stop, set breakpoints in
 <code class="docutils literal notranslate"><span class="pre">CoapEndpointBase::handleEmptyAck()</span></code> and
 <code class="docutils literal notranslate"><span class="pre">CoapClient::onRequestCompleted()</span></code>. Compare <code class="docutils literal notranslate"><span class="pre">Immediate</span></code> with
 <code class="docutils literal notranslate"><span class="pre">Delayed</span></code>. The first uses the piggybacked response path. In the
@@ -743,10 +744,11 @@ corresponding application counts.</p>
 <p class="admonition-title">Changing the latency statistic</p>
 <p>Trace <code class="docutils literal notranslate"><span class="pre">activeRequestStarts</span></code> from submission to the terminal
 callback. A retry reuses the start time. A failure or an abort
-also releases it. Count the failures separately so that losing
-the slowest requests cannot masquerade as an improvement in
-completion time. For a cached observation, check whether there
-was a network send before expecting a latency sample.</p>
+also releases it. Count failures separately.
+If the slowest requests fail, the average completion time can
+fall even when no request gets faster. For a cached observation,
+check whether the client sent a request over the network before
+looking for a latency sample.</p>
 </div>
 </section>
 <section id="trace-the-dtls-binding">

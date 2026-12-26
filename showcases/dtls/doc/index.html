@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,13 +634,13 @@
         <article role="main" id="furo-main-content">
           <section id="how-much-room-is-left-for-a-sample">
 <h1>How much room is left for a sample?<a class="headerlink" href="#how-much-room-is-left-for-a-sample" title="Link to this heading">¶</a></h1>
-<p>Could the client send a 775-byte reading in one DTLS record?
-A <strong>record</strong> wraps the reading with the information the receiver
-uses to process it. Every byte of that overhead leaves one less
-byte for the application.</p>
-<p>On the same route the answer changes when the peers add an eight-byte
-connection ID. We will calculate both limits and follow the probes
-that let the sender discover them.</p>
+<p>A 775-byte reading would fit on the way to the server with three
+bytes to spare. Add an eight-byte connection ID and the same reading
+is five bytes too large. Nothing about the route has changed.</p>
+<p>A DTLS <strong>record</strong> wraps the reading with the information the receiver
+uses to process it. The ID goes inside that record. Follow the
+sender’s probes to find the limit in each run. The experiment sends
+128-byte samples, so the 775-byte case is a calculation.</p>
 <section id="how-the-nodes-interact">
 <h2>How the nodes interact<a class="headerlink" href="#how-the-nodes-interact" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">

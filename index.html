@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,10 +634,13 @@
         <article role="main" id="furo-main-content">
           <section id="miot-internet-of-things-simulator">
 <h1>MIoT Internet of Things Simulator<a class="headerlink" href="#miot-internet-of-things-simulator" title="Link to this heading">¶</a></h1>
-<p>A greenhouse sensor reports 23.5 °C. The gateway acknowledges the
-reading. Has it reached the display? Follow the packet over the radio,
-through the gateway and on to a subscriber. At each step you can see
-which device has the value and which one is still waiting.</p>
+<p>A greenhouse sensor sends 23.5 °C to a gateway. By the time the
+sensor gets an acknowledgement, the subscriber has already had
+the reading for 2.944 ms. How did the reading get there first?</p>
+<p>In this run the gateway, broker and subscriber share a host. Their
+messages stay on that host. The acknowledgement has to cross the
+radio link. Move the subscriber to another network and the order
+could reverse.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="_images/miot-telemetry.svg"><img alt="A greenhouse sensor sends a reading to a gateway. The broker distributes it to a display and a recorder." src="_images/miot-telemetry.svg" style="width: 100%;" />
 </a>
@@ -861,7 +864,7 @@ to repeat it. To change how an endpoint handles a message, start with
 <li class="toctree-l3"><a class="reference internal" href="showcases/applications/conveyor/README.html">Conveyor sorting</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><ul>

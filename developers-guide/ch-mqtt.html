@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -641,11 +641,11 @@
 <p>The broker has accepted the reading <code class="docutils literal notranslate"><span class="pre">24.0</span></code> while the display
 is offline. Where can you find that value after the subscriber’s
 socket has disappeared?</p>
-<p>We will trace bytes arriving on a TCP connection, follow a matching
-publication into a session and check the state that survives a retry.
-Then we will cross the MQTT-SN gateway, where the sensor has a
-separate retry timer. See <a class="reference internal" href="../users-guide/ch-mqtt.html"><span class="doc">MQTT publish and subscribe</span></a> for the three
-delivery policies.</p>
+<p>Look up the display by its client identifier. If the broker kept
+the session, the subscription can still match and the reading can
+wait in that session’s queue. To find out why a value went missing,
+follow it from the publisher’s TCP stream to the subscriber’s queue.
+See <a class="reference internal" href="../users-guide/ch-mqtt.html"><span class="doc">MQTT publish and subscribe</span></a> for the three delivery policies.</p>
 <section id="where-does-a-packet-end">
 <h2>Where does a packet end?<a class="headerlink" href="#where-does-a-packet-end" title="Link to this heading">¶</a></h2>
 <p>TCP preserves the order of bytes. It can deliver half a control packet
@@ -654,14 +654,14 @@ Length</strong> counts the bytes following the length field. The initial
 control byte and the length field itself also occupy space.</p>
 <div class="admonition-a-complete-packet-and-the-start-of-the-next admonition">
 <p class="admonition-title">A complete packet and the start of the next</p>
-<p>Suppose the broker has received <code class="docutils literal notranslate"><span class="pre">C0</span> <span class="pre">00</span> <span class="pre">C0</span></code> from a connected
+<p>The broker receives <code class="docutils literal notranslate"><span class="pre">C0</span> <span class="pre">00</span> <span class="pre">C0</span></code> from a connected
 client. The first two bytes form a PINGREQ with a Remaining Length
 of zero. The third is the beginning of another PINGREQ. Consume
 the first two bytes and leave the third queued. When <code class="docutils literal notranslate"><span class="pre">00</span></code> arrives,
 the parser can return the second packet.</p>
-<p>Compare receiving all four bytes together with receiving three
-bytes followed by one. A counter on TCP callbacks will change.
-A counter on complete MQTT packets should stay at two.</p>
+<p>Deliver all four bytes together, then repeat with three bytes
+followed by one. The number of TCP callbacks changes. The MQTT
+parser should return two packets either way.</p>
 </div>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../_images/dev-mqtt.svg"><img alt="MqttConnection extracts complete packets from TCP. MqttBroker matches subscriptions. MqttSession tracks outgoing exchanges for each client." src="../_images/dev-mqtt.svg" style="width: 100%;" />

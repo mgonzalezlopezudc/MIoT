@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -636,9 +636,12 @@
 <h1>River flood warning<a class="headerlink" href="#river-flood-warning" title="Link to this heading">¶</a></h1>
 <iframe class="replay-preview" title="River flood warning comparison" src="../replay/index.html?preview#river"></iframe>
 <p><a href="../replay/index.html#river">Play both runs</a> · <a class="reference download internal" download="" href="../../../_downloads/5d6cb26ac22418c73414de579723a092/omnetpp.ini"><span class="xref download myst">Simulation settings</span></a> · <a class="reference download internal" download="" href="../../../_downloads/8e137e70e11f9ae462549077a5b3e848/scenario.py"><span class="xref download myst">Trace analysis</span></a></p>
-<p>Adaptive sampling gives the downstream town <strong>12.0 s of warning</strong>, up from
-<strong>7.0 s</strong> with six-second sampling. It does so by reporting more often
-during the rise. Both runs use the same MQTT delivery path.</p>
+<p>At about 6.1 s the upstream gauge reports 2.5 m. The dashboard warns
+the town at 3.0 m. Should the gauge wait another six seconds to look?</p>
+<p>Sampling again after one second gives the town <strong>12.0 s of warning</strong>
+instead of <strong>7.0 s</strong>. The MQTT delivery path stays the same. Across
+the three gauges, the extra five seconds of warning cost nine more
+reports.</p>
 <section id="how-the-dashboard-learns-what-each-gauge-sees">
 <h2>How the dashboard learns what each gauge sees<a class="headerlink" href="#how-the-dashboard-learns-what-each-gauge-sees" title="Link to this heading">¶</a></h2>
 <p>Each gauge publishes its water level to a distinct topic, such as
@@ -647,9 +650,9 @@ broker, which matches the topic against subscriptions and sends the reading
 to the dashboard. The gauge needs only the broker address and topic name.
 A second dashboard can subscribe at the broker while the gauge continues
 publishing to the same destination. These runs use MQTT quality of service
-(QoS) 0 over established TCP connections. The exchange has no MQTT
-publication acknowledgement, and the
-dashboard issues a warning only when it receives a reading of at least 3.0 m.
+(QoS) 0 over established TCP connections. MQTT sends no
+publication acknowledgement at this level. The dashboard issues a
+warning only when it receives a reading of at least 3.0 m.
 <a class="reference download internal" download="" href="../../../_downloads/64eea90da2dba59d268ca44c36c9927c/MqttClient.cc"><span class="xref download myst">MQTT client</span></a> · <a class="reference download internal" download="" href="../../../_downloads/3171b34bcee4e9cc1dbeef941deab865/MqttBroker.cc"><span class="xref download myst">MQTT broker</span></a></p>
 </section>
 <section id="why-the-warning-arrives-earlier">

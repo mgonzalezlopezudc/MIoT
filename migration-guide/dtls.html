@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -646,10 +646,10 @@ handle the failure?</p>
 the next sample. The two lifetimes can end at different times.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Use these notes when bringing an engine or callback from the original
-INET branches into MIoT. Rebuild against the
+<p>If you’re porting a callback or engine from the original INET
+branches, rebuild against the
 <a class="reference download internal" download="" href="../_downloads/09f8a451852d5d77bc79a393e732e2d2/IDtls.h"><code class="xref download docutils literal notranslate"><span class="pre">current</span> <span class="pre">interface</span></code></a>.
-The notes describe changes introduced at different times. A custom
+The branches added these features at different times. A custom
 engine must implement the full interface even with optional features
 disabled. For a first application, start with <a class="reference internal" href="../developers-guide/ch-dtls.html"><span class="doc">DTLS associations and callbacks</span></a>.</p>
 <section id="choose-the-handshake-and-the-delivery-policy">
@@ -664,10 +664,10 @@ when both peers support it. A timeout never changes the offer.</p>
 records add an eight-byte explicit nonce. A legacy record with a
 connection ID (CID) also carries an inner content type. Ask the
 association for its current payload limit before sizing a sample.</p>
-<p>Keep callbacks alive through terminal notifications. A zero processing
-delay can trigger a callback inside the original call. A queued send
-can fail later through <code class="docutils literal notranslate"><span class="pre">sendError()</span></code>. The model simulates all
-cryptographic work.</p>
+<p>Keep callbacks alive through the last notification. With zero
+processing delay, the engine can call back before your call returns.
+A queued send can fail later through <code class="docutils literal notranslate"><span class="pre">sendError()</span></code>. The model
+simulates the cost of cryptographic work.</p>
 <p><code class="docutils literal notranslate"><span class="pre">DtlsSocketIo</span></code> schedules no scenario actions by default. A command
 from <code class="docutils literal notranslate"><span class="pre">ScenarioManager</span></code> acts on its current client or most recently
 accepted server association. A server controlling several associations
@@ -676,8 +676,9 @@ needs its own handles. Use the sixteen scenarios and verifier in
 </section>
 <section id="will-a-reconnect-reuse-the-session">
 <h3>Will a reconnect reuse the session?<a class="headerlink" href="#will-a-reconnect-reuse-the-session" title="Link to this heading">¶</a></h3>
-<p>The three-argument <code class="docutils literal notranslate"><span class="pre">IDtls::open(peer,</span> <span class="pre">port,</span> <span class="pre">callback)</span></code> still
-requests a full handshake. Enable <code class="docutils literal notranslate"><span class="pre">resumptionEnabled</span></code> and call
+<p>If every reconnect starts a full handshake, check which overload
+you call. The three-argument <code class="docutils literal notranslate"><span class="pre">IDtls::open(peer,</span> <span class="pre">port,</span> <span class="pre">callback)</span></code>
+still requests a full handshake. Enable <code class="docutils literal notranslate"><span class="pre">resumptionEnabled</span></code> and call
 <code class="docutils literal notranslate"><span class="pre">open(peer,</span> <span class="pre">port,</span> <span class="pre">callback,</span> <span class="pre">true)</span></code> to try a ticket. The engine can
 fall back to the configured full handshake if a ticket is missing,
 expired or declined. Query <code class="docutils literal notranslate"><span class="pre">isResumed(handle)</span></code> after establishment.
@@ -701,10 +702,10 @@ With a ticket advertising a nonzero allowance, open with
 <code class="docutils literal notranslate"><span class="pre">DtlsOpenOptions{true,</span> <span class="pre">true}</span></code> and call <code class="docutils literal notranslate"><span class="pre">sendEarly()</span></code> before the
 client hands off Finished. The engine takes the packet even on refusal.</p>
 <p>Add <code class="docutils literal notranslate"><span class="pre">earlyDataStatus(id,</span> <span class="pre">accepted)</span></code> to the client callback.
-It reports admission of early data as a whole. It cannot confirm
-delivery of a specific datagram. The application decides whether to
-retry after rejection. Ordinary <code class="docutils literal notranslate"><span class="pre">send()</span></code> and <code class="docutils literal notranslate"><span class="pre">dataArrived()</span></code>
-continue to handle ordinary traffic.</p>
+An acceptance covers the early data as a whole. It doesn’t tell you
+whether a particular datagram arrived. After a rejection the application
+decides whether to retry. Keep using <code class="docutils literal notranslate"><span class="pre">send()</span></code> and <code class="docutils literal notranslate"><span class="pre">dataArrived()</span></code>
+for ordinary traffic.</p>
 </section>
 <section id="when-was-the-peer-identity-established">
 <h3>When was the peer identity established?<a class="headerlink" href="#when-was-the-peer-identity-established" title="Link to this heading">¶</a></h3>
@@ -716,9 +717,9 @@ A full external-PSK handshake refuses it.</p>
 server gets <code class="docutils literal notranslate"><span class="pre">authenticationResult()</span></code> and only for an admitted
 request. Failure accompanies closure or invalidation. Keep the
 callback alive through <code class="docutils literal notranslate"><span class="pre">error()</span></code> and <code class="docutils literal notranslate"><span class="pre">closed()</span></code>.</p>
-<p>Inspect the returned identity and resumption state. A ticket preserves
-the identity snapshot at issuance. A later successful authentication
-on the current association leaves older tickets unchanged.</p>
+<p>Check the returned identity and resumption state together. If the
+server authenticates the client after issuing a ticket, that ticket
+still carries the identity the server knew when it issued it.</p>
 </section>
 </section>
 <section id="move-an-established-association">
@@ -734,10 +735,12 @@ forwards each call.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">provideConnectionIds(handle,</span> <span class="pre">count,</span> <span class="pre">immediate)</span></code> offers local IDs.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">activateSpareConnectionId(handle)</span></code> selects the oldest peer spare.</p></li>
 </ul>
-<p>The immediate return reports admission. Watch <code class="docutils literal notranslate"><span class="pre">connectionIdsReceived</span></code>
-for availability and <code class="docutils literal notranslate"><span class="pre">connectionIdChanged</span></code> for selection. Even after
-<code class="docutils literal notranslate"><span class="pre">connectionIdRequestTimeout</span></code> the request stays busy until the peer
-has acknowledged and fulfilled it. There is no separate ID callback.</p>
+<p>A successful return tells you the engine admitted the request.
+Watch <code class="docutils literal notranslate"><span class="pre">connectionIdsReceived</span></code> to see when IDs become available
+and <code class="docutils literal notranslate"><span class="pre">connectionIdChanged</span></code> to see which one the engine selects.
+Even after <code class="docutils literal notranslate"><span class="pre">connectionIdRequestTimeout</span></code> the request stays busy
+until the peer has acknowledged and fulfilled it. There is no
+separate ID callback.</p>
 </section>
 <section id="wait-for-the-new-path-to-be-confirmed">
 <h3>Wait for the new path to be confirmed<a class="headerlink" href="#wait-for-the-new-path-to-be-confirmed" title="Link to this heading">¶</a></h3>
@@ -755,17 +758,20 @@ association, no listener and no half-open peers. Choose a free port.
 An occupied port is a UDP configuration error.</p></li>
 </ul>
 <p>Implement both operations and <code class="docutils literal notranslate"><span class="pre">pathChanged(handle,</span> <span class="pre">const</span> <span class="pre">DtlsPath&amp;)</span></code>.
-A true return admits validation. Wait for the callback before recording
-a confirmed move. Copy the borrowed local and peer addresses, ports
+A true return means the engine accepted the request to validate
+the path. Record the move only when the callback confirms it.
+Copy the borrowed local and peer addresses, ports
 and interface ID if you need them later. Failure after socket replacement
 invalidates the handle through <code class="docutils literal notranslate"><span class="pre">error()</span></code>.</p>
 </section>
 <section id="resize-the-next-datagram">
 <h3>Resize the next datagram<a class="headerlink" href="#resize-the-next-datagram" title="Link to this heading">¶</a></h3>
-<p>Implement <code class="docutils literal notranslate"><span class="pre">maximumDatagramSizeChanged(AssociationId,</span> <span class="pre">size_t)</span></code>.
-The value counts application bytes. Zero means sending is unavailable.
-Use <code class="docutils literal notranslate"><span class="pre">getMaximumDatagramSize()</span></code> for the current value and handle
-<code class="docutils literal notranslate"><span class="pre">sendError()</span></code> for a queued sample that no longer fits.</p>
+<p>A smaller path limit affects packets already in the queue. Handle
+<code class="docutils literal notranslate"><span class="pre">sendError()</span></code> for a sample that no longer fits. For the next
+sample, use <code class="docutils literal notranslate"><span class="pre">getMaximumDatagramSize()</span></code> and implement
+<code class="docutils literal notranslate"><span class="pre">maximumDatagramSizeChanged(AssociationId,</span> <span class="pre">size_t)</span></code> to track
+changes. The limit counts application bytes. Zero means you can’t
+send at present.</p>
 <p>The UDP budget stays fixed unless <code class="docutils literal notranslate"><span class="pre">pathMtuDiscoveryEnabled</span></code> is
 set. Discovery needs negotiated heartbeat permission. It starts with
 a provisional 512-byte UDP budget and probes for larger sizes. This

@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -641,10 +641,14 @@
 <p>A sender has room for 104 bytes. The first fragment covers only
 96 bytes of the packet, and the next carries offset 12. Which of
 these numbers belongs in the reassembly buffer?</p>
-<p>We will follow a <a class="reference internal" href="../showcases/lowpan/doc/index.html"><span class="doc">short ping</span></a>
-from the outgoing interface to the receiver. The important distinction
-is between bytes <strong>transmitted</strong> and original bytes <strong>covered</strong>.
-See <a class="reference internal" href="../users-guide/ch-6lowpan.html"><span class="doc">IPv6 over low-power radio (6LoWPAN)</span></a> for the header fields.</p>
+<p>Place the next 16 bytes at <strong>byte 96</strong>. The offset on the wire
+counts groups of eight. The 104-byte limit tells the sender how
+much it can transmit in one frame.</p>
+<p>Trace the <a class="reference internal" href="../showcases/lowpan/doc/index.html"><span class="doc">short ping</span></a> to see
+where the code converts between the two units. With compression,
+the bytes a frame <strong>covers</strong> in the IPv6 packet can even outnumber
+the bytes it <strong>transmits</strong>. See <a class="reference internal" href="../users-guide/ch-6lowpan.html"><span class="doc">IPv6 over low-power radio (6LoWPAN)</span></a> for
+the header fields.</p>
 <section id="where-does-the-interface-set-the-limit">
 <h2>Where does the interface set the limit?<a class="headerlink" href="#where-does-the-interface-set-the-limit" title="Link to this heading">¶</a></h2>
 <p>Start in <code class="docutils literal notranslate"><span class="pre">linklayer/lowpan/LowpanLayer.cc</span></code> at
@@ -705,12 +709,13 @@ deadline through queueing. The native MAC and managed bridge share
 the completion path. For a terminal result the original packet is
 borrowed during the callback. A listener that needs it later must
 save its own copy.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">Expired</span></code> configuration in <a class="reference internal" href="../users-guide/ch-6lowpan.html"><span class="doc">IPv6 over low-power radio (6LoWPAN)</span></a> is a
-useful example. Node 0 issues 13 fragments. All 13 fail with the
-3 ms lifetime and node 1 receives none. A <code class="docutils literal notranslate"><span class="pre">fragmentSent</span></code> event
-precedes the lower layer’s decision. A successful unicast result
-indicates a matching link acknowledgement. For broadcast the result
-describes local transmission. Neither counter proves IP delivery.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">Expired</span></code>, node 0 issues 13 fragments and node 1 receives
+none. All 13 exceed their 3 ms lifetime. Check the counters in
+<a class="reference internal" href="../users-guide/ch-6lowpan.html"><span class="doc">IPv6 over low-power radio (6LoWPAN)</span></a> before diagnosing a radio loss.</p>
+<p>The adaptation layer emits <code class="docutils literal notranslate"><span class="pre">fragmentSent</span></code> before the lower layer
+decides whether it can send. A successful unicast result indicates
+a matching link acknowledgement. For broadcast the result describes
+local transmission. To check IP delivery, look at the receiver.</p>
 </section>
 <section id="reconstruct-the-ipv6-datagram">
 <h2>Reconstruct the IPv6 datagram<a class="headerlink" href="#reconstruct-the-ipv6-datagram" title="Link to this heading">¶</a></h2>
@@ -736,9 +741,9 @@ no coverage. Conflicting data for the same range clears the stored
 bytes and quarantines the key until expiry. A partial overlap restarts
 the context with the new fragment. In the last row the receiver now
 has bytes 88–111 and needs a new first fragment covering bytes 0–87.</p>
-<p>After reassembly the layer checks the
-IPv6 packet, emits <code class="docutils literal notranslate"><span class="pre">reassemblyCompleted</span></code> and calls <code class="docutils literal notranslate"><span class="pre">deliverIpv6()</span></code>.
-For delivery to the intended socket check the application as well.</p>
+<p>After reassembly the layer checks the IPv6 packet, emits
+<code class="docutils literal notranslate"><span class="pre">reassemblyCompleted</span></code> and calls <code class="docutils literal notranslate"><span class="pre">deliverIpv6()</span></code>. To verify
+delivery to the intended socket, check the application as well.</p>
 </section>
 <section id="select-a-forwarding-path">
 <h2>Select a forwarding path<a class="headerlink" href="#select-a-forwarding-path" title="Link to this heading">¶</a></h2>

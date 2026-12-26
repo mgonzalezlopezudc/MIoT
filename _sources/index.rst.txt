@@ -1,10 +1,14 @@
 MIoT Internet of Things Simulator
 =================================
 
-A greenhouse sensor reports 23.5 °C. The gateway acknowledges the
-reading. Has it reached the display? Follow the packet over the radio,
-through the gateway and on to a subscriber. At each step you can see
-which device has the value and which one is still waiting.
+A greenhouse sensor sends 23.5 °C to a gateway. By the time the
+sensor gets an acknowledgement, the subscriber has already had
+the reading for 2.944 ms. How did the reading get there first?
+
+In this run the gateway, broker and subscriber share a host. Their
+messages stay on that host. The acknowledgement has to cross the
+radio link. Move the subscriber to another network and the order
+could reverse.
 
 .. figure:: miot-telemetry.svg
    :alt: A greenhouse sensor sends a reading to a gateway. The broker distributes it to a display and a recorder.

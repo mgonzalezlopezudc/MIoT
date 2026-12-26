@@ -10,10 +10,15 @@ A sender has room for 104 bytes. The first fragment covers only
 96 bytes of the packet, and the next carries offset 12. Which of
 these numbers belongs in the reassembly buffer?
 
-We will follow a :doc:`short ping </showcases/lowpan/doc/index>`
-from the outgoing interface to the receiver. The important distinction
-is between bytes **transmitted** and original bytes **covered**.
-See :doc:`/users-guide/ch-6lowpan` for the header fields.
+Place the next 16 bytes at **byte 96**. The offset on the wire
+counts groups of eight. The 104-byte limit tells the sender how
+much it can transmit in one frame.
+
+Trace the :doc:`short ping </showcases/lowpan/doc/index>` to see
+where the code converts between the two units. With compression,
+the bytes a frame **covers** in the IPv6 packet can even outnumber
+the bytes it **transmits**. See :doc:`/users-guide/ch-6lowpan` for
+the header fields.
 
 Where does the interface set the limit?
 ---------------------------------------
@@ -81,12 +86,14 @@ the completion path. For a terminal result the original packet is
 borrowed during the callback. A listener that needs it later must
 save its own copy.
 
-The ``Expired`` configuration in :doc:`/users-guide/ch-6lowpan` is a
-useful example. Node 0 issues 13 fragments. All 13 fail with the
-3 ms lifetime and node 1 receives none. A ``fragmentSent`` event
-precedes the lower layer's decision. A successful unicast result
-indicates a matching link acknowledgement. For broadcast the result
-describes local transmission. Neither counter proves IP delivery.
+In ``Expired``, node 0 issues 13 fragments and node 1 receives
+none. All 13 exceed their 3 ms lifetime. Check the counters in
+:doc:`/users-guide/ch-6lowpan` before diagnosing a radio loss.
+
+The adaptation layer emits ``fragmentSent`` before the lower layer
+decides whether it can send. A successful unicast result indicates
+a matching link acknowledgement. For broadcast the result describes
+local transmission. To check IP delivery, look at the receiver.
 
 Reconstruct the IPv6 datagram
 -----------------------------
@@ -116,9 +123,9 @@ bytes and quarantines the key until expiry. A partial overlap restarts
 the context with the new fragment. In the last row the receiver now
 has bytes 88–111 and needs a new first fragment covering bytes 0–87.
 
-After reassembly the layer checks the
-IPv6 packet, emits ``reassemblyCompleted`` and calls :cpp:`deliverIpv6()`.
-For delivery to the intended socket check the application as well.
+After reassembly the layer checks the IPv6 packet, emits
+``reassemblyCompleted`` and calls :cpp:`deliverIpv6()`. To verify
+delivery to the intended socket, check the application as well.
 
 Select a forwarding path
 ------------------------

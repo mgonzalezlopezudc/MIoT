@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,16 +634,17 @@
         <article role="main" id="furo-main-content">
           <section id="application-showcases">
 <h1>Application showcases<a class="headerlink" href="#application-showcases" title="Link to this heading">¶</a></h1>
-<p><a class="reference external" href="replay/index.html">Open the interactive gallery</a> to follow a message
-from a stadium controller to a wristband, from a fire sensor to a gateway
-or from a scanner to a sorting machine. The gallery works offline and
-includes two recorded MIoT runs for each experiment. For a quick look
-at all ten, <a class="reference external" href="replay/tour.mp4">watch the 90-second tour</a>.</p>
-<p>Start with the stadium. Choose <strong>Key moment</strong> to stop midway through the
-second colour change. At 2.651 s, 12 of the 24 receivers in the left arena
-have switched to pink. On the right every receiver still shows blue.
-Open <strong>Event record</strong> and jump to a later delivery. Both runs receive
-the same cues. The right arena waits for the scheduled beat.</p>
+<p>At 2.651 s, half the stadium has turned pink. In the arena beside
+it, all 24 wristbands are still blue. Both audiences received the
+same cues. Why is one still waiting?</p>
+<p><a class="reference external" href="replay/index.html">Open the interactive gallery</a>, start the
+stadium replay and choose <strong>Key moment</strong>. Count the 12 pink
+wristbands on the left. Open <strong>Event record</strong> and jump to a later
+delivery. On the left each wristband changes colour when its cue
+arrives. On the right each waits for the scheduled beat.</p>
+<p>The gallery works offline. Each of the ten experiments pairs two
+recorded MIoT runs. Follow a fire alarm to a gateway, race a sorting
+decision against a moving package or <a class="reference external" href="replay/tour.mp4">watch the 90-second tour</a>.</p>
 <p>The clock beside the playback controls shows simulation time. The coloured ticks
 mark selected events in each run. <strong>Previous event</strong> and <strong>Next event</strong>
 step through the combined timeline, including events too close together
@@ -657,8 +658,8 @@ overlap.</p>
 <h2>Read a packet exchange in Qtenv<a class="headerlink" href="#read-a-packet-exchange-in-qtenv" title="Link to this heading">¶</a></h2>
 <p>Open <strong>Packet exchange in Qtenv</strong> below a scene’s measurements. Each
 capture comes from run 0 in Qtenv, the graphical interface to OMNeT++.
-The guides below pair these packet records with a view of the network
-during the exchange. Select a packet capture in the gallery to enlarge it.</p>
+Select a capture to enlarge it. Open the experiment guide to see
+where the packet was in the network at that instant.</p>
 <p>Try the <a class="reference internal" href="greenhouse/README.html"><span class="doc">greenhouse</span></a>. A probe reports a hot
 reading at 6.1 s. The network view shows two packets leaving the switch.
 Which one opens the vent? Follow <strong>Relevant Hops</strong> to the controller

@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -636,11 +636,14 @@
 <h1>Drone sensor flyby<a class="headerlink" href="#drone-sensor-flyby" title="Link to this heading">¶</a></h1>
 <iframe class="replay-preview" title="Drone sensor flyby comparison" src="../replay/index.html?preview#drone"></iframe>
 <p><a href="../replay/index.html#drone">Play both runs</a> · <a class="reference download internal" download="" href="../../../_downloads/2bdd2e3103e9d989dec163952046f627/omnetpp.ini"><span class="xref download myst">Simulation settings</span></a> · <a class="reference download internal" download="" href="../../../_downloads/9e8870154febd17b119f5e545e5e7b22/scenario.py"><span class="xref download myst">Trace analysis</span></a></p>
-<p>With about one second of radio contact per sensor, device setup can take up
-time otherwise available for uploading data. At seed 0, MQTT-SN
-discovery delivers <strong>16 of 20 samples</strong> and completes <strong>3 of 5 sensor
-uploads</strong>. Preconfigured connectionless publishing delivers <strong>all 20
-samples</strong>.</p>
+<p>The fourth sensor wakes at 11.6 s. It has about a second to send four
+samples before the drone flies out of range. Its first search for the
+gateway starts at 12.296 s. The six setup packets take only about 3 ms.
+Most of the lost time went into waiting to start the search.</p>
+<p>At seed 0, MQTT-SN discovery delivers <strong>16 of 20 samples</strong> and completes
+<strong>3 of 5 sensor uploads</strong>. Sensors that already know the gateway address
+and topic identifier can publish without connecting. They deliver
+<strong>all 20 samples</strong>.</p>
 <section id="what-happens-during-contact">
 <h2>What happens during contact<a class="headerlink" href="#what-happens-during-contact" title="Link to this heading">¶</a></h2>
 <p>The drone flies at 20 m/s past five sensors. Each wakes 0.4 s before the
@@ -681,9 +684,9 @@ the fourth contact.</p>
 </a>
 <p><strong>Discovery.</strong> Read the <code class="docutils literal notranslate"><span class="pre">type</span></code> values in pairs. Types 1 and 2 find the
 gateway, 4 and 5 open the session, and 10 and 11 register the topic.
-Only the last row, type 12, sends a sample. Most of the time since the
-11.6 s wake-up elapsed <strong>before</strong> the first search at 12.296 s. The
-six setup packets themselves take only about 3 ms here.</p>
+Only the last row, type 12, sends a sample. Compare the
+11.6 s wake-up with the first search at 12.296 s and the publication
+at 12.299 s. Which interval could you shorten by changing the search delay?</p>
 <a href="../replay/packets/direct.png">
   <img src="../replay/packets/direct.png" alt="Connectionless sends four type 12 publications on predefined topic 4 between 11.6 and 12.2 s.">
 </a>

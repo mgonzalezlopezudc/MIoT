@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,15 +634,13 @@
         <article role="main" id="furo-main-content">
           <section id="who-retries-a-lost-publication">
 <h1>Who retries a lost publication?<a class="headerlink" href="#who-retries-a-lost-publication" title="Link to this heading">¶</a></h1>
-<p>One publication falls inside a burst of errors. The observer
-still gets both readings. Which sender tried again?</p>
-<p>The sensor uses MQTT-SN to publish through a gateway. Its UDP
-transport sends each datagram once. To detect a missing reply,
-the sensor starts an MQTT-SN timer when it sends a publication
-that requires acknowledgement.
-We will place the burst on one outgoing link, find the two sends
-in the sensor’s UDP vector and check how many readings the observer
-actually received.</p>
+<p>The sensor sends eight datagrams. The gateway receives seven.
+At the far end of the network the observer still gets both
+temperature readings. Where did the extra datagram come from?</p>
+<p>The burst of errors affects only the link out of the sensor.
+UDP sends each datagram once. When a publication needs an
+acknowledgement, the sensor starts an MQTT-SN timer. Look for
+two sends one timer interval apart in the sensor’s UDP vector.</p>
 <section id="how-the-nodes-interact">
 <h2>How the nodes interact<a class="headerlink" href="#how-the-nodes-interact" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">

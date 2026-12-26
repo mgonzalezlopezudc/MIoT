@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -638,21 +638,21 @@
 <a class="reference internal image-reference" href="../_images/mqtt.png"><img alt="A broker forwards a temperature reading from a packing line to both a wall display and a chart recorder." src="../_images/mqtt.png" style="width: 100%;" />
 </a>
 </figure>
-<p>A display reads <strong>23.5</strong> when it loses its connection. A moment later
-the sensor publishes <strong>24.0</strong> and the broker acknowledges it. How can
-the display recover the missing reading when it reconnects?</p>
-<p><strong>MQTT</strong> is a publish/subscribe protocol. The sensor sends a message
-to an intermediary called a <strong>broker</strong>. The display tells the broker
-which messages it wants. Both devices are clients of the broker.
-The sensor can keep sending while the display is offline. Whether the
-display catches up depends on what the broker remembers.</p>
+<p>The wall display loses its connection while it reads <strong>23.5</strong>.
+A moment later the sensor publishes <strong>24.0</strong> and gets an
+acknowledgement. Who acknowledged the reading?</p>
+<p>In <strong>MQTT</strong>, the sensor publishes to an intermediary called a
+<strong>broker</strong>. The display subscribes at that broker. Each is a client
+with its own connection. The broker can accept the new reading
+while the display is offline. Whether the display catches up when
+it reconnects depends on what the broker kept for it.</p>
 <section id="who-receives-a-publication">
 <h2>Who receives a publication?<a class="headerlink" href="#who-receives-a-publication" title="Link to this heading">¶</a></h2>
-<p>Suppose a factory has two production lines. A temperature sensor
-publishes the text <code class="docutils literal notranslate"><span class="pre">23.5</span></code> under <code class="docutils literal notranslate"><span class="pre">factory/line1/temperature</span></code>.
-The slashes separate the <strong>topic name</strong> into levels. The publisher
-uses a concrete name. A subscriber gives the broker a <strong>topic filter</strong>
-that can match many names.</p>
+<p>In a factory with two production lines, a sensor publishes the
+text <code class="docutils literal notranslate"><span class="pre">23.5</span></code> under <code class="docutils literal notranslate"><span class="pre">factory/line1/temperature</span></code>. The slashes
+divide the <strong>topic name</strong> into levels. The sensor always names a
+specific topic. A subscriber can use one <strong>topic filter</strong> to ask
+for temperatures from both lines.</p>
 <div class="table-wrapper docutils container" id="id1">
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Three subscriptions at the same broker</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
@@ -821,9 +821,9 @@ to an Ethernet switch. Set the subscriber’s connection parameters in
 miot<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>General<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 </pre></div>
 </div>
-<p>The publisher sends <code class="docutils literal notranslate"><span class="pre">23.5</span></code>,
-<code class="docutils literal notranslate"><span class="pre">24.0</span></code> and <code class="docutils literal notranslate"><span class="pre">24.5</span></code> to <code class="docutils literal notranslate"><span class="pre">factory/line1/temperature</span></code>. On the subscriber,
-the <code class="docutils literal notranslate"><span class="pre">workload</span></code> parameter of <code class="docutils literal notranslate"><span class="pre">MqttClient</span></code> contains one action.</p>
+<p>The publisher sends <code class="docutils literal notranslate"><span class="pre">23.5</span></code>, <code class="docutils literal notranslate"><span class="pre">24.0</span></code> and <code class="docutils literal notranslate"><span class="pre">24.5</span></code> to
+<code class="docutils literal notranslate"><span class="pre">factory/line1/temperature</span></code>. One action in the subscriber’s
+<code class="docutils literal notranslate"><span class="pre">workload</span></code> on <code class="docutils literal notranslate"><span class="pre">MqttClient</span></code> matches any line number.</p>
 <div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;mqtt&gt;</span>
 <span class="w">  </span><span class="nt">&lt;subscribe</span><span class="w"> </span><span class="na">at=</span><span class="s">"0s"</span><span class="w"> </span><span class="na">filter=</span><span class="s">"factory/+/temperature"</span><span class="nt">/&gt;</span>
 <span class="nt">&lt;/mqtt&gt;</span>

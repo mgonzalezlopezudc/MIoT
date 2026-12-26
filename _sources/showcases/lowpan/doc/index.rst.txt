@@ -5,13 +5,14 @@ The ping application gets a reply in both runs. In one of them
 the sender records **zero fragments**. How many times did the radio
 send the request?
 
-A ping sends an IPv6 echo request and waits for its reply. Each
-can take more than one radio **frame**, the unit sent over the
-link. The 6LoWPAN layer between IPv6 and the radio can shorten
-headers and divide an oversized packet into **fragments**, each
-carried by a separate frame. We will keep the ping size fixed and
-change only the encoding, then compare the frame count with the
-round-trip time.
+A ping sends an IPv6 echo request and waits for a reply. Each
+travels in one or more radio **frames**. The 6LoWPAN layer can
+shorten the headers. If the packet still won't fit, it splits the
+packet into **fragments**, each carried in its own frame.
+
+Keep the ping size fixed and change only the header encoding.
+Count successful data frames alongside fragments, then compare
+the round-trip times.
 
 How the nodes interact
 ----------------------
@@ -128,6 +129,6 @@ add just one byte and compare the two runs.
    done
 
 The first echo fits exactly. Both endpoints report zero fragments.
-The second needs two frames in each direction. The discontinuity
-comes from adding fragment headers as soon as the packet no longer
-fits.
+Add one byte and both endpoints need two frames. As soon as
+the packet exceeds the limit, the sender has to make room for
+fragment headers too.

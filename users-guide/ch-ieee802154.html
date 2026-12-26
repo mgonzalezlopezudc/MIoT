@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -638,9 +638,12 @@
 <a class="reference internal image-reference" href="../_images/ieee802154.png"><img alt="A coordinator broadcasts timing beacons to three sensors in a marsh. One sensor is awake and listening." src="../_images/ieee802154.png" style="width: 100%;" />
 </a>
 </figure>
-<p>A sensor can send a reading and switch its receiver off while
-the coordinator prepares a reply. How do the two radios know when
-to listen to each other again?</p>
+<p>The coordinator has a two-byte reply ready. The sensor that asked
+for it has already switched off its receiver. Sending the reply
+now would waste airtime. Who decides when to try?</p>
+<p>The coordinator can hold the reply until the sensor wakes and
+asks for it. Or the two devices can agree in advance on a time
+when the sensor will be listening.</p>
 <p>IEEE 802.15.4 defines the physical layer (PHY) and medium access
 control (MAC) for low-rate wireless networks. The PHY sends and
 receives symbols. The MAC decides when a device can transmit, who
@@ -667,12 +670,11 @@ also decides whether to admit the device. It can assign a 16-bit
 short address that the device can use within the PAN in place of
 its 64-bit extended address. The response can wait at the coordinator
 until the device asks for it.</p>
-<p>Keep three choices separate. The <strong>channel</strong> determines where the
-radio listens. The <strong>PAN identifier</strong> distinguishes networks that
-can share that channel. A <strong>device address</strong> selects a recipient.
-For example, two coordinators could both use channel 20. A sensor
-looking for PAN 4660 must inspect the beacons before it chooses
-one. A short address assigned there has meaning within that PAN.</p>
+<p>Two coordinators can share <strong>channel</strong> 20. Tuning the radio to that
+channel lets the sensor hear both. To choose PAN 4660, it has to
+read the <strong>PAN identifier</strong> in each beacon. Once it joins, the
+<strong>device address</strong> tells it which frames are meant for it. A short
+address has meaning only within that PAN.</p>
 <section id="who-starts-the-return-transmission">
 <h3>Who starts the return transmission?<a class="headerlink" href="#who-starts-the-return-transmission" title="Link to this heading">¶</a></h3>
 <p>For <strong>direct transmission</strong> the sender tries to send to a listening
@@ -709,8 +711,8 @@ Two devices can still find the channel clear at the same time.</p>
 is 3. The MAC draws an integer from 0 through 2³ − 1. Each period
 lasts 20 symbols at 16 µs each, or 320 µs. A draw of five delays
 the first CCA by <strong>1.6 ms</strong>. A busy result increases the exponent
-to 4, so the next draw can be as large as 15. The MAC limits both the exponent
-and the number of attempts.</p>
+to 4, so the next draw can be as large as 15. The MAC limits both
+the exponent and the number of attempts.</p>
 <p>Once a unicast frame goes out, a different wait begins if the sender
 requested an acknowledgement (ACK). A missing ACK can mean either
 the data or the reply was lost. The sender may transmit the frame

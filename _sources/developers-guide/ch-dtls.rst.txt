@@ -6,15 +6,16 @@ DTLS associations and callbacks
    :align: center
    :width: 100%
 
-Your application has called :cpp:`open()` and supplied its
-first sample. The handshake is still in progress. Who owns the
-packet, and what happens if the path changes before it can leave?
+Your application has called :cpp:`open()` and submitted its first
+sample. The handshake is still in progress. By the time the engine
+can send the sample, the path may have changed and the packet may
+be too large. Who owns it now?
 
-We will connect an application to the DTLS engine, follow a queued
-packet through an output operation and choose callbacks for recovery
-and closure. See :doc:`/users-guide/ch-dtls` for handshake flights and
-record sizes. The engine models traffic and processing costs without
-performing cryptography.
+Save the packet ID before you send. The engine takes ownership even
+if it refuses the packet, and the error callback can run before
+your call returns. The model accounts for traffic and processing
+costs without performing cryptography. See :doc:`/users-guide/ch-dtls`
+for handshake flights and record sizes.
 
 Which lifetime does the handle describe?
 ----------------------------------------
@@ -67,9 +68,8 @@ Keep callbacks valid through that sequence. Closing normally attempts
 one close notification, subject to a deadline. A crash cancels pending
 work without sending an alert.
 
-For example, to relate an error to a sample in your own log, take
-the ID before the handoff. The callback may have run by the time the
-last line returns.
+Log the ID before the handoff so you can match the sample to an
+error even if the callback runs inside the last line.
 
 .. code-block:: cpp
 
@@ -77,9 +77,10 @@ last line returns.
    EV_INFO << "Sending sample " << packetId << " on " << id << endl;
    socket.send(id, sample);
 
-The application owns the callback object throughout. In particular,
-a map keyed by a UDP port would lose the entry during a successful
-rebind. Keep the handle as the key and update the path in the value.
+The application owns the callback object throughout. Keep the
+association handle as the key in your map and store the path in
+the value. A successful rebind changes the UDP port, so a lookup
+by the new port would miss the old entry.
 
 Check the processing queues
 ---------------------------

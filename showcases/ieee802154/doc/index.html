@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,14 +634,14 @@
         <article role="main" id="furo-main-content">
           <section id="who-decides-when-to-send-the-reply">
 <h1>Who decides when to send the reply?<a class="headerlink" href="#who-decides-when-to-send-the-reply" title="Link to this heading">¶</a></h1>
-<p>A device has sent two bytes to a coordinator. The reply is ready,
-but the receiver may have switched off. When can the coordinator send?</p>
-<p>The coordinator manages a group of radios. It sends a periodic
-<strong>beacon</strong> that tells the devices when to listen and which times
-are reserved. We will compare asking for the reply with a <strong>poll</strong>
-against listening at a reserved time. Both policies deliver one
-reply. The medium access control (MAC) counters tell us which
-opportunities the two devices used.</p>
+<p>The device sends two bytes and gets one reply. Run the experiment
+again with reserved time slots and the application reports exactly
+the same result. How can you tell whether either radio used its slot?</p>
+<p>The coordinator sends a periodic <strong>beacon</strong> that tells devices
+when to listen and which times it has reserved. In one run the
+device asks for the reply with a <strong>poll</strong>. In the other it listens
+at the reserved time. Check the medium access control (MAC) counters
+to see which opportunities the radios used.</p>
 <section id="how-the-nodes-interact">
 <h2>How the nodes interact<a class="headerlink" href="#how-the-nodes-interact" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">
@@ -741,9 +741,10 @@ for both variants of the <a class="reference download internal" download="" href
 <a class="reference internal" href="../../../users-guide/ch-ieee802154.html"><span class="doc">Managed IEEE 802.15.4 networks</span></a> for the scan and association.</p>
 <p>Compare the 5 ms polling delay with the 3.84 ms duration of a
 two-slot grant in the <a class="reference internal" href="../../../users-guide/ch-ieee802154.html"><span class="doc">superframe calculation</span></a>.
-The former is a wait before making a request. The latter is the
-length of an opportunity. To compare response times, measure from
-the same outgoing request to the incoming reply in both runs.</p>
+The device waits 5 ms before requesting the reply. The 3.84 ms
+tells you how long the slot pair lasts. You still need to measure
+the wait for those slots. To compare response times, time the same
+interval from outgoing request to incoming reply in both runs.</p>
 </section>
 </section>
 

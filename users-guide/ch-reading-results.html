@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -638,13 +638,13 @@
 <a class="reference internal image-reference" href="../_images/reading-results.png"><img alt="At a field station, an engineer compares two read times on a laptop. Only the first includes the long setup interval." src="../_images/reading-results.png" style="width: 100%;" />
 </a>
 </figure>
-<p>Two reads of the same temperature take <strong>83.904 ms</strong> and
-<strong>7.904 ms</strong>. Was the server slower the first time? We can account
-for much of the difference without looking inside the server.</p>
-<p>We will choose the events that bound a read, find their timestamps in
-the <a class="reference internal" href="../README.html"><span class="doc">first simulation</span></a> and separate transport setup from
-the wait for a response. The same procedure works when an application
-shares the radio with other traffic.</p>
+<p>The controller reads the same temperature twice. The first read
+takes <strong>83.904 ms</strong>, the second <strong>7.904 ms</strong>. Did the server spend
+an extra 76 ms on the first request?</p>
+<p>Look at the client’s timestamps in the <a class="reference internal" href="../README.html"><span class="doc">first simulation</span></a>.
+For most of those extra milliseconds, the client hasn’t even sent
+its CoAP request. To see how much time that leaves for the server
+and the network, start with the two events that bound a read.</p>
 <section id="when-does-a-read-begin">
 <h2>When does a read begin?<a class="headerlink" href="#when-does-a-read-begin" title="Link to this heading">¶</a></h2>
 <p>Start at the controller. Its <a class="reference internal" href="ch-coap.html"><span class="doc">CoAP</span></a> client wants to
@@ -662,8 +662,9 @@ a size or a count.</p>
 <a class="reference internal image-reference" href="../_images/vector.svg"><img alt="The first timestamp minus its latency gives the start time. The CoAP send falls between the start and completion." src="../_images/vector.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">In A both numbers happen to be times. In B the sample time of
-a different vector, the packet size, marks the send.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">In A the timestamp tells you when the read finished. Subtract the
+recorded duration to find when it began. In B the timestamp marks
+the send, even though the recorded value is a size in bytes.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>

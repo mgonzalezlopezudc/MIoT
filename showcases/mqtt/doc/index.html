@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,16 +634,15 @@
         <article role="main" id="furo-main-content">
           <section id="which-readings-survive-a-disconnect">
 <h1>Which readings survive a disconnect?<a class="headerlink" href="#which-readings-survive-a-disconnect" title="Link to this heading">¶</a></h1>
-<p>A sensor keeps publishing while a display is offline. When the
-display returns, can it receive the reading it missed without asking
-the sensor to send it again?</p>
-<p>An MQTT broker receives publications from the sensor. It forwards
-a copy to the display when the topic matches the display’s
-subscription. The broker can keep that subscription after the TCP
-connection closes. We will stop the subscriber application for
-two seconds and change just one flag
-in its connection request. Watch the broker during the outage and
-count deliveries after restart.</p>
+<p>At 2 s the factory display goes offline. While it’s down the
+sensor publishes a new temperature and gets an acknowledgement.
+At 4 s the display reconnects. Can it get the reading without
+asking the sensor to send it again?</p>
+<p>The MQTT broker forwards a publication when its topic matches
+a subscription. One flag in the display’s connection request
+determines whether the broker keeps that subscription during
+the two-second outage. Watch the broker when the reading arrives,
+then count deliveries at the display after restart.</p>
 <section id="how-the-nodes-interact">
 <h2>How the nodes interact<a class="headerlink" href="#how-the-nodes-interact" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">
@@ -732,10 +731,9 @@ opp_scavetool<span class="w"> </span>query<span class="w"> </span>-l<span class=
 outage from <a class="reference download internal" download="" href="../../../_downloads/05cde6ae078eebf9104a4f4cb6043acd/omnetpp.ini"><code class="xref download docutils literal notranslate"><span class="pre">PersistentReconnect</span></code></a>.</p>
 <p>Now compare <code class="docutils literal notranslate"><span class="pre">Retained</span></code> in the <a class="reference internal" href="../../../users-guide/ch-mqtt.html"><span class="doc">MQTT guide</span></a>.
 There the subscriber arrives for the first time after the publication.
-It can still receive the
-latest value because the publisher asked the broker to store it
-under the topic. That experiment answers a different question from
-recovery of an offline session.</p>
+The publisher asked the broker to store the latest value under
+the topic, so even a first-time subscriber can receive it. In this
+experiment, look for a queue belonging to a particular subscriber.</p>
 </section>
 </section>
 

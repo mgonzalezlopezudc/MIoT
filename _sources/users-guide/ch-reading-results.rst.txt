@@ -6,14 +6,14 @@ Reading a simulation result
    :align: center
    :width: 100%
 
-Two reads of the same temperature take **83.904 ms** and
-**7.904 ms**. Was the server slower the first time? We can account
-for much of the difference without looking inside the server.
+The controller reads the same temperature twice. The first read
+takes **83.904 ms**, the second **7.904 ms**. Did the server spend
+an extra 76 ms on the first request?
 
-We will choose the events that bound a read, find their timestamps in
-the :doc:`first simulation </README>` and separate transport setup from
-the wait for a response. The same procedure works when an application
-shares the radio with other traffic.
+Look at the client's timestamps in the :doc:`first simulation </README>`.
+For most of those extra milliseconds, the client hasn't even sent
+its CoAP request. To see how much time that leaves for the server
+and the network, start with the two events that bound a read.
 
 When does a read begin?
 -----------------------
@@ -36,8 +36,9 @@ a size or a count.
    :align: center
    :width: 100%
 
-   In A both numbers happen to be times. In B the sample time of
-   a different vector, the packet size, marks the send.
+   In A the timestamp tells you when the read finished. Subtract the
+   recorded duration to find when it began. In B the timestamp marks
+   the send, even though the recorded value is a size in bytes.
 
 Repeat one run
 --------------

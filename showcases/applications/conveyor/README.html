@@ -381,7 +381,7 @@
 <li class="toctree-l3 current has-children current-page"><a class="current reference internal" href="#">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" checked="" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -636,10 +636,12 @@
 <h1>Conveyor sorting<a class="headerlink" href="#conveyor-sorting" title="Link to this heading">¶</a></h1>
 <iframe class="replay-preview" title="Conveyor sorting comparison" src="../replay/index.html?preview#conveyor"></iframe>
 <p><a href="../replay/index.html#conveyor">Play both runs</a> · <a class="reference download internal" download="" href="../../../_downloads/d1f7b708158fa4ca3aee63790b05a88c/omnetpp.ini"><span class="xref download myst">Simulation settings</span></a> · <a class="reference download internal" download="" href="../../../_downloads/2c3ced1a175484a3ffb6ae7ce2a15b51/scenario.py"><span class="xref download myst">Trace analysis</span></a></p>
-<p>A package keeps moving while the scanner waits for a sorting decision. On
-this two-node IEEE 802.15.4 link, polling sorts eight of twelve packages on
-time. Reserved slots sort four because the return slot occurs earlier than
-the scan slot in each cycle.</p>
+<p>The scanner has a reserved slot, the coordinator has a reserved slot,
+and a package is heading for the diverter. By the time the scanner sends
+its report, the slot for the reply has already passed.</p>
+<p>On this two-node IEEE 802.15.4 link, reserved slots get <strong>four of twelve</strong>
+packages sorted on time. Polling gets <strong>eight</strong>. Check the order of the
+slots to see why the coordinator waits for the next beacon.</p>
 <section id="how-the-scanner-gets-a-decision">
 <h2>How the scanner gets a decision<a class="headerlink" href="#how-the-scanner-gets-a-decision" title="Link to this heading">¶</a></h2>
 <p>Each coordinator beacon begins a superframe, a repeating channel access
@@ -680,8 +682,8 @@ the poll for the buffered reply. The decision follows at #147.</p>
 the report arrived. The decision itself waits until #218. The beacon
 at #208 between those events puts the reply in the next superframe.</p>
 </section>
-<section id="which-packages-reach-the-deadline">
-<h2>Which packages reach the deadline<a class="headerlink" href="#which-packages-reach-the-deadline" title="Link to this heading">¶</a></h2>
+<section id="which-packages-make-the-deadline">
+<h2>Which packages make the deadline?<a class="headerlink" href="#which-packages-make-the-deadline" title="Link to this heading">¶</a></h2>
 <p>The replay assigns four packages to each of three travel times at a fixed
 belt speed. The deadlines are 10, 50 and 180 ms. The clock starts when
 the scanner hands its report to the MAC. It stops when the MAC delivers
@@ -773,7 +775,7 @@ diverter actions are replayed from the measured events.</p>
 <li><a class="reference internal" href="#">Conveyor sorting</a><ul>
 <li><a class="reference internal" href="#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li><a class="reference internal" href="#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li><a class="reference internal" href="#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li><a class="reference internal" href="#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 </ul>

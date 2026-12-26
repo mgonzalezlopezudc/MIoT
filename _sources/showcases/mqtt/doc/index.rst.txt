@@ -1,17 +1,16 @@
 Which readings survive a disconnect?
 ====================================
 
-A sensor keeps publishing while a display is offline. When the
-display returns, can it receive the reading it missed without asking
-the sensor to send it again?
+At 2 s the factory display goes offline. While it's down the
+sensor publishes a new temperature and gets an acknowledgement.
+At 4 s the display reconnects. Can it get the reading without
+asking the sensor to send it again?
 
-An MQTT broker receives publications from the sensor. It forwards
-a copy to the display when the topic matches the display's
-subscription. The broker can keep that subscription after the TCP
-connection closes. We will stop the subscriber application for
-two seconds and change just one flag
-in its connection request. Watch the broker during the outage and
-count deliveries after restart.
+The MQTT broker forwards a publication when its topic matches
+a subscription. One flag in the display's connection request
+determines whether the broker keeps that subscription during
+the two-second outage. Watch the broker when the reading arrives,
+then count deliveries at the display after restart.
 
 How the nodes interact
 ----------------------
@@ -103,7 +102,6 @@ outage from :download:`PersistentReconnect </examples/mqtt/omnetpp.ini>`.
 
 Now compare ``Retained`` in the :doc:`MQTT guide </users-guide/ch-mqtt>`.
 There the subscriber arrives for the first time after the publication.
-It can still receive the
-latest value because the publisher asked the broker to store it
-under the topic. That experiment answers a different question from
-recovery of an offline session.
+The publisher asked the broker to store the latest value under
+the topic, so even a first-time subscriber can receive it. In this
+experiment, look for a queue belonging to a particular subscriber.

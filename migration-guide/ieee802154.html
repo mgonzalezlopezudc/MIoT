@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,11 +634,12 @@
         <article role="main" id="furo-main-content">
           <section id="updating-an-ieee-802-15-4-interface">
 <h1>Updating an IEEE 802.15.4 interface<a class="headerlink" href="#updating-an-ieee-802-15-4-interface" title="Link to this heading">¶</a></h1>
-<p>An IPv4 simulation uses 48-bit addresses. Can you switch its radio
-to a managed PAN by changing one module name? The native interface
-expects different addresses, packet metadata and service calls.</p>
-<p>Use these notes to move a configuration or custom provider from an
-earlier INET branch. Rebuild clients and providers together against
+<p>Your IPv4 hosts already use a narrowband radio and 48-bit addresses.
+Changing the radio’s module name alone won’t move them to a managed
+PAN. The native MAC expects different addresses, packet metadata
+and service calls.</p>
+<p>If you’re porting a configuration or custom provider from an earlier
+INET branch, rebuild clients and providers together against
 the types under <code class="docutils literal notranslate"><span class="pre">src/miot/linklayer/ieee802154/contract/</span></code>.
 The <a class="reference internal" href="../users-guide/ch-ieee802154.html"><span class="doc">user guide</span></a> explains the schedule.
 The <a class="reference internal" href="../developers-guide/ch-ieee802154.html"><span class="doc">developer guide</span></a> follows
@@ -655,11 +656,11 @@ transfers ownership. The confirmation reports the result.</span><a class="header
 <h2>Choose the link and join a network<a class="headerlink" href="#choose-the-link-and-join-a-network" title="Link to this heading">¶</a></h2>
 <section id="which-interface-belongs-on-the-host">
 <h3>Which interface belongs on the host?<a class="headerlink" href="#which-interface-belongs-on-the-host" title="Link to this heading">¶</a></h3>
-<p>Keep INET 4.8’s <code class="docutils literal notranslate"><span class="pre">Ieee802154NarrowbandInterface</span></code> or its MIoT
-alias <code class="docutils literal notranslate"><span class="pre">Ieee802154LegacyNarrowbandInterface</span></code> for the existing
-IPv4 queue, 48-bit addresses and legacy wire format. For a native
-managed O-QPSK personal area network (PAN), select the interface
-explicitly.</p>
+<p>If your host relies on the existing IPv4 queue, 48-bit addresses
+and legacy wire format, keep INET 4.8’s <code class="docutils literal notranslate"><span class="pre">Ieee802154NarrowbandInterface</span></code>
+or its MIoT alias <code class="docutils literal notranslate"><span class="pre">Ieee802154LegacyNarrowbandInterface</span></code>.
+For a native managed O-QPSK personal area network (PAN), select
+the interface explicitly.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">**.wlan[*].typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ieee802154StandardInterface"</span>
 </pre></div>
 </div>
@@ -700,15 +701,16 @@ Use <code class="docutils literal notranslate"><span class="pre">enableEnhancedF
 </section>
 <section id="did-the-device-join-the-pan-coordinator">
 <h3>Did the device join the PAN coordinator?<a class="headerlink" href="#did-the-device-join-the-pan-coordinator" title="Link to this heading">¶</a></h3>
-<p>Read the association confirmation to find out whether the device
-joined. A device can associate through an ordinary coordinator and
-still report <code class="docutils literal notranslate"><span class="pre">macAssociatedPanCoord</span> <span class="pre">=</span> <span class="pre">false</span></code>.</p>
+<p>A device can join through an ordinary coordinator and still report
+<code class="docutils literal notranslate"><span class="pre">macAssociatedPanCoord</span> <span class="pre">=</span> <span class="pre">false</span></code>. That flag describes the parent’s
+role. Read the association confirmation to find out whether the
+device joined.</p>
 <p>Set <code class="docutils literal notranslate"><span class="pre">Ieee802154MacAssociateRequest::coordinatorIsPanCoordinator</span></code>
 to false for that parent. The default true preserves the original
 PAN coordinator declaration. The selected beacon can supply the role.
 When tracking beacons, a matching acquired beacon establishes the
-actual role. This is local context. Association commands carry no
-extra field.</p>
+actual role. The device keeps that role locally.
+Association commands carry no extra field.</p>
 <p>Writing a PAN or coordinator address alone cannot establish association.
 A successful public SET that changes a parent reference retires the
 existing binding, tracker and linked outgoing schedule before confirming
@@ -725,31 +727,32 @@ types in <code class="docutils literal notranslate"><span class="pre">Ieee802154
 confirmation per admitted operation. A client that never requests this
 service can flag a confirmation as unexpected.</p>
 <p>Implement <code class="docutils literal notranslate"><span class="pre">handleSuperframeCapEnd()</span></code> on the superframe client.
-The provider prepares and converts clock targets and schedules the
-end of the contention access period (CAP). Preparation precedes the
-target by the physical readiness lead. Measure transmission from the
-actual start event.</p>
+The provider prepares and converts clock targets and schedules
+the end of the contention access period (CAP). Preparation starts
+one physical readiness interval before the target. Measure the
+transmission from the actual start event.</p>
 </section>
 <section id="capture-the-clock-at-the-first-symbol">
 <h3>Capture the clock at the first symbol<a class="headerlink" href="#capture-the-clock-at-the-first-symbol" title="Link to this heading">¶</a></h3>
-<p>Add this callback to each <code class="docutils literal notranslate"><span class="pre">IIeee802154PhyServiceClient</span></code>.
-Clients that do not use the information can supply an empty body.</p>
+<p>To timestamp the first symbol, sample the clock as soon as reception
+starts. Add this callback to each <code class="docutils literal notranslate"><span class="pre">IIeee802154PhyServiceClient</span></code>.
+Clients that don’t need the timestamp can supply an empty body.</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">handleReceiveStarted</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Ieee802154PhyReceiveStart</span><span class="o">&amp;</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="p">;</span>
 </pre></div>
 </div>
 <p>With <code class="docutils literal notranslate"><span class="pre">enableSuperframe</span></code>, the PHY provider calls it at the first
-arrival symbol. Sample the local clock then. The record is borrowed
+arrival symbol. The record is borrowed
 during the call. Copy the transmission ID and any values needed later.
 Report the same ID at reception completion so the client can retrieve
 the original sample without reconstructing a past clock reading.</p>
 </section>
 <section id="did-a-beacon-actually-arrive">
 <h3>Did a beacon actually arrive?<a class="headerlink" href="#did-a-beacon-actually-arrive" title="Link to this heading">¶</a></h3>
+<p>A successful SYNC confirmation tells you that the local tracker
+is running. Wait for a beacon to arrive before using its schedule.</p>
 <p>Add <code class="docutils literal notranslate"><span class="pre">submitSync()</span></code> to the management provider and
-<code class="docutils literal notranslate"><span class="pre">handleSyncConfirm()</span></code> to the client. A successful confirmation
-means the local tracker is installed. Wait for a received beacon
-before using its schedule. Once installed, the request ID can no
-longer cancel tracking. Use reset or a replacement SYNC.</p>
+<code class="docutils literal notranslate"><span class="pre">handleSyncConfirm()</span></code> to the client. Once tracking starts, the
+request ID can no longer cancel it. Use reset or a replacement SYNC.</p>
 <p>Implement synchronization wake and deadline operations at both ends
 of the superframe service. Process packet delivery before a deadline
 at the same instant. Round uncertainty, turnaround and maximum physical
@@ -767,16 +770,17 @@ that represents each symbol exactly.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">IIeee802154AccessProvider</span></code> implement <code class="docutils literal notranslate"><span class="pre">updateWindow()</span></code>.
 Read the optional copied CAP window and exchange duration from the
 request. The unslotted provider refuses a windowed request.</p>
-<p>In <code class="docutils literal notranslate"><span class="pre">IIeee802154AccessClient::handleAccessConfirm()</span></code> accept the
-optional physical start time. An absent value means transmit immediately.
-A supplied value is an absolute simulation time, now or in the future.
-Adding it as a delay would move the transmission out of its window.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">IIeee802154AccessClient::handleAccessConfirm()</span></code>, transmit
+immediately if the optional physical start time is absent. Otherwise
+use the supplied <strong>absolute simulation time</strong>, which can be now or
+later. Adding it as a delay would move transmission out of its window.</p>
 </section>
 <section id="defer-a-channel-check-that-could-not-start">
 <h3>Defer a channel check that could not start<a class="headerlink" href="#defer-a-channel-check-that-could-not-start" title="Link to this heading">¶</a></h3>
-<p>When the radio is busy or interframe spacing has yet to finish, the
-MAC can return an unperformed clear channel assessment (CCA) through
-<code class="docutils literal notranslate"><span class="pre">deferCca()</span></code>. Implement the operation on the access provider.
+<p>A busy radio or an unfinished interframe interval can prevent the MAC
+from starting a clear channel assessment (CCA). In that case the MAC
+can hand the unperformed check back to the access provider through
+<code class="docutils literal notranslate"><span class="pre">deferCca()</span></code>. Implement this operation on the provider.
 For slotted access preserve the number of backoffs (NB), backoff
 exponent (BE) and contention window (CW) until the next eligible grid
 boundary. The MAC never asks the unslotted provider to defer this way.</p>
@@ -792,11 +796,12 @@ and internal event backends.</p>
 </section>
 <section id="which-coordinator-owns-the-window">
 <h3>Which coordinator owns the window?<a class="headerlink" href="#which-coordinator-owns-the-window" title="Link to this heading">¶</a></h3>
-<p>A coordinator can follow a parent beacon and transmit its own.
-Preserve <code class="docutils literal notranslate"><span class="pre">Ieee802154AccessWindow::origin</span></code> when storing or returning
-a window. A linked coordinator requires the matching incoming parent
-or outgoing coordinator CAP. The default <code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code> cannot select
-one for it.</p>
+<p>A coordinator that follows a parent’s beacons and sends its own
+has two contention access periods to track. Preserve
+<code class="docutils literal notranslate"><span class="pre">Ieee802154AccessWindow::origin</span></code> when storing or returning a window.
+The linked coordinator needs to distinguish the incoming parent CAP
+from its own outgoing CAP. The default <code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code> leaves that choice
+ambiguous.</p>
 <p>Implement <code class="docutils literal notranslate"><span class="pre">getForecastUncertainty(elapsed,</span> <span class="pre">maxPropagationDelay)</span></code>
 on <code class="docutils literal notranslate"><span class="pre">IIeee802154SuperframeProvider</span></code>. Return zero for simulation
 time. For an external clock, bound the physical uncertainty from the
@@ -811,9 +816,10 @@ A device requests a guaranteed time slot (GTS) while tracking its
 associated PAN coordinator. Without the binding the request returns
 <code class="docutils literal notranslate"><span class="pre">UNSUPPORTED_OPERATION</span></code>. Follow the matching received beacon
 descriptor for confirmation, or handle failure or retirement.</p>
-<p>Set <code class="docutils literal notranslate"><span class="pre">gtsTx</span></code> for direct DATA in a reservation. The default false
-keeps contention access. A missing grant gives <code class="docutils literal notranslate"><span class="pre">INVALID_GTS</span></code>.
-An exchange too long for the entire reservation gives <code class="docutils literal notranslate"><span class="pre">FRAME_TOO_LONG</span></code>.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">gtsTx</span></code> to send direct DATA in a reservation. The default
+false keeps contention access. If the send fails, distinguish a
+missing grant (<code class="docutils literal notranslate"><span class="pre">INVALID_GTS</span></code>) from an exchange that won’t fit
+even in the entire reservation (<code class="docutils literal notranslate"><span class="pre">FRAME_TOO_LONG</span></code>).</p>
 <p>To release a grant, disable allocation on the request. A coordinator
 also supplies the target short address in <code class="docutils literal notranslate"><span class="pre">coordinatorDevice</span></code>.
 Handle automatic removal through the GTS indication and request a new
@@ -832,11 +838,11 @@ the supplied future physical time.</p>
 <h2>Read and write enhanced frames<a class="headerlink" href="#read-and-write-enhanced-frames" title="Link to this heading">¶</a></h2>
 <section id="distinguish-a-missing-field-from-a-zero">
 <h3>Distinguish a missing field from a zero<a class="headerlink" href="#distinguish-a-missing-field-from-a-zero" title="Link to this heading">¶</a></h3>
-<p>Update users of <code class="docutils literal notranslate"><span class="pre">Ieee802154Frame</span></code> for sequence suppression and
-the information element (IE) presence flag. Use the frame codec’s
-<code class="docutils literal notranslate"><span class="pre">sequenceNumber()</span></code>, <code class="docutils literal notranslate"><span class="pre">destinationPanField()</span></code> and
-<code class="docutils literal notranslate"><span class="pre">sourcePanField()</span></code>. A value of zero or <code class="docutils literal notranslate"><span class="pre">0xffff</span></code> can be present
-on the wire. Test presence separately.</p>
+<p>Zero and <code class="docutils literal notranslate"><span class="pre">0xffff</span></code> can both appear on the wire. Test whether a
+field is present before interpreting its value. Use the frame
+codec’s <code class="docutils literal notranslate"><span class="pre">sequenceNumber()</span></code>, <code class="docutils literal notranslate"><span class="pre">destinationPanField()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">sourcePanField()</span></code>. Update users of <code class="docutils literal notranslate"><span class="pre">Ieee802154Frame</span></code> for
+sequence suppression and the information element (IE) presence flag.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Ieee802154InformationElements::inspect()</span></code> locates the fixed
 prefix, auxiliary fields, IEs, data and FCS in the stored payload
 without owning another frame. Use the ordered element values for
@@ -849,9 +855,10 @@ not activate the feature it describes.</p>
 </section>
 <section id="select-version-2-for-a-data-request">
 <h3>Select version 2 for a DATA request<a class="headerlink" href="#select-version-2-for-a-data-request" title="Link to this heading">¶</a></h3>
-<p>The default DATA request still selects a legacy transmission. Enable
-enhanced frames at the interface and select version 2 in the copied
-request or packet tag. The supported profile uses unsecured DATA
+<p>Enabling enhanced frames at the interface still leaves DATA
+requests in legacy mode by default. To send an enhanced frame,
+also select version 2 in the copied request or packet tag.
+The supported profile uses unsecured DATA
 and optional enhanced acknowledgements. Inspect the terminal status
 for unsupported layouts and IE features.</p>
 <p>The receiver can resolve an omitted PAN from its association. Its
@@ -861,10 +868,9 @@ The delivered packet contains only the MSDU.</p>
 </section>
 <section id="was-an-empty-acknowledgement-received">
 <h3>Was an empty acknowledgement received?<a class="headerlink" href="#was-an-empty-acknowledgement-received" title="Link to this heading">¶</a></h3>
-<p>Inspect the optional enhanced ACK content in
-<code class="docutils literal notranslate"><span class="pre">Ieee802154MacDataConfirm</span></code>. Absence means the MAC accepted no
-enhanced ACK. A present value with empty lists and payload still
-represents an ACK.</p>
+<p>An enhanced ACK can arrive with empty lists and an empty payload.
+Check whether the optional content in <code class="docutils literal notranslate"><span class="pre">Ieee802154MacDataConfirm</span></code>
+is present. Only an absent value means the MAC accepted no enhanced ACK.</p>
 <p>Configure the receiver with <code class="docutils literal notranslate"><span class="pre">enhancedAckHeaderIes</span></code>,
 <code class="docutils literal notranslate"><span class="pre">enhancedAckPayloadIes</span></code> and <code class="docutils literal notranslate"><span class="pre">enhancedAckPayload</span></code>.
 These typed module parameters default to empty and are separate from
@@ -874,9 +880,11 @@ header and FCS fit the 127-byte frame.</p>
 </section>
 <section id="which-pan-did-a-beacon-announce">
 <h3>Which PAN did a beacon announce?<a class="headerlink" href="#which-pan-did-a-beacon-announce" title="Link to this heading">¶</a></h3>
-<p>In <code class="docutils literal notranslate"><span class="pre">Ieee802154PanDescriptor</span></code> test for <code class="docutils literal notranslate"><span class="pre">coordinatorPanId</span></code> and
-<code class="docutils literal notranslate"><span class="pre">sequenceNumber</span></code> before using them. A legacy beacon supplies both.
-An enhanced one can omit them. Read <code class="docutils literal notranslate"><span class="pre">sourcePanId</span></code> for the actual
+<p>A legacy beacon supplies both a PAN identifier and a sequence
+number. An enhanced beacon can omit either. Check that
+<code class="docutils literal notranslate"><span class="pre">coordinatorPanId</span></code> and <code class="docutils literal notranslate"><span class="pre">sequenceNumber</span></code> are present in
+<code class="docutils literal notranslate"><span class="pre">Ieee802154PanDescriptor</span></code> before using them.
+Read <code class="docutils literal notranslate"><span class="pre">sourcePanId</span></code> for the actual
 wire field. A valid context, such as a carried destination PAN, can
 supply an effective coordinator PAN while the source field stays
 absent. Check the optional <code class="docutils literal notranslate"><span class="pre">destinationPanId</span></code> of a beacon request
@@ -899,10 +907,11 @@ the original activity end and guarded ACK end with the PHY
 transmission ID. Return them with the matching reception anchor
 and clear them when that anchor retires.</p>
 <p>If several grants overlap during readiness, keep all candidates.
-At delivery the MAC rechecks the PAN, device identities, direction
-and current binding. The original end bounds DATA activity. The
-guarded end bounds ACK completion. A missing identity cannot use
-another reception’s reservation. The live schedule remains authoritative.</p>
+At delivery the MAC checks the PAN, device identities, direction
+and binding again against the current schedule. The original end
+limits DATA activity. The guarded end limits ACK completion. If
+the identity is missing, the MAC can’t borrow another reception’s
+reservation.</p>
 <p>Check for the optional simplified enhanced superframe and GTS values
 in <code class="docutils literal notranslate"><span class="pre">Ieee802154PanDescriptor</span></code>. Only use the legacy body when
 <code class="docutils literal notranslate"><span class="pre">contentAvailable</span></code> is true.</p>

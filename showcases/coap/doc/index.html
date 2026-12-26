@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -634,15 +634,14 @@
         <article role="main" id="furo-main-content">
           <section id="when-does-the-temperature-arrive">
 <h1>When does the temperature arrive?<a class="headerlink" href="#when-does-the-temperature-arrive" title="Link to this heading">¶</a></h1>
-<p>A controller asks a sensor for the temperature. Just over 2 ms
-later a packet arrives from the sensor. Is it time to update the
-display?</p>
-<p>The controller is a CoAP client. Its GET asks to read a value.
-Making the message <strong>confirmable</strong> asks the server to acknowledge
-receipt. The server can do that before it sends the value.
-We will delay the answer by half a second, then remove that wait.
-Follow the first packet
-in each run and compare its size with the time of the first completed
+<p>In both runs the controller gets a packet back just over 2 ms
+after asking for the temperature. In one run it can update the
+display straight away. In the other it waits another half second.</p>
+<p>Check the size of that first reply. The controller sends a
+<strong>confirmable</strong> CoAP GET to ask the sensor to acknowledge receipt.
+A four-byte acknowledgement tells the controller it can stop
+retrying. A 28-byte reply in this experiment also carries the
+temperature. Compare the arrival time of each with the first completed
 read.</p>
 <section id="how-the-nodes-interact">
 <h2>How the nodes interact<a class="headerlink" href="#how-the-nodes-interact" title="Link to this heading">¶</a></h2>
@@ -663,8 +662,8 @@ switching time.</p>
 (ACK). In <code class="docutils literal notranslate"><span class="pre">Delayed</span></code> the first ACK is empty. The later value travels
 in a new confirmable message, so the client must acknowledge it.
 Only the server’s <code class="docutils literal notranslate"><span class="pre">responseDelay</span></code> differs between runs.
-The sensor returns the value it read when the request arrived.
-The delay models the wait to send that value.</p>
+The sensor reads the value when the request arrives, even in the
+delayed run. The half second models the wait to send that value.</p>
 <figure class="align-center" id="id2">
 <a class="reference internal image-reference" href="../../../_images/response.svg"><img alt="The quick exchange uses two messages. The delayed exchange uses four, with the value in the third message." src="../../../_images/response.svg" style="width: 100%;" />
 </a>

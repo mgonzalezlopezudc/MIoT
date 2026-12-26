@@ -1,14 +1,14 @@
 How much room is left for a sample?
 ===================================
 
-Could the client send a 775-byte reading in one DTLS record?
-A **record** wraps the reading with the information the receiver
-uses to process it. Every byte of that overhead leaves one less
-byte for the application.
+A 775-byte reading would fit on the way to the server with three
+bytes to spare. Add an eight-byte connection ID and the same reading
+is five bytes too large. Nothing about the route has changed.
 
-On the same route the answer changes when the peers add an eight-byte
-connection ID. We will calculate both limits and follow the probes
-that let the sender discover them.
+A DTLS **record** wraps the reading with the information the receiver
+uses to process it. The ID goes inside that record. Follow the
+sender's probes to find the limit in each run. The experiment sends
+128-byte samples, so the 775-byte case is a calculation.
 
 How the nodes interact
 ----------------------

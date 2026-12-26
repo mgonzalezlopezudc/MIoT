@@ -6,16 +6,19 @@ Constrained Application Protocol (CoAP)
    :align: center
    :width: 100%
 
-A controller asks a sensor for the temperature. A reply arrives
-after 2 ms. A hundred milliseconds later the display is still blank.
-What has the sensor told the controller?
+Two milliseconds after a controller asks for the temperature,
+the sensor replies. A hundred milliseconds later the display is
+still blank. Should the controller ask again?
 
-The sensor may have said only “I got your request.” The
-**Constrained Application Protocol (CoAP)** lets a client read or
-change a named item on a server. It separates receipt of a message
-from the answer to a request. That distinction matters on a lossy
-link. The controller can stop repeating the request while the
-sensor is still taking the measurement.
+If the reply was an empty acknowledgement, the sensor has said
+only “I got your request.” The controller can stop repeating the
+request while the sensor finishes the measurement. It still has
+to wait for the temperature.
+
+The **Constrained Application Protocol (CoAP)** lets a client read
+or change a named item on a server. On a lossy link, it helps to
+track two events separately. Did the message arrive? Did the
+client get an answer?
 
 What travels in a GET?
 ----------------------
@@ -72,10 +75,10 @@ in a **separate response**.
 How does the client recognize a late answer?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Imagine that the controller asks for temperature and then humidity
-from the same sensor. Both readings take time. Even if the humidity
-arrives first, the controller can put it on the right display by
-looking up the token it chose for that request.
+The controller asks one sensor for temperature, then humidity.
+The humidity reading arrives first. The controller knows where
+to display it because the reply carries the token it chose for
+the humidity request.
 
 .. figure:: figures/coap-identifiers.svg
    :alt: The sensor acknowledges message 41. Token A7 connects message 87 to the original GET. The client acknowledges 87.
@@ -195,10 +198,10 @@ to see the server return matching links.
 
 To see both response policies on these links, run the
 :doc:`temperature showcase </showcases/coap/doc/index>`. The server
-reads the resource when it handles the request. A positive
-:par:`responseDelay` delays sending that answer. If another client
-writes a new temperature during the wait, the delayed response still
-carries the earlier value.
+reads the resource when it handles the request. With a positive
+:par:`responseDelay`, the server waits before sending that answer.
+If another client writes a new temperature in the meantime, the
+delayed response still carries the earlier value.
 
 Who retries a lost request?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~

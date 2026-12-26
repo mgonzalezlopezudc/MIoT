@@ -1,17 +1,19 @@
 Application showcases
 =====================
 
-`Open the interactive gallery <replay/index.html>`_ to follow a message
-from a stadium controller to a wristband, from a fire sensor to a gateway
-or from a scanner to a sorting machine. The gallery works offline and
-includes two recorded MIoT runs for each experiment. For a quick look
-at all ten, `watch the 90-second tour <replay/tour.mp4>`_.
+At 2.651 s, half the stadium has turned pink. In the arena beside
+it, all 24 wristbands are still blue. Both audiences received the
+same cues. Why is one still waiting?
 
-Start with the stadium. Choose **Key moment** to stop midway through the
-second colour change. At 2.651 s, 12 of the 24 receivers in the left arena
-have switched to pink. On the right every receiver still shows blue.
-Open **Event record** and jump to a later delivery. Both runs receive
-the same cues. The right arena waits for the scheduled beat.
+`Open the interactive gallery <replay/index.html>`_, start the
+stadium replay and choose **Key moment**. Count the 12 pink
+wristbands on the left. Open **Event record** and jump to a later
+delivery. On the left each wristband changes colour when its cue
+arrives. On the right each waits for the scheduled beat.
+
+The gallery works offline. Each of the ten experiments pairs two
+recorded MIoT runs. Follow a fire alarm to a gateway, race a sorting
+decision against a moving package or `watch the 90-second tour <replay/tour.mp4>`_.
 
 The clock beside the playback controls shows simulation time. The coloured ticks
 mark selected events in each run. **Previous event** and **Next event**
@@ -29,8 +31,8 @@ Read a packet exchange in Qtenv
 
 Open **Packet exchange in Qtenv** below a scene's measurements. Each
 capture comes from run 0 in Qtenv, the graphical interface to OMNeT++.
-The guides below pair these packet records with a view of the network
-during the exchange. Select a packet capture in the gallery to enlarge it.
+Select a capture to enlarge it. Open the experiment guide to see
+where the packet was in the network at that instant.
 
 Try the :doc:`greenhouse <greenhouse/README>`. A probe reports a hot
 reading at 6.1 s. The network view shows two packets leaving the switch.

@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 current has-children current-page"><a class="current reference internal" href="#">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" checked="" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -636,16 +636,19 @@
 <h1>Greenhouse vent controller<a class="headerlink" href="#greenhouse-vent-controller" title="Link to this heading">¶</a></h1>
 <iframe class="replay-preview" title="Greenhouse vent controller comparison" src="../replay/index.html?preview#greenhouse"></iframe>
 <p><a href="../replay/index.html#greenhouse">Play both runs</a> · <a class="reference download internal" download="" href="../../../_downloads/12085ce78392544a10938d1c2f88dd28/omnetpp.ini"><span class="xref download myst">Simulation settings</span></a> · <a class="reference download internal" download="" href="../../../_downloads/84b6962dcc67f999bf1fa1884de337f9/scenario.py"><span class="xref download myst">Trace analysis</span></a></p>
-<p>CoAP Observe catches a two-second temperature spike that four-second polling
-misses. It also uses <strong>16 controller-side CoAP messages</strong>, compared with <strong>22</strong>
-for polling over the same 43 s run.</p>
+<p>At 5 s the controller reads 24 °C. At 9 s it reads 23 °C. Both readings
+are correct. Between them the greenhouse reaches 30 °C and the vent
+stays shut.</p>
+<p>CoAP Observe catches the two-second spike that four-second polling
+misses. It also uses fewer messages at the controller, <strong>16</strong> against
+<strong>22</strong> over the same 43 s run.</p>
 <section id="one-temperature-resource-two-ways-to-read-it">
 <h2>One temperature resource, two ways to read it<a class="headerlink" href="#one-temperature-resource-two-ways-to-read-it" title="Link to this heading">¶</a></h2>
 <p>The Constrained Application Protocol (CoAP) exposes the latest reading as
 a named resource over UDP. The probe writes to <code class="docutils literal notranslate"><span class="pre">/temperature</span></code> with a PUT
 and the controller reads that same resource. It opens the vent at 28 °C or
-above and closes it at 25 °C or below. Using separate thresholds lets the vent hold its
-state through small fluctuations.</p>
+above and closes it at 25 °C or below. Between those thresholds the vent
+holds its current position, so a small fluctuation won’t reverse it.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">Poll</span></code>, the controller sends a confirmable GET every four seconds and
 the server returns the current reading in its acknowledgement. Each exchange
 takes a snapshot. The reads at 5 and 9 s return 24 °C and 23 °C, while the
@@ -680,9 +683,10 @@ controller’s message count.</p>
 <p>The polling run sends 11 GETs and receives 11 responses. The Observe run
 exchanges one GET and its response, then seven notification and
 acknowledgement pairs. These counts cover the controller. The probe’s seven
-writes happen in both runs. Observe replaces repeated reads of a quiet
-resource with traffic driven by changes. Polling sets a fixed reading
-cadence, which can suit a controller that only needs periodic snapshots.</p>
+writes happen in both runs.</p>
+<p>When the temperature holds steady, Observe saves the controller
+repeated trips to the server. Polling gives the controller a fixed
+schedule if periodic snapshots are enough.</p>
 <p>The simulation carries the UDP traffic over Ethernet. The replay applies
 the same vent rule to readings measured at the CoAP client. Its temperature
 trace is prescribed and continues independently of vent state.</p>

@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -638,22 +638,21 @@
 <a class="reference internal image-reference" href="../_images/iot-overview.png"><img alt="Beneath open greenhouse vents, a gardener checks the day’s temperature peak on a tablet beside the sensor." src="../_images/iot-overview.png" style="width: 100%;" />
 </a>
 </figure>
-<p>A greenhouse controller has to decide whether to open a vent.
-A gardener wants to know how hot it got while the controller was
-offline. Both use the same thermometer. Can one reading answer both
-questions?</p>
-<p>The <strong>Internet of Things (IoT)</strong> connects devices that sense or change
-their surroundings. A battery-powered thermometer may have little
-memory and spend much of the day with its radio off. Such a device
-is often called <strong>constrained</strong>. Even when a reading takes only four
-bytes, it matters how often the device wakes, how many messages it
-exchanges and who can store a message while it sleeps.</p>
+<p>At noon a greenhouse thermometer reads 21 °C. Five minutes later
+it reads 29 °C. By 12:10 the temperature has fallen to 22 °C.
+The vent controller comes back online at 12:11 and asks for the
+latest reading.</p>
+<p>That 22 °C may be fresh enough to decide whether to open the vent.
+The gardener wants to know how hot it got during the outage. Where
+can the gardener find the 29 °C reading?</p>
 <section id="what-does-the-receiver-need">
 <h2>What does the receiver need?<a class="headerlink" href="#what-does-the-receiver-need" title="Link to this heading">¶</a></h2>
-<p>Suppose the sensor measured 21 °C at noon, 29 °C at 12:05 and 22 °C at
-12:10. The controller comes back at 12:11. The latest sample may be
-fresh enough to control the vent. From that sample alone the gardener
-has no way to recover the peak.</p>
+<p>The <strong>Internet of Things (IoT)</strong> connects devices that sense or change
+their surroundings. A battery-powered thermometer may have little
+memory and spend much of the day with its radio off. We call such
+a device <strong>constrained</strong>. Even a four-byte reading leaves us with
+a choice about how often to wake the device and where to keep its
+samples while it sleeps.</p>
 <p>A <strong>resource</strong> is an item a client can address, such as
 <code class="docutils literal notranslate"><span class="pre">/sensors/temp</span></code>. With the Constrained Application Protocol (CoAP)
 the controller sends a GET request to the sensor, which acts as a
@@ -703,11 +702,10 @@ asks at 12:11:00 and receives the 12:10 sample 8 ms later, the request
 took <strong>8 ms</strong> and the sample is <strong>60.008 s</strong> old. To measure age, include
 the time of measurement in the data. A response timestamp alone only
 tells us when the reply arrived.</p>
-<p>For the recorder, give each sample a sequence number as well. If the
-display receives samples 10, 10 and 12, its delivery count is three.
-It has seen two different samples and lacks number 11. The same
-temperature can occur twice, so comparing the text of the readings
-would give a different answer again.</p>
+<p>Give each sample a sequence number as well. A recorder that receives
+samples 10, 10 and 12 counts three deliveries. It has only two distinct
+samples and is missing number 11. Comparing the temperatures won’t
+settle the question. Two consecutive samples can have the same value.</p>
 </section>
 </section>
 <section id="what-can-delay-a-small-message">
@@ -769,8 +767,8 @@ medium access control (MAC) layer handles each frame.</p></li>
 </ol>
 <p>The two temperatures come from independent inputs. To compare the age
 of a sample along these paths, first supply a common sample time and
-value. The example models the messages. It supplies no temperature
-dynamics or automatic feedback from the vent.</p>
+value. The example models the messages. It doesn’t simulate changes in
+greenhouse temperature or feedback from the vent.</p>
 </section>
 <section id="from-four-bytes-to-a-radio-frame">
 <span id="reading-on-the-radio"></span><h2>From four bytes to a radio frame<a class="headerlink" href="#from-four-bytes-to-a-radio-frame" title="Link to this heading">¶</a></h2>

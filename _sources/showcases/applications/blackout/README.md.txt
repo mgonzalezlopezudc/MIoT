@@ -4,11 +4,13 @@
 
 <a href="../replay/index.html#blackout">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Eight streetlights lose their outbound links together. With a 2 s MQTT
-keepalive, control receives all eight offline notifications within 2.66 s of
-the failure. With an 8 s keepalive, the last notification takes 11.66 s.
-The shorter interval detects this particular outage sooner, with more frequent
-liveness traffic while the connection is otherwise idle.
+At 1.5 s all eight streetlight icons go dark together. The lamps still
+have power. They've lost their outbound links, and the control room
+learns about each failure at a different time.
+
+With a 2 s MQTT keepalive, control receives all eight notifications
+within 2.66 s of the outage. With an 8 s keepalive the last one takes
+11.66 s. Earlier detection costs more frequent traffic on idle links.
 
 ## How MQTT reports silence
 
@@ -23,9 +25,8 @@ A keepalive interval bounds how long an idle client waits before sending a
 liveness packet. Here the broken outbound link prevents those packets from
 reaching the broker. The [MIoT broker](../../../src/miot/applications/mqtt/MqttBroker.cc)
 sets a deadline at 1.5 times the keepalive after the last received MQTT packet.
-When it expires, the broker routes the light's Will. This means control can
-learn about a silent client without polling each light separately. The Will reports
-loss of contact. The cause remains unknown.
+When it expires, the broker routes the light's Will. Control learns that a light
+has gone silent without polling it. The Will can't tell control why.
 
 ## Follow the outage
 

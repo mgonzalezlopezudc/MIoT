@@ -4,10 +4,13 @@
 
 <a href="../replay/index.html#stadium">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Twenty-four wristbands in six seating sectors receive the same three colour
-cues. Lighting each wristband on receipt spreads a flash over 66.15 ms.
-Giving the wristbands a beat to aim for brings that spread down to 2.40 ms
-with the same deliveries.
+At 1.129 s six wristbands glow cyan. The other eighteen are still
+dark. The controller sent a single cue, but each wristband changed
+colour as soon as its own copy arrived.
+
+Give all 24 wristbands in the six seating sectors a time to change
+colour and the worst spread across three beats falls from **66.15 ms**
+to **2.40 ms**. The cues arrive at the same times in both runs.
 
 ## One cue reaches every subscriber
 
@@ -54,9 +57,8 @@ a single publication can still produce a visible wave.
 The replay uses measured MQTT application delivery times. `Immediate` changes
 colour at delivery. `Timed` queues the colour for the time in the cue, with a
 prescribed local timer error of −1.2 to +1.2 ms. A cue that reaches a
-wristband after its local trigger time lights it on arrival. This policy
-trades a short wait before the beat for predictable coordination, provided
-the publication arrives in time.
+wristband after its local trigger time lights it on arrival. The wristbands
+can line up their flashes only if the cue arrives in time.
 
 | Actuation policy | MQTT deliveries | Worst flash spread | Beats within 5 ms |
 |---|---:|---:|---:|

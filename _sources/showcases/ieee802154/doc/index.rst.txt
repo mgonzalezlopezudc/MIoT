@@ -1,15 +1,15 @@
 Who decides when to send the reply?
 ===================================
 
-A device has sent two bytes to a coordinator. The reply is ready,
-but the receiver may have switched off. When can the coordinator send?
+The device sends two bytes and gets one reply. Run the experiment
+again with reserved time slots and the application reports exactly
+the same result. How can you tell whether either radio used its slot?
 
-The coordinator manages a group of radios. It sends a periodic
-**beacon** that tells the devices when to listen and which times
-are reserved. We will compare asking for the reply with a **poll**
-against listening at a reserved time. Both policies deliver one
-reply. The medium access control (MAC) counters tell us which
-opportunities the two devices used.
+The coordinator sends a periodic **beacon** that tells devices
+when to listen and which times it has reserved. In one run the
+device asks for the reply with a **poll**. In the other it listens
+at the reserved time. Check the medium access control (MAC) counters
+to see which opportunities the radios used.
 
 How the nodes interact
 ----------------------
@@ -110,6 +110,7 @@ for both variants of the :download:`managed PAN example
 
 Compare the 5 ms polling delay with the 3.84 ms duration of a
 two-slot grant in the :doc:`superframe calculation </users-guide/ch-ieee802154>`.
-The former is a wait before making a request. The latter is the
-length of an opportunity. To compare response times, measure from
-the same outgoing request to the incoming reply in both runs.
+The device waits 5 ms before requesting the reply. The 3.84 ms
+tells you how long the slot pair lasts. You still need to measure
+the wait for those slots. To compare response times, time the same
+interval from outgoing request to incoming reply in both runs.

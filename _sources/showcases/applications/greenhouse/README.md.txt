@@ -4,17 +4,21 @@
 
 <a href="../replay/index.html#greenhouse">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-CoAP Observe catches a two-second temperature spike that four-second polling
-misses. It also uses **16 controller-side CoAP messages**, compared with **22**
-for polling over the same 43 s run.
+At 5 s the controller reads 24 °C. At 9 s it reads 23 °C. Both readings
+are correct. Between them the greenhouse reaches 30 °C and the vent
+stays shut.
+
+CoAP Observe catches the two-second spike that four-second polling
+misses. It also uses fewer messages at the controller, **16** against
+**22** over the same 43 s run.
 
 ## One temperature resource, two ways to read it
 
 The Constrained Application Protocol (CoAP) exposes the latest reading as
 a named resource over UDP. The probe writes to `/temperature` with a PUT
 and the controller reads that same resource. It opens the vent at 28 °C or
-above and closes it at 25 °C or below. Using separate thresholds lets the vent hold its
-state through small fluctuations.
+above and closes it at 25 °C or below. Between those thresholds the vent
+holds its current position, so a small fluctuation won't reverse it.
 
 In `Poll`, the controller sends a confirmable GET every four seconds and
 the server returns the current reading in its acknowledgement. Each exchange
@@ -54,9 +58,11 @@ controller's message count.
 The polling run sends 11 GETs and receives 11 responses. The Observe run
 exchanges one GET and its response, then seven notification and
 acknowledgement pairs. These counts cover the controller. The probe's seven
-writes happen in both runs. Observe replaces repeated reads of a quiet
-resource with traffic driven by changes. Polling sets a fixed reading
-cadence, which can suit a controller that only needs periodic snapshots.
+writes happen in both runs.
+
+When the temperature holds steady, Observe saves the controller
+repeated trips to the server. Polling gives the controller a fixed
+schedule if periodic snapshots are enough.
 
 The simulation carries the UDP traffic over Ethernet. The replay applies
 the same vent rule to readings measured at the CoAP client. Its temperature

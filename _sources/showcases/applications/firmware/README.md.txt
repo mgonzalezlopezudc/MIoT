@@ -4,10 +4,13 @@
 
 <a href="../replay/index.html#firmware">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-A client downloads a 512-byte firmware resource over a single IEEE 802.15.4
-hop. On this link, raising the CoAP block limit from 32 to 256 bytes cuts the
-download from 273.34 to 149.25 ms, even though each large response requires
-four link fragments.
+Each small firmware block fits without fragmentation. Each large
+response needs four link fragments. Yet the client finishes the
+512-byte download sooner with large blocks.
+
+On this single IEEE 802.15.4 hop, raising the CoAP block limit from
+32 to 256 bytes cuts the download from **273.34 to 149.25 ms**. Count
+the requests as well as the fragments to see where the time goes.
 
 ## How a firmware block crosses the link
 
@@ -15,8 +18,8 @@ The Constrained Application Protocol (CoAP) client sends a GET request for
 `/firmware/image`. CoAP Block2 gives the server a way to return a large
 resource in numbered chunks with a flag that says whether more data follows.
 The client can request the next block as soon as the current one arrives.
-This lets a constrained endpoint fetch the image a portion at a time and tune
-how much it sends with each exchange.
+The client can fetch the image a piece at a time and choose how
+much to request in each exchange.
 [MIoT CoAP server](../../../src/miot/applications/coap/CoapServer.cc)
 
 Both runs establish a modelled Datagram Transport Layer Security (DTLS) 1.3
@@ -24,8 +27,8 @@ association with a pre-shared key and a cookie exchange. The handshake takes
 76.64 ms. Both block sizes use one association for the whole download, so
 extra blocks incur additional record headers and exchanges without repeating
 the handshake. MIoT models the DTLS record overhead with plaintext bytes and
-a simulation tag. This run measures transfer costs and makes no claim about
-encryption strength.
+a simulation tag. The timing measures transfer costs. The model
+doesn't encrypt the firmware.
 [MIoT DTLS record protection](../../../src/miot/transportlayer/dtls/DtlsRecordProtection.cc)
 
 6LoWPAN adapts the IPv6 traffic to IEEE 802.15.4 by compressing headers and

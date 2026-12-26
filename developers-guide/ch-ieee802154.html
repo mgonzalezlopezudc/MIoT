@@ -381,7 +381,7 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-reach-the-deadline">Which packages reach the deadline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -638,19 +638,22 @@
 <a class="reference internal image-reference" href="../_images/service.svg"><img alt="A DATA request transfers ownership on admission. The MAC confirms the outcome later." src="../_images/service.svg" style="width: 100%;" />
 </a>
 </figure>
-<p>A device submitted a packet. Its MAC returned <code class="docutils literal notranslate"><span class="pre">ACCEPTED</span></code>,
-but the coordinator has received nothing yet. Can the application
-release its copy? When can it schedule the poll for the reply?</p>
-<p>We will follow the DATA service in <code class="docutils literal notranslate"><span class="pre">ManagedPan</span></code>, then replace
-the example’s two-byte payload with a 6LoWPAN fragment. See
-<a class="reference internal" href="../users-guide/ch-ieee802154.html"><span class="doc">Managed IEEE 802.15.4 networks</span></a> for the association and slot timing.</p>
+<p>The MAC returns <code class="docutils literal notranslate"><span class="pre">ACCEPTED</span></code>. The application has handed over
+its packet, but the coordinator may still have received nothing.
+If the application starts its poll timer now, the clock will run
+while the packet waits for the channel.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">ManagedPan</span></code> the device starts that timer when the MAC
+confirms the DATA request. Trace the two-byte exchange before
+switching to a 6LoWPAN fragment, where the bridge keeps the
+original and submits a copy. See <a class="reference internal" href="../users-guide/ch-ieee802154.html"><span class="doc">Managed IEEE 802.15.4 networks</span></a>
+for association and slot timing.</p>
 <section id="who-owns-the-packet">
 <h2>Who owns the packet?<a class="headerlink" href="#who-owns-the-packet" title="Link to this heading">¶</a></h2>
 <p>The caller supplies a request ID and a packet. <strong>Admission</strong> is the
 immediate return value. A <strong>confirmation</strong> reports the eventual
 outcome to the initiator. An <strong>indication</strong> tells the client of the
-other MAC about incoming data. In particular a receiver can get the
-data while the acknowledgement is lost on the way back.</p>
+other MAC about incoming data. If the acknowledgement gets lost on the way back,
+the receiver can have the data even as the sender reports a failure.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../_images/dev-mac.svg"><img alt="A device submits a DATA request. Its MAC reports admission immediately and confirms the outcome later. The other MAC indicates received data to its client." src="../_images/dev-mac.svg" style="width: 100%;" />
 </a>
