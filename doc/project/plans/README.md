@@ -8,6 +8,7 @@ outside the checked examples.
 
 | Plan | Runnable profile | Selected run 0 observation |
 | --- | --- | --- |
+| [Bluetooth LE](bluetooth-le.md) | [LE 1M discovery, connection events and attribute delivery](../../../examples/ble/README.md) | The scanner learns the name at 10.788 ms. LostAck delivers one sample after two transmissions. |
 | [RPL](rpl.md) | [Collection, repair, both downward modes, compressed routes and leaf registration](../../../examples/rpl/README.md) | The diamond delivers 43 of 44 readings in the link failure run. The storing and non-storing chains complete four CoAP GETs each. |
 | [TSCH and 6TiSCH](tsch-6tisch.md) | [Radio timing](../../../examples/wireless/tsch/README.md), [cell negotiation](../../../examples/sixtisch/README.md), [enrollment](../../../examples/sixtisch/join.md) and [interference](../../../examples/sixtisch/comparison.md) | The enrolled node delivers its first negotiated reading at 3.156 s. Security uses simulation markers. |
 | [MQTT 5.0](mqtt-5.md) | [Session recovery, expiry, limits, aliases, sharing and request/response](../../../examples/mqtt5/README.md) | In FreshOnly the subscription survives the outage. Only the recovery reading remains in the queue. |

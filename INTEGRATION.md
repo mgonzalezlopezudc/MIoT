@@ -18,6 +18,7 @@ the radio interface that gives you the events you want to measure.
 | Study the association, a poll or a reservation directly | `Ieee802154StandardInterface` with `enableLowpan = false` | [ManagedPan](examples/wireless/ieee802154managed) |
 | Schedule a radio on hopping channels | `Ieee802154StandardInterface` with `enableTsch`, `enableEnhancedFrames` and `enableLowpan` | [Pair](examples/wireless/tsch/) for prealigned clocks or [Bootstrap](examples/sixtisch/) to scan for a beacon |
 | Reuse an older 6LoWPAN network with 48-bit aliases | `Ieee802154LowpanInterface` | Pair it with `LowpanLinkDomain` |
+| Trace discovery or an attribute notification | `BleDevice` with `BleController` and `BleRadio` | [Active and LostAck](examples/ble/) |
 
 ### What does the link need to know?
 
@@ -48,6 +49,21 @@ attempt must fit the time left, including propagation.
 
 Unicast frames use acknowledgements. At the receiver the bridge checks
 the PAN and the decoded addresses against the link domain.
+
+### Follow a Bluetooth LE transaction
+
+Start with [BleNetwork](examples/ble/BleNetwork.ned). Each device has
+one half-duplex LE 1M radio on INET's scalar medium. The controller handles
+radio reservations and retries. The host owns the application, attribute
+transactions and L2CAP reassembly. Neither device needs IP.
+
+To script a peer, connect to the controller's `hostIn` and `hostOut` gates
+using [BleMessage](src/miot/linklayer/ble/BleInterface.h). Send a GAP
+command such as `INITIATE` and wait for `CONNECTED` before using the local
+handle. Use `SEND` with a logical link identifier of 2 for the start of
+an L2CAP frame and 1 for a continuation, up to 27 bytes each. A successful
+`COMPLETE` means the controller accepted the command. Observe `RECEIVE`
+at the peer to check delivery. Discard partial data on `CLOSED`.
 
 ### Add routing or scheduled access
 

@@ -60,16 +60,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **280**. Files matching the [initial batch audit](quality/baseline.sha256) · **516**.
+Files with a [per-file review](quality/reviews.csv) · **282**. Files matching the [initial batch audit](quality/baseline.sha256) · **516**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 208 | 224 |
-| Regression | 415 | 450 |
+| Regression | 417 | 461 |
 | Mixed | 3 | — |
 | Weak | 170 | 173 |
 | Unresolved | 0 | 0 |
-| **Total** | **796** | **847** |
+| **Total** | **798** | **858** |
 
 ## Open claims
 
@@ -1117,6 +1117,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Directory | Files | Supported | Regression | Mixed | Weak | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [`examples/ble`](#examplesble) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`examples/dtls`](#examplesdtls) | 1 | 0 | 0 | 0 | 1 | 0 |
 | [`showcases/applications`](#showcasesapplications) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/blackout`](#showcasesapplicationsblackout) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -1143,8 +1144,14 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/runner`](#testsrunner) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 53 | 25 | 25 | 1 | 2 | 0 |
+| [`tests/unit`](#testsunit) | 54 | 25 | 26 | 1 | 2 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
+
+### `examples/ble`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [check.py](../examples/ble/check.py) | gpt-6.2-sol | Regression | 0 | 8 | 0 | Run 0 reproduces the three LE 1M transmissions and scanner reports with the selected scan and malformed packet controls. |
 
 ### `examples/dtls`
 
@@ -2020,6 +2027,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [BlePacket.test](unit/BlePacket.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | All 40 channel indices map to the expected integer MHz centers. |
 | [Dtls12CidSerializer_1.test](unit/Dtls12CidSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested CID sizes, serialization places the 48-bit sequence number before the CID and the CID before the length; parsing recovers the sequence number, CID size and length. |
 | [Dtls12HandshakeSerializer_1.test](unit/Dtls12HandshakeSerializer_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In PSK ClientKeyExchange, an empty identity vector is encoded as 00 00. The body 00 01 is truncated because its length declares one identity byte. |
 | [Dtls12RecordSerializer_1.test](unit/Dtls12RecordSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy record and nonce encodings preserve wide fields. |
