@@ -82,7 +82,7 @@ void Dtls12PacketSerializer::serializeFields(MemoryOutputStream& s, const Ptr<co
     else if (auto h = dynamicPtrCast<const Dtls12PskServerKeyExchange>(chunk))
         writeVector(s, h->getIdentityHintArraySize(), 2, [&](size_t i) { return h->getIdentityHint(i); });
     else if (auto h = dynamicPtrCast<const Dtls12PskClientKeyExchange>(chunk))
-        writeVector(s, h->getIdentityArraySize(), 2, [&](size_t i) { return h->getIdentity(i); }, false);
+        writeVector(s, h->getIdentityArraySize(), 2, [&](size_t i) { return h->getIdentity(i); });
     else if (auto h = dynamicPtrCast<const Dtls12EcdheServerKeyExchange>(chunk)) {
         s.writeUint8(3); // named_curve
         s.writeUint16Be(h->getNamedGroup());
@@ -179,7 +179,7 @@ const Ptr<Chunk> Dtls12PacketSerializer::deserializeFields(MemoryInputStream& s,
     }
     else if (typeInfo == typeid(Dtls12PskClientKeyExchange)) {
         auto h = makeShared<Dtls12PskClientKeyExchange>();
-        readVector(s, 2, [&](size_t n) { h->setIdentityArraySize(n); }, [&](size_t i, uint8_t v) { h->setIdentity(i, v); }, false);
+        readVector(s, 2, [&](size_t n) { h->setIdentityArraySize(n); }, [&](size_t i, uint8_t v) { h->setIdentity(i, v); });
         result = h;
     }
     else if (typeInfo == typeid(Dtls12EcdheServerKeyExchange)) {

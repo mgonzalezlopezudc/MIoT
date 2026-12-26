@@ -1,10 +1,11 @@
 # MIoT test status
 
-**749 of 753 native fixtures passed in debug** in the
-[26 December follow-up](reports/black-box/03/README.md#run-results).
-Three fixtures exposed discrepancies in DTLS connection ID handling,
-empty PSK identity encoding and CoAP Block1 uploads. A fourth reproduced
-the [stock INET capture-reader failure](reports/black-box/01/README.md#what-failed).
+**The three DTLS and CoAP fixtures now pass in debug and release.**
+The [model follow-up](reports/black-box/04/README.md) records the focused
+reruns and their scope. The [earlier full debug run](reports/black-box/03/README.md#run-results)
+passed 749 of 753 fixtures before those fixes. The
+[stock INET capture-reader failure](reports/black-box/01/README.md#what-failed)
+still reproduces.
 
 **Which tests check standards?** Search the
 [requirements matrix](reports/black-box/03/requirements.csv) by topic.

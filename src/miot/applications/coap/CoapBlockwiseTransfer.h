@@ -55,8 +55,6 @@ struct INET_API CoapServerBlock1Context
 {
     CoapBlockRequestKey key;
     std::vector<uint8_t> buffer;
-    bool hasSize1 = false;
-    uint32_t size1 = 0;
     bool hasContentFormat = false;
     int32_t contentFormat = -1;
     simtime_t expiresAt = SIMTIME_ZERO;

@@ -214,7 +214,15 @@ bool Dtls::receiveRecord12(Packet *packet, const DtlsPath& path, size_t datagram
                 Dtls12RecordProtection::unprotect(retained->get(),1,number, par("serializeRecords").boolValue());
             if (!valid) { emit(recordDroppedSignal,long(MALFORMED_RECORD)); return; }
             if (changed) {
-                if (!cidRecord || !value.considerPath(path,fresh)) { emit(recordDroppedSignal,long(UNSUPPORTED_PATH)); return; }
+                // RFC 9146 section 6 allows delivery of verified CID data even when
+                // the new peer address cannot be validated for outgoing records.
+                bool peerData = contentType == 23 && value.state == HandshakeState::ESTABLISHED &&
+                        path.localAddress == value.localAddress && path.localPort == value.localPort &&
+                        !path.peerAddress.isUnspecified() && path.peerPort > 0;
+                if (!cidRecord || (!value.considerPath(path, fresh) && !peerData)) {
+                    emit(recordDroppedSignal, long(UNSUPPORTED_PATH));
+                    return;
+                }
                 it=associations.find(handle);
                 if (it==associations.end()) return;
             }

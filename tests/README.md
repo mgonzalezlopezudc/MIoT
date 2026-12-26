@@ -51,9 +51,9 @@ to request the same coverage manually. The workflow builds the shared
 protocol library before starting parallel probes.
 
 The full debug job includes [the known PCAP failure](reports/black-box/01/README.md#what-failed)
-on stock INET 4.8.0 and the [DTLS and CoAP discrepancies](reports/black-box/03/README.md).
-These cases fail the full job while the behavior persists. The ordinary
-integration selection omits them.
+on stock INET 4.8.0. The ordinary integration selection omits it.
+The [DTLS and CoAP follow-up](reports/black-box/04/README.md) records
+the reruns of the three protocol fixtures that also failed in review 03.
 
 ## Multi-run fixtures
 

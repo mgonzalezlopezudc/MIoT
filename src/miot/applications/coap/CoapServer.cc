@@ -995,11 +995,10 @@ void CoapServer::handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsM
             hasSize2 = true;
         }
         else if (optNum == COAP_OPT_REQUEST_TAG) {
-            if (valSize > 8) {
-                auto errHeader = makeShared<CoapHeader>();
-                sendResponsePacket(peer, reqConfirmable, reqMid, header, COAP_CODE_BAD_OPTION, errHeader, emptyPayload);
-                return;
-            }
+            // Request-Tag is elective (RFC 9175 section 3.2.1). Ignore out-of-range
+            // values as unrecognized options, per RFC 7252 sections 5.4.1 and 5.4.3.
+            if (valSize > 8)
+                continue;
             std::vector<uint8_t> val(valSize);
             for (size_t j = 0; j < valSize; ++j)
                 val[j] = opt.getValue(j);
@@ -1247,6 +1246,8 @@ void CoapServer::handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsM
         uint8_t respSzx = std::min(b1Opt.szx, prefSzx);
         uint32_t respBlockSize = 1U << (respSzx + 4U);
 
+        // RFC 7959 section 4. Size1 is an estimate for admission. The block
+        // offsets and the M bit determine the actual length and completion.
         if (hasSize1 && size1Val > static_cast<uint32_t>(maxIncomingBlockSize)) {
             auto respHeader = makeShared<CoapHeader>();
             addCoapOptionUint(respHeader, COAP_OPT_SIZE1, static_cast<uint32_t>(maxIncomingBlockSize));
@@ -1302,11 +1303,6 @@ void CoapServer::handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsM
         if (b1Opt.num == 0) {
             if (!b1Opt.more) {
                 incomingBlock1.erase(blockKey);
-                if (hasSize1 && payload.size() != size1Val) {
-                    auto respHeader = makeShared<CoapHeader>();
-                    sendResponsePacket(peer, reqConfirmable, reqMid, header, COAP_CODE_REQUEST_ENTITY_INCOMPLETE, respHeader, emptyPayload);
-                    return;
-                }
                 assembledBody = payload;
                 effectiveBodyPtr = &assembledBody;
                 includeFinalBlock1 = true;
@@ -1324,8 +1320,6 @@ void CoapServer::handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsM
                 blockwise::CoapServerBlock1Context& ctx = incomingBlock1[blockKey];
                 ctx.key = blockKey;
                 ctx.buffer = payload;
-                ctx.hasSize1 = hasSize1;
-                ctx.size1 = size1Val;
                 ctx.hasContentFormat = hasContentFormat;
                 ctx.contentFormat = hasContentFormat ? static_cast<int32_t>(reqContentFormat) : -1;
                 ctx.expiresAt = now + maxTransmitWait;
@@ -1346,8 +1340,7 @@ void CoapServer::handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsM
             blockwise::CoapServerBlock1Context& ctx = ctxIt->second;
             if (offset != ctx.buffer.size()
                     || ctx.hasContentFormat != hasContentFormat
-                    || (hasContentFormat && ctx.contentFormat != static_cast<int32_t>(reqContentFormat))
-                    || (ctx.hasSize1 && hasSize1 && ctx.size1 != size1Val)) {
+                    || (hasContentFormat && ctx.contentFormat != static_cast<int32_t>(reqContentFormat))) {
                 auto respHeader = makeShared<CoapHeader>();
                 sendResponsePacket(peer, reqConfirmable, reqMid, header, COAP_CODE_REQUEST_ENTITY_INCOMPLETE, respHeader, emptyPayload);
                 return;
@@ -1362,13 +1355,6 @@ void CoapServer::handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsM
                 addCoapOptionUint(respHeader, COAP_OPT_BLOCK1, blockwise::encodeCoapBlockValue({ackNum, true, respSzx}));
                 sendResponsePacket(peer, reqConfirmable, reqMid, header, COAP_CODE_CONTINUE, respHeader, emptyPayload);
                 rescheduleDeadlineTimer();
-                return;
-            }
-
-            if (ctx.hasSize1 && ctx.buffer.size() != ctx.size1) {
-                incomingBlock1.erase(ctxIt);
-                auto respHeader = makeShared<CoapHeader>();
-                sendResponsePacket(peer, reqConfirmable, reqMid, header, COAP_CODE_REQUEST_ENTITY_INCOMPLETE, respHeader, emptyPayload);
                 return;
             }
 
