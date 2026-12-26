@@ -88,6 +88,10 @@ A bag stays nearby for so little time that the reader asks for the
 tag's name during discovery. Compare how often the tags advertise with
 how many bags the reader identifies.
 
+To trace a lost acknowledgement, see :doc:`/users-guide/ch-ble`.
+For the effect of timing and interference across 50 seeds, see
+:doc:`/users-guide/ble-study`.
+
 How to follow the BLE captures
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

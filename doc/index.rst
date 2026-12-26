@@ -74,6 +74,7 @@ to repeat it. To change how an endpoint handles a message, start with
    users-guide/ch-mqtt-sn
    users-guide/ch-6lowpan
    users-guide/ch-ieee802154
+   users-guide/ch-ble
 
 .. toctree::
    :caption: Showcases
