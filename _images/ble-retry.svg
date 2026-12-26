@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 423" role="img" aria-labelledby="title description">
+  <title id="title">One sample in two connection events</title>
+  <desc id="description">The Central misses the first reply. The Peripheral receives the same sequence number again, so it only delivers one sample.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#00685f"/></marker>
+  </defs>
+  <rect width="760" height="423" rx="14" fill="#f3f7f9"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" fill="#14324a">
+    <g font-weight="bold" font-size="19">
+      <text x="116" y="33">Central</text><text x="644" y="33">Peripheral</text>
+    </g>
+    <text x="116" y="56">Sensor</text><text x="644" y="56">Subscriber</text>
+    <path d="M116 71V401M644 71V401" stroke="#92a9b5" stroke-dasharray="5 4" stroke-width="2"/>
+    <g font-weight="bold">
+      <text x="380" y="89">Event 16 · Channel 21</text>
+      <text x="380" y="259">Event 17 · Channel 10</text>
+    </g>
+    <g stroke="#00685f" stroke-width="3" marker-end="url(#arrow)">
+      <path d="M116 137H644"/>
+      <path d="M116 307H644"/>
+      <path d="M644 381H116"/>
+    </g>
+    <text x="380" y="124">Sample 01 · SN 0</text>
+    <text x="380" y="294">Same sample · SN 0</text>
+    <text x="380" y="368">Empty reply · NESN 1</text>
+    <path d="M644 211H141" stroke="#ac4226" stroke-dasharray="7 5" stroke-width="3"/>
+    <path d="M106 201L126 221M126 201L106 221" stroke="#ac4226" stroke-width="4"/>
+    <text x="380" y="198" fill="#97361e">Empty reply · NESN 1</text>
+    <g font-weight="bold" font-size="16">
+      <rect x="538" y="146" width="211" height="32" fill="#d4ebe6" rx="8"/>
+      <text x="644" y="168" fill="#04554e">Deliver sample</text>
+      <rect x="538" y="316" width="211" height="32" fill="#dce8f2" rx="8"/>
+      <text x="644" y="338">Discard duplicate</text>
+      <text x="57" y="216" fill="#97361e">Lost</text>
+    </g>
+  </g>
+</svg>

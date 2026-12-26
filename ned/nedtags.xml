@@ -9,12 +9,20 @@
     <filename>miot.showcases.applications.BaggageReader.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.showcases.applications.bleStudy.BaggageStudy</name>
+    <filename>miot.showcases.applications.bleStudy.BaggageStudy.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.showcases.applications.baggage.BeltMobility</name>
     <filename>miot.showcases.applications.baggage.BeltMobility.html</filename>
   </compound>
   <compound kind="class">
     <name>miot.showcases.applications.cadence.BikeNetwork</name>
     <filename>miot.showcases.applications.cadence.BikeNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.bleStudy.BikeStudy</name>
+    <filename>miot.showcases.applications.bleStudy.BikeStudy.html</filename>
   </compound>
   <compound kind="class">
     <name>miot.linklayer.ble.BleController</name>
@@ -151,6 +159,10 @@
   <compound kind="class">
     <name>miot.showcases.applications.espresso.EspressoNetwork</name>
     <filename>miot.showcases.applications.espresso.EspressoNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.bleStudy.EspressoStudy</name>
+    <filename>miot.showcases.applications.bleStudy.EspressoStudy.html</filename>
   </compound>
   <compound kind="class">
     <name>miot.showcases.lorawan.FieldSensor</name>

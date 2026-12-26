@@ -191,6 +191,11 @@ var NAVTREE =
       [`miot.showcases.applications.blackout`, `packages.html#miot_showcases_applications_blackout`, [
         [`StreetlightMonitor`, `miot.showcases.applications.blackout.StreetlightMonitor.html`, null],
       ] ],
+      [`miot.showcases.applications.bleStudy`, `packages.html#miot_showcases_applications_bleStudy`, [
+        [`BaggageStudy`, `miot.showcases.applications.bleStudy.BaggageStudy.html`, null],
+        [`BikeStudy`, `miot.showcases.applications.bleStudy.BikeStudy.html`, null],
+        [`EspressoStudy`, `miot.showcases.applications.bleStudy.EspressoStudy.html`, null],
+      ] ],
       [`miot.showcases.applications.cadence`, `packages.html#miot_showcases_applications_cadence`, [
         [`BikeNetwork`, `miot.showcases.applications.cadence.BikeNetwork.html`, null],
       ] ],
@@ -243,7 +248,9 @@ var NAVTREE =
     ] ],
     [`Networks`, null, [
       [`BaggageNetwork`, `miot.showcases.applications.baggage.BaggageNetwork.html`, null],
+      [`BaggageStudy`, `miot.showcases.applications.bleStudy.BaggageStudy.html`, null],
       [`BikeNetwork`, `miot.showcases.applications.cadence.BikeNetwork.html`, null],
+      [`BikeStudy`, `miot.showcases.applications.bleStudy.BikeStudy.html`, null],
       [`BleNetwork`, `miot.examples.ble.BleNetwork.html`, null],
       [`CityNetwork`, `miot.showcases.applications.CityNetwork.html`, null],
       [`CoapDtlsIpv6Network`, `miot.examples.coapdtls.CoapDtlsIpv6Network.html`, null],
@@ -255,6 +262,7 @@ var NAVTREE =
       [`DtlsRoutedNetwork`, `miot.examples.dtls.DtlsRoutedNetwork.html`, null],
       [`DtlsScenarioNetwork`, `miot.examples.dtls.DtlsScenarioNetwork.html`, null],
       [`EspressoNetwork`, `miot.showcases.applications.espresso.EspressoNetwork.html`, null],
+      [`EspressoStudy`, `miot.showcases.applications.bleStudy.EspressoStudy.html`, null],
       [`FireNetwork`, `miot.showcases.applications.fire.FireNetwork.html`, null],
       [`JoinNetwork`, `miot.examples.sixtisch.JoinNetwork.html`, null],
       [`LoRaNetwork`, `miot.examples.lorawan.LoRaNetwork.html`, null],
@@ -567,6 +575,7 @@ var NAVTREE =
       [`showcases/applications/baggage/BaggageNetwork.ned`, `showcases-applications-baggage-BaggageNetwork.ned.html`, null],
       [`showcases/applications/blackout/StreetlightMonitor.ned`, `showcases-applications-blackout-StreetlightMonitor.ned.html`, null],
       [`showcases/applications/BleEndpoint.ned`, `showcases-applications-BleEndpoint.ned.html`, null],
+      [`showcases/applications/bleStudy/RadioStudy.ned`, `showcases-applications-bleStudy-RadioStudy.ned.html`, null],
       [`showcases/applications/cadence/BikeNetwork.ned`, `showcases-applications-cadence-BikeNetwork.ned.html`, null],
       [`showcases/applications/CityMqttClient.ned`, `showcases-applications-CityMqttClient.ned.html`, null],
       [`showcases/applications/CityNetwork.ned`, `showcases-applications-CityNetwork.ned.html`, null],
