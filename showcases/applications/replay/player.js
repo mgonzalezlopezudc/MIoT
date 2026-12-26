@@ -96,7 +96,10 @@ const catalog = {
     title:'The two-second sprint', protocol:'Bluetooth LE', still:7.15, key:7.12,
     question:'Can a bike computer miss a rider’s peak cadence?',
     captures:[
-      ["cadence", "EverySecond", "At event #6163 the computer receives 02 0a 00 00 03. The crank has turned ten times. Its clock has wrapped from 65,280 ticks to 768, a difference of 1,024 ticks. Two turns in that second give 120 rpm."]
+      ["ble-subscribe", "EverySecond · Connect", "The crank sensor advertises at #8. The computer requests a connection at #16. Follow the highlighted rows at the end. The computer writes the subscription at #233. The 10-byte frames carry no readings. The write response starts at #270."],
+      ["ble-enable", "EverySecond · Subscribe", "The crank receives 12 04 00 01 00 at #238. Writing 1 to descriptor 4 enables notifications. The computer receives the response byte 13 at #275."],
+      ["ble-turns", "EverySecond · Measure", "Compare #5299 and #6163. The count advances from 8 to 10. The clock wraps from 65,280 ticks to 768, an elapsed time of 1,024 ticks. Two turns in one second give 120 rpm."],
+      ["cadence", "EverySecond · Display", "The sensor shows ten completed revolutions and the computer shows the rate calculated from the last two reports."]
     ],
     watch:'At 7.12 s both computers know about turn 10. A averages five turns over three seconds. B averages the last two turns over one second. Watch how long each display holds its peak after the sprint ends.',
     limits:'Both sensors see the same prescribed turns. The crank fields use the Cycling Speed and Cadence format inside a custom GATT service. The sensor reports at a fixed rate over a 30 ms connection. The replay interpolates pedal motion between turns.'
@@ -105,7 +108,9 @@ const catalog = {
     title:'Stop at 36 grams', protocol:'Bluetooth LE', still:23.8, key:25.85,
     question:'How much coffee flows while the machine waits for the scale?',
     captures:[
-      ["espresso", "TenHertz", "At event #22797 the machine receives 1b 03 00 69 01. This notification for handle 3 carries 361 tenths of a gram. The machine commands a stop at 25.123536 s. Flow continues for another 120 ms."]
+      ["ble-weigh", "TenHertz · Radio traffic", "Find the two 19-byte frames from the scale at #22684 and #22792. Between them, the machine and scale exchange three pairs of empty 10-byte frames. Only the longer frames carry a weight."],
+      ["ble-stop", "TenHertz · Threshold", "At #22689 the machine sees 35.9 g. The scale updates at #22774. At #22797 the machine receives 1b 03 00 69 01. The last two bytes encode 361 tenths of a gram."],
+      ["espresso", "TenHertz · Stop", "The display changes to STOP at 25.123536 s. Flow continues for another 120 ms while the valve closes."]
     ],
     watch:'Look at the machine’s last received weight beside the actual cup mass. At 25.85 s the faster scale has already triggered a stop. The other machine still sees 35.9 g and keeps pouring.',
     limits:'The simulated scale sends tenths of a gram over a custom GATT characteristic. The same flow ramp, 30 ms connection and valve delay apply to both shots. The model omits scale noise, predictive stopping and residual drips.'
@@ -114,7 +119,9 @@ const catalog = {
     title:'A bag goes unread', protocol:'Bluetooth LE', still:4.5, key:2.4,
     question:'Can a tag announce itself before the bag leaves the reader?',
     captures:[
-      ["baggage", "FastTags", "At event #1192 the reader learns BAG-6 from the scan response. The trailing name bytes are 42 41 47 2d 36. Tag indices start at zero, so the first bag past the reader is tag[5]."]
+      ["ble-scan", "FastTags · Active scan", "The first three transmissions go unanswered. At #1140 the reader hears the next advertisement. It sends a request at #1159 and the tag replies at #1177. Tag indices start at zero, so tag[5] is BAG-6."],
+      ["ble-name", "FastTags · Name", "The reader validates the response at #1191. In its bytes, 06 09 introduces the name and 42 41 47 2d 36 spells BAG-6. The reader records that name at #1192."],
+      ["baggage", "FastTags · Position", "The tag is still approaching the reader when the count changes to one. The bag passes the reader about 615 ms later."]
     ],
     watch:'Follow bag 6 at the front of the line. The reader needs a scan response to learn its name. Shorter advertising intervals give each tag more chances to complete the exchange. Compare the total advertising traffic below.',
     limits:'Six synthetic tags pass one active scanner at 2.5 m/s. The light band illustrates proximity. The radio model decides reception. This seed uses a clear path, low transmit power and a deliberately short range. One pass cannot predict an airport’s read rate.'

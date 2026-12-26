@@ -13,29 +13,66 @@ count and the time of the **last completed revolution**. The computer
 calculates the average over the turns since the previous report. The first
 report only establishes a baseline.
 
-| Run | Previous turn and time | Latest turn and time | Calculation at 7.003560 s | Reports received in 15 s |
-| --- | --- | --- | --- | --- |
-| EveryThreeSeconds | 5 at 3.75 s | 10 at 6.75 s | 5 turns in 3 s → 100 rpm | 5 |
-| EverySecond | 8 at 5.75 s | 10 at 6.75 s | 2 turns in 1 s → 120 rpm | 14 |
+![The three-second window starts at turn 5 before the sprint. The one-second window starts at turn 8 during the sprint. Both end at turn 10.](turns.svg)
+
+| Run | Previous turn | Average at 7.003560 s | Reports in 15 s |
+| --- | --- | --- | --- |
+| EveryThreeSeconds | 5 at 3.75 s | 5 turns in 3 s → 100 rpm | 5 |
+| EverySecond | 8 at 5.75 s | 2 turns in 1 s → 120 rpm | 14 |
 
 Choose **Key moment**, then **Timing**. Both computers receive turn 10 at
 the same time. Only the faster reporting window fits completely inside the
 sprint. Step past 7.25 s to see how long the old reading stays on screen.
 The pedal animation interpolates between the recorded revolutions.
 
-## Read the crank sensor
+## How the computer subscribes
 
-The sensor advertises. The handlebar computer initiates a connection,
-discovers the sensor value through the Generic Attribute Profile (GATT)
-and enables notifications. The connection interval is 30 ms in both runs.
-The application chooses when to report. Empty connection events between
-reports add no new measurements.
+The crank sensor advertises its presence. The computer connects and
+uses the Generic Attribute Profile (GATT) to find the measurement and
+enable automatic updates. In `EverySecond`, stop before event **276**.
+In Qtenv's **Message/Packet Traffic** view, follow the arrows in
+**Relevant Hops**. Each row is a radio transmission.
 
-[![Qtenv shows ten crank turns and a 120 rpm display. The log shows the received notification at event 6163.](../replay/packets/cadence.png)](../replay/packets/cadence.png)
+![Qtenv packet traffic from the initial advertisement through the write response. The final four rows are selected.](../replay/packets/ble-subscribe.png)
 
-In `EverySecond`, find `BLE att-rx` at event 6163. The Attribute Protocol
-(ATT) bytes are `1b 03 00 02 0a 00 00 03`. The first three bytes indicate
-a notification for handle 3. The remaining fields follow the crank-only
+| Sender events | Exchange | What the computer learns or does |
+| --- | --- | --- |
+| 8 and 16 | Advertisement and connection request | Select the crank sensor and establish a 30 ms connection interval. |
+| 59 and 96 | Primary service discovery | The custom sensor service occupies handles 1 through 4. |
+| 117 and 154 | Characteristic discovery | The sensor stores the reading at handle 3. |
+| 175 and 212 | Descriptor discovery | Handle 4 controls notifications. |
+| 233 and 270 | Write request and response | Enable notifications and receive confirmation. |
+
+Why are there other rows between the requests and responses? Each
+connection event starts with the computer transmitting. The sensor
+can reply with an empty packet while its host prepares the response.
+For example, the 10-byte frames at 244 and 262 carry no application
+data. The 15-byte frame at 270 delivers the write response.
+
+Switch to **Log** and filter for `BLE att-rx|BLE cccd` with **Regular
+expression** enabled. These are the Attribute Protocol (ATT) messages
+as the two hosts decode them.
+
+![At event 238 the sensor accepts a write to handle 4 and records cccd=1. At event 275 the computer receives the response byte 13.](../replay/packets/ble-enable.png)
+
+At event **238**, `12 04 00 01 00` writes 1 to handle 4. This sets the
+Client Characteristic Configuration Descriptor (`cccd=1`). At event
+**275**, `13` confirms the write. In these log lines, `handle=` identifies
+the local **connection**. Read the attribute handle from the bytes after
+the opcode in the write request.
+
+## How ten turns become 120 rpm
+
+Continue to just before event **6164**. Filter for `Bike computer` to
+compare the two readings delivered at 6.013560 s and 7.003560 s. The
+crank count rises from 8 to 10, but the timestamp gets smaller.
+
+![Qtenv records turn 8 with 65,280 ticks at event 5299 and turn 10 with 768 ticks at event 6163.](../replay/packets/ble-turns.png)
+
+The crank radio starts sending at event **6158** on data channel 10.
+At event **6163** the computer receives `1b 03 00 02 0a 00 00 03`.
+The first three bytes indicate a notification for handle 3.
+The remaining fields follow the crank-only
 measurement in the [Bluetooth SIG Cycling Speed and Cadence Service,
 §3.1](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/CSCS_v1.0/out/en/index-en.html).
 
@@ -48,8 +85,14 @@ measurement in the [Bluetooth SIG Cycling Speed and Cadence Service,
 The 16-bit clock wraps every 64 seconds. Starting the sensor clock at
 58 s makes a wrap visible during this short ride. The previous report
 carried 65,280 ticks. Count 256 ticks to the wrap, then another 768.
-That gives exactly one second for two revolutions. Using packet arrival
-times instead would include the wait for the next connection event.
+That gives exactly one second for two revolutions. The notifications arrived
+only 0.990 s apart. Using that interval would give about 121.2 rpm
+because each report waited a different time for a connection event.
+
+[![Qtenv shows ten crank turns and a 120 rpm display. The log shows the received notification at event 6163.](../replay/packets/cadence.png)](../replay/packets/cadence.png)
+
+The crank module shows ten revolutions. The computer displays the
+rate it calculated from the last two reports.
 
 ## Reproduce the ride
 
@@ -62,7 +105,7 @@ cd showcases/applications/cadence
 miot --release -u Qtenv -c EverySecond -r 0
 ```
 
-In Qtenv choose **Run Until** and stop before event 6164. The
+In Qtenv choose **Run Until** and stop before event 276, then 6164. The
 [network](BikeNetwork.ned) draws the devices on the frame. Their modeled
 separation is one metre. The [instrument settings](../BleEndpoint.ned)
 specify the sprint and clock offset. When a report and a turn coincide

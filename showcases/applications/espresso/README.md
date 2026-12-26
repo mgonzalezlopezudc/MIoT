@@ -12,32 +12,74 @@ real example of this use of Bluetooth. Here the machine uses a simple
 rule. It orders the valve to close on the first received weight of at
 least 36.0 g. Only the scale's reporting rate changes.
 
-| Run | First qualifying sample | Stop command | Valve closed | Final mass | Over target |
-| --- | --- | --- | --- | --- | --- |
-| OneHertz | 37.7 g at 26.0 s | 26.023536 s | 26.143536 s | 37.98 g | 1.98 g |
-| TenHertz | 36.1 g at 25.1 s | 25.123536 s | 25.243536 s | 36.33 g | 0.33 g |
+![The two cups follow the same flow curve until the faster scale triggers a stop. The two valves close 0.9 seconds apart.](pour.svg)
+
+The lines trace the mass **in the cup**. Each circle marks the stop
+command and each square marks valve closure. The controller only knows
+the most recent reading it received.
+
+| Run | First qualifying sample | Stop command | Valve closed | Final mass |
+| --- | --- | --- | --- | --- |
+| OneHertz | 37.7 g at 26.0 s | 26.023536 s | 26.143536 s | 37.98 g |
+| TenHertz | 36.1 g at 25.1 s | 25.123536 s | 25.243536 s | 36.33 g |
 
 ## Follow the reading that stops the pour
 
 The scale beneath the cup advertises. The machine initiates a connection,
-discovers the scale's GATT characteristic and subscribes to notifications.
+finds the weight value through the Generic Attribute Profile (GATT)
+and subscribes to notifications. The [bike computer](../cadence/README.md#how-the-computer-subscribes)
+shows the same setup exchange.
 Both connections have a 30 ms interval. Each sample waits for a connection
 event. The scale display updates when it samples. The machine's display
 changes only when the notification arrives. The green light beside
 **At the machine** flashes on each delivery.
 
+In `TenHertz`, pause before event **22798**. Look for two **19-byte**
+frames from `scale` to `machine` in **Message/Packet Traffic**.
+
+![Sender events 22684 and 22792 are 19-byte transmissions from the scale. Three empty packet pairs separate them.](../replay/packets/ble-weigh.png)
+
+The first frame at event **22684** carries 35.9 g. Three pairs of
+10-byte packets follow. The radios keep exchanging packets every
+30 ms, but those frames carry no new measurement. At **22784** the
+machine opens the next connection event. The scale replies at **22792**
+with another 19-byte frame. Its length alone cannot tell you whether
+the machine should stop.
+
+Switch to **Log** and filter for `Machine: scale reports`. The capture
+also includes the matching Attribute Protocol (ATT) notifications and
+the instant the scale updates its value.
+
+![The machine receives 35.9 g, the scale samples 36.1 g at 25.1 s and the machine issues STOP at 25.123536 s.](../replay/packets/ble-stop.png)
+
+| Host event | Time (s) | What changed |
+| --- | --- | --- |
+| 22689 | 25.003536 | The machine receives `1b 03 00 67 01`. The last two bytes encode 359 tenths of a gram. Continue pouring. |
+| 22774 | 25.100000 | The scale samples 36.1 g and updates its value to `69 01`. The machine still displays 35.9 g. |
+| 22797 | 25.123536 | The machine receives `1b 03 00 69 01`. The new value is 361 tenths of a gram. Command the valve to close. |
+
+The common prefix `1b 03 00` means a notification for handle 3.
+Read the two weight bytes least significant first. For example,
+`69 01` represents `0x0169`, or 361. The **STOP** command is local to
+the machine. The only value crossing the radio link here is the weight.
+
 [![The Qtenv scale and machine both report 36.1 grams. The machine issues STOP at event 22797.](../replay/packets/espresso.png)](../replay/packets/espresso.png)
 
-In `TenHertz`, event 22797 delivers `1b 03 00 69 01` to the machine.
-The Attribute Protocol notification (`1b`) names handle 3 (`03 00`).
-The last two bytes, least significant first, encode 361 tenths of a gram.
-The machine commands a stop. The valve takes another 120 ms to close.
+## Where the extra coffee comes from
 
 Choose **Timing** and select **Stop command**, then **Valve closes**.
-The cup continues filling between these marks. At 1.84 g/s the delay
-alone adds about 0.22 g. The faster scale reduces the wait for a fresh
-sample. It cannot remove the valve delay. Both threshold samples took
-23.536 ms to reach the machine in this run.
+For the 10 Hz shot, separate three contributions to the **0.33 g** excess.
+
+| Stage | Time or observation | Added mass |
+| --- | --- | --- |
+| Wait for a sample | At 25.1 s the model already holds 36.064 g. | 0.064 g above target |
+| Deliver the reading | 23.536 ms from sample to host delivery, including 152 µs on air | 0.043 g |
+| Close the valve | Flow continues for 120 ms after the command. | 0.221 g |
+
+The 1 Hz scale also reported 35.9 g at 25 s. It sampled again at 26 s,
+0.9 s later than the 10 Hz scale. Both qualifying samples took the same
+23.536 ms to arrive. At 1.84 g/s the extra 0.9 s explains the entire
+**1.656 g difference** between the unrounded final masses.
 
 ## What determines the weight
 

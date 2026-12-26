@@ -40,10 +40,18 @@ output=$(mktemp -d)
 python3 showcases/applications/run.py cadence espresso baggage --output "$output"
 ```
 
-The bike and scale send notifications on an established connection. The
-baggage reader uses active scanning without connecting to any of the tags.
-In each guide, match a decoded value in the Qtenv log to the device state
-above it. These are simulation results for one seed and a prescribed workload.
+The bike computer and espresso machine each connect to one sensor and
+subscribe to its measurements. The baggage reader asks each passing tag
+for a name during discovery. It never needs a connection.
+
+![The computer or machine discovers the sensor value and enables notifications before receiving readings.](ble-subscription.svg)
+
+In Qtenv, **Message/Packet Traffic** shows when a radio starts sending.
+**Log** shows what the receiver decodes. Open the guides to
+follow the [subscription](cadence/README.md#how-the-computer-subscribes),
+the [weight that stops the shot](espresso/README.md#follow-the-reading-that-stops-the-pour)
+or the [request for a bag name](baggage/README.md#follow-the-scan-on-channel-37).
+The diagram groups discovery messages and omits empty radio packets.
 
 ## Repeat the experiments
 

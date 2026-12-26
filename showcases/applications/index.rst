@@ -70,10 +70,42 @@ The rider wants an accurate peak reading. The machine needs a fresh
 measurement in time to stop a valve. In both experiments change the
 sensor's reporting period while keeping the connection interval fixed.
 
+.. figure:: ble-subscription.svg
+   :alt: A sensor advertises, accepts a connection and reports its value after the central subscribes.
+
+   The central initiates the connection. The peripheral supplies the
+   measurements. Both applications use the same discovery procedure.
+   The diagram groups the discovery messages and omits empty radio packets.
+
+The sensor exposes its readings through the Bluetooth **Generic Attribute
+Profile** (GATT). A handle is a number that identifies an attribute on
+that sensor. In these runs handle 3 holds the measurement. Writing 1 to
+handle 4 enables notifications, so the sensor can send new values without
+waiting for an application read request.
+
 The :doc:`baggage reader <baggage/README>` has a different problem.
 A bag stays nearby for so little time that the reader asks for the
 tag's name during discovery. Compare how often the tags advertise with
 how many bags the reader identifies.
+
+How to follow the BLE captures
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In the network inspector, select **Message/Packet Traffic**. The first
+column identifies the sending event. **Sending Time** gives simulation
+seconds, with apostrophes separating groups of digits. In **Relevant
+Hops**, follow the arrow from the transmitter to the receiving
+radio. **Length** includes the modeled radio frame overhead. Under
+**Configure Columns and More**, keep **Protocol** and **Length** and
+hide **Info**, **Source**, **Destination**, **TxUpdate** and **Type**
+to match the packet tables.
+
+Switch to **Log** to see what the receiving host decoded. The
+captures show their line filters. If a filter hides the packets when
+you change views, clear it first. Match each send to its later receive
+event by direction, time and contents. For example, the scale starts
+sending at 25.123384 s. The machine acts at 25.123536 s, when all
+19 bytes have arrived.
 
 Choose an experiment
 --------------------

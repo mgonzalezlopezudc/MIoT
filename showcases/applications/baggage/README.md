@@ -32,29 +32,61 @@ sits one metre to the side of the belt at the 26 m mark. Bag 6 starts at
 starts at 0.725 s in both runs. With a two-second interval, the next
 event cannot start before 2.725 s. The bag passes the reader in between.
 
-With a 250 ms interval the tag advertises again at about 0.984 s. The
-reader uses **active scanning**. It hears an address and asks the tag for
-more information without opening a connection. The tag sends its name in
-a scan response. The application accepts a name when the bag number also
-matches the low byte of the sender's address. The controller filters
-duplicate reports.
+In `FastTags`, pause just before event **1193**. In **Message/Packet
+Traffic**, enable the regular expression filter
+`reader.*tag\[5\]|tag\[5\].*reader`. Qtenv numbers modules from zero,
+so `tag[5]` is BAG-6.
+
+![Qtenv shows three advertisements without a reply, then an advertisement, request and response between tag 5 and the reader.](../replay/packets/ble-scan.png)
+
+The first three rows show one advertising event on channels 37, 38
+and 39. The arrows tell us where the radio signals went. A successful
+read requires a reply and a decoded name. In the first row the signal
+at the reader is too weak. Compare channel 37 in the two runs.
+
+| Advertising event | Time (s) | Power at reader | Outcome |
+| --- | --- | --- | --- |
+| First, both runs | 0.725000 | 17.05 pW | Below the receiver threshold |
+| Second, FastTags | 0.983734 | 29.24 pW | The reader requests the name. |
+| Second, SlowTags | 2.733734 | 10.92 pW | The bag has already passed. |
+
+The receiver threshold of −76 dBm is about **25.12 picowatts** (pW).
+The powers come from the reader radio's `Reception started` records.
+The selected rows show how the extra opportunity in `FastTags` lets
+the reader learn the name before the bag reaches the 26 m mark.
+
+## Follow the scan on channel 37
+
+The reader uses **active scanning**. It can ask for more information
+during discovery without first opening a connection. Read the diagram
+from top to bottom. The numbers next to the arrows are the sender
+events in the highlighted rows above.
+
+![An advertisement, scan request and scan response complete in 812 microseconds, including two 150 microsecond gaps.](scan.svg)
+
+| Sender event | Start (s) | Receiver event | What the receiver learns |
+| --- | --- | --- | --- |
+| 1140 | 0.983734 | 1154 | The advertisement gives the tag address and flags. The name is still unknown. |
+| 1159 | 0.984036 | 1173 | The scanner asks this particular tag for its scan response. |
+| 1177 | 0.984362 | 1191 | The reader validates the response containing the name. |
+
+Switch to **Log** and filter for `BLE rx event=0|BLE name|Belt reader`
+with **Regular expression** enabled. The capture includes the event
+headers so you can identify the receiving module.
+
+![Qtenv logs a valid reception at the reader, tag and reader in turn. At event 1192 the host identifies BAG-6.](../replay/packets/ble-name.png)
+
+In the response, find `06 09 42 41 47 2d 36`. The first byte gives
+the field length, six bytes. Type 9 means **Complete Local Name**.
+The five remaining bytes spell `BAG-6`. At **1192**, the reader host
+matches the number 6 to the low byte of the sender's address and
+records the identification. The controller filters duplicate reports.
 
 [![Qtenv shows tag 5 approaching the reader. The log records BAG-6 at event 1192.](../replay/packets/baggage.png)](../replay/packets/baggage.png)
 
-In `FastTags`, follow this exchange on primary channel 37. Qtenv numbers
-the six tag modules from zero, so `tag[5]` is BAG-6.
-
-| Time (s) | Observation |
-| --- | --- |
-| 0.983734 | The tag starts an advertisement with its address and flags. |
-| 0.984036 | The reader starts a scan request addressed to that tag. |
-| 0.984362 | The tag starts its response with the name field `06 09 42 41 47 2d 36`. |
-| 0.984546 | The reader reports the complete local name BAG-6 at event 1192. |
-
-The name field begins with length 6 and type 9. The next five bytes spell
-`BAG-6`. The reader counts this identification only after receiving the
-response. **Timing** separates the identification from the instant each
-bag passes the 26 m mark.
+Choose **Timing** and compare **Name received** with **Pass reader**.
+The reader knows BAG-6 at 0.984546 s, about **615 ms before** the bag
+passes the reader. The slow run has no corresponding name.
 
 ## Repeat the pass
 

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="418" viewBox="0 0 800 418" role="img" aria-labelledby="title desc">
+  <title id="title">An active scan on advertising channel 37</title>
+  <desc id="desc">The advertisement takes 152 microseconds. A request lasting 176 microseconds and a response lasting 184 microseconds follow, each after a 150 microsecond gap. The exchange lasts 812 microseconds.</desc>
+  <style>
+    text{font:16px 'DejaVu Sans',sans-serif;fill:#233c54;text-anchor:middle}
+    .bold{font-weight:bold}.tag{fill:#00665f}.reader{fill:#24579b}
+    .guide{stroke:#9cb0bf;stroke-dasharray:5 4}
+  </style>
+  <defs>
+    <marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#007b70"/></marker>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#356aae"/></marker>
+  </defs>
+  <rect width="800" height="418" fill="#f6f9fc" rx="14"/>
+  <text x="400" y="32" class="bold">FastTags · 0.983734 s to 0.984546 s</text>
+  <text x="116" y="77" class="bold tag">BAG-6</text>
+  <text x="684" y="77" class="bold reader">Reader</text>
+  <path d="M116 88V358M684 88V358" class="guide"/>
+  <g fill="none" stroke-width="3">
+    <path d="M116 124H681" stroke="#007b70" marker-end="url(#green)"/>
+    <path d="M684 218H119" stroke="#356aae" marker-end="url(#blue)"/>
+    <path d="M116 312H681" stroke="#007b70" marker-end="url(#green)"/>
+  </g>
+  <text x="400" y="110" class="bold tag">ADV_IND · address and flags · 19 B</text>
+  <text x="400" y="149">152 µs on air</text>
+  <text x="400" y="204" class="bold reader">SCAN_REQ · scanner and tag addresses · 22 B</text>
+  <text x="400" y="243">176 µs on air</text>
+  <text x="400" y="298" class="bold tag">SCAN_RSP · address and name · 23 B</text>
+  <text x="400" y="337">184 µs on air</text>
+  <text x="60" y="129" class="tag bold">#1140</text>
+  <text x="741" y="223" class="reader bold">#1159</text>
+  <text x="60" y="317" class="tag bold">#1177</text>
+  <text x="684" y="176" class="reader">150 µs gap</text>
+  <text x="116" y="271" class="tag">150 µs gap</text>
+  <rect x="54" y="360" width="692" height="41" rx="8" fill="#d9f2ee"/>
+  <text x="400" y="386" class="bold tag">#1192 · After 812 µs the reader has the name BAG-6.</text>
+</svg>
