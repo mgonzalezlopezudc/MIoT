@@ -1,22 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="270" viewBox="0 0 900 270" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
-  <title id="title">Space left for a DTLS sample</title>
-  <rect x="0" y="0" width="900" height="270" rx="18" fill="#f7faff"/>
-  <text x="450" y="38" font-size="23" fill="#274460" font-weight="bold">828 bytes on the router’s outgoing link</text>
-  <rect x="17" y="63" width="208" height="184" rx="12" fill="#dfefff"/>
-  <text x="121" y="113" font-size="22" fill="#225d9e" font-weight="bold">IPv4 + UDP</text>
-  <text x="121" y="163" font-size="24" fill="#225d9e" font-weight="bold">20 + 8 B</text>
-  <text x="121" y="209" font-size="19" fill="#274460">Both runs</text>
-  <path d="M215 154L250 154" stroke="#225d9e" stroke-width="3.8"/><path d="M250 146L264 154 250 162Z" fill="#225d9e"/>
-  <rect x="263" y="62" width="230" height="82" rx="12" fill="#eee8fc"/>
-  <text x="378" y="94" font-size="21" fill="#7553aa" font-weight="bold">DTLS</text>
-  <text x="378" y="124" font-size="22" fill="#7553aa">22 B</text>
-  <rect x="263" y="166" width="230" height="82" rx="12" fill="#eee8fc"/>
-  <text x="378" y="198" font-size="21" fill="#7553aa" font-weight="bold">DTLS + ID</text>
-  <text x="378" y="228" font-size="22" fill="#7553aa">22 + 8 B</text>
-  <path d="M493 103L528 103" stroke="#7553aa" stroke-width="3.8"/><path d="M528 95L542 103 528 111Z" fill="#7553aa"/>
-  <path d="M493 207L528 207" stroke="#7553aa" stroke-width="3.8"/><path d="M528 199L542 207 528 215Z" fill="#7553aa"/>
-  <rect x="548" y="62" width="334" height="82" rx="12" fill="#d9f5ed"/>
-  <rect x="548" y="166" width="334" height="82" rx="12" fill="#d9f5ed"/>
-  <text x="715" y="111" font-size="24" fill="#087961" font-weight="bold">778 B available</text>
-  <text x="715" y="215" font-size="24" fill="#087961" font-weight="bold">770 B available</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="333" viewBox="0 0 900 333" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">From an 828-byte IPv4 packet to a sample</title>
+  <rect x="0" y="0" width="900" height="333" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="309" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="28" width="6" height="24" rx="3" fill="#235aab"/>
+  <text x="44" y="48" font-size="22" fill="#235aab" font-weight="bold" text-anchor="start">828 bytes on the router’s outgoing link</text>
+  <image href="../../../doc/src/icons/router.svg" x="104" y="75" width="82" height="82"/>
+  <text x="145" y="186" font-size="22" fill="#235aab" font-weight="bold">IPv4 + UDP</text>
+  <text x="145" y="222" font-size="20" fill="#193956">20 + 8 bytes</text>
+  <text x="145" y="271" font-size="21" fill="#235aab" font-weight="bold">800 B left</text>
+  <path d="M252 123H302" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M314 123l-14 -7v14Z" fill="#235aab"/>
+  <rect x="319" y="76" width="260" height="94" rx="11" fill="#f0e9ff"/>
+  <image href="../../../doc/src/icons/packet.svg" x="332" y="96" width="54" height="54"/>
+  <text x="475" y="117" font-size="21" fill="#7047a1" font-weight="bold">DTLS</text>
+  <text x="475" y="149" font-size="19" fill="#193956">22 bytes</text>
+  <path d="M585 123H634" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M646 123l-14 -7v14Z" fill="#7047a1"/>
+  <rect x="650" y="76" width="203" height="94" rx="11" fill="#d9f6ec"/>
+  <text x="751" y="117" font-size="25" fill="#087466" font-weight="bold">778 B</text>
+  <text x="751" y="149" font-size="19" fill="#193956">for the sample</text>
+  <path d="M252 238H302" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M314 238l-14 -7v14Z" fill="#235aab"/>
+  <rect x="319" y="191" width="260" height="94" rx="11" fill="#f0e9ff"/>
+  <image href="../../../doc/src/icons/tag.svg" x="332" y="211" width="54" height="54"/>
+  <text x="475" y="232" font-size="21" fill="#7047a1" font-weight="bold">DTLS + ID</text>
+  <text x="475" y="264" font-size="19" fill="#193956">22 + 8 bytes</text>
+  <path d="M585 238H634" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M646 238l-14 -7v14Z" fill="#7047a1"/>
+  <rect x="650" y="191" width="203" height="94" rx="11" fill="#d9f6ec"/>
+  <text x="751" y="232" font-size="25" fill="#087466" font-weight="bold">770 B</text>
+  <text x="751" y="264" font-size="19" fill="#193956">for the sample</text>
 </svg>

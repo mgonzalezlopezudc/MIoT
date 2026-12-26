@@ -22,11 +22,18 @@ SITE = "https://mgonzalezlopezudc.github.io/MIoT/"
 INET_API = "https://inet.omnetpp.org/docs/4.8/api/types"
 
 
-def inline_device_icon(match):
+def embed_icons(figure):
     # Browsers block external images in an SVG loaded through an img element.
-    # Keep one copy of each icon in the repository and embed it only for HTML.
-    icon = ROOT / "images/miot" / match[1]
-    return 'href="data:image/png;base64,' + base64.b64encode(icon.read_bytes()).decode() + '"'
+    # Resolve relative paths in the checkout, before Sphinx flattens _images.
+    def inline(match):
+        icon = (figure.parent / match[1]).resolve()
+        if icon.parent not in (ROOT / "images/miot", DOC / "src/icons"):
+            raise ValueError(f"Unknown icon directory in {figure}: {icon}")
+        mime = "image/png" if icon.suffix == ".png" else "image/svg+xml"
+        data = base64.b64encode(icon.read_bytes()).decode()
+        return f'href="data:{mime};base64,{data}"'
+
+    return re.sub(r'href="((?:\.\./)+[\w/.-]+\.(?:png|svg))"', inline, figure.read_text())
 
 
 def stage_manual(source):
@@ -36,15 +43,14 @@ def stage_manual(source):
     shutil.copytree(DOC / "src/migration-guide", source / "migration-guide")
     for guide in ("users-guide", "developers-guide"):
         shutil.copytree(DOC / "src" / guide, source / guide)
-        for figure in (source / guide / "figures").rglob("*.svg"):
-            original = figure.read_text()
-            embedded = re.sub(r'href="(?:\.\./)+images/miot/([\w-]+\.png)"', inline_device_icon, original)
-            if embedded != original:
-                figure.write_text(embedded)
+        for figure in (DOC / "src" / guide / "figures").rglob("*.svg"):
+            (source / figure.relative_to(DOC / "src")).write_text(embed_icons(figure))
     # Keep downloads in sync with the inputs the launcher actually reads.
     for folder in ("examples", "showcases"):
         shutil.copytree(ROOT / folder, source / folder,
                         ignore=shutil.ignore_patterns("results", "__pycache__", "*.md"))
+    for figure in (ROOT / "showcases").glob("*/doc/*.svg"):
+        (source / figure.relative_to(ROOT)).write_text(embed_icons(figure))
     # MyST treats relative file links as downloads. The browser needs to open
     # the replay in place so that the neighbouring scripts and styles load.
     def replay_links(markdown):

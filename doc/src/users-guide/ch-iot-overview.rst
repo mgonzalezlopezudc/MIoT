@@ -12,9 +12,11 @@ offline. Both use the same thermometer. Can one reading answer both
 questions?
 
 The **Internet of Things (IoT)** connects devices that sense or change
-their surroundings. We will follow a reading from the sensor to each
-consumer, decide what information has to survive a disconnection and
-then build the two paths out of MIoT applications and radio interfaces.
+their surroundings. A battery-powered thermometer may have little
+memory and spend much of the day with its radio off. Such a device
+is often called **constrained**. Even when a reading takes only four
+bytes, it matters how often the device wakes, how many messages it
+exchanges and who can store a message while it sleeps.
 
 What does the receiver need?
 ----------------------------
@@ -26,14 +28,16 @@ has no way to recover the peak.
 
 A **resource** is an item a client can address, such as
 ``/sensors/temp``. With the Constrained Application Protocol (CoAP)
-the controller sends a GET request to a server and receives a
-representation of the resource. The client can also register its
+the controller sends a GET request to the sensor, which acts as a
+server. It returns a representation of the resource, such as the
+text ``21C``. The client can also register its
 interest in future changes. A server that holds only the latest value
 cannot answer a question about yesterday's maximum.
 
 A sensor can instead **publish** each reading under a name called a
-**topic**. An MQTT **broker** receives the publication and compares
-its topic with the filters supplied by subscribers. The sensor can
+**topic**. MQTT uses a **broker**, an intermediary that receives
+publications. Each subscriber gives the broker a **filter** describing
+the topics it wants. The broker forwards matching readings. The sensor can
 serve a display and a recorder without knowing either address. To keep
 the history, the recorder must receive and save the samples or have
 somewhere to collect them after an outage.
@@ -43,8 +47,31 @@ somewhere to collect them after an outage.
    :align: center
    :width: 100%
 
-   Above, the client chooses when to ask. Below, the publisher chooses
-   when to send. A subscriber first tells the broker which topics it wants.
+   The thermometer is the server in A and the publisher in B. In both
+   cases the temperature travels from the thermometer to the display.
+   Follow the first arrow to see who initiates each exchange.
+
+When would you subscribe?
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Suppose the sensor takes a sample every ten seconds. A display that
+asks once a minute can miss five samples between reads. Asking ten
+times a second may return the same sample a hundred times. This
+repeated asking is called **polling**.
+
+To follow changes, the display has two other choices. With
+:doc:`CoAP Observe <ch-coap>` it asks the sensor to send updates
+to a particular resource. The sensor remembers the interested client.
+With :doc:`MQTT <ch-mqtt>` the display subscribes at the broker.
+The broker remembers the filter and can match readings from many
+sensors. A display can use one filter for the whole greenhouse even
+as new thermometers join.
+
+For the vent, a recent value may be enough. For the peak temperature,
+ask which device stores **every** sample during an outage. A sensor
+could keep a local log for later retrieval, or a broker could queue
+publications for a returning recorder. The choice of protocol alone
+does not create that history.
 
 How old is the reading?
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -77,6 +104,10 @@ receiver before it can process that request.
   individual datagrams. Lost datagrams can leave gaps. The Transmission
   Control Protocol (TCP) supplies an ordered byte stream. One lost
   segment can hold up later bytes on that connection.
+* **At the network layer**, an IPv6 address identifies the destination
+  interface. A router chooses a next hop toward that destination.
+  The link needs an address for that hop. On a radio network, 6LoWPAN
+  can use the link addresses to shorten the IPv6 header.
 * **On the radio**, devices share a channel. Even a small sample can
   wait for a scheduled opportunity. The delay before transmission
   may exceed the time it takes to send the bytes.
@@ -96,17 +127,21 @@ for the publication. Follow the arrows in each direction.
    :width: 100%
 
    In A the CoAP client waits for a reply from the other node. In B
-   only the sensor and gateway need the radio to exchange the reading.
+   the gateway ends the radio exchange. The broker and display are
+   separate applications on the gateway's host.
 
 1. On node 0, ``app[0]`` is a :ned:`CoapDtlsClient`. It uses modeled
-   Datagram Transport Layer Security (DTLS) over UDP. The server on
+   Datagram Transport Layer Security (DTLS) over UDP. This adds the
+   cost of setting up and protecting the exchange. MIoT simulates
+   that cost without encrypting the bytes. The server on
    node 1 reads :download:`resources.xml </examples/coap/resources.xml>`
    and returns ``21C``. The conversation stays open for a second read.
 2. On node 0, ``app[1]`` is a :ned:`MqttSnClient`. It publishes the
    four bytes spelling ``23.5`` under ``sensor/temperature``. A gateway
    on node 1 translates MQTT for Sensor Networks (MQTT-SN) to MQTT.
    It contacts the local broker at the IPv6 loopback address ``::1``.
-   The subscriber on the same host has requested ``sensor/#``.
+   Loopback keeps the packets inside this host. The subscriber has
+   requested ``sensor/#``, which matches all topics under ``sensor``.
 3. Both radio paths use IPv6. The 6LoWPAN layer compresses headers
    and divides large datagrams into fragments. The IEEE 802.15.4
    medium access control (MAC) layer handles each frame.
@@ -115,6 +150,46 @@ The two temperatures come from independent inputs. To compare the age
 of a sample along these paths, first supply a common sample time and
 value. The example models the messages. It supplies no temperature
 dynamics or automatic feedback from the vent.
+
+.. _reading-on-the-radio:
+
+From four bytes to a radio frame
+---------------------------------
+
+Follow the publication in B in ``AssociatedGateway``, run 1. Each layer
+treats the data handed down to it as its **payload**. It adds the
+information its peer needs. At the receiver the layers work in reverse.
+Watch what happens to the four bytes spelling ``23.5``.
+
+.. figure:: figures/reading-on-the-radio.svg
+   :alt: Four reading bytes grow to 11 in MQTT-SN, 19 in UDP and 59 in IPv6. Compression reduces the packet to 20 bytes. The MAC sends a 43-byte frame.
+   :align: center
+   :width: 100%
+
+   Each row measures the same publication at a different layer on
+   node 0. The four green bytes survive every transformation.
+   Only the last row goes to the radio.
+
+1. **Name the reading.** The gateway has assigned a number to
+   ``sensor/temperature``. :doc:`MQTT-SN <ch-mqtt-sn>` sends that
+   number and other control fields with the reading. The resulting
+   PUBLISH message occupies **11 bytes**.
+2. **Reach the right application.** UDP adds eight bytes, including
+   the destination port, 1884. IPv6 adds 40 bytes, including the
+   address of node 1. Together they bring the packet to **59 bytes**.
+   The port selects the gateway among the services on that node.
+3. **Fit the link.** :doc:`6LoWPAN <ch-6lowpan>` represents the 48
+   bytes of IPv6 and UDP headers in just nine bytes here. The
+   11-byte message is unchanged. :doc:`IEEE 802.15.4 <ch-ieee802154>`
+   adds a 21-byte header and a two-byte frame check sequence.
+   The resulting **43-byte frame** fits in one transmission.
+
+The gateway reconstructs the packet and looks up the topic name.
+Its MQTT publication uses the full name again. Counting the 43 bytes
+alone leaves out topic registration, acknowledgements and the physical
+layer's preamble and header. Different addresses can also change the
+compression. :ref:`Check the sizes and times in the event log
+<publication-trace>` to see which costs this run incurs.
 
 Choose what to measure
 ----------------------

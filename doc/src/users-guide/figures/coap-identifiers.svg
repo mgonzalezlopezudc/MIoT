@@ -1,44 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="612" viewBox="0 0 900 612" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
-  <title id="title">Which message does an acknowledgement cover?</title>
-  <rect x="0" y="0" width="900" height="612" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
-  <rect x="0" y="0" width="900" height="80" rx="0" fill="#182436" stroke="none" stroke-width="1.6"/>
-  <text x="22" y="33" font-size="24" fill="white" text-anchor="start" font-weight="bold">Which message does an acknowledgement cover?</text>
-  <text x="22" y="62" font-size="17" fill="#dbe5f1" text-anchor="start" font-weight="normal">A separate response uses the original token and starts a second confirmable exchange.</text>
-  <rect x="14" y="94" width="872" height="298" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="107" width="444" height="35" rx="18" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="44" y="131" font-size="18" fill="#235aab" text-anchor="start" font-weight="bold">A. Follow the identifiers down the page</text>
-  <rect x="55.0" y="166.0" width="206" height="38" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="158" y="191.46" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Client</text>
-  <path d="M158 205V380" stroke="#91a7be" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 6"/>
-  <rect x="639.0" y="166.0" width="206" height="38" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="742" y="191.46" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">Server</text>
-  <path d="M742 205V380" stroke="#91a7be" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 6"/>
-  <path d="M158 236H731" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M742 236l-13 -7v14Z" stroke="#235aab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#235aab"/>
-  <text x="450.0" y="227" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">CON   GET     •     ID 41     •     Token A7</text>
-  <path d="M742 281H169" stroke="#a54c13" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M158 281l13 -7v14Z" stroke="#a54c13" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#a54c13"/>
-  <text x="450.0" y="272" font-size="18" fill="#a54c13" text-anchor="middle" font-weight="bold">Empty ACK     •     ID 41</text>
-  <path d="M742 326H169" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M158 326l13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
-  <text x="450.0" y="317" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">CON   2.05 Content     •     ID 87     •     Token A7</text>
-  <path d="M158 371H731" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M742 371l-13 -7v14Z" stroke="#7049ab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#7049ab"/>
-  <text x="450.0" y="362" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">Empty ACK     •     ID 87</text>
-  <rect x="14" y="406" width="872" height="191" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="419" width="480" height="35" rx="18" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="44" y="443" font-size="18" fill="#087769" text-anchor="start" font-weight="bold">B. Read 205 bytes in four Block2 responses</text>
-  <rect x="32" y="470" width="221" height="64" rx="7" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="143.0" y="496" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Block 0</text>
-  <text x="143.0" y="521" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">0–63</text>
-  <rect x="258" y="470" width="221" height="64" rx="7" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="369.0" y="496" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Block 1</text>
-  <text x="369.0" y="521" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">64–127</text>
-  <rect x="484" y="470" width="221" height="64" rx="7" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="595.0" y="496" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Block 2</text>
-  <text x="595.0" y="521" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">128–191</text>
-  <rect x="710" y="470" width="154" height="64" rx="7" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="787.5" y="496" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">Block 3</text>
-  <text x="787.5" y="521" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">192–204</text>
-  <text x="450" y="572" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Byte positions in the manual    •    64 + 64 + 64 + 13 = 205 bytes</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="382" viewBox="0 0 900 382" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">One token matches the answer across two message exchanges</title>
+  <rect x="0" y="0" width="900" height="382" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="358" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="35" y="28" width="226" height="65" rx="14" fill="#e3efff"/>
+  <image href="../../icons/display.svg" x="48" y="35" width="50" height="50"/>
+  <text x="175" y="68" font-size="21" fill="#235aab" font-weight="bold">Client</text>
+  <rect x="639" y="28" width="226" height="65" rx="14" fill="#d9f6ec"/>
+  <image href="../../../../images/miot/temperature_vl.png" x="652" y="35" width="50" height="50"/>
+  <text x="779" y="68" font-size="21" fill="#087466" font-weight="bold">Sensor</text>
+  <path d="M148 93V346" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <path d="M752 93V346" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <path d="M148 152H740" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M752 152l-14 -7v14Z" fill="#235aab"/>
+  <text x="450" y="141" font-size="22" fill="#235aab" font-weight="bold">CON GET     ·     ID 41     ·     Token A7</text>
+  <path d="M752 207H160" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M148 207l14 -7v14Z" fill="#7047a1"/>
+  <text x="450" y="196" font-size="21" fill="#7047a1" font-weight="bold">Empty ACK     ·     ID 41</text>
+  <rect x="287" y="222" width="326" height="40" rx="10" fill="#fff0d9"/>
+  <text x="450" y="249" font-size="19" fill="#a64b13" font-weight="bold">Request still open</text>
+  <path d="M752 306H160" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M148 306l14 -7v14Z" fill="#087466"/>
+  <text x="450" y="295" font-size="21" fill="#087466" font-weight="bold">CON 2.05 Content     ·     ID 87     ·     Token A7</text>
+  <path d="M148 352H740" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M752 352l-14 -7v14Z" fill="#7047a1"/>
+  <text x="450" y="341" font-size="21" fill="#7047a1" font-weight="bold">Empty ACK     ·     ID 87</text>
 </svg>

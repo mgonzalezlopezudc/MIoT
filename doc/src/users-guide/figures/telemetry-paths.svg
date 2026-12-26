@@ -1,16 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="293" viewBox="0 0 900 293" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
-  <title id="title">Two ways to get a reading</title>
-  <rect x="0" y="0" width="900" height="293" rx="18" fill="#f7faff"/>
-  <rect x="16" y="16" width="868" height="121" rx="12" fill="#dfefff"/>
-  <rect x="16" y="152" width="868" height="125" rx="12" fill="#d9f5ed"/>
-  <text x="126" y="86" font-size="23" fill="#225d9e" font-weight="bold">Client</text>
-  <text x="774" y="86" font-size="23" fill="#225d9e" font-weight="bold">Server</text>
-  <path d="M196 67L690 67" stroke="#225d9e" stroke-width="3.8"/><path d="M690 59L704 67 690 75Z" fill="#225d9e"/><text x="450" y="57" font-size="21" fill="#225d9e" font-weight="bold">GET /sensors/temp</text>
-  <path d="M704 118L210 118" stroke="#225d9e" stroke-width="3.8"/><path d="M210 110L196 118 210 126Z" fill="#225d9e"/><text x="450" y="108" font-size="21" fill="#225d9e" font-weight="bold">21C</text>
-  <text x="114" y="228" font-size="23" fill="#087961" font-weight="bold">Publisher</text>
-  <text x="450" y="228" font-size="23" fill="#087961" font-weight="bold">Broker</text>
-  <text x="774" y="228" font-size="23" fill="#087961" font-weight="bold">Subscriber</text>
-  <path d="M196 222L367 222" stroke="#087961" stroke-width="3.8"/><path d="M367 214L381 222 367 230Z" fill="#087961"/><text x="288.5" y="212" font-size="21" fill="#087961" font-weight="bold">23.5</text>
-  <path d="M517 222L673 222" stroke="#087961" stroke-width="3.8"/><path d="M673 214L687 222 673 230Z" fill="#087961"/><text x="602" y="212" font-size="21" fill="#087961" font-weight="bold">23.5</text>
-  <text x="450" y="260" font-size="20" fill="#087961">Topic   sensor/temperature</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">Two ways to get a temperature</title>
+  <desc id="desc">In CoAP, a display asks a thermometer for a value. In MQTT, the display first subscribes at the broker.</desc>
+  <rect x="0" y="0" width="900" height="440" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="178" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="28" width="6" height="24" rx="3" fill="#235aab"/>
+  <text x="44" y="48" font-size="22" fill="#235aab" font-weight="bold" text-anchor="start">A.  CoAP   ·   Ask the sensor</text>
+  <image href="../../icons/display.svg" x="70" y="53" width="74" height="74"/>
+  <text x="107" y="152" font-size="21" fill="#235aab" font-weight="bold">Client</text>
+  <image href="../../../../images/miot/temperature_vl.png" x="756" y="53" width="74" height="74"/>
+  <text x="793" y="152" font-size="21" fill="#087466" font-weight="bold">Server</text>
+  <path d="M178 97H710" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M722 97l-14 -7v14Z" fill="#235aab"/>
+  <text x="450" y="86" font-size="22" fill="#235aab" font-weight="bold">GET  /sensors/temp</text>
+  <path d="M722 155H190" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M178 155l14 -7v14Z" fill="#087466"/>
+  <text x="450" y="144" font-size="21" fill="#087466" font-weight="bold">2.05 Content   ·   21C</text>
+  <rect x="12" y="204" width="876" height="224" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="220" width="6" height="24" rx="3" fill="#7047a1"/>
+  <text x="44" y="240" font-size="22" fill="#7047a1" font-weight="bold" text-anchor="start">B.  MQTT   ·   Subscribe at the broker</text>
+  <image href="../../../../images/miot/temperature_vl.png" x="70" y="272" width="74" height="74"/>
+  <text x="107" y="371" font-size="21" fill="#235aab" font-weight="bold">Publisher</text>
+  <image href="../../icons/broker.svg" x="413" y="272" width="74" height="74"/>
+  <text x="450" y="371" font-size="21" fill="#7047a1" font-weight="bold">Broker</text>
+  <image href="../../icons/display.svg" x="756" y="272" width="74" height="74"/>
+  <text x="793" y="371" font-size="21" fill="#087466" font-weight="bold">Subscriber</text>
+  <path d="M722 292H532" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M520 292l14 -7v14Z" fill="#7047a1"/>
+  <text x="621" y="281" font-size="20" fill="#7047a1" font-weight="bold">1. Subscribe</text>
+  <path d="M177 332H368" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M380 332l-14 -7v14Z" fill="#235aab"/>
+  <text x="278.5" y="321" font-size="20" fill="#235aab" font-weight="bold">2. Publish 23.5</text>
+  <path d="M520 332H710" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M722 332l-14 -7v14Z" fill="#087466"/>
+  <text x="621" y="360" font-size="20" fill="#087466" font-weight="bold">3. Forward 23.5</text>
+  <text x="450" y="404" font-size="20" fill="#496680" font-weight="bold">Topic   sensor/temperature</text>
 </svg>

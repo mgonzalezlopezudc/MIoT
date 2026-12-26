@@ -87,9 +87,13 @@ shows an empty acknowledgement. The [exchange diagram](src/users-guide/figures/c
 then lets the reader match the two message IDs and the token.
 
 Keep the editable SVG beside its chapter in `figures/`. The opening
-illustrations use a 900 × 300 view box and reference the
-[device icons](../images/README.md) by relative path. The build embeds
-the PNGs in the staged SVGs so browsers can display the figures offline.
+illustrations use a 900 × 300 view box. Reuse the
+[device icons](../images/README.md) for sensors and actuators and
+the [vector icons](src/icons/) for roles such as the broker and gateway.
+Use a relative path from the diagram, for example
+`<image href="../../icons/broker.svg" x="30" y="20" width="64" height="64"/>`
+in a guide's `figures/` directory. The build embeds these images in
+the guide and protocol showcase diagrams for offline viewing.
 For a detailed diagram, label each panel and explain the relationship
 between panels in the caption. Include an alternative description with
 the result a reader should take from the drawing.

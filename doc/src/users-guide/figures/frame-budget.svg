@@ -1,57 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="590" viewBox="0 0 900 590" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
-  <title id="title">Two ways to count the bytes of a fragment</title>
-  <rect x="0" y="0" width="900" height="590" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
-  <rect x="0" y="0" width="900" height="80" rx="0" fill="#182436" stroke="none" stroke-width="1.6"/>
-  <text x="22" y="33" font-size="24" fill="white" text-anchor="start" font-weight="bold">Two ways to count the bytes of a fragment</text>
-  <text x="22" y="62" font-size="17" fill="#dbe5f1" text-anchor="start" font-weight="normal">A 64-byte echo payload makes a 112-byte IPv6 datagram. The link carries the full header here.</text>
-  <rect x="14" y="94" width="872" height="200" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="107" width="462" height="35" rx="18" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="44" y="131" font-size="18" fill="#235aab" text-anchor="start" font-weight="bold">A. Find the space left in a unicast frame</text>
-  <rect x="32" y="160" width="212" height="64" rx="7" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="138.5" y="186" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">MAC header</text>
-  <text x="138.5" y="211" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">21 bytes</text>
-  <rect x="249" y="160" width="430" height="64" rx="7" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="464.5" y="186" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">6LoWPAN payload</text>
-  <text x="464.5" y="211" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">104 bytes</text>
-  <rect x="684" y="160" width="179" height="64" rx="7" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="774.0" y="186" font-size="19" fill="#7049ab" text-anchor="middle" font-weight="bold">Frame check</text>
-  <text x="774.0" y="211" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">2 bytes</text>
-  <text x="450" y="263" font-size="19" fill="#223a55" text-anchor="middle" font-weight="bold">127 − 21 − 2 = 104 bytes per frame</text>
-  <rect x="14" y="308" width="872" height="267" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="321" width="481" height="35" rx="18" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="44" y="345" font-size="18" fill="#087769" text-anchor="start" font-weight="bold">B. Mark the positions in the IPv6 datagram</text>
-  <rect x="51" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="78" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">0</text>
-  <rect x="108" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="135" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">1</text>
-  <rect x="165" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="192" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">2</text>
-  <rect x="222" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="249" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">3</text>
-  <rect x="279" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="306" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">4</text>
-  <rect x="336" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="363" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">5</text>
-  <rect x="393" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="420" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">6</text>
-  <rect x="450" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="477" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">7</text>
-  <rect x="507" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="534" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">8</text>
-  <rect x="564" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="591" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">9</text>
-  <rect x="621" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="648" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">10</text>
-  <rect x="678" y="403" width="54" height="49" rx="5" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="705" y="434" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">11</text>
-  <rect x="735" y="403" width="54" height="49" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="762" y="434" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">12</text>
-  <rect x="792" y="403" width="54" height="49" rx="5" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="819" y="434" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">13</text>
-  <path d="M51 463v12H729v-12" stroke="#235aab" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M735 463v12H846v-12" stroke="#7049ab" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <text x="390" y="506" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">First fragment   •   12 groups of 8 bytes</text>
-  <text x="790" y="506" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">16 bytes</text>
-  <text x="790" y="391" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">Offset 12</text>
-  <text x="450" y="549" font-size="18" fill="#223a55" text-anchor="middle" font-weight="normal">The next fragment starts at byte 96. The last byte is 111.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="496" viewBox="0 0 900 496" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">One frame budget and two fragment offsets</title>
+  <rect x="0" y="0" width="900" height="496" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="216" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="28" width="6" height="24" rx="3" fill="#235aab"/>
+  <text x="44" y="48" font-size="22" fill="#235aab" font-weight="bold" text-anchor="start">A.  Space available in a 127-byte unicast frame</text>
+  <image href="../../icons/radio.svg" x="787" y="25" width="58" height="58"/>
+  <rect x="40" y="93" width="215" height="83" rx="9" fill="#e3efff"/>
+  <text x="147.5" y="126" font-size="20" fill="#235aab" font-weight="bold">MAC header</text>
+  <text x="147.5" y="156" font-size="19" fill="#193956">21 bytes</text>
+  <rect x="259" y="93" width="401" height="83" rx="9" fill="#d9f6ec"/>
+  <text x="459.5" y="126" font-size="20" fill="#087466" font-weight="bold">6LoWPAN payload</text>
+  <text x="459.5" y="156" font-size="19" fill="#193956">104 bytes</text>
+  <rect x="664" y="93" width="196" height="83" rx="9" fill="#f0e9ff"/>
+  <text x="762" y="126" font-size="20" fill="#7047a1" font-weight="bold">Frame check</text>
+  <text x="762" y="156" font-size="19" fill="#193956">2 bytes</text>
+  <text x="450" y="208" font-size="21" fill="#193956" font-weight="bold">127 − 21 − 2 = 104 bytes per frame</text>
+  <rect x="12" y="243" width="876" height="241" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="259" width="6" height="24" rx="3" fill="#087466"/>
+  <text x="44" y="279" font-size="22" fill="#087466" font-weight="bold" text-anchor="start">B.  Positions in the 112-byte IPv6 packet</text>
+  <image href="../../icons/blocks.svg" x="54" y="301" width="44" height="44"/>
+  <text x="113" y="333" font-size="19" fill="#496680" text-anchor="start">Each group holds eight original bytes.</text>
+  <text x="756" y="332" font-size="19" fill="#7047a1" font-weight="bold">Offset 12</text>
+  <rect x="44" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="71" y="383" font-size="20" fill="#235aab" font-weight="bold">0</text>
+  <rect x="102" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="129" y="383" font-size="20" fill="#235aab" font-weight="bold">1</text>
+  <rect x="160" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="187" y="383" font-size="20" fill="#235aab" font-weight="bold">2</text>
+  <rect x="218" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="245" y="383" font-size="20" fill="#235aab" font-weight="bold">3</text>
+  <rect x="276" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="303" y="383" font-size="20" fill="#235aab" font-weight="bold">4</text>
+  <rect x="334" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="361" y="383" font-size="20" fill="#235aab" font-weight="bold">5</text>
+  <rect x="392" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="419" y="383" font-size="20" fill="#235aab" font-weight="bold">6</text>
+  <rect x="450" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="477" y="383" font-size="20" fill="#235aab" font-weight="bold">7</text>
+  <rect x="508" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="535" y="383" font-size="20" fill="#235aab" font-weight="bold">8</text>
+  <rect x="566" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="593" y="383" font-size="20" fill="#235aab" font-weight="bold">9</text>
+  <rect x="624" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="651" y="383" font-size="20" fill="#235aab" font-weight="bold">10</text>
+  <rect x="682" y="352" width="55" height="48" rx="6" fill="#e3efff"/>
+  <text x="709" y="383" font-size="20" fill="#235aab" font-weight="bold">11</text>
+  <rect x="740" y="352" width="55" height="48" rx="6" fill="#f0e9ff"/>
+  <text x="767" y="383" font-size="20" fill="#7047a1" font-weight="bold">12</text>
+  <rect x="798" y="352" width="55" height="48" rx="6" fill="#f0e9ff"/>
+  <text x="825" y="383" font-size="20" fill="#7047a1" font-weight="bold">13</text>
+  <path d="M44 409v10h692v-10" stroke="#235aab" stroke-width="2" fill="none"/>
+  <path d="M740 409v10h113v-10" stroke="#7047a1" stroke-width="2" fill="none"/>
+  <text x="390" y="454" font-size="20" fill="#235aab" font-weight="bold">First fragment   ·   12 × 8 = 96 bytes</text>
+  <text x="797" y="454" font-size="19" fill="#7047a1" font-weight="bold">16 bytes</text>
 </svg>

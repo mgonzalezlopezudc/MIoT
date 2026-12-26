@@ -1,30 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="230" viewBox="0 0 900 230" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
-  <title id="title">A publication on its way to a subscriber</title>
-  <rect x="0" y="0" width="900" height="230" rx="18" fill="#f7faff"/>
-  <rect x="21" y="17" width="278" height="196" rx="12" fill="#dfefff"/>
-  <rect x="21" y="17" width="278" height="54" rx="12" fill="#225d9e"/>
-  <rect x="21" y="46" width="278" height="25" rx="0" fill="#225d9e"/>
-  <text x="160" y="53" font-size="21" fill="#fff" font-weight="bold">MqttConnection</text>
-  <text x="160" y="111" font-size="20" fill="#274460">Extract one</text>
-  <text x="160" y="143" font-size="20" fill="#274460">control packet</text>
-  <text x="160" y="191" font-size="20" fill="#225d9e" font-weight="bold">extract()</text>
-  <rect x="311" y="17" width="278" height="196" rx="12" fill="#eee8fc"/>
-  <rect x="311" y="17" width="278" height="54" rx="12" fill="#7553aa"/>
-  <rect x="311" y="46" width="278" height="25" rx="0" fill="#7553aa"/>
-  <text x="450" y="53" font-size="21" fill="#fff" font-weight="bold">MqttBroker</text>
-  <text x="450" y="111" font-size="20" fill="#274460">Match topic</text>
-  <text x="450" y="143" font-size="20" fill="#274460">against filters</text>
-  <text x="450" y="191" font-size="20" fill="#7553aa" font-weight="bold">route()</text>
-  <rect x="601" y="17" width="278" height="196" rx="12" fill="#d9f5ed"/>
-  <rect x="601" y="17" width="278" height="54" rx="12" fill="#087961"/>
-  <rect x="601" y="46" width="278" height="25" rx="0" fill="#087961"/>
-  <text x="740" y="53" font-size="21" fill="#fff" font-weight="bold">MqttSession</text>
-  <text x="740" y="111" font-size="20" fill="#274460">Queue a copy</text>
-  <text x="740" y="143" font-size="20" fill="#274460">for this client</text>
-  <text x="740" y="191" font-size="20" fill="#087961" font-weight="bold">enqueue()</text>
-
-  <rect x="281" y="96" width="48" height="36" rx="15" fill="#f7faff"/>
-  <path d="M289 114L307 114" stroke="#274460" stroke-width="3.8"/><path d="M307 106L321 114 307 122Z" fill="#274460"/>
-  <rect x="571" y="96" width="48" height="36" rx="15" fill="#f7faff"/>
-  <path d="M579 114L597 114" stroke="#274460" stroke-width="3.8"/><path d="M597 106L611 114 597 122Z" fill="#274460"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="316" viewBox="0 0 900 316" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">How the broker queues a publication</title>
+  <rect x="0" y="0" width="900" height="316" rx="18" fill="#f4f8fc"/>
+  <rect x="15" y="12" width="270" height="292" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <text x="150" y="53" font-size="22" fill="#235aab" font-weight="bold">MqttConnection</text>
+  <image href="../../icons/packet.svg" x="111" y="72" width="78" height="78"/>
+  <text x="150" y="186" font-size="20" fill="#193956">Extract one</text>
+  <text x="150" y="215" font-size="20" fill="#193956">control packet</text>
+  <rect x="27" y="244" width="246" height="40" rx="10" fill="#e3efff"/>
+  <text x="150" y="271" font-size="19" fill="#235aab" font-weight="bold">extract()</text>
+  <rect x="315" y="12" width="270" height="292" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <text x="450" y="53" font-size="22" fill="#7047a1" font-weight="bold">MqttBroker</text>
+  <image href="../../icons/broker.svg" x="411" y="72" width="78" height="78"/>
+  <text x="450" y="186" font-size="20" fill="#193956">Match the topic</text>
+  <text x="450" y="215" font-size="20" fill="#193956">against filters</text>
+  <rect x="327" y="244" width="246" height="40" rx="10" fill="#f0e9ff"/>
+  <text x="450" y="271" font-size="19" fill="#7047a1" font-weight="bold">route()</text>
+  <rect x="615" y="12" width="270" height="292" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <text x="750" y="53" font-size="22" fill="#087466" font-weight="bold">MqttSession</text>
+  <image href="../../icons/queue.svg" x="711" y="72" width="78" height="78"/>
+  <text x="750" y="186" font-size="20" fill="#193956">Queue a copy</text>
+  <text x="750" y="215" font-size="20" fill="#193956">for this client</text>
+  <rect x="627" y="244" width="246" height="40" rx="10" fill="#d9f6ec"/>
+  <text x="750" y="271" font-size="19" fill="#087466" font-weight="bold">enqueue()</text>
+  <path d="M238 110H350" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M362 110l-14 -7v14Z" fill="#235aab"/>
+  <path d="M538 110H650" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M662 110l-14 -7v14Z" fill="#7047a1"/>
 </svg>

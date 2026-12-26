@@ -1,28 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="283" viewBox="0 0 900 283" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
-  <title id="title">The error burst and the second publication</title>
-  <rect x="0" y="0" width="900" height="283" rx="18" fill="#f7faff"/>
-  <rect x="205" y="55" width="390" height="174" rx="8" fill="#ffe5e2"/>
-  <text x="400" y="82" font-size="21" fill="#b43c43" font-weight="bold">Outgoing link errors</text>
-  <path d="M107 125L802 125" stroke="#274460" stroke-width="3"/>
-  <path d="M107 204L802 204" stroke="#274460" stroke-width="3"/>
-  <text x="104" y="114" font-size="20" fill="#225d9e" font-weight="bold">ClearLink</text>
-  <text x="116" y="193" font-size="20" fill="#087961" font-weight="bold">ErrorBurst</text>
-  <path d="M205 93L205 233" stroke="#a4b8ca" stroke-width="1" stroke-dasharray="6 6"/>
-  <text x="205" y="257" font-size="19" fill="#274460">1.15 s</text>
-  <path d="M400 93L400 233" stroke="#a4b8ca" stroke-width="1" stroke-dasharray="6 6"/>
-  <text x="400" y="257" font-size="19" fill="#274460">1.25 s</text>
-  <path d="M595 93L595 233" stroke="#a4b8ca" stroke-width="1" stroke-dasharray="6 6"/>
-  <text x="595" y="257" font-size="19" fill="#274460">1.35 s</text>
-  <path d="M790 93L790 233" stroke="#a4b8ca" stroke-width="1" stroke-dasharray="6 6"/>
-  <text x="790" y="257" font-size="19" fill="#274460">1.45 s</text>
-  <circle cx="326" cy="125" r="9" fill="#225d9e"/>
-  <text x="326" y="112" font-size="20" fill="#225d9e" font-weight="bold">Send</text>
-  <path d="M318 196L334 212" stroke="#b43c43" stroke-width="5"/>
-  <path d="M318 212L334 196" stroke="#b43c43" stroke-width="5"/>
-  <text x="326" y="190" font-size="20" fill="#b43c43" font-weight="bold">Lost</text>
-  <circle cx="716" cy="204" r="9" fill="#087961"/>
-  <text x="716" y="190" font-size="20" fill="#087961" font-weight="bold">Retry</text>
-  <path d="M343 166L687 166" stroke="#7553aa" stroke-width="3.8"/><path d="M687 158L701 166 687 174Z" fill="#7553aa"/>
-  <text x="519" y="155" font-size="22" fill="#7553aa" font-weight="bold">200 ms</text>
-  <text x="450" y="35" font-size="23" fill="#274460" font-weight="bold">Time at the sensor</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="358" viewBox="0 0 900 358" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">The second publication at the sensor</title>
+  <rect x="0" y="0" width="900" height="358" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="334" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="28" width="6" height="24" rx="3" fill="#235aab"/>
+  <text x="44" y="48" font-size="22" fill="#235aab" font-weight="bold" text-anchor="start">Sensor transmissions in two runs</text>
+  <image href="../../../images/miot/temperature_vl.png" x="795" y="25" width="52" height="52"/>
+  <rect x="244" y="161" width="370" height="119" rx="9" fill="#ffe8e5"/>
+  <text x="429" y="187" font-size="19" fill="#ac394d" font-weight="bold">Outgoing link errors</text>
+  <path d="M244 79V288" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <text x="244" y="319" font-size="19" fill="#496680" font-weight="bold">1.15 s</text>
+  <path d="M429 79V288" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <text x="429" y="319" font-size="19" fill="#496680" font-weight="bold">1.25 s</text>
+  <path d="M614 79V288" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <text x="614" y="319" font-size="19" fill="#496680" font-weight="bold">1.35 s</text>
+  <path d="M799 79V288" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <text x="799" y="319" font-size="19" fill="#496680" font-weight="bold">1.45 s</text>
+  <text x="190" y="133" font-size="20" fill="#235aab" font-weight="bold" text-anchor="end">ClearLink</text>
+  <path d="M206 126H840" stroke="#496680" stroke-width="2" fill="none"/>
+  <text x="190" y="267" font-size="20" fill="#087466" font-weight="bold" text-anchor="end">ErrorBurst</text>
+  <path d="M206 260H840" stroke="#496680" stroke-width="2" fill="none"/>
+  <circle cx="359" cy="126" r="9" fill="#235aab"/>
+  <text x="359" y="108" font-size="20" fill="#235aab" font-weight="bold">Send</text>
+  <path d="M350 251l18 18m0-18-18 18" stroke="#ac394d" stroke-width="5" fill="none"/>
+  <text x="359" y="241" font-size="20" fill="#ac394d" font-weight="bold">Lost</text>
+  <circle cx="729" cy="260" r="9" fill="#087466"/>
+  <text x="729" y="241" font-size="20" fill="#087466" font-weight="bold">Retry</text>
+  <path d="M378 220H697" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M709 220l-14 -7v14Z" fill="#7047a1"/>
+  <rect x="467" y="196" width="157" height="44" rx="12" fill="#f0e9ff"/>
+  <image href="../../../doc/src/icons/timer.svg" x="475.5" y="200.5" width="35" height="35"/>
+  <text x="564" y="225" font-size="20" fill="#7047a1" font-weight="bold">200 ms</text>
 </svg>

@@ -1,17 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="246" viewBox="0 0 900 246" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
-  <title id="title">A publisher and subscriber use separate MQTT exchanges</title>
-  <rect x="0" y="0" width="900" height="246" rx="18" fill="#f7faff"/>
-  <rect x="22" y="19" width="208" height="59" rx="12" fill="#dfefff"/>
-  <text x="126" y="57" font-size="23" fill="#225d9e" font-weight="bold">Publisher</text>
-  <path d="M126 78L126 218" stroke="#92aac2" stroke-width="2" stroke-dasharray="6 6"/>
-  <rect x="346" y="19" width="208" height="59" rx="12" fill="#d9f5ed"/>
-  <text x="450" y="57" font-size="23" fill="#087961" font-weight="bold">Broker</text>
-  <path d="M450 78L450 218" stroke="#92aac2" stroke-width="2" stroke-dasharray="6 6"/>
-  <rect x="670" y="19" width="208" height="59" rx="12" fill="#eee8fc"/>
-  <text x="774" y="57" font-size="23" fill="#7553aa" font-weight="bold">Subscriber</text>
-  <path d="M774 78L774 218" stroke="#92aac2" stroke-width="2" stroke-dasharray="6 6"/>
-  <path d="M126 126L436 126" stroke="#225d9e" stroke-width="3.8"/><path d="M436 118L450 126 436 134Z" fill="#225d9e"/><text x="288" y="116" font-size="21" fill="#225d9e" font-weight="bold">PUBLISH</text>
-  <path d="M450 176L140 176" stroke="#087961" stroke-width="3.8"/><path d="M140 168L126 176 140 184Z" fill="#087961"/><text x="288" y="166" font-size="21" fill="#087961" font-weight="bold">PUBACK</text>
-  <path d="M450 160L760 160" stroke="#087961" stroke-width="3.8"/><path d="M760 152L774 160 760 168Z" fill="#087961"/><text x="612" y="150" font-size="21" fill="#087961" font-weight="bold">PUBLISH</text>
-  <path d="M774 210L464 210" stroke="#7553aa" stroke-width="3.8"/><path d="M464 202L450 210 464 218Z" fill="#7553aa"/><text x="612" y="200" font-size="21" fill="#7553aa" font-weight="bold">PUBACK</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="431" viewBox="0 0 900 431" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">Two MQTT connections and two publication acknowledgements</title>
+  <rect x="0" y="0" width="900" height="431" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="407" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="23" y="28" width="226" height="65" rx="14" fill="#e3efff"/>
+  <image href="../../../../images/miot/temperature_vl.png" x="36" y="35" width="50" height="50"/>
+  <text x="163" y="68" font-size="21" fill="#235aab" font-weight="bold">Publisher</text>
+  <path d="M136 93V391" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <rect x="337" y="28" width="226" height="65" rx="14" fill="#f0e9ff"/>
+  <image href="../../icons/broker.svg" x="350" y="35" width="50" height="50"/>
+  <text x="477" y="68" font-size="21" fill="#7047a1" font-weight="bold">Broker</text>
+  <path d="M450 93V391" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <rect x="651" y="28" width="226" height="65" rx="14" fill="#d9f6ec"/>
+  <image href="../../icons/display.svg" x="664" y="35" width="50" height="50"/>
+  <text x="791" y="68" font-size="21" fill="#087466" font-weight="bold">Subscriber</text>
+  <path d="M764 93V391" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <path d="M764 143H462" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M450 143l14 -7v14Z" fill="#087466"/>
+  <text x="607" y="132" font-size="20" fill="#087466" font-weight="bold">SUBSCRIBE   ·   QoS 1</text>
+  <path d="M450 190H752" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M764 190l-14 -7v14Z" fill="#7047a1"/>
+  <text x="607" y="179" font-size="20" fill="#7047a1" font-weight="bold">SUBACK   ·   QoS 1</text>
+  <path d="M136 246H438" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M450 246l-14 -7v14Z" fill="#235aab"/>
+  <text x="293" y="235" font-size="19" fill="#235aab" font-weight="bold">PUBLISH   ·   ID 8   ·   23.5</text>
+  <path d="M450 295H752" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M764 295l-14 -7v14Z" fill="#7047a1"/>
+  <text x="607" y="284" font-size="19" fill="#7047a1" font-weight="bold">PUBLISH   ·   ID 17   ·   23.5</text>
+  <path d="M450 331H148" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M136 331l14 -7v14Z" fill="#7047a1"/>
+  <text x="293" y="320" font-size="20" fill="#7047a1" font-weight="bold">PUBACK   ·   ID 8</text>
+  <path d="M764 381H462" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M450 381l14 -7v14Z" fill="#087466"/>
+  <text x="607" y="370" font-size="20" fill="#087466" font-weight="bold">PUBACK   ·   ID 17</text>
 </svg>

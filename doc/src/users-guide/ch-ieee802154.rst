@@ -11,9 +11,11 @@ the coordinator prepares a reply. How do the two radios know when
 to listen to each other again?
 
 IEEE 802.15.4 defines the physical layer (PHY) and medium access
-control (MAC) for low-rate wireless networks. We will follow a device
-as it joins a network, compare polling with a reserved transmission
-time and calculate the schedule used by MIoT's managed radio example.
+control (MAC) for low-rate wireless networks. The PHY sends and
+receives symbols. The MAC decides when a device can transmit, who
+should receive a frame and whether to ask for a link acknowledgement.
+It can carry a two-byte command directly or a piece of an IPv6
+packet prepared by :doc:`6LoWPAN <ch-6lowpan>`.
 
 How does the device find its network?
 -------------------------------------
@@ -37,6 +39,13 @@ short address that the device can use within the PAN in place of
 its 64-bit extended address. The response can wait at the coordinator
 until the device asks for it.
 
+Keep three choices separate. The **channel** determines where the
+radio listens. The **PAN identifier** distinguishes networks that
+can share that channel. A **device address** selects a recipient.
+For example, two coordinators could both use channel 20. A sensor
+looking for PAN 4660 must inspect the beacons before it chooses
+one. A short address assigned there has meaning within that PAN.
+
 Who starts the return transmission?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -52,8 +61,10 @@ transaction expire.
    :align: center
    :width: 100%
 
-   A cycle in the example ends when the device leaves. A sensor in a
-   deployed network could remain associated for many readings.
+   Follow the two polls in ``General``. The first collects the
+   association decision and the second collects the two-byte reply.
+   The drawing shows the scan on the selected channel and omits
+   link acknowledgements. A device can stay joined for many readings.
 
 A **MAC service data unit (MSDU)** is the payload offered to the
 MAC. A two-byte command can trigger several transmissions. The
@@ -66,9 +77,43 @@ When is the channel available?
 
 With **carrier sense multiple access with collision avoidance
 (CSMA/CA)**, a device waits for a random number of backoff periods
-and assesses whether the channel is clear. A busy channel can force
-another wait. Two devices may still start together. An acknowledgement
-can tell a sender that its frame arrived.
+and performs a **clear channel assessment (CCA)**. A busy result
+can force another wait before the device has sent a single bit.
+Two devices can still find the channel clear at the same time.
+
+In MIoT's default unslotted example the initial **backoff exponent**
+is 3. The MAC draws an integer from 0 through 2³ − 1. Each period
+lasts 20 symbols at 16 µs each, or 320 µs. A draw of five delays
+the first CCA by **1.6 ms**. A busy result increases the exponent
+to 4, so the next draw can be as large as 15. The MAC limits both the exponent
+and the number of attempts.
+
+Once a unicast frame goes out, a different wait begins if the sender
+requested an acknowledgement (ACK). A missing ACK can mean either
+the data or the reply was lost. The sender may transmit the frame
+again. In this MIoT MAC, duplicate suppression is disabled. If only
+the ACK was lost, the receiver can pass the same payload up twice
+with the same data sequence number. A busy CCA and a missing ACK can
+both increase delay, but only the latter follows a transmission.
+
+How much of the delay is airtime?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The :ref:`temperature publication <publication-trace>` uses a 43-byte
+MAC frame. At 250 kbit/s those bytes take **1.376 ms**. The physical
+layer adds a four-byte preamble for synchronization, a one-byte
+delimiter marking the frame start and a one-byte header carrying
+the length. The complete transmission takes
+(43 + 6) × 8 / 250,000 s = **1.568 ms**.
+
+The five-byte ACK also needs the six physical-layer bytes, so it
+occupies **352 µs**. Even on a clear link, the two radios need time
+to switch between sending and receiving. The ACK confirms receipt
+of the data frame. A reply containing a temperature or command
+requires another data frame.
+
+Can the device reserve time instead?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 In a beacon-enabled PAN, the **superframe** defines a repeating
 schedule. The active part begins with a beacon. Devices compete for
@@ -142,8 +187,7 @@ The application follows the same steps in both runs.
    the device records a completed cycle. It repeats the procedure once.
 
 In each 300 ms run, ``device.app`` reports two ``completedCycles``.
-Both applications report two ``receivedMsdus`` each. A **MAC service
-data unit (MSDU)** is the payload handed to or from the MAC. Beacons,
+Both applications report two ``receivedMsdus`` each. Beacons,
 poll commands and link acknowledgements do not increase that count.
 
 Run the same exchange on a schedule

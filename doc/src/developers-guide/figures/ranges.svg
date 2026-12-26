@@ -1,33 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="485" viewBox="0 0 900 485" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
   <title id="title">When does a fragment add coverage?</title>
-  <rect x="0" y="0" width="900" height="485" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
-  <rect x="0" y="0" width="900" height="80" rx="0" fill="#182436" stroke="none" stroke-width="1.6"/>
-  <text x="22" y="33" font-size="24" fill="white" text-anchor="start" font-weight="bold">When does a fragment add coverage?</text>
-  <text x="22" y="62" font-size="17" fill="#dbe5f1" text-anchor="start" font-weight="normal">Each row starts with bytes 0–95 present. The receiver expects 112 bytes in total.</text>
-  <rect x="14" y="94" width="872" height="377" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="107" width="553" height="35" rx="18" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="44" y="131" font-size="18" fill="#235aab" text-anchor="start" font-weight="bold">Blue above, incoming range below</text>
-  <text x="158" y="188" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Arrival</text>
-  <text x="444" y="188" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Positions in original packet</text>
-  <text x="740" y="188" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Result</text>
-  <text x="154" y="234" font-size="18" fill="#223a55" text-anchor="middle" font-weight="normal">96–111</text>
-  <rect x="276" y="213" width="336" height="27" rx="4" fill="#f5f7fb" stroke="#aec1d6" stroke-width="1.6"/>
-  <rect x="276" y="213" width="288" height="11" rx="3" fill="#235aab" stroke="none" stroke-width="1.6"/>
-  <rect x="564" y="227" width="48" height="12" rx="3" fill="#087769" stroke="none" stroke-width="1.6"/>
-  <text x="744" y="234" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">Complete</text>
-  <text x="154" y="294" font-size="18" fill="#223a55" text-anchor="middle" font-weight="normal">0–95, same bytes</text>
-  <rect x="276" y="273" width="336" height="27" rx="4" fill="#f5f7fb" stroke="#aec1d6" stroke-width="1.6"/>
-  <rect x="276" y="273" width="288" height="11" rx="3" fill="#235aab" stroke="none" stroke-width="1.6"/>
-  <rect x="276" y="287" width="288" height="12" rx="3" fill="#235aab" stroke="none" stroke-width="1.6"/>
-  <text x="744" y="294" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">Duplicate</text>
-  <text x="154" y="354" font-size="18" fill="#223a55" text-anchor="middle" font-weight="normal">0–95, new bytes</text>
-  <rect x="276" y="333" width="336" height="27" rx="4" fill="#f5f7fb" stroke="#aec1d6" stroke-width="1.6"/>
-  <rect x="276" y="333" width="288" height="11" rx="3" fill="#235aab" stroke="none" stroke-width="1.6"/>
-  <rect x="276" y="347" width="288" height="12" rx="3" fill="#b32e34" stroke="none" stroke-width="1.6"/>
-  <text x="744" y="354" font-size="18" fill="#b32e34" text-anchor="middle" font-weight="bold">Quarantine key</text>
-  <text x="154" y="414" font-size="18" fill="#223a55" text-anchor="middle" font-weight="normal">88–111</text>
-  <rect x="276" y="393" width="336" height="27" rx="4" fill="#f5f7fb" stroke="#aec1d6" stroke-width="1.6"/>
-  <rect x="276" y="393" width="288" height="11" rx="3" fill="#235aab" stroke="none" stroke-width="1.6"/>
-  <rect x="540" y="407" width="72" height="12" rx="3" fill="#a54c13" stroke="none" stroke-width="1.6"/>
-  <text x="744" y="414" font-size="18" fill="#a54c13" text-anchor="middle" font-weight="bold">Restart with 88–111</text>
+  <rect x="0" y="0" width="900" height="460" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="436" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="28" width="6" height="24" rx="3" fill="#235aab"/>
+  <text x="44" y="48" font-size="22" fill="#235aab" font-weight="bold" text-anchor="start">Reassembling a 112-byte packet</text>
+  <image href="../../icons/blocks.svg" x="797.5" y="25.5" width="59" height="59"/>
+  <text x="42" y="86" font-size="19" fill="#496680" text-anchor="start">The upper bar shows bytes already stored. The lower bar shows the arrival.</text>
+  <text x="162" y="136" font-size="19" fill="#193956" font-weight="bold">Arrival</text>
+  <text x="445" y="136" font-size="19" fill="#193956" font-weight="bold">Original byte positions</text>
+  <text x="744" y="136" font-size="19" fill="#193956" font-weight="bold">Result</text>
+  <text x="151" y="188" font-size="19" fill="#193956">96–111</text>
+  <rect x="277" y="163" width="336" height="38" rx="6" fill="#ebf2fa"/>
+  <rect x="277" y="163" width="288" height="16" rx="4" fill="#235aab"/>
+  <rect x="565" y="185" width="48" height="16" rx="4" fill="#087466"/>
+  <text x="745" y="188" font-size="18" fill="#087466" font-weight="bold">Complete</text>
+  <text x="151" y="261" font-size="19" fill="#193956">0–95, same bytes</text>
+  <rect x="277" y="236" width="336" height="38" rx="6" fill="#ebf2fa"/>
+  <rect x="277" y="236" width="288" height="16" rx="4" fill="#235aab"/>
+  <rect x="277" y="258" width="288" height="16" rx="4" fill="#235aab"/>
+  <text x="745" y="261" font-size="18" fill="#235aab" font-weight="bold">Duplicate</text>
+  <text x="151" y="334" font-size="19" fill="#193956">0–95, new bytes</text>
+  <rect x="277" y="309" width="336" height="38" rx="6" fill="#ebf2fa"/>
+  <rect x="277" y="309" width="288" height="16" rx="4" fill="#235aab"/>
+  <rect x="277" y="331" width="288" height="16" rx="4" fill="#ac394d"/>
+  <text x="745" y="334" font-size="18" fill="#ac394d" font-weight="bold">Quarantine key</text>
+  <text x="151" y="407" font-size="19" fill="#193956">88–111</text>
+  <rect x="277" y="382" width="336" height="38" rx="6" fill="#ebf2fa"/>
+  <rect x="277" y="382" width="288" height="16" rx="4" fill="#235aab"/>
+  <rect x="541" y="404" width="72" height="16" rx="4" fill="#a64b13"/>
+  <text x="745" y="407" font-size="18" fill="#a64b13" font-weight="bold">Restart with 88–111</text>
 </svg>

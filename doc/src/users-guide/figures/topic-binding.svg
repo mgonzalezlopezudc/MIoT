@@ -1,41 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="595" viewBox="0 0 900 595" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
-  <title id="title">From a topic name to a two-byte identifier</title>
-  <rect x="0" y="0" width="900" height="595" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
-  <rect x="0" y="0" width="900" height="80" rx="0" fill="#182436" stroke="none" stroke-width="1.6"/>
-  <text x="22" y="33" font-size="24" fill="white" text-anchor="start" font-weight="bold">From a topic name to a two-byte identifier</text>
-  <text x="22" y="62" font-size="17" fill="#dbe5f1" text-anchor="start" font-weight="normal">Normal topic registration on one sensor connection. The number 7 is illustrative.</text>
-  <rect x="14" y="94" width="872" height="291" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="107" width="443" height="35" rx="18" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="44" y="131" font-size="18" fill="#235aab" text-anchor="start" font-weight="bold">A. Register once and reuse the binding</text>
-  <rect x="55.0" y="162.0" width="206" height="38" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="158" y="187.46" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Sensor</text>
-  <path d="M158 201V372" stroke="#91a7be" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 6"/>
-  <rect x="639.0" y="162.0" width="206" height="38" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="742" y="187.46" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">Gateway</text>
-  <path d="M742 201V372" stroke="#91a7be" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 6"/>
-  <path d="M158 231H731" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M742 231l-13 -7v14Z" stroke="#235aab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#235aab"/>
-  <text x="450.0" y="222" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">REGISTER     sensor/temperature</text>
-  <path d="M742 275H169" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M158 275l13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
-  <text x="450.0" y="266" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">REGACK     Topic ID 7</text>
-  <path d="M158 319H731" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M742 319l-13 -7v14Z" stroke="#235aab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#235aab"/>
-  <text x="450.0" y="310" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">PUBLISH     Topic ID 7     •     23.5</text>
-  <path d="M742 363H169" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M158 363l13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
-  <text x="450.0" y="354" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">PUBACK     Topic ID 7</text>
-  <rect x="14" y="399" width="872" height="181" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="412" width="361" height="35" rx="18" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="44" y="436" font-size="18" fill="#7049ab" text-anchor="start" font-weight="bold">B. Which table gives the name?</text>
-  <rect x="32" y="464" width="271" height="64" rx="7" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="168.0" y="490" font-size="19" fill="#235aab" text-anchor="middle" font-weight="bold">Normal</text>
-  <text x="168.0" y="515" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">7 → registered name</text>
-  <rect x="308" y="464" width="279" height="64" rx="7" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="448.0" y="490" font-size="19" fill="#7049ab" text-anchor="middle" font-weight="bold">Predefined</text>
-  <text x="448.0" y="515" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">5 → configured name</text>
-  <rect x="592" y="464" width="271" height="64" rx="7" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="728.0" y="490" font-size="19" fill="#087769" text-anchor="middle" font-weight="bold">Short</text>
-  <text x="728.0" y="515" font-size="17" fill="#223a55" text-anchor="middle" font-weight="normal">T1 → literal name</text>
-  <text x="450" y="558" font-size="18" fill="#223a55" text-anchor="middle" font-weight="normal">The topic type tells the receiver how to interpret the same two bytes.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="436" viewBox="0 0 900 436" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">Two identifiers in a sensor publication</title>
+  <rect x="0" y="0" width="900" height="436" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="412" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="35" y="28" width="226" height="65" rx="14" fill="#e3efff"/>
+  <image href="../../../../images/miot/temperature_vl.png" x="48" y="35" width="50" height="50"/>
+  <text x="175" y="68" font-size="21" fill="#235aab" font-weight="bold">Sensor</text>
+  <rect x="639" y="28" width="226" height="65" rx="14" fill="#d9f6ec"/>
+  <image href="../../icons/gateway.svg" x="652" y="35" width="50" height="50"/>
+  <text x="779" y="68" font-size="21" fill="#087466" font-weight="bold">Gateway</text>
+  <path d="M148 93V400" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <path d="M752 93V400" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <path d="M148 146H740" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M752 146l-14 -7v14Z" fill="#235aab"/>
+  <text x="450" y="135" font-size="20" fill="#235aab" font-weight="bold">REGISTER   ·   sensor/temperature   ·   Message 1</text>
+  <path d="M752 200H160" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M148 200l14 -7v14Z" fill="#087466"/>
+  <text x="450" y="189" font-size="20" fill="#087466" font-weight="bold">REGACK   ·   Topic 1   ·   Message 1</text>
+  <image href="../../icons/tag.svg" x="228" y="227" width="40" height="40"/>
+  <text x="474" y="255" font-size="20" fill="#a64b13" font-weight="bold">Topic 1 means sensor/temperature</text>
+  <path d="M148 315H740" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M752 315l-14 -7v14Z" fill="#235aab"/>
+  <text x="450" y="304" font-size="20" fill="#235aab" font-weight="bold">PUBLISH   ·   Topic 1   ·   Message 2   ·   23.5</text>
+  <path d="M752 369H160" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M148 369l14 -7v14Z" fill="#087466"/>
+  <text x="450" y="358" font-size="20" fill="#087466" font-weight="bold">PUBACK   ·   Topic 1   ·   Message 2</text>
+  <text x="450" y="406" font-size="19" fill="#496680">The gateway has accepted this publication.</text>
 </svg>

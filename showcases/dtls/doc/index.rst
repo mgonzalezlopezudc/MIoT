@@ -2,6 +2,10 @@ How much room is left for a sample?
 ===================================
 
 Could the client send a 775-byte reading in one DTLS record?
+A **record** wraps the reading with the information the receiver
+uses to process it. Every byte of that overhead leaves one less
+byte for the application.
+
 On the same route the answer changes when the peers add an eight-byte
 connection ID. We will calculate both limits and follow the probes
 that let the sender discover them.
@@ -20,8 +24,11 @@ How the nodes interact
 In :download:`DtlsRoutedNetwork </examples/dtls/DtlsRoutedNetwork.ned>`
 only the router interface toward the server has a maximum transmission
 unit (MTU) of 828 bytes. The client starts with a provisional UDP
-payload limit of 512 bytes. A successful heartbeat probe lets it try
-a larger size. A matching IPv4 error can reveal the bottleneck.
+payload limit of 512 bytes. A **heartbeat probe** is a test
+datagram padded to a chosen size. A reply shows that a datagram
+that large reached the server. The client can try a larger size
+without risking an application sample. A matching IPv4 error can
+reveal the bottleneck.
 
 Both configurations send 128-byte samples every 500 ms over modeled
 DTLS 1.3. In ``WithId`` each peer supplies an eight-byte identifier

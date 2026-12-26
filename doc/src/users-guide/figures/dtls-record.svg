@@ -1,18 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="494" viewBox="0 0 900 494" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
-  <title id="title">One association carries many records</title>
-  <rect x="0" y="0" width="900" height="494" rx="18" fill="#f7faff"/>
-  <rect x="20" y="14" width="234" height="50" rx="12" fill="#dfefff"/>
-  <text x="137" y="47" font-size="23" fill="#225d9e" font-weight="bold">Client</text>
-  <path d="M137 64L137 444" stroke="#9fb5cb" stroke-width="2" stroke-dasharray="6 6"/>
-  <rect x="646" y="14" width="234" height="50" rx="12" fill="#d9f5ed"/>
-  <text x="763" y="47" font-size="23" fill="#087961" font-weight="bold">Server</text>
-  <path d="M763 64L763 444" stroke="#9fb5cb" stroke-width="2" stroke-dasharray="6 6"/>
-  <path d="M137 111L749 111" stroke="#225d9e" stroke-width="3.8"/><path d="M749 103L763 111 749 119Z" fill="#225d9e"/><text x="450" y="101" font-size="21" fill="#225d9e" font-weight="bold">ClientHello</text>
-  <path d="M763 164L151 164" stroke="#087961" stroke-width="3.8"/><path d="M151 156L137 164 151 172Z" fill="#087961"/><text x="450" y="154" font-size="21" fill="#087961" font-weight="bold">Retry with cookie</text>
-  <path d="M137 217L749 217" stroke="#225d9e" stroke-width="3.8"/><path d="M749 209L763 217 749 225Z" fill="#225d9e"/><text x="450" y="207" font-size="21" fill="#225d9e" font-weight="bold">ClientHello with cookie</text>
-  <path d="M763 270L151 270" stroke="#087961" stroke-width="3.8"/><path d="M151 262L137 270 151 278Z" fill="#087961"/><text x="450" y="260" font-size="21" fill="#087961" font-weight="bold">Server handshake messages</text>
-  <path d="M137 323L749 323" stroke="#225d9e" stroke-width="3.8"/><path d="M749 315L763 323 749 331Z" fill="#225d9e"/><text x="450" y="313" font-size="21" fill="#225d9e" font-weight="bold">Finished</text>
-  <path d="M137 376L749 376" stroke="#7553aa" stroke-width="3.8"/><path d="M749 368L763 376 749 384Z" fill="#7553aa"/><text x="450" y="366" font-size="21" fill="#7553aa" font-weight="bold">Application data</text>
-  <path d="M137 429L749 429" stroke="#7553aa" stroke-width="3.8"/><path d="M749 421L763 429 749 437Z" fill="#7553aa"/><text x="450" y="419" font-size="21" fill="#7553aa" font-weight="bold">Next sample</text>
-  <text x="450" y="476" font-size="20" fill="#274460">Selected messages in the Basic configuration</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="532" viewBox="0 0 900 532" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">DTLS 1.3 with a cookie in the Basic configuration</title>
+  <rect x="0" y="0" width="900" height="532" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="508" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="35" y="28" width="226" height="65" rx="14" fill="#e3efff"/>
+  <image href="../../../../images/miot/temperature_vl.png" x="48" y="35" width="50" height="50"/>
+  <text x="175" y="68" font-size="21" fill="#235aab" font-weight="bold">Client</text>
+  <rect x="639" y="28" width="226" height="65" rx="14" fill="#d9f6ec"/>
+  <image href="../../icons/broker.svg" x="652" y="35" width="50" height="50"/>
+  <text x="779" y="68" font-size="21" fill="#087466" font-weight="bold">Server</text>
+  <path d="M148 93V496" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <path d="M752 93V496" stroke="#b9cddd" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+  <path d="M148 145H740" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M752 145l-14 -7v14Z" fill="#235aab"/>
+  <text x="450" y="134" font-size="21" fill="#235aab" font-weight="bold">ClientHello</text>
+  <path d="M752 197H160" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M148 197l14 -7v14Z" fill="#087466"/>
+  <text x="450" y="186" font-size="21" fill="#087466" font-weight="bold">HelloRetryRequest with cookie</text>
+  <path d="M148 249H740" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M752 249l-14 -7v14Z" fill="#235aab"/>
+  <text x="450" y="238" font-size="21" fill="#235aab" font-weight="bold">ClientHello with cookie</text>
+  <path d="M752 301H160" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M148 301l14 -7v14Z" fill="#087466"/>
+  <text x="450" y="290" font-size="21" fill="#087466" font-weight="bold">ServerHello through Finished</text>
+  <path d="M148 353H740" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M752 353l-14 -7v14Z" fill="#235aab"/>
+  <text x="450" y="342" font-size="21" fill="#235aab" font-weight="bold">Finished</text>
+  <rect x="210" y="369" width="480" height="40" rx="10" fill="#d9f6ec"/>
+  <text x="450" y="396" font-size="19" fill="#087466" font-weight="bold">Association ready for application data</text>
+  <path d="M148 451H740" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M752 451l-14 -7v14Z" fill="#7047a1"/>
+  <text x="450" y="440" font-size="21" fill="#7047a1" font-weight="bold">Sample 1   ·   128 bytes</text>
+  <path d="M148 499H740" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M752 499l-14 -7v14Z" fill="#7047a1"/>
+  <text x="450" y="488" font-size="21" fill="#7047a1" font-weight="bold">Sample 2   ·   128 bytes</text>
 </svg>

@@ -1,40 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="548" viewBox="0 0 900 548" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
-  <title id="title">Where does the broker keep a reading?</title>
-  <rect x="0" y="0" width="900" height="548" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
-  <rect x="0" y="0" width="900" height="80" rx="0" fill="#182436" stroke="none" stroke-width="1.6"/>
-  <text x="22" y="33" font-size="24" fill="white" text-anchor="start" font-weight="bold">Where does the broker keep a reading?</text>
-  <text x="22" y="62" font-size="17" fill="#dbe5f1" text-anchor="start" font-weight="normal">The publisher sends two values on the same topic. The subscriber misses both live sends.</text>
-  <rect x="14" y="94" width="872" height="191" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="107" width="483" height="35" rx="18" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="44" y="131" font-size="18" fill="#235aab" text-anchor="start" font-weight="bold">A. Persistent session   •   QoS 1, retain off</text>
-  <rect x="14" y="299" width="872" height="234" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="312" width="503" height="35" rx="18" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="44" y="336" font-size="18" fill="#7049ab" text-anchor="start" font-weight="bold">B. Retained publication   •   New subscription</text>
-  <rect x="44.0" y="175.0" width="212" height="42" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="150" y="203.14" font-size="21" fill="#235aab" text-anchor="middle" font-weight="bold">23.5 → 24.0</text>
-  <rect x="344.0" y="175.0" width="212" height="42" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="450" y="203.14" font-size="21" fill="#235aab" text-anchor="middle" font-weight="bold">23.5    24.0</text>
-  <rect x="644.0" y="175.0" width="212" height="42" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="750" y="203.14" font-size="21" fill="#087769" text-anchor="middle" font-weight="bold">23.5    24.0</text>
-  <path d="M264 196H324" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M335 196l-13 -7v14Z" stroke="#235aab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#235aab"/>
-  <path d="M565 196H624" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M635 196l-13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
-  <text x="150" y="253" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Publisher</text>
-  <text x="450" y="253" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Queue for display</text>
-  <text x="750" y="253" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Reconnect</text>
-  <rect x="44.0" y="384.0" width="212" height="42" rx="9" fill="white" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="150" y="412.14" font-size="21" fill="#7049ab" text-anchor="middle" font-weight="bold">23.5 → 24.0</text>
-  <rect x="344.0" y="384.0" width="212" height="42" rx="9" fill="white" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="450" y="412.14" font-size="21" fill="#7049ab" text-anchor="middle" font-weight="bold">24.0</text>
-  <rect x="644.0" y="384.0" width="212" height="42" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="750" y="412.14" font-size="21" fill="#087769" text-anchor="middle" font-weight="bold">24.0</text>
-  <path d="M264 405H324" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M335 405l-13 -7v14Z" stroke="#7049ab" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#7049ab"/>
-  <path d="M565 405H624" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M635 405l-13 -7v14Z" stroke="#087769" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#087769"/>
-  <text x="150" y="462" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Publisher</text>
-  <text x="450" y="462" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Latest for topic</text>
-  <text x="750" y="462" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">Subscribe</text>
-  <text x="450" y="501" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">An older retained value is replaced when the new one arrives.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="473" viewBox="0 0 900 473" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">What can a display recover after missing two updates?</title>
+  <rect x="0" y="0" width="900" height="473" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="216" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="28" width="6" height="24" rx="3" fill="#235aab"/>
+  <text x="44" y="48" font-size="22" fill="#235aab" font-weight="bold" text-anchor="start">A.  Persistent session   ·   QoS 1, retain off</text>
+  <image href="../../../../images/miot/temperature_vl.png" x="104" y="67" width="66" height="66"/>
+  <text x="137" y="158" font-size="21" fill="#235aab" font-weight="bold">Publisher</text>
+  <rect x="42" y="173" width="190" height="40" rx="10" fill="#e3efff"/>
+  <text x="137" y="200" font-size="20" fill="#235aab" font-weight="bold">23.5   →   24.0</text>
+  <image href="../../icons/queue.svg" x="417" y="67" width="66" height="66"/>
+  <text x="450" y="158" font-size="21" fill="#7047a1" font-weight="bold">Queue for display</text>
+  <rect x="355" y="173" width="190" height="40" rx="10" fill="#f0e9ff"/>
+  <text x="450" y="200" font-size="20" fill="#7047a1" font-weight="bold">23.5   ·   24.0</text>
+  <image href="../../icons/display.svg" x="730" y="67" width="66" height="66"/>
+  <text x="763" y="158" font-size="21" fill="#087466" font-weight="bold">Reconnect</text>
+  <rect x="668" y="173" width="190" height="40" rx="10" fill="#d9f6ec"/>
+  <text x="763" y="200" font-size="20" fill="#087466" font-weight="bold">23.5   ·   24.0</text>
+  <path d="M218 104H353" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M365 104l-14 -7v14Z" fill="#235aab"/>
+  <path d="M535 104H669" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M681 104l-14 -7v14Z" fill="#087466"/>
+  <rect x="12" y="244" width="876" height="216" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="260" width="6" height="24" rx="3" fill="#7047a1"/>
+  <text x="44" y="280" font-size="22" fill="#7047a1" font-weight="bold" text-anchor="start">B.  Retained publications   ·   New subscription</text>
+  <image href="../../../../images/miot/temperature_vl.png" x="104" y="299" width="66" height="66"/>
+  <text x="137" y="390" font-size="21" fill="#235aab" font-weight="bold">Publisher</text>
+  <rect x="42" y="405" width="190" height="40" rx="10" fill="#e3efff"/>
+  <text x="137" y="432" font-size="20" fill="#235aab" font-weight="bold">23.5   →   24.0</text>
+  <image href="../../icons/tag.svg" x="417" y="299" width="66" height="66"/>
+  <text x="450" y="390" font-size="21" fill="#7047a1" font-weight="bold">Latest for topic</text>
+  <rect x="355" y="405" width="190" height="40" rx="10" fill="#f0e9ff"/>
+  <text x="450" y="432" font-size="20" fill="#7047a1" font-weight="bold">24.0</text>
+  <image href="../../icons/display.svg" x="730" y="299" width="66" height="66"/>
+  <text x="763" y="390" font-size="21" fill="#087466" font-weight="bold">Subscribe</text>
+  <rect x="668" y="405" width="190" height="40" rx="10" fill="#d9f6ec"/>
+  <text x="763" y="432" font-size="20" fill="#087466" font-weight="bold">24.0</text>
+  <path d="M218 336H353" stroke="#7047a1" stroke-width="3" fill="none"/>
+  <path d="M365 336l-14 -7v14Z" fill="#7047a1"/>
+  <path d="M535 336H669" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M681 336l-14 -7v14Z" fill="#087466"/>
 </svg>

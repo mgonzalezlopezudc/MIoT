@@ -1,18 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="235" viewBox="0 0 900 235" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
-  <title id="title">Time from request to response</title>
-  <rect x="0" y="0" width="900" height="235" rx="18" fill="#f7faff"/>
-  <text x="450" y="37" font-size="23" fill="#274460" font-weight="bold">CoAP client on node 0</text>
-  <text x="141" y="90" font-size="22" fill="#274460" font-weight="bold" text-anchor="end">First read</text>
-  <rect x="161" y="60" width="430" height="48" rx="6" fill="#225d9e"/>
-  <rect x="591" y="60" width="144" height="48" rx="6" fill="#087961"/>
-  <text x="376" y="91" font-size="22" fill="#fff" font-weight="bold">62.880 ms</text>
-  <text x="663" y="91" font-size="20" fill="#fff" font-weight="bold">21.024 ms</text>
-  <text x="747" y="91" font-size="21" fill="#274460" font-weight="bold" text-anchor="start">83.904 ms</text>
-  <text x="141" y="159" font-size="22" fill="#274460" font-weight="bold" text-anchor="end">Second</text>
-  <rect x="161" y="128" width="54" height="48" rx="6" fill="#087961"/>
-  <text x="230" y="160" font-size="21" fill="#274460" font-weight="bold" text-anchor="start">7.904 ms</text>
-  <rect x="171" y="197" width="19" height="19" rx="4" fill="#225d9e"/>
-  <text x="200" y="214" font-size="20" fill="#225d9e" text-anchor="start">DTLS setup</text>
-  <rect x="393" y="197" width="19" height="19" rx="4" fill="#087961"/>
-  <text x="423" y="214" font-size="20" fill="#087961" text-anchor="start">CoAP send to response</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="293" viewBox="0 0 900 293" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">Time from request to response at the CoAP client</title>
+  <rect x="0" y="0" width="900" height="293" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="269" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="28" width="6" height="24" rx="3" fill="#235aab"/>
+  <text x="44" y="48" font-size="22" fill="#235aab" font-weight="bold" text-anchor="start">CoAP client on node 0</text>
+  <image href="../../icons/timer.svg" x="795" y="24" width="54" height="54"/>
+  <text x="145" y="121" font-size="21" fill="#193956" font-weight="bold" text-anchor="end">First read</text>
+  <text x="145" y="190" font-size="21" fill="#193956" font-weight="bold" text-anchor="end">Second</text>
+  <rect x="161" y="88" width="425" height="50" rx="6" fill="#235aab"/>
+  <rect x="586" y="88" width="142" height="50" rx="6" fill="#087466"/>
+  <text x="373" y="121" font-size="21" fill="white" font-weight="bold">62.880 ms</text>
+  <text x="657" y="121" font-size="19" fill="white" font-weight="bold">21.024 ms</text>
+  <text x="744" y="121" font-size="20" fill="#193956" font-weight="bold" text-anchor="start">83.904 ms</text>
+  <rect x="161" y="157" width="53" height="50" rx="6" fill="#087466"/>
+  <text x="228" y="190" font-size="20" fill="#193956" font-weight="bold" text-anchor="start">7.904 ms</text>
+  <rect x="161" y="234" width="21" height="21" rx="5" fill="#235aab"/>
+  <text x="195" y="252" font-size="19" fill="#235aab" text-anchor="start">DTLS setup</text>
+  <rect x="423" y="234" width="21" height="21" rx="5" fill="#087466"/>
+  <text x="457" y="252" font-size="19" fill="#087466" text-anchor="start">CoAP send to response</text>
 </svg>

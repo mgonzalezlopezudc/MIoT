@@ -18,10 +18,12 @@ shares the radio with other traffic.
 When does a read begin?
 -----------------------
 
-Start at the controller. It asks for a resource, waits for a transport
-association if necessary, hands off the GET and finally receives a
-response. A timer that starts at the GET misses the first wait.
-A timer that stops at an empty acknowledgement can miss the second.
+Start at the controller. Its :doc:`CoAP <ch-coap>` client wants to
+read a named value, or **resource**. Before it can send the read
+request (GET), :doc:`DTLS <ch-dtls>` sets up a conversation with
+the server. The second read can use that same conversation.
+A timer that starts at the GET misses the setup. A timer that stops
+at an empty acknowledgement can miss the wait for the actual value.
 
 OMNeT++ records a **scalar** as one value for the run, for example
 the number of completed requests. A **vector** records a sequence of
@@ -139,6 +141,61 @@ of setup. The remaining **13.120 ms** is the difference between the
 green sections. To attribute it to channel access, retries or server
 processing we would need timestamps at those stages for the same
 messages.
+
+.. _publication-trace:
+
+Which came first, delivery or PUBACK?
+--------------------------------------
+
+The other application on node 0 publishes ``23.5``. The gateway
+acknowledges the publication with a message called PUBACK. To see
+what happens on the way to the display, repeat the run from
+``examples/lowpan`` with the event log enabled.
+
+.. code-block:: bash
+
+   miot --release -u Cmdenv -f secure.ini -c AssociatedGateway -r 1 \
+       --cmdenv-express-mode=false --cmdenv-log-level=info \
+       --result-dir="$out/trace" > "$out/events.log"
+   grep -oE 'mqttsn \([[:digit:]]+ B\) [^,]*' "$out/events.log" | uniq
+   grep -E 'Event .*t=1\.5.*\(Mqtt|Transmission started: .*43 B\)' \
+       "$out/events.log"
+
+In the first listing find ``mqttsn (11 B) MqttSnPacket``. The next
+three lines show the :ref:`sizes at each layer <reading-on-the-radio>`,
+19, 59 and 20 bytes. Several modules log the same packet as they pass
+it along. The pipeline collapses adjacent repeats of the same size
+and header. Use the second listing to locate the radio transmission
+and the application events around 1.5 s.
+
+.. figure:: figures/publication-trace.svg
+   :alt: At 1.514144 s the gateway and subscriber process the reading on node 1. The sensor on node 0 receives PUBACK at 1.517088 s.
+   :align: center
+   :width: 100%
+
+   Times are in simulation seconds, rounded to six decimal places.
+   The local MQTT packets take several events at the same timestamp.
+   The reply to the sensor needs another radio transmission.
+
+The sensor hands the publication to UDP at **1.511072 s**. Its radio
+starts transmitting at **1.512032 s**. The frame takes **1.568 ms**
+on air. The receiving radio sends a link acknowledgement. At
+**1.514144 s** the gateway receives the message and the subscriber
+processes the forwarded publication over local TCP. Check the
+``on data`` event at ``node[1].app[3]`` and the one delivery in the
+scalar file. Both the gateway and the subscriber run on node 1,
+so no propagation delay separates them.
+
+The sensor receives the gateway's PUBACK at **1.517088 s**. To
+identify it, find the last ``MqttSnClient`` event in the listing
+and look just above that event in the full log. The seven bytes
+``{7, 13, 0, 1, 0, 2, 0}`` give the length (7), the PUBACK type (13),
+topic ID 1, message ID 2 and a success code (0).
+
+The subscriber got the value **2.944 ms earlier** in this run. Move the
+subscriber to a distant network and the order could reverse. A link
+acknowledgement covers one frame. PUBACK covers the publication to
+the gateway. Only the subscriber can tell us when it got the value.
 
 Compare two configurations
 --------------------------

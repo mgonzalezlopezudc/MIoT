@@ -5,8 +5,11 @@ The ping application gets a reply in both runs. In one of them
 the sender records **zero fragments**. How many times did the radio
 send the request?
 
-A 6LoWPAN interface can compress an IPv6 header and divide a large
-datagram among several frames. We will keep the ping size fixed and
+A ping sends an IPv6 echo request and waits for its reply. Each
+can take more than one radio **frame**, the unit sent over the
+link. The 6LoWPAN layer between IPv6 and the radio can shorten
+headers and divide an oversized packet into **fragments**, each
+carried by a separate frame. We will keep the ping size fixed and
 change only the encoding, then compare the frame count with the
 round-trip time.
 
@@ -41,8 +44,9 @@ even before the fragment headers are added.
    :align: center
    :width: 100%
 
-   Coverage of the original 112-byte datagram in one direction.
-   Fragment headers take additional space on the link.
+   The bars measure how many of the original 112 bytes the receiver
+   can reconstruct. In the top row it reconstructs the whole packet
+   from fewer bytes on the link. The lower row needs two frames.
 
 Results
 -------

@@ -4,7 +4,10 @@ Who retries a lost publication?
 One publication falls inside a burst of errors. The observer
 still gets both readings. Which sender tried again?
 
-MQTT-SN uses a timer for a publication that needs an acknowledgement.
+The sensor uses MQTT-SN to publish through a gateway. Its UDP
+transport sends each datagram once. To detect a missing reply,
+the sensor starts an MQTT-SN timer when it sends a publication
+that requires acknowledgement.
 We will place the burst on one outgoing link, find the two sends
 in the sensor's UDP vector and check how many readings the observer
 actually received.
@@ -20,7 +23,10 @@ How the nodes interact
    The sensor and gateway exchange datagrams over Ethernet. The
    controlled error affects only traffic leaving the sensor.
 
-The sensor registers ``sensor/temperature`` with the gateway. Its
+The sensor registers ``sensor/temperature`` with the gateway. This
+gives it a two-byte topic number to send with each reading. A
+separate message number lets the gateway say which publication
+it received. The sensor keeps both numbers on a retry. Its
 first reading, ``23.5``, is due 0.2 s after connection acceptance.
 It sends ``24.0`` at an offset of 1 s. The observer also publishes
 the byte ``01`` on ``command/sample`` in the reverse direction.
@@ -72,7 +78,9 @@ lost copy and has no reason to repeat it toward the broker.
 Look for two 19-byte sends at 1.21208656 s and 1.41208656 s in the
 sensor's UDP vector. The difference is exactly the configured **200 ms**
 retry interval. The second send reaches the gateway. The sensor gets
-a 15-byte reply at 1.41611904 s.
+a 15-byte reply at 1.41611904 s. The eight-byte UDP header is
+included in both sizes. Removing it leaves an 11-byte PUBLISH
+and a seven-byte PUBACK.
 
 The UDP counts include connection and topic management. The observer
 counts only the two delivered payloads. Losing a reply instead of the
