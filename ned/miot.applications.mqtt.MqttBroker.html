@@ -67,7 +67,7 @@
     <span class="mdl-chip__text">simple module</span>
 </span><div style="clear: both;"/>
 
-<p>MQTT 3.1.1 broker with in-memory sessions. Broker crash loses stored state.</p>
+<p>MQTT 3.1.1 and MQTT 5.0 broker with in-memory sessions. Broker crash loses stored state.</p>
 <img src="miot.applications.mqtt.MqttBroker-type.png" width="123" height="40" alt="MqttBroker"/>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -107,6 +107,74 @@ Unresolved types are missing from the diagram.</p>
       <td>""</td>
       <td>
 <p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>receiveMaximum</td>
+      <td>int</td>
+      <td>65535</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>maximumPacketSize</td>
+      <td>int</td>
+      <td>268435460B</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>topicAliasMaximum</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>authenticationMethod</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>"MIoT-Echo" is a simulation of message timing only</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>serverReference</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Nonempty redirects level 5 connections to host:port</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>responseInformation</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>maximumSubscriptionQos</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>deniedFilter</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Exact level 5 filter to refuse</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>acceptLevel5</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>serverKeepAlive</td>
+      <td>int</td>
+      <td>-1s</td>
+      <td>
+-1 keeps the client's value
 </td>
    </tr>
    <tr class="local">
@@ -229,12 +297,22 @@ Unresolved types are missing from the diagram.</p>
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
-<span style="color: #a9a9a9; font-style: italic; ">// MQTT 3.1.1 broker with in-memory sessions. Broker crash loses stored state.
+<span style="color: #a9a9a9; font-style: italic; ">// MQTT 3.1.1 and MQTT 5.0 broker with in-memory sessions. Broker crash loses stored state.
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MqttBroker</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SimpleModule</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IApp</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">MqttBroker</span><span style="color: #1a1a1a; font-style: italic; ">);
-        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">localAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Empty listens on all local addresses.
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">receiveMaximum</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">65535</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maximumPacketSize</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">268435460</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">topicAliasMaximum</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">authenticationMethod</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// &quot;MIoT-Echo&quot; is a simulation of message timing only
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">serverReference</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Nonempty redirects level 5 connections to host:port
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">responseInformation</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maximumSubscriptionQos</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deniedFilter</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Exact level 5 filter to refuse
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">acceptLevel5</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">serverKeepAlive</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// -1 keeps the client's value
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">localAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Empty listens on all local addresses.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">localPort</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1883</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// TCP port, 1..65535.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">userName</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Empty accepts anonymous clients.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">password</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Exact comparison; no cryptographic authentication.

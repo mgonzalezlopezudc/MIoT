@@ -1,0 +1,375 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>LoRaNodes.ned</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">LoRaNodes.ned</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <h2 class="comptitle">NED File src/miot/applications/lorawan/LoRaNodes.ned</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.ILoRaSink" href="miot.applications.lorawan.ILoRaSink.html">ILoRaSink</a></td>
+      <td><i>module&nbsp;interface</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.ILoRaSensor" href="miot.applications.lorawan.ILoRaSensor.html">ILoRaSensor</a></td>
+      <td><i>module&nbsp;interface</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaApplication" href="miot.applications.lorawan.LoRaApplication.html">LoRaApplication</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaSensor" href="miot.applications.lorawan.LoRaSensor.html">LoRaSensor</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaDevice" href="miot.applications.lorawan.LoRaDevice.html">LoRaDevice</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaSource" href="miot.applications.lorawan.LoRaSource.html">LoRaSource</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaPeer" href="miot.applications.lorawan.LoRaPeer.html">LoRaPeer</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaForwarder" href="miot.applications.lorawan.LoRaForwarder.html">LoRaForwarder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaGateway" href="miot.applications.lorawan.LoRaGateway.html">LoRaGateway</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaJoinService" href="miot.applications.lorawan.LoRaJoinService.html">LoRaJoinService</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaNetworkServer" href="miot.applications.lorawan.LoRaNetworkServer.html">LoRaNetworkServer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaServer" href="miot.applications.lorawan.LoRaServer.html">LoRaServer</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// SPDX-License-Identifier: LGPL-3.0-or-later
+</span><span style="color: #8b0000; font-weight: bold; ">package</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">miot</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">applications</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">lorawan</span><span style="color: #1a1a1a; font-style: italic; ">;
+
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">node</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">static</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">miot</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">physicallayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">wireless</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">lora</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">LoRaRadio</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">miot</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">linklayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">lorawan</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ClassAMac</span><span style="color: #1a1a1a; font-style: italic; ">;
+
+</span><span style="color: #8b0000; font-weight: bold; ">moduleinterface</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSink</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">moduleinterface</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSensor</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSink</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaApplication</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSink</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">LoRaApplication</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaSensor</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaApplication</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSensor</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">LoRaSensor</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">startTime</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">interval</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">port</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">payload</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;000102030405060708090a0b&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">confirmed</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaDevice</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/temperature&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;LoRaSensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSensor</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ClassAMac</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">initialRadioMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;sleep&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">switchingTimes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">appIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">appOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaSource</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">LoRaSource</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">script</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Repeated tuples of start time, Hz, DR and hex PHYPayload
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">power</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">dBm</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; ">dBm</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">downlink</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaPeer</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaSource</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaRadio</span><span style="color: #1a1a1a; font-style: italic; "> { </span><span style="color: #1a1a1a; ">initialRadioMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;transmitter&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaForwarder</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">LoRaForwarder</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">gatewayId</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">serverAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">channels</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;868100000 868300000 868500000&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">demodulators</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">halfDuplex</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">preparation</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">clockOffset</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">power</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">dBm</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; ">dBm</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">noiseFloor</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">dBm</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">117</span><span style="color: #1a1a1a; ">dBm</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">fadeCommand</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// One-based downlink ordinal, zero disables
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">corruptCommand</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">loseReport</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">[];
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaGateway</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">chains</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=device/antennatower&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">chains</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">LoRaRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">initialRadioMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;transceiver&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
+        </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaForwarder</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #8b0000; font-weight: bold; ">for</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">..</span><span style="color: #1a1a1a; ">chains</span><span style="color: #1a1a1a; font-style: italic; ">-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">].</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        }
+        </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">].</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">at</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">at</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaJoinService</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">LoRaJoinService</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">joinEui</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deviceEui</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lastDevNonce</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">nextJoinNonce</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">offset</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">rx2Rate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">channelList</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaNetworkServer</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">LoRaNetworkServer</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">address</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">x26011bad</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">devices</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// ABP sessions with consecutive addresses
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">networkKey</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">applicationKey</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">rootKey</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">nextUp</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">nextDown</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">nbTrans</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">acknowledge</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">adaptive</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">replyCount</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reply</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;a5&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">replyPort</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">11</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">confirmed</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">commands</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">portZero</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">collection</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">20</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">decision</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">skew</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">retention</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">groupLimit</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">256</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">preparation</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">linkRate</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">bps</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">offsetA</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">offsetB</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">returnA</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">returnB</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">busyStartA</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">busyEndA</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">busyStartB</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">busyEndB</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">dutyA</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">dutyB</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">applicationOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaServer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaNetworkServer</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">joinService</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaJoinService</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;LoRaApplication&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSink</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">at</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">at</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">applicationOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

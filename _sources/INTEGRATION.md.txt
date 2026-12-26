@@ -16,7 +16,10 @@ the radio interface that gives you the events you want to measure.
 | Compress and fragment a packet between known peers | `Ieee802154NativeLowpanInterface` | `General` in [the ping example](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/lowpan/omnetpp.ini) |
 | Send the fragments through a managed MAC | `Ieee802154StandardInterface` with `enableLowpan = true` | `Managed` for a configured PAN or `Associated` to join it |
 | Study the association, a poll or a reservation directly | `Ieee802154StandardInterface` with `enableLowpan = false` | [ManagedPan](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/wireless/ieee802154managed) |
+| Schedule a radio on hopping channels | `Ieee802154StandardInterface` with `enableTsch`, `enableEnhancedFrames` and `enableLowpan` | [Pair](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/wireless/tsch/) for prealigned clocks or [Bootstrap](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/sixtisch/) to scan for a beacon |
 | Reuse an older 6LoWPAN network with 48-bit aliases | `Ieee802154LowpanInterface` | Pair it with `LowpanLinkDomain` |
+| Trace discovery or an attribute notification | `BleDevice` with `BleController` and `BleRadio` | [Active and LostAck](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/ble/) |
+| Time a Class A reply through two gateways | `LoRaDevice` with `ClassAMac` and `LoRaRadio` | [FirstWindow](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/lorawan/) |
 
 ### What does the link need to know?
 
@@ -47,6 +50,48 @@ attempt must fit the time left, including propagation.
 
 Unicast frames use acknowledgements. At the receiver the bridge checks
 the PAN and the decoded addresses against the link domain.
+
+### Follow a Bluetooth LE transaction
+
+Start with [BleNetwork](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/ble/BleNetwork.ned). Each device has
+one half-duplex LE 1M radio on INET's scalar medium. The controller handles
+radio reservations and retries. The host owns the application, attribute
+transactions and L2CAP reassembly. Neither device needs IP.
+
+To script a peer, connect to the controller's `hostIn` and `hostOut` gates
+using [BleMessage](https://github.com/mgonzalezlopezudc/MIoT/blob/main/src/miot/linklayer/ble/BleInterface.h). Send a GAP
+command such as `INITIATE` and wait for `CONNECTED` before using the local
+handle. Use `SEND` with a logical link identifier of 2 for the start of
+an L2CAP frame and 1 for a continuation, up to 27 bytes each. A successful
+`COMPLETE` means the controller accepted the command. Observe `RECEIVE`
+at the peer to check delivery. Discard partial data on `CLOSED`.
+
+### Send a reading over LoRaWAN
+
+Connect the sensor to the [Class A MAC](https://github.com/mgonzalezlopezudc/MIoT/blob/main/src/miot/linklayer/lorawan/ClassAMac.ned)
+with `PortData` messages. The device has no IP stack. INET's packet radio
+and scalar medium handle signal propagation, and MIoT supplies the LoRa
+airtime and reception rules. Each [gateway](https://github.com/mgonzalezlopezudc/MIoT/blob/main/src/miot/applications/lorawan/LoRaNodes.ned)
+forwards received bytes and metadata over a separate INET UDP/IPv4 path.
+When changing the link rate or propagation time, update the server's
+delay estimate as described in the [timing experiment](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/lorawan/).
+
+### Add routing or scheduled access
+
+For [RPL](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/rpl/), set `ipv6.enableRpl = true` on participating
+nodes with `LowpanIpv6NetworkLayer`. Select one root, enable forwarding
+on routers and use a common routing mode. Disable automatic static routes
+in the network configurator to observe the routes learned by RPL.
+[The diamond](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/rpl/omnetpp.ini) uses the native interface.
+[The scheduled mesh](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/sixtisch/routed.ini) reports TSCH
+transmission outcomes to the same routing module.
+
+For TSCH, use the [radio settings](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/sixtisch/radio.inc) and
+declare the radios in the native link domain. Keep legacy management and
+superframe operation disabled. Choose matching slotframes and channels
+before adding scheduling negotiations. The [enrollment example](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/sixtisch/join.md)
+starts with provisional synchronization. It uses modeled link and OSCORE
+contexts and gates ordinary traffic on validation of the join response.
 
 ### What changes when a device joins?
 
@@ -79,7 +124,8 @@ you have kept the original INET interface.
 * The IEEE 802.15.4 dissector handles native typed frames and raw frames. It
   delegates typed legacy headers to INET's dissector.
 * The ICMPv6 and Neighbor Discovery serializers also handle native addresses,
-  unknown option codes and duplicate address registration messages. The
+  unknown option codes, duplicate address registration messages and RPL
+  control messages (ICMPv6 type 155). The
   adapter calls two standard option functions exported by the Linux INET
   library. These functions are absent from INET's public headers. A different
   version or symbol visibility may require changes.
@@ -98,14 +144,49 @@ requests and confirmations that would raise an error in the stock Neighbor
 Discovery module. Router advertisement timers convert between the millisecond
 wire fields and INET simulation time. Stock IPv6 nodes retain their own
 fragmentation and ICMPv6 behavior. The DTLS path MTU demonstration uses IPv4.
-The original branch's changes to INET's generic PCAP reader are outside
-this library.
 
 The CoAP binding uses established DTLS associations. It discards incoming
 early data and keeps the association identity when the path changes. It
 does not add CoAP policies for deferred authentication or changing datagram
 budgets. The [DTLS scenarios](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/dtls) exercise those transport
 features directly.
+
+## Read truncated PCAP records with INET 4.8.0
+
+Use [`inet::MiotPcapReader`](https://github.com/mgonzalezlopezudc/MIoT/blob/main/src/miot/common/packet/recorder/MiotPcapReader.h)
+when a capture may contain only part of a frame. For example, a recording
+limit of three bytes cuts the last two bytes from a five-byte ACK. The
+adapter returns the three recorded bytes and marks the chunk incomplete.
+Stock INET 4.8.0 returns five bytes with two trailing zeros in this case.
+
+```cpp
+#include <memory>
+#include "miot/common/packet/recorder/MiotPcapReader.h"
+
+inet::MiotPcapReader reader;
+reader.openPcap("frames.pcap", nullptr);
+while (reader.isOpen()) {
+    auto [time, rawPacket] = reader.readPacket();
+    std::unique_ptr<inet::Packet> packet(rawPacket);
+    if (!packet)
+        break;
+    auto bytes = packet->peekDataAsBytes(inet::Chunk::PF_ALLOW_INCOMPLETE);
+    // Inspect time.sec, time.usec, bytes->getBytes() and bytes->isComplete().
+}
+reader.closePcap();
+```
+
+The reader accepts classic microsecond PCAP in either byte order with
+up to 65,536 captured bytes per record. It rejects empty records, partial
+record headers, short file reads and inconsistent lengths. For radiotap
+and loopback records, it removes the link header from the captured bytes.
+A frame check sequence (FCS) indication describes the original frame.
+Check completeness before trying to verify a trailer.
+
+Loading MIoT leaves INET's own reader and `PcapFilePacketProducer`
+unchanged. Select the adapter explicitly in C++.
+See the [capture checks](https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/reports/black-box/06/README.md) for
+the tested cases and the original failure reproducer.
 
 ## DTLS on byte-oriented links
 

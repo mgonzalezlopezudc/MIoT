@@ -101,9 +101,17 @@ Public Types</h2></td></tr>
 , <a class="el" href="#ac0c98a96ee84415b217b13866dd68251a77071f301b05046e032a38a2c955c0ca">CLOSING</a>
  }</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a70c66388e1e92d58e3c8d55e66c94873" id="r_a70c66388e1e92d58e3c8d55e66c94873"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70c66388e1e92d58e3c8d55e66c94873">countReceived</a> (const MqttPacket &amp;packet, int limit)</td></tr>
+<tr class="memitem:a5bb4a3d2a52ba8ffaffdc9a143143b32" id="r_a5bb4a3d2a52ba8ffaffdc9a143143b32"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bb4a3d2a52ba8ffaffdc9a143143b32">negotiate</a> (const MqttPacket &amp;packet)</td></tr>
+<tr class="memitem:a1960016e9c90988db5085ee49397d234" id="r_a1960016e9c90988db5085ee49397d234"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1960016e9c90988db5085ee49397d234">resolveAlias</a> (MqttPacket &amp;packet, int localLimit)</td></tr>
+<tr class="memitem:a8685e913c0da0dcee23f388e45cc9e2b" id="r_a8685e913c0da0dcee23f388e45cc9e2b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8685e913c0da0dcee23f388e45cc9e2b">prepare</a> (MqttPacket &amp;packet)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:ab26c342c5014dfaf0cc0e06ceece7e7e" id="r_ab26c342c5014dfaf0cc0e06ceece7e7e"><td class="memItemLeft" align="right" valign="top">static Ptr&lt; MqttPacket &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab26c342c5014dfaf0cc0e06ceece7e7e">extract</a> (ChunkQueue &amp;queue)</td></tr>
+<tr class="memitem:a548baada52ee6e7fbee03ef79734bd30" id="r_a548baada52ee6e7fbee03ef79734bd30"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a548baada52ee6e7fbee03ef79734bd30">advertise</a> (MqttPacket &amp;packet, cModule &amp;owner)</td></tr>
+<tr class="memitem:a3edf8d88a518a7715401bfa9c74a55be" id="r_a3edf8d88a518a7715401bfa9c74a55be"><td class="memItemLeft" align="right" valign="top">static Ptr&lt; MqttPacket &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3edf8d88a518a7715401bfa9c74a55be">extract</a> (ChunkQueue &amp;queue, int <a class="el" href="#afc9a9fdfb2bd72c9121e0c7be24bf5f5">level</a>=4, size_t limit=268435460)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -113,6 +121,25 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a9c1b1af0aa3eecce85abdd2a04630857" id="r_a9c1b1af0aa3eecce85abdd2a04630857"><td class="memItemLeft" align="right" valign="top">Ptr&lt; const MqttPacket &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c1b1af0aa3eecce85abdd2a04630857">will</a></td></tr>
 <tr class="memitem:a9417c1b1c371557eefaeeb1e8df10fd4" id="r_a9417c1b1c371557eefaeeb1e8df10fd4"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9417c1b1c371557eefaeeb1e8df10fd4">deadline</a> = SIMTIME_ZERO</td></tr>
 <tr class="memitem:a22f7f6e843959ee052a41c39e8754e06" id="r_a22f7f6e843959ee052a41c39e8754e06"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22f7f6e843959ee052a41c39e8754e06">keepAlive</a> = 0</td></tr>
+<tr class="memitem:a2822d5c2daa51b886ab067b336a14190" id="r_a2822d5c2daa51b886ab067b336a14190"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2822d5c2daa51b886ab067b336a14190">lastSent</a> = SIMTIME_ZERO</td></tr>
+<tr class="memitem:a083075e94ea429cdd1012f37653609cc" id="r_a083075e94ea429cdd1012f37653609cc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a083075e94ea429cdd1012f37653609cc">maximumQos</a> = 2</td></tr>
+<tr class="memitem:a52706b62e9d52f8b40305839a0d37b3a" id="r_a52706b62e9d52f8b40305839a0d37b3a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52706b62e9d52f8b40305839a0d37b3a">retainAvailable</a> = true</td></tr>
+<tr class="memitem:ad6fd90c8df49998aca9804406c07db91" id="r_ad6fd90c8df49998aca9804406c07db91"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad6fd90c8df49998aca9804406c07db91">wildcardAvailable</a> = true</td></tr>
+<tr class="memitem:a19fb5dc1b67bdc670423a8cc272121e1" id="r_a19fb5dc1b67bdc670423a8cc272121e1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19fb5dc1b67bdc670423a8cc272121e1">sharedAvailable</a> = true</td></tr>
+<tr class="memitem:ab8411ddf1a622610a0413db4d7c9d9d0" id="r_ab8411ddf1a622610a0413db4d7c9d9d0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8411ddf1a622610a0413db4d7c9d9d0">subscriptionIdsAvailable</a> = true</td></tr>
+<tr class="memitem:a9e87f446b1adade480faf04ce4f3bd50" id="r_a9e87f446b1adade480faf04ce4f3bd50"><td class="memItemLeft" align="right" valign="top">Ptr&lt; MqttPacket &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e87f446b1adade480faf04ce4f3bd50">pendingConnect</a></td></tr>
+<tr class="memitem:ab62f6ec6df8820936f02549573594f45" id="r_ab62f6ec6df8820936f02549573594f45"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab62f6ec6df8820936f02549573594f45">authenticated</a> = false</td></tr>
+<tr class="memitem:afc9a9fdfb2bd72c9121e0c7be24bf5f5" id="r_afc9a9fdfb2bd72c9121e0c7be24bf5f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc9a9fdfb2bd72c9121e0c7be24bf5f5">level</a> = 4</td></tr>
+<tr class="memitem:a89df834175358af360e48ef4dbca31f9" id="r_a89df834175358af360e48ef4dbca31f9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89df834175358af360e48ef4dbca31f9">sendQuota</a> = 65535</td></tr>
+<tr class="memitem:a04161d3428bec11c52b6b62fbe3b45b1" id="r_a04161d3428bec11c52b6b62fbe3b45b1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04161d3428bec11c52b6b62fbe3b45b1">initialQuota</a> = 65535</td></tr>
+<tr class="memitem:a204f9b4f59e9b0b2bcf8c1db232a02e8" id="r_a204f9b4f59e9b0b2bcf8c1db232a02e8"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a204f9b4f59e9b0b2bcf8c1db232a02e8">maximumSize</a> = 268435460</td></tr>
+<tr class="memitem:a24d7b1245ff1065e713ff18df9be0b11" id="r_a24d7b1245ff1065e713ff18df9be0b11"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24d7b1245ff1065e713ff18df9be0b11">aliasLimit</a> = 0</td></tr>
+<tr class="memitem:a8843a700bd86daf8b0bb0706800cadc1" id="r_a8843a700bd86daf8b0bb0706800cadc1"><td class="memItemLeft" align="right" valign="top">std::map&lt; int, std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8843a700bd86daf8b0bb0706800cadc1">incomingAliases</a></td></tr>
+<tr class="memitem:ac9d0f56d133b282b0446669dd496bbe4" id="r_ac9d0f56d133b282b0446669dd496bbe4"><td class="memItemLeft" align="right" valign="top">std::map&lt; std::string, int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9d0f56d133b282b0446669dd496bbe4">outgoingAliases</a></td></tr>
+<tr class="memitem:a4231c3b5503a1bbcd20f00b1c81696fd" id="r_a4231c3b5503a1bbcd20f00b1c81696fd"><td class="memItemLeft" align="right" valign="top">std::deque&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4231c3b5503a1bbcd20f00b1c81696fd">replay</a></td></tr>
+<tr class="memitem:a598bc4b41be85f6980bc74546bdb08c8" id="r_a598bc4b41be85f6980bc74546bdb08c8"><td class="memItemLeft" align="right" valign="top">std::set&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a598bc4b41be85f6980bc74546bdb08c8">receivedQos2</a></td></tr>
+<tr class="memitem:ae682e0d253c65467981b315605dc293c" id="r_ae682e0d253c65467981b315605dc293c"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae682e0d253c65467981b315605dc293c">sessionExpiry</a> = 0</td></tr>
+<tr class="memitem:a08fa467a52cc06e045a9925d34200bb7" id="r_a08fa467a52cc06e045a9925d34200bb7"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08fa467a52cc06e045a9925d34200bb7">willDelay</a> = 0</td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="ac0c98a96ee84415b217b13866dd68251" name="ac0c98a96ee84415b217b13866dd68251"></a>
@@ -135,8 +162,8 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ab26c342c5014dfaf0cc0e06ceece7e7e" name="ab26c342c5014dfaf0cc0e06ceece7e7e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab26c342c5014dfaf0cc0e06ceece7e7e">&#9670;&#160;</a></span>extract()</h2>
+<a id="a548baada52ee6e7fbee03ef79734bd30" name="a548baada52ee6e7fbee03ef79734bd30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a548baada52ee6e7fbee03ef79734bd30">&#9670;&#160;</a></span>advertise()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -145,10 +172,14 @@ Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Ptr&lt; MqttPacket &gt; inet::mqtt::MqttConnection::extract </td>
+          <td class="memname">void inet::mqtt::MqttConnection::advertise </td>
           <td>(</td>
-          <td class="paramtype">ChunkQueue &amp;</td>          <td class="paramname"><span class="paramname"><em>queue</em></span></td><td>)</td>
+          <td class="paramtype">MqttPacket &amp;</td>          <td class="paramname"><span class="paramname"><em>packet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">cModule &amp;</td>          <td class="paramname"><span class="paramname"><em>owner</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -160,7 +191,145 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a70c66388e1e92d58e3c8d55e66c94873" name="a70c66388e1e92d58e3c8d55e66c94873"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70c66388e1e92d58e3c8d55e66c94873">&#9670;&#160;</a></span>countReceived()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::mqtt::MqttConnection::countReceived </td>
+          <td>(</td>
+          <td class="paramtype">const MqttPacket &amp;</td>          <td class="paramname"><span class="paramname"><em>packet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>limit</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3edf8d88a518a7715401bfa9c74a55be" name="a3edf8d88a518a7715401bfa9c74a55be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3edf8d88a518a7715401bfa9c74a55be">&#9670;&#160;</a></span>extract()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Ptr&lt; MqttPacket &gt; inet::mqtt::MqttConnection::extract </td>
+          <td>(</td>
+          <td class="paramtype">ChunkQueue &amp;</td>          <td class="paramname"><span class="paramname"><em>queue</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>level</em></span><span class="paramdefsep"> = </span><span class="paramdefval">4</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>limit</em></span><span class="paramdefsep"> = </span><span class="paramdefval">268435460</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5bb4a3d2a52ba8ffaffdc9a143143b32" name="a5bb4a3d2a52ba8ffaffdc9a143143b32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bb4a3d2a52ba8ffaffdc9a143143b32">&#9670;&#160;</a></span>negotiate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::mqtt::MqttConnection::negotiate </td>
+          <td>(</td>
+          <td class="paramtype">const MqttPacket &amp;</td>          <td class="paramname"><span class="paramname"><em>packet</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8685e913c0da0dcee23f388e45cc9e2b" name="a8685e913c0da0dcee23f388e45cc9e2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8685e913c0da0dcee23f388e45cc9e2b">&#9670;&#160;</a></span>prepare()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::mqtt::MqttConnection::prepare </td>
+          <td>(</td>
+          <td class="paramtype">MqttPacket &amp;</td>          <td class="paramname"><span class="paramname"><em>packet</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1960016e9c90988db5085ee49397d234" name="a1960016e9c90988db5085ee49397d234"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1960016e9c90988db5085ee49397d234">&#9670;&#160;</a></span>resolveAlias()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::mqtt::MqttConnection::resolveAlias </td>
+          <td>(</td>
+          <td class="paramtype">MqttPacket &amp;</td>          <td class="paramname"><span class="paramname"><em>packet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>localLimit</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a24d7b1245ff1065e713ff18df9be0b11" name="a24d7b1245ff1065e713ff18df9be0b11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24d7b1245ff1065e713ff18df9be0b11">&#9670;&#160;</a></span>aliasLimit</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int inet::mqtt::MqttConnection::aliasLimit = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab62f6ec6df8820936f02549573594f45" name="ab62f6ec6df8820936f02549573594f45"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab62f6ec6df8820936f02549573594f45">&#9670;&#160;</a></span>authenticated</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::mqtt::MqttConnection::authenticated = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a3d4036ecdaa7eb80f38a9a15d6c9118b" name="a3d4036ecdaa7eb80f38a9a15d6c9118b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3d4036ecdaa7eb80f38a9a15d6c9118b">&#9670;&#160;</a></span>cleanSession</h2>
 
@@ -203,6 +372,34 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a8843a700bd86daf8b0bb0706800cadc1" name="a8843a700bd86daf8b0bb0706800cadc1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8843a700bd86daf8b0bb0706800cadc1">&#9670;&#160;</a></span>incomingAliases</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;int, std::string&gt; inet::mqtt::MqttConnection::incomingAliases</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a04161d3428bec11c52b6b62fbe3b45b1" name="a04161d3428bec11c52b6b62fbe3b45b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04161d3428bec11c52b6b62fbe3b45b1">&#9670;&#160;</a></span>initialQuota</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int inet::mqtt::MqttConnection::initialQuota = 65535</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a22f7f6e843959ee052a41c39e8754e06" name="a22f7f6e843959ee052a41c39e8754e06"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a22f7f6e843959ee052a41c39e8754e06">&#9670;&#160;</a></span>keepAlive</h2>
 
@@ -211,6 +408,90 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">int inet::mqtt::MqttConnection::keepAlive = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2822d5c2daa51b886ab067b336a14190" name="a2822d5c2daa51b886ab067b336a14190"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2822d5c2daa51b886ab067b336a14190">&#9670;&#160;</a></span>lastSent</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">simtime_t inet::mqtt::MqttConnection::lastSent = SIMTIME_ZERO</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afc9a9fdfb2bd72c9121e0c7be24bf5f5" name="afc9a9fdfb2bd72c9121e0c7be24bf5f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc9a9fdfb2bd72c9121e0c7be24bf5f5">&#9670;&#160;</a></span>level</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int inet::mqtt::MqttConnection::level = 4</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a083075e94ea429cdd1012f37653609cc" name="a083075e94ea429cdd1012f37653609cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a083075e94ea429cdd1012f37653609cc">&#9670;&#160;</a></span>maximumQos</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int inet::mqtt::MqttConnection::maximumQos = 2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a204f9b4f59e9b0b2bcf8c1db232a02e8" name="a204f9b4f59e9b0b2bcf8c1db232a02e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a204f9b4f59e9b0b2bcf8c1db232a02e8">&#9670;&#160;</a></span>maximumSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t inet::mqtt::MqttConnection::maximumSize = 268435460</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac9d0f56d133b282b0446669dd496bbe4" name="ac9d0f56d133b282b0446669dd496bbe4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9d0f56d133b282b0446669dd496bbe4">&#9670;&#160;</a></span>outgoingAliases</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;std::string, int&gt; inet::mqtt::MqttConnection::outgoingAliases</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9e87f446b1adade480faf04ce4f3bd50" name="a9e87f446b1adade480faf04ce4f3bd50"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e87f446b1adade480faf04ce4f3bd50">&#9670;&#160;</a></span>pendingConnect</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Ptr&lt;MqttPacket&gt; inet::mqtt::MqttConnection::pendingConnect</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -231,6 +512,118 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a598bc4b41be85f6980bc74546bdb08c8" name="a598bc4b41be85f6980bc74546bdb08c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a598bc4b41be85f6980bc74546bdb08c8">&#9670;&#160;</a></span>receivedQos2</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::set&lt;int&gt; inet::mqtt::MqttConnection::receivedQos2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4231c3b5503a1bbcd20f00b1c81696fd" name="a4231c3b5503a1bbcd20f00b1c81696fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4231c3b5503a1bbcd20f00b1c81696fd">&#9670;&#160;</a></span>replay</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::deque&lt;int&gt; inet::mqtt::MqttConnection::replay</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a52706b62e9d52f8b40305839a0d37b3a" name="a52706b62e9d52f8b40305839a0d37b3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52706b62e9d52f8b40305839a0d37b3a">&#9670;&#160;</a></span>retainAvailable</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::mqtt::MqttConnection::retainAvailable = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a89df834175358af360e48ef4dbca31f9" name="a89df834175358af360e48ef4dbca31f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89df834175358af360e48ef4dbca31f9">&#9670;&#160;</a></span>sendQuota</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int inet::mqtt::MqttConnection::sendQuota = 65535</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae682e0d253c65467981b315605dc293c" name="ae682e0d253c65467981b315605dc293c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae682e0d253c65467981b315605dc293c">&#9670;&#160;</a></span>sessionExpiry</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t inet::mqtt::MqttConnection::sessionExpiry = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a19fb5dc1b67bdc670423a8cc272121e1" name="a19fb5dc1b67bdc670423a8cc272121e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19fb5dc1b67bdc670423a8cc272121e1">&#9670;&#160;</a></span>sharedAvailable</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::mqtt::MqttConnection::sharedAvailable = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab8411ddf1a622610a0413db4d7c9d9d0" name="ab8411ddf1a622610a0413db4d7c9d9d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8411ddf1a622610a0413db4d7c9d9d0">&#9670;&#160;</a></span>subscriptionIdsAvailable</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::mqtt::MqttConnection::subscriptionIdsAvailable = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad6fd90c8df49998aca9804406c07db91" name="ad6fd90c8df49998aca9804406c07db91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6fd90c8df49998aca9804406c07db91">&#9670;&#160;</a></span>wildcardAvailable</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::mqtt::MqttConnection::wildcardAvailable = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a9c1b1af0aa3eecce85abdd2a04630857" name="a9c1b1af0aa3eecce85abdd2a04630857"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9c1b1af0aa3eecce85abdd2a04630857">&#9670;&#160;</a></span>will</h2>
 
@@ -239,6 +632,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">Ptr&lt;const MqttPacket&gt; inet::mqtt::MqttConnection::will</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a08fa467a52cc06e045a9925d34200bb7" name="a08fa467a52cc06e045a9925d34200bb7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08fa467a52cc06e045a9925d34200bb7">&#9670;&#160;</a></span>willDelay</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t inet::mqtt::MqttConnection::willDelay = 0</td>
         </tr>
       </table>
 </div><div class="memdoc">

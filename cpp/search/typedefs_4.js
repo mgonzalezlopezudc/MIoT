@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['handshakestate_0',['HandshakeState',['../classinet_1_1dtls_1_1Dtls.html#a2590bb947b46fd96d249083167b964e1',1,'inet::dtls::Dtls']]]
+  ['eligibility_0',['Eligibility',['../classinet_1_1dtls_1_1DtlsProcessingQueue.html#ae291222a5175cfeaaba0d6e94a313158',1,'inet::dtls::DtlsProcessingQueue']]]
 ];

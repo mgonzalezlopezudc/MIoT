@@ -101,6 +101,7 @@ Classes</h2></td></tr>
 <tr class="memitem:Payload" id="r_Payload"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Payload.html">Payload</a></td></tr>
 <tr class="memitem:Nested" id="r_Nested"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Nested.html">Nested</a></td></tr>
 <tr class="memitem:View" id="r_View"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1Ieee802154InformationElements_1_1View.html">View</a></td></tr>
+<tr class="memitem:TimeCorrection" id="r_TimeCorrection"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1Ieee802154InformationElements_1_1TimeCorrection.html">TimeCorrection</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
@@ -112,6 +113,8 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
+<tr class="memitem:acc269c0df08dc3abd25edc1fed8a8717" id="r_acc269c0df08dc3abd25edc1fed8a8717"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Header.html">Header</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc269c0df08dc3abd25edc1fed8a8717">timeCorrection</a> (int microseconds, bool negativeAck)</td></tr>
+<tr class="memitem:a65d0c84c3e6fb8e364f5404011cd5a7d" id="r_a65d0c84c3e6fb8e364f5404011cd5a7d"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1TimeCorrection.html">TimeCorrection</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65d0c84c3e6fb8e364f5404011cd5a7d">readTimeCorrection</a> (const std::vector&lt; <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Header.html">Header</a> &gt; &amp;headers)</td></tr>
 <tr class="memitem:a2eebbdff63446d84e81c79313f28398c" id="r_a2eebbdff63446d84e81c79313f28398c"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#a59196574b005b5e7a14863a89850f6b6">Result</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2eebbdff63446d84e81c79313f28398c">inspect</a> (const Ieee802154Frame &amp;frame)</td></tr>
 <tr class="memitem:a330c7b3f4f300952ebf57bbc0bb2d50f" id="r_a330c7b3f4f300952ebf57bbc0bb2d50f"><td class="memItemLeft" align="right" valign="top">static std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a330c7b3f4f300952ebf57bbc0bb2d50f">encode</a> (const std::vector&lt; <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Header.html">Header</a> &gt; &amp;headers, const std::vector&lt; <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Payload.html">Payload</a> &gt; &amp;payloads, const std::vector&lt; uint8_t &gt; &amp;data, bool optionalPayloadTermination=false)</td></tr>
 <tr class="memitem:a74ae9fb4b78e817acbf081b09bf87de9" id="r_a74ae9fb4b78e817acbf081b09bf87de9"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#a9492a1bd0065bb26c22b291996df3404">NestedResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74ae9fb4b78e817acbf081b09bf87de9">inspectNested</a> (const <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Payload.html">Payload</a> &amp;payload)</td></tr>
@@ -279,6 +282,60 @@ Static Public Member Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Payload.html">Payload</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>payload</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a65d0c84c3e6fb8e364f5404011cd5a7d" name="a65d0c84c3e6fb8e364f5404011cd5a7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65d0c84c3e6fb8e364f5404011cd5a7d">&#9670;&#160;</a></span>readTimeCorrection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1TimeCorrection.html">Ieee802154InformationElements::TimeCorrection</a> &gt; inet::Ieee802154InformationElements::readTimeCorrection </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Header.html">Header</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>headers</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acc269c0df08dc3abd25edc1fed8a8717" name="acc269c0df08dc3abd25edc1fed8a8717"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acc269c0df08dc3abd25edc1fed8a8717">&#9670;&#160;</a></span>timeCorrection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Header.html">Ieee802154InformationElements::Header</a> inet::Ieee802154InformationElements::timeCorrection </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>microseconds</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>negativeAck</em></span>&#160;)</td>
         </tr>
       </table>
   </td>

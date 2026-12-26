@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="365" viewBox="0 0 920 365" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#14373f">
+  <title id="title">Which data rate lets gateway A hear the alarm?</title>
+  <desc id="desc">At minus 127.35 dBm the alarm is 4.35 decibels below the DR5 threshold and 4.65 above the DR2 threshold. DR2 increases the frame duration by 308.992 milliseconds.</desc>
+  <rect width="920" height="365" rx="14" fill="#f3f8f7"/>
+  <text x="28" y="39" font-size="22" font-weight="bold">Gateway A</text>
+  <text x="890" y="39" text-anchor="end">Received power in dBm → stronger</text>
+  <g stroke="#c1d5d1" stroke-width="1.5">
+    <path d="M190 60V250M356 60V250M522 60V250M688 60V250M854 60V250"/>
+  </g>
+  <g text-anchor="middle" font-size="17">
+    <text x="190" y="272">−136</text><text x="356" y="272">−132</text>
+    <text x="522" y="272">−128</text><text x="688" y="272">−124</text><text x="854" y="272">−120</text>
+  </g>
+  <g font-weight="bold" font-size="21">
+    <text x="29" y="117">DR5 · SF7</text>
+    <text x="29" y="211">DR2 · SF10</text>
+  </g>
+  <text x="29" y="144">61.696 ms</text><text x="29" y="238">370.688 ms</text>
+  <rect x="190" y="93" width="664" height="50" rx="6" fill="#f7e1d8"/>
+  <rect x="729.5" y="93" width="124.5" height="50" fill="#d1eee5"/>
+  <rect x="190" y="187" width="664" height="50" rx="6" fill="#f7e1d8"/>
+  <rect x="356" y="187" width="498" height="50" fill="#d1eee5"/>
+  <path d="M729.5 84V151M356 178V245" stroke="#193e4b" stroke-width="3"/>
+  <text x="740" y="80">−123</text><text x="367" y="175">−132</text>
+  <path d="M549 80V245" stroke="#193e4b" stroke-width="2" stroke-dasharray="5 5"/>
+  <g stroke-width="4" stroke-linecap="round">
+    <path d="M540 109l18 18m0 -18l-18 18" stroke="#af3d16"/>
+    <path d="M538 212l8 8 15 -18" stroke="#006657" fill="none"/>
+  </g>
+  <text x="527" y="124" text-anchor="end" fill="#983a19" font-weight="bold">Too weak by 4.35 dB</text>
+  <text x="572" y="218" fill="#005e51" font-weight="bold">4.65 dB above threshold</text>
+  <text x="549" y="75" text-anchor="middle" font-weight="bold">−127.35</text>
+  <path d="M28 293H892" stroke="#c1d5d1"/>
+  <text x="460" y="334" text-anchor="middle" font-size="20">The same 23 bytes occupy the channel for 308.992 ms longer at DR2.</text>
+</svg>

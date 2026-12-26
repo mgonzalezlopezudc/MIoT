@@ -72,15 +72,15 @@
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance.png" width="1378" height="114" usemap="#miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance"/>
+<img src="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance.png" width="1377" height="114" usemap="#miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance"/>
 <map id="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance" name="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance">
 <area shape="rect" id="node1" href="miot.linklayer.ieee802154.Ieee802154StandardMac.html" target="_parent" title="Simple Module Ieee802154StandardMac" alt="" coords="568,81,750,109"/>
 <area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
 <area shape="rect" id="node3" href="miot.linklayer.ieee802154.contract.IIeee802154SuperframeClient.html" target="_parent" title="Module Interface IIeee802154SuperframeClient" alt="" coords="144,6,360,33"/>
 <area shape="rect" id="node4" href="miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceProvider.html" target="_parent" title="Module Interface IIeee802154ManagementServiceProvider" alt="" coords="383,6,673,33"/>
 <area shape="rect" id="node5" href="miot.linklayer.ieee802154.contract.IIeee802154AccessClient.html" target="_parent" title="Module Interface IIeee802154AccessClient" alt="" coords="697,6,882,33"/>
-<area shape="rect" id="node6" href="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html" target="_parent" title="Module Interface IIeee802154MacServiceProvider" alt="" coords="906,6,1137,33"/>
-<area shape="rect" id="node7" href="miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient.html" target="_parent" title="Module Interface IIeee802154PhyServiceClient" alt="" coords="1161,6,1372,33"/>
+<area shape="rect" id="node6" href="miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient.html" target="_parent" title="Module Interface IIeee802154PhyServiceClient" alt="" coords="905,6,1116,33"/>
+<area shape="rect" id="node7" href="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html" target="_parent" title="Module Interface IIeee802154MacServiceProvider" alt="" coords="1141,6,1371,33"/>
 </map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
@@ -123,6 +123,180 @@ Unresolved types are missing from the diagram.</p>
       <td>managementClientModule</td>
       <td>string</td>
       <td>""</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>tschJoinUntil</td>
+      <td>double</td>
+      <td>40s</td>
+      <td>
+<p>Absolute cutoff for first-hop join exceptions</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>tschRequireJoin</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Pledge waits for a verified enrollment response</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>tschJoinPeer</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Proxy permits one pre-enrollment address</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>enableTsch</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>clockModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>tschBeaconInterval</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>In slotframes. Zero disables enhanced beacons.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>tschProxyPriority</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+-1 omits the RFC 9032 IE. 127 declines enrollment.
+</td>
+   </tr>
+   <tr class="local">
+      <td>tschNetworkId</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Up to 16 octets, empty accepts any network ID.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>tschPanPriority</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>tschTimeSource</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Empty selects a pre-synchronized local clock.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>tschSyncTimeout</td>
+      <td>double</td>
+      <td>10s</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>modelTschSecurity</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>ASN markers only. No cryptographic operations.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>tschBeaconKeyIndex</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>tschDataKeyIndex</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>enableMsf</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>tschParent</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Static peer for MSF without RPL.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>msfSampleSize</td>
+      <td>int</td>
+      <td>100</td>
+      <td>
+<p>Number of elapsed negotiated TX cells.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>msfMaxTx</td>
+      <td>int</td>
+      <td>256</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>msfCheckInterval</td>
+      <td>double</td>
+      <td>60s</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>sixPCommands</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Local experimental SF. "listen" or a space-separated transaction sequence.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>tschEpoch</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Local clock time of ASN 0.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>tschCca</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>tschChannels</td>
+      <td>object</td>
+      <td>[11,15,20,25]</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>tschSlotframes</td>
+      <td>object</td>
+      <td>[{handle: 0, length: 5}]</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>tschLinks</td>
+      <td>object</td>
+      <td>[{handle: 0, offset: 1, "channel": 2, options: "shared", peer: "*"}]</td>
       <td></td>
    </tr>
    <tr class="local">
@@ -425,6 +599,31 @@ Unresolved types are missing from the diagram.</p>
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">clientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;^.adapter&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">managementClientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschJoinUntil</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">40</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Absolute cutoff for first-hop join exceptions
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschRequireJoin</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Pledge waits for a verified enrollment response
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschJoinPeer</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Proxy permits one pre-enrollment address
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableTsch</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">clockModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschBeaconInterval</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// In slotframes. Zero disables enhanced beacons.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschProxyPriority</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// -1 omits the RFC 9032 IE. 127 declines enrollment.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschNetworkId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Up to 16 octets, empty accepts any network ID.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschPanPriority</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschTimeSource</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Empty selects a pre-synchronized local clock.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschSyncTimeout</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">modelTschSecurity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// ASN markers only. No cryptographic operations.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschBeaconKeyIndex</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschDataKeyIndex</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableMsf</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschParent</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Static peer for MSF without RPL.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">msfSampleSize</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Number of elapsed negotiated TX cells.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">msfMaxTx</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">256</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">msfCheckInterval</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">60</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sixPCommands</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Local experimental SF. &quot;listen&quot; or a space-separated transaction sequence.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschEpoch</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Local clock time of ASN 0.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschCca</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">object</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschChannels</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">([</span><span style="color: #006400; ">11</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">15</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">20</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">]);
+        </span><span style="color: #00008b; font-weight: bold; ">object</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschSlotframes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">([{</span><span style="color: #1a1a1a; ">handle</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">, </span><span style="color: #8b008b; ">length</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">}]);
+        </span><span style="color: #00008b; font-weight: bold; ">object</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschLinks</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">([{</span><span style="color: #1a1a1a; ">handle</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">, </span><span style="color: #1a1a1a; ">offset</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">, </span><span style="color: #006400; ">&quot;channel&quot;</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">, </span><span style="color: #1a1a1a; ">options</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #006400; ">&quot;shared&quot;</span><span style="color: #1a1a1a; font-style: italic; ">, </span><span style="color: #1a1a1a; ">peer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #006400; ">&quot;*&quot;</span><span style="color: #1a1a1a; font-style: italic; ">}]);
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableManagement</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableEnhancedFrames</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Disabled unless the containing interface opts in.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">object</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enhancedAckHeaderIes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">([]); </span><span style="color: #a9a9a9; font-style: italic; ">// Array of {id, content: [octets]}.

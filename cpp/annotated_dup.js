@@ -1,6 +1,12 @@
 var annotated_dup =
 [
     [ "inet", "namespaceinet.html", [
+      [ "ble", "namespaceinet_1_1ble.html", [
+        [ "BleHost", "classinet_1_1ble_1_1BleHost.html", "classinet_1_1ble_1_1BleHost" ],
+        [ "BleController", "classinet_1_1ble_1_1BleController.html", "classinet_1_1ble_1_1BleController" ],
+        [ "BleMessage", "structinet_1_1ble_1_1BleMessage.html", "structinet_1_1ble_1_1BleMessage" ],
+        [ "Connection", "structinet_1_1ble_1_1Connection.html", "structinet_1_1ble_1_1Connection" ]
+      ] ],
       [ "coap", "namespaceinet_1_1coap.html", [
         [ "blockwise", "namespaceinet_1_1coap_1_1blockwise.html", [
           [ "CoapBlockOption", "structinet_1_1coap_1_1blockwise_1_1CoapBlockOption.html", "structinet_1_1coap_1_1blockwise_1_1CoapBlockOption" ],
@@ -27,6 +33,10 @@ var annotated_dup =
         [ "CoapPendingSeparateResponse", "structinet_1_1coap_1_1CoapPendingSeparateResponse.html", "structinet_1_1coap_1_1CoapPendingSeparateResponse" ],
         [ "CoapServer", "classinet_1_1coap_1_1CoapServer.html", "classinet_1_1coap_1_1CoapServer" ]
       ] ],
+      [ "cojp", "namespaceinet_1_1cojp.html", [
+        [ "CojpEndpoint", "classinet_1_1cojp_1_1CojpEndpoint.html", "classinet_1_1cojp_1_1CojpEndpoint" ],
+        [ "JoinContext", "classinet_1_1cojp_1_1JoinContext.html", "classinet_1_1cojp_1_1JoinContext" ]
+      ] ],
       [ "dtls", "namespaceinet_1_1dtls.html", [
         [ "DtlsSocketIo", "classinet_1_1dtls_1_1DtlsSocketIo.html", "classinet_1_1dtls_1_1DtlsSocketIo" ],
         [ "DtlsSocket", "classinet_1_1dtls_1_1DtlsSocket.html", "classinet_1_1dtls_1_1DtlsSocket" ],
@@ -51,6 +61,38 @@ var annotated_dup =
         [ "DtlsRecordState", "classinet_1_1dtls_1_1DtlsRecordState.html", "classinet_1_1dtls_1_1DtlsRecordState" ],
         [ "DtlsSessionStore", "classinet_1_1dtls_1_1DtlsSessionStore.html", "classinet_1_1dtls_1_1DtlsSessionStore" ]
       ] ],
+      [ "lorawan", "namespaceinet_1_1lorawan.html", [
+        [ "Report", "structinet_1_1lorawan_1_1Report.html", "structinet_1_1lorawan_1_1Report" ],
+        [ "Backhaul", "classinet_1_1lorawan_1_1Backhaul.html", "classinet_1_1lorawan_1_1Backhaul" ],
+        [ "LoRaForwarder", "classinet_1_1lorawan_1_1LoRaForwarder.html", "classinet_1_1lorawan_1_1LoRaForwarder" ],
+        [ "LoRaApplication", "classinet_1_1lorawan_1_1LoRaApplication.html", "classinet_1_1lorawan_1_1LoRaApplication" ],
+        [ "LoRaSensor", "classinet_1_1lorawan_1_1LoRaSensor.html", "classinet_1_1lorawan_1_1LoRaSensor" ],
+        [ "LoRaSource", "classinet_1_1lorawan_1_1LoRaSource.html", "classinet_1_1lorawan_1_1LoRaSource" ],
+        [ "LoRaJoinService", "classinet_1_1lorawan_1_1LoRaJoinService.html", "classinet_1_1lorawan_1_1LoRaJoinService" ],
+        [ "Session", "structinet_1_1lorawan_1_1Session.html", "structinet_1_1lorawan_1_1Session" ],
+        [ "Collection", "structinet_1_1lorawan_1_1Collection.html", "structinet_1_1lorawan_1_1Collection" ],
+        [ "LoRaNetworkServer", "classinet_1_1lorawan_1_1LoRaNetworkServer.html", "classinet_1_1lorawan_1_1LoRaNetworkServer" ],
+        [ "ClassAMac", "classinet_1_1lorawan_1_1ClassAMac.html", "classinet_1_1lorawan_1_1ClassAMac" ],
+        [ "Keys", "structinet_1_1lorawan_1_1Keys.html", "structinet_1_1lorawan_1_1Keys" ],
+        [ "Settings", "structinet_1_1lorawan_1_1Settings.html", "structinet_1_1lorawan_1_1Settings" ],
+        [ "Frame", "structinet_1_1lorawan_1_1Frame.html", "structinet_1_1lorawan_1_1Frame" ],
+        [ "JoinRequest", "structinet_1_1lorawan_1_1JoinRequest.html", "structinet_1_1lorawan_1_1JoinRequest" ],
+        [ "JoinAccept", "structinet_1_1lorawan_1_1JoinAccept.html", "structinet_1_1lorawan_1_1JoinAccept" ],
+        [ "PortData", "classinet_1_1lorawan_1_1PortData.html", "classinet_1_1lorawan_1_1PortData" ],
+        [ "LoRaMode", "structinet_1_1lorawan_1_1LoRaMode.html", "structinet_1_1lorawan_1_1LoRaMode" ],
+        [ "LoRaTransmitter", "classinet_1_1lorawan_1_1LoRaTransmitter.html", "classinet_1_1lorawan_1_1LoRaTransmitter" ],
+        [ "LoRaReceiver", "classinet_1_1lorawan_1_1LoRaReceiver.html", "classinet_1_1lorawan_1_1LoRaReceiver" ],
+        [ "AirPacket", "classinet_1_1lorawan_1_1AirPacket.html", "classinet_1_1lorawan_1_1AirPacket" ],
+        [ "LoRaRadio", "classinet_1_1lorawan_1_1LoRaRadio.html", "classinet_1_1lorawan_1_1LoRaRadio" ],
+        [ "FieldSensor", "classinet_1_1lorawan_1_1FieldSensor.html", "classinet_1_1lorawan_1_1FieldSensor" ],
+        [ "OperationsDesk", "classinet_1_1lorawan_1_1OperationsDesk.html", null ]
+      ] ],
+      [ "lwm2m", "namespaceinet_1_1lwm2m.html", [
+        [ "LwM2mClient", "classinet_1_1lwm2m_1_1LwM2mClient.html", "classinet_1_1lwm2m_1_1LwM2mClient" ],
+        [ "Resource", "structinet_1_1lwm2m_1_1Resource.html", "structinet_1_1lwm2m_1_1Resource" ],
+        [ "LwM2mEndpoint", "classinet_1_1lwm2m_1_1LwM2mEndpoint.html", "classinet_1_1lwm2m_1_1LwM2mEndpoint" ],
+        [ "LwM2mServer", "classinet_1_1lwm2m_1_1LwM2mServer.html", "classinet_1_1lwm2m_1_1LwM2mServer" ]
+      ] ],
       [ "mqtt", "namespaceinet_1_1mqtt.html", [
         [ "anonymous_namespace{MqttPacketSerializer.cc}", "namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html", [
           [ "Writer", "structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Writer.html", "structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Writer" ],
@@ -58,6 +100,7 @@ var annotated_dup =
         ] ],
         [ "MqttBroker", "classinet_1_1mqtt_1_1MqttBroker.html", "classinet_1_1mqtt_1_1MqttBroker" ],
         [ "MqttClient", "classinet_1_1mqtt_1_1MqttClient.html", "classinet_1_1mqtt_1_1MqttClient" ],
+        [ "MqttProtocolError", "classinet_1_1mqtt_1_1MqttProtocolError.html", "classinet_1_1mqtt_1_1MqttProtocolError" ],
         [ "MqttConnection", "structinet_1_1mqtt_1_1MqttConnection.html", "structinet_1_1mqtt_1_1MqttConnection" ],
         [ "MqttPacketSerializer", "classinet_1_1mqtt_1_1MqttPacketSerializer.html", "classinet_1_1mqtt_1_1MqttPacketSerializer" ],
         [ "MqttProtocolDissector", "classinet_1_1mqtt_1_1MqttProtocolDissector.html", "classinet_1_1mqtt_1_1MqttProtocolDissector" ],
@@ -80,12 +123,19 @@ var annotated_dup =
       [ "anonymous_namespace{Ieee802154StandardMac.cc}", "namespaceinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03.html", [
         [ "EnhancedBeaconRequestView", "structinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03_1_1EnhancedBeaconRequestView.html", "structinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03_1_1EnhancedBeaconRequestView" ]
       ] ],
+      [ "sixtisch", "namespaceinet_1_1sixtisch.html", [
+        [ "JoinInformation", "structinet_1_1sixtisch_1_1JoinInformation.html", "structinet_1_1sixtisch_1_1JoinInformation" ],
+        [ "SixTop", "classinet_1_1sixtisch_1_1SixTop.html", "classinet_1_1sixtisch_1_1SixTop" ]
+      ] ],
       [ "lowpan", "namespaceinet_1_1lowpan.html", [
         [ "anonymous_namespace{LowpanIphcCodec.cc}", "namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanIphcCodec_8cc_03.html", [
           [ "EncodedAddress", "structinet_1_1lowpan_1_1anonymous__namespace_02LowpanIphcCodec_8cc_03_1_1EncodedAddress.html", "structinet_1_1lowpan_1_1anonymous__namespace_02LowpanIphcCodec_8cc_03_1_1EncodedAddress" ]
         ] ],
         [ "anonymous_namespace{LowpanLayer.cc}", "namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanLayer_8cc_03.html", [
           [ "MeshPayload", "structinet_1_1lowpan_1_1anonymous__namespace_02LowpanLayer_8cc_03_1_1MeshPayload.html", "structinet_1_1lowpan_1_1anonymous__namespace_02LowpanLayer_8cc_03_1_1MeshPayload" ]
+        ] ],
+        [ "anonymous_namespace{LowpanManagedMac.cc}", "namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanManagedMac_8cc_03.html", [
+          [ "CellFilter", "structinet_1_1lowpan_1_1anonymous__namespace_02LowpanManagedMac_8cc_03_1_1CellFilter.html", "structinet_1_1lowpan_1_1anonymous__namespace_02LowpanManagedMac_8cc_03_1_1CellFilter" ]
         ] ],
         [ "anonymous_namespace{LowpanNhcCodec.cc}", "namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanNhcCodec_8cc_03.html", [
           [ "Chain", "structinet_1_1lowpan_1_1anonymous__namespace_02LowpanNhcCodec_8cc_03_1_1Chain.html", "structinet_1_1lowpan_1_1anonymous__namespace_02LowpanNhcCodec_8cc_03_1_1Chain" ],
@@ -139,6 +189,7 @@ var annotated_dup =
         [ "LowpanRegistrationRelay", "classinet_1_1lowpan_1_1LowpanRegistrationRelay.html", "classinet_1_1lowpan_1_1LowpanRegistrationRelay" ],
         [ "LowpanRfragAckHeaderSerializer", "classinet_1_1lowpan_1_1LowpanRfragAckHeaderSerializer.html", "classinet_1_1lowpan_1_1LowpanRfragAckHeaderSerializer" ],
         [ "LowpanRfragHeaderSerializer", "classinet_1_1lowpan_1_1LowpanRfragHeaderSerializer.html", "classinet_1_1lowpan_1_1LowpanRfragHeaderSerializer" ],
+        [ "LowpanRplCodec", "classinet_1_1lowpan_1_1LowpanRplCodec.html", "classinet_1_1lowpan_1_1LowpanRplCodec" ],
         [ "LowpanSelectiveRecovery", "classinet_1_1lowpan_1_1LowpanSelectiveRecovery.html", "classinet_1_1lowpan_1_1LowpanSelectiveRecovery" ],
         [ "LowpanSourceFragmentation", "classinet_1_1lowpan_1_1LowpanSourceFragmentation.html", "classinet_1_1lowpan_1_1LowpanSourceFragmentation" ],
         [ "LowpanUdpNhcCodec", "classinet_1_1lowpan_1_1LowpanUdpNhcCodec.html", null ],
@@ -146,6 +197,9 @@ var annotated_dup =
         [ "LowpanNdSerializer", "classinet_1_1lowpan_1_1LowpanNdSerializer.html", "classinet_1_1lowpan_1_1LowpanNdSerializer" ]
       ] ],
       [ "physicallayer", "namespaceinet_1_1physicallayer.html", [
+        [ "BleTransmitter", "classinet_1_1physicallayer_1_1BleTransmitter.html", null ],
+        [ "BleReceiver", "classinet_1_1physicallayer_1_1BleReceiver.html", null ],
+        [ "BleRadio", "classinet_1_1physicallayer_1_1BleRadio.html", "classinet_1_1physicallayer_1_1BleRadio" ],
         [ "Ieee802154PhyChannel", "structinet_1_1physicallayer_1_1Ieee802154PhyChannel.html", "structinet_1_1physicallayer_1_1Ieee802154PhyChannel" ],
         [ "Ieee802154PhyAvailabilityIndication", "structinet_1_1physicallayer_1_1Ieee802154PhyAvailabilityIndication.html", "structinet_1_1physicallayer_1_1Ieee802154PhyAvailabilityIndication" ],
         [ "Ieee802154PhyTimingParameters", "structinet_1_1physicallayer_1_1Ieee802154PhyTimingParameters.html", "structinet_1_1physicallayer_1_1Ieee802154PhyTimingParameters" ],
@@ -173,7 +227,20 @@ var annotated_dup =
         [ "Ieee802154StandardTransmission", "classinet_1_1physicallayer_1_1Ieee802154StandardTransmission.html", "classinet_1_1physicallayer_1_1Ieee802154StandardTransmission" ],
         [ "Ieee802154StandardTransmitter", "classinet_1_1physicallayer_1_1Ieee802154StandardTransmitter.html", "classinet_1_1physicallayer_1_1Ieee802154StandardTransmitter" ]
       ] ],
+      [ "rpl", "namespaceinet_1_1rpl.html", [
+        [ "CollectionMonitor", "classinet_1_1rpl_1_1CollectionMonitor.html", "classinet_1_1rpl_1_1CollectionMonitor" ],
+        [ "ParentChange", "structinet_1_1rpl_1_1ParentChange.html", "structinet_1_1rpl_1_1ParentChange" ],
+        [ "Rpl", "classinet_1_1rpl_1_1Rpl.html", "classinet_1_1rpl_1_1Rpl" ],
+        [ "RplMessage", "structinet_1_1rpl_1_1RplMessage.html", "structinet_1_1rpl_1_1RplMessage" ],
+        [ "RplProtocolPrinter", "classinet_1_1rpl_1_1RplProtocolPrinter.html", "classinet_1_1rpl_1_1RplProtocolPrinter" ],
+        [ "ScheduledPathLoss", "classinet_1_1rpl_1_1ScheduledPathLoss.html", "classinet_1_1rpl_1_1ScheduledPathLoss" ]
+      ] ],
       [ "showcases", "namespaceinet_1_1showcases.html", [
+        [ "InstrumentHost", "classinet_1_1showcases_1_1InstrumentHost.html", "classinet_1_1showcases_1_1InstrumentHost" ],
+        [ "CadenceHost", "classinet_1_1showcases_1_1CadenceHost.html", "classinet_1_1showcases_1_1CadenceHost" ],
+        [ "EspressoCup", "classinet_1_1showcases_1_1EspressoCup.html", "classinet_1_1showcases_1_1EspressoCup" ],
+        [ "ScaleHost", "classinet_1_1showcases_1_1ScaleHost.html", null ],
+        [ "BaggageReader", "classinet_1_1showcases_1_1BaggageReader.html", null ],
         [ "StreetlightMonitor", "classinet_1_1showcases_1_1StreetlightMonitor.html", "classinet_1_1showcases_1_1StreetlightMonitor" ],
         [ "WristbandClient", "classinet_1_1showcases_1_1WristbandClient.html", "classinet_1_1showcases_1_1WristbandClient" ]
       ] ],
@@ -182,6 +249,7 @@ var annotated_dup =
         [ "TlsHandshakeSerializer", "classinet_1_1tls_1_1TlsHandshakeSerializer.html", "classinet_1_1tls_1_1TlsHandshakeSerializer" ]
       ] ],
       [ "Ieee802154ManagementApp", "classinet_1_1Ieee802154ManagementApp.html", "classinet_1_1Ieee802154ManagementApp" ],
+      [ "MiotPcapReader", "classinet_1_1MiotPcapReader.html", "classinet_1_1MiotPcapReader" ],
       [ "IIeee802154AccessClient", "classinet_1_1IIeee802154AccessClient.html", "classinet_1_1IIeee802154AccessClient" ],
       [ "Ieee802154AccessWindow", "structinet_1_1Ieee802154AccessWindow.html", "structinet_1_1Ieee802154AccessWindow" ],
       [ "Ieee802154AccessRequest", "structinet_1_1Ieee802154AccessRequest.html", "structinet_1_1Ieee802154AccessRequest" ],
@@ -273,6 +341,9 @@ var annotated_dup =
       [ "Ieee802154SuperframeController", "classinet_1_1Ieee802154SuperframeController.html", "classinet_1_1Ieee802154SuperframeController" ],
       [ "Ieee802154SuperframeGeometry", "structinet_1_1Ieee802154SuperframeGeometry.html", "structinet_1_1Ieee802154SuperframeGeometry" ],
       [ "Ieee802154SuperframeTiming", "classinet_1_1Ieee802154SuperframeTiming.html", null ],
+      [ "ITschQueue", "classinet_1_1ITschQueue.html", "classinet_1_1ITschQueue" ],
+      [ "Ieee802154TschSchedule", "classinet_1_1Ieee802154TschSchedule.html", "classinet_1_1Ieee802154TschSchedule" ],
+      [ "Ieee802154Tsch", "classinet_1_1Ieee802154Tsch.html", "classinet_1_1Ieee802154Tsch" ],
       [ "Ieee802154UnslottedAccess", "classinet_1_1Ieee802154UnslottedAccess.html", "classinet_1_1Ieee802154UnslottedAccess" ],
       [ "MiotFrameDissector", "classinet_1_1MiotFrameDissector.html", "classinet_1_1MiotFrameDissector" ],
       [ "Ieee802154FrameFormat", "classinet_1_1Ieee802154FrameFormat.html", null ],

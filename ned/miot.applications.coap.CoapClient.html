@@ -73,10 +73,12 @@ requests to a peer endpoint with configurable timing and options.</p>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.applications.coap.CoapClient-inheritance.png" width="154" height="114" usemap="#miot.applications.coap.CoapClient-inheritance"/>
+<img src="miot.applications.coap.CoapClient-inheritance.png" width="259" height="190" usemap="#miot.applications.coap.CoapClient-inheritance"/>
 <map id="miot.applications.coap.CoapClient-inheritance" name="miot.applications.coap.CoapClient-inheritance">
-<area shape="rect" id="node1" href="miot.applications.coap.CoapClient.html" target="_parent" title="Simple Module CoapClient" alt="" coords="31,81,123,109"/>
-<area shape="rect" id="node2" href="miot.applications.coap.CoapEndpointBase.html" target="_parent" title="Simple Module CoapEndpointBase" alt="" coords="6,6,149,33"/>
+<area shape="rect" id="node1" href="miot.applications.coap.CoapClient.html" target="_parent" title="Simple Module CoapClient" alt="" coords="83,81,175,109"/>
+<area shape="rect" id="node3" href="miot.applications.lwm2m.LwM2mClient.html" target="_parent" title="Simple Module LwM2mClient" alt="" coords="6,157,116,185"/>
+<area shape="rect" id="node4" href="miot.applications.lwm2m.LwM2mServer.html" target="_parent" title="Simple Module LwM2mServer" alt="" coords="140,157,254,185"/>
+<area shape="rect" id="node2" href="miot.applications.coap.CoapEndpointBase.html" target="_parent" title="Simple Module CoapEndpointBase" alt="" coords="57,6,200,33"/>
 </map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
@@ -91,6 +93,28 @@ Unresolved types are missing from the diagram.</p>
       <td>
 <p>Compound CoAP-over-DTLS 1.3 client application (RFC 7252 Section 9, coaps://).
 Declares coap before dtls so node stop and crash abort CoAP state before DTLS tears down.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Known subclasses</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">LwM2mClient</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Factory or bootstrapped management account with application-level Queue Mode.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mServer" href="miot.applications.lwm2m.LwM2mServer.html">LwM2mServer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Command offsets are measured from acceptance of Register.</p>
 </td>
    </tr>
 </table>

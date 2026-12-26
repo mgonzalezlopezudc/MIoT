@@ -92,6 +92,8 @@ $(function(){initNavTree('MqttPacketSerializer_8cc.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="MqttPacketSerializer_8h_source.html">miot/applications/mqtt/MqttPacketSerializer.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MqttProperties_8h_source.html">miot/applications/mqtt/MqttProperties.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="MqttTopicFilter_8h_source.html">miot/applications/mqtt/MqttTopicFilter.h</a>&quot;</code><br />
 <code>#include &quot;inet/common/packet/serializer/ChunkSerializerRegistry.h&quot;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -105,10 +107,28 @@ Namespaces</h2></td></tr>
 <tr class="memitem:inet_3A_3Amqtt" id="r_inet_3A_3Amqtt"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1mqtt.html">inet::mqtt</a></td></tr>
 <tr class="memitem:inet_3A_3Amqtt_3A_3Aanonymous_5Fnamespace_7BMqttPacketSerializer_2Ecc_7D" id="r_inet_3A_3Amqtt_3A_3Aanonymous_5Fnamespace_7BMqttPacketSerializer_2Ecc_7D"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a398c24b04cb57565bd3a7113533d6a27" id="r_a398c24b04cb57565bd3a7113533d6a27"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a398c24b04cb57565bd3a7113533d6a27">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::WireType</a> { <br />
+&#160;&#160;<a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a398c24b04cb57565bd3a7113533d6a27a91a8cc414a3522d43b1a19d4a8cea243">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::FLAG</a>
+, <a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a398c24b04cb57565bd3a7113533d6a27a091a2c2b561515e556b67e006f19912d">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::WORD</a>
+, <a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a398c24b04cb57565bd3a7113533d6a27a8f171bcc9d7a94fb0a32ba057dc50777">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::DWORD</a>
+, <a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a398c24b04cb57565bd3a7113533d6a27a12b77537060ecd8b4d0a9ef09021b394">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::VARIABLE</a>
+, <br />
+&#160;&#160;<a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a398c24b04cb57565bd3a7113533d6a27a6f20953aed5c017719eac4800b033092">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::TEXT</a>
+, <a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a398c24b04cb57565bd3a7113533d6a27a701a3955f4107fc30b023f31cfe88228">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::BINARY</a>
+, <a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a398c24b04cb57565bd3a7113533d6a27ac09d6b7ec1ab5da74e1192156f5aac98">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::PAIR</a>
+<br />
+ }</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ae7f420e90a4eb97e9644a9500ea8a83f" id="r_ae7f420e90a4eb97e9644a9500ea8a83f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1mqtt.html#ae7f420e90a4eb97e9644a9500ea8a83f">inet::mqtt::Register_Serializer</a> (MqttPacket, <a class="el" href="classinet_1_1mqtt_1_1MqttPacketSerializer.html">MqttPacketSerializer</a>)</td></tr>
 <tr class="memitem:a77abe25f45ddbe802032bec97a72b1bc" id="r_a77abe25f45ddbe802032bec97a72b1bc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a77abe25f45ddbe802032bec97a72b1bc">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::require</a> (bool condition, const char *reason)</td></tr>
+<tr class="memitem:ac50e434e913d564ecff5756c06877c3b" id="r_ac50e434e913d564ecff5756c06877c3b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#ac50e434e913d564ecff5756c06877c3b">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::validReason</a> (int type, int code)</td></tr>
+<tr class="memitem:a0b6ade942df78dd47c4c8ff172c529b5" id="r_a0b6ade942df78dd47c4c8ff172c529b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a398c24b04cb57565bd3a7113533d6a27">WireType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a0b6ade942df78dd47c4c8ff172c529b5">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::propertyType</a> (int id, int type, bool will)</td></tr>
+<tr class="memitem:a163db0de4874c1e5c524c0f280b9f7cd" id="r_a163db0de4874c1e5c524c0f280b9f7cd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a163db0de4874c1e5c524c0f280b9f7cd">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::writeProperties</a> (<a class="el" href="structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Writer.html">Writer</a> &amp;body, const MqttPacket &amp;p, bool will=false)</td></tr>
+<tr class="memitem:a6a517628dd3eae060c1ad0b6df8a2d15" id="r_a6a517628dd3eae060c1ad0b6df8a2d15"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03.html#a6a517628dd3eae060c1ad0b6df8a2d15">inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::readProperties</a> (<a class="el" href="structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Reader.html">Reader</a> &amp;input, MqttPacket &amp;p, bool will=false)</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

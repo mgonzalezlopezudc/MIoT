@@ -8,6 +8,7 @@ var dir_dcef05a5eaad22271e04e0464ea09da8 =
     [ "MqttConnection.h", "MqttConnection_8h.html", "MqttConnection_8h" ],
     [ "MqttPacketSerializer.cc", "MqttPacketSerializer_8cc.html", "MqttPacketSerializer_8cc" ],
     [ "MqttPacketSerializer.h", "MqttPacketSerializer_8h.html", "MqttPacketSerializer_8h" ],
+    [ "MqttProperties.h", "MqttProperties_8h.html", "MqttProperties_8h" ],
     [ "MqttProtocol.cc", "MqttProtocol_8cc.html", "MqttProtocol_8cc" ],
     [ "MqttProtocol.h", "MqttProtocol_8h.html", "MqttProtocol_8h" ],
     [ "MqttProtocolDissector.cc", "MqttProtocolDissector_8cc.html", "MqttProtocolDissector_8cc" ],

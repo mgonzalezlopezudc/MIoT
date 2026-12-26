@@ -1,0 +1,534 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>LoRaDevice</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">LoRaDevice</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_applications_lorawan">miot.applications.lorawan</a></p>
+<h2 class="comptitle" style="float: left;">LoRaDevice</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.applications.lorawan.LoRaDevice-type.png" width="220" height="210" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility;" alt="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility;" coords="4,137,60,198">
+<area shape="rect" href="miot.applications.lorawan.LoRaSensor.html" title="sensor : like ILoRaSensor
+
+Source:
+sensor: &lt;default(&quot;LoRaSensor&quot;)&gt; like ILoRaSensor;" alt="sensor : like ILoRaSensor
+
+Source:
+sensor: &lt;default(&quot;LoRaSensor&quot;)&gt; like ILoRaSensor;" coords="170,54,216,115">
+<area shape="rect" href="miot.linklayer.lorawan.ClassAMac.html" title="mac : ClassAMac
+
+Non-IP service.
+
+Source:
+mac: ClassAMac;" alt="mac : ClassAMac
+
+Non-IP service.
+
+Source:
+mac: ClassAMac;" coords="142,83,182,144">
+<area shape="rect" href="miot.physicallayer.wireless.lora.LoRaRadio.html" title="radio : LoRaRadio
+
+Scalar packet model with independent spreading factors and no capture.
+
+Source:
+radio: LoRaRadio {
+    initialRadioMode = &quot;sleep&quot;;
+    switchingTimes = default(&quot;ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0&quot;);
+}" alt="radio : LoRaRadio
+
+Scalar packet model with independent spreading factors and no capture.
+
+Source:
+radio: LoRaRadio {
+    initialRadioMode = &quot;sleep&quot;;
+    switchingTimes = default(&quot;ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0&quot;);
+}" coords="110,111,150,172">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.applications.lorawan.LoRaDevice-usage.png" width="640" height="190" usemap="#miot.applications.lorawan.LoRaDevice-usage"/>
+<map id="miot.applications.lorawan.LoRaDevice-usage" name="miot.applications.lorawan.LoRaDevice-usage">
+<area shape="rect" id="node1" href="miot.applications.lorawan.LoRaDevice.html" target="_parent" title="Compound Module LoRaDevice" alt="" coords="272,81,371,109"/>
+<area shape="rect" id="node2" href="miot.physicallayer.wireless.lora.LoRaRadio.html" target="_parent" title="Compound Module LoRaRadio" alt="" coords="6,157,96,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="120,157,227,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="251,157,392,185"/>
+<area shape="rect" id="node5" href="miot.linklayer.lorawan.ClassAMac.html" target="_parent" title="Simple Module ClassAMac" alt="" coords="417,157,509,185"/>
+<area shape="rect" id="node6" href="miot.applications.lorawan.ILoRaSensor.html" target="_parent" title="Module Interface ILoRaSensor" alt="" coords="533,157,635,185"/>
+<area shape="rect" id="node7" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="267,6,376,33"/>
+</map>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.lorawan.LoRaNetwork" href="miot.examples.lorawan.LoRaNetwork.html">LoRaNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>networkNode</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=miot/temperature</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"p: {position}\nv: {velocity}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.subjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p>The module path that determines the subject module, the motion of which this mobility model describes. The default value is the parent module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.coordinateSystemModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The module path of the geographic coordinate system module; optional, empty disables geographic conversion (and the {geo_position} directive)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update of the subject module's position by modifying its display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinX</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum x position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinY</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum y position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinZ</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum z position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxX</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum x position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxY</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum y position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxZ</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum z position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialX</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinX, this.constraintAreaMaxX)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialY</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinY, this.constraintAreaMaxY)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialZ</td>
+      <td>double</td>
+      <td>nanToZero(uniform(this.constraintAreaMinZ, this.constraintAreaMaxZ))</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLatitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLongitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialAltitude</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialHeading</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialElevation</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialBank</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables one-time initialization from the subject module's display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update from the subject module's display string for dragging and rotating it</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.address</td>
+      <td>int</td>
+      <td>0x26011bad</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.networkKey</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.applicationKey</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.nextUp</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.nextDown</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.otaa</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.rootKey</td>
+      <td>int</td>
+      <td>3</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.joinEui</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.deviceEui</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.nextDevNonce</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.dataRate</td>
+      <td>int</td>
+      <td>5</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.firstChannel</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+-1 draws the first channel too
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.nbTrans</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.adr</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.unanswered</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.bandDuty</td>
+      <td>double</td>
+      <td>0.01</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.synchronizedRetries</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Apply section 7 to confirmed readings triggered by a common event</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.clockError</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.uncertainty</td>
+      <td>double</td>
+      <td>1ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.searchSymbols</td>
+      <td>int</td>
+      <td>8</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.detectionSymbols</td>
+      <td>int</td>
+      <td>5</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.restartAt</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Warm restart between attempts</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lorawan.ClassAMac" href="miot.linklayer.lorawan.ClassAMac.html">mac</a>.queueCapacity</td>
+      <td>int</td>
+      <td>32</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LoRaDevice</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/temperature&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;LoRaSensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSensor</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ClassAMac</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">initialRadioMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;sleep&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">switchingTimes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">appIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">appOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span></pre>
+File: <a href="src-miot-applications-lorawan-LoRaNodes.ned.html">src/miot/applications/lorawan/LoRaNodes.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

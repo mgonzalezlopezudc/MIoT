@@ -1,0 +1,9 @@
+<map id="inet::showcases::CadenceHost" name="inet::showcases::CadenceHost">
+<area shape="rect" id="Node000001" title=" " alt="" coords="13,232,232,260"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1showcases_1_1InstrumentHost.html" title=" " alt="" coords="5,157,240,184"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="124,198,125,233,120,231,121,202"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1ble_1_1BleHost.html" title=" " alt="" coords="56,81,189,109"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="124,122,125,157,120,155,121,127"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="29,5,216,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="123,46,125,81,120,80,122,51"/>
+</map>

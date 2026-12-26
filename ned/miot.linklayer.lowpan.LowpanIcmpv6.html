@@ -199,6 +199,18 @@ here but by <a class="externaltype" title="inet.networklayer.icmpv6.Ipv6Neighbou
       <td></td>
       <td></td>
    </tr>
+   <tr class="local">
+      <td>rplIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>rplOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
@@ -206,6 +218,9 @@ here but by <a class="externaltype" title="inet.networklayer.icmpv6.Ipv6Neighbou
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">LowpanIcmpv6</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">rplIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@loose</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">rplOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@loose</span><span style="color: #1a1a1a; font-style: italic; ">;
 }
 
 </span></pre>

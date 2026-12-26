@@ -1,4 +1,7 @@
 var searchData=
 [
-  ['key_0',['Key',['../structinet_1_1Ieee802154GtsManager_1_1Key.html',1,'inet::Ieee802154GtsManager::Key'],['../structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Key.html',1,'inet::lowpan::LowpanReassemblyTable::Key'],['../structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Key.html',1,'inet::lowpan::LowpanSelectiveRecovery::Key']]]
+  ['joinaccept_0',['JoinAccept',['../structinet_1_1lorawan_1_1JoinAccept.html',1,'inet::lorawan']]],
+  ['joincontext_1',['JoinContext',['../classinet_1_1cojp_1_1JoinContext.html',1,'inet::cojp']]],
+  ['joininformation_2',['JoinInformation',['../structinet_1_1sixtisch_1_1JoinInformation.html',1,'inet::sixtisch']]],
+  ['joinrequest_3',['JoinRequest',['../structinet_1_1lorawan_1_1JoinRequest.html',1,'inet::lorawan']]]
 ];

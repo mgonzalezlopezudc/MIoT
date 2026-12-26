@@ -68,7 +68,7 @@
 </span><div style="clear: both;"/>
 
 <p>LoWPAN composition with optional native registration; MIPv6, IPsec and MLD are outside this composition.</p>
-<img src="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-type.png" width="715" height="521" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-type.png" width="745" height="521" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv6.Ipv6NodeConfigurator.html" title="configurator : like IIpv6NodeConfigurator
 
 Ipv6NodeConfigurator [from inet] ↗: Configures the containing network node using information provided by the network's global...
@@ -122,6 +122,21 @@ Source:
 up: MessageDispatcher {
     @display(&quot;p=400,100;b=500,5&quot;);
 }" coords="152,138,656,168">
+<area shape="rect" href="miot.routing.rpl.Rpl.html" title="rpl : Rpl
+
+One global RPL instance on one IEEE 802.15.4 interface.
+
+Source:
+rpl: Rpl if enableRpl {
+    @display(&quot;p=660,200&quot;);
+}" alt="rpl : Rpl
+
+One global RPL instance on one IEEE 802.15.4 interface.
+
+Source:
+rpl: Rpl if enableRpl {
+    @display(&quot;p=660,200&quot;);
+}" coords="642,220,686,285">
 <area shape="rect" href="miot.linklayer.lowpan.LowpanIcmpv6.html" title="icmpv6 : LowpanIcmpv6
 
 Source:
@@ -176,16 +191,17 @@ ipv6: LowpanIpv6 {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage.png" width="1162" height="114" usemap="#miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage"/>
+<img src="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage.png" width="1259" height="114" usemap="#miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage"/>
 <map id="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage" name="miot.linklayer.lowpan.LowpanIpv6NetworkLayer-usage">
-<area shape="rect" id="node1" href="miot.linklayer.lowpan.LowpanIpv6NetworkLayer.html" target="_parent" title="Compound Module LowpanIpv6NetworkLayer" alt="" coords="469,6,659,33"/>
-<area shape="rect" id="node2" href="miot.linklayer.lowpan.LowpanIcmpv6.html" target="_parent" title="Simple Module LowpanIcmpv6" alt="" coords="6,81,125,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html" target="_parent" title="Simple Module Ipv6RoutingTable [from inet] ↗" alt="" coords="149,81,283,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html" target="_parent" title="Simple Module MessageDispatcher [from inet] ↗" alt="" coords="307,81,456,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.contract.IIpv6NodeConfigurator.html" target="_parent" title="Module Interface IIpv6NodeConfigurator [from inet] ↗" alt="" coords="480,81,648,109"/>
-<area shape="rect" id="node6" href="miot.linklayer.lowpan.LowpanIpv6.html" target="_parent" title="Simple Module LowpanIpv6" alt="" coords="672,81,771,109"/>
-<area shape="rect" id="node7" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="795,81,901,109"/>
-<area shape="rect" id="node8" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html" target="_parent" title="Simple Module LowpanIpv6NeighbourDiscovery" alt="" coords="926,81,1157,109"/>
+<area shape="rect" id="node1" href="miot.linklayer.lowpan.LowpanIpv6NetworkLayer.html" target="_parent" title="Compound Module LowpanIpv6NetworkLayer" alt="" coords="521,6,711,33"/>
+<area shape="rect" id="node2" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html" target="_parent" title="Simple Module LowpanIpv6NeighbourDiscovery" alt="" coords="6,81,237,109"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="261,81,368,109"/>
+<area shape="rect" id="node4" href="miot.routing.rpl.Rpl.html" target="_parent" title="Simple Module Rpl" alt="" coords="392,81,464,109"/>
+<area shape="rect" id="node5" href="miot.linklayer.lowpan.LowpanIpv6.html" target="_parent" title="Simple Module LowpanIpv6" alt="" coords="488,81,587,109"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.contract.IIpv6NodeConfigurator.html" target="_parent" title="Module Interface IIpv6NodeConfigurator [from inet] ↗" alt="" coords="611,81,778,109"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html" target="_parent" title="Simple Module MessageDispatcher [from inet] ↗" alt="" coords="803,81,952,109"/>
+<area shape="rect" id="node8" href="miot.linklayer.lowpan.LowpanIcmpv6.html" target="_parent" title="Simple Module LowpanIcmpv6" alt="" coords="976,81,1096,109"/>
+<area shape="rect" id="node9" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv6.Ipv6RoutingTable.html" target="_parent" title="Simple Module Ipv6RoutingTable [from inet] ↗" alt="" coords="1120,81,1253,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -202,6 +218,12 @@ Unresolved types are missing from the diagram.</p>
       <th class="type">Type</th>
       <th class="defaultvalue">Default value</th>
       <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>enableRpl</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
    </tr>
    <tr class="local">
       <td>forwarding</td>
@@ -415,6 +437,202 @@ Unresolved types are missing from the diagram.</p>
       <td>
 <p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
 </td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.routingTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.interfaceName</td>
+      <td>string</td>
+      <td>"wlan0"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.root</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.instanceId</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.mode</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>0 upward only, 1 non-storing, 2 storing</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.objective</td>
+      <td>string</td>
+      <td>"OF0"</td>
+      <td>
+<p>OF0 or MRHOF</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.recoverStaleRoutes</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>storing mode forwarding errors</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.use6LoRH</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>root setting, propagated in DIO</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.useRpi23</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>RFC 9008 option type, independent of compression</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.cmprI</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>RH3 prefix octets omitted for intermediate addresses</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.cmprE</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>RH3 prefix octets omitted for the final address</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.initialVersion</td>
+      <td>int</td>
+      <td>240</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.intervalMin</td>
+      <td>int</td>
+      <td>7</td>
+      <td>
+<p>exponent, in milliseconds</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.intervalDoublings</td>
+      <td>int</td>
+      <td>3</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.redundancy</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>zero disables suppression</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.maxNeighbors</td>
+      <td>int</td>
+      <td>16</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.maxTargets</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.lifetime</td>
+      <td>int</td>
+      <td>12</td>
+      <td>
+<p>1..254 lifetime units</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.lifetimeUnit</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>seconds</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.proxyEdar</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>root and border router are colocated</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.switchThreshold</td>
+      <td>int</td>
+      <td>192</td>
+      <td>
+<p>in units of 1/128 ETX</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.startDelay</td>
+      <td>double</td>
+      <td>10ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.probeInterval</td>
+      <td>double</td>
+      <td>1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.parentLifetime</td>
+      <td>double</td>
+      <td>4s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.repairAt</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.rpl.Rpl" href="miot.routing.rpl.Rpl.html">rpl</a>.ackTimeout</td>
+      <td>double</td>
+      <td>500ms</td>
+      <td></td>
    </tr>
    <tr>
       <td><a title="miot.linklayer.lowpan.LowpanIcmpv6" href="miot.linklayer.lowpan.LowpanIcmpv6.html">icmpv6</a>.displayStringTextFormat</td>
@@ -651,6 +869,14 @@ Unresolved types are missing from the diagram.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.rplRegistration</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>RFC 9010 host or registrar, requires extended registration</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery" href="miot.linklayer.lowpan.LowpanIpv6NeighbourDiscovery.html">neighbourDiscovery</a>.extendedRegistration</td>
       <td>bool</td>
       <td>false</td>
@@ -849,6 +1075,7 @@ Unresolved types are missing from the diagram.</p>
 </span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LowpanIpv6NetworkLayer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">INetworkLayer</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableRpl</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">forwarding</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">multicastForwarding</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">interfaceTableModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
@@ -876,6 +1103,9 @@ Unresolved types are missing from the diagram.</p>
         </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MessageDispatcher</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,100;b=500,5&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
+        </span><span style="color: #1a1a1a; ">rpl</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Rpl</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableRpl</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=660,200&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanIcmpv6</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=550,200&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
@@ -895,6 +1125,10 @@ Unresolved types are missing from the diagram.</p>
         </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++;
         </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transportIn</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">up</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transportOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableRpl</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">rpl</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">rplIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">rplOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">rpl</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
         </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ipv6Out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++;
         </span><span style="color: #1a1a1a; ">icmpv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ipv6In</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++;
         </span><span style="color: #1a1a1a; ">lp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ipv6</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transportIn</span><span style="color: #1a1a1a; font-style: italic; ">;

@@ -2,6 +2,11 @@ var classinet_1_1Ieee802154StandardMac =
 [
     [ "~Ieee802154StandardMac", "classinet_1_1Ieee802154StandardMac.html#abc61334f1c85c4612f4a40939b138b2c", null ],
     [ "cancel", "classinet_1_1Ieee802154StandardMac.html#a145d918d041cdced6306b3799ef65e4d", null ],
+    [ "cancelJoin", "classinet_1_1Ieee802154StandardMac.html#a7139f77c1548a96250eb7771d43a8073", null ],
+    [ "completeJoin", "classinet_1_1Ieee802154StandardMac.html#a9b517ce55925824af958a7868632a378", null ],
+    [ "finish", "classinet_1_1Ieee802154StandardMac.html#ab5d097319d8b58204d29da5d506ce3be", null ],
+    [ "getJoinProxy", "classinet_1_1Ieee802154StandardMac.html#a16e30455621106731ba8075a7a1dc066", null ],
+    [ "getTschSchedule", "classinet_1_1Ieee802154StandardMac.html#a8d99dbb5969cadd70a4fba5bbef39730", null ],
     [ "handleAccessConfirm", "classinet_1_1Ieee802154StandardMac.html#a911d5a6d72b7d7cf6a4c203efc50192b", null ],
     [ "handleAccessSearchDeadline", "classinet_1_1Ieee802154StandardMac.html#a1216721c06ebe04b70e035ebd801db9d", null ],
     [ "handleAvailabilityIndication", "classinet_1_1Ieee802154StandardMac.html#a780558171b0ab7bcf02b246e9cee2676", null ],
@@ -22,6 +27,8 @@ var classinet_1_1Ieee802154StandardMac =
     [ "handleSyncWake", "classinet_1_1Ieee802154StandardMac.html#ac68e70f7274d9f44d1b69673aebd950e", null ],
     [ "handleTransmitConfirm", "classinet_1_1Ieee802154StandardMac.html#a5ddd5e3f83e0a5e3bee719e0e3111156", null ],
     [ "handleTransmitStarted", "classinet_1_1Ieee802154StandardMac.html#a4517e8e56701270183989781bc4ea5d9", null ],
+    [ "joinAdvertised", "classinet_1_1Ieee802154StandardMac.html#aae90b2d5db85c77ad0bf652fd0df9055", null ],
+    [ "negotiatedServiceReady", "classinet_1_1Ieee802154StandardMac.html#a50d139c7ab94ad619814ecf679ba8667", null ],
     [ "submitAssociate", "classinet_1_1Ieee802154StandardMac.html#aaaa62ce49545d1e6cc4b4ceb223f61f1", null ],
     [ "submitAssociateResponse", "classinet_1_1Ieee802154StandardMac.html#a8f303788fdc883074523a3ad9098df6d", null ],
     [ "submitBeacon", "classinet_1_1Ieee802154StandardMac.html#a7a49042f2ade9acd07e370a319f6565b", null ],
@@ -38,5 +45,6 @@ var classinet_1_1Ieee802154StandardMac =
     [ "submitSet", "classinet_1_1Ieee802154StandardMac.html#a5ab81111a19f8cff733ee1348d39aa1a", null ],
     [ "submitStart", "classinet_1_1Ieee802154StandardMac.html#a3dbe9954f74a48e985cbb6b13714abe2", null ],
     [ "submitStartSuperframe", "classinet_1_1Ieee802154StandardMac.html#aa4254d0f179233ee5680ec5c6c2faba9", null ],
-    [ "submitSync", "classinet_1_1Ieee802154StandardMac.html#a77f774babb3517e43f45cb1200bc6f17", null ]
+    [ "submitSync", "classinet_1_1Ieee802154StandardMac.html#a77f774babb3517e43f45cb1200bc6f17", null ],
+    [ "Ieee802154Tsch", "classinet_1_1Ieee802154StandardMac.html#a31663210136b026b1c6cbcc0fb1751c1", null ]
 ];

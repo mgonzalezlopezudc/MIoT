@@ -1,0 +1,13 @@
+<map id="inet::ble::BleHost" name="inet::ble::BleHost">
+<area shape="rect" id="Node000001" title=" " alt="" coords="151,81,284,109"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1showcases_1_1BaggageReader.html" title=" " alt="" coords="5,157,196,201"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="185,119,133,158,130,154,189,116"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1showcases_1_1InstrumentHost.html" title=" " alt="" coords="219,165,454,193"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="250,115,320,164,315,165,249,120"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="124,5,312,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="219,46,220,81,215,80,217,51"/>
+<area shape="rect" id="Node000005" href="$classinet_1_1showcases_1_1CadenceHost.html" title=" " alt="" coords="110,249,329,277"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="308,201,239,251,237,246,303,203"/>
+<area shape="rect" id="Node000006" href="$classinet_1_1showcases_1_1ScaleHost.html" title=" " alt="" coords="353,249,552,277"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="368,200,437,249,431,248,367,205"/>
+</map>

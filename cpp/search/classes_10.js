@@ -1,9 +1,20 @@
 var searchData=
 [
-  ['selection_0',['Selection',['../structinet_1_1tls_1_1TlsHandshakeParameters_1_1Selection.html',1,'inet::tls::TlsHandshakeParameters']]],
-  ['sentrecord_1',['SentRecord',['../structinet_1_1dtls_1_1DtlsHandshakeFlight_1_1SentRecord.html',1,'inet::dtls::DtlsHandshakeFlight']]],
-  ['shape_2',['Shape',['../structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Shape.html',1,'inet::lowpan::LowpanSelectiveRecovery']]],
-  ['state_3',['State',['../structinet_1_1lowpan_1_1LowpanDispatchPrefix_1_1State.html',1,'inet::lowpan::LowpanDispatchPrefix']]],
-  ['streetlightmonitor_4',['StreetlightMonitor',['../classinet_1_1showcases_1_1StreetlightMonitor.html',1,'inet::showcases']]],
-  ['superframe_5',['Superframe',['../structinet_1_1Ieee802154EnhancedSuperframeCodec_1_1Superframe.html',1,'inet::Ieee802154EnhancedSuperframeCodec']]]
+  ['range_0',['Range',['../structinet_1_1lowpan_1_1LowpanFragmenter_1_1Range.html',1,'inet::lowpan::LowpanFragmenter::Range'],['../structinet_1_1lowpan_1_1LowpanFragmentForwarding_1_1Range.html',1,'inet::lowpan::LowpanFragmentForwarding::Range'],['../structinet_1_1lowpan_1_1LowpanRecoverySource_1_1Range.html',1,'inet::lowpan::LowpanRecoverySource::Range']]],
+  ['reader_1',['Reader',['../structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Reader.html',1,'inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::Reader'],['../structinet_1_1mqttsn_1_1anonymous__namespace_02MqttSnPacketSerializer_8cc_03_1_1Reader.html',1,'inet::mqttsn::anonymous_namespace{MqttSnPacketSerializer.cc}::Reader']]],
+  ['reading_2',['Reading',['../structinet_1_1rpl_1_1CollectionMonitor_1_1Reading.html',1,'inet::rpl::CollectionMonitor']]],
+  ['record_3',['Record',['../structinet_1_1lowpan_1_1LowpanFragmentForwarding_1_1Record.html',1,'inet::lowpan::LowpanFragmentForwarding::Record'],['../structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html',1,'inet::lowpan::LowpanSelectiveRecovery::Record']]],
+  ['region_4',['Region',['../structinet_1_1Ieee802154InformationElements_1_1Region.html',1,'inet::Ieee802154InformationElements']]],
+  ['registration_5',['Registration',['../structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html',1,'inet::lowpan::LowpanIpv6NeighbourDiscovery::Registration'],['../structinet_1_1lwm2m_1_1LwM2mServer_1_1Registration.html',1,'inet::lwm2m::LwM2mServer::Registration']]],
+  ['registrationcopy_6',['RegistrationCopy',['../structinet_1_1lowpan_1_1LowpanHostRegistration_1_1RegistrationCopy.html',1,'inet::lowpan::LowpanHostRegistration']]],
+  ['report_7',['Report',['../structinet_1_1lorawan_1_1Report.html',1,'inet::lorawan']]],
+  ['reporting_8',['Reporting',['../structinet_1_1lwm2m_1_1LwM2mClient_1_1Reporting.html',1,'inet::lwm2m::LwM2mClient']]],
+  ['request_9',['Request',['../structinet_1_1cojp_1_1JoinContext_1_1Request.html',1,'inet::cojp::JoinContext']]],
+  ['resource_10',['Resource',['../structinet_1_1lwm2m_1_1Resource.html',1,'inet::lwm2m']]],
+  ['result_11',['Result',['../structinet_1_1lowpan_1_1LowpanDispatchPrefix_1_1Result.html',1,'inet::lowpan::LowpanDispatchPrefix::Result'],['../structinet_1_1lowpan_1_1LowpanNhcCodec_1_1Result.html',1,'inet::lowpan::LowpanNhcCodec::Result'],['../structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Result.html',1,'inet::lowpan::LowpanReassemblyTable::Result'],['../structinet_1_1physicallayer_1_1Ieee802154EnergyObservation_1_1Result.html',1,'inet::physicallayer::Ieee802154EnergyObservation::Result']]],
+  ['reverse_12',['Reverse',['../structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Reverse.html',1,'inet::lowpan::LowpanSelectiveRecovery']]],
+  ['router_13',['Router',['../structinet_1_1lowpan_1_1LowpanHostRegistration_1_1Router.html',1,'inet::lowpan::LowpanHostRegistration']]],
+  ['rpl_14',['Rpl',['../classinet_1_1rpl_1_1Rpl.html',1,'inet::rpl']]],
+  ['rplmessage_15',['RplMessage',['../structinet_1_1rpl_1_1RplMessage.html',1,'inet::rpl']]],
+  ['rplprotocolprinter_16',['RplProtocolPrinter',['../classinet_1_1rpl_1_1RplProtocolPrinter.html',1,'inet::rpl']]]
 ];

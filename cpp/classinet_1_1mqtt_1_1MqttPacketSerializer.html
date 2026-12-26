@@ -108,7 +108,7 @@ Collaboration diagram for inet::mqtt::MqttPacketSerializer:</div>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a2d6fc5e5640f5c169c28c24571d8afd2" id="r_a2d6fc5e5640f5c169c28c24571d8afd2"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d6fc5e5640f5c169c28c24571d8afd2">isValidUtf8</a> (const std::string &amp;value)</td></tr>
 <tr class="memitem:aa9011b21b9951f836f462a3c79782220" id="r_aa9011b21b9951f836f462a3c79782220"><td class="memItemLeft" align="right" valign="top">static std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9011b21b9951f836f462a3c79782220">encode</a> (const MqttPacket &amp;packet)</td></tr>
-<tr class="memitem:aac44688f8bf13ac4c437a0a244200f34" id="r_aac44688f8bf13ac4c437a0a244200f34"><td class="memItemLeft" align="right" valign="top">static Ptr&lt; MqttPacket &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac44688f8bf13ac4c437a0a244200f34">decode</a> (const std::vector&lt; uint8_t &gt; &amp;bytes)</td></tr>
+<tr class="memitem:a6613ad090cb241e32a2708145e5720bb" id="r_a6613ad090cb241e32a2708145e5720bb"><td class="memItemLeft" align="right" valign="top">static Ptr&lt; MqttPacket &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6613ad090cb241e32a2708145e5720bb">decode</a> (const std::vector&lt; uint8_t &gt; &amp;bytes, int level=4)</td></tr>
 <tr class="memitem:a768e69f7fd7145e49cb8e1aae863be6d" id="r_a768e69f7fd7145e49cb8e1aae863be6d"><td class="memItemLeft" align="right" valign="top">static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a768e69f7fd7145e49cb8e1aae863be6d">frameLength</a> (const std::vector&lt; uint8_t &gt; &amp;prefix)</td></tr>
 <tr class="memitem:a421b89c5e228c83fb17c29bda3067e0a" id="r_a421b89c5e228c83fb17c29bda3067e0a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a421b89c5e228c83fb17c29bda3067e0a">setLength</a> (const Ptr&lt; MqttPacket &gt; &amp;packet)</td></tr>
 </table><table class="memberdecls">
@@ -118,8 +118,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:ac3b49b8b254db8a72696eb3800829adf" id="r_ac3b49b8b254db8a72696eb3800829adf"><td class="memItemLeft" align="right" valign="top">const Ptr&lt; Chunk &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3b49b8b254db8a72696eb3800829adf">deserializeFields</a> (MemoryInputStream &amp;stream, const std::type_info &amp;) const override</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="aac44688f8bf13ac4c437a0a244200f34" name="aac44688f8bf13ac4c437a0a244200f34"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aac44688f8bf13ac4c437a0a244200f34">&#9670;&#160;</a></span>decode()</h2>
+<a id="a6613ad090cb241e32a2708145e5720bb" name="a6613ad090cb241e32a2708145e5720bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6613ad090cb241e32a2708145e5720bb">&#9670;&#160;</a></span>decode()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -130,8 +130,12 @@ Protected Member Functions</h2></td></tr>
         <tr>
           <td class="memname">Ptr&lt; MqttPacket &gt; inet::mqtt::MqttPacketSerializer::decode </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span></td><td>)</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>level</em></span><span class="paramdefsep"> = </span><span class="paramdefval">4</span>&#160;)</td>
         </tr>
       </table>
   </td>

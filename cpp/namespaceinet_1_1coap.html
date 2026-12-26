@@ -138,6 +138,7 @@ Functions</h2></td></tr>
 <tr class="memitem:acb8ecaf00699dfb424371acec08267ee" id="r_acb8ecaf00699dfb424371acec08267ee"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb8ecaf00699dfb424371acec08267ee">finalizeCoapHeader</a> (const Ptr&lt; CoapHeader &gt; &amp;header, bool hasPayload)</td></tr>
 <tr class="memitem:a325e74bdb8fa855abcd5afbffbde7001" id="r_a325e74bdb8fa855abcd5afbffbde7001"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a325e74bdb8fa855abcd5afbffbde7001">validateCoapHeaderStructure</a> (const CoapHeader &amp;header, size_t payloadSize)</td></tr>
 <tr class="memitem:a1627cb00e86131a301c375a05bbd06bd" id="r_a1627cb00e86131a301c375a05bbd06bd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1627cb00e86131a301c375a05bbd06bd">parseCoapDatagramBytes</a> (const std::vector&lt; uint8_t &gt; &amp;bytes, Ptr&lt; CoapHeader &gt; &amp;header, std::vector&lt; uint8_t &gt; &amp;payload)</td></tr>
+<tr class="memitem:a2a55743fd6ff52d1efe264d109cf008e" id="r_a2a55743fd6ff52d1efe264d109cf008e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a55743fd6ff52d1efe264d109cf008e">parseExtendedCoapDatagramBytes</a> (const std::vector&lt; uint8_t &gt; &amp;bytes, Ptr&lt; CoapHeader &gt; &amp;header, std::vector&lt; uint8_t &gt; &amp;payload)</td></tr>
 <tr class="memitem:a891941ac2e28e712853a928721713421" id="r_a891941ac2e28e712853a928721713421"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a891941ac2e28e712853a928721713421">encodeCoapCode</a> (uint8_t codeClass, uint8_t codeDetail)</td></tr>
 <tr class="memitem:a777bfbcfb8702e08647e30ea9cfb3011" id="r_a777bfbcfb8702e08647e30ea9cfb3011"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a777bfbcfb8702e08647e30ea9cfb3011">getCoapCodeClass</a> (uint8_t code)</td></tr>
 <tr class="memitem:a2904ac9313334112e350f11ca3e9b936" id="r_a2904ac9313334112e350f11ca3e9b936"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2904ac9313334112e350f11ca3e9b936">getCoapCodeDetail</a> (uint8_t code)</td></tr>
@@ -587,6 +588,32 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">bool inet::coap::parseCoapDatagramBytes </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Ptr&lt; CoapHeader &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>header</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>payload</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2a55743fd6ff52d1efe264d109cf008e" name="a2a55743fd6ff52d1efe264d109cf008e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a55743fd6ff52d1efe264d109cf008e">&#9670;&#160;</a></span>parseExtendedCoapDatagramBytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::coap::parseExtendedCoapDatagramBytes </td>
           <td>(</td>
           <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span>, </td>
         </tr>

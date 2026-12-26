@@ -1,0 +1,8 @@
+<map id="inet::Ieee802154TschSchedule::Selection" name="inet::Ieee802154TschSchedule::Selection">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,355,223,400"/>
+<area shape="rect" id="Node000002" href="$structinet_1_1Ieee802154TschSchedule_1_1Link.html" title=" " alt="" coords="5,237,223,282"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="116,296,117,355,111,354,112,300"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1Ieee802154Address.html" title=" " alt="" coords="23,71,205,99"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="116,112,117,237,111,236,112,116"/>
+<area shape="poly" id="edge3_Node000003_Node000003" title=" " alt="" coords="155,64,183,60,207,63,225,70,232,85,229,94,223,101,201,108,172,109,143,102,141,97,173,103,200,103,220,96,225,91,227,85,221,74,206,68,183,66,158,69"/>
+</map>

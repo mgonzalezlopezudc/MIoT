@@ -92,6 +92,7 @@ $(function(){initNavTree('LowpanNdSerializer_8cc.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h&quot;</code><br />
+<code>#include &quot;miot/routing/rpl/RplHeader_m.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="LowpanNdOption_8h_source.html">miot/linklayer/lowpan/wire/LowpanNdOption.h</a>&quot;</code><br />
 <code>#include &quot;inet/common/packet/serializer/ChunkSerializerRegistry.h&quot;</code><br />
 <code>#include &quot;inet/networklayer/icmpv6/Icmpv6HeaderSerializer.h&quot;</code><br />
@@ -109,6 +110,7 @@ Namespaces</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a89df3e99874d93c3707e66fba92da5ba" id="r_a89df3e99874d93c3707e66fba92da5ba"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet.html#a89df3e99874d93c3707e66fba92da5ba">inet::serializeIpv6NdOptions</a> (MemoryOutputStream &amp;, const Ipv6NdOptions &amp;)</td></tr>
 <tr class="memitem:a1934fbe4b195247a379b168a7868252d" id="r_a1934fbe4b195247a379b168a7868252d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet.html#a1934fbe4b195247a379b168a7868252d">inet::deserializeIpv6NdOptions</a> (Ipv6NdMessage &amp;, Ipv6NdOptions &amp;, MemoryInputStream &amp;)</td></tr>
+<tr class="memitem:a896a2c312ebf2597d5dc81972c9be56c" id="r_a896a2c312ebf2597d5dc81972c9be56c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan.html#a896a2c312ebf2597d5dc81972c9be56c">inet::lowpan::Register_Serializer</a> (RplHeader, <a class="el" href="classinet_1_1lowpan_1_1LowpanNdSerializer.html">LowpanNdSerializer</a>)</td></tr>
 <tr class="memitem:a4b938a2333163551dbbd3ad2a01c164f" id="r_a4b938a2333163551dbbd3ad2a01c164f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan.html#a4b938a2333163551dbbd3ad2a01c164f">inet::lowpan::Register_Serializer</a> (Ipv6DuplicateAddressHeader, <a class="el" href="classinet_1_1lowpan_1_1LowpanNdSerializer.html">LowpanNdSerializer</a>)</td></tr>
 <tr class="memitem:a1b60dc3ae77dda86269d863c5828621c" id="r_a1b60dc3ae77dda86269d863c5828621c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan.html#a1b60dc3ae77dda86269d863c5828621c">inet::lowpan::EXECUTE_ON_SIMULATION_LIFECYCLE_EVENT</a> (LF_POST_NETWORK_SETUP, registerNdSerializers())</td></tr>
 </table>

@@ -1,12 +1,15 @@
 var searchData=
 [
-  ['range_0',['Range',['../structinet_1_1lowpan_1_1LowpanFragmenter_1_1Range.html',1,'inet::lowpan::LowpanFragmenter::Range'],['../structinet_1_1lowpan_1_1LowpanFragmentForwarding_1_1Range.html',1,'inet::lowpan::LowpanFragmentForwarding::Range'],['../structinet_1_1lowpan_1_1LowpanRecoverySource_1_1Range.html',1,'inet::lowpan::LowpanRecoverySource::Range']]],
-  ['reader_1',['Reader',['../structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Reader.html',1,'inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::Reader'],['../structinet_1_1mqttsn_1_1anonymous__namespace_02MqttSnPacketSerializer_8cc_03_1_1Reader.html',1,'inet::mqttsn::anonymous_namespace{MqttSnPacketSerializer.cc}::Reader']]],
-  ['record_2',['Record',['../structinet_1_1lowpan_1_1LowpanFragmentForwarding_1_1Record.html',1,'inet::lowpan::LowpanFragmentForwarding::Record'],['../structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Record.html',1,'inet::lowpan::LowpanSelectiveRecovery::Record']]],
-  ['region_3',['Region',['../structinet_1_1Ieee802154InformationElements_1_1Region.html',1,'inet::Ieee802154InformationElements']]],
-  ['registration_4',['Registration',['../structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html',1,'inet::lowpan::LowpanIpv6NeighbourDiscovery']]],
-  ['registrationcopy_5',['RegistrationCopy',['../structinet_1_1lowpan_1_1LowpanHostRegistration_1_1RegistrationCopy.html',1,'inet::lowpan::LowpanHostRegistration']]],
-  ['result_6',['Result',['../structinet_1_1lowpan_1_1LowpanDispatchPrefix_1_1Result.html',1,'inet::lowpan::LowpanDispatchPrefix::Result'],['../structinet_1_1lowpan_1_1LowpanNhcCodec_1_1Result.html',1,'inet::lowpan::LowpanNhcCodec::Result'],['../structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Result.html',1,'inet::lowpan::LowpanReassemblyTable::Result'],['../structinet_1_1physicallayer_1_1Ieee802154EnergyObservation_1_1Result.html',1,'inet::physicallayer::Ieee802154EnergyObservation::Result']]],
-  ['reverse_7',['Reverse',['../structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Reverse.html',1,'inet::lowpan::LowpanSelectiveRecovery']]],
-  ['router_8',['Router',['../structinet_1_1lowpan_1_1LowpanHostRegistration_1_1Router.html',1,'inet::lowpan::LowpanHostRegistration']]]
+  ['panconflictnotification_0',['PanConflictNotification',['../structinet_1_1Ieee802154CommandCodec_1_1PanConflictNotification.html',1,'inet::Ieee802154CommandCodec']]],
+  ['parentchange_1',['ParentChange',['../structinet_1_1rpl_1_1ParentChange.html',1,'inet::rpl']]],
+  ['path_2',['Path',['../structinet_1_1lowpan_1_1LowpanFragmentForwarding_1_1Path.html',1,'inet::lowpan::LowpanFragmentForwarding::Path'],['../structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Path.html',1,'inet::lowpan::LowpanSelectiveRecovery::Path'],['../structinet_1_1rpl_1_1Rpl_1_1Path.html',1,'inet::rpl::Rpl::Path']]],
+  ['pathmtudiscovery_3',['PathMtuDiscovery',['../structinet_1_1dtls_1_1DtlsAssociation_1_1PathMtuDiscovery.html',1,'inet::dtls::DtlsAssociation']]],
+  ['payload_4',['Payload',['../structinet_1_1Ieee802154InformationElements_1_1Payload.html',1,'inet::Ieee802154InformationElements']]],
+  ['peer_5',['Peer',['../structinet_1_1lowpan_1_1LowpanLinkDomain_1_1Peer.html',1,'inet::lowpan::LowpanLinkDomain::Peer'],['../structinet_1_1lowpan_1_1LowpanNativeLinkDomain_1_1Peer.html',1,'inet::lowpan::LowpanNativeLinkDomain::Peer'],['../structinet_1_1mqttsn_1_1MqttSnGateway_1_1Peer.html',1,'inet::mqttsn::MqttSnGateway::Peer']]],
+  ['pending_6',['Pending',['../structinet_1_1lowpan_1_1LowpanRegistrationRelay_1_1Pending.html',1,'inet::lowpan::LowpanRegistrationRelay::Pending'],['../structinet_1_1rpl_1_1Rpl_1_1Pending.html',1,'inet::rpl::Rpl::Pending']]],
+  ['pendingpacket_7',['PendingPacket',['../structinet_1_1dtls_1_1DtlsAssociation_1_1PendingPacket.html',1,'inet::dtls::DtlsAssociation']]],
+  ['portdata_8',['PortData',['../classinet_1_1lorawan_1_1PortData.html',1,'inet::lorawan']]],
+  ['preferences_9',['Preferences',['../structinet_1_1tls_1_1TlsHandshakeParameters_1_1Preferences.html',1,'inet::tls::TlsHandshakeParameters']]],
+  ['prefix_10',['Prefix',['../structinet_1_1lowpan_1_1LowpanRplCodec_1_1Prefix.html',1,'inet::lowpan::LowpanRplCodec']]],
+  ['prevalidationattempt_11',['PrevalidationAttempt',['../structinet_1_1dtls_1_1Dtls_1_1PrevalidationAttempt.html',1,'inet::dtls::Dtls']]]
 ];

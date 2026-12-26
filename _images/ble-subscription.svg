@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="438" viewBox="0 0 800 438" role="img" aria-labelledby="title desc">
+  <title id="title">How the bike computer and espresso machine subscribe</title>
+  <desc id="desc">The sensor advertises, the central initiates a connection, and both exchange discovery messages. The central writes one to descriptor 4. After the write response, notifications carry measurements from value handle 3.</desc>
+  <style>
+    text{font:16px 'DejaVu Sans',sans-serif;fill:#233c54;text-anchor:middle}
+    .strong{font-weight:bold}.sensor{fill:#00665f}.client{fill:#24579b}
+    .tx{stroke-width:2.5;stroke:#007b70;marker-end:url(#green)}
+    .rx{stroke-width:2.5;stroke:#356aae;marker-end:url(#blue)}
+  </style>
+  <defs>
+    <marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#007b70"/></marker>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#356aae"/></marker>
+  </defs>
+  <rect width="800" height="438" fill="#f6f9fc" rx="14"/>
+  <rect x="18" y="12" width="254" height="64" rx="9" fill="#d9f2ee"/>
+  <rect x="528" y="12" width="254" height="64" rx="9" fill="#deeafa"/>
+  <text x="145" y="38" class="strong sensor">Peripheral</text><text x="145" y="61">Crank sensor or scale</text>
+  <text x="655" y="38" class="strong client">Central</text><text x="655" y="61">Computer or machine</text>
+  <path d="M145 76V414M655 76V414" stroke="#90a4b3" stroke-dasharray="5 4"/>
+  <text x="400" y="105" class="sensor">Advertise on channel 37</text>
+  <path d="M145 117H652" class="tx"/>
+  <text x="400" y="148" class="client">Request a connection</text>
+  <path d="M655 160H148" class="rx"/>
+  <rect x="115" y="183" width="570" height="64" fill="#e1eaf1" rx="8"/>
+  <text x="400" y="208" class="strong">Discover the service, value and descriptor</text>
+  <text x="400" y="232">Three request and response pairs</text>
+  <text x="400" y="279" class="client">Enable notifications · write 1 to handle 4</text>
+  <path d="M655 291H148" class="rx"/>
+  <text x="400" y="322" class="sensor">Write response</text>
+  <path d="M145 334H652" class="tx"/>
+  <text x="400" y="375" class="strong sensor">Notify · value at handle 3</text>
+  <path d="M145 387H652" class="tx"/>
+  <text x="400" y="417">Repeat for each new reading</text>
+</svg>

@@ -9,6 +9,7 @@ var structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration =
     [ "lifetimeMinutes", "structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html#ad86b3bb1c6e48c624794d841c4344a27", null ],
     [ "owner", "structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html#a8337fa24892f6e56a7ea51b58f6fb96d", null ],
     [ "peerSource", "structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html#a7fabafbdcebbe3602d3620eef3b5118b", null ],
+    [ "proxyRefresh", "structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html#a1caa4480a4d17cee85ce639984b71058", null ],
     [ "replySource", "structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html#a6271a5b17151e4d294fdb114bd28a1ec", null ],
     [ "validUntil", "structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html#a0f2d35b837ab59f69f7c0af49849fd83", null ]
 ];

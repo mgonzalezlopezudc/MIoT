@@ -67,7 +67,7 @@
     <span class="mdl-chip__text">class</span>
 </span><div style="clear: both;"/>
 
-<p>One complete MQTT 3.1.1 control packet, including its opaque binary payload.</p>
+<p>One complete control packet. Local publication metadata is never serialized.</p>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>
@@ -131,6 +131,33 @@
    <tr class="local">
       <td>cleanSession</td>
       <td>bool</td>
+      <td>
+<p>Clean Start at level 5</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>properties</td>
+      <td>MqttProperty[]</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>expiresAt</td>
+      <td>simtime_t</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>receivedAt</td>
+      <td>simtime_t</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>sharedFilter</td>
+      <td>string</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>publisherId</td>
+      <td>string</td>
       <td></td>
    </tr>
    <tr class="local">
@@ -220,7 +247,7 @@
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
-<span style="color: #a9a9a9; font-style: italic; ">// One complete MQTT 3.1.1 control packet, including its opaque binary payload.
+<span style="color: #a9a9a9; font-style: italic; ">// One complete control packet. Local publication metadata is never serialized.
 </span><span style="color: #8b0000; font-weight: bold; ">class</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MqttPacket</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">FieldsChunk</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@enum</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">MqttPacketType</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #1a1a1a; ">PINGREQ</span><span style="color: #1a1a1a; font-style: italic; ">;
@@ -231,7 +258,12 @@
     </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">protocolName</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;MQTT&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">protocolLevel</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">clientIdentifier</span><span style="color: #1a1a1a; font-style: italic; ">;
-    </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">cleanSession</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">cleanSession</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Clean Start at level 5
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #1a1a1a; ">MqttProperty</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">properties</span><span style="color: #1a1a1a; font-style: italic; ">[];
+    </span><span style="color: #00008b; font-weight: bold; ">simtime_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">expiresAt</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@packetData</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">) = -</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">simtime_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">receivedAt</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@packetData</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">) = -</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sharedFilter</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@packetData</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">publisherId</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@packetData</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">keepAlive</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// seconds, unsigned 16-bit wire value
 </span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">will</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">willQos</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;

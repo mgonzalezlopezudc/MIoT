@@ -1,0 +1,779 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>BaggageNetwork</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">BaggageNetwork</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_showcases_applications_baggage">miot.showcases.applications.baggage</a></p>
+<h2 class="comptitle" style="float: left;">BaggageNetwork</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.showcases.applications.baggage.BaggageNetwork-type.png" width="801" height="293" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" title="radioMedium : ScalarRadioMedium
+[from inet] ↗
+
+Radio medium model that uses scalar representation for signal power.
+
+Source:
+radioMedium: ScalarRadioMedium {
+    @display(&quot;p=72,50;is=s&quot;);
+}" alt="radioMedium : ScalarRadioMedium
+[from inet] ↗
+
+Radio medium model that uses scalar representation for signal power.
+
+Source:
+radioMedium: ScalarRadioMedium {
+    @display(&quot;p=72,50;is=s&quot;);
+}" coords="7,65,100,110">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="scene : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+scene: SceneCanvasVisualizer {
+    @display(&quot;p=1015,50;is=s&quot;);
+}" alt="scene : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+scene: SceneCanvasVisualizer {
+    @display(&quot;p=1015,50;is=s&quot;);
+}" coords="711,63,750,112">
+<area shape="rect" href="miot.showcases.applications.BleEndpoint.html" title="tag[6] : BleEndpoint
+
+Sensor and client share the packet radio, controller and host interface.
+
+Source:
+tag[6]: BleEndpoint {
+    @display(&quot;p=121,215;i=miot/beacon;is=s&quot;);
+}" alt="tag[6] : BleEndpoint
+
+Sensor and client share the packet radio, controller and host interface.
+
+Source:
+tag[6]: BleEndpoint {
+    @display(&quot;p=121,215;i=miot/beacon;is=s&quot;);
+}" coords="68,182,108,231">
+<area shape="rect" href="miot.showcases.applications.BleEndpoint.html" title="reader : BleEndpoint
+
+Sensor and client share the packet radio, controller and host interface.
+
+Source:
+reader: BleEndpoint {
+    @display(&quot;p=529,95;i=miot/gateway&quot;);
+}" alt="reader : BleEndpoint
+
+Sensor and client share the packet radio, controller and host interface.
+
+Source:
+reader: BleEndpoint {
+    @display(&quot;p=529,95;i=miot/gateway&quot;);
+}" coords="359,88,405,153">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.showcases.applications.baggage.BaggageNetwork-usage.png" width="481" height="114" usemap="#miot.showcases.applications.baggage.BaggageNetwork-usage"/>
+<map id="miot.showcases.applications.baggage.BaggageNetwork-usage" name="miot.showcases.applications.baggage.BaggageNetwork-usage">
+<area shape="rect" id="node1" href="miot.showcases.applications.baggage.BaggageNetwork.html" target="_parent" title="Network BaggageNetwork" alt="" coords="210,6,344,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" target="_parent" title="Simple Module SceneCanvasVisualizer [from inet] ↗" alt="" coords="6,81,178,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" target="_parent" title="Compound Module ScalarRadioMedium [from inet] ↗" alt="" coords="201,81,353,109"/>
+<area shape="rect" id="node4" href="miot.showcases.applications.BleEndpoint.html" target="_parent" title="Compound Module BleEndpoint" alt="" coords="377,81,476,109"/>
+</map>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=1110,345,#F6FAFC</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.physicallayer.wireless.common.medium.ScalarRadioMedium [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p>Module path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p>Module path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.physicalEnvironmentModule</td>
+      <td>string</td>
+      <td>"physicalEnvironment"</td>
+      <td>
+<p>The physical environment module, refers to a top-level submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.networkNodeVisualizerModule</td>
+      <td>string</td>
+      <td>"^.networkNodeVisualizer"</td>
+      <td>
+<p>The network node visualizer, refers to a sibling submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.axisLength</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Length of x, y, and z axes, no axis by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.animationSpeed</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Always active animation speed independent of any visualization, the value must be in the range (0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.sceneMinX</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of x coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.sceneMinY</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of y coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.sceneMinZ</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of z coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.sceneMaxX</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of x coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.sceneMaxY</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of y coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.sceneMaxZ</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of z coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.zIndex</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Determines the drawing order of figures relative to other visualizers</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.viewAngle</td>
+      <td>string</td>
+      <td>"x right y down z out"</td>
+      <td>
+<p>View angle is either</p>
+  <ul><li>a valid combination of the words: x, y, z, left/right, up/down, in/out or</li>
+  <li>one of isometric, isometricN (where 0 &lt;= N &lt; 48)</li>
+  <li>3 rotation angles and leftHanded/rightHanded</li></ul>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.viewScale</td>
+      <td>string</td>
+      <td>"1 1"</td>
+      <td>
+<p>The 2D scale is applied after the view projection</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.viewTranslation</td>
+      <td>string</td>
+      <td>"0 0"</td>
+      <td>
+<p>The 2D translation is applied after the view projection</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">scene</a>.descriptionFigure</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>If not empty, it should be the name of a text figure; it will display the active configuration's description</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.address</td>
+      <td>int</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.filterAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>0 accepts any public peer</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.filterDuplicates</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.chSel</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.firstAdvertisement</td>
+      <td>double</td>
+      <td>10ms</td>
+      <td>
+-1s draws a random phase
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.advertisingInterval</td>
+      <td>double</td>
+      <td>100ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.threeChannels</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.fixedDelay</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>negative selects random advDelay</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.localName</td>
+      <td>string</td>
+      <td>"MI"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanChannel</td>
+      <td>int</td>
+      <td>37</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanStart</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanWindow</td>
+      <td>double</td>
+      <td>20ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanInterval</td>
+      <td>double</td>
+      <td>40ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.retuneTime</td>
+      <td>double</td>
+      <td>40us</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.turnaround</td>
+      <td>double</td>
+      <td>40us</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.intervalUnits</td>
+      <td>int</td>
+      <td>24</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.timeoutUnits</td>
+      <td>int</td>
+      <td>50</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.latency</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.channelMap</td>
+      <td>int</td>
+      <td>137438953471</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.clockPpm</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.queueCapacity</td>
+      <td>int</td>
+      <td>8</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.rawAdvertisement</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Controlled peer and channel inputs for reproducible experiments</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.requestAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.dropConnect</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.dropEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.crcEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.fullEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.blackoutFrom</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.restoreEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">tag</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.packetErrorRate</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.address</td>
+      <td>int</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.filterAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>0 accepts any public peer</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.filterDuplicates</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.chSel</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.firstAdvertisement</td>
+      <td>double</td>
+      <td>10ms</td>
+      <td>
+-1s draws a random phase
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.advertisingInterval</td>
+      <td>double</td>
+      <td>100ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.threeChannels</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.fixedDelay</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>negative selects random advDelay</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.localName</td>
+      <td>string</td>
+      <td>"MI"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanChannel</td>
+      <td>int</td>
+      <td>37</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanStart</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanWindow</td>
+      <td>double</td>
+      <td>20ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanInterval</td>
+      <td>double</td>
+      <td>40ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.retuneTime</td>
+      <td>double</td>
+      <td>40us</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.turnaround</td>
+      <td>double</td>
+      <td>40us</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.intervalUnits</td>
+      <td>int</td>
+      <td>24</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.timeoutUnits</td>
+      <td>int</td>
+      <td>50</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.latency</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.channelMap</td>
+      <td>int</td>
+      <td>137438953471</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.clockPpm</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.queueCapacity</td>
+      <td>int</td>
+      <td>8</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.rawAdvertisement</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Controlled peer and channel inputs for reproducible experiments</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.requestAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.dropConnect</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.dropEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.crcEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.fullEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.blackoutFrom</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.restoreEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.BleEndpoint" href="miot.showcases.applications.BleEndpoint.html">reader</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.packetErrorRate</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">BaggageNetwork</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1110,345,#F6FAFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">belt</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">82</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">163</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">946</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">107</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">18</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">D9E5EC</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">7492</span><span style="color: #1a1a1a; ">A6</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">axis</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">97</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">215</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">1008</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">215</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineStyle</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">dashed</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">7492</span><span style="color: #1a1a1a; ">A6</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">endArrowhead</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">barbed</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">gate</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">500</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">144</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">58</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">145</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E2F8EE</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">37</span><span style="color: #1a1a1a; ">A688</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">title</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">580</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">284</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Tag reader at 26 m&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">color</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">237</span><span style="color: #1a1a1a; ">B86</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">Arial</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">12</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">bold</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScalarRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=72,50;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">scene</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SceneCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=1015,50;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">tag</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">BleEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=121,215;i=miot/beacon;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">reader</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=529,95;i=miot/gateway&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+}
+</span></pre>
+File: <a href="showcases-applications-baggage-BaggageNetwork.ned.html">showcases/applications/baggage/BaggageNetwork.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

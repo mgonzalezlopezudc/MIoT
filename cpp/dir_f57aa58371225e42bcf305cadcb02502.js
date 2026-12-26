@@ -58,6 +58,8 @@ var dir_f57aa58371225e42bcf305cadcb02502 =
     [ "Ieee802154SuperframeController.h", "Ieee802154SuperframeController_8h.html", "Ieee802154SuperframeController_8h" ],
     [ "Ieee802154SuperframeTiming.cc", "Ieee802154SuperframeTiming_8cc.html", null ],
     [ "Ieee802154SuperframeTiming.h", "Ieee802154SuperframeTiming_8h.html", "Ieee802154SuperframeTiming_8h" ],
+    [ "Ieee802154Tsch.cc", "Ieee802154Tsch_8cc.html", "Ieee802154Tsch_8cc" ],
+    [ "Ieee802154Tsch.h", "Ieee802154Tsch_8h.html", "Ieee802154Tsch_8h" ],
     [ "Ieee802154UnslottedAccess.cc", "Ieee802154UnslottedAccess_8cc.html", "Ieee802154UnslottedAccess_8cc" ],
     [ "Ieee802154UnslottedAccess.h", "Ieee802154UnslottedAccess_8h.html", "Ieee802154UnslottedAccess_8h" ],
     [ "MiotFrameDissector.cc", "MiotFrameDissector_8cc.html", "MiotFrameDissector_8cc" ]

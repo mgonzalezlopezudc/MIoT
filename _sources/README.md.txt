@@ -12,13 +12,21 @@ published reading from a sensor through a gateway to a subscriber.
 ## Play the application showcases
 
 Open <a href="showcases/applications/replay/index.html">the interactive gallery</a>
-or launch `showcases/applications/replay/index.html` locally to play all ten
+or launch `showcases/applications/replay/index.html` locally to play all 13
 animated comparisons offline.
 Watch a stadium change colour, follow a drone across a farm or race a
 radio message against a moving conveyor. Select **Key moment** to pause
 both runs where the outcomes begin to differ. The
 [experiment guide](showcases/applications/index.rst) explains how to reproduce
-all 20 runs.
+all 26 runs.
+
+For **Bluetooth LE**, follow a <a href="showcases/applications/replay/index.html#cadence">bike computer</a>
+through a sprint, <a href="showcases/applications/replay/index.html#espresso">stop an espresso shot by weight</a>
+or <a href="showcases/applications/replay/index.html#baggage">identify bags on a moving belt</a>.
+
+In [LoRaWAN in the field](showcases/lorawan/doc/index.rst), investigate a
+possible leak, a refrigerator alarm and a morning waste collection route.
+Open `showcases/lorawan/replay/index.html` to compare all three pairs offline.
 
 ## Explore the models
 
@@ -31,8 +39,7 @@ On the radio, **IEEE 802.15.4** decides when a device may transmit.
 frames. To measure the cost of protecting a CoAP exchange, enable
 modeled **DTLS**.
 
-Each directory below contains a network description and runnable
-configurations.
+Choose an example to see its network, configuration and measurements.
 
 | What would you like to measure? | Example |
 | --- | --- |
@@ -40,9 +47,16 @@ configurations.
 | What does the first read spend on setup? | [CoAP over modeled DTLS](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/coapdtls) |
 | How large a sample fits after a change of path? | [DTLS 1.2 and 1.3](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/dtls) |
 | Which publications reach a returning subscriber? | [MQTT over TCP](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/mqtt) |
+| Can a reading expire while its subscription survives? | [MQTT 5.0 over TCP](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/mqtt5/) |
+| When can a server manage a sleeping device? | [LwM2M over CoAP](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/lwm2m/) |
 | Who keeps a command for a sleeping sensor? | [MQTT-SN and the gateway](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/mqttsn) |
 | How many frames carry one IPv6 datagram? | [6LoWPAN on one or two radio networks](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/lowpan) |
+| How can two radio transmissions deliver just one sample? | [Bluetooth LE discovery and subscription](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/ble/) |
+| Can a gateway reply before the sensor falls asleep? | [LoRaWAN Class A receive windows](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/lorawan/) |
 | When can a coordinator reply to a device? | [IEEE 802.15.4 polling and reserved slots](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/wireless/ieee802154managed) |
+| How long does a failed parent interrupt collection? | [RPL routing and repair](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/rpl/) |
+| Which channel carries the retry? | [Time Slotted Channel Hopping](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/wireless/tsch/) |
+| How does scheduling affect delivery deadlines? | [6TiSCH](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/sixtisch/), [enrollment](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/sixtisch/join.md) and [interference](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/sixtisch/comparison.md) |
 
 ## Build on Linux
 
@@ -115,10 +129,16 @@ You can also [build the full documentation locally](https://github.com/mgonzalez
 
 ## Verify the build
 
-From the repository root, `make check` runs 20 simulations and checks
-delivery and association counters. For the sixteen DTLS scenarios, choose a
-new output directory. To run individual OMNeT++ fixtures, build debug MIoT
-and debug INET first.
+See [test status and open findings](https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/STATUS.md) for what the checks
+establish. Every new or changed test needs an [independent black-box
+review](https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/quality/README.md#review-a-change). [Enable the pre-push
+hook](https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/quality/README.md#before-pushing) once per clone. Run
+`make check-python` to validate the register without building the simulator.
+
+From the repository root, `make check` validates the register, then runs 20
+simulations and checks delivery and association counters.
+Choose a new output directory for the sixteen DTLS scenarios. Build debug
+MIoT and INET before running individual OMNeT++ fixtures.
 
 ```bash
 out=$(mktemp -d)
@@ -129,16 +149,43 @@ tests/run-test tests/protocol/mqtt/MqttConnect.test tests/unit/LowpanNativeFrame
 ```
 
 Run the [36 selected integration fixtures](https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/integration-tests.txt)
-from the repository root with `xargs -a tests/integration-tests.txt tests/run-test`.
+from the repository root with `make check-integration` (debug by default).
 They cover the protocol interfaces, native frames, registration, selective
 recovery and path MTU changes. The repository also contains additional
 fixtures from the original branches.
 
-The fixture runner defaults to debug mode so that assertions execute. It
-requires INET's test sources and GNU patch. It prepares the protocol test
-library under `out/test-support` on first use and leaves INET untouched.
+The [fixture runner](https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/README.md) defaults to debug mode so that assertions
+execute. It needs INET's test sources and GNU patch. On first use it
+prepares the protocol test library under `out/test-support` and leaves
+INET untouched.
 The [original evidence](https://github.com/mgonzalezlopezudc/MIoT/tree/main/doc/project/evidence) records results in the source
 branches. Those results and historical paths predate this port.
+
+### Reusing compiled objects across checkouts
+
+If OMNeT++ uses ccache with Clang or GCC, give each build the same
+relative directory in its debug information. This lets ccache reuse
+unchanged objects when a fresh export or a generated test probe has a
+different absolute path. Use the option on both the first and later
+builds, with the same compiler, build mode and INET installation.
+
+```bash
+flags='-fdebug-prefix-map=$(CURDIR)=.'
+make -j4 MODE=release CFLAGS_EXTRA="$flags"
+```
+
+For a C++ fixture, build MIoT and INET in debug mode first. Pass the
+same option to the fixture's own build each time you run it.
+
+```bash
+CFLAGS_EXTRA="$flags" tests/run-test tests/unit/DtlsRecordState_1.test
+```
+
+The single quotes let Make expand `$(CURDIR)` inside each build directory.
+If you already pass extra flags, append this option to them. The first
+compilation still does the work. Compare `ccache -s` before and after a
+rerun to see the hits. Debuggers may need a source search path for these
+objects. Omit the option if you need absolute paths in debug information.
 
 ## License
 

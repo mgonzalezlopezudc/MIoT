@@ -117,6 +117,7 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a9fcb069aa0fa276be90c70cfbdf012b7" id="r_a9fcb069aa0fa276be90c70cfbdf012b7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9fcb069aa0fa276be90c70cfbdf012b7">payloadLimit</a> (bool broadcast) const</td></tr>
 <tr class="memitem:ad6ec57ac0d48661314ab22a2fcb6c473" id="r_ad6ec57ac0d48661314ab22a2fcb6c473"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad6ec57ac0d48661314ab22a2fcb6c473">initialize</a> (int stage) override</td></tr>
 <tr class="memitem:ab6ecbace8ce16490339f2e1b62a9bbe8" id="r_ab6ecbace8ce16490339f2e1b62a9bbe8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6ecbace8ce16490339f2e1b62a9bbe8">configureNetworkInterface</a> () override</td></tr>
 <tr class="memitem:a990469d242f1113f3f8d3bb8da1bb32e" id="r_a990469d242f1113f3f8d3bb8da1bb32e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a990469d242f1113f3f8d3bb8da1bb32e">handleUpperPacket</a> (Packet *packet) override</td></tr>
@@ -133,6 +134,8 @@ Protected Member Functions</h2></td></tr>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a0891475555696532bdf33bf4aabdc207" id="r_a0891475555696532bdf33bf4aabdc207"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeLinkDomain.html">LowpanNativeLinkDomain</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0891475555696532bdf33bf4aabdc207">domain</a> = nullptr</td></tr>
 <tr class="memitem:aa258e6cb530d71fee1a0d52b6d030b5b" id="r_aa258e6cb530d71fee1a0d52b6d030b5b"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa258e6cb530d71fee1a0d52b6d030b5b">maxLifetime</a></td></tr>
+<tr class="memitem:a74b247e0cc3c24239eb1a3b6b8706f91" id="r_a74b247e0cc3c24239eb1a3b6b8706f91"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74b247e0cc3c24239eb1a3b6b8706f91">tsch</a> = false</td></tr>
+<tr class="memitem:af4fee05bc02e1ab12837fce3aa82af4d" id="r_af4fee05bc02e1ab12837fce3aa82af4d"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4fee05bc02e1ab12837fce3aa82af4d">tschKey</a> = 0</td></tr>
 <tr class="memitem:a86c9189433789eb0e4466cc3dcfcab1b" id="r_a86c9189433789eb0e4466cc3dcfcab1b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86c9189433789eb0e4466cc3dcfcab1b">completing</a> = false</td></tr>
 <tr class="memitem:ad89be8fa8220f9c5046e1df47e93aea4" id="r_ad89be8fa8220f9c5046e1df47e93aea4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad89be8fa8220f9c5046e1df47e93aea4">draining</a> = false</td></tr>
 <tr class="memitem:ac3d9ec55812fb14ecc0ac8946a798f5c" id="r_ac3d9ec55812fb14ecc0ac8946a798f5c"><td class="memItemLeft" align="right" valign="top">queueing::ActivePacketSourceRef&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3d9ec55812fb14ecc0ac8946a798f5c">completionProducer</a></td></tr>
@@ -511,6 +514,31 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a9fcb069aa0fa276be90c70cfbdf012b7" name="a9fcb069aa0fa276be90c70cfbdf012b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9fcb069aa0fa276be90c70cfbdf012b7">&#9670;&#160;</a></span>payloadLimit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int inet::lowpan::LowpanNativeMacBase::payloadLimit </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>broadcast</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af9f716a794b6769777000d02a407ae05" name="af9f716a794b6769777000d02a407ae05"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af9f716a794b6769777000d02a407ae05">&#9670;&#160;</a></span>prepareTransmission()</h2>
 
@@ -692,6 +720,50 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">simtime_t inet::lowpan::LowpanNativeMacBase::maxLifetime</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a74b247e0cc3c24239eb1a3b6b8706f91" name="a74b247e0cc3c24239eb1a3b6b8706f91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a74b247e0cc3c24239eb1a3b6b8706f91">&#9670;&#160;</a></span>tsch</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::lowpan::LowpanNativeMacBase::tsch = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af4fee05bc02e1ab12837fce3aa82af4d" name="af4fee05bc02e1ab12837fce3aa82af4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4fee05bc02e1ab12837fce3aa82af4d">&#9670;&#160;</a></span>tschKey</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t inet::lowpan::LowpanNativeMacBase::tschKey = 0</td>
         </tr>
       </table>
   </td>

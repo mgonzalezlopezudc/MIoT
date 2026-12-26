@@ -111,6 +111,8 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a7e6b64b3c17b1eb283385d3d6d2bb592" id="r_a7e6b64b3c17b1eb283385d3d6d2bb592"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e6b64b3c17b1eb283385d3d6d2bb592">~LowpanIpv6NeighbourDiscovery</a> ()</td></tr>
+<tr class="memitem:a5db9ec28a32fc7acdab4c826af7126e5" id="r_a5db9ec28a32fc7acdab4c826af7126e5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5db9ec28a32fc7acdab4c826af7126e5">leafResult</a> (const Ipv6Address &amp;target, uint8_t tid, uint8_t rplStatus, bool cleanup)</td></tr>
+<tr class="memitem:a0aa560955b874589f8253fc0baa567db" id="r_a0aa560955b874589f8253fc0baa567db"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0aa560955b874589f8253fc0baa567db">proxyLeaf</a> (const Ipv6Address &amp;target, const std::vector&lt; uint8_t &gt; &amp;rovr, uint8_t tid, int lifetimeMinutes)</td></tr>
 <tr class="memitem:aa339d4347a97b13846c493e6bd49277a" id="r_aa339d4347a97b13846c493e6bd49277a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa339d4347a97b13846c493e6bd49277a">isNativeSourceUsable</a> (NetworkInterface *interface, const Ipv6Address &amp;address) const</td></tr>
 <tr class="memitem:af77674bbfaf8bea9d0b460f341c67fa3" id="r_af77674bbfaf8bea9d0b460f341c67fa3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af77674bbfaf8bea9d0b460f341c67fa3">usesNativeHostRegistration</a> () const</td></tr>
 <tr class="memitem:a257af5a79e7106ff94dfb53574212dac" id="r_a257af5a79e7106ff94dfb53574212dac"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a257af5a79e7106ff94dfb53574212dac">getNumNativeHostRegistrationHistories</a> () const</td></tr>
@@ -150,6 +152,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a7029c193a3d5eebabb0d23bb40230a9a" id="r_a7029c193a3d5eebabb0d23bb40230a9a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7029c193a3d5eebabb0d23bb40230a9a">hasAuthorityExtendedCapability</a> () const</td></tr>
 <tr class="memitem:a2ffae942cf2e9ce10226c67149c48528" id="r_a2ffae942cf2e9ce10226c67149c48528"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ffae942cf2e9ce10226c67149c48528">appendCapabilities</a> (Ipv6NdOptions &amp;options, Ipv6NdMessage &amp;message, bool solicitation, bool authorityExtended=false) const</td></tr>
 <tr class="memitem:ac39311c4f37fa5ec01cce4960dc023bb" id="r_ac39311c4f37fa5ec01cce4960dc023bb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac39311c4f37fa5ec01cce4960dc023bb">readCapabilities</a> (const Ipv6NdOptions &amp;options, bool solicitation, int &amp;flags) const</td></tr>
+<tr class="memitem:aabc3372f48a374d8bcc7d11475a24240" id="r_aabc3372f48a374d8bcc7d11475a24240"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabc3372f48a374d8bcc7d11475a24240">completeRegistration</a> (const <a class="el" href="#a20ae9ec174d8807e7878b027ab713643">RegistrationKey</a> &amp;key, const <a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html">Registration</a> &amp;requested, const Ipv6NdOption &amp;aro, int status, const Ipv6Address &amp;routerAddress)</td></tr>
 <tr class="memitem:a669bc9a807b4ac56673ab97595386873" id="r_a669bc9a807b4ac56673ab97595386873"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a669bc9a807b4ac56673ab97595386873">sendRegistrationAdvertisement</a> (const <a class="el" href="#a20ae9ec174d8807e7878b027ab713643">RegistrationKey</a> &amp;key, const <a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html">Registration</a> &amp;requested, const Ipv6NdOption &amp;aro, int status, const Ipv6Address &amp;routerAddress, bool solicited=true)</td></tr>
 <tr class="memitem:aa5a82be5c9248753d8ca584c8bb19825" id="r_aa5a82be5c9248753d8ca584c8bb19825"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5a82be5c9248753d8ca584c8bb19825">readNativeSource</a> (const Packet *packet, const Ipv6NdOptions &amp;options, <a class="el" href="classinet_1_1lowpan_1_1LowpanNativeLinkDomain.html">LowpanNativeLinkDomain</a> *domain, <a class="el" href="classinet_1_1LowpanAddress.html">LowpanAddress</a> &amp;address) const</td></tr>
 <tr class="memitem:a8a625c13aa35a28f13a116360203e51b" id="r_a8a625c13aa35a28f13a116360203e51b"><td class="memItemLeft" align="right" valign="top">Ipv6NdOption *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a625c13aa35a28f13a116360203e51b">createNativeLinkOption</a> (const <a class="el" href="classinet_1_1LowpanAddress.html">LowpanAddress</a> &amp;address) const</td></tr>
@@ -174,6 +177,8 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a21cbf7b23b1e6a55d018c40f38f0f819" id="r_a21cbf7b23b1e6a55d018c40f38f0f819"><td class="memItemLeft" align="right" valign="top">std::map&lt; <a class="el" href="#a20ae9ec174d8807e7878b027ab713643">RegistrationKey</a>, <a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html">Registration</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21cbf7b23b1e6a55d018c40f38f0f819">registrations</a></td></tr>
 <tr class="memitem:a363ac2ff869a528d68d7c184e2f449ee" id="r_a363ac2ff869a528d68d7c184e2f449ee"><td class="memItemLeft" align="right" valign="top">std::map&lt; <a class="el" href="#a20ae9ec174d8807e7878b027ab713643">RegistrationKey</a>, <a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html">Registration</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a363ac2ff869a528d68d7c184e2f449ee">registrationRemovals</a></td></tr>
 <tr class="memitem:af55d75b8e4c2d8c26e8e483027783a76" id="r_af55d75b8e4c2d8c26e8e483027783a76"><td class="memItemLeft" align="right" valign="top">std::map&lt; <a class="el" href="#a20ae9ec174d8807e7878b027ab713643">RegistrationKey</a>, <a class="el" href="structinet_1_1lowpan_1_1LowpanRegistrationInfo.html">LowpanRegistrationInfo</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af55d75b8e4c2d8c26e8e483027783a76">registrationTransactions</a></td></tr>
+<tr class="memitem:adc385693d2c46af2a92f53d948e37c1a" id="r_adc385693d2c46af2a92f53d948e37c1a"><td class="memItemLeft" align="right" valign="top">std::map&lt; <a class="el" href="#a20ae9ec174d8807e7878b027ab713643">RegistrationKey</a>, <a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html">Registration</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc385693d2c46af2a92f53d948e37c1a">pendingLeaves</a></td></tr>
+<tr class="memitem:a0f0a1443fbba94ac8c3765e32ae9583b" id="r_a0f0a1443fbba94ac8c3765e32ae9583b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f0a1443fbba94ac8c3765e32ae9583b">rplRegistration</a> = false</td></tr>
 <tr class="memitem:a5bdd2e370e059f472058f7f89723087c" id="r_a5bdd2e370e059f472058f7f89723087c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bdd2e370e059f472058f7f89723087c">registrationRouter</a> = false</td></tr>
 <tr class="memitem:a83e9fd8f0773ac63f5d454b38be83ff8" id="r_a83e9fd8f0773ac63f5d454b38be83ff8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83e9fd8f0773ac63f5d454b38be83ff8">extendedRegistration</a> = false</td></tr>
 <tr class="memitem:af3321f8dca5a8d0aed0e92b1b0ad1489" id="r_af3321f8dca5a8d0aed0e92b1b0ad1489"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3321f8dca5a8d0aed0e92b1b0ad1489">maxRegistrationLocations</a> = 4</td></tr>
@@ -473,6 +478,50 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="aabc3372f48a374d8bcc7d11475a24240" name="aabc3372f48a374d8bcc7d11475a24240"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabc3372f48a374d8bcc7d11475a24240">&#9670;&#160;</a></span>completeRegistration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::lowpan::LowpanIpv6NeighbourDiscovery::completeRegistration </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a20ae9ec174d8807e7878b027ab713643">RegistrationKey</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html">Registration</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>requested</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Ipv6NdOption &amp;</td>          <td class="paramname"><span class="paramname"><em>aro</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>status</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Ipv6Address &amp;</td>          <td class="paramname"><span class="paramname"><em>routerAddress</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a0b952e1ba5d451240dd35c299fa1e7d6" name="a0b952e1ba5d451240dd35c299fa1e7d6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0b952e1ba5d451240dd35c299fa1e7d6">&#9670;&#160;</a></span>createAndSendRaPacket()</h2>
 
@@ -719,6 +768,37 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a5db9ec28a32fc7acdab4c826af7126e5" name="a5db9ec28a32fc7acdab4c826af7126e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5db9ec28a32fc7acdab4c826af7126e5">&#9670;&#160;</a></span>leafResult()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::lowpan::LowpanIpv6NeighbourDiscovery::leafResult </td>
+          <td>(</td>
+          <td class="paramtype">const Ipv6Address &amp;</td>          <td class="paramname"><span class="paramname"><em>target</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>tid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>rplStatus</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>cleanup</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a93bc60e0120eab1792d76bd35ed7b9d7" name="a93bc60e0120eab1792d76bd35ed7b9d7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a93bc60e0120eab1792d76bd35ed7b9d7">&#9670;&#160;</a></span>notifyNativeMoved()</h2>
 
@@ -949,6 +1029,37 @@ Friends</h2></td></tr>
 <span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
   </tr>
 </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0aa560955b874589f8253fc0baa567db" name="a0aa560955b874589f8253fc0baa567db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0aa560955b874589f8253fc0baa567db">&#9670;&#160;</a></span>proxyLeaf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t inet::lowpan::LowpanIpv6NeighbourDiscovery::proxyLeaf </td>
+          <td>(</td>
+          <td class="paramtype">const Ipv6Address &amp;</td>          <td class="paramname"><span class="paramname"><em>target</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>rovr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>tid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>lifetimeMinutes</em></span>&#160;)</td>
+        </tr>
+      </table>
 </div><div class="memdoc">
 
 </div>
@@ -1912,6 +2023,28 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="adc385693d2c46af2a92f53d948e37c1a" name="adc385693d2c46af2a92f53d948e37c1a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adc385693d2c46af2a92f53d948e37c1a">&#9670;&#160;</a></span>pendingLeaves</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;<a class="el" href="#a20ae9ec174d8807e7878b027ab713643">RegistrationKey</a>, <a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery_1_1Registration.html">Registration</a>&gt; inet::lowpan::LowpanIpv6NeighbourDiscovery::pendingLeaves</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="abbc4e1991c697fec0eeb44abcc16daf5" name="abbc4e1991c697fec0eeb44abcc16daf5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abbc4e1991c697fec0eeb44abcc16daf5">&#9670;&#160;</a></span>pendingRouterAdvertisements</h2>
 
@@ -2176,9 +2309,32 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a0f0a1443fbba94ac8c3765e32ae9583b" name="a0f0a1443fbba94ac8c3765e32ae9583b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f0a1443fbba94ac8c3765e32ae9583b">&#9670;&#160;</a></span>rplRegistration</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::lowpan::LowpanIpv6NeighbourDiscovery::rplRegistration = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>miot/linklayer/lowpan/<a class="el" href="LowpanIpv6NeighbourDiscovery_8h_source.html">LowpanIpv6NeighbourDiscovery.h</a></li>
 <li>miot/linklayer/lowpan/<a class="el" href="LowpanIpv6NeighbourDiscovery_8cc.html">LowpanIpv6NeighbourDiscovery.cc</a></li>
+<li>miot/linklayer/lowpan/<a class="el" href="LowpanRplRegistration_8cc.html">LowpanRplRegistration.cc</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

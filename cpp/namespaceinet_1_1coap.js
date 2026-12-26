@@ -69,6 +69,7 @@ var namespaceinet_1_1coap =
     [ "isCoapOptionNoCacheKey", "namespaceinet_1_1coap.html#aea506fb0067321b20e7a547cdf740762", null ],
     [ "isCoapOptionUnsafe", "namespaceinet_1_1coap.html#a246a707ba7e7d386795fe826695f4629", null ],
     [ "parseCoapDatagramBytes", "namespaceinet_1_1coap.html#a1627cb00e86131a301c375a05bbd06bd", null ],
+    [ "parseExtendedCoapDatagramBytes", "namespaceinet_1_1coap.html#a2a55743fd6ff52d1efe264d109cf008e", null ],
     [ "Register_Serializer", "namespaceinet_1_1coap.html#a49f7ebb8869eb959768f57b7eccec37f", null ],
     [ "removeCoapOptions", "namespaceinet_1_1coap.html#a913b09cbe6d92a4e6730ce74da564fa6", null ],
     [ "setCoapOptionUint", "namespaceinet_1_1coap.html#a0d5ba8d3b4f4a23fa19e07ddfeb17abb", null ],

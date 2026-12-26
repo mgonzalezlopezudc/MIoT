@@ -14,6 +14,7 @@ var classinet_1_1lowpan_1_1LowpanNativeMacBase =
     [ "isPreparedValid", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#aca41a94a7ef9c5e76e87e2d9c4666d9e", null ],
     [ "isRequestValid", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#af63cebf14de7c7585cb5e0f285aa9726", null ],
     [ "isTransmissionOperational", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a3fd5db999df41ce688dbdec128e723e6", null ],
+    [ "payloadLimit", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a9fcb069aa0fa276be90c70cfbdf012b7", null ],
     [ "prepareTransmission", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#af9f716a794b6769777000d02a407ae05", null ],
     [ "resetAfterTransmission", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a5f772bae71a0871a409df7e6e19e2fb2", null ],
     [ "startNextFrame", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#ad8bf6089054749f2540af2fc809dcb0c", null ],
@@ -21,5 +22,7 @@ var classinet_1_1lowpan_1_1LowpanNativeMacBase =
     [ "completionProducer", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#ac3d9ec55812fb14ecc0ac8946a798f5c", null ],
     [ "domain", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a0891475555696532bdf33bf4aabdc207", null ],
     [ "draining", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#ad89be8fa8220f9c5046e1df47e93aea4", null ],
-    [ "maxLifetime", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#aa258e6cb530d71fee1a0d52b6d030b5b", null ]
+    [ "maxLifetime", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#aa258e6cb530d71fee1a0d52b6d030b5b", null ],
+    [ "tsch", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a74b247e0cc3c24239eb1a3b6b8706f91", null ],
+    [ "tschKey", "classinet_1_1lowpan_1_1LowpanNativeMacBase.html#af4fee05bc02e1ab12837fce3aa82af4d", null ]
 ];

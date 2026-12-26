@@ -58,6 +58,7 @@ var classinet_1_1coap_1_1CoapEndpointBase =
     [ "markPeerReachable", "classinet_1_1coap_1_1CoapEndpointBase.html#a94e57b61f951b39bd3a42d29ff906cfe", null ],
     [ "maximumDatagramSizeChanged", "classinet_1_1coap_1_1CoapEndpointBase.html#a46cb9db7b57ed157ac1a182f881cb497", null ],
     [ "numInitStages", "classinet_1_1coap_1_1CoapEndpointBase.html#aa91c36c645ff7601c702cdfb53f780fb", null ],
+    [ "onCoapTransmission", "classinet_1_1coap_1_1CoapEndpointBase.html#a4c7685c273ae276ae674a644f7815ee8", null ],
     [ "onDeadlineTimer", "classinet_1_1coap_1_1CoapEndpointBase.html#aad3158f99e1b139ba55782d078d225c5", null ],
     [ "onDtlsSessionClosed", "classinet_1_1coap_1_1CoapEndpointBase.html#a6b2b265ef0509740b741ba0417ccfb14", null ],
     [ "onDtlsSessionClosing", "classinet_1_1coap_1_1CoapEndpointBase.html#a424a5adf5d3f3009b0f9b07f3c2a2ea2", null ],

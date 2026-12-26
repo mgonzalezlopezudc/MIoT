@@ -11,6 +11,7 @@ var classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery =
     [ "checkExtendedRegistration", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a9948a474273ec93144a2a5753ca3efa0", null ],
     [ "clearRegistrations", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#af8299a080311912cf2fe179460c4c520", null ],
     [ "clearRouterAdvertisements", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aca9422949b75e029056a995cbd633d15", null ],
+    [ "completeRegistration", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aabc3372f48a374d8bcc7d11475a24240", null ],
     [ "createAndSendRaPacket", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a0b952e1ba5d451240dd35c299fa1e7d6", null ],
     [ "createNativeLinkOption", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a8a625c13aa35a28f13a116360203e51b", null ],
     [ "createRaTimer", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a3b749534df8d0a475251d21d3852047a", null ],
@@ -21,6 +22,7 @@ var classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery =
     [ "initialize", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aa7341e0909615481e97b564d31395db9", null ],
     [ "initiateDad", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a618330e085f38fbb34421e6ef8f2303f", null ],
     [ "isNativeSourceUsable", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aa339d4347a97b13846c493e6bd49277a", null ],
+    [ "leafResult", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a5db9ec28a32fc7acdab4c826af7126e5", null ],
     [ "notifyNativeMoved", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a93bc60e0120eab1792d76bd35ed7b9d7", null ],
     [ "processIpv6Datagram", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#ad95321708360417a0380c9c5cb94ba0d", null ],
     [ "processNativeNeighbourSolicitation", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a5f6a4b136cb04b51edce6ee8bd705fc6", null ],
@@ -28,6 +30,7 @@ var classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery =
     [ "processNDMessage", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a1b4e9b6de9cc2c3e817083293e569c96", null ],
     [ "processRegistration", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a76505dd73ea9daa9c5ac165c3973dbb5", null ],
     [ "protectRemoval", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a8f6b535a1ad15ecd70bb02ae946caa08", null ],
+    [ "proxyLeaf", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a0aa560955b874589f8253fc0baa567db", null ],
     [ "pruneRegistrationTransactions", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a90dd9b07e73667e29df45667ecf4a0da", null ],
     [ "readCapabilities", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#ac39311c4f37fa5ec01cce4960dc023bb", null ],
     [ "readExtendedRegistration", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#ad69e2672e7abf1b91436cc718e12d2b8", null ],
@@ -59,6 +62,7 @@ var classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery =
     [ "maxPendingRouterAdvertisements", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a5e6897878272e1692c6c6336d0bb6d20", null ],
     [ "maxRegistrationLocations", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#af3321f8dca5a8d0aed0e92b1b0ad1489", null ],
     [ "maxRegistrations", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a852d8435da26713552e34c57b04b2321", null ],
+    [ "pendingLeaves", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#adc385693d2c46af2a92f53d948e37c1a", null ],
     [ "pendingRouterAdvertisements", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#abbc4e1991c697fec0eeb44abcc16daf5", null ],
     [ "registrationAuthority", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aa1a2563bcba9eb379ae7fde08f14a0ce", null ],
     [ "registrationExpiryTimer", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a033cf40149392f67a566d31bfc7d586d", null ],
@@ -69,5 +73,6 @@ var classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery =
     [ "registrationTransactions", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#af55d75b8e4c2d8c26e8e483027783a76", null ],
     [ "removalDelaySeconds", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aa528196d727c96fce73e55c8025ad477", null ],
     [ "routerAdvertisementNeedsAuthority", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#ad0888a9eea5137d6dd5c109a819a850e", null ],
-    [ "routerAdvertisementTimer", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a767a3c4c10721fb2dcf0abff21e6d3fb", null ]
+    [ "routerAdvertisementTimer", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a767a3c4c10721fb2dcf0abff21e6d3fb", null ],
+    [ "rplRegistration", "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a0f0a1443fbba94ac8c3765e32ae9583b", null ]
 ];

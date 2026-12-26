@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="414" viewBox="0 0 920 414" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#14373f">
+  <title id="title">Two bins overlap for just under six milliseconds</title>
+  <desc id="desc">The transmission by bin 8 lasts from 423.655 to 629.479 milliseconds after second 10801. Bin 9 starts at 623.564 milliseconds, before bin 8 finishes. Both use 868.3 MHz at DR3.</desc>
+  <rect width="920" height="414" rx="14" fill="#f3f8f7"/>
+  <text x="28" y="39" font-size="22" font-weight="bold">FleetBurst · 868.3 MHz · DR3</text>
+  <text x="890" y="39" text-anchor="end">Milliseconds after 10,801 s</text>
+  <!-- 400 to 850 ms at 1.6 pixels per ms. -->
+  <g stroke="#c1d5d1" stroke-width="1.5">
+    <path d="M140 79V199M300 79V199M460 79V199M620 79V199M780 79V199"/>
+  </g>
+  <g text-anchor="middle" font-size="17">
+    <text x="140" y="73">400</text><text x="300" y="73">500</text><text x="460" y="73">600</text>
+    <text x="620" y="73">700</text><text x="780" y="73">800</text>
+  </g>
+  <text x="30" y="118" font-weight="bold">Bin 8</text>
+  <text x="30" y="180" font-weight="bold">Bin 9</text>
+  <rect x="177.848" y="90" width="329.318" height="42" rx="4" fill="#275f9a"/>
+  <rect x="497.702" y="152" width="329.318" height="42" rx="4" fill="#006657"/>
+  <rect x="497.702" y="84" width="9.464" height="116" fill="#c14b1a"/>
+  <g fill="white" text-anchor="middle" font-weight="bold">
+    <text x="342" y="118">#650 · 205.824 ms</text>
+    <text x="663" y="180">#755 · 205.824 ms</text>
+  </g>
+  <path d="M497.7 201L325 251H680L507.2 201Z" fill="#f6dacb"/>
+  <rect x="24" y="249" width="872" height="144" rx="10" fill="white" stroke="#c1d5d1"/>
+  <text x="42" y="278" font-weight="bold">Detail</text>
+  <text x="325" y="278" text-anchor="middle">Bin 9 starts</text>
+  <text x="680" y="278" text-anchor="middle">Bin 8 ends</text>
+  <path d="M75 310H325" stroke="#275f9a" stroke-width="16"/>
+  <path d="M680 310H855" stroke="#006657" stroke-width="16"/>
+  <rect x="325" y="292" width="355" height="38" rx="3" fill="#a6401b"/>
+  <text x="502" y="317" text-anchor="middle" font-weight="bold" fill="white">5.915 ms together</text>
+  <g text-anchor="middle">
+    <text x="192" y="349" fill="#275f9a">Bin 8 only</text>
+    <text x="770" y="349" fill="#006657">Bin 9 only</text>
+    <text x="325" y="379">623.564 ms</text>
+    <text x="680" y="379">629.479 ms</text>
+  </g>
+  <path d="M325 330V359M680 330V359" stroke="#a6401b" stroke-dasharray="4 3" stroke-width="2"/>
+</svg>

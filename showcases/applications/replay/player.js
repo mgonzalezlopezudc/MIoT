@@ -91,6 +91,40 @@ const catalog = {
     ],
     watch:'At 8 s, all three monitored bays are taken. A still advertises space 3. B received the change as it happened. The yellow car illustrates the latest driver’s choice. A red arrow marks a wasted trip.',
     limits:'Four independent drivers pick the lowest-numbered space advertised as free. A samples every five seconds. B sends each change. The replay checks each choice against the same scripted occupancy. The drivers do not reserve or occupy a bay.'
+  },
+  cadence: {
+    title:'The two-second sprint', protocol:'Bluetooth LE', still:7.15, key:7.12,
+    question:'Can a bike computer miss a rider’s peak cadence?',
+    captures:[
+      ["ble-subscribe", "EverySecond · Connect", "The crank sensor advertises at #8. The computer requests a connection at #16. Follow the highlighted rows at the end. The computer writes the subscription at #233. The 10-byte frames carry no readings. The write response starts at #270."],
+      ["ble-enable", "EverySecond · Subscribe", "The crank receives 12 04 00 01 00 at #238. Writing 1 to descriptor 4 enables notifications. The computer receives the response byte 13 at #275."],
+      ["ble-turns", "EverySecond · Measure", "Compare #5299 and #6163. The count advances from 8 to 10. The clock wraps from 65,280 ticks to 768, an elapsed time of 1,024 ticks. Two turns in one second give 120 rpm."],
+      ["cadence", "EverySecond · Display", "The sensor shows ten completed revolutions and the computer shows the rate calculated from the last two reports."]
+    ],
+    watch:'At 7.12 s both computers know about turn 10. A averages five turns over three seconds. B averages the last two turns over one second. Watch how long each display holds its peak after the sprint ends.',
+    limits:'Both sensors see the same prescribed turns. The crank fields use the Cycling Speed and Cadence format inside a custom GATT service. The sensor reports at a fixed rate over a 30 ms connection. The replay interpolates pedal motion between turns.'
+  },
+  espresso: {
+    title:'Stop at 36 grams', protocol:'Bluetooth LE', still:23.8, key:25.85,
+    question:'How much coffee flows while the machine waits for the scale?',
+    captures:[
+      ["ble-weigh", "TenHertz · Radio traffic", "Find the two 19-byte frames from the scale at #22684 and #22792. Between them, the machine and scale exchange three pairs of empty 10-byte frames. Only the longer frames carry a weight."],
+      ["ble-stop", "TenHertz · Threshold", "At #22689 the machine sees 35.9 g. The scale updates at #22774. At #22797 the machine receives 1b 03 00 69 01. The last two bytes encode 361 tenths of a gram."],
+      ["espresso", "TenHertz · Stop", "The display changes to STOP at 25.123536 s. Flow continues for another 120 ms while the valve closes."]
+    ],
+    watch:'Look at the machine’s last received weight beside the actual cup mass. At 25.85 s the faster scale has already triggered a stop. The other machine still sees 35.9 g and keeps pouring.',
+    limits:'The simulated scale sends tenths of a gram over a custom GATT characteristic. The same flow ramp, 30 ms connection and valve delay apply to both shots. The model omits scale noise, predictive stopping and residual drips.'
+  },
+  baggage: {
+    title:'A bag goes unread', protocol:'Bluetooth LE', still:4.5, key:2.4,
+    question:'Can a tag announce itself before the bag leaves the reader?',
+    captures:[
+      ["ble-scan", "FastTags · Active scan", "The first three transmissions go unanswered. At #1140 the reader hears the next advertisement. It sends a request at #1159 and the tag replies at #1177. Tag indices start at zero, so tag[5] is BAG-6."],
+      ["ble-name", "FastTags · Name", "The reader validates the response at #1191. In its bytes, 06 09 introduces the name and 42 41 47 2d 36 spells BAG-6. The reader records that name at #1192."],
+      ["baggage", "FastTags · Position", "The tag is still approaching the reader when the count changes to one. The bag passes the reader about 615 ms later."]
+    ],
+    watch:'Follow bag 6 at the front of the line. The reader needs a scan response to learn its name. Shorter advertising intervals give each tag more chances to complete the exchange. Compare the total advertising traffic below.',
+    limits:'Six synthetic tags pass one active scanner at 2.5 m/s. The light band illustrates proximity. The radio model decides reception. This seed uses a clear path, low transmit power and a deliberately short range. One pass cannot predict an airport’s read rate.'
   }
 };
 
@@ -181,7 +215,7 @@ function details(id) {
   $('prev').href='#'+ids[(index+ids.length-1)%ids.length];
   $('next').href=$('following').href='#'+next;
   $('following').textContent=catalog[next].title+' →';
-  $('chapter').textContent=number(index)+' / 10     ·     '+data.protocol;
+  $('chapter').textContent=number(index)+' / '+ids.length+'     ·     '+data.protocol;
   for(const name of ['title','question','watch','limits']) $(name).textContent=data[name];
   $('panels').replaceChildren();$('records').replaceChildren();$('results').replaceChildren();
   $('log').open=false;
@@ -228,6 +262,7 @@ function details(id) {
   times=[...new Set(pair.flatMap(r=>r.events.map(e=>e[0])))].sort((a,b)=>a-b);
   // Wall seconds → simulation seconds. Stretch short cue bursts equally on both sides.
   knots=id==='stadium'?[[0,0],[1,1.10],[4,1.26],[5,2.6],[8,2.76],[9,4.1],[12,4.26],[13,5]]:
+        id==='espresso'?[[0,0],[7,24.5],[14,26.5],[15,duration]]:
         id==='firmware'?[[0,0],[1,.2],[14,.48],[15,duration]]:[[0,0],[id==='conveyor'?22:15,duration]];
   jump(reduced?data.key:0);
   if(!reduced) play();

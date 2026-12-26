@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="416" viewBox="0 0 800 416" role="img" aria-labelledby="title desc">
+  <title id="title">The last 1.2 seconds of the shot</title>
+  <desc id="desc">Both cups start at 35.88 grams at 25 seconds. The fast scale triggers closure at 25.243536 seconds and 36.33 grams. The slow scale triggers closure 0.9 seconds later at 37.98 grams.</desc>
+  <style>
+    text{font:16px 'DejaVu Sans',sans-serif;fill:#233c54}
+    .strong{font-weight:bold}.fast{fill:#00665f}.slow{fill:#934300}
+    .axis{text-anchor:middle}.grid{stroke:#c8d6df;fill:none}
+  </style>
+  <rect width="800" height="416" fill="#f6f9fc" rx="14"/>
+  <text x="30" y="32" class="strong">Cup mass (g)</text>
+  <g transform="translate(0 26)">
+    <!-- From 25 s, 540 pixels/s. Each gram occupies 100 pixels. -->
+    <path d="M84 40H732M84 140H732M84 240H732M84 40V266M246 40V266M408 40V266M570 40V266M732 40V266" class="grid"/>
+    <text x="42" y="46">38</text><text x="42" y="146">37</text><text x="42" y="246">36</text>
+    <path d="M84 240H732" stroke="#57697b" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="590" y="261">36.0 g target</text>
+    <path d="M84 252L701.51 41.59H732" fill="none" stroke="#bb620f" stroke-width="5"/>
+    <path d="M84 252L215.51 207.19H732" fill="none" stroke="#007b70" stroke-width="5"/>
+    <g fill="#007b70">
+      <circle cx="150.71" cy="229.27" r="7"/><rect x="208.51" y="200.19" width="14" height="14"/>
+    </g>
+    <g fill="#bb620f">
+      <circle cx="636.71" cy="63.67" r="7"/><rect x="694.51" y="34.59" width="14" height="14"/>
+    </g>
+    <path d="M150.71 219V153H119M215.51 198V142H239" fill="none" stroke="#007b70" stroke-width="2"/>
+    <text x="106" y="113" class="fast strong">10 Hz stop</text>
+    <text x="106" y="135" class="fast">25.124 s</text>
+    <text x="248" y="147" class="fast strong">36.33 g</text>
+    <path d="M636.71 73V108H609M692 41L658 17H566" fill="none" stroke="#bb620f" stroke-width="2"/>
+    <text x="475" y="22" class="slow strong">37.98 g</text>
+    <text x="607" y="133" class="slow strong">1 Hz stop</text>
+    <text x="607" y="155" class="slow">26.024 s</text>
+    <text y="292" class="axis"><tspan x="84">25.0</tspan><tspan x="246">25.3</tspan><tspan x="408">25.6</tspan><tspan x="570">25.9</tspan><tspan x="732">26.2</tspan></text>
+    <text x="408" y="321" class="axis">Simulation time (s)</text>
+  </g>
+  <circle cx="74" cy="383" r="7" fill="#36536c"/>
+  <text x="92" y="389">Machine orders stop</text>
+  <rect x="388" y="376" width="14" height="14" fill="#36536c"/>
+  <text x="414" y="389">Valve closes 120 ms later</text>
+</svg>

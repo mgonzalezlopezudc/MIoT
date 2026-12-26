@@ -14,6 +14,7 @@ var classinet_1_1lowpan_1_1LowpanDispatchPrefix =
       [ "FRAGN", "classinet_1_1lowpan_1_1LowpanDispatchPrefix.html#a99f5ae2d5839f64553b0f42811a3c926a35e76e9414a635040e1da53dca6b558f", null ],
       [ "ESC", "classinet_1_1lowpan_1_1LowpanDispatchPrefix.html#a99f5ae2d5839f64553b0f42811a3c926a71efa404a1e702fccf1e619cd107007c", null ],
       [ "RFRAG", "classinet_1_1lowpan_1_1LowpanDispatchPrefix.html#a99f5ae2d5839f64553b0f42811a3c926a415c96abd5ec507d3a4dab2d1696dbc4", null ],
-      [ "RFRAG_ACK", "classinet_1_1lowpan_1_1LowpanDispatchPrefix.html#a99f5ae2d5839f64553b0f42811a3c926a1ebe8f4088a886c868b8ad12650a00b1", null ]
+      [ "RFRAG_ACK", "classinet_1_1lowpan_1_1LowpanDispatchPrefix.html#a99f5ae2d5839f64553b0f42811a3c926a1ebe8f4088a886c868b8ad12650a00b1", null ],
+      [ "LORH", "classinet_1_1lowpan_1_1LowpanDispatchPrefix.html#a99f5ae2d5839f64553b0f42811a3c926a12394ae85be0d42daadc61b46d9b8d81", null ]
     ] ]
 ];

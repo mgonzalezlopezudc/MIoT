@@ -1,12 +1,68 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
 <tagfile>
   <compound kind="class">
+    <name>miot.showcases.applications.baggage.BaggageNetwork</name>
+    <filename>miot.showcases.applications.baggage.BaggageNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.BaggageReader</name>
+    <filename>miot.showcases.applications.BaggageReader.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.baggage.BeltMobility</name>
+    <filename>miot.showcases.applications.baggage.BeltMobility.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.cadence.BikeNetwork</name>
+    <filename>miot.showcases.applications.cadence.BikeNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.ble.BleController</name>
+    <filename>miot.linklayer.ble.BleController.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.ble.BleDevice</name>
+    <filename>miot.examples.ble.BleDevice.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.BleEndpoint</name>
+    <filename>miot.showcases.applications.BleEndpoint.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.ble.BleHost</name>
+    <filename>miot.applications.ble.BleHost.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.ble.BleNetwork</name>
+    <filename>miot.examples.ble.BleNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.ble.BleRadio</name>
+    <filename>miot.physicallayer.wireless.ble.BleRadio.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.ble.BleReceiver</name>
+    <filename>miot.physicallayer.wireless.ble.BleReceiver.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.ble.BleTransmitter</name>
+    <filename>miot.physicallayer.wireless.ble.BleTransmitter.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.CadenceHost</name>
+    <filename>miot.showcases.applications.CadenceHost.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.showcases.applications.CityMqttClient</name>
     <filename>miot.showcases.applications.CityMqttClient.html</filename>
   </compound>
   <compound kind="class">
     <name>miot.showcases.applications.CityNetwork</name>
     <filename>miot.showcases.applications.CityNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.lorawan.ClassAMac</name>
+    <filename>miot.linklayer.lorawan.ClassAMac.html</filename>
   </compound>
   <compound kind="class">
     <name>miot.applications.coap.CoapClient</name>
@@ -45,6 +101,14 @@
     <filename>miot.applications.coap.CoapServer.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.applications.cojp.CojpEndpoint</name>
+    <filename>miot.applications.cojp.CojpEndpoint.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.routing.rpl.CollectionMonitor</name>
+    <filename>miot.routing.rpl.CollectionMonitor.html</filename>
+  </compound>
+  <compound kind="class">
     <name>ned.DatarateChannel</name>
     <filename>ned.DatarateChannel.html</filename>
   </compound>
@@ -81,6 +145,18 @@
     <filename>miot.applications.dtlsapp.DtlsSocketIo.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.showcases.applications.EspressoCup</name>
+    <filename>miot.showcases.applications.EspressoCup.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.espresso.EspressoNetwork</name>
+    <filename>miot.showcases.applications.espresso.EspressoNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.lorawan.FieldSensor</name>
+    <filename>miot.showcases.lorawan.FieldSensor.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.showcases.applications.fire.FireNetwork</name>
     <filename>miot.showcases.applications.fire.FireNetwork.html</filename>
   </compound>
@@ -95,6 +171,10 @@
   <compound kind="class">
     <name>ned.IBidirectionalChannel</name>
     <filename>ned.IBidirectionalChannel.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.IBleApplication</name>
+    <filename>miot.showcases.applications.IBleApplication.html</filename>
   </compound>
   <compound kind="class">
     <name>ned.IdealChannel</name>
@@ -197,6 +277,14 @@
     <filename>miot.linklayer.ieee802154.contract.IIeee802154SuperframeProvider.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.applications.lorawan.ILoRaSensor</name>
+    <filename>miot.applications.lorawan.ILoRaSensor.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.ILoRaSink</name>
+    <filename>miot.applications.lorawan.ILoRaSink.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.linklayer.lowpan.contract.ILowpanLayer</name>
     <filename>miot.linklayer.lowpan.contract.ILowpanLayer.html</filename>
   </compound>
@@ -207,6 +295,66 @@
   <compound kind="class">
     <name>ned.IUnidirectionalChannel</name>
     <filename>ned.IUnidirectionalChannel.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.sixtisch.JoinNetwork</name>
+    <filename>miot.examples.sixtisch.JoinNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaApplication</name>
+    <filename>miot.applications.lorawan.LoRaApplication.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaDevice</name>
+    <filename>miot.applications.lorawan.LoRaDevice.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaForwarder</name>
+    <filename>miot.applications.lorawan.LoRaForwarder.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaGateway</name>
+    <filename>miot.applications.lorawan.LoRaGateway.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaJoinService</name>
+    <filename>miot.applications.lorawan.LoRaJoinService.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.lorawan.LoRaNetwork</name>
+    <filename>miot.examples.lorawan.LoRaNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaNetworkServer</name>
+    <filename>miot.applications.lorawan.LoRaNetworkServer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaPeer</name>
+    <filename>miot.applications.lorawan.LoRaPeer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.lora.LoRaRadio</name>
+    <filename>miot.physicallayer.wireless.lora.LoRaRadio.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.lora.LoRaReceiver</name>
+    <filename>miot.physicallayer.wireless.lora.LoRaReceiver.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaSensor</name>
+    <filename>miot.applications.lorawan.LoRaSensor.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaServer</name>
+    <filename>miot.applications.lorawan.LoRaServer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lorawan.LoRaSource</name>
+    <filename>miot.applications.lorawan.LoRaSource.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.physicallayer.wireless.lora.LoRaTransmitter</name>
+    <filename>miot.physicallayer.wireless.lora.LoRaTransmitter.html</filename>
   </compound>
   <compound kind="class">
     <name>miot.linklayer.lowpan.LowpanCompatibilityBoundary</name>
@@ -273,6 +421,30 @@
     <filename>miot.examples.lowpan.LowpanRouteNetwork.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.applications.lwm2m.LwM2mBootstrapServer</name>
+    <filename>miot.applications.lwm2m.LwM2mBootstrapServer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lwm2m.LwM2mClient</name>
+    <filename>miot.applications.lwm2m.LwM2mClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lwm2m.LwM2mDtlsClient</name>
+    <filename>miot.applications.lwm2m.LwM2mDtlsClient.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lwm2m.LwM2mDtlsServer</name>
+    <filename>miot.applications.lwm2m.LwM2mDtlsServer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.lwm2m.LwM2mLossNetwork</name>
+    <filename>miot.examples.lwm2m.LwM2mLossNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.applications.lwm2m.LwM2mServer</name>
+    <filename>miot.applications.lwm2m.LwM2mServer.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.examples.wireless.ieee802154managed.ManagedNode</name>
     <filename>miot.examples.wireless.ieee802154managed.ManagedNode.html</filename>
   </compound>
@@ -321,6 +493,10 @@
     <filename>miot.tests.mqtt.MqttTestNetwork.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.showcases.lorawan.OperationsDesk</name>
+    <filename>miot.showcases.lorawan.OperationsDesk.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.showcases.applications.river.RiverGaugeClient</name>
     <filename>miot.showcases.applications.river.RiverGaugeClient.html</filename>
   </compound>
@@ -329,12 +505,32 @@
     <filename>miot.showcases.applications.river.RiverNetwork.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.routing.rpl.Rpl</name>
+    <filename>miot.routing.rpl.Rpl.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.rpl.RplNetwork</name>
+    <filename>miot.examples.rpl.RplNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.ScaleHost</name>
+    <filename>miot.showcases.applications.ScaleHost.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.routing.rpl.ScheduledPathLoss</name>
+    <filename>miot.routing.rpl.ScheduledPathLoss.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.showcases.applications.stadium.Stadium</name>
     <filename>miot.showcases.applications.stadium.Stadium.html</filename>
   </compound>
   <compound kind="class">
     <name>miot.showcases.applications.blackout.StreetlightMonitor</name>
     <filename>miot.showcases.applications.blackout.StreetlightMonitor.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.TagHost</name>
+    <filename>miot.showcases.applications.TagHost.html</filename>
   </compound>
   <compound kind="class">
     <name>miot.showcases.applications.stadium.WristbandClient</name>

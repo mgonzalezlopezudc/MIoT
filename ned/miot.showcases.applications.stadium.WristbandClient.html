@@ -88,7 +88,7 @@ Unresolved types are missing from the diagram.</p>
       <td><a title="miot.applications.mqtt.MqttClient" href="miot.applications.mqtt.MqttClient.html">MqttClient</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>MQTT 3.1.1 client. Workload offsets are measured from the first accepted CONNACK.
+<p>MQTT 3.1.1 and MQTT 5.0 client. Workload offsets are measured from the first accepted CONNACK.
 Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use hex.</p>
 </td>
    </tr>
@@ -107,6 +107,112 @@ Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use he
       <td>""</td>
       <td>
 <p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>receiveMaximum</td>
+      <td>int</td>
+      <td>65535</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>maximumPacketSize</td>
+      <td>int</td>
+      <td>268435460B</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>topicAliasMaximum</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>protocolLevel</td>
+      <td>int</td>
+      <td>4</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>authenticationMethod</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>"MIoT-Echo" models a challenge round trip only</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>maxRedirects</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Accept host:port references up to this hop count</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>requestResponseInformation</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>responseDelay</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Negative disables the responder</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>responsePayload</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Hex, empty echoes the request payload</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>cleanStart</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Initial connection only</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>sessionExpiryInterval</td>
+      <td>int</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>disconnectSessionExpiryInterval</td>
+      <td>int</td>
+      <td>-1s</td>
+      <td>
+-1 preserves the negotiated lifetime
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>disconnectWithWill</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Send reason 0x04 during application shutdown</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>willDelayInterval</td>
+      <td>int</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>willMessageExpiryInterval</td>
+      <td>int</td>
+      <td>-1s</td>
+      <td>
+-1 omits the property
 </td>
    </tr>
    <tr class="inherited">
@@ -170,7 +276,7 @@ Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use he
       <td>string</td>
       <td>""</td>
       <td>
-<p>Empty omits authentication unless password is provided.</p>
+<p>Empty omits the level 5 User Name by default.</p>
 </td>
    </tr>
    <tr class="inherited">
@@ -178,8 +284,22 @@ Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use he
       <td>string</td>
       <td>""</td>
       <td>
-<p>Sent even when empty if a username is configured. Plain TCP credentials are not encrypted.</p>
+<p>Plain TCP credentials. Level 4 sends an empty password with a username.</p>
 </td>
+   </tr>
+   <tr class="inherited">
+      <td>sendEmptyUserName</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Explicit level 5 presence independent of password</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>sendEmptyPassword</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
    </tr>
    <tr class="inherited">
       <td>willTopic</td>
@@ -350,6 +470,18 @@ Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use he
       <td></td>
       <td></td>
    </tr>
+   <tr class="local">
+      <td>responseTime</td>
+      <td>simtime_t</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>sessionPresent</td>
+      <td>bool</td>
+      <td></td>
+      <td></td>
+   </tr>
 </table>
 <h3 class="subtitle">Statistics</h3>
 <table class="statisticstable">
@@ -361,6 +493,24 @@ Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use he
       <th class="unit">Unit</th>
       <th class="interpolationmode">Interpolation Mode</th>
       <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>responseTime</td>
+      <td></td>
+      <td>responseTime</td>
+      <td>vector, count</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>sessionPresent</td>
+      <td></td>
+      <td>sessionPresent</td>
+      <td>vector</td>
+      <td></td>
+      <td></td>
+      <td></td>
    </tr>
    <tr class="local">
       <td>deliveredMessages</td>

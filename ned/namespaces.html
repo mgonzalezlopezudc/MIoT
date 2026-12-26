@@ -119,6 +119,27 @@ Code 0 carries an eight-octet EUI-64; codes 1..4 carry 8*code ROVR octets.</p>
 <p>Native identities; never compatibility MacAddress aliases or surrogate wire fields.</p>
 </td>
    </tr>
+   <tr>
+      <td><a title="inet::RplCompressed" href="inet-RplCompressed.html">RplCompressed</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>Local adaptation request, reconstructed from the received dispatch at each hop.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="inet::RplHeader" href="inet-RplHeader.html">RplHeader</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>Keep the original options (including unknown ones) for checksum verification.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="inet::TschJoinTag" href="inet-TschJoinTag.html">TschJoinTag</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>Local admission hint for a pledge's first-hop enrollment request.</p>
+</td>
+   </tr>
 </table>
 <span id="inet_coap"> </span>
 <h2 class="subtitle">inet::coap</h2>
@@ -421,13 +442,20 @@ EID 7 is followed by a separate IPHC header and requires NH=0.</p>
       <td><a title="inet::mqtt::MqttPacket" href="inet-mqtt-MqttPacket.html">MqttPacket</a></td>
       <td><i>class</i></td>
       <td>
-<p>One complete MQTT 3.1.1 control packet, including its opaque binary payload.</p>
+<p>One complete control packet. Local publication metadata is never serialized.</p>
 </td>
    </tr>
    <tr>
       <td><a title="inet::mqtt::MqttPacketType" href="inet-mqtt-MqttPacketType.html">MqttPacketType</a></td>
       <td><i>enum</i></td>
       <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="inet::mqtt::MqttProperty" href="inet-mqtt-MqttProperty.html">MqttProperty</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>The identifier determines the wire type. Keep repeated properties in wire order.</p>
+</td>
    </tr>
 </table>
 <span id="inet_mqttsn"> </span>

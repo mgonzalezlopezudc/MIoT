@@ -1,0 +1,586 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>LwM2mDtlsClient</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">LwM2mDtlsClient</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_applications_lwm2m">miot.applications.lwm2m</a></p>
+<h2 class="comptitle" style="float: left;">LwM2mDtlsClient</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.applications.lwm2m.LwM2mDtlsClient-type.png" width="408" height="493" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="miot.applications.lwm2m.LwM2mClient.html" title="coap : LwM2mClient
+
+Factory or bootstrapped management account with application-level Queue Mode.
+
+Source:
+coap: LwM2mClient {
+    dtlsModule = &quot;^.dtls&quot;;
+    @display(&quot;p=200,150&quot;);
+}" alt="coap : LwM2mClient
+
+Factory or bootstrapped management account with application-level Queue Mode.
+
+Source:
+coap: LwM2mClient {
+    dtlsModule = &quot;^.dtls&quot;;
+    @display(&quot;p=200,150&quot;);
+}" coords="182,170,226,235">
+<area shape="rect" href="miot.transportlayer.dtls.Dtls.html" title="dtls : like IDtls
+
+Dtls: Models DTLS 1.3 and opt-in DTLS 1.2 over UDP.
+
+IDtls: The datagram transport used by a DTLS engine to reach its peers.
+
+Source:
+dtls: &lt;default(&quot;Dtls&quot;)&gt; like IDtls {
+    @display(&quot;p=200,280&quot;);
+}" alt="dtls : like IDtls
+
+Dtls: Models DTLS 1.3 and opt-in DTLS 1.2 over UDP.
+
+IDtls: The datagram transport used by a DTLS engine to reach its peers.
+
+Source:
+dtls: &lt;default(&quot;Dtls&quot;)&gt; like IDtls {
+    @display(&quot;p=200,280&quot;);
+}" coords="182,300,226,365">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.applications.lwm2m.LwM2mDtlsClient-usage.png" width="347" height="114" usemap="#miot.applications.lwm2m.LwM2mDtlsClient-usage"/>
+<map id="miot.applications.lwm2m.LwM2mDtlsClient-usage" name="miot.applications.lwm2m.LwM2mDtlsClient-usage">
+<area shape="rect" id="node1" href="miot.applications.lwm2m.LwM2mDtlsClient.html" target="_parent" title="Compound Module LwM2mDtlsClient" alt="" coords="87,6,223,33"/>
+<area shape="rect" id="node2" href="miot.transportlayer.contract.IDtls.html" target="_parent" title="Module Interface IDtls" alt="" coords="6,81,78,109"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="102,81,208,109"/>
+<area shape="rect" id="node4" href="miot.applications.lwm2m.LwM2mClient.html" target="_parent" title="Simple Module LwM2mClient" alt="" coords="232,81,342,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.applications.lwm2m.LwM2mDtlsClient-inheritance.png" width="147" height="114" usemap="#miot.applications.lwm2m.LwM2mDtlsClient-inheritance"/>
+<map id="miot.applications.lwm2m.LwM2mDtlsClient-inheritance" name="miot.applications.lwm2m.LwM2mDtlsClient-inheritance">
+<area shape="rect" id="node1" href="miot.applications.lwm2m.LwM2mDtlsClient.html" target="_parent" title="Compound Module LwM2mDtlsClient" alt="" coords="6,81,142,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="38,6,110,33"/>
+</map>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>application</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=block/app</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>socketIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>socketOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.localAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.localPort</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.timeToLive</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.dscp</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.tos</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.rngStream</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.ackTimeout</td>
+      <td>double</td>
+      <td>2s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.ackRandomFactor</td>
+      <td>double</td>
+      <td>1.5</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.maxRetransmit</td>
+      <td>int</td>
+      <td>4</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.nstart</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.probingRate</td>
+      <td>double</td>
+      <td>8bps</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.maxLatency</td>
+      <td>double</td>
+      <td>100s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.processingDelay</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.maxPendingRequests</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.maxPendingOutboundPerEndpoint</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.maxIncomingBlockSize</td>
+      <td>int</td>
+      <td>65536B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.preferredBlockSize</td>
+      <td>int</td>
+      <td>1024B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.maxIncomingBlockTransfers</td>
+      <td>int</td>
+      <td>16</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.maxObservers</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.stopOperationExtraTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.stopOperationTimeout</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.peerAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.peerPort</td>
+      <td>int</td>
+      <td>dtlsModule != "" ? 5684 : 5683</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.requestUri</td>
+      <td>string</td>
+      <td>"/"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.requestMethod</td>
+      <td>string</td>
+      <td>"GET"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.confirmable</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.requestBody</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.contentFormat</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.accept</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.observe</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.useRequestTag</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.startTime</td>
+      <td>double</td>
+      <td>1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.stopTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.sendInterval</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.endpointName</td>
+      <td>string</td>
+      <td>"node7"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.bootstrapAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.bootstrapPort</td>
+      <td>int</td>
+      <td>5783</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.observerAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>optional read-only Device account, UDP</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.observerServerId</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.shortServerId</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.securityServerId</td>
+      <td>int</td>
+      <td>shortServerId</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.manufacturer</td>
+      <td>string</td>
+      <td>"MIoT"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.lifetime</td>
+      <td>int</td>
+      <td>300s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.refreshMargin</td>
+      <td>double</td>
+      <td>30s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.autoRefresh</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.queueMode</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.wakeAfter</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>from first Created</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.sendAfter</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.deregisterAfter</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.readDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.batteryTrace</td>
+      <td>xml</td>
+      <td>xml("<trace/>")</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.firmwareCapacity</td>
+      <td>int</td>
+      <td>65536B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.installTime</td>
+      <td>double</td>
+      <td>2s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.failIntegrity</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lwm2m.LwM2mClient" href="miot.applications.lwm2m.LwM2mClient.html">coap</a>.failInstall</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LwM2mDtlsClient</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IApp</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@application</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=block/app&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">coap</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LwM2mClient</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">dtlsModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.dtls&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=200,150&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">dtls</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;Dtls&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IDtls</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=200,280&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">dtls</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">dtls</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+File: <a href="src-miot-applications-lwm2m-LwM2mDtlsClient.ned.html">src/miot/applications/lwm2m/LwM2mDtlsClient.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ var CoapHeaderSerializer_8h =
     [ "inet::coap::isCoapOptionNoCacheKey", "namespaceinet_1_1coap.html#aea506fb0067321b20e7a547cdf740762", null ],
     [ "inet::coap::isCoapOptionUnsafe", "namespaceinet_1_1coap.html#a246a707ba7e7d386795fe826695f4629", null ],
     [ "inet::coap::parseCoapDatagramBytes", "namespaceinet_1_1coap.html#a1627cb00e86131a301c375a05bbd06bd", null ],
+    [ "inet::coap::parseExtendedCoapDatagramBytes", "namespaceinet_1_1coap.html#a2a55743fd6ff52d1efe264d109cf008e", null ],
     [ "inet::coap::removeCoapOptions", "namespaceinet_1_1coap.html#a913b09cbe6d92a4e6730ce74da564fa6", null ],
     [ "inet::coap::setCoapOptionUint", "namespaceinet_1_1coap.html#a0d5ba8d3b4f4a23fa19e07ddfeb17abb", null ],
     [ "inet::coap::validateCoapHeaderStructure", "namespaceinet_1_1coap.html#a325e74bdb8fa855abcd5afbffbde7001", null ]

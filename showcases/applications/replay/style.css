@@ -93,6 +93,7 @@ summary span {font-weight:400;color:var(--muted);font-size:.85rem;margin-left:12
 #packets strong {color:var(--sea);margin-right:.7em}
 #packets figure a {display:block;overflow:auto;cursor:zoom-in;border-radius:6px}
 #packets img {display:block;width:100%;min-width:920px}
+#packets img[src^="packets/ble-"] {max-width:950px;min-width:680px}
 .packet-note {color:var(--muted);font-size:.85rem;margin:14px 0 8px}
 #guide {color:var(--sea);font-weight:600}
 #guide:hover {text-decoration:underline}

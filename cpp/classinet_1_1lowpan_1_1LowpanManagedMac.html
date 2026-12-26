@@ -114,9 +114,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae5970fa674663effe7993faf18f60ab8 inherit pub_methods_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_ae5970fa674663effe7993faf18f60ab8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#ae5970fa674663effe7993faf18f60ab8">handlePullPacketProcessed</a> (Packet *packet, const cGate *gate, bool successful) override</td></tr>
 <tr class="inherit_header pub_methods_classinet_1_1lowpan_1_1ILowpanMac"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classinet_1_1lowpan_1_1ILowpanMac')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classinet_1_1lowpan_1_1ILowpanMac.html">inet::lowpan::ILowpanMac</a></td></tr>
 <tr class="memitem:ab437febc825a322caeba0258c46cdd29 inherit pub_methods_classinet_1_1lowpan_1_1ILowpanMac" id="r_ab437febc825a322caeba0258c46cdd29"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1ILowpanMac.html#ab437febc825a322caeba0258c46cdd29">~ILowpanMac</a> ()</td></tr>
+<tr class="inherit_header pub_methods_classinet_1_1ITschQueue"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classinet_1_1ITschQueue')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classinet_1_1ITschQueue.html">inet::ITschQueue</a></td></tr>
+<tr class="memitem:af4810a91ec2fa933cd89b45fe44f18df inherit pub_methods_classinet_1_1ITschQueue" id="r_af4810a91ec2fa933cd89b45fe44f18df"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1ITschQueue.html#af4810a91ec2fa933cd89b45fe44f18df">~ITschQueue</a> ()=default</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:aefe214bc0aa601a426946eec01db6cd2" id="r_aefe214bc0aa601a426946eec01db6cd2"><td class="memItemLeft" align="right" valign="top">Packet *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aefe214bc0aa601a426946eec01db6cd2">pullMatching</a> (const <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &amp;peer)</td></tr>
+<tr class="memitem:afc4905b1f9861ad1a93d9da61dfe2b0e" id="r_afc4905b1f9861ad1a93d9da61dfe2b0e"><td class="memItemLeft" align="right" valign="top">virtual std::vector&lt; <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc4905b1f9861ad1a93d9da61dfe2b0e">pendingDestinations</a> () const override</td></tr>
+<tr class="memitem:aa5a424c88711b71335688cd8ef7f05f8" id="r_aa5a424c88711b71335688cd8ef7f05f8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5a424c88711b71335688cd8ef7f05f8">reportAttempt</a> (bool success) override</td></tr>
+<tr class="memitem:af60efc0c9d67565d7bfed2bd8bec5b35" id="r_af60efc0c9d67565d7bfed2bd8bec5b35"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af60efc0c9d67565d7bfed2bd8bec5b35">requestFrame</a> (const <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &amp;peer) override</td></tr>
 <tr class="memitem:a9ff6dee59ea65f3144037af0f834e3e5" id="r_a9ff6dee59ea65f3144037af0f834e3e5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ff6dee59ea65f3144037af0f834e3e5">identityMatches</a> (bool joining=false) const</td></tr>
 <tr class="memitem:aa0865848bb580b71ef9803207c30d0f7" id="r_aa0865848bb580b71ef9803207c30d0f7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0865848bb580b71ef9803207c30d0f7">initialize</a> (int stage) override</td></tr>
 <tr class="memitem:a269aa64e0bca9084245453fd31da8438" id="r_a269aa64e0bca9084245453fd31da8438"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a269aa64e0bca9084245453fd31da8438">startNextFrame</a> () override</td></tr>
@@ -126,6 +132,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a5d9b5ec5d4363573a7d20a4dada5fb73" id="r_a5d9b5ec5d4363573a7d20a4dada5fb73"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d9b5ec5d4363573a7d20a4dada5fb73">handleStopOperation</a> (LifecycleOperation *operation) override</td></tr>
 <tr class="memitem:a21bf81d3513792874ca87f1fe4037242" id="r_a21bf81d3513792874ca87f1fe4037242"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21bf81d3513792874ca87f1fe4037242">handleCrashOperation</a> (LifecycleOperation *operation) override</td></tr>
 <tr class="inherit_header pro_methods_classinet_1_1lowpan_1_1LowpanNativeMacBase"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classinet_1_1lowpan_1_1LowpanNativeMacBase')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html">inet::lowpan::LowpanNativeMacBase</a></td></tr>
+<tr class="memitem:a9fcb069aa0fa276be90c70cfbdf012b7 inherit pro_methods_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_a9fcb069aa0fa276be90c70cfbdf012b7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a9fcb069aa0fa276be90c70cfbdf012b7">payloadLimit</a> (bool broadcast) const</td></tr>
 <tr class="memitem:ab6ecbace8ce16490339f2e1b62a9bbe8 inherit pro_methods_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_ab6ecbace8ce16490339f2e1b62a9bbe8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#ab6ecbace8ce16490339f2e1b62a9bbe8">configureNetworkInterface</a> () override</td></tr>
 <tr class="memitem:a990469d242f1113f3f8d3bb8da1bb32e inherit pro_methods_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_a990469d242f1113f3f8d3bb8da1bb32e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a990469d242f1113f3f8d3bb8da1bb32e">handleUpperPacket</a> (Packet *packet) override</td></tr>
 <tr class="memitem:a5f772bae71a0871a409df7e6e19e2fb2 inherit pro_methods_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_a5f772bae71a0871a409df7e6e19e2fb2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a5f772bae71a0871a409df7e6e19e2fb2">resetAfterTransmission</a> ()</td></tr>
@@ -139,10 +146,13 @@ Protected Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a163177fa2464e6ecf1674f7fb397e89a" id="r_a163177fa2464e6ecf1674f7fb397e89a"><td class="memItemLeft" align="right" valign="top">cMessage *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a163177fa2464e6ecf1674f7fb397e89a">submit</a> = nullptr</td></tr>
+<tr class="memitem:a3df99934184a63919dba401054429d2a" id="r_a3df99934184a63919dba401054429d2a"><td class="memItemLeft" align="right" valign="top">cMessage *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3df99934184a63919dba401054429d2a">expiry</a> = nullptr</td></tr>
 <tr class="memitem:af9c5c2104cb163d7bbac4d6c22d9ec2b" id="r_af9c5c2104cb163d7bbac4d6c22d9ec2b"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9c5c2104cb163d7bbac4d6c22d9ec2b">handle</a> = 0</td></tr>
 <tr class="inherit_header pro_attribs_classinet_1_1lowpan_1_1LowpanNativeMacBase"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_attribs_classinet_1_1lowpan_1_1LowpanNativeMacBase')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Attributes inherited from <a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html">inet::lowpan::LowpanNativeMacBase</a></td></tr>
 <tr class="memitem:a0891475555696532bdf33bf4aabdc207 inherit pro_attribs_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_a0891475555696532bdf33bf4aabdc207"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeLinkDomain.html">LowpanNativeLinkDomain</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a0891475555696532bdf33bf4aabdc207">domain</a> = nullptr</td></tr>
 <tr class="memitem:aa258e6cb530d71fee1a0d52b6d030b5b inherit pro_attribs_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_aa258e6cb530d71fee1a0d52b6d030b5b"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#aa258e6cb530d71fee1a0d52b6d030b5b">maxLifetime</a></td></tr>
+<tr class="memitem:a74b247e0cc3c24239eb1a3b6b8706f91 inherit pro_attribs_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_a74b247e0cc3c24239eb1a3b6b8706f91"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a74b247e0cc3c24239eb1a3b6b8706f91">tsch</a> = false</td></tr>
+<tr class="memitem:af4fee05bc02e1ab12837fce3aa82af4d inherit pro_attribs_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_af4fee05bc02e1ab12837fce3aa82af4d"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#af4fee05bc02e1ab12837fce3aa82af4d">tschKey</a> = 0</td></tr>
 <tr class="memitem:a86c9189433789eb0e4466cc3dcfcab1b inherit pro_attribs_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_a86c9189433789eb0e4466cc3dcfcab1b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#a86c9189433789eb0e4466cc3dcfcab1b">completing</a> = false</td></tr>
 <tr class="memitem:ad89be8fa8220f9c5046e1df47e93aea4 inherit pro_attribs_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_ad89be8fa8220f9c5046e1df47e93aea4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#ad89be8fa8220f9c5046e1df47e93aea4">draining</a> = false</td></tr>
 <tr class="memitem:ac3d9ec55812fb14ecc0ac8946a798f5c inherit pro_attribs_classinet_1_1lowpan_1_1LowpanNativeMacBase" id="r_ac3d9ec55812fb14ecc0ac8946a798f5c"><td class="memItemLeft" align="right" valign="top">queueing::ActivePacketSourceRef&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1lowpan_1_1LowpanNativeMacBase.html#ac3d9ec55812fb14ecc0ac8946a798f5c">completionProducer</a></td></tr>
@@ -351,6 +361,112 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="afc4905b1f9861ad1a93d9da61dfe2b0e" name="afc4905b1f9861ad1a93d9da61dfe2b0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc4905b1f9861ad1a93d9da61dfe2b0e">&#9670;&#160;</a></span>pendingDestinations()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &gt; inet::lowpan::LowpanManagedMac::pendingDestinations </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classinet_1_1ITschQueue.html#a136fb1cf399197f716ea295310a2c3dc">inet::ITschQueue</a>.</p>
+
+</div>
+</div>
+<a id="aefe214bc0aa601a426946eec01db6cd2" name="aefe214bc0aa601a426946eec01db6cd2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aefe214bc0aa601a426946eec01db6cd2">&#9670;&#160;</a></span>pullMatching()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Packet * inet::lowpan::LowpanManagedMac::pullMatching </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>peer</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa5a424c88711b71335688cd8ef7f05f8" name="aa5a424c88711b71335688cd8ef7f05f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5a424c88711b71335688cd8ef7f05f8">&#9670;&#160;</a></span>reportAttempt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::lowpan::LowpanManagedMac::reportAttempt </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>success</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classinet_1_1ITschQueue.html#a612a515eb42e112b805924656f9accfb">inet::ITschQueue</a>.</p>
+
+</div>
+</div>
+<a id="af60efc0c9d67565d7bfed2bd8bec5b35" name="af60efc0c9d67565d7bfed2bd8bec5b35"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af60efc0c9d67565d7bfed2bd8bec5b35">&#9670;&#160;</a></span>requestFrame()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::lowpan::LowpanManagedMac::requestFrame </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>peer</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classinet_1_1ITschQueue.html#a617b1d561c23e207c948a8faa97d3ff8">inet::ITschQueue</a>.</p>
+
+</div>
+</div>
 <a id="a269aa64e0bca9084245453fd31da8438" name="a269aa64e0bca9084245453fd31da8438"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a269aa64e0bca9084245453fd31da8438">&#9670;&#160;</a></span>startNextFrame()</h2>
 
@@ -379,6 +495,28 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a3df99934184a63919dba401054429d2a" name="a3df99934184a63919dba401054429d2a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3df99934184a63919dba401054429d2a">&#9670;&#160;</a></span>expiry</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">cMessage* inet::lowpan::LowpanManagedMac::expiry = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af9c5c2104cb163d7bbac4d6c22d9ec2b" name="af9c5c2104cb163d7bbac4d6c22d9ec2b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af9c5c2104cb163d7bbac4d6c22d9ec2b">&#9670;&#160;</a></span>handle</h2>
 

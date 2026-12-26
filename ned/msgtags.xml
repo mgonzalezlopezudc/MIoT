@@ -209,12 +209,24 @@
     <filename>inet-mqtt-MqttPacketType.html</filename>
   </compound>
   <compound kind="class">
+    <name>MqttProperty</name>
+    <filename>inet-mqtt-MqttProperty.html</filename>
+  </compound>
+  <compound kind="class">
     <name>MqttSnPacket</name>
     <filename>inet-mqttsn-MqttSnPacket.html</filename>
   </compound>
   <compound kind="class">
     <name>MqttSnPacketType</name>
     <filename>inet-mqttsn-MqttSnPacketType.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>RplCompressed</name>
+    <filename>inet-RplCompressed.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>RplHeader</name>
+    <filename>inet-RplHeader.html</filename>
   </compound>
   <compound kind="class">
     <name>TlsCertificate</name>
@@ -251,5 +263,9 @@
   <compound kind="class">
     <name>TlsServerHello</name>
     <filename>inet-tls-TlsServerHello.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>TschJoinTag</name>
+    <filename>inet-TschJoinTag.html</filename>
   </compound>
 </tagfile>

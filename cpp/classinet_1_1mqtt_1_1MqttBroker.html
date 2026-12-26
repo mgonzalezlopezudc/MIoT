@@ -110,6 +110,8 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a480f7df18821bf0f17811b15994e40c0" id="r_a480f7df18821bf0f17811b15994e40c0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a480f7df18821bf0f17811b15994e40c0">expireSessions</a> ()</td></tr>
+<tr class="memitem:ad32510cd459a75e6a2cb1ba55254bf90" id="r_ad32510cd459a75e6a2cb1ba55254bf90"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad32510cd459a75e6a2cb1ba55254bf90">reassignShared</a> (const <a class="el" href="structinet_1_1mqtt_1_1MqttSession.html">MqttSession</a> &amp;expired)</td></tr>
 <tr class="memitem:a713a3543bd77d070196721619198ffb1" id="r_a713a3543bd77d070196721619198ffb1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a713a3543bd77d070196721619198ffb1">initialize</a> (int stage) override</td></tr>
 <tr class="memitem:a8a136a1e21c6bf2279cd9ab94030c4f9" id="r_a8a136a1e21c6bf2279cd9ab94030c4f9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a136a1e21c6bf2279cd9ab94030c4f9">numInitStages</a> () const override</td></tr>
 <tr class="memitem:ad9af325140fc8e3078dac18efd34b8b6" id="r_ad9af325140fc8e3078dac18efd34b8b6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9af325140fc8e3078dac18efd34b8b6">handleMessageWhenUp</a> (cMessage *message) override</td></tr>
@@ -141,6 +143,8 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:af9a4a97e27e3659ecd52e7a7204c7d59" id="r_af9a4a97e27e3659ecd52e7a7204c7d59"><td class="memItemLeft" align="right" valign="top">std::map&lt; int, <a class="el" href="structinet_1_1mqtt_1_1MqttConnection.html">MqttConnection</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9a4a97e27e3659ecd52e7a7204c7d59">connections</a></td></tr>
 <tr class="memitem:afa21358568ec0567b46d6d23c279dab1" id="r_afa21358568ec0567b46d6d23c279dab1"><td class="memItemLeft" align="right" valign="top">std::map&lt; std::string, <a class="el" href="structinet_1_1mqtt_1_1MqttSession.html">MqttSession</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa21358568ec0567b46d6d23c279dab1">sessions</a></td></tr>
 <tr class="memitem:addf1d6863f4e4d31c0d7c9ec985bfd38" id="r_addf1d6863f4e4d31c0d7c9ec985bfd38"><td class="memItemLeft" align="right" valign="top">std::map&lt; std::string, Ptr&lt; const MqttPacket &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#addf1d6863f4e4d31c0d7c9ec985bfd38">retained</a></td></tr>
+<tr class="memitem:a9cf64ec14b8a5ceb3a5e75a2b1869d01" id="r_a9cf64ec14b8a5ceb3a5e75a2b1869d01"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9cf64ec14b8a5ceb3a5e75a2b1869d01">nextClientId</a> = 0</td></tr>
+<tr class="memitem:a8ade897b8bd9d6a33fc6b80659a05909" id="r_a8ade897b8bd9d6a33fc6b80659a05909"><td class="memItemLeft" align="right" valign="top">std::map&lt; std::string, size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ade897b8bd9d6a33fc6b80659a05909">nextWorker</a></td></tr>
 <tr class="memitem:a560eceddd99c9628d49b9dad1a952293" id="r_a560eceddd99c9628d49b9dad1a952293"><td class="memItemLeft" align="right" valign="top">cMessage *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a560eceddd99c9628d49b9dad1a952293">timeoutTimer</a> = nullptr</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -200,6 +204,31 @@ Protected Attributes</h2></td></tr>
           <td class="memname">void inet::mqtt::MqttBroker::closeConnection </td>
           <td>(</td>
           <td class="paramtype">TcpSocket *</td>          <td class="paramname"><span class="paramname"><em>socket</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a480f7df18821bf0f17811b15994e40c0" name="a480f7df18821bf0f17811b15994e40c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a480f7df18821bf0f17811b15994e40c0">&#9670;&#160;</a></span>expireSessions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::mqtt::MqttBroker::expireSessions </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -425,6 +454,31 @@ Protected Attributes</h2></td></tr>
           <td class="memname">void inet::mqtt::MqttBroker::reapClosed </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad32510cd459a75e6a2cb1ba55254bf90" name="ad32510cd459a75e6a2cb1ba55254bf90"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad32510cd459a75e6a2cb1ba55254bf90">&#9670;&#160;</a></span>reassignShared()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::mqtt::MqttBroker::reassignShared </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1mqtt_1_1MqttSession.html">MqttSession</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>expired</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -800,6 +854,50 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">TcpSocket inet::mqtt::MqttBroker::listener</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9cf64ec14b8a5ceb3a5e75a2b1869d01" name="a9cf64ec14b8a5ceb3a5e75a2b1869d01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9cf64ec14b8a5ceb3a5e75a2b1869d01">&#9670;&#160;</a></span>nextClientId</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::mqtt::MqttBroker::nextClientId = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8ade897b8bd9d6a33fc6b80659a05909" name="a8ade897b8bd9d6a33fc6b80659a05909"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ade897b8bd9d6a33fc6b80659a05909">&#9670;&#160;</a></span>nextWorker</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;std::string, size_t&gt; inet::mqtt::MqttBroker::nextWorker</td>
         </tr>
       </table>
   </td>

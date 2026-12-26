@@ -97,11 +97,105 @@ Classes</h2></td></tr>
 <tr class="memitem:Writer" id="r_Writer"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Writer.html">Writer</a></td></tr>
 <tr class="memitem:Reader" id="r_Reader"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Reader.html">Reader</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a398c24b04cb57565bd3a7113533d6a27" id="r_a398c24b04cb57565bd3a7113533d6a27"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a398c24b04cb57565bd3a7113533d6a27">WireType</a> { <br />
+&#160;&#160;<a class="el" href="#a398c24b04cb57565bd3a7113533d6a27a91a8cc414a3522d43b1a19d4a8cea243">FLAG</a>
+, <a class="el" href="#a398c24b04cb57565bd3a7113533d6a27a091a2c2b561515e556b67e006f19912d">WORD</a>
+, <a class="el" href="#a398c24b04cb57565bd3a7113533d6a27a8f171bcc9d7a94fb0a32ba057dc50777">DWORD</a>
+, <a class="el" href="#a398c24b04cb57565bd3a7113533d6a27a12b77537060ecd8b4d0a9ef09021b394">VARIABLE</a>
+, <br />
+&#160;&#160;<a class="el" href="#a398c24b04cb57565bd3a7113533d6a27a6f20953aed5c017719eac4800b033092">TEXT</a>
+, <a class="el" href="#a398c24b04cb57565bd3a7113533d6a27a701a3955f4107fc30b023f31cfe88228">BINARY</a>
+, <a class="el" href="#a398c24b04cb57565bd3a7113533d6a27ac09d6b7ec1ab5da74e1192156f5aac98">PAIR</a>
+<br />
+ }</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a77abe25f45ddbe802032bec97a72b1bc" id="r_a77abe25f45ddbe802032bec97a72b1bc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77abe25f45ddbe802032bec97a72b1bc">require</a> (bool condition, const char *reason)</td></tr>
+<tr class="memitem:ac50e434e913d564ecff5756c06877c3b" id="r_ac50e434e913d564ecff5756c06877c3b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac50e434e913d564ecff5756c06877c3b">validReason</a> (int type, int code)</td></tr>
+<tr class="memitem:a0b6ade942df78dd47c4c8ff172c529b5" id="r_a0b6ade942df78dd47c4c8ff172c529b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a398c24b04cb57565bd3a7113533d6a27">WireType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b6ade942df78dd47c4c8ff172c529b5">propertyType</a> (int id, int type, bool will)</td></tr>
+<tr class="memitem:a163db0de4874c1e5c524c0f280b9f7cd" id="r_a163db0de4874c1e5c524c0f280b9f7cd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a163db0de4874c1e5c524c0f280b9f7cd">writeProperties</a> (<a class="el" href="structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Writer.html">Writer</a> &amp;body, const MqttPacket &amp;p, bool will=false)</td></tr>
+<tr class="memitem:a6a517628dd3eae060c1ad0b6df8a2d15" id="r_a6a517628dd3eae060c1ad0b6df8a2d15"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a517628dd3eae060c1ad0b6df8a2d15">readProperties</a> (<a class="el" href="structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Reader.html">Reader</a> &amp;input, MqttPacket &amp;p, bool will=false)</td></tr>
 </table>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="a398c24b04cb57565bd3a7113533d6a27" name="a398c24b04cb57565bd3a7113533d6a27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a398c24b04cb57565bd3a7113533d6a27">&#9670;&#160;</a></span>WireType</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::WireType</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a398c24b04cb57565bd3a7113533d6a27a91a8cc414a3522d43b1a19d4a8cea243" name="a398c24b04cb57565bd3a7113533d6a27a91a8cc414a3522d43b1a19d4a8cea243"></a>FLAG&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a398c24b04cb57565bd3a7113533d6a27a091a2c2b561515e556b67e006f19912d" name="a398c24b04cb57565bd3a7113533d6a27a091a2c2b561515e556b67e006f19912d"></a>WORD&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a398c24b04cb57565bd3a7113533d6a27a8f171bcc9d7a94fb0a32ba057dc50777" name="a398c24b04cb57565bd3a7113533d6a27a8f171bcc9d7a94fb0a32ba057dc50777"></a>DWORD&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a398c24b04cb57565bd3a7113533d6a27a12b77537060ecd8b4d0a9ef09021b394" name="a398c24b04cb57565bd3a7113533d6a27a12b77537060ecd8b4d0a9ef09021b394"></a>VARIABLE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a398c24b04cb57565bd3a7113533d6a27a6f20953aed5c017719eac4800b033092" name="a398c24b04cb57565bd3a7113533d6a27a6f20953aed5c017719eac4800b033092"></a>TEXT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a398c24b04cb57565bd3a7113533d6a27a701a3955f4107fc30b023f31cfe88228" name="a398c24b04cb57565bd3a7113533d6a27a701a3955f4107fc30b023f31cfe88228"></a>BINARY&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a398c24b04cb57565bd3a7113533d6a27ac09d6b7ec1ab5da74e1192156f5aac98" name="a398c24b04cb57565bd3a7113533d6a27ac09d6b7ec1ab5da74e1192156f5aac98"></a>PAIR&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a0b6ade942df78dd47c4c8ff172c529b5" name="a0b6ade942df78dd47c4c8ff172c529b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b6ade942df78dd47c4c8ff172c529b5">&#9670;&#160;</a></span>propertyType()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a398c24b04cb57565bd3a7113533d6a27">WireType</a> inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::propertyType </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>will</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6a517628dd3eae060c1ad0b6df8a2d15" name="a6a517628dd3eae060c1ad0b6df8a2d15"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a517628dd3eae060c1ad0b6df8a2d15">&#9670;&#160;</a></span>readProperties()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::readProperties </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Reader.html">Reader</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>input</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">MqttPacket &amp;</td>          <td class="paramname"><span class="paramname"><em>p</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>will</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a77abe25f45ddbe802032bec97a72b1bc" name="a77abe25f45ddbe802032bec97a72b1bc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a77abe25f45ddbe802032bec97a72b1bc">&#9670;&#160;</a></span>require()</h2>
 
@@ -117,6 +211,53 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>reason</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac50e434e913d564ecff5756c06877c3b" name="ac50e434e913d564ecff5756c06877c3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac50e434e913d564ecff5756c06877c3b">&#9670;&#160;</a></span>validReason()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::validReason </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>code</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a163db0de4874c1e5c524c0f280b9f7cd" name="a163db0de4874c1e5c524c0f280b9f7cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a163db0de4874c1e5c524c0f280b9f7cd">&#9670;&#160;</a></span>writeProperties()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::writeProperties </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Writer.html">Writer</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>body</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const MqttPacket &amp;</td>          <td class="paramname"><span class="paramname"><em>p</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>will</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

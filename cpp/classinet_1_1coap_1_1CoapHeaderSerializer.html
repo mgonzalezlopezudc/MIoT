@@ -108,14 +108,15 @@ Collaboration diagram for inet::coap::CoapHeaderSerializer:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:afcbf1e0795434923049baa88c10411e7" id="r_afcbf1e0795434923049baa88c10411e7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afcbf1e0795434923049baa88c10411e7">CoapHeaderSerializer</a> ()</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a118a70b57fc7f54e39cbb3e013a65835" id="r_a118a70b57fc7f54e39cbb3e013a65835"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a118a70b57fc7f54e39cbb3e013a65835">serializeExtended</a> (MemoryOutputStream &amp;stream, const CoapHeader &amp;header)</td></tr>
+<tr class="memitem:a81a1e3591ea09b1f782069fd3c06da79" id="r_a81a1e3591ea09b1f782069fd3c06da79"><td class="memItemLeft" align="right" valign="top">static Ptr&lt; CoapHeader &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81a1e3591ea09b1f782069fd3c06da79">deserializeExtended</a> (MemoryInputStream &amp;stream)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a8477fda2abce387afb823e7a81189d94" id="r_a8477fda2abce387afb823e7a81189d94"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8477fda2abce387afb823e7a81189d94">serialize</a> (MemoryOutputStream &amp;stream, const Ptr&lt; const Chunk &gt; &amp;chunk) const override</td></tr>
 <tr class="memitem:abd674f40a6967b40f64192cd75219292" id="r_abd674f40a6967b40f64192cd75219292"><td class="memItemLeft" align="right" valign="top">virtual const Ptr&lt; Chunk &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd674f40a6967b40f64192cd75219292">deserialize</a> (MemoryInputStream &amp;stream) const override</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
-Friends</h2></td></tr>
-<tr class="memitem:ae0798150022bbb888b595c90d8fd6b68" id="r_ae0798150022bbb888b595c90d8fd6b68"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0798150022bbb888b595c90d8fd6b68">parseCoapDatagramBytes</a> (const std::vector&lt; uint8_t &gt; &amp;bytes, Ptr&lt; CoapHeader &gt; &amp;header, std::vector&lt; uint8_t &gt; &amp;payload)</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="afcbf1e0795434923049baa88c10411e7" name="afcbf1e0795434923049baa88c10411e7"></a>
@@ -169,6 +170,31 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a81a1e3591ea09b1f782069fd3c06da79" name="a81a1e3591ea09b1f782069fd3c06da79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81a1e3591ea09b1f782069fd3c06da79">&#9670;&#160;</a></span>deserializeExtended()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Ptr&lt; CoapHeader &gt; inet::coap::CoapHeaderSerializer::deserializeExtended </td>
+          <td>(</td>
+          <td class="paramtype">MemoryInputStream &amp;</td>          <td class="paramname"><span class="paramname"><em>stream</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a8477fda2abce387afb823e7a81189d94" name="a8477fda2abce387afb823e7a81189d94"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8477fda2abce387afb823e7a81189d94">&#9670;&#160;</a></span>serialize()</h2>
 
@@ -198,9 +224,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a name="doc-related-members" id="doc-related-members"></a><h2 id="header-doc-related-members" class="groupheader">Friends And Related Symbol Documentation</h2>
-<a id="ae0798150022bbb888b595c90d8fd6b68" name="ae0798150022bbb888b595c90d8fd6b68"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae0798150022bbb888b595c90d8fd6b68">&#9670;&#160;</a></span>parseCoapDatagramBytes</h2>
+<a id="a118a70b57fc7f54e39cbb3e013a65835" name="a118a70b57fc7f54e39cbb3e013a65835"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a118a70b57fc7f54e39cbb3e013a65835">&#9670;&#160;</a></span>serializeExtended()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -209,24 +234,19 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">bool parseCoapDatagramBytes </td>
+          <td class="memname">void inet::coap::CoapHeaderSerializer::serializeExtended </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span>, </td>
+          <td class="paramtype">MemoryOutputStream &amp;</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Ptr&lt; CoapHeader &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>header</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>payload</em></span>&#160;)</td>
+          <td class="paramtype">const CoapHeader &amp;</td>          <td class="paramname"><span class="paramname"><em>header</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
