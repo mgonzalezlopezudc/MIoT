@@ -124,6 +124,7 @@ void LowpanNativeMac::handleSelfMessage(cMessage *message)
 {
     if (message == ackTimer) {
         ASSERT(state == ACK_WAIT);
+        emit(registerSignal("lowpanUnicastAttempt"), false, currentTxFrame);
         if (++retries > maxRetries) finishData(false, RETRY_LIMIT_REACHED);
         else { backoffs = 0; startBackoff(); }
         return;
@@ -184,6 +185,7 @@ void LowpanNativeMac::handleLowerPacket(Packet *packet)
         if (packet->getDataLength() == B(5) && state == ACK_WAIT &&
             currentTxFrame->peekAtFront<Ieee802154FrameHeader>()->getSequenceNumber() == header->getSequenceNumber()) {
             cancelEvent(ackTimer);
+            emit(registerSignal("lowpanUnicastAttempt"), true, currentTxFrame);
             finishData(true);
         }
         delete packet;

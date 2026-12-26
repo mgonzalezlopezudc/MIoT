@@ -11,6 +11,7 @@ simple LowpanManagedMac extends MacProtocolBase like IMacProtocol
         string linkDomainModule;
         double maxLowerDeliveryLifetime @unit(s) = default(1s);
         @class(LowpanManagedMac);
+        @signal[lowpanUnicastAttempt](type=bool); // ACK received, original queued frame in details.
         @statistic[packetSentToLower](source=packetSentToLower; record=count);
         @statistic[packetDropped](source=packetDropped; record=count);
 }

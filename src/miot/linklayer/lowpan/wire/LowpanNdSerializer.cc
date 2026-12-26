@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "miot/routing/rpl/RplHeader_m.h"
 #include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
 #include "inet/common/packet/serializer/ChunkSerializerRegistry.h"
 #include "inet/networklayer/icmpv6/Icmpv6HeaderSerializer.h"
@@ -87,6 +88,14 @@ static Ptr<Chunk> readDuplicateAddress(MemoryInputStream& stream)
 
 void LowpanNdSerializer::serializeFields(MemoryOutputStream& stream, const Ptr<const Chunk>& chunk) const
 {
+    if (auto rpl = dynamicPtrCast<const RplHeader>(chunk)) {
+        stream.writeByte(rpl->getType());
+        stream.writeByte(rpl->getCode());
+        stream.writeUint16Be(rpl->getChksum());
+        for (size_t i = 0; i < rpl->getBodyArraySize(); i++)
+            stream.writeByte(rpl->getBody(i));
+        return;
+    }
     if (dynamicPtrCast<const Ipv6DuplicateAddressHeader>(chunk))
         return writeDuplicateAddress(stream, chunk);
     if (!dynamicPtrCast<const Ipv6NdMessage>(chunk))
@@ -127,6 +136,17 @@ const Ptr<Chunk> LowpanNdSerializer::deserializeFields(MemoryInputStream& stream
     stream.seek(start);
     int fixedLength;
     switch (type) {
+        case ICMPv6_RPL: {
+            auto rpl = makeShared<RplHeader>();
+            stream.readByte();
+            rpl->setCode(stream.readByte());
+            rpl->setChksum(stream.readUint16Be());
+            rpl->setChecksumMode(CHECKSUM_COMPUTED);
+            rpl->setBodyArraySize(B(stream.getRemainingLength()).get());
+            for (size_t i = 0; i < rpl->getBodyArraySize(); i++)
+                rpl->setBody(i, stream.readByte());
+            return rpl;
+        }
         case ICMPv6_DUPLICATE_ADDRESS_REQUEST:
         case ICMPv6_DUPLICATE_ADDRESS_CONFIRMATION:
             return readDuplicateAddress(stream);
@@ -193,6 +213,7 @@ static void registerNdSerializers()
     }
 }
 
+Register_Serializer(RplHeader, LowpanNdSerializer);
 Register_Serializer(Ipv6DuplicateAddressHeader, LowpanNdSerializer);
 EXECUTE_ON_SIMULATION_LIFECYCLE_EVENT(LF_POST_NETWORK_SETUP, registerNdSerializers());
 

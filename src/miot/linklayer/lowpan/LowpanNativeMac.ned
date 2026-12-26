@@ -15,5 +15,6 @@ simple LowpanNativeMac extends MacProtocolBase like IMacProtocol
         int macMinBE = default(3);
         int macMaxBE = default(5);
         @class(LowpanNativeMac);
+        @signal[lowpanUnicastAttempt](type=bool); // ACK received, frame in details
         @display("i=block/rxtx");
 }

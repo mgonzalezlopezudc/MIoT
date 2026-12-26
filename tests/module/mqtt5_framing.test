@@ -1,0 +1,75 @@
+%description:
+Exercise MQTT 5 stream framing against literal octets and explicit split points.
+The connection selects the protocol level after CONNECT.
+
+%includes:
+#include "miot/applications/mqtt/MqttConnection.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%activity:
+using namespace inet;
+using namespace inet::mqtt;
+using Bytes = std::vector<uint8_t>;
+using Codec = MqttPacketSerializer;
+const Bytes connect{0x10,14,0,4,'M','Q','T','T',5,2,0,0,0,0,1,'c'};
+const Bytes publish{0x32,12,0,1,'t',0,7,5,2,0,0,0,3,0xff};
+Bytes stream = connect;
+stream.insert(stream.end(), publish.begin(), publish.end());
+for (size_t split = 0; split <= stream.size(); ++split) {
+    ChunkQueue queue;
+    if (split) queue.push(makeShared<BytesChunk>(Bytes(stream.begin(), stream.begin()+split)));
+    auto hello = MqttConnection::extract(queue);
+    if (bool(hello) != (split >= connect.size())) throw cRuntimeError("Bad CONNECT boundary");
+    auto data = hello ? MqttConnection::extract(queue, hello->getProtocolLevel()) : nullptr;
+    if (bool(data) != (split == stream.size())) throw cRuntimeError("Bad PUBLISH boundary");
+    if (split < stream.size())
+        queue.push(makeShared<BytesChunk>(Bytes(stream.begin()+split, stream.end())));
+    if (!hello) hello = MqttConnection::extract(queue);
+    if (!hello || hello->getProtocolLevel() != 5 || Codec::encode(*hello) != connect)
+        throw cRuntimeError("CONNECT did not select level 5");
+    if (!data) data = MqttConnection::extract(queue, hello->getProtocolLevel());
+    if (!data || queue.getLength() != B(0) || data->getPacketIdentifier() != 7 ||
+            data->getPropertiesArraySize() != 1 || data->getProperties(0).getId() != 2 ||
+            data->getProperties(0).getNumber() != 3 || data->getPayloadArraySize() != 1 ||
+            data->getPayload(0) != 0xff || Codec::encode(*data) != publish)
+        throw cRuntimeError("Bad PUBLISH at split %zu", split);
+}
+for (int flags : {0, 0x40, 0x80, 0xc0}) {
+    auto wire = connect;
+    wire[9] |= flags;
+    if (flags & 0x80) wire.insert(wire.end(), {0,0});
+    if (flags & 0x40) wire.insert(wire.end(), {0,2,0,0xff});
+    wire[1] = wire.size()-2;
+    auto decoded = Codec::decode(wire);
+    if (decoded->getUserNamePresent() != bool(flags & 0x80) || *decoded->getUserName() ||
+            decoded->getPasswordPresent() != bool(flags & 0x40) ||
+            ((flags & 0x40) && (decoded->getPasswordArraySize() != 2 ||
+            decoded->getPassword(0) != 0 || decoded->getPassword(1) != 0xff)) ||
+            Codec::encode(*decoded) != wire)
+        throw cRuntimeError("Wrong credentials at flags %d", flags);
+}
+if (Codec::frameLength({0x30,127}) != 129 || Codec::frameLength({0x30,128}) != 0 ||
+        Codec::frameLength({0x30,128,1}) != 131 || Codec::frameLength({0x30,255,127}) != 16386 ||
+        Codec::frameLength({0x30,128,128,1}) != 16388)
+    throw cRuntimeError("Incorrect length prefix");
+auto reject = [](const Bytes& bytes) {
+    try { Codec::decode(bytes, 5); }
+    catch (const cRuntimeError&) { return; }
+    throw cRuntimeError("Accepted malformed packet with header %02x", bytes.front());
+};
+reject({0xc0,0x80,0});
+auto redundant = connect;
+redundant.insert(redundant.begin()+12, 0x80);
+++redundant[1];
+reject(redundant);
+reject({0x20,9,0,0,6,0x21,0,1,0x21,0,2});
+reject({0x20,5,0,0,2,0x21,0});
+reject({0x30,5,0,2,0xc0,0x80,0});
+reject({0x30,7,0,1,'t',3,0x23,0,0});
+reject({0x60,2,0,1});
+if (Codec::decode({0xc0,0x80,0}, 4)->getType() != PINGREQ)
+    throw cRuntimeError("Legacy length handling changed");
+std::cout << "MQTT split, credential and prefix checks passed.\n";
+
+%contains: stdout
+MQTT split, credential and prefix checks passed.

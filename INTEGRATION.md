@@ -16,6 +16,7 @@ the radio interface that gives you the events you want to measure.
 | Compress and fragment a packet between known peers | `Ieee802154NativeLowpanInterface` | `General` in [the ping example](examples/lowpan/omnetpp.ini) |
 | Send the fragments through a managed MAC | `Ieee802154StandardInterface` with `enableLowpan = true` | `Managed` for a configured PAN or `Associated` to join it |
 | Study the association, a poll or a reservation directly | `Ieee802154StandardInterface` with `enableLowpan = false` | [ManagedPan](examples/wireless/ieee802154managed) |
+| Schedule a radio on hopping channels | `Ieee802154StandardInterface` with `enableTsch`, `enableEnhancedFrames` and `enableLowpan` | [Pair](examples/wireless/tsch/) for prealigned clocks or [Bootstrap](examples/sixtisch/) to scan for a beacon |
 | Reuse an older 6LoWPAN network with 48-bit aliases | `Ieee802154LowpanInterface` | Pair it with `LowpanLinkDomain` |
 
 ### What does the link need to know?
@@ -48,6 +49,23 @@ attempt must fit the time left, including propagation.
 Unicast frames use acknowledgements. At the receiver the bridge checks
 the PAN and the decoded addresses against the link domain.
 
+### Add routing or scheduled access
+
+For [RPL](examples/rpl/), set `ipv6.enableRpl = true` on participating
+nodes with `LowpanIpv6NetworkLayer`. Select one root, enable forwarding
+on routers and use a common routing mode. Disable automatic static routes
+in the network configurator to observe the routes learned by RPL.
+[The diamond](examples/rpl/omnetpp.ini) uses the native interface.
+[The scheduled mesh](examples/sixtisch/routed.ini) reports TSCH
+transmission outcomes to the same routing module.
+
+For TSCH, use the [radio settings](examples/sixtisch/radio.inc) and
+declare the radios in the native link domain. Keep legacy management and
+superframe operation disabled. Choose matching slotframes and channels
+before adding scheduling negotiations. The [enrollment example](examples/sixtisch/join.md)
+starts with provisional synchronization. It uses modeled link and OSCORE
+contexts and gates ordinary traffic on validation of the join response.
+
 ### What changes when a device joins?
 
 `Associated` starts with unassociated interfaces. The coordinator starts
@@ -79,7 +97,8 @@ you have kept the original INET interface.
 * The IEEE 802.15.4 dissector handles native typed frames and raw frames. It
   delegates typed legacy headers to INET's dissector.
 * The ICMPv6 and Neighbor Discovery serializers also handle native addresses,
-  unknown option codes and duplicate address registration messages. The
+  unknown option codes, duplicate address registration messages and RPL
+  control messages (ICMPv6 type 155). The
   adapter calls two standard option functions exported by the Linux INET
   library. These functions are absent from INET's public headers. A different
   version or symbol visibility may require changes.

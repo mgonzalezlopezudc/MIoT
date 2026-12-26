@@ -1,0 +1,20 @@
+<commands>
+    <command method="PUT" uri="/3/0/9?pmin=10"/>
+    <command uri="/3/0/9" accept="40"/>
+    <command method="PUT" uri="/3/0/9?pmin"/>
+    <command uri="/3/0/9" accept="40"/>
+    <command method="POST" uri="/33600"/>
+    <command method="PUT" uri="/33600/1/0" body="17"/>
+    <command method="POST" uri="/33600/1">
+        <field path="/33600/1/0" value="19"/>
+        <field path="/33600/1/1" value="11"/>
+    </command>
+    <command uri="/33600/1/0"/>
+    <command method="POST" uri="/33600/1/1"/>
+    <command uri="/33600/1/0"/>
+    <command method="DELETE" uri="/33600/1"/>
+    <command uri="/0/0/0"/>
+    <command uri="/3/0/0" accept="50"/>
+    <command method="PUT" uri="/33600/0/0" body="3" format="50"/>
+    <command method="PUT" uri="/1/0/1" body="180"/>
+</commands>

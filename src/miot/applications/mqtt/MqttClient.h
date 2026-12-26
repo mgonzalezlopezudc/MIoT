@@ -25,6 +25,19 @@ class INET_API MqttClient : public ApplicationBase, public TcpSocket::ICallback
     cMessage *workTimer = nullptr;
     cMessage *pingTimer = nullptr;
     cMessage *pingResponseTimer = nullptr;
+    bool hasSession = false;
+    std::string assignedId;
+    std::map<std::string, Ptr<const MqttPacket>> desired;
+    std::deque<Ptr<const MqttPacket>> restoreQueue;
+    cMessage *responseTimer = nullptr;
+    std::multimap<simtime_t, Ptr<MqttPacket>> responses;
+    using RequestKey = std::pair<std::string, std::vector<uint8_t>>;
+    std::map<RequestKey, simtime_t> requests;
+    std::string redirectHost;
+    int redirectPort = 0;
+    int redirects = 0;
+    bool followReference(const MqttPacket& packet);
+    void finish() override;
     bool resetSessionAfterCrash = false;
 
     void initialize(int stage) override;
@@ -42,6 +55,7 @@ class INET_API MqttClient : public ApplicationBase, public TcpSocket::ICallback
     void runWork();
     void sendControl(const Ptr<MqttPacket>& packet);
     void receiveControl(const Ptr<MqttPacket>& packet);
+    bool fitsServerLimit(MqttPacket& packet);
     void sendPendingSubscription();
     void deliverPublication(const Ptr<const MqttPacket>& packet);
     void failConnection();

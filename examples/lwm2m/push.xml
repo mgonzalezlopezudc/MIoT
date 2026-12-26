@@ -1,0 +1,8 @@
+<commands>
+    <command method="PUT" uri="/5/0/0" format="42" body="FIRMWARE-V2-0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"/>
+    <command after="1s" uri="/5/0/3"/>
+    <command after="2s" method="POST" uri="/5/0/2"/>
+    <command after="3s" uri="/5/0/3"/>
+    <command after="5s" repeat="true" uri="/5/0/5"/>
+    <command after="5s" repeat="true" uri="/3/0/3"/>
+</commands>

@@ -16,6 +16,8 @@ class INET_API LowpanIpv6 : public Ipv6
     Ipv6Address fragmentNextHop;
     bool isNativeNdControl(const Packet *packet) const;
     virtual void resolveMACAddressAndSendPacket(Packet *packet, int interfaceId, Ipv6Address nextHop, bool fromHL) override;
+    virtual void routePacket(Packet *packet, const NetworkInterface *destIE, const NetworkInterface *fromIE,
+            Ipv6Address requestedNextHopAddress, bool fromHL) override;
     virtual void fragmentAndSend(Packet *packet) override;
     virtual void sendDatagramToOutput(Packet *packet, const NetworkInterface *destIE, const MacAddress& macAddr) override;
     virtual void localDeliver(Packet *packet) override;

@@ -2,6 +2,8 @@
 #include "miot/applications/mqtt/MqttClient.h"
 
 #include "miot/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqtt/MqttProperties.h"
+#include <charconv>
 #include "miot/applications/mqtt/MqttTopicFilter.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -28,6 +30,7 @@ std::vector<uint8_t> mqttHexPayload(const std::string& text)
 
 MqttClient::~MqttClient()
 {
+    cancelAndDelete(responseTimer);
     cancelAndDelete(connectTimer);
     cancelAndDelete(timeoutTimer);
     cancelAndDelete(workTimer);
@@ -51,6 +54,19 @@ void MqttClient::initialize(int stage)
                 par("willQos").intValue() < 0 || par("willQos").intValue() > 2 ||
                 (*par("willTopic").stringValue() && !MqttTopicFilter::isValidTopic(par("willTopic").stdstringValue())))
             throw cRuntimeError("Invalid MQTT keepalive or Will configuration");
+        if (par("protocolLevel").intValue() != 4 && par("protocolLevel").intValue() != 5)
+            throw cRuntimeError("MQTT protocolLevel must be 4 or 5");
+        for (auto name : {"sessionExpiryInterval", "willDelayInterval", "willMessageExpiryInterval", "disconnectSessionExpiryInterval"}) {
+            auto value = par(name).intValue();
+            bool optional = std::string(name) == "willMessageExpiryInterval" || std::string(name) == "disconnectSessionExpiryInterval";
+            if (value < (optional ? -1 : 0) || value > UINT32_MAX)
+                throw cRuntimeError("Invalid MQTT %s", name);
+        }
+        if (par("protocolLevel").intValue() == 5 && !par("sessionExpiryInterval").intValue() &&
+                par("disconnectSessionExpiryInterval").intValue() > 0)
+            throw cRuntimeError("MQTT DISCONNECT cannot extend a zero Session Expiry Interval");
+        if (par("maxRedirects").intValue() < 0) throw cRuntimeError("Negative redirect limit");
+        responseTimer = new cMessage("sendResponse");
         readWorkload();
     }
 }
@@ -87,6 +103,41 @@ void MqttClient::readWorkload()
             if (packet->getType() == SUBSCRIBE) { packet->setResultsArraySize(1); packet->setResults(0, qos); }
         }
         else throw cRuntimeError("Unknown MQTT workload action '%s'", name.c_str());
+        auto numeric = [&](const char *name, uint32_t limit) {
+            uint32_t value = 0;
+            auto raw = attribute(name);
+            auto end = raw + strlen(raw);
+            auto parsed = std::from_chars(raw, end, value);
+            if (parsed.ec != std::errc() || parsed.ptr != end || value > limit || par("protocolLevel").intValue() != 5)
+                throw cRuntimeError("Invalid MQTT 5 workload attribute %s", name);
+            return value;
+        };
+        if (name == "publish") {
+            if (element->getAttribute("expiry")) addProperty(*packet, MESSAGE_EXPIRY, numeric("expiry", UINT32_MAX));
+            if (auto topic = element->getAttribute("responseTopic")) {
+                if (par("protocolLevel").intValue() != 5 || !MqttTopicFilter::isValidTopic(topic))
+                    throw cRuntimeError("Invalid Response Topic");
+                addText(*packet, RESPONSE_TOPIC, topic);
+            }
+            if (auto data = element->getAttribute("correlation")) {
+                if (par("protocolLevel").intValue() != 5) throw cRuntimeError("Correlation Data requires MQTT 5");
+                addBinary(*packet, CORRELATION_DATA, mqttHexPayload(data));
+            }
+        }
+        if (name == "subscribe") {
+            int options = qos;
+            if (element->getAttribute("noLocal")) options |= numeric("noLocal", 1) << 2;
+            if (element->getAttribute("retainAsPublished")) options |= numeric("retainAsPublished", 1) << 3;
+            if (element->getAttribute("retainHandling")) options |= numeric("retainHandling", 2) << 4;
+            if (element->getAttribute("subscriptionId")) addProperty(*packet, SUBSCRIPTION_ID, numeric("subscriptionId", 268435455));
+            packet->setResults(0, options);
+        }
+        for (auto child : element->getChildren()) {
+            if (par("protocolLevel").intValue() != 5 || std::string(child->getTagName()) != "userProperty" ||
+                    !child->getAttribute("name") || !child->getAttribute("value"))
+                throw cRuntimeError("Invalid User Property");
+            addText(*packet, USER_PROPERTY, child->getAttribute("value"), child->getAttribute("name"));
+        }
         simtime_t at = SimTime::parse(attribute("at"));
         if (at < SIMTIME_ZERO || (!actions.empty() && at < actions.back().offset))
             throw cRuntimeError("MQTT workload times must be nonnegative and ordered");
@@ -107,18 +158,29 @@ void MqttClient::connect()
     const char *local = par("localAddress");
     socket.bind(*local ? L3AddressResolver().resolve(local) : L3Address(), par("localPort"));
     connection = MqttConnection();
-    connection.cleanSession = resetSessionAfterCrash || par("cleanSession").boolValue();
+    connection.level = par("protocolLevel");
+    connection.cleanSession = resetSessionAfterCrash || (connection.level == 5 ?
+        workloadOrigin < SIMTIME_ZERO && par("cleanStart").boolValue() : par("cleanSession").boolValue());
     connection.keepAlive = par("keepAlive");
-    socket.connect(L3AddressResolver().resolve(par("connectAddress")), par("connectPort"));
+    if (redirectHost.empty()) socket.connect(L3AddressResolver().resolve(par("connectAddress")), par("connectPort"));
+    else socket.connect(L3AddressResolver().resolve(redirectHost.c_str()), redirectPort);
     scheduleAt(simTime() + par("connectTimeout"), timeoutTimer);
 }
 
 void MqttClient::sendControl(const Ptr<MqttPacket>& packet)
 {
+    packet->setProtocolLevel(connection.level);
     MqttPacketSerializer::setLength(packet);
+    if (packet->getChunkLength() > B(connection.maximumSize))
+        throw cRuntimeError("MQTT control packet exceeds server limit");
     auto message = new Packet("mqtt", packet);
     message->addTag<PacketProtocolTag>()->setProtocol(&mqttProtocol);
     emit(registerSignal("packetSentToLower"), message);
+    if (connection.level == 5) {
+        EV_INFO << "MQTT transmit type=" << packet->getType() << " id=" << packet->getPacketIdentifier()
+                << " bytes=" << message->getByteLength() << " alias=" << number(*packet, TOPIC_ALIAS) << endl;
+    }
+    connection.lastSent = simTime();
     socket.send(message);
     if (connection.phase == MqttConnection::ACTIVE && connection.keepAlive) {
         cancelEvent(pingTimer);
@@ -129,7 +191,20 @@ void MqttClient::sendControl(const Ptr<MqttPacket>& packet)
 void MqttClient::socketEstablished(TcpSocket *)
 {
     auto packet = makeShared<MqttPacket>(); packet->setType(CONNECT);
-    packet->setClientIdentifier(par("clientIdentifier")); packet->setCleanSession(connection.cleanSession);
+    packet->setClientIdentifier(assignedId.empty() ? par("clientIdentifier").stringValue() : assignedId.c_str());
+    packet->setCleanSession(connection.cleanSession);
+    if (connection.level == 5) {
+        MqttConnection::advertise(*packet, *this);
+        if (par("requestResponseInformation").boolValue()) addProperty(*packet, REQUEST_RESPONSE_INFO, 1);
+        if (*par("authenticationMethod").stringValue()) addText(*packet, AUTH_METHOD, par("authenticationMethod"));
+        connection.sessionExpiry = par("sessionExpiryInterval").intValue();
+        if (connection.sessionExpiry) addProperty(*packet, SESSION_EXPIRY, connection.sessionExpiry);
+        if (*par("willTopic").stringValue()) {
+            if (par("willDelayInterval").intValue()) addProperty(*packet, WILL_DELAY, par("willDelayInterval").intValue(), true);
+            if (par("willMessageExpiryInterval").intValue() >= 0)
+                addProperty(*packet, MESSAGE_EXPIRY, par("willMessageExpiryInterval").intValue(), true);
+        }
+    }
     packet->setKeepAlive(connection.keepAlive);
     if (*par("willTopic").stringValue()) {
         packet->setWill(true); packet->setWillTopic(par("willTopic")); packet->setWillQos(par("willQos")); packet->setWillRetain(par("willRetain"));
@@ -137,8 +212,11 @@ void MqttClient::socketEstablished(TcpSocket *)
         for (size_t i = 0; i < bytes.size(); i++) packet->setWillPayload(i, bytes[i]);
     }
     std::string user = par("userName"), password = par("password");
-    packet->setUserNamePresent(!user.empty() || !password.empty()); packet->setUserName(user.c_str());
-    packet->setPasswordPresent(packet->getUserNamePresent()); packet->setPasswordArraySize(password.size());
+    bool v5 = connection.level == 5;
+    packet->setUserNamePresent(!user.empty() || (v5 ? par("sendEmptyUserName").boolValue() : !password.empty()));
+    packet->setUserName(user.c_str());
+    packet->setPasswordPresent(v5 ? !password.empty() || par("sendEmptyPassword").boolValue() : packet->getUserNamePresent());
+    packet->setPasswordArraySize(password.size());
     for (size_t i = 0; i < password.size(); i++) packet->setPassword(i, password[i]);
     sendControl(packet);
 }
@@ -155,77 +233,215 @@ void MqttClient::runWork()
     if (packet->getType() == SUBSCRIBE || packet->getType() == UNSUBSCRIBE) {
         int identifier = session.allocateIdentifier();
         if (!identifier) return;
-        packet->setPacketIdentifier(identifier); pendingSubscription = packet;
-        if (packet->getType() == SUBSCRIBE) session.subscriptions[packet->getFilters(0)] = packet->getResults(0);
-        else session.subscriptions.erase(packet->getFilters(0));
+        packet->setPacketIdentifier(identifier);
+        if (!fitsServerLimit(*packet)) {
+            session.releaseIdentifier(identifier);
+            ++actionIndex;
+            scheduleWork();
+            return;
+        }
+        pendingSubscription = packet;
+        auto filter = packet->getFilters(0);
+        if (connection.level == 5) {
+            if (packet->getType() == SUBSCRIBE) desired[filter] = actions[actionIndex].packet;
+            else desired.erase(filter);
+        }
+        else if (packet->getType() == SUBSCRIBE) session.subscriptions[filter] = packet->getResults(0);
+        else session.subscriptions.erase(filter);
     }
     actionIndex++;
     if (packet->getType() == PUBLISH) {
+        if (auto reply = property(*packet, RESPONSE_TOPIC)) {
+            RequestKey key{reply->getValue(), binaryProperty(*packet, CORRELATION_DATA)};
+            if (!requests.emplace(key, simTime()).second)
+                throw cRuntimeError("Concurrent MQTT requests need distinct response topics or correlation data");
+        }
         session.enqueue(packet);
-        for (auto& outgoing : session.flush()) sendControl(outgoing);
+        for (auto& outgoing : (connection.level == 4 ? session.flush() : session.drain(connection))) sendControl(outgoing);
     }
     else sendControl(packet);
     scheduleWork();
 }
 
+bool MqttClient::fitsServerLimit(MqttPacket& packet)
+{
+    if (connection.level != 5) return true;
+    packet.setProtocolLevel(5);
+    if (packet.getType() == SUBSCRIBE) {
+        std::string filter = packet.getFilters(0);
+        if ((!connection.sharedAvailable && filter.rfind("$share/", 0) == 0) ||
+                (!connection.wildcardAvailable && filter.find_first_of("+#") != std::string::npos) ||
+                (!connection.subscriptionIdsAvailable && property(packet, SUBSCRIPTION_ID))) {
+            EV_WARN << "MQTT skipped unsupported subscription " << filter << endl;
+            return false;
+        }
+    }
+    if (MqttPacketSerializer::encode(packet).size() <= connection.maximumSize) return true;
+    EV_WARN << "MQTT skipped control type=" << packet.getType() << " above server packet limit" << endl;
+    return false;
+}
+
 void MqttClient::sendPendingSubscription()
 {
-    if (!pendingSubscription || pendingSubscription->getPacketIdentifier()) return;
-    int identifier = session.allocateIdentifier();
-    if (!identifier) return;
-    auto packet = staticPtrCast<MqttPacket>(pendingSubscription->dupShared());
-    packet->setPacketIdentifier(identifier); pendingSubscription = packet;
-    sendControl(packet);
+    while (pendingSubscription || !restoreQueue.empty()) {
+        if (!pendingSubscription) {
+            pendingSubscription = staticPtrCast<MqttPacket>(restoreQueue.front()->dupShared());
+            restoreQueue.pop_front();
+        }
+        if (pendingSubscription->getPacketIdentifier()) return;
+        int identifier = session.allocateIdentifier();
+        if (!identifier) return;
+        auto packet = staticPtrCast<MqttPacket>(pendingSubscription->dupShared());
+        packet->setPacketIdentifier(identifier);
+        if (fitsServerLimit(*packet)) {
+            pendingSubscription = packet;
+            sendControl(packet);
+            return;
+        }
+        // A smaller limit on reconnect must not block other subscriptions.
+        session.releaseIdentifier(identifier);
+        pendingSubscription = nullptr;
+    }
+}
+
+bool MqttClient::followReference(const MqttPacket& packet)
+{
+    auto field = property(packet, SERVER_REFERENCE);
+    if (!field || redirects >= par("maxRedirects").intValue()) return false;
+    std::string endpoint = field->getValue();
+    auto sep = endpoint.rfind(':');
+    if (!sep || sep == std::string::npos) return false;
+    int port = 0;
+    auto end = endpoint.data() + endpoint.size();
+    auto parsed = std::from_chars(endpoint.data() + sep + 1, end, port);
+    if (parsed.ec != std::errc() || parsed.ptr != end || port < 1 || port > 65535) return false;
+    L3Address address;
+    if (!L3AddressResolver().tryResolve(endpoint.substr(0, sep).c_str(), address)) return false;
+    ++redirects;
+    redirectHost = endpoint.substr(0, sep);
+    redirectPort = port;
+    EV_INFO << "MQTT redirect " << endpoint << " hop=" << redirects << endl;
+    return true;
 }
 
 void MqttClient::receiveControl(const Ptr<MqttPacket>& packet)
 {
     if (connection.phase == MqttConnection::WAITING) {
+        if (connection.level == 5 && packet->getType() == AUTH) {
+            if (packet->getReturnCode() != 0x18 || !sameMethod(*packet, "MIoT-Echo") ||
+                    !sameMethod(*packet, par("authenticationMethod").stdstringValue()) || !property(*packet, AUTH_DATA))
+                throw cRuntimeError("Unexpected MQTT challenge");
+            auto response = makeShared<MqttPacket>();
+            response->setType(AUTH);
+            response->setReturnCode(0x18);
+            response->appendProperties(*property(*packet, AUTH_METHOD));
+            response->appendProperties(*property(*packet, AUTH_DATA));
+            sendControl(response);
+            return;
+        }
         if (packet->getType() != CONNACK || (connection.cleanSession && packet->getSessionPresent()))
             throw cRuntimeError("Expected MQTT CONNACK with consistent Session Present");
-        if (packet->getReturnCode() != 0) { failConnection(); return; }
+        if (packet->getReturnCode() != 0) {
+            bool redirect = packet->getReturnCode() == 0x9c || packet->getReturnCode() == 0x9d;
+            bool stop = redirect && !followReference(*packet);
+            EV_INFO << "MQTT refused reason=" << packet->getReturnCode() << endl;
+            failConnection();
+            if (stop) cancelEvent(connectTimer);
+            return;
+        }
         cancelEvent(timeoutTimer); connection.phase = MqttConnection::ACTIVE;
+        if (connection.level == 5) {
+            if (!sameMethod(*packet, par("authenticationMethod").stdstringValue()))
+                throw cRuntimeError("MQTT authentication method changed");
+            if (auto info = property(*packet, RESPONSE_INFO)) {
+                if (!par("requestResponseInformation").boolValue()) throw cRuntimeError("Unsolicited response information");
+                EV_INFO << "MQTT response information=" << info->getValue() << endl;
+            }
+            if (packet->getSessionPresent() && !hasSession) {
+                resetSessionAfterCrash = true;
+                failConnection();
+                return;
+            }
+            if (auto id = property(*packet, ASSIGNED_ID)) {
+                if (*par("clientIdentifier").stringValue() || !assignedId.empty() || !*id->getValue())
+                    throw cRuntimeError("Unexpected Assigned Client Identifier");
+                assignedId = id->getValue();
+            }
+            if (!*par("clientIdentifier").stringValue() && assignedId.empty()) throw cRuntimeError("Missing assigned identifier");
+            connection.negotiate(*packet);
+            connection.keepAlive = number(*packet, SERVER_KEEP_ALIVE, connection.keepAlive);
+            connection.sessionExpiry = number(*packet, SESSION_EXPIRY, connection.sessionExpiry);
+            if (!packet->getSessionPresent()) session = MqttSession();
+            // A failed TCP or authentication attempt cannot terminate the
+            // session from the last successful MQTT handshake.
+            hasSession = connection.sessionExpiry != 0;
+            emit(registerSignal("sessionPresent"), packet->getSessionPresent());
+        }
         resetSessionAfterCrash = false;
         if (workloadOrigin < SIMTIME_ZERO) workloadOrigin = simTime();
         if (!packet->getSessionPresent()) {
             session.incomingQos2.clear();
             pendingSubscription = nullptr;
-            if (!session.subscriptions.empty()) {
+            restoreQueue.clear();
+            auto& intent = session.subscriptions;
+            if (connection.level == 5) {
+                // Preserve per-request properties, especially Subscription Identifier.
+                for (auto& entry : desired) restoreQueue.push_back(entry.second);
+            }
+            else if (!intent.empty()) {
                 auto restore = makeShared<MqttPacket>(); restore->setType(SUBSCRIBE);
-                restore->setFiltersArraySize(session.subscriptions.size()); restore->setResultsArraySize(session.subscriptions.size());
+                restore->setFiltersArraySize(intent.size()); restore->setResultsArraySize(intent.size());
                 size_t i = 0;
-                for (auto& subscription : session.subscriptions) {
+                for (auto& subscription : intent) {
                     restore->setFilters(i, subscription.first.c_str()); restore->setResults(i++, subscription.second);
                 }
                 pendingSubscription = restore;
             }
         }
         // Recovery uses existing identifiers and must not wait for a new SUBSCRIBE identifier.
-        for (auto& outgoing : session.retry()) sendControl(outgoing);
+        if (connection.level == 4)
+            for (auto& outgoing : session.retry()) sendControl(outgoing);
+        else if (packet->getSessionPresent())
+            for (auto& outgoing : session.drain(connection, true)) sendControl(outgoing);
         sendPendingSubscription();
-        for (auto& outgoing : session.flush()) sendControl(outgoing);
+        for (auto& outgoing : (connection.level == 4 ? session.flush() : session.drain(connection))) sendControl(outgoing);
         emit(registerSignal("connectionChanged"), 1L);
-        if (connection.keepAlive && !pingTimer->isScheduled()) scheduleAt(simTime() + SimTime(connection.keepAlive), pingTimer);
+        if (connection.keepAlive && !pingTimer->isScheduled()) {
+            auto last = connection.level == 5 ? connection.lastSent : simTime();
+            scheduleAt(std::max(simTime(), last + SimTime(connection.keepAlive)), pingTimer);
+        }
         scheduleWork(); return;
     }
     if (packet->getType() == SUBACK || packet->getType() == UNSUBACK) {
         if (!pendingSubscription || packet->getPacketIdentifier() != pendingSubscription->getPacketIdentifier() ||
                 packet->getType() != (pendingSubscription->getType() == SUBSCRIBE ? SUBACK : UNSUBACK) ||
-                (packet->getType() == SUBACK && packet->getResultsArraySize() != pendingSubscription->getFiltersArraySize()))
+                ((packet->getType() == SUBACK || connection.level == 5) && packet->getResultsArraySize() != pendingSubscription->getFiltersArraySize()))
             throw cRuntimeError("Unexpected MQTT subscription acknowledgement");
         if (packet->getType() == SUBACK && packet->getResults(0) == 128) EV_WARN << "MQTT subscription refused\n";
         if (packet->getType() == SUBACK)
             for (size_t i = 0; i < packet->getResultsArraySize(); i++)
-                if (packet->getResults(i) != 128 && packet->getResults(i) > pendingSubscription->getResults(i))
+                if (packet->getResults(i) < 128 && packet->getResults(i) > (pendingSubscription->getResults(i) & 3))
                     throw cRuntimeError("MQTT broker granted a higher QoS than requested");
+        if (connection.level == 5) {
+            for (size_t i = 0; i < packet->getResultsArraySize(); ++i) {
+                if (packet->getResults(i) >= 128) continue;
+                auto filter = pendingSubscription->getFilters(i);
+                if (packet->getType() == SUBACK) session.subscriptions[filter] = packet->getResults(i);
+                else session.subscriptions.erase(filter);
+            }
+        }
         session.releaseIdentifier(packet->getPacketIdentifier()); pendingSubscription = nullptr;
-        for (auto& outgoing : session.flush()) sendControl(outgoing);
+        sendPendingSubscription();
+        for (auto& outgoing : (connection.level == 4 ? session.flush() : session.drain(connection))) sendControl(outgoing);
         scheduleWork();
     }
     else if (packet->getType() == PUBACK || packet->getType() == PUBREC || packet->getType() == PUBCOMP) {
+        bool outstanding = session.outgoing.count(packet->getPacketIdentifier());
         if (auto reply = session.acknowledge(packet)) sendControl(reply);
+        if (outstanding && (packet->getType() != PUBREC || packet->getReturnCode() >= 128))
+            connection.sendQuota = std::min(connection.initialQuota, connection.sendQuota + 1);
         sendPendingSubscription();
-        for (auto& outgoing : session.flush()) sendControl(outgoing);
+        for (auto& outgoing : (connection.level == 4 ? session.flush() : session.drain(connection))) sendControl(outgoing);
         scheduleWork();
     }
     else if (packet->getType() == PUBLISH && MqttTopicFilter::isValidTopic(packet->getTopic())) {
@@ -234,10 +450,23 @@ void MqttClient::receiveControl(const Ptr<MqttPacket>& packet)
             auto ack = makeShared<MqttPacket>(); ack->setType(packet->getQos() == 1 ? PUBACK : PUBREC); ack->setPacketIdentifier(packet->getPacketIdentifier()); sendControl(ack);
         }
     }
+    else if (connection.level == 5 && packet->getType() == DISCONNECT) {
+        if (property(*packet, SESSION_EXPIRY))
+            throw cRuntimeError("Server sent Session Expiry on DISCONNECT");
+        bool redirect = packet->getReturnCode() == 0x9c || packet->getReturnCode() == 0x9d;
+        bool stop = redirect && !followReference(*packet);
+        failConnection();
+        if (stop) cancelEvent(connectTimer);
+    }
     else if (packet->getType() == PINGRESP) cancelEvent(pingResponseTimer);
     else if (packet->getType() == PUBREL) {
-        session.incomingQos2.erase(packet->getPacketIdentifier());
-        auto ack = makeShared<MqttPacket>(); ack->setType(PUBCOMP); ack->setPacketIdentifier(packet->getPacketIdentifier()); sendControl(ack);
+        connection.receivedQos2.erase(packet->getPacketIdentifier());
+        bool known = session.incomingQos2.erase(packet->getPacketIdentifier());
+        auto ack = makeShared<MqttPacket>();
+        ack->setType(PUBCOMP);
+        ack->setPacketIdentifier(packet->getPacketIdentifier());
+        if (!known && connection.level == 5) ack->setReturnCode(0x92);
+        sendControl(ack);
     }
     else throw cRuntimeError("Unexpected MQTT packet in active client");
 }
@@ -246,6 +475,40 @@ void MqttClient::deliverPublication(const Ptr<const MqttPacket>& packet)
 {
     std::vector<uint8_t> bytes;
     for (size_t i = 0; i < packet->getPayloadArraySize(); i++) bytes.push_back(packet->getPayload(i));
+    if (connection.level == 5)
+        EV_INFO << "MQTT delivered topic=" << packet->getTopic() << " bytes=" << bytes.size()
+                << " retained=" << packet->getRetain() << " qos=" << packet->getQos() << endl;
+    if (connection.level == 5) {
+        for (size_t i = 0; i < packet->getPropertiesArraySize(); ++i) {
+            const auto& field = packet->getProperties(i);
+            if (field.getId() == USER_PROPERTY)
+                EV_INFO << "MQTT user property " << field.getName() << "=" << field.getValue() << endl;
+            if (field.getId() == SUBSCRIPTION_ID)
+                EV_INFO << "MQTT subscription identifier=" << field.getNumber() << endl;
+        }
+        auto correlation = binaryProperty(*packet, CORRELATION_DATA);
+        auto request = requests.find({packet->getTopic(), correlation});
+        if (request != requests.end()) {
+            auto elapsed = simTime() - request->second;
+            EV_INFO << "MQTT correlated request at=" << request->second << " latency=" << elapsed << endl;
+            emit(registerSignal("responseTime"), elapsed);
+            requests.erase(request);
+        }
+        auto topic = property(*packet, RESPONSE_TOPIC);
+        simtime_t delay = par("responseDelay");
+        if (topic && delay >= SIMTIME_ZERO) {
+            auto reply = makeShared<MqttPacket>();
+            reply->setType(PUBLISH);
+            reply->setTopic(topic->getValue());
+            reply->setQos(packet->getQos());
+            if (auto data = property(*packet, CORRELATION_DATA)) reply->appendProperties(*data);
+            auto payload = *par("responsePayload").stringValue() ? mqttHexPayload(par("responsePayload").stdstringValue()) : bytes;
+            reply->setPayloadArraySize(payload.size());
+            for (size_t i = 0; i < payload.size(); ++i) reply->setPayload(i, payload[i]);
+            responses.emplace(simTime() + delay, reply);
+            if (!responseTimer->isScheduled()) scheduleAt(responses.begin()->first, responseTimer);
+        }
+    }
     Packet delivered("publication", makeShared<BytesChunk>(bytes));
     emit(registerSignal("packetSentToUpper"), &delivered);
 }
@@ -255,12 +518,28 @@ void MqttClient::socketDataArrived(TcpSocket *, Packet *message, bool)
     socket.getReadBuffer()->push(message->peekData()); delete message;
     if (connection.phase == MqttConnection::CLOSING) { socket.getReadBuffer()->clear(); return; }
     try {
-        while (auto packet = MqttConnection::extract(*socket.getReadBuffer())) {
+        while (auto packet = MqttConnection::extract(*socket.getReadBuffer(), connection.level, par("maximumPacketSize").intValue())) {
             Packet observation("mqttReceived", packet);
             emit(registerSignal("packetReceivedFromLower"), &observation);
-            receiveControl(packet);
+            auto decoded = staticPtrCast<MqttPacket>(packet->dupShared());
+            if (connection.level == 5 && decoded->getType() == PUBLISH) {
+                connection.resolveAlias(*decoded, par("topicAliasMaximum"));
+                connection.countReceived(*decoded, par("receiveMaximum"));
+            }
+            receiveControl(decoded);
             if (connection.phase == MqttConnection::CLOSING) break;
         }
+    }
+    catch (MqttProtocolError& error) {
+        EV_WARN << error.what() << endl;
+        if (connection.phase == MqttConnection::ACTIVE && connection.maximumSize >= 3) {
+            auto notice = makeShared<MqttPacket>();
+            notice->setType(DISCONNECT);
+            notice->setReturnCode(error.reason);
+            sendControl(notice);
+        }
+        connection.phase = MqttConnection::CLOSING;
+        disconnect();
     }
     catch (cRuntimeError& error) { EV_WARN << error.what() << endl; failConnection(); }
 }
@@ -270,13 +549,14 @@ void MqttClient::failConnection()
     connection.phase = MqttConnection::CLOSING;
     cancelEvent(timeoutTimer); cancelEvent(workTimer);
     cancelEvent(pingTimer); cancelEvent(pingResponseTimer);
+    cancelEvent(responseTimer); responses.clear();
     socket.getReadBuffer()->clear();
     if (socket.isOpen()) socket.abort();
     if (pendingSubscription) {
         session.releaseIdentifier(pendingSubscription->getPacketIdentifier());
         pendingSubscription = staticPtrCast<MqttPacket>(pendingSubscription->dupShared()); pendingSubscription->setPacketIdentifier(0);
     }
-    if (connection.cleanSession) session.clearExchanges();
+    if (connection.level == 4 ? connection.cleanSession : !hasSession) session.clearExchanges();
     emit(registerSignal("connectionChanged"), 0L);
     if (operationalState == State::OPERATING && !connectTimer->isScheduled()) scheduleAt(simTime() + par("reconnectInterval"), connectTimer);
     else if (operationalState == State::STOPPING_OPERATION) finishActiveOperation();
@@ -286,8 +566,22 @@ void MqttClient::disconnect()
 {
     cancelEvent(connectTimer); cancelEvent(timeoutTimer); cancelEvent(workTimer);
     cancelEvent(pingTimer); cancelEvent(pingResponseTimer);
+    cancelEvent(responseTimer); responses.clear();
     if (connection.phase == MqttConnection::ACTIVE) {
-        auto packet = makeShared<MqttPacket>(); packet->setType(DISCONNECT); sendControl(packet);
+        auto packet = makeShared<MqttPacket>();
+        packet->setType(DISCONNECT);
+        if (connection.level == 5) {
+            if (par("disconnectWithWill").boolValue()) packet->setReturnCode(4);
+            auto expiry = par("disconnectSessionExpiryInterval").intValue();
+            if (expiry >= 0 && (connection.sessionExpiry || !expiry)) {
+                addProperty(*packet, SESSION_EXPIRY, expiry);
+            }
+        }
+        if (fitsServerLimit(*packet)) {
+            sendControl(packet);
+            if (connection.level == 5)
+                hasSession = number(*packet, SESSION_EXPIRY, connection.sessionExpiry) != 0;
+        }
     }
     connection.phase = MqttConnection::CLOSING;
     cancelEvent(pingTimer);
@@ -305,9 +599,12 @@ void MqttClient::handleCrashOperation(LifecycleOperation *)
 {
     cancelEvent(connectTimer); cancelEvent(timeoutTimer); cancelEvent(workTimer);
     cancelEvent(pingTimer); cancelEvent(pingResponseTimer);
+    cancelEvent(responseTimer); responses.clear();
     socket.destroy(); socket.getReadBuffer()->clear(); connection.phase = MqttConnection::CLOSING;
     session = MqttSession(); pendingSubscription = nullptr; actionIndex = 0; workloadOrigin = -1;
     resetSessionAfterCrash = true;
+    hasSession = false; desired.clear(); assignedId.clear();
+    restoreQueue.clear(); requests.clear(); redirectHost.clear(); redirects = 0;
 }
 void MqttClient::handleActiveOperationTimeout(cMessage *)
 {
@@ -326,6 +623,12 @@ void MqttClient::handleMessageWhenUp(cMessage *message)
     if (message == connectTimer) connect();
     else if (message == timeoutTimer) failConnection();
     else if (message == workTimer) runWork();
+    else if (message == responseTimer) {
+        session.enqueue(responses.begin()->second);
+        responses.erase(responses.begin());
+        for (auto& outgoing : session.drain(connection)) sendControl(outgoing);
+        if (!responses.empty()) scheduleAt(responses.begin()->first, responseTimer);
+    }
     else if (message == pingResponseTimer) failConnection();
     else if (message == pingTimer) {
         auto packet = makeShared<MqttPacket>(); packet->setType(PINGREQ); sendControl(packet);
@@ -333,6 +636,11 @@ void MqttClient::handleMessageWhenUp(cMessage *message)
     }
     else if (socket.belongsToSocket(message)) socket.processMessage(message);
     else delete message;
+}
+void MqttClient::finish()
+{
+    if (par("protocolLevel").intValue() == 5) recordScalar("unansweredRequests", requests.size());
+    ApplicationBase::finish();
 }
 void MqttClient::socketAvailable(TcpSocket *, TcpAvailableInfo *) { throw cRuntimeError("MQTT client cannot accept connections"); }
 void MqttClient::socketPeerClosed(TcpSocket *) { failConnection(); }

@@ -1,0 +1,108 @@
+%description:
+Two TCP streams with independent MQTT 5 octets. Each peer accumulates all the
+bytes received between checkpoints regardless of TCP segmentation.
+
+%includes:
+#include "ProtocolTest.h"
+#include "TcpTestApp.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+
+class WirePeer : public TcpTestApp {
+    std::vector<uint8_t> bytes;
+  protected:
+    void socketDataArrived(TcpSocket *, Packet *packet, bool) override {
+        auto part = packet->peekDataAsBytes()->getBytes();
+        bytes.insert(bytes.end(), part.begin(), part.end());
+        delete packet;
+    }
+  public:
+    void transmit(TcpSocket& target, const std::vector<uint8_t>& data) {
+        Enter_Method("transmit");
+        target.send(new Packet("bytes", makeShared<BytesChunk>(data)));
+    }
+    void expect(const std::vector<uint8_t>& expected) {
+        if (bytes != expected)
+            throw cRuntimeError("Unexpected stream at %s, received %zu bytes, expected %zu",
+                                getFullPath().c_str(), bytes.size(), expected.size());
+        bytes.clear();
+    }
+};
+Define_Module(WirePeer);
+
+Define_ProtocolTestProgram()
+{
+    return ProtocolTest("mqtt5_stream")
+        .act(action().at(0).run<WirePeer>("observer.app[0]", [](auto& peer) {
+            peer.socket().bind(1883);
+            peer.socket().listen();
+        }))
+        .act(action().at(0.1).run<WirePeer>("publisher.app[0]", [](auto& peer) {
+            peer.socket().connect(peer.addressOf("broker"), 1883);
+        }))
+        .once(on("publisher.app[0]").signal("socketEstablished").within(0.5))
+        .act(action().after(0.01).run<WirePeer>("publisher.app[0]", [](auto& peer) {
+            // CONNECT followed by a two-filter SUBSCRIBE and an UNSUBSCRIBE.
+            peer.transmit(peer.socket(), {
+                0x10,14,0,4,'M','Q','T','T',5,2,0,0,0,0,1,'p',
+                0x82,11,0,7,0,0,1,'a',2,0,1,'b',1,
+                0xa2,9,0,8,0,0,1,'a',0,1,'b'});
+        }))
+        .act(action().at(0.8).run<WirePeer>("publisher.app[0]", [](auto& peer) {
+            peer.expect({0x20,3,0,0,0, 0x90,5,0,7,0,1,0x87, 0xb0,5,0,8,0,0,0x11});
+        }))
+        .act(action().at(0.9).run<WirePeer>("observer.app[0]", [](auto& peer) {
+            peer.expect({0x10,14,0,4,'M','Q','T','T',5,2,0,0,0,0,1,'c'});
+            // CONNACK with Receive Maximum one.
+            peer.transmit(peer.accepted(), {0x20,6,0,0,3,0x21,0,1});
+        }))
+        .act(action().at(1.5).run<WirePeer>("observer.app[0]", [](auto& peer) {
+            peer.expect({0x34,7,0,1,'x',0,1,0,0x41});
+            peer.transmit(peer.accepted(), {0x50,2,0,1});
+        }))
+        .act(action().at(2.1).run<WirePeer>("observer.app[0]", [](auto& peer) {
+            peer.expect({0x62,2,0,1});
+            peer.transmit(peer.accepted(), {0x70,2,0,1});
+        }))
+        .act(action().at(2.7).run<WirePeer>("observer.app[0]", [](auto& peer) {
+            peer.expect({0x32,7,0,1,'x',0,2,0,0x42});
+        }));
+}
+
+%activity:
+EV << "MQTT 5 streams compiled\n";
+
+%file: test.ned
+import inet.protocoltest.TcpTestApp;
+simple WirePeer extends TcpTestApp {
+    parameters:
+        @class(::Mqtt5Stream::WirePeer);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = miot.tests.mqtt.MqttTestNetwork
+seed-set = 0
+sim-time-limit = 3s
+*.broker.numApps = 1
+*.broker.app[0].typename = "MqttBroker"
+*.broker.app[0].acceptLevel5 = true
+*.broker.app[0].maximumSubscriptionQos = 1
+*.broker.app[0].deniedFilter = "b"
+*.publisher.numApps = 1
+*.publisher.app[0].typename = "WirePeer"
+*.observer.numApps = 1
+*.observer.app[0].typename = "WirePeer"
+*.subscriber.numApps = 1
+*.subscriber.app[0].typename = "MqttClient"
+*.subscriber.app[0].clientIdentifier = "c"
+*.subscriber.app[0].protocolLevel = 5
+*.subscriber.app[0].connectAddress = "observer"
+*.subscriber.app[0].startTime = 0.2s
+*.subscriber.app[0].workload = xml("<mqtt><publish at='0s' qos='2' topic='x' payload='41'/><publish at='0s' qos='1' topic='x' payload='42'/></mqtt>")
+
+%contains: stdout
+PROTOCOLTEST mqtt5_stream: PASS

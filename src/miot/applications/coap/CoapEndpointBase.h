@@ -297,6 +297,8 @@ class INET_API CoapEndpointBase : public ApplicationBase, public UdpSocket::ICal
     // Packet construction, parsing, and transmission
     Packet *buildCoapPacket(const char *name, const Ptr<CoapHeader>& header, const std::vector<uint8_t>& payload) const;
     bool parseInboundDatagram(Packet *packet, Ptr<CoapHeader>& headerOut, std::vector<uint8_t>& payloadOut) const;
+    // Called at transport dispatch, including retries and cached duplicate responses.
+    virtual void onCoapTransmission(const CoapPeerEndpoint& peer, uint64_t requestId) {}
     virtual void sendCoapPacket(Packet *packet, const L3Address& destAddr, int destPort);
     void sendCoapPacketToPeer(const CoapPeerEndpoint& peer, Packet *packet,
             uint64_t outboundId = 0, uint64_t requestId = 0,

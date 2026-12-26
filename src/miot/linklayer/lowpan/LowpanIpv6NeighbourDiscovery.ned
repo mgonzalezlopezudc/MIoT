@@ -10,6 +10,9 @@ simple LowpanIpv6NeighbourDiscovery extends Ipv6NeighbourDiscovery
         string nativeNdRole @enum("static", "router", "host", "borderRouter") = default("static"); // Router enables native registration/RA; borderRouter additionally couples native admission to the routed DAD authority. Both require forwarding. Host uses M=0 discovery/SLAAC/registration and drops ordinary data until registered. Static retains configured bindings. Native ND always computes wire checksums; checksumMode governs ordinary interfaces.
         int maxDuplicateAddressEntries = default(64); // Positive module-wide capacity of the borderRouter DAD table; no native binding or data route is created by this table.
         int maxRegistrations = default(64); // Positive module-wide registration limit across native interfaces.
+        bool rplRegistration = default(false); // RFC 9010 host or registrar, requires extended registration
+        @signal[leafReachable](type=bool);
+        @statistic[leafReachable](record=vector,count);
         bool extendedRegistration = default(false); // Updated RFC8505 registration for native host/router/borderRouter roles; false retains legacy behavior.
         string nativeRegistrationOwnershipVerifier = default(""); // Updated host: contiguous hexadecimal ROVR, 8/16/24/32 bytes. Empty retains each address's first enrollment EUI64; legacy-6LR wire fallback uses the current native EUI64.
         bool registrationAuthoritySupportsExtended = default(false); // Administrative D capability for the configured routed authority; absence is legacy. Never supplies ABRO metadata.

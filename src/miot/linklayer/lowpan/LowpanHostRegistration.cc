@@ -541,6 +541,11 @@ void LowpanHostRegistration::processAdvertisement(Packet *packet, const Ipv6Rout
         drop(packet);
         return;
     }
+    // RFC 9010 section 8.1. A RUL needs L, P and E in the same 6CIO.
+    if (owner.rplRegistration && (capabilities & 0x16) != 0x16) {
+        drop(packet, LOWPAN_ND_UNSUPPORTED);
+        return;
+    }
     if (owner.contextAdvertisements && !owner.contextAdvertisements->accept(*message, interface, source->getSrcAddress().toIpv6())) {
         drop(packet, LOWPAN_ND_UNSUPPORTED);
         return;
@@ -817,7 +822,9 @@ void LowpanHostRegistration::processExtendedReply(Packet *packet, const Ipv6Neig
             source->getDestAddress().toIpv6() == destination &&
             message->getTargetAddress() == (copy.updated ? copy.assignment.second : key.second) &&
             returned.rovr == copy.wire.rovr && (!known || (returned.tidKnown && returned.tid == copy.wire.tid)) &&
-            (!copy.updated || returned.sameParameters(copy.wire));
+            (!copy.updated || returned.sameParameters(copy.wire) ||
+                (owner.rplRegistration && returned.sameTransaction(copy.wire) && returned.opaque == copy.wire.opaque &&
+                 copy.wire.reachability && !returned.reachability));
     };
     if (status == 3 && returned.tidKnown && !message->getSolicitedFlag()) {
         auto accepted = router->second.registrations.find(message->getTargetAddress());
@@ -848,6 +855,20 @@ void LowpanHostRegistration::processExtendedReply(Packet *packet, const Ipv6Neig
         finishCopy(key, address); delete packet; startExtendedRegistrations(); scheduleTimer(); return;
     }
     finishCopy(key, address);
+    // The address can be valid even though the registrar failed to install a route.
+    // In that case do not release application traffic to this router.
+    if (owner.rplRegistration && !address.isLinkLocal() && lifetime && !status) {
+        owner.emit(cComponent::registerSignal("leafReachable"), returned.reachability);
+        EV_INFO << "RPL leaf NA target=" << address << " tid=" << int(returned.tid) << " R=" << returned.reachability << endl;
+        if (!returned.reachability) {
+            routers.at(key).registrations.erase(address);
+            coolDown(history->second, std::nullopt, false);
+            delete packet;
+            startExtendedRegistrations();
+            scheduleTimer();
+            return;
+        }
+    }
     if (status == 0 && lifetime != 0) {
         auto until = finiteDeadline(60 * lifetime);
         auto assignment = addresses.find(copy.assignment);

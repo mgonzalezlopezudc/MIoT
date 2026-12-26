@@ -2,6 +2,7 @@
 package miot.linklayer.lowpan;
 
 import inet.common.MessageDispatcher;
+import miot.routing.rpl.Rpl;
 import inet.networklayer.configurator.contract.IIpv6NodeConfigurator;
 import inet.networklayer.contract.INetworkLayer;
 import inet.networklayer.icmpv6.Icmpv6;
@@ -11,12 +12,16 @@ simple LowpanIcmpv6 extends Icmpv6
 {
     parameters:
         @class(LowpanIcmpv6);
+    gates:
+        input rplIn @loose;
+        output rplOut @loose;
 }
 
 // LoWPAN composition with optional native registration; MIPv6, IPsec and MLD are outside this composition.
 module LowpanIpv6NetworkLayer like INetworkLayer
 {
     parameters:
+        bool enableRpl = default(false);
         bool forwarding = default(false);
         bool multicastForwarding = default(false);
         string interfaceTableModule = default("");
@@ -44,6 +49,9 @@ module LowpanIpv6NetworkLayer like INetworkLayer
         up: MessageDispatcher {
             @display("p=400,100;b=500,5");
         }
+        rpl: Rpl if enableRpl {
+            @display("p=660,200");
+        }
         icmpv6: LowpanIcmpv6 {
             @display("p=550,200");
         }
@@ -63,6 +71,10 @@ module LowpanIpv6NetworkLayer like INetworkLayer
         up.in++ <-- lp.out++;
         up.out++ --> icmpv6.transportIn;
         up.in++ <-- icmpv6.transportOut;
+        if enableRpl {
+            rpl.out --> icmpv6.rplIn;
+            icmpv6.rplOut --> rpl.in;
+        }
         icmpv6.ipv6Out --> lp.in++;
         icmpv6.ipv6In <-- lp.out++;
         lp.out++ --> ipv6.transportIn;

@@ -29,6 +29,7 @@ module Ieee802154StandardInterface extends NetworkInterface like IWirelessInterf
         object enhancedAckPayload = default([]);
         bool enableSuperframe = default(false); // Requires radio and management.
         string clockModule = default(""); // Empty selects simulation time.
+        bool enableTsch = default(false); // Select clocked cells in place of CSMA/CA.
         bool enableLowpan = default(false); // Use the native 6LoWPAN queue and DATA service.
         string linkDomainModule = default("");
         bool rxOnWhenIdle = default(enableLowpan);
@@ -64,6 +65,8 @@ module Ieee802154StandardInterface extends NetworkInterface like IWirelessInterf
             superframeModule = parent.enableSuperframe ? "^.superframeController" : "";
             rxOnWhenIdle = parent.rxOnWhenIdle;
             initialCcaDuration = parent.ccaDuration;
+            enableTsch = parent.enableTsch;
+            clockModule = parent.enableTsch ? parent.clockModule : "";
             enableManagement = parent.enableManagement;
             enableEnhancedFrames = parent.enableEnhancedFrames;
             enhancedAckHeaderIes = dup(parent.enhancedAckHeaderIes);

@@ -3,6 +3,7 @@
 #ifndef INET_IEE_E802154_INFORMATIONELEMENTS_H
 #define INET_IEE_E802154_INFORMATIONELEMENTS_H
 
+#include <optional>
 #include <variant>
 #include <vector>
 #include "inet/common/INETDefs.h"
@@ -35,6 +36,9 @@ class INET_API Ieee802154InformationElements
     using Result = std::variant<View,Error>;
     using NestedResult = std::variant<std::vector<Nested>,Error>;
 
+    struct TimeCorrection { int microseconds; bool negativeAck; };
+    static Header timeCorrection(int microseconds, bool negativeAck);
+    static std::optional<TimeCorrection> readTimeCorrection(const std::vector<Header>& headers);
     static Result inspect(const Ieee802154Frame& frame);
     static std::vector<uint8_t> encode(const std::vector<Header>& headers,
             const std::vector<Payload>& payloads, const std::vector<uint8_t>& data,

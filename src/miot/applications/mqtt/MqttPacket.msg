@@ -20,9 +20,21 @@ enum MqttPacketType
     PINGREQ = 12;
     PINGRESP = 13;
     DISCONNECT = 14;
+    AUTH = 15;
 }
 
-// One complete MQTT 3.1.1 control packet, including its opaque binary payload.
+// The identifier determines the wire type. Keep repeated properties in wire order.
+class MqttProperty
+{
+    int id;
+    bool will = false;
+    uint32_t number = 0;
+    string name;
+    string value;
+    uint8_t bytes[];
+}
+
+// One complete control packet. Local publication metadata is never serialized.
 class MqttPacket extends FieldsChunk
 {
     int type @enum(MqttPacketType) = PINGREQ;
@@ -33,7 +45,12 @@ class MqttPacket extends FieldsChunk
     string protocolName = "MQTT";
     int protocolLevel = 4;
     string clientIdentifier;
-    bool cleanSession = true;
+    bool cleanSession = true; // Clean Start at level 5
+    MqttProperty properties[];
+    simtime_t expiresAt @packetData(false) = -1;
+    simtime_t receivedAt @packetData(false) = -1;
+    string sharedFilter @packetData(false);
+    string publisherId @packetData(false);
     int keepAlive = 0; // seconds, unsigned 16-bit wire value
     bool will = false;
     int willQos = 0;

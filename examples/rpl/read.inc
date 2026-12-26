@@ -1,0 +1,10 @@
+*.node[0].numApps = 1
+*.node[0].app[0].typename = "CoapClient"
+*.node[0].app[0].peerAddress = "2001:db8:1:0:211:2233:4455:6604"
+*.node[0].app[0].requestUri = "/sensors/temp"
+*.node[0].app[0].startTime = 3s
+*.node[0].app[0].numRequests = 4
+*.node[0].app[0].sendInterval = 2s
+*.node[3].numApps = 1
+*.node[3].app[0].typename = "CoapServer"
+*.node[3].app[0].resources = xmldoc("../coap/resources.xml")

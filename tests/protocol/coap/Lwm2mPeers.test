@@ -1,0 +1,156 @@
+%description:
+
+Check the MIoT LwM2M UDP profile against two independent raw CoAP peers.
+A scripted device registers and answers the server's Reads. A scripted
+manager returns a location, reads Manufacturer and receives a client Update.
+
+%includes:
+#include "CoapChecks.h"
+#include "CoapTestPeer.h"
+#include "CoapTestPeer.cc"
+#include "ProtocolTest.h"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+
+using Segments = std::vector<std::string>;
+
+static RawCoapMessage received(const CoapTestPeer& peer, size_t count, size_t index,
+        int sourcePort, int destinationPort)
+{
+    const auto& packets = peer.getReceivedDatagrams();
+    if (packets.size() != count)
+        throw cRuntimeError("Expected %zu datagrams on port %d, received %zu", count, destinationPort, packets.size());
+    const auto& packet = packets.at(index);
+    RawCoapMessage message;
+    if (packet.srcAddr != L3AddressResolver().resolve("hostB") || packet.srcPort != sourcePort ||
+            packet.destAddr != L3AddressResolver().resolve("hostA") || packet.destPort != destinationPort ||
+            !decodeRawCoap(packet.bytes, message))
+        throw cRuntimeError("Invalid UDP tuple or malformed CoAP at port %d, datagram %zu", destinationPort, index);
+    return message;
+}
+
+static RawCoapMessage ack(const RawCoapMessage& request, uint8_t code)
+{
+    RawCoapMessage response;
+    response.type = 2;
+    response.code = code;
+    response.messageId = request.messageId;
+    response.token = request.token;
+    return response;
+}
+
+static void answerRead(CoapTestPeer& device, size_t count, const char *resource, const char *value)
+{
+    auto read = received(device, count, count - 1, 5683, 17611);
+    if (read.type != 0 || read.code != 1 || !read.payload.empty() || read.options.size() != 3 ||
+            getRawOptionStrings(read, 11) != Segments{"3", "0", resource})
+        throw cRuntimeError("Expected a confirmable GET /3/0/%s", resource);
+    auto response = ack(read, 69);
+    response.options = {{12, {}}}; // text/plain
+    response.payload = asciiBytes(value);
+    device.sendRawNow("hostB", 5683, encodeRawCoap(response));
+}
+
+Define_ProtocolTest(lwm2m_raw_peers)
+{
+    return ProtocolTest("lwm2m_raw_peers")
+        // Scripted device on port 17611. Both server Reads are due at registration.
+        .act(action().at(0.25).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& device) {
+            RawCoapMessage reg;
+            reg.type = 0;
+            reg.code = 2;
+            reg.messageId = 0x3412;
+            reg.token = {0xc2, 0x00, 0xb1};
+            reg.options = {{11, asciiBytes("rd")}, {12, {40}}, {15, asciiBytes("ep=edge6")},
+                    {15, asciiBytes("lt=300")}, {15, asciiBytes("lwm2m=1.2")}, {15, asciiBytes("b=U")}};
+            reg.payload = asciiBytes("</>;rt=\"oma.lwm2m\";ct=112,</1/0>,</3/0>,</42777/2>");
+            device.sendRawNow("hostB", 5683, encodeRawCoap(reg));
+        }))
+        .act(action().at(0.35).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& device) {
+            auto created = received(device, 2, 0, 5683, 17611);
+            auto location = getRawOptionStrings(created, 8);
+            if (created.type != 2 || created.code != 65 || created.messageId != 0x3412 ||
+                    created.token != std::vector<uint8_t>{0xc2, 0x00, 0xb1} ||
+                    location.size() != 2 || location[0] != "rd" || location[1].empty())
+                throw cRuntimeError("Expected matching Created ACK with two Location-Path segments");
+            answerRead(device, 2, "0", "Peer Instruments");
+        }))
+        .act(action().at(0.45).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& device) {
+            answerRead(device, 3, "3", "v4");
+        }))
+
+        // Scripted manager on port 5684. The client must use the location supplied here.
+        .act(action().at(0.8).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& manager) {
+            auto reg = received(manager, 1, 0, 17612, 5684);
+            if (reg.type != 0 || reg.code != 2 || reg.options.size() != 6 ||
+                    getRawOptionStrings(reg, 11) != Segments{"rd"} ||
+                    getRawOptionValues(reg, 12) != std::vector<std::vector<uint8_t>>{{40}} ||
+                    getRawOptionStrings(reg, 15) != Segments{"ep=station9", "lt=4", "lwm2m=1.2", "b=U"} ||
+                    rawPayloadString(reg) != "</>;rt=\"oma.lwm2m\";ct=112,</1/0>,</3/0>,</5/0>,</33600/0>")
+                throw cRuntimeError("Unexpected client Register options or object links");
+            auto created = ack(reg, 65);
+            created.options = {{8, asciiBytes("rd")}, {8, asciiBytes("opaque-A7")}};
+            manager.sendRawNow("hostB", 17612, encodeRawCoap(created));
+        }))
+        .act(action().at(0.9).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& manager) {
+            RawCoapMessage read;
+            read.type = 0;
+            read.code = 1;
+            read.messageId = 0x1183;
+            read.token = {0, 0x24};
+            read.options = {{11, asciiBytes("3")}, {11, asciiBytes("0")}, {11, asciiBytes("0")}};
+            manager.sendRawNow("hostB", 17612, encodeRawCoap(read));
+        }))
+        .act(action().at(1.0).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& manager) {
+            auto content = received(manager, 2, 1, 17612, 5684);
+            if (content.type != 2 || content.code != 69 || content.messageId != 0x1183 ||
+                    content.token != std::vector<uint8_t>{0, 0x24} || content.options.size() != 1 ||
+                    getRawOptionValues(content, 12) != std::vector<std::vector<uint8_t>>{{}} ||
+                    rawPayloadString(content) != "Field Devices")
+                throw cRuntimeError("Expected matching Content ACK with the configured Manufacturer");
+        }))
+        .act(action().at(3.0).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& manager) {
+            auto update = received(manager, 3, 2, 17612, 5684);
+            if (update.type != 0 || update.code != 2 || !update.payload.empty() || update.options.size() != 2 ||
+                    getRawOptionStrings(update, 11) != Segments{"rd", "opaque-A7"})
+                throw cRuntimeError("Expected empty confirmable Update at the assigned location");
+            manager.sendRawNow("hostB", 17612, encodeRawCoap(ack(update, 68)));
+        }))
+        .act(action().at(3.5).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& device) {
+            if (device.getReceivedDatagrams().size() != 3)
+                throw cRuntimeError("Unexpected additional server traffic before 3.5 s");
+        }));
+}
+
+%activity:
+EV << "lwm2m_raw_peers compiled\n";
+
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.coap.CoapPairNetwork
+sim-time-limit = 4s
+seed-set = 0
+*.tester.testName = "lwm2m_raw_peers"
+*.hostA.numApps = 2
+*.hostA.app[0].typename = "CoapTestPeer"
+*.hostA.app[0].localPort = 17611
+*.hostA.app[1].typename = "CoapTestPeer"
+*.hostA.app[1].localPort = 5684
+*.hostB.numApps = 2
+*.hostB.app[0].typename = "LwM2mServer"
+*.hostB.app[0].localPort = 5683
+*.hostB.app[0].commands = xml("<commands><command uri='/3/0/0'/><command uri='/3/0/3'/></commands>")
+*.hostB.app[1].typename = "LwM2mClient"
+*.hostB.app[1].localPort = 17612
+*.hostB.app[1].peerAddress = "hostA"
+*.hostB.app[1].peerPort = 5684
+*.hostB.app[1].startTime = 0.7s
+*.hostB.app[1].endpointName = "station9"
+*.hostB.app[1].manufacturer = "Field Devices"
+*.hostB.app[1].lifetime = 4s
+*.hostB.app[1].refreshMargin = 2s
+
+%contains: stdout
+PROTOCOLTEST lwm2m_raw_peers: PASS

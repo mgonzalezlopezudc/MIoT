@@ -39,11 +39,15 @@ class INET_API LowpanIpv6NeighbourDiscovery : public Ipv6NeighbourDiscovery
         int lifetimeMinutes = 0;
         std::vector<uint8_t> authorityWireOwner;
         bool authorityTidKnown = false;
+        bool proxyRefresh = false;
     };
     using RegistrationKey = std::pair<int, Ipv6Address>;
     std::map<RegistrationKey, Registration> registrations;
     std::map<RegistrationKey, Registration> registrationRemovals;
     std::map<RegistrationKey, LowpanRegistrationInfo> registrationTransactions;
+    // Retain the ND transaction, independently of the shorter DAO exchange.
+    std::map<RegistrationKey, Registration> pendingLeaves;
+    bool rplRegistration = false;
     bool registrationRouter = false;
     bool extendedRegistration = false;
     int maxRegistrationLocations = 4;
@@ -91,6 +95,8 @@ class INET_API LowpanIpv6NeighbourDiscovery : public Ipv6NeighbourDiscovery
     bool hasAuthorityExtendedCapability() const;
     void appendCapabilities(Ipv6NdOptions& options, Ipv6NdMessage& message, bool solicitation, bool authorityExtended = false) const;
     bool readCapabilities(const Ipv6NdOptions& options, bool solicitation, int& flags) const;
+    void completeRegistration(const RegistrationKey& key, const Registration& requested, const Ipv6NdOption& aro,
+            int status, const Ipv6Address& routerAddress);
     void sendRegistrationAdvertisement(const RegistrationKey& key, const Registration& requested,
             const Ipv6NdOption& aro, int status, const Ipv6Address& routerAddress, bool solicited = true);
     bool readNativeSource(const Packet *packet, const Ipv6NdOptions& options, LowpanNativeLinkDomain *domain,
@@ -110,6 +116,8 @@ class INET_API LowpanIpv6NeighbourDiscovery : public Ipv6NeighbourDiscovery
 
   public:
     virtual ~LowpanIpv6NeighbourDiscovery();
+    void leafResult(const Ipv6Address& target, uint8_t tid, uint8_t rplStatus, bool cleanup);
+    uint8_t proxyLeaf(const Ipv6Address& target, const std::vector<uint8_t>& rovr, uint8_t tid, int lifetimeMinutes);
     bool isNativeSourceUsable(NetworkInterface *interface, const Ipv6Address& address) const;
     bool usesNativeHostRegistration() const { return hostRegistration != nullptr; }
     size_t getNumNativeHostRegistrationHistories() const;

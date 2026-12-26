@@ -19,6 +19,7 @@
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
+#include "miot/routing/rpl/Rpl.h"
 #include <cmath>
 
 namespace inet { namespace lowpan {
@@ -64,6 +65,9 @@ void LowpanIpv6NeighbourDiscovery::initialize(int stage)
             throw cRuntimeError("Invalid native LoWPAN ND role");
         registrationRouter = role == "router" || role == "borderRouter";
         extendedRegistration = par("extendedRegistration");
+        rplRegistration = par("rplRegistration");
+        if (rplRegistration && (!extendedRegistration || (registrationRouter && !getParentModule()->getSubmodule("rpl"))))
+            throw cRuntimeError("RPL registration needs EARO support and RPL on the registrar");
         if (extendedRegistration && !registrationRouter && role != "host")
             throw cRuntimeError("Extended registration requires native host, router or borderRouter role");
         maxRegistrationLocations = par("maxRegistrationLocations");
@@ -183,6 +187,7 @@ void LowpanIpv6NeighbourDiscovery::clearRegistrations(bool notify)
         removeRegistration(registrations.begin()->first, notify);
     registrationRemovals.clear();
     registrationTransactions.clear();
+    pendingLeaves.clear();
 }
 
 void LowpanIpv6NeighbourDiscovery::expireRegistrations()
@@ -563,7 +568,13 @@ void LowpanIpv6NeighbourDiscovery::processRegistration(Packet *packet, const Ipv
         if (int status = checkExtendedRegistration(key, requested)) {
             sendRegistrationAdvertisement(key, requested, *aro, status, requested.replySource); delete packet; return;
         }
-    if (registrationRelay && !(extendedRegistration && key.second.isLinkLocal())) {
+    if (rplRegistration && !key.second.isLinkLocal() && requested.info.tidKnown && requested.info.reachability) {
+        auto current = registrations.find(key);
+        auto routing = check_and_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl"));
+        requested.proxyRefresh = current != registrations.end() && current->second.info.sameOwner(requested.info) &&
+                current->second.info.tid != requested.info.tid && routing->proxiesEdar();
+    }
+    if (registrationRelay && !requested.proxyRefresh && !(extendedRegistration && key.second.isLinkLocal())) {
         registrationRelay->processRegistration(key, requested, *aro, requested.replySource);
         scheduleRegistrationExpiry();
         delete packet;
@@ -571,7 +582,7 @@ void LowpanIpv6NeighbourDiscovery::processRegistration(Packet *packet, const Ipv
     }
     int status = applyRegistration(key, requested);
     scheduleRegistrationExpiry();
-    sendRegistrationAdvertisement(key, requested, *aro, status, requested.replySource);
+    completeRegistration(key, requested, *aro, status, requested.replySource);
     delete packet;
 }
 

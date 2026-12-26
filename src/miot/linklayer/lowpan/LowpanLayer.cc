@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
 #include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/ieee802154/TschJoinTag_m.h"
 #include "miot/linklayer/lowpan/LowpanSourceFragmentation.h"
 #include "miot/linklayer/lowpan/LowpanFragmentForwarding.h"
 #include "miot/linklayer/lowpan/LowpanSelectiveRecovery.h"
@@ -18,6 +19,8 @@
 #include "miot/linklayer/lowpan/LowpanFragmenter.h"
 #include "miot/linklayer/lowpan/LowpanIphcCodec.h"
 #include "miot/linklayer/lowpan/LowpanNhcCodec.h"
+#include "miot/linklayer/lowpan/LowpanRplCodec.h"
+#include "miot/routing/rpl/Rpl.h"
 #include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
@@ -576,7 +579,17 @@ void LowpanLayer::processUpperPacket(Packet *packet)
             }
         }
     }
-    if (useIphc && originalHeaderLength == 40) {
+    if (useIphc && packet->findTag<RplCompressed>()) {
+        auto chain = LowpanRplCodec::encode(*packet, request.getSrcAddress(), finalDestination, contexts, simTime());
+        if (!chain.header || (size - chain.originalLength + chain.encodedLength > frameBudget &&
+                chain.encodedLength + 4 > frameBudget)) {
+            dropLowpanPacket(packet, LOWPAN_RESOURCE_LIMIT);
+            return;
+        }
+        encodedHeader = chain.header;
+        originalHeaderLength = chain.originalLength;
+    }
+    else if (useIphc && originalHeaderLength == 40) {
         auto chain = LowpanNhcCodec::encode(*packet, request.getSrcAddress(), finalDestination, contexts, simTime());
         if (chain.header && (size - chain.originalLength + chain.encodedLength <= frameBudget ||
                 chain.encodedLength + 4 <= frameBudget)) {
@@ -649,6 +662,7 @@ void LowpanLayer::processUpperPacket(Packet *packet)
                 fragment->insertAtFront(header);
             }
             prependOuter(fragment);
+            if (packet->findTag<TschJoinTag>()) fragment->addTag<TschJoinTag>();
             *fragment->addTag<LowpanTransmissionReq>() = *prepared;
             fragment->addTag<PacketProtocolTag>()->setProtocol(&lowpanProtocol);
             if (!canPushPreparedPacket(fragment)) {
@@ -860,7 +874,7 @@ void LowpanLayer::processInnerPacket(Packet *packet, const LowpanAddress& source
         processFragment(packet, prefix.kind == Prefix::FRAG1, source, destination, prefix.state);
         return;
     }
-    if (prefix.kind == Prefix::IPHC) {
+    if (prefix.kind == Prefix::IPHC || prefix.kind == Prefix::LORH) {
         if (!decompressHeader(packet, -1, source, destination)) {
             dropLowpanPacket(packet, LOWPAN_MALFORMED);
             return;
@@ -902,7 +916,7 @@ void LowpanLayer::processFragment(Packet *packet, bool first, const LowpanAddres
         if (prefix.pagingLength != 0) packet->popAtFront(B(prefix.pagingLength));
         if (prefix.kind == Prefix::IPV6)
             packet->popAtFront<LowpanHeader>(B(1));
-        else if (prefix.kind == Prefix::IPHC)
+        else if (prefix.kind == Prefix::IPHC || prefix.kind == Prefix::LORH)
             valid = valid && decompressHeader(packet, size, source, destination);
         else
             valid = false;
@@ -947,6 +961,12 @@ void LowpanLayer::processFragment(Packet *packet, bool first, const LowpanAddres
 
 bool LowpanLayer::decompressHeader(Packet *packet, int originalSize, const LowpanAddress& source, const LowpanAddress& destination)
 {
+    if ((packet->peekAtFront<BytesChunk>(B(1))->getBytes()[0] & 0xe0) == 0x80) {
+        auto ipv6 = getContainingNode(this)->getSubmodule("ipv6");
+        auto routing = ipv6 ? dynamic_cast<rpl::Rpl *>(ipv6->getSubmodule("rpl")) : nullptr;
+        return routing && LowpanRplCodec::decode(packet, originalSize, source, destination,
+                &compressionContexts, simTime(), routing->getRpiType());
+    }
     auto result = LowpanNhcCodec::decode(*packet, originalSize, source, destination, &compressionContexts, simTime());
     if (!result.header)
         return false;

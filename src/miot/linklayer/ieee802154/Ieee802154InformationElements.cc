@@ -6,6 +6,29 @@
 
 namespace inet {
 
+Ieee802154InformationElements::Header Ieee802154InformationElements::timeCorrection(int microseconds, bool negativeAck)
+{
+    if (microseconds < -2048 || microseconds > 2047)
+        throw cRuntimeError("TSCH correction exceeds signed 12-bit range");
+    uint16_t word = (microseconds & 0xfff) | (negativeAck ? 0x8000 : 0);
+    return {0x1e,{uint8_t(word),uint8_t(word >> 8)}};
+}
+
+std::optional<Ieee802154InformationElements::TimeCorrection> Ieee802154InformationElements::readTimeCorrection(const std::vector<Header>& headers)
+{
+    std::optional<TimeCorrection> correction;
+    for (auto& header : headers) {
+        if (header.id != 0x1e)
+            continue;
+        if (correction || header.content.size() != 2)
+            return {};
+        int word = header.content[0] | (header.content[1] << 8);
+        correction = TimeCorrection{(word & 0xfff) - ((word & 0x800) ? 4096 : 0),bool(word & 0x8000)};
+    }
+    return correction;
+}
+
+
 Ieee802154InformationElements::Result Ieee802154InformationElements::inspect(const Ieee802154Frame& frame)
 {
     auto mode = [](const Ieee802154Address& address) { return address.isNone() ? 0 : address.isShort() ? 2 : 3; };

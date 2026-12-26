@@ -19,6 +19,10 @@ LowpanDispatchPrefix::Result LowpanDispatchPrefix::parse(const Packet& packet, i
     uint8_t dispatch = bytes[cursor];
     if (result.state.page > 1) { result.kind = UNSUPPORTED_PAGE; return result; }
     if ((dispatch & 0xe0) == 0x60) { result.kind = IPHC; return result; }
+    if (result.state.page == 1 && (dispatch & 0xe0) == 0x80) {
+        result.kind = cursor + 1 == bytes.size() ? MALFORMED : bytes[cursor + 1] <= 5 ? LORH : UNKNOWN;
+        return result;
+    }
     if (result.state.page != 0) { result.kind = UNKNOWN; return result; }
     if ((dispatch & 0xc0) == 0x80) result.kind = MESH;
     else if ((dispatch & 0xf8) == 0xc0) result.kind = FRAG1;

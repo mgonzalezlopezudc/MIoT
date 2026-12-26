@@ -17,7 +17,7 @@ class INET_API MqttPacketSerializer : public FieldsChunkSerializer
   public:
     static bool isValidUtf8(const std::string& value);
     static std::vector<uint8_t> encode(const MqttPacket& packet);
-    static Ptr<MqttPacket> decode(const std::vector<uint8_t>& bytes);
+    static Ptr<MqttPacket> decode(const std::vector<uint8_t>& bytes, int level = 4);
     // Zero means incomplete; malformed prefixes throw. No body allocation is needed.
     static size_t frameLength(const std::vector<uint8_t>& prefix);
     static void setLength(const Ptr<MqttPacket>& packet);

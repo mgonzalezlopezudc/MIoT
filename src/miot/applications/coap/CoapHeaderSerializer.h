@@ -26,7 +26,9 @@ class INET_API CoapHeaderSerializer : public FieldsChunkSerializer
 
   public:
     CoapHeaderSerializer() : FieldsChunkSerializer() {}
-    friend INET_API bool parseCoapDatagramBytes(const std::vector<uint8_t>& bytes, Ptr<CoapHeader>& header, std::vector<uint8_t>& payload);
+    // RFC 8974 is explicit. Legacy endpoints keep the RFC 7252 eight-byte limit.
+    static void serializeExtended(MemoryOutputStream& stream, const CoapHeader& header);
+    static Ptr<CoapHeader> deserializeExtended(MemoryInputStream& stream);
 };
 
 // Encodes and decodes CoAP code classes and details.
@@ -77,6 +79,7 @@ INET_API void setCoapOptionUint(const Ptr<CoapHeader>& header, uint16_t number, 
 
 INET_API B computeCoapHeaderLength(const CoapHeader& header);
 INET_API void finalizeCoapHeader(const Ptr<CoapHeader>& header, bool hasPayload);
+INET_API bool parseExtendedCoapDatagramBytes(const std::vector<uint8_t>& bytes, Ptr<CoapHeader>& header, std::vector<uint8_t>& payload);
 INET_API bool parseCoapDatagramBytes(const std::vector<uint8_t>& bytes, Ptr<CoapHeader>& header, std::vector<uint8_t>& payload);
 INET_API bool validateCoapHeaderStructure(const CoapHeader& header, size_t payloadSize);
 

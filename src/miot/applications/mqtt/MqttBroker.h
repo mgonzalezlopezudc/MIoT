@@ -15,6 +15,10 @@ class INET_API MqttBroker : public ApplicationBase, public TcpSocket::ICallback
     std::map<int, MqttConnection> connections;
     std::map<std::string, MqttSession> sessions;
     std::map<std::string, Ptr<const MqttPacket>> retained;
+    uint64_t nextClientId = 0;
+    std::map<std::string, size_t> nextWorker;
+    void expireSessions();
+    void reassignShared(const MqttSession& expired);
     cMessage *timeoutTimer = nullptr;
 
     void initialize(int stage) override;

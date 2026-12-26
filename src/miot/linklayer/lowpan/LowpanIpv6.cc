@@ -2,6 +2,7 @@
 #include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
 #include "miot/linklayer/lowpan/LowpanAddressValidity.h"
 #include "miot/linklayer/lowpan/LowpanIpv6.h"
+#include "miot/routing/rpl/Rpl.h"
 
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -29,6 +30,7 @@ void LowpanIpv6::handleReceivedIcmp(Packet *packet)
         auto type = packet->peekDataAt<BytesChunk>(b(0), B(1), PEEK_FLAGS)->getBytes()[0];
         int minimumLength = 0;
         switch (type) {
+            case ICMPv6_RPL: minimumLength = 4; break;
             case ICMPv6_ROUTER_SOL: minimumLength = 8; break;
             case ICMPv6_ROUTER_AD: minimumLength = 16; break;
             case ICMPv6_NEIGHBOUR_SOL:
@@ -149,6 +151,22 @@ bool LowpanIpv6::isNativeSourceUsable(NetworkInterface *interface, const Ipv6Add
     return !nativeNd || nativeNd->isNativeSourceUsable(interface, source);
 }
 
+void LowpanIpv6::routePacket(Packet *packet, const NetworkInterface *destIE, const NetworkInterface *fromIE,
+        Ipv6Address nextHop, bool fromHL)
+{
+    if (auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl"))) {
+        if (!routing->receiveData(packet, destIE, nextHop, fromHL)) {
+            PacketDropDetails details;
+            details.setReason(OTHER_PACKET_DROP);
+            emit(packetDroppedSignal, packet, &details);
+            numDropped++;
+            delete packet;
+            return;
+        }
+    }
+    Ipv6::routePacket(packet, destIE, fromIE, nextHop, fromHL);
+}
+
 void LowpanIpv6::fragmentAndSend(Packet *packet)
 {
     auto interface = ift->getInterfaceById(packet->getTag<InterfaceReq>()->getInterfaceId());
@@ -162,6 +180,10 @@ void LowpanIpv6::fragmentAndSend(Packet *packet)
             delete packet;
             return;
         }
+    }
+    if (auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl"))) {
+        if (auto request = packet->findTag<NextHopAddressReq>())
+            routing->prepareData(packet, request->getNextHopAddress().toIpv6());
     }
     // A DTLS path probe must measure unfragmented delivery. Apply this
     // after routing, including reinjection, with the same MTU as INET 4.8.

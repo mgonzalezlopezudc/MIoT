@@ -3,6 +3,7 @@
 #ifndef __INET_IEEE802154STANDARDMAC_H
 #define __INET_IEEE802154STANDARDMAC_H
 
+#include "miot/linklayer/ieee802154/Ieee802154Tsch.h"
 #include <memory>
 #include <optional>
 #include <deque>
@@ -30,11 +31,13 @@
 
 namespace inet {
 
-class INET_API Ieee802154StandardMac : public SimpleModule, public IIeee802154MacServiceProvider, public ILifecycle,
+class INET_API Ieee802154StandardMac : public ClockUserModuleMixin<SimpleModule>, public IIeee802154MacServiceProvider, public ILifecycle,
         public IIeee802154AccessClient, public physicallayer::IIeee802154PhyServiceClient, public IIeee802154ManagementServiceProvider,
         public IIeee802154SuperframeClient
 {
   private:
+    friend class Ieee802154Tsch;
+    std::unique_ptr<Ieee802154Tsch> tsch;
     ModuleRefByPar<IIeee802154MacServiceClient> client;
     ModuleRefByPar<IIeee802154ManagementServiceClient> managementClient;
     ModuleRefByPar<NetworkInterface> networkInterface;
@@ -50,7 +53,7 @@ class INET_API Ieee802154StandardMac : public SimpleModule, public IIeee802154Ma
     bool parentAssociated = false; // Committed association, independent of the parent's PAN-coordinator role.
     simtime_t transactionPersistence() const;
     enum class Phase { WAIT_IFS, WAIT_RX, WAIT_CAP, WAIT_GTS, ACCESS, WAIT_TX, TRANSMIT, WAIT_ACK };
-    enum class PhyPurpose { IDLE, RX_FOR_ACCESS, CCA, TX_READY, TRANSMIT, ACK_LISTEN, ACK_READY, ACK_TRANSMIT, MANAGEMENT_GET, MANAGEMENT_SET, START_CHANNEL, BEACON_CHANNEL, ASSOCIATE_CHANNEL, ORPHAN_CHANNEL_GET, SCAN_GET, SCAN_CCA_GET, SCAN_OFF, SCAN_CHANNEL, SCAN_RX, SCAN_ED_DURATION, SCAN_ED, SCAN_RESTORE_OFF, SCAN_CCA_RESTORE, SCAN_PHY_CCA_RESTORE, SCAN_RESTORE, SCAN_REALIGN_OFF, SCAN_REALIGN_CHANNEL, RESET, SUPERFRAME_GET, SUPERFRAME_CHANNEL, SUPERFRAME_RESTORE, SUPERFRAME_PHY_RESTORE, SUPERFRAME_READY, SUPERFRAME_ACTIVATION_READY, SUPERFRAME_RETUNE_OFF, SUPERFRAME_TRANSMIT, SYNC_CHANNEL, SYNC_READY };
+    enum class PhyPurpose { TSCH_OFF, TSCH_CHANNEL, IDLE, RX_FOR_ACCESS, CCA, TX_READY, TRANSMIT, ACK_LISTEN, ACK_READY, ACK_TRANSMIT, MANAGEMENT_GET, MANAGEMENT_SET, START_CHANNEL, BEACON_CHANNEL, ASSOCIATE_CHANNEL, ORPHAN_CHANNEL_GET, SCAN_GET, SCAN_CCA_GET, SCAN_OFF, SCAN_CHANNEL, SCAN_RX, SCAN_ED_DURATION, SCAN_ED, SCAN_RESTORE_OFF, SCAN_CCA_RESTORE, SCAN_PHY_CCA_RESTORE, SCAN_RESTORE, SCAN_REALIGN_OFF, SCAN_REALIGN_CHANNEL, RESET, SUPERFRAME_GET, SUPERFRAME_CHANNEL, SUPERFRAME_RESTORE, SUPERFRAME_PHY_RESTORE, SUPERFRAME_READY, SUPERFRAME_ACTIVATION_READY, SUPERFRAME_RETUNE_OFF, SUPERFRAME_TRANSMIT, SYNC_CHANNEL, SYNC_READY };
     struct Transaction {
         uint64_t id;
         Packet *msdu;
@@ -75,7 +78,7 @@ class INET_API Ieee802154StandardMac : public SimpleModule, public IIeee802154Ma
         std::optional<simtime_t> capEnd; ///< Copied reservation end for the current CAP exchange.
         uint8_t capBeaconOrder = 15;
         std::optional<std::pair<uint16_t,Ieee802154Address>> pendingDevice; ///< Queue key retained across allocation changes.
-        enum class Kind { DATA, POLL, INDIRECT, BEACON, AUTO_BEACON, SCAN_REQUEST, ASSOCIATE_REQUEST, DISASSOCIATE, ORPHAN_RESPONSE, PAN_CONFLICT, SUPERFRAME_REALIGN, GTS_REQUEST } kind = Kind::DATA;
+        enum class Kind { DATA, SIXP, POLL, INDIRECT, BEACON, AUTO_BEACON, SCAN_REQUEST, ASSOCIATE_REQUEST, DISASSOCIATE, ORPHAN_RESPONSE, PAN_CONFLICT, SUPERFRAME_REALIGN, GTS_REQUEST } kind = Kind::DATA;
     };
     struct AckExchange {
         Ptr<Ieee802154Frame> frame;
@@ -435,7 +438,14 @@ class INET_API Ieee802154StandardMac : public SimpleModule, public IIeee802154Ma
     void completeStart(const Ieee802154MacServiceResult& result);
 
   public:
+    Ieee802154Address getJoinProxy() const { return tsch ? tsch->getJoinProxy() : Ieee802154Address(); }
+    bool joinAdvertised() const { return tsch && tsch->hasJoinProxy(); }
+    bool completeJoin(int beaconKey, int dataKey);
+    void cancelJoin();
+    bool negotiatedServiceReady() const { return tsch && tsch->negotiatedServiceReady(); }
     virtual ~Ieee802154StandardMac();
+    virtual void finish() override;
+    const Ieee802154TschSchedule *getTschSchedule() const { return tsch ? &tsch->getSchedule() : nullptr; }
     virtual Ieee802154MacServiceAdmission submitData(uint64_t id, Packet *packet, const Ieee802154MacDataRequest& request) override;
     virtual Ieee802154MacServiceAdmission submitGet(uint64_t id, const Ieee802154MacGetRequest& request) override;
     virtual Ieee802154MacServiceAdmission submitSet(uint64_t id, const Ieee802154MacSetRequest& request) override;

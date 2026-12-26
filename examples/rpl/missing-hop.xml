@@ -1,0 +1,17 @@
+<domain>
+  <peer interface="node[0].wlan[0]" native="0011223344556601"/>
+  <peer interface="node[1].wlan[0]" native="0011223344556602"/>
+  <peer interface="node[2].wlan[0]" native="0011223344556603"/>
+  <peer interface="node[3].wlan[0]" native="0011223344556604"/>
+  <neighbor interface="node[0].wlan[0]" ipv6="fe80::211:2233:4455:6602" native="0011223344556602"/>
+  <neighbor interface="node[0].wlan[0]" ipv6="fe80::211:2233:4455:6603" native="0011223344556603"/>
+  <neighbor interface="node[0].wlan[0]" ipv6="fe80::211:2233:4455:6604" native="0011223344556604"/>
+  <neighbor interface="node[1].wlan[0]" ipv6="fe80::211:2233:4455:6601" native="0011223344556601"/>
+  <neighbor interface="node[1].wlan[0]" ipv6="fe80::211:2233:4455:6604" native="0011223344556604"/>
+  <neighbor interface="node[2].wlan[0]" ipv6="fe80::211:2233:4455:6601" native="0011223344556601"/>
+  <neighbor interface="node[2].wlan[0]" ipv6="fe80::211:2233:4455:6602" native="0011223344556602"/>
+  <neighbor interface="node[2].wlan[0]" ipv6="fe80::211:2233:4455:6604" native="0011223344556604"/>
+  <neighbor interface="node[3].wlan[0]" ipv6="fe80::211:2233:4455:6601" native="0011223344556601"/>
+  <neighbor interface="node[3].wlan[0]" ipv6="fe80::211:2233:4455:6602" native="0011223344556602"/>
+  <neighbor interface="node[3].wlan[0]" ipv6="fe80::211:2233:4455:6603" native="0011223344556603"/>
+</domain>

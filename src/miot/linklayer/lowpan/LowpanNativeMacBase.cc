@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/linklayer/lowpan/LowpanNativeMacBase.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameLayout.h"
 #include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
 #include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
@@ -48,6 +49,16 @@ bool LowpanNativeMacBase::isRequestValid(const LowpanAddressReq& request) const
         request.getDestPanId() == domain->getPanId() && (request.getDestAddress().isBroadcast() || domain->contains(request.getDestAddress()));
 }
 
+int LowpanNativeMacBase::payloadLimit(bool broadcast) const
+{
+    if (!tsch)
+        return Ieee802154FrameFormat::getPayloadLimit(broadcast);
+    // The 10 ms template accommodates a 127-octet PSDU. Version 2 uses
+    // both PAN fields for an uncompressed short broadcast with extended source.
+    auto layout = Ieee802154FrameLayout::fromControl(2,broadcast ? 2 : 3,3,false,false);
+    return Ieee802154FrameFormat::MAX_FRAME_BYTES - Ieee802154FrameFormat::FCS_BYTES - layout->headerLength() - (tschKey ? 6 : 0);
+}
+
 Ptr<const LowpanTransmissionReq> LowpanNativeMacBase::prepareTransmission(const LowpanAddressReq& request) const
 {
     if (!isRequestValid(request)) throw cRuntimeError("Invalid native LoWPAN request tuple");
@@ -57,7 +68,7 @@ Ptr<const LowpanTransmissionReq> LowpanNativeMacBase::prepareTransmission(const 
     prepared->setSrcPanId(request.getSrcPanId());
     prepared->setDestPanId(request.getDestPanId());
     prepared->setProfile(2);
-    prepared->setPayloadLimit(Ieee802154FrameFormat::getPayloadLimit(request.getDestAddress().isBroadcast()));
+    prepared->setPayloadLimit(payloadLimit(request.getDestAddress().isBroadcast()));
     prepared->setDeliveryDeadline(simTime() + maxLifetime);
     return prepared;
 }
@@ -67,7 +78,7 @@ bool LowpanNativeMacBase::isPreparedValid(const Packet *packet, bool encapsulate
     auto request = packet->findTag<LowpanTransmissionReq>();
     auto protocol = packet->findTag<PacketProtocolTag>();
     if (!request || !isRequestValid(*request) || request->getProfile() != 2 ||
-        request->getPayloadLimit() != Ieee802154FrameFormat::getPayloadLimit(request->getDestAddress().isBroadcast()) ||
+        request->getPayloadLimit() != payloadLimit(request->getDestAddress().isBroadcast()) ||
         request->getDeliveryDeadline() < SIMTIME_ZERO || packet->findTag<SignalBitrateReq>() ||
         !protocol || protocol->getProtocol() != &lowpanProtocol || packet->getDataLength().get() % 8 != 0)
         return false;

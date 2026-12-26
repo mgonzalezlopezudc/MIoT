@@ -164,7 +164,10 @@ void setCoapOptionUint(const Ptr<CoapHeader>& header, uint16_t number, uint32_t 
 
 B computeCoapHeaderLength(const CoapHeader& header)
 {
-    size_t total = 4 + header.getTokenArraySize();
+    auto tokenLength = header.getTokenArraySize();
+    if (tokenLength > 65804)
+        throw cRuntimeError("CoAP token exceeds RFC 8974 encoding range");
+    size_t total = 4 + tokenLength + extendedFieldByteCount(tokenLength);
     std::vector<size_t> order(header.getOptionsArraySize());
     for (size_t i = 0; i < order.size(); ++i)
         order[i] = i;
@@ -198,32 +201,43 @@ void finalizeCoapHeader(const Ptr<CoapHeader>& header, bool hasPayload)
 void CoapHeaderSerializer::serialize(MemoryOutputStream& stream, const Ptr<const Chunk>& chunk) const
 {
     const auto& header = staticPtrCast<const CoapHeader>(chunk);
-    if (header->getVersion() != 1)
-        throw cRuntimeError("Cannot serialize CoAP header with unsupported version %u", header->getVersion());
-    size_t tkl = header->getTokenArraySize();
-    if (tkl > 8)
-        throw cRuntimeError("Cannot serialize CoAP header with token length %zu > 8", tkl);
+    if (header->getTokenArraySize() > 8)
+        throw cRuntimeError("Cannot serialize CoAP header with token length %zu > 8", header->getTokenArraySize());
+    serializeExtended(stream, *header);
+}
 
-    uint8_t firstByte = static_cast<uint8_t>(((header->getVersion() & 0x03U) << 6U)
-            | ((static_cast<uint8_t>(header->getMessageType()) & 0x03U) << 4U)
-            | (static_cast<uint8_t>(tkl) & 0x0FU));
+void CoapHeaderSerializer::serializeExtended(MemoryOutputStream& stream, const CoapHeader& header)
+{
+    if (header.getVersion() != 1 || header.getTokenArraySize() > 65804)
+        throw cRuntimeError("Unsupported CoAP version or token length");
+    auto tkl = header.getTokenArraySize();
+    // RFC 8974 section 2.1 reuses the CoAP option length encoding after MID.
+    uint8_t ext8 = 0;
+    uint16_t ext16 = 0;
+    int extBytes = 0;
+    auto nibble = encodeOptionNibble(tkl, ext8, ext16, extBytes);
+    uint8_t firstByte = static_cast<uint8_t>(((header.getVersion() & 0x03U) << 6U)
+            | ((static_cast<uint8_t>(header.getMessageType()) & 0x03U) << 4U)
+            | nibble);
     stream.writeByte(firstByte);
-    stream.writeByte(header->getCode());
-    stream.writeUint16Be(header->getMessageId());
+    stream.writeByte(header.getCode());
+    stream.writeUint16Be(header.getMessageId());
+    if (extBytes == 1) stream.writeByte(ext8);
+    if (extBytes == 2) stream.writeUint16Be(ext16);
 
     for (size_t i = 0; i < tkl; ++i)
-        stream.writeByte(header->getToken(i));
+        stream.writeByte(header.getToken(i));
 
-    std::vector<size_t> order(header->getOptionsArraySize());
+    std::vector<size_t> order(header.getOptionsArraySize());
     for (size_t i = 0; i < order.size(); ++i)
         order[i] = i;
     std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) {
-        return header->getOptions(a).getNumber() < header->getOptions(b).getNumber();
+        return header.getOptions(a).getNumber() < header.getOptions(b).getNumber();
     });
 
     uint16_t prevNumber = 0;
     for (size_t idx : order) {
-        const auto& opt = header->getOptions(idx);
+        const auto& opt = header.getOptions(idx);
         uint32_t delta = opt.getNumber() - prevNumber;
         uint32_t optLen = static_cast<uint32_t>(opt.getValueArraySize());
         uint8_t deltaExt8 = 0;
@@ -251,14 +265,14 @@ void CoapHeaderSerializer::serialize(MemoryOutputStream& stream, const Ptr<const
         prevNumber = opt.getNumber();
     }
 
-    if (header->getPayloadMarkerPresent())
+    if (header.getPayloadMarkerPresent())
         stream.writeByte(0xFF);
 }
 
-const Ptr<Chunk> CoapHeaderSerializer::deserialize(MemoryInputStream& stream) const
+static Ptr<CoapHeader> readHeader(MemoryInputStream& stream, size_t maxToken)
 {
     auto header = makeShared<CoapHeader>();
-    auto failAndConsume = [&]() -> const Ptr<Chunk> {
+    auto failAndConsume = [&]() -> Ptr<CoapHeader> {
         header->markIncorrect();
         header->setPayloadMarkerPresent(false);
         consumeRemainingBytes(stream);
@@ -271,7 +285,7 @@ const Ptr<Chunk> CoapHeaderSerializer::deserialize(MemoryInputStream& stream) co
     uint8_t byte0 = stream.readByte();
     uint8_t ver = static_cast<uint8_t>((byte0 >> 6U) & 0x03U);
     uint8_t typeVal = static_cast<uint8_t>((byte0 >> 4U) & 0x03U);
-    uint8_t tkl = static_cast<uint8_t>(byte0 & 0x0FU);
+    uint32_t tkl = 0;
     uint8_t code = stream.readByte();
     uint16_t mid = stream.readUint16Be();
 
@@ -280,7 +294,7 @@ const Ptr<Chunk> CoapHeaderSerializer::deserialize(MemoryInputStream& stream) co
     header->setCode(code);
     header->setMessageId(mid);
 
-    if (ver != 1 || tkl > 8 || isCoapCodeReservedClass(code))
+    if (ver != 1 || isCoapCodeReservedClass(code) || !decodeExtendedValue(stream, byte0 & 15, tkl) || tkl > maxToken)
         return failAndConsume();
 
     if (code == COAP_CODE_EMPTY) {
@@ -293,7 +307,7 @@ const Ptr<Chunk> CoapHeaderSerializer::deserialize(MemoryInputStream& stream) co
         return failAndConsume();
 
     header->setTokenArraySize(tkl);
-    for (uint8_t i = 0; i < tkl; ++i)
+    for (size_t i = 0; i < tkl; ++i)
         header->setToken(i, stream.readByte());
 
     uint16_t currentNumber = 0;
@@ -341,12 +355,12 @@ const Ptr<Chunk> CoapHeaderSerializer::deserialize(MemoryInputStream& stream) co
     return header;
 }
 
-bool validateCoapHeaderStructure(const CoapHeader& header, size_t payloadSize)
+static bool validStructure(const CoapHeader& header, size_t payloadSize, size_t maxToken)
 {
     if (header.getVersion() != 1)
         return false;
     size_t tkl = header.getTokenArraySize();
-    if (tkl > 8 || isCoapCodeReservedClass(header.getCode()))
+    if (tkl > maxToken || isCoapCodeReservedClass(header.getCode()))
         return false;
     if (header.getCode() == COAP_CODE_EMPTY) {
         if (tkl != 0 || header.getOptionsArraySize() != 0 || header.getPayloadMarkerPresent() || payloadSize != 0)
@@ -367,7 +381,22 @@ bool validateCoapHeaderStructure(const CoapHeader& header, size_t payloadSize)
     return true;
 }
 
-bool parseCoapDatagramBytes(const std::vector<uint8_t>& bytes, Ptr<CoapHeader>& header, std::vector<uint8_t>& payload)
+bool validateCoapHeaderStructure(const CoapHeader& header, size_t payloadSize)
+{
+    return validStructure(header, payloadSize, 8);
+}
+
+const Ptr<Chunk> CoapHeaderSerializer::deserialize(MemoryInputStream& stream) const
+{
+    return readHeader(stream, 8);
+}
+
+Ptr<CoapHeader> CoapHeaderSerializer::deserializeExtended(MemoryInputStream& stream)
+{
+    return readHeader(stream, 65804);
+}
+
+static bool parseDatagram(const std::vector<uint8_t>& bytes, Ptr<CoapHeader>& header, std::vector<uint8_t>& payload, size_t maxToken)
 {
     payload.clear();
     if (bytes.size() < 4 || ((bytes[0] >> 6U) & 0x03U) != 1U) {
@@ -376,9 +405,8 @@ bool parseCoapDatagramBytes(const std::vector<uint8_t>& bytes, Ptr<CoapHeader>& 
     }
 
     MemoryInputStream stream(bytes);
-    CoapHeaderSerializer serializer;
-    auto chunk = serializer.deserialize(stream);
-    header = dynamicPtrCast<CoapHeader>(chunk);
+    // Retain the version, type and MID on malformed CONs for the endpoint's Reset.
+    header = readHeader(stream, maxToken);
     if (header == nullptr || header->isIncorrect())
         return false;
 
@@ -389,7 +417,17 @@ bool parseCoapDatagramBytes(const std::vector<uint8_t>& bytes, Ptr<CoapHeader>& 
             payload[i] = stream.readByte();
     }
 
-    return validateCoapHeaderStructure(*header, payload.size());
+    return validStructure(*header, payload.size(), maxToken);
+}
+
+bool parseCoapDatagramBytes(const std::vector<uint8_t>& bytes, Ptr<CoapHeader>& header, std::vector<uint8_t>& payload)
+{
+    return parseDatagram(bytes, header, payload, 8);
+}
+
+bool parseExtendedCoapDatagramBytes(const std::vector<uint8_t>& bytes, Ptr<CoapHeader>& header, std::vector<uint8_t>& payload)
+{
+    return parseDatagram(bytes, header, payload, 65804);
 }
 
 } // namespace coap

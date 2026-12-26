@@ -35,6 +35,26 @@ void addFillers_mqtt(std::vector<ChunkFiller>& fillers)
             }
             packet->setChunkLength(B(mqtt::MqttPacketSerializer::encode(*packet).size()));
         }});
+    // CONNECT carries its version on the wire, so this generic decoder can
+    // distinguish the two layouts without a live TCP connection.
+    fillers.push_back({"inet::mqtt::MqttPacket", "connect5", [](Chunk *chunk) {
+        auto packet = check_and_cast<mqtt::MqttPacket *>(chunk);
+        packet->setType(mqtt::CONNECT);
+        packet->setProtocolLevel(5);
+        packet->setClientIdentifier("sensor");
+        packet->setWill(true);
+        packet->setWillTopic("sensor/state");
+        mqtt::MqttProperty expiry;
+        expiry.setId(0x11);
+        expiry.setNumber(30);
+        packet->appendProperties(expiry);
+        mqtt::MqttProperty delay;
+        delay.setId(0x18);
+        delay.setWill(true);
+        delay.setNumber(5);
+        packet->appendProperties(delay);
+        packet->setChunkLength(B(mqtt::MqttPacketSerializer::encode(*packet).size()));
+    }});
     fillers.push_back({"inet::mqtt::MqttPacket", "refused", [](Chunk *chunk) {
         auto packet = check_and_cast<mqtt::MqttPacket *>(chunk);
         packet->setType(mqtt::CONNACK); packet->setReturnCode(4);

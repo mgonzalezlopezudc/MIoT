@@ -484,6 +484,7 @@ void CoapEndpointBase::sendCoapPacketToPeer(const CoapPeerEndpoint& peer, Packet
             delete packet;
             return;
         }
+        onCoapTransmission(peer, requestId);
         packet->addTagIfAbsent<PacketProtocolTag>()->setProtocol(&getCoapProtocol());
         emit(packetSentSignal, packet);
         emit(packetSentToLowerSignal, packet);
@@ -510,6 +511,7 @@ void CoapEndpointBase::sendCoapPacketToPeer(const CoapPeerEndpoint& peer, Packet
         dtlsSocket.send(peer.sessionId, packet);
         return;
     }
+    onCoapTransmission(peer, requestId);
     sendCoapPacket(packet, peer.address, peer.port);
 }
 

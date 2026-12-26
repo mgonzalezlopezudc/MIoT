@@ -31,8 +31,7 @@ On the radio, **IEEE 802.15.4** decides when a device may transmit.
 frames. To measure the cost of protecting a CoAP exchange, enable
 modeled **DTLS**.
 
-Each directory below contains a network description and runnable
-configurations.
+Choose an example to see its network, configuration and measurements.
 
 | What would you like to measure? | Example |
 | --- | --- |
@@ -40,9 +39,14 @@ configurations.
 | What does the first read spend on setup? | [CoAP over modeled DTLS](examples/coapdtls) |
 | How large a sample fits after a change of path? | [DTLS 1.2 and 1.3](examples/dtls) |
 | Which publications reach a returning subscriber? | [MQTT over TCP](examples/mqtt) |
+| Can a reading expire while its subscription survives? | [MQTT 5.0 over TCP](examples/mqtt5/) |
+| When can a server manage a sleeping device? | [LwM2M over CoAP](examples/lwm2m/) |
 | Who keeps a command for a sleeping sensor? | [MQTT-SN and the gateway](examples/mqttsn) |
 | How many frames carry one IPv6 datagram? | [6LoWPAN on one or two radio networks](examples/lowpan) |
 | When can a coordinator reply to a device? | [IEEE 802.15.4 polling and reserved slots](examples/wireless/ieee802154managed) |
+| How long does a failed parent interrupt collection? | [RPL routing and repair](examples/rpl/) |
+| Which channel carries the retry? | [Time Slotted Channel Hopping](examples/wireless/tsch/) |
+| How does scheduling affect delivery deadlines? | [6TiSCH](examples/sixtisch/), [enrollment](examples/sixtisch/join.md) and [interference](examples/sixtisch/comparison.md) |
 
 ## Build on Linux
 

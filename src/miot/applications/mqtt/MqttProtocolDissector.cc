@@ -9,6 +9,7 @@ class MqttProtocolDissector : public ProtocolDissector
   public:
     void dissect(Packet *packet, const Protocol *protocol, ICallback& callback) const override {
         callback.startProtocolDataUnit(protocol);
+        int level = 0;
         while (packet->getDataLength() > b(0)) {
             // TCP captures can begin or end in the middle of a control packet.
             // Inspection must not turn an incomplete capture into a simulation error.
@@ -17,8 +18,13 @@ class MqttProtocolDissector : public ProtocolDissector
             try {
                 auto bytes = packet->peekDataAsBytes()->getBytes();
                 length = MqttPacketSerializer::frameLength(bytes);
-                if (length && length <= bytes.size())
-                    decoded = MqttPacketSerializer::decode(std::vector<uint8_t>(bytes.begin(), bytes.begin() + length));
+                auto typed = dynamicPtrCast<const MqttPacket>(packet->peekAtFront<Chunk>());
+                if (typed) level = typed->getProtocolLevel();
+                // Only CONNECT is self-describing in a raw TCP capture.
+                if (length && length <= bytes.size() && (level || (bytes.front() >> 4) == CONNECT)) {
+                    decoded = MqttPacketSerializer::decode({bytes.begin(), bytes.begin() + length}, level);
+                    level = decoded->getProtocolLevel();
+                }
             }
             catch (cRuntimeError&) { callback.markIncorrect(); }
             if (!decoded) {

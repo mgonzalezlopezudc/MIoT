@@ -5,6 +5,7 @@
 #include <deque>
 #include "miot/applications/mqtt/MqttPacket_m.h"
 namespace inet::mqtt {
+struct MqttConnection;
 struct INET_API MqttSession
 {
     std::map<std::string, int> subscriptions;
@@ -14,7 +15,14 @@ struct INET_API MqttSession
     std::map<int, Ptr<const MqttPacket>> outgoing;
     std::deque<int> outgoingOrder;
     std::set<int> incomingQos2;
+    int level = 4;
+    simtime_t expiresAt = SIMTIME_MAX;
+    simtime_t willAt = SIMTIME_MAX;
+    Ptr<const MqttPacket> pendingWill;
+    std::map<std::string, uint32_t> subscriptionIds;
+
     int allocateIdentifier();
+    std::vector<Ptr<MqttPacket>> drain(MqttConnection& connection, bool resume = false);
     void releaseIdentifier(int identifier);
     void enqueue(const Ptr<const MqttPacket>& publication);
     std::vector<Ptr<MqttPacket>> flush();

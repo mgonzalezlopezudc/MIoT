@@ -3,12 +3,27 @@ package miot.applications.mqtt;
 import inet.common.SimpleModule;
 import inet.applications.contract.IApp;
 
-// MQTT 3.1.1 client. Workload offsets are measured from the first accepted CONNACK.
+// MQTT 3.1.1 and MQTT 5.0 client. Workload offsets are measured from the first accepted CONNACK.
 // Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use hex.
 simple MqttClient extends SimpleModule like IApp
 {
     parameters:
         @class(MqttClient);
+        int receiveMaximum = default(65535);
+        int maximumPacketSize @unit(B) = default(268435460B);
+        int topicAliasMaximum = default(0);
+        int protocolLevel = default(4);
+        string authenticationMethod = default(""); // "MIoT-Echo" models a challenge round trip only
+        int maxRedirects = default(0); // Accept host:port references up to this hop count
+        bool requestResponseInformation = default(false);
+        double responseDelay @unit(s) = default(-1s); // Negative disables the responder
+        string responsePayload = default(""); // Hex, empty echoes the request payload
+        bool cleanStart = default(true); // Initial connection only
+        int sessionExpiryInterval @unit(s) = default(0s);
+        int disconnectSessionExpiryInterval @unit(s) = default(-1s); // -1 preserves the negotiated lifetime
+        bool disconnectWithWill = default(false); // Send reason 0x04 during application shutdown
+        int willDelayInterval @unit(s) = default(0s);
+        int willMessageExpiryInterval @unit(s) = default(-1s); // -1 omits the property
         string localAddress = default(""); // Empty selects an unspecified local address.
         int localPort = default(-1); // -1 selects an ephemeral port.
         string connectAddress = default(""); // Empty leaves the client inactive.
@@ -16,8 +31,10 @@ simple MqttClient extends SimpleModule like IApp
         string clientIdentifier = default("client"); // Configure a unique identifier; initial profile accepts 1..23 ASCII alphanumeric bytes.
         bool cleanSession = default(true); // False preserves eligible exchanges across disconnects.
         int keepAlive @unit(s) = default(0s); // Integer seconds, 0 disables liveness pings, maximum 65535s.
-        string userName = default(""); // Empty omits authentication unless password is provided.
-        string password = default(""); // Sent even when empty if a username is configured. Plain TCP credentials are not encrypted.
+        string userName = default(""); // Empty omits the level 5 User Name by default.
+        string password = default(""); // Plain TCP credentials. Level 4 sends an empty password with a username.
+        bool sendEmptyUserName = default(false); // Explicit level 5 presence independent of password
+        bool sendEmptyPassword = default(false);
         string willTopic = default(""); // Empty disables the connection Will.
         string willPayload = default(""); // Hexadecimal binary Will payload.
         int willQos = default(0); // 0, 1 or 2.
@@ -33,6 +50,10 @@ simple MqttClient extends SimpleModule like IApp
         @signal[packetReceivedFromLower](type=inet::Packet);
         @signal[packetSentToUpper](type=inet::Packet);
         @signal[connectionChanged](type=long);
+        @signal[responseTime](type=simtime_t);
+        @statistic[responseTime](source=responseTime; record=vector,count);
+        @signal[sessionPresent](type=bool);
+        @statistic[sessionPresent](source=sessionPresent; record=vector);
         @statistic[deliveredMessages](source=packetSentToUpper; record=count);
         @statistic[deliveredBytes](source=packetBytes(packetSentToUpper); record=sum);
         @display("i=block/wrxtx");

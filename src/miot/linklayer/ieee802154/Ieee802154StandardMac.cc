@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 #include "miot/linklayer/ieee802154/Ieee802154StandardMac.h"
+#include "miot/linklayer/ieee802154/TschJoinTag_m.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/lifecycle/NodeStatus.h"
@@ -236,10 +237,17 @@ Ieee802154StandardMac::~Ieee802154StandardMac()
         delete ackExchange->msdu;
 }
 
+void Ieee802154StandardMac::finish()
+{
+    if (tsch)
+        tsch->finish();
+}
+
 int Ieee802154StandardMac::numInitStages() const { return NUM_INIT_STAGES; }
 
 void Ieee802154StandardMac::initialize(int stage)
 {
+    ClockUserModuleMixin<SimpleModule>::initialize(stage);
     if (stage == INITSTAGE_LOCAL) {
         periodicBeaconStartSignal = registerSignal("periodicBeaconStart");
         capWindowInstalledSignal = registerSignal("capWindowInstalled");
@@ -341,8 +349,14 @@ void Ieee802154StandardMac::initialize(int stage)
         started = !status || status->getState() == NodeStatus::UP;
         publishIdentity();
     }
-    else if (stage == INITSTAGE_LAST)
-        restoreIdle();
+    else if (stage == INITSTAGE_LAST) {
+        if (par("enableTsch").boolValue()) {
+            tsch = std::make_unique<Ieee802154Tsch>(*this);
+            tsch->begin();
+        }
+        else
+            restoreIdle();
+    }
 }
 
 void Ieee802154StandardMac::publishIdentity()
@@ -403,7 +417,9 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
         return Ieee802154MacServiceAdmission::INVALID_REQUEST;
     if (!phy || !access)
         return Ieee802154MacServiceAdmission::UNSUPPORTED_OPERATION;
-    if (!request.legacyTx && !par("enableEnhancedFrames").boolValue())
+    if (tsch && !tsch->admit(request.destinationAddress, packet->findTag<TschJoinTag>() != nullptr))
+        return Ieee802154MacServiceAdmission::UNSUPPORTED_OPERATION;
+    if ((tsch && request.legacyTx) || (!request.legacyTx && !par("enableEnhancedFrames").boolValue()))
         return Ieee802154MacServiceAdmission::UNSUPPORTED_OPERATION;
     take(packet);
     auto frame = makeShared<Ieee802154Frame>();
@@ -423,7 +439,9 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
         failure = Ieee802154MacStatus::UNSUPPORTED_FEATURE;
     else if (request.security.securityLevel > 7)
         failure = Ieee802154MacStatus::INVALID_PARAMETER;
-    else if (request.security.securityLevel != 0)
+    else if (tsch && tsch->keyIndex() ?
+            request.security.securityLevel != 5 || request.security.keyIdMode != 1 || request.security.keyIndex != tsch->keyIndex() :
+            request.security.securityLevel != 0)
         failure = Ieee802154MacStatus::UNSUPPORTED_SECURITY;
     else if (request.destinationAddress.isShortUnallocated())
         failure = Ieee802154MacStatus::INVALID_ADDRESS;
@@ -499,6 +517,8 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
         for (const auto& ie : request.payloadIes) {
             if (failure)
                 break;
+            if (tsch && (par("enableMsf").boolValue() || *par("sixPCommands").stringValue()) && ie.group == 5 && ie.content.size() >= 5 && ie.content[0] == 1)
+                continue;
             if (ie.group > 2 || (ie.group == 2 && ie.content.size() < 3))
                 failure = Ieee802154MacStatus::INVALID_PARAMETER;
             else if (ie.group == 1) {
@@ -535,7 +555,7 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
                 bytes = Ieee802154InformationElements::encode(request.headerIes,request.payloadIes,bytes);
                 frame->setInformationElementsPresent(!request.headerIes.empty() || !request.payloadIes.empty());
             }
-            size_t headerLength = layout->headerLength() + 2;
+            size_t headerLength = layout->headerLength() + 2 + (tsch ? tsch->overhead() : 0);
             if (headerLength + bytes.size() > 127)
                 failure = Ieee802154MacStatus::FRAME_TOO_LONG;
             else {
@@ -606,6 +626,8 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitGet(uint64_t id, cons
 Ieee802154MacServiceAdmission Ieee802154StandardMac::submitSet(uint64_t id, const Ieee802154MacSetRequest& request)
 {
     Enter_Method("submitSet");
+    if (tsch && (request.attribute == "phyCurrentChannelInfo" || request.attribute == "phyCcaDuration"))
+        return Ieee802154MacServiceAdmission::UNSUPPORTED_OPERATION;
     auto admission = admit(id);
     if (admission == Ieee802154MacServiceAdmission::ACCEPTED) {
         if (periodicBeaconing && request.attribute == "phyCurrentChannelInfo") {
@@ -697,6 +719,7 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitReset(uint64_t id, co
     auto admission = admit(id, true, true);
     if (admission == Ieee802154MacServiceAdmission::ACCEPTED) {
         resetRequest = ResetRequest{id, request.setDefaultPib};
+        if (tsch) tsch->stop();
         clearCfp();
         constructedGtsCandidate.reset();
         retireReceives();
@@ -842,6 +865,7 @@ bool Ieee802154StandardMac::handleOperationStage(LifecycleOperation *operation, 
         {
             started = true;
             resumeAvailablePhy();
+            if (tsch) tsch->begin();
         }
     }
     else if (dynamic_cast<ModuleStopOperation *>(operation)) {
@@ -882,6 +906,7 @@ void Ieee802154StandardMac::requestState(PhyState state, PhyPurpose purpose)
 
 void Ieee802154StandardMac::restoreIdle()
 {
+    if (tsch) return;
     bool deferredOutsideCap = transaction && transaction->search != Transaction::Search::SEARCHING && !ccaDeferred &&
             (!transaction->transmittedInCap || periodicBeaconing || (synchronization && synchronization->installed)) &&
             (transaction->phase == Phase::WAIT_CAP || (transaction->phase == Phase::ACCESS && transaction->slotted && transaction->accessPending &&
@@ -1148,6 +1173,7 @@ void Ieee802154StandardMac::retireInvalidGtsData()
 
 void Ieee802154StandardMac::startData()
 {
+    if (tsch && transaction) { tsch->queued(); return; }
     if (!transaction || resetRequest || !started || !phyAvailable || retiringRequests || ackExchange)
         return;
     if (!client) {
@@ -1281,6 +1307,7 @@ void Ieee802154StandardMac::completeData(const Ieee802154MacServiceResult& resul
 {
     auto completed = *transaction;
     transaction.reset();
+    if (tsch) tsch->completed();
     cancelEvent(dataTimer);
     cancelEvent(ackTimer);
     ccaDeferred = false;
@@ -1358,6 +1385,8 @@ void Ieee802154StandardMac::completeData(const Ieee802154MacServiceResult& resul
                         Ieee802154MacServiceResult(Ieee802154MacServiceAbortReason::STOPPED) : result);
         }
     }
+    else if (completed.kind == Transaction::Kind::SIXP)
+        tsch->sentControl(result == Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS));
     else if (completed.kind == Transaction::Kind::BEACON) {
         if (managementClient)
             managementClient->handleBeaconConfirm(completed.id,{result});
@@ -1446,6 +1475,7 @@ void Ieee802154StandardMac::finishReset(const Ieee802154MacServiceResult& result
         eligibleAt = simTime();
     }
     resetRequest.reset();
+    if (tsch) tsch->begin();
     if (interruptedScanCcaDuration)
         resumeAvailablePhy();
     if (client)
@@ -1462,6 +1492,7 @@ void Ieee802154StandardMac::retireReceives()
 
 void Ieee802154StandardMac::stop()
 {
+    if (tsch) tsch->stop();
     clearCfp();
     started = false;
     constructedGtsCandidate.reset();
@@ -1515,6 +1546,7 @@ void Ieee802154StandardMac::stop()
 
 void Ieee802154StandardMac::handleMessage(cMessage *message)
 {
+    if (tsch && tsch->handle(message)) return;
     if (message == receiverPrepareTimer) {
         if (receiverWindow && receiverWindow->duration == 0)
             finishReceiverWindow();
@@ -1591,8 +1623,10 @@ void Ieee802154StandardMac::handleAvailabilityIndication(const physicallayer::Ie
     phyState = indication.state;
     if (indication.available) {
         resumeAvailablePhy();
+        if (tsch) tsch->begin();
         return;
     }
+    if (tsch) tsch->stop();
     bool outerRetirement = retiringRequests;
     retiringRequests = true;
     beaconResponses.clear(); // PHY loss retires transient responses before callbacks can resume work.
@@ -1889,7 +1923,9 @@ void Ieee802154StandardMac::handleStateConfirm(uint64_t id, const physicallayer:
         return;
     }
     phyState = *confirm.state;
-    if (purpose == PhyPurpose::ACK_READY)
+    if (purpose == PhyPurpose::TSCH_OFF)
+        tsch->offReady();
+    else if (purpose == PhyPurpose::ACK_READY)
         startAck();
     else if (purpose == PhyPurpose::RX_FOR_ACCESS && transaction)
         startAccess();
@@ -1910,8 +1946,8 @@ void Ieee802154StandardMac::handleStateConfirm(uint64_t id, const physicallayer:
         // The queue's lifetime includes channel access and retries. Check again at the actual TX grant.
         if (transaction->msdu) {
             if (auto limit = transaction->msdu->findTag<Ieee802154DeliveryDeadlineReq>()) {
-                auto duration = Ieee802154ExchangeTiming::ppduDuration(transaction->frame->getChunkLength(), phy->getTimingParameters())
-                        + SimTime(par("maxPropagationDelay"));
+                auto duration = Ieee802154ExchangeTiming::ppduDuration(transaction->frame->getChunkLength() +
+                        B(tsch ? tsch->overhead() : 0),phy->getTimingParameters()) + SimTime(par("maxPropagationDelay"));
                 if (!Ieee802154ExchangeTiming::fits(transaction->accessStartAt.value_or(simTime()), limit->deadline, duration)) {
                     completeData(Ieee802154MacStatus::TRANSACTION_EXPIRED);
                     return;
@@ -1919,7 +1955,7 @@ void Ieee802154StandardMac::handleStateConfirm(uint64_t id, const physicallayer:
             }
         }
         auto packet = new Packet("IEEE802154-DATA");
-        packet->insertAtBack(transaction->frame);
+        packet->insertAtBack(tsch ? tsch->wireFrame(transaction->frame) : transaction->frame);
         packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ieee802154);
         auto internalId = allocatePhyId();
         phyOperation = PhyOperation{internalId, PhyPurpose::TRANSMIT};
@@ -1955,7 +1991,9 @@ void Ieee802154StandardMac::handleCcaConfirm(uint64_t id, const physicallayer::I
     phyOperation.reset();
     if (!transaction)
         return;
-    if (confirm.result == physicallayer::Ieee802154PhyServiceResult(PhyStatus::SUCCESS))
+    if (tsch && confirm.result == physicallayer::Ieee802154PhyServiceResult(PhyStatus::SUCCESS))
+        tsch->ccaResult(*confirm.outcome == physicallayer::Ieee802154PhyCcaOutcome::IDLE);
+    else if (confirm.result == physicallayer::Ieee802154PhyServiceResult(PhyStatus::SUCCESS))
         (transaction->slotted ? slottedAccess.get() : access.get())->handleCcaResult(transaction->accessId, *confirm.outcome == physicallayer::Ieee802154PhyCcaOutcome::IDLE);
     else
         completeData(std::holds_alternative<physicallayer::Ieee802154PhyServiceAbortReason>(confirm.result) ?
@@ -1965,6 +2003,8 @@ void Ieee802154StandardMac::handleCcaConfirm(uint64_t id, const physicallayer::I
 void Ieee802154StandardMac::handleTransmitStarted(uint64_t id, const physicallayer::Ieee802154PhyTransmitStart& start)
 {
     Enter_Method("handleTransmitStarted");
+    if (tsch && phyOperation && phyOperation->id == id)
+        tsch->radioStarted(start.ppduStart,phyOperation->purpose == PhyPurpose::ACK_TRANSMIT);
     if (phyOperation && phyOperation->id == id && phyOperation->purpose == PhyPurpose::ACK_TRANSMIT) {
         phyOperation->transmitStarted = true;
         phyOperation->expectedTransmitEnd = start.expectedPpduEnd;
@@ -2190,13 +2230,16 @@ void Ieee802154StandardMac::handleTransmitConfirm(uint64_t id, const physicallay
                     phy->getTimingParameters().symbolPeriod * getInteger("macSifsPeriod"),
                     SimTime(16, SIMTIME_US) * getInteger("macUnitBackoffPeriod"), SimTime(par("maxPropagationDelay"))) :
                     2 * SimTime(par("maxPropagationDelay")) + Ieee802154ExchangeTiming::ackWait(phy->getTimingParameters());
-            transaction->ackDeadline = confirm.timing->ppduEnd + ackWait;
+            transaction->ackDeadline = confirm.timing->ppduEnd + (tsch ? SimTime(3600,SIMTIME_US) : ackWait);
             if (transaction->gtsEnd)
                 transaction->ackDeadline = std::min(transaction->ackDeadline,*transaction->gtsEnd - phy->getTimingParameters().symbolPeriod * getInteger("macSifsPeriod"));
             else if (transaction->capEnd)
                 transaction->ackDeadline = std::min(transaction->ackDeadline,*transaction->capEnd);
             scheduleAt(transaction->ackDeadline, ackTimer);
-            requestState(PhyState::RECEIVE, PhyPurpose::ACK_LISTEN);
+            if (tsch)
+                tsch->openAckWindow();
+            else
+                requestState(PhyState::RECEIVE, PhyPurpose::ACK_LISTEN);
         }
         else
             completeData(Ieee802154MacStatus::SUCCESS);
@@ -2237,6 +2280,7 @@ void Ieee802154StandardMac::handleReceiveIndication(Packet *packet, const physic
 void Ieee802154StandardMac::handleReceiveStarted(const physicallayer::Ieee802154PhyReceiveStart& start)
 {
     Enter_Method("handleReceiveStarted");
+    if (tsch) tsch->receptionStarted(start.ppduStart,start.expectedPpduEnd);
     if (started && phyAvailable && superframe) {
         std::vector<Ieee802154CfpReceptionCandidate> candidates;
         for (const auto& window : cfpWindows)
@@ -2419,7 +2463,8 @@ bool Ieee802154StandardMac::matchesAck(const Ieee802154Frame& frame,
             frame.getPanCompression() == sent.getPanCompression() &&
             frame.getSequenceSuppressed() == sent.getSequenceSuppressed() &&
             Ieee802154FrameCodec::sequenceNumber(frame) == Ieee802154FrameCodec::sequenceNumber(sent) &&
-            quality.timing.ppduStart >= transaction->transmittedEnd + aifs && quality.timing.ppduStart <= latestStart;
+            (tsch ? Ieee802154Tsch::validAck(frame,quality.timing.ppduStart - transaction->transmittedEnd) :
+                    quality.timing.ppduStart >= transaction->transmittedEnd + aifs && quality.timing.ppduStart <= latestStart);
 }
 
 bool Ieee802154StandardMac::matchesCfpReception(const Ieee802154CfpReceptionCandidate& candidate, const Ieee802154Frame& frame) const
@@ -2444,6 +2489,18 @@ bool Ieee802154StandardMac::matchesCfpReception(const Ieee802154CfpReceptionCand
             frame.getDestinationPanId() == candidate.panId && gtsManager.findGrant(key);
 }
 
+bool Ieee802154StandardMac::completeJoin(int beaconKey, int dataKey)
+{
+    Enter_Method("completeJoin");
+    return tsch && tsch->completeJoin(beaconKey, dataKey);
+}
+
+void Ieee802154StandardMac::cancelJoin()
+{
+    Enter_Method("cancelJoin");
+    if (tsch) tsch->cancelJoin();
+}
+
 void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physicallayer::Ieee802154PhyReceiveIndication& quality,
         const std::optional<Ieee802154SuperframeReceptionAnchor>& anchor, uint64_t receiveEpoch)
 {
@@ -2464,6 +2521,14 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
     delete packet;
     auto frame = Ieee802154FrameCodec::decode(bytes);
     if (frame->getDecodeStatus() != Ieee802154FrameCodec::OK || !frame->getFcsValid())
+        return;
+    if (tsch && !tsch->unwrap(*frame))
+        return;
+    if (tsch && frame->getFrameType() == 0) {
+        tsch->receiveBeacon(*frame,quality.timing.ppduStart);
+        return;
+    }
+    if (tsch && !tsch->accepts(*frame,quality.timing.ppduStart))
         return;
     bool enhanced = frame->getFrameVersion() == 2;
     if (enhanced) {
@@ -2634,6 +2699,7 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
                     gtsManager.noteActivity(window.key))
                 observedActivity = *gtsManager.findGrant(window.key);
     if (acceptedAck) {
+        if (tsch) tsch->receiveAck(*frame);
         cancelEvent(ackTimer);
         transaction->ackFramePending = frame->getFramePending();
         if (quality.meanPower)
@@ -2807,6 +2873,8 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
     indication.dsn = Ieee802154FrameCodec::sequenceNumber(*frame);
     indication.framePending = frame->getFramePending();
     indication.frameVersion = frame->getFrameVersion();
+    if (tsch && tsch->keyIndex())
+        indication.security = {5,1,{},tsch->keyIndex()};
     indication.lqi = quality.lqi.value_or(0);
     indication.rssi = receivedRssi(quality);
     if (dataRequest) {
@@ -2848,9 +2916,11 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
         }
         for (size_t i = payloadStart; i < frame->getPayloadArraySize(); ++i)
             payload.push_back(frame->getPayload(i));
-        received.msdu = new Packet("MCPS-DATA.indication");
-        if (!payload.empty())
-            received.msdu->insertAtBack(makeShared<BytesChunk>(payload));
+        if (!tsch || !tsch->duplicate(*frame)) {
+            received.msdu = new Packet("MCPS-DATA.indication");
+            if (!payload.empty())
+                received.msdu->insertAtBack(makeShared<BytesChunk>(payload));
+        }
     }
     bool acknowledge = frame->getAckRequest() && !destination.isBroadcast() && !implicitBroadcast;
     if (acknowledge && !ackExchange && !phyOperation) {
@@ -2866,8 +2936,11 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
                     std::get<Ieee802154Address>(*pib->get("macExtendedAddress").value) : frame->getDestinationAddress());
             ack->setDestinationPanId(frame->getSourcePanId());
             ack->setSourcePanId(getInteger("macPanId"));
-            auto content = Ieee802154InformationElements::encode(enhancedAckResponse.headerIes,enhancedAckResponse.payloadIes,enhancedAckResponse.payload);
-            ack->setInformationElementsPresent(!enhancedAckResponse.headerIes.empty() || !enhancedAckResponse.payloadIes.empty());
+            auto headers = enhancedAckResponse.headerIes;
+            if (tsch)
+                headers.push_back(tsch->correction(quality.timing.ppduStart));
+            auto content = Ieee802154InformationElements::encode(headers,enhancedAckResponse.payloadIes,enhancedAckResponse.payload);
+            ack->setInformationElementsPresent(!headers.empty() || !enhancedAckResponse.payloadIes.empty());
             ack->setPayloadArraySize(content.size());
             for (size_t i = 0; i < content.size(); ++i)
                 ack->setPayload(i,content[i]);
@@ -2883,7 +2956,7 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
             return;
         }
         received.frame = ack;
-        received.target = quality.timing.ppduEnd + SimTime(16, SIMTIME_US) * getInteger("macSifsPeriod");
+        received.target = quality.timing.ppduEnd + (tsch ? SimTime(1000,SIMTIME_US) : SimTime(16, SIMTIME_US) * getInteger("macSifsPeriod"));
         ackExchange = received;
         requestState(PhyState::TRANSMIT, PhyPurpose::ACK_READY);
     }
@@ -2960,7 +3033,10 @@ void Ieee802154StandardMac::deliverReceived(AckExchange& exchange, bool ackSent)
         auto packet = exchange.msdu;
         exchange.msdu = nullptr;
         exchange.indication.ackSent = ackSent;
-        client->handleDataIndication(packet, exchange.indication);
+        if (tsch && tsch->receiveControl(exchange.indication.sourceAddress,exchange.indication.payloadIes,ackSent) && !packet->getDataLength().get())
+            delete packet;
+        else
+            client->handleDataIndication(packet, exchange.indication);
     }
     if (exchange.receivedPollResponse && pollRequest && pollRequest->id == *exchange.receivedPollResponse)
         completePoll(pollHasData ? Ieee802154MacStatus::SUCCESS : Ieee802154MacStatus::NO_DATA);
@@ -3008,7 +3084,7 @@ void Ieee802154StandardMac::startAck()
         }
     }
     auto packet = new Packet("IEEE802154-ACK");
-    packet->insertAtBack(ackExchange->frame);
+    packet->insertAtBack(tsch ? tsch->wireFrame(ackExchange->frame) : ackExchange->frame);
     packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ieee802154);
     auto internalId = allocatePhyId();
     phyOperation = PhyOperation{internalId, PhyPurpose::ACK_TRANSMIT};
@@ -3038,6 +3114,7 @@ void Ieee802154StandardMac::finishAck(bool sent)
             phy->getTimingParameters().symbolPeriod * getInteger("macSifsPeriod") : interframeSpacing(completed.receivedLength);
     eligibleAt = std::max(eligibleAt, simTime() + spacing);
     deliverReceived(completed, sent);
+    if (tsch) tsch->ackFinished();
     continueData();
 }
 
@@ -3051,6 +3128,7 @@ void Ieee802154StandardMac::discardAck()
 
 void Ieee802154StandardMac::continueData()
 {
+    if (tsch) return;
     if (!started || !phyAvailable || retiringRequests || resetRequest || ackExchange || phyOperation)
         return;
     if (!transaction) {
@@ -3074,6 +3152,7 @@ void Ieee802154StandardMac::ackTimeout()
 {
     if (!transaction || transaction->phase != Phase::WAIT_ACK)
         return;
+    if (tsch) tsch->timeout();
     if (transaction->kind == Transaction::Kind::INDIRECT || transaction->retries >= getInteger("macMaxFrameRetries"))
         completeData(Ieee802154MacStatus::NO_ACK);
     else {
@@ -3457,6 +3536,12 @@ void Ieee802154StandardMac::handleGetConfirm(uint64_t id, const physicallayer::I
 void Ieee802154StandardMac::handleSetConfirm(uint64_t id, const physicallayer::Ieee802154PhySetConfirm& confirm)
 {
     Enter_Method("handleSetConfirm");
+    if (phyOperation && phyOperation->id == id && phyOperation->purpose == PhyPurpose::TSCH_CHANNEL) {
+        phyOperation.reset();
+        if (confirm.result == physicallayer::Ieee802154PhyServiceResult(PhyStatus::SUCCESS))
+            tsch->channelReady();
+        return;
+    }
     if (phyOperation && phyOperation->id == id && phyOperation->purpose == PhyPurpose::SYNC_CHANNEL && synchronization && !synchronization->installed) {
         phyOperation.reset();
         // A PHY confirmation proves this replacement was accepted; retire its old CAP before any callback can reenter.

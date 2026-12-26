@@ -57,16 +57,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **271**. Files matching the [initial batch audit](quality/baseline.sha256) · **519**.
+Files with a [per-file review](quality/reviews.csv) · **278**. Files matching the [initial batch audit](quality/baseline.sha256) · **517**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 208 | 224 |
-| Regression | 409 | 434 |
+| Regression | 414 | 447 |
 | Mixed | 3 | — |
 | Weak | 170 | 173 |
 | Unresolved | 0 | 0 |
-| **Total** | **790** | **831** |
+| **Total** | **795** | **844** |
 
 ## Open claims
 
@@ -1126,16 +1126,16 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/port`](#showcasesapplicationsport) | 1 | 0 | 0 | 0 | 1 | 0 |
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 3 | 0 | 3 | 0 | 0 | 0 |
-| [`tests/module`](#testsmodule) | 129 | 18 | 97 | 1 | 13 | 0 |
+| [`tests`](#tests) | 4 | 0 | 4 | 0 | 0 | 0 |
+| [`tests/module`](#testsmodule) | 131 | 18 | 99 | 1 | 13 | 0 |
 | [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 33 | 14 | 18 | 0 | 1 | 0 |
-| [`tests/protocol/coap`](#testsprotocolcoap) | 30 | 12 | 9 | 1 | 8 | 0 |
+| [`tests/protocol/coap`](#testsprotocolcoap) | 31 | 12 | 10 | 1 | 8 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 10 | 2 | 3 | 0 | 5 | 0 |
 | [`tests/protocol/dtls`](#testsprotocoldtls) | 356 | 94 | 188 | 0 | 74 | 0 |
 | [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 18 | 23 | 0 | 3 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 28 | 6 | 10 | 0 | 12 | 0 |
+| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 29 | 6 | 11 | 0 | 12 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 81 | 17 | 18 | 0 | 46 | 0 |
 | [`tests/runner`](#testsrunner) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
@@ -1221,12 +1221,14 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
 | [check-examples.py](check-examples.py) | Baseline | Regression | 0 | 2 | 0 | The selected example runs produce the expected application and link counts in the chosen build. |
+| [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
 | [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 4 | 0 | Each fixture is generated and run in a separate temporary directory. |
 
 ### `tests/module`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [CoapExtendedToken.test](module/CoapExtendedToken.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Extended CoAP token prefixes and token bytes survive parsing and re-encoding at nine selected lengths. |
 | [Dtls12CidProtection_1.test](module/Dtls12CidProtection_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy CID protection preserves tagged data and enforces the inner limit. |
 | [Dtls12RecordProtection_1.test](module/Dtls12RecordProtection_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy protection preserves the explicit nonce and region tag. |
 | [DtlsConnectionIds_1.test](module/DtlsConnectionIds_1.test) | Baseline | Regression | 0 | 1 | 0 | Allocation refuses a forced collision and exhaustion. |
@@ -1342,10 +1344,11 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanUncompressedExchange.test](module/LowpanUncompressedExchange.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured two-node ICMPv6 exchange, the uncompressed dispatch is observed for the small echo and fragmentation dispatch prefixes for the large echo. |
 | [LowpanUncompressedLifecycle.test](module/LowpanUncompressedLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Uncompressed echo recovers after orderly shutdown and crash. |
 | [LowpanUncompressedUdp.test](module/LowpanUncompressedUdp.test) | Baseline | Weak | 0 | 0 | 1 | Uncompressed UDP multicast should map to short broadcast. |
+| [mqtt5_framing.test](module/mqtt5_framing.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | A CONNECT followed by a QoS 1 publication is extracted at every two-part split of a fixed stream. |
 | [mqtt_framing.test](module/mqtt_framing.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the six tested PUBLISH Remaining Length boundaries, encoding uses the specified length digits. |
 | [mqtt_lifecycle.test](module/mqtt_lifecycle.test) | Baseline | Weak | 0 | 0 | 1 | Application cycling should cancel pending timers and dispose of objects. |
 | [mqtt_parameters.test](module/mqtt_parameters.test) | Baseline | Regression | 0 | 1 | 0 | Invalid MQTT settings fail local initialization. |
-| [mqtt_serializer.test](module/mqtt_serializer.test) | Baseline | Regression | 0 | 1 | 0 | Fifteen MQTT packet cases pass the isolated serializer harness. |
+| [mqtt_serializer.test](module/mqtt_serializer.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Sixteen MQTT packet cases pass the isolated serializer harness. |
 | [mqtt_sessions.test](module/mqtt_sessions.test) | Baseline | Regression | 0 | 1 | 0 | Identifier wrap and repeated PUBREC preserve retry state. |
 | [mqttsn_gateway_capacity.test](module/mqttsn_gateway_capacity.test) | Baseline | Regression | 0 | 1 | 0 | The gateway reports topic exhaustion without changing an independent mapping. |
 | [mqttsn_gateway_lifecycle.test](module/mqttsn_gateway_lifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Gateway lifecycle suppresses down-state sends and restores selected data flows. |
@@ -1411,6 +1414,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [CoapStatistics.test](protocol/coap/CoapStatistics.test) | Baseline | Regression | 0 | 1 | 0 | Multiblock transfers, cache hits, retries and stop produce balanced logical request statistics. |
 | [CoapTestPeer.cc](protocol/coap/CoapTestPeer.cc) | Baseline | Regression | 0 | 1 | 0 | The peer records received application bytes separately from outbound send signals. |
 | [CoapTestPeer.h](protocol/coap/CoapTestPeer.h) | Baseline | Regression | 0 | 1 | 0 | Fixtures can compare source, port, time and raw body or schedule malformed traffic. |
+| [Lwm2mPeers.test](protocol/coap/Lwm2mPeers.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | A scripted device registers and receives two reverse Reads over UDP. |
 | [Rfc6690ResourceDiscovery.test](protocol/coap/Rfc6690ResourceDiscovery.test) | Baseline | Regression | 0 | 1 | 0 | The discovery listing and selected resource filters return the expected links and errors. |
 | [Rfc7252ConfirmableRetry.test](protocol/coap/Rfc7252ConfirmableRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested IPv4 confirmable requests, the client retains the Message ID on retries and doubles the retransmission interval under sustained loss. |
 | [Rfc7252CongestionAdmission.test](protocol/coap/Rfc7252CongestionAdmission.test) | Baseline | Weak | 0 | 1 | 1 | A full ID pool prevents transmission until its ten-second reservation expires. |
@@ -1871,6 +1875,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [Mqtt5Stream.test](protocol/mqtt/Mqtt5Stream.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The broker returns mixed per-filter results in request order for three level 5 packets in one scripted send. |
 | [MqttAuthentication.test](protocol/mqtt/MqttAuthentication.test) | Baseline | Regression | 0 | 1 | 0 | A present empty password admits alice while the wrong password is refused. |
 | [MqttBoundaryCases.test](protocol/mqtt/MqttBoundaryCases.test) | Baseline | Regression | 0 | 1 | 0 | The broker distinguishes admission failures, wildcard matches and overlapping filters. |
 | [MqttBrokerLiveness.test](protocol/mqtt/MqttBrokerLiveness.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured 2 s Keep Alive cases, one peer observes closure about 3 s after CONNACK despite sending an incomplete PUBLISH. The other observes closure about 3 s after the PINGRESP it receives in response to a complete PINGREQ. |
@@ -2005,7 +2010,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [ChunkFillers_mqtt.cc](serializer/lib/fillers/ChunkFillers_mqtt.cc) | Baseline | Regression | 0 | 1 | 0 | MQTT fillers exercise type-specific content and a refusal. |
+| [ChunkFillers_mqtt.cc](serializer/lib/fillers/ChunkFillers_mqtt.cc) | gpt-6.1-terra | Regression | 0 | 1 | 0 | MQTT fillers exercise type-specific content and a refusal. |
 | [ChunkFillers_mqttsn.cc](serializer/lib/fillers/ChunkFillers_mqttsn.cc) | Baseline | Regression | 0 | 1 | 0 | MQTT-SN fillers derive packet input from literal vectors. |
 
 ### `tests/unit`

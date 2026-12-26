@@ -4,6 +4,7 @@
 #include "miot/linklayer/lowpan/LowpanMeshHeader_m.h"
 #include "miot/linklayer/lowpan/LowpanBroadcastHeader_m.h"
 #include "miot/linklayer/lowpan/LowpanDispatchPrefix.h"
+#include "miot/linklayer/lowpan/LowpanRplCodec.h"
 #include "miot/linklayer/lowpan/LowpanPageHeader_m.h"
 #include "miot/linklayer/lowpan/LowpanExtendedDispatchHeader_m.h"
 #include "miot/linklayer/lowpan/LowpanFrag1Header_m.h"
@@ -74,6 +75,18 @@ void LowpanProtocolDissector::dissect(Packet *packet, const Protocol *protocol, 
             callback.visitChunk(packet->popAtFront<LowpanPageHeader>(B(1)), &lowpanProtocol);
         state = parsed.state;
         return parsed.kind;
+    };
+    auto dissectRouting = [&]() {
+        LowpanRplCodec::Prefix routing;
+        if (LowpanRplCodec::parse(packet->peekDataAsBytes()->getBytes(), routing)) {
+            callback.visitChunk(packet->popAtFront<BytesChunk>(B(routing.length)), &lowpanProtocol);
+            dissectIphc();
+        }
+        else {
+            callback.markIncorrect();
+            if (packet->getDataLength() > b(0))
+                callback.visitChunk(packet->popAtFront(), &lowpanProtocol);
+        }
     };
     auto dissectEsc = [&]() {
         callback.visitChunk(packet->popAtFront<LowpanExtendedDispatchHeader>(B(2)), &lowpanProtocol);
@@ -148,6 +161,7 @@ void LowpanProtocolDissector::dissect(Packet *packet, const Protocol *protocol, 
                     auto inner = prefix();
                     if (inner == Prefix::IPV6) callback.visitChunk(packet->popAtFront<LowpanHeader>(), &lowpanProtocol);
                     else if (inner == Prefix::IPHC) dissectIphc();
+                    else if (inner == Prefix::LORH) dissectRouting();
                     else if (inner == Prefix::ESC) dissectEsc();
                     else callback.markIncorrect();
                 }
@@ -156,6 +170,8 @@ void LowpanProtocolDissector::dissect(Packet *packet, const Protocol *protocol, 
             if (packet->getDataLength() > b(0))
                 callback.visitChunk(packet->popAtFront(), &lowpanProtocol);
         }
+        else if (kind == Prefix::LORH)
+            dissectRouting();
         else if (kind == Prefix::IPHC)
             dissectIphc();
         else if (kind == Prefix::IPV6) {

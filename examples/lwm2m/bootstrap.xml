@@ -1,0 +1,18 @@
+<commands>
+    <command method="DELETE" uri="/0"/>
+    <command method="PUT" uri="/0/0">
+        <field path="/0/0/0" type="string" value="coap://server:5683"/>
+        <field path="/0/0/1" type="boolean" value="0"/>
+        <field path="/0/0/2" value="3"/>
+        <field path="/0/0/10" value="1"/>
+    </command>
+    <command method="PUT" uri="/1/0">
+        <field path="/1/0/0" value="1"/>
+        <field path="/1/0/1" value="300"/>
+        <field path="/1/0/6" type="boolean" value="0"/>
+        <field path="/1/0/7" type="string" value="U"/>
+    </command>
+    <command uri="/0" accept="40"/>
+    <command uri="/1/0" accept="112"/>
+    <command method="POST" uri="/bs"/>
+</commands>

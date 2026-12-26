@@ -241,7 +241,7 @@ void LowpanRegistrationRelay::complete(const Key& key, int status)
         status = owner.applyRegistration(key, entry.requested);
     }
     owner.scheduleRegistrationExpiry();
-    owner.sendRegistrationAdvertisement(key, entry.requested, entry.aro, status, entry.replyAddress);
+    owner.completeRegistration(key, entry.requested, entry.aro, status, entry.replyAddress);
 }
 
 void LowpanRegistrationRelay::handleTimer()
