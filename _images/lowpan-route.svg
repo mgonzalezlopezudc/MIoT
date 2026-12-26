@@ -1,30 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="230" viewBox="0 0 900 230" font-family="DejaVu Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title">
-  <title id="title">A UDP payload crosses two radio networks</title>
-  <rect x="0" y="0" width="900" height="230" rx="18" fill="#f7faff"/>
-  <rect x="21" y="17" width="278" height="196" rx="12" fill="#dfefff"/>
-  <rect x="21" y="17" width="278" height="54" rx="12" fill="#225d9e"/>
-  <rect x="21" y="46" width="278" height="25" rx="0" fill="#225d9e"/>
-  <text x="160" y="53" font-size="21" fill="#fff" font-weight="bold">Node 0</text>
-  <text x="160" y="111" font-size="20" fill="#274460">Send 1,232 B</text>
-  <text x="160" y="143" font-size="20" fill="#274460">over UDP</text>
-  <text x="160" y="191" font-size="20" fill="#225d9e" font-weight="bold">14 fragments out</text>
-  <rect x="311" y="17" width="278" height="196" rx="12" fill="#eee8fc"/>
-  <rect x="311" y="17" width="278" height="54" rx="12" fill="#7553aa"/>
-  <rect x="311" y="46" width="278" height="25" rx="0" fill="#7553aa"/>
-  <text x="450" y="53" font-size="21" fill="#fff" font-weight="bold">Node 1</text>
-  <text x="450" y="111" font-size="20" fill="#274460">Reassemble</text>
-  <text x="450" y="143" font-size="20" fill="#274460">and route</text>
-  <text x="450" y="191" font-size="20" fill="#7553aa" font-weight="bold">14 in, 14 out</text>
-  <rect x="601" y="17" width="278" height="196" rx="12" fill="#d9f5ed"/>
-  <rect x="601" y="17" width="278" height="54" rx="12" fill="#087961"/>
-  <rect x="601" y="46" width="278" height="25" rx="0" fill="#087961"/>
-  <text x="740" y="53" font-size="21" fill="#fff" font-weight="bold">Node 2</text>
-  <text x="740" y="111" font-size="20" fill="#274460">Deliver 1,232 B</text>
-  <text x="740" y="143" font-size="20" fill="#274460">to the UDP sink</text>
-  <text x="740" y="191" font-size="20" fill="#087961" font-weight="bold">14 fragments in</text>
-
-  <rect x="281" y="96" width="48" height="36" rx="15" fill="#f7faff"/>
-  <path d="M289 114L307 114" stroke="#274460" stroke-width="3.8"/><path d="M307 106L321 114 307 122Z" fill="#274460"/>
-  <rect x="571" y="96" width="48" height="36" rx="15" fill="#f7faff"/>
-  <path d="M579 114L597 114" stroke="#274460" stroke-width="3.8"/><path d="M597 106L611 114 597 122Z" fill="#274460"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">One IPv6 datagram crosses two radio networks</title>
+  <rect x="0" y="0" width="900" height="330" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="306" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <text x="120" y="54" font-size="22" fill="#235aab" font-weight="bold">Node 0</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="76" y="75" width="88" height="88"/>
+  <text x="120" y="188" font-size="21" fill="#235aab" font-weight="bold">UDP source</text>
+  <text x="450" y="54" font-size="22" fill="#7047a1" font-weight="bold">Node 1</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNOCAyOXY0MmMwIDI1IDg0IDI1IDg0IDBWMjkiIGZpbGw9IiMzYzcyOGYiLz4KICA8ZWxsaXBzZSBjeD0iNTAiIGN5PSIyOSIgcng9IjQyIiByeT0iMTkiIGZpbGw9IiM4YWQ3ZDIiLz4KICA8cGF0aCBkPSJNMjEgMjloMTlsLTctNm03IDYtNyA2bTQ2LTZINjBsNy02bS03IDYgNyA2IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTIyIDY0bDE3IDQiIHN0cm9rZT0iI2M3ZTlmOSIvPgogIDxwYXRoIGQ9Ik02MyA2OGgxbTExLTNoMSIgc3Ryb2tlPSIjODhmZmNiIiBzdHJva2Utd2lkdGg9IjYiLz4KPC9zdmc+Cg==" x="406" y="75" width="88" height="88"/>
+  <text x="450" y="188" font-size="21" fill="#7047a1" font-weight="bold">IPv6 router</text>
+  <text x="780" y="54" font-size="22" fill="#087466" font-weight="bold">Node 2</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="736" y="75" width="88" height="88"/>
+  <text x="780" y="188" font-size="21" fill="#087466" font-weight="bold">UDP sink</text>
+  <text x="285" y="87" font-size="21" fill="#235aab" font-weight="bold">PAN 4660</text>
+  <path d="M181 132H377" stroke="#235aab" stroke-width="3" fill="none"/>
+  <path d="M389 132l-14 -7v14Z" fill="#235aab"/>
+  <rect x="190" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="203" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="216" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="229" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="242" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="255" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="268" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="281" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="294" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="307" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="320" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="333" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="346" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <rect x="359" y="106" width="10" height="16" rx="2" fill="#235aab"/>
+  <text x="285" y="163" font-size="19" fill="#235aab" font-weight="bold">14 fragments</text>
+  <text x="615" y="87" font-size="21" fill="#087466" font-weight="bold">PAN 9029</text>
+  <path d="M511 132H707" stroke="#087466" stroke-width="3" fill="none"/>
+  <path d="M719 132l-14 -7v14Z" fill="#087466"/>
+  <rect x="520" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="533" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="546" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="559" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="572" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="585" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="598" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="611" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="624" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="637" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="650" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="663" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="676" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <rect x="689" y="106" width="10" height="16" rx="2" fill="#087466"/>
+  <text x="615" y="163" font-size="19" fill="#087466" font-weight="bold">14 fragments</text>
+  <rect x="30" y="232" width="224" height="40" rx="10" fill="#e3efff"/>
+  <text x="142" y="259" font-size="20" fill="#235aab" font-weight="bold">Send 1,232 B</text>
+  <rect x="276" y="232" width="348" height="40" rx="10" fill="#f0e9ff"/>
+  <text x="450" y="259" font-size="20" fill="#7047a1" font-weight="bold">Reassemble and route</text>
+  <rect x="646" y="232" width="224" height="40" rx="10" fill="#d9f6ec"/>
+  <text x="758" y="259" font-size="20" fill="#087466" font-weight="bold">Deliver 1,232 B</text>
+  <text x="450" y="299" font-size="19" fill="#496680">The router creates a new set of fragments for PAN 9029.</text>
 </svg>

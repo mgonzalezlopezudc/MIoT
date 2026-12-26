@@ -14,11 +14,14 @@ which device has the value and which one is still waiting.
    The display needs the latest value. The recorder needs every
    sample. The broker can serve both from the same publication.
 
-Start with :doc:`installation and first run <README>` to put a sensor
-and gateway on one radio link. :doc:`users-guide/ch-reading-results`
-shows how to measure the wait for a temperature. For a new network,
-:doc:`users-guide/ch-iot-overview` explains when to ask for a value,
-when to subscribe and where to count deliveries.
+If you are new to IoT protocols, start with
+:doc:`users-guide/ch-iot-overview`. Compare asking a sensor for a
+value with subscribing to its readings. Then :ref:`follow four bytes
+<reading-on-the-radio>` from the application to a radio frame.
+
+To try both exchanges, see :doc:`installation and first run <README>`.
+:doc:`users-guide/ch-reading-results` shows how to measure the wait
+for an answer and check when a publication reaches the display.
 
 Choose a first experiment
 -------------------------

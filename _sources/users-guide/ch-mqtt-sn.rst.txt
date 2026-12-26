@@ -19,17 +19,29 @@ sensor in MIoT.
 What does the gateway do?
 -------------------------
 
+In :doc:`MQTT <ch-mqtt>`, a sensor publishes a reading under a
+name called a **topic**. A broker forwards the reading to clients
+that have subscribed to that topic. The same sensor can subscribe
+to a command topic. In that case the controller is the publisher.
+
 An ordinary MQTT broker expects an ordered stream of bytes. A sensor
 network may deliver separate datagrams, lose one or deliver a second
 copy. A **gateway** speaks the sensor protocol on one side and MQTT on
 the other. It remembers the state needed for each conversation.
 
-Imagine the sensor publishes a soil moisture reading at quality of
-service (QoS) 1. It sends PUBLISH and waits for PUBACK from the gateway.
+Even though UDP needs no connection setup, a sensor normally sends
+CONNECT and waits for the gateway to accept it with CONNACK. This
+creates an application **session**. The gateway can now associate a
+client identifier with subscriptions, topic numbers and work still
+awaiting acknowledgement.
+
+Imagine the sensor publishes a temperature at quality of service
+(QoS) 1. That level asks the receiver to acknowledge each publication.
+The sensor sends PUBLISH and waits for PUBACK from the gateway.
 If the acknowledgement fails to arrive, it can send PUBLISH again.
 If only the acknowledgement was lost, two copies may reach the gateway.
-The gateway has its own MQTT exchange with the broker. The observer
-has another one. Count at the observer to find out what it received.
+The gateway has its own MQTT exchange with the broker. The subscriber
+has another one. Count at the subscriber to find out what it received.
 
 How does the receiver find the topic?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -39,12 +51,17 @@ short reading such as ``23.5`` takes just four. Sending the name with
 every reading would cost more than four times the data itself.
 
 .. figure:: figures/topic-binding.svg
-   :alt: REGISTER assigns 7 to sensor/temperature. A PUBLISH uses 7. Normal, predefined and short topics use different interpretations.
+   :alt: REGACK assigns topic ID 1 to sensor/temperature. PUBLISH keeps topic ID 1 and uses message ID 2. PUBACK echoes both identifiers.
    :align: center
    :width: 100%
 
-   In A the sensor learns the number from the gateway. In B the
-   receiver checks the topic type before it interprets those two bytes.
+   In ``AssociatedGateway``, run 1, the **topic ID** names the
+   temperature. The **message ID** matches each reply to the
+   operation that requested it. A retry of that publication keeps
+   message ID 2. A new measurement can reuse topic ID 1.
+
+The receiver reads the topic type in the flags to decide what
+the two topic bytes mean.
 
 * For a **normal topic**, REGISTER supplies the name and REGACK returns
   a numeric binding. Reusing the binding saves 16 bytes of topic text
@@ -59,6 +76,23 @@ Registration works in both directions. The sensor might subscribe
 to ``command/+``. That filter says which commands it wants but gives
 it no number for ``command/sample``. The gateway may have to register
 that particular name before delivering the first command.
+
+What do the eleven bytes contain?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Take the PUBLISH from the :ref:`radio example <reading-on-the-radio>`.
+The length, message type and flags use one byte each. Add two bytes
+for the topic ID, two for the message ID and four for ``23.5``.
+The total is **11 bytes**. The earlier REGISTER and REGACK cost
+24 and seven bytes respectively. A sensor sending frequent readings
+can spread that initial cost over many publications.
+
+At the gateway the topic number has served its purpose. The MQTT
+PUBLISH toward the broker carries the 18-byte name, a two-byte
+length for the name, a two-byte packet identifier, a two-byte
+fixed header and the same four data bytes. That makes **28 bytes**.
+Both sizes exclude transport headers. The 28-byte packet stays on
+node 1 in this example.
 
 When can the sensor sleep again?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -75,10 +109,18 @@ uses CONNECT.
    :align: center
    :width: 100%
 
-   Follow the command after the poll. The sensor acknowledges the
-   publication. The gateway ends the poll. Topic registration is
-   omitted here. See the `MQTT-SN 1.2 specification
+   The wildcard subscription matches the command. During the poll
+   the gateway registers its full name, delivers the command and
+   waits for the sensor's PUBACK before ending the poll. See the
+   `MQTT-SN 1.2 specification
    <https://mqtt.org/mqtt-specification/>`__ for the sleeping client procedure.
+
+If there is nothing to deliver, the gateway can answer the poll
+with PINGRESP immediately. The five seconds tell the gateway how
+long the client intends to sleep. The sensor can poll sooner. An
+:doc:`IEEE 802.15.4 poll <ch-ieee802154>` asks a radio coordinator
+for a pending frame. This poll asks an application gateway for
+messages and works even in the wired example below.
 
 MQTT-SN modeling in MIoT
 ------------------------

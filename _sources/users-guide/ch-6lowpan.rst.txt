@@ -23,7 +23,7 @@ The **maximum transmission unit (MTU)** is the largest packet the
 interface offers to carry for the network layer. Below IPv6, the
 medium access control (MAC) layer has to fit addressing, data and
 a frame check sequence into each transmission. The adaptation layer
-can save space in two ways.
+has two ways to make an IPv6 packet fit.
 
 1. With **IP header compression (IPHC)** the sender leaves out
    information that the receiver can reconstruct. A link-local IPv6
@@ -42,6 +42,31 @@ and the following fields describe what was omitted. A global prefix
 can also be represented by a shared **context**, an agreement about
 which prefix a number stands for. The receiver must have the matching
 context. See `RFC 6282 <https://www.rfc-editor.org/rfc/rfc6282.html>`__.
+
+How can a receiver recover 48 header bytes from nine?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Take the :ref:`temperature publication <reading-on-the-radio>`.
+The sender needs 40 bytes for the IPv6 header and eight for UDP
+before compression. Here is what the receiver actually gets in
+``AssociatedGateway``, run 1.
+
+* **Two bytes of IPHC.** The flags say that the traffic class and
+  flow label are zero, the Hop Limit is 64 and both addresses can
+  be derived from the link. The packet size determines the payload
+  length. A flag tells the receiver that the next header also uses
+  compression.
+* **Seven bytes for UDP.** The first byte identifies the UDP
+  encoding and tells the receiver which fields follow. Both port
+  numbers are 1884 and travel in full, two bytes each. The checksum
+  uses two more bytes. The receiver can work out the UDP length.
+
+The eleven bytes after these headers still contain the original
+MQTT-SN message. The receiver restores **40 + 8 + 11 = 59 bytes**
+before delivery to IPv6. This is possible because the two interfaces
+already share information about the link. For example, an address
+that cannot be inferred may have to travel in full. The saving
+depends on header values, even for identical application data.
 
 Where does the next fragment start?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -79,6 +104,22 @@ The basic fragmentation scheme in
 `RFC 4944, section 5.3 <https://www.rfc-editor.org/rfc/rfc4944.html#section-5.3>`__
 does not ask for that range again.
 
+Who recovers a missing fragment?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Suppose the first frame arrives and the second is lost. A link
+retry can still deliver the missing 16 bytes. If that fails, the
+receiver holds the first 96 bytes until the incomplete datagram
+expires or is discarded. The ping application gets no partial echo.
+
+For a :doc:`confirmable CoAP message <ch-coap>` the sender may
+eventually retry the whole message. The new datagram has to cross
+the link again, including the bytes that succeeded the first time.
+Using smaller CoAP blocks can reduce the amount repeated after
+a loss, at the cost of more requests and responses. MIoT also has
+a separate :doc:`selective recovery model </developers-guide/ch-6lowpan>`.
+The basic ping example uses ordinary fragmentation.
+
 6LoWPAN modeling in MIoT
 ------------------------
 
@@ -112,8 +153,10 @@ for a particular IPv6 next hop. The example provides both directions.
 
 For example, the peer address ``a223456789abcdef`` corresponds to
 the IPv6 next hop ``fe80::a023:4567:89ab:cdef`` on node 0. Notice
-how the universal/local bit changes in the first byte of the interface
-identifier. The configured neighbor entry supplies the mapping before
+how the first byte changes from hexadecimal ``a2`` to ``a0``. In this
+address format, forming the IPv6 interface identifier flips the
+universal/local bit of the 64-bit radio address. Both ends know this
+rule. The configured neighbor entry supplies the mapping before
 the first ping. These runs do not measure address discovery.
 
 The native link uses stationary radios on a dedicated medium. Use

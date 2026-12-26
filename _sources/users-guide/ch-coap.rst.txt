@@ -10,14 +10,20 @@ A controller asks a sensor for the temperature. A reply arrives
 after 2 ms. A hundred milliseconds later the display is still blank.
 What has the sensor told the controller?
 
-The **Constrained Application Protocol (CoAP)** separates the receipt
-of a message from the answer to a request. We will follow the two
-identifiers that make this possible, see how to read a changing or
-large resource, then put a client and a server on an Ethernet network
-in MIoT.
+The sensor may have said only “I got your request.” The
+**Constrained Application Protocol (CoAP)** lets a client read or
+change a named item on a server. It separates receipt of a message
+from the answer to a request. That distinction matters on a lossy
+link. The controller can stop repeating the request while the
+sensor is still taking the measurement.
 
 What travels in a GET?
 ----------------------
+
+The client chooses a **method**, the operation it wants the server
+to perform. GET asks for the current value. PUT supplies a new value.
+The same device can play both roles. A controller might read the
+temperature as a client and make its own settings available as a server.
 
 Consider the address ``coap://server:5683/sensors/temp``. The client
 uses the host name and port to reach the server. It sends a GET with
@@ -33,9 +39,17 @@ whether the client obtained a usable temperature.
 
 The User Datagram Protocol (UDP) binding in `RFC 7252 <https://www.rfc-editor.org/rfc/rfc7252.html#section-3>`__
 starts each message with four bytes. The header carries the version,
-message type, token length, code and a 16-bit message ID. A token and
-options can follow. When there is a payload, a byte with value ``0xFF``
-marks its beginning.
+message type, token length, code and a 16-bit message ID. The
+**token** is a label the client chooses so it can recognize the answer.
+**Options** carry details such as the path and the format of the data.
+When there is a payload, a byte with value ``0xFF`` marks its beginning.
+
+For example, the GET in the :doc:`delayed reply experiment
+</showcases/coap/doc/index>` takes **25 bytes**. MIoT chooses an
+eight-byte token. Each path segment needs one option header byte
+here. Add 4 + 8 + (1 + 7) + (1 + 4) for the header, token,
+``sensors`` and ``temp``. The slashes separate the options in the
+written address. The client sends no slash bytes and no request body.
 
 When is an acknowledgement enough?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -51,33 +65,38 @@ in a **separate response**.
    :align: center
    :width: 100%
 
-   In the exchange on the right, the first packet back carries only
-   the four-byte header. The value comes in the next packet. A
-   confirmable response also needs the final ACK shown below.
+   Read down each panel. On the right the first packet back carries
+   only the four-byte header. The sensor asks for an ACK of its own
+   when it sends the temperature. This read takes four messages.
+
+How does the client recognize a late answer?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Imagine that the controller asks for temperature and then humidity
+from the same sensor. Both readings take time. Even if the humidity
+arrives first, the controller can put it on the right display by
+looking up the token it chose for that request.
 
 .. figure:: figures/coap-identifiers.svg
-   :alt: Message IDs 41 and 87 each match an ACK. Token A7 connects the response to the GET. Four blocks carry a separate 205-byte resource.
+   :alt: The sensor acknowledges message 41. Token A7 connects message 87 to the original GET. The client acknowledges 87.
    :align: center
    :width: 100%
 
-   Follow token A7 in A. The empty ACK has no token. In B, count the
-   bytes covered by the last block of a different resource.
+   Follow just the temperature request. The numbers and short token
+   are illustrative. Each endpoint chooses its own message IDs.
 
-.. admonition:: Two lookups for one temperature
+* **Match the message.** The server acknowledges message **41**.
+  The client stops its retry timer for 41. The empty ACK has no token
+  and carries no answer, so the request stays open.
+* **Match the answer.** The sensor replies with message **87** and
+  echoes token **A7**. The client finds the request by the responding
+  peer and token. It can now display the temperature and send an
+  empty ACK for 87.
 
-   Imagine a client sends message **41** with token **A7**. The server
-   acknowledges 41. The client can now stop retransmitting the GET.
-   It keeps the request open because it still needs a response.
-
-   The sensor replies with message **87** and copies A7. The client
-   finds the request by the responding peer and token. It sends an
-   empty ACK for **87**. The numbers are illustrative. Each endpoint
-   chooses its own message IDs.
-
-A lost ACK can cause a repeat of the same confirmable message. The
-receiver can recognize the repeated message ID from that peer and
-return a cached reply. A **non-confirmable** (NON) GET still requests
-a value. The message layer sends the GET once.
+If the final ACK is lost, the sensor may repeat **87**. The client
+can recognize the duplicate from that peer and acknowledge it again.
+There was still only one measurement. A **non-confirmable** (NON)
+GET also requests a value, but the message layer sends the GET once.
 
 What if the value changes during the read?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -89,12 +108,28 @@ helps the client recognize an older update that arrived late. A server
 can combine rapid changes, so an observation need not provide a history
 of every intermediate value. See `RFC 7641 <https://www.rfc-editor.org/rfc/rfc7641.html>`__.
 
+How does a long response fit?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 A representation may take several request/response exchanges to
 transfer. **Block2** divides a response body into numbered blocks.
-For the 205-byte manual in panel B, the client retrieves three full
+For a 205-byte manual, the client retrieves three full
 64-byte blocks and a final 13 bytes. Block numbers start at zero.
-The More bit tells it whether to fetch another block. When the resource
-can change, an entity tag (ETag) helps distinguish versions.
+The More bit tells it whether to fetch another block.
+
+.. figure:: figures/coap-blocks.svg
+   :alt: The client retrieves bytes 0 through 204 with four GETs. Block 3 contains 13 bytes and clears the More bit.
+   :align: center
+   :width: 100%
+
+   Each GET selects the next range. The last response clears the
+   More bit. Only then does the client have the complete manual.
+
+Suppose the sensor replaces the manual after block 1. Joining the
+old first half to the new second half might give us a document that
+never existed. An **entity tag (ETag)** labels a representation.
+Comparing tags across blocks lets the client detect a change of
+version and start over.
 
 **Block1** divides a request body, for example a firmware upload.
 The server can indicate that it is ready for the next piece with
@@ -159,8 +194,11 @@ request ``/.well-known/core?rt=temperature``. Run ``ResourceDiscovery``
 to see the server return matching links.
 
 To see both response policies on these links, run the
-:doc:`temperature showcase </showcases/coap/doc/index>`. Set
-:par:`responseDelay` on the server to change when the value is ready.
+:doc:`temperature showcase </showcases/coap/doc/index>`. The server
+reads the resource when it handles the request. A positive
+:par:`responseDelay` delays sending that answer. If another client
+writes a new temperature during the wait, the delayed response still
+carries the earlier value.
 
 Who retries a lost request?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~

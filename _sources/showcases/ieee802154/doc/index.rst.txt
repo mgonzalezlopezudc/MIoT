@@ -4,9 +4,12 @@ Who decides when to send the reply?
 A device has sent two bytes to a coordinator. The reply is ready,
 but the receiver may have switched off. When can the coordinator send?
 
-We will compare a poll initiated by the device with a transmission
-scheduled by the coordinator. Both policies deliver one reply. The
-MAC counters tell us which opportunities the two devices used.
+The coordinator manages a group of radios. It sends a periodic
+**beacon** that tells the devices when to listen and which times
+are reserved. We will compare asking for the reply with a **poll**
+against listening at a reserved time. Both policies deliver one
+reply. The medium access control (MAC) counters tell us which
+opportunities the two devices used.
 
 How the nodes interact
 ----------------------

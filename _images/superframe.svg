@@ -1,59 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="555" viewBox="0 0 900 555" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
-  <title id="title">How often can a device use a reserved slot?</title>
-  <rect x="0" y="0" width="900" height="555" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
-  <rect x="0" y="0" width="900" height="80" rx="0" fill="#182436" stroke="none" stroke-width="1.6"/>
-  <text x="22" y="33" font-size="24" fill="white" text-anchor="start" font-weight="bold">How often can a device use a reserved slot?</text>
-  <text x="22" y="62" font-size="17" fill="#dbe5f1" text-anchor="start" font-weight="normal">Beacon order 3 and superframe order 1 on the 2.4 GHz link. Times start at the beacon.</text>
-  <rect x="14" y="94" width="872" height="191" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="107" width="370" height="35" rx="18" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="44" y="131" font-size="18" fill="#235aab" text-anchor="start" font-weight="bold">A. One interval between beacons</text>
-  <rect x="50" y="166" width="200" height="55" rx="6" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
-  <rect x="250" y="166" width="600" height="55" rx="6" fill="#f1f5f9" stroke="#aabbd0" stroke-width="1.6"/>
-  <text x="150" y="200" font-size="20" fill="#087769" text-anchor="middle" font-weight="bold">Active</text>
-  <text x="550" y="200" font-size="20" fill="#223a55" text-anchor="middle" font-weight="bold">Inactive</text>
-  <path d="M50 157v73" stroke="#223a55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <text x="50" y="257" font-size="17" fill="#223a55" text-anchor="middle" font-weight="bold">0</text>
-  <path d="M250 157v73" stroke="#223a55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <text x="250" y="257" font-size="17" fill="#223a55" text-anchor="middle" font-weight="bold">30.72 ms</text>
-  <path d="M850 157v73" stroke="#223a55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <text x="805" y="257" font-size="17" fill="#223a55" text-anchor="middle" font-weight="bold">122.88 ms</text>
-  <rect x="14" y="299" width="872" height="240" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
-  <rect x="28" y="312" width="449" height="35" rx="18" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="44" y="336" font-size="18" fill="#087769" text-anchor="start" font-weight="bold">B. Enlarge the active part into 16 slots</text>
-  <rect x="50" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="74" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">0</text>
-  <rect x="100" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="124" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">1</text>
-  <rect x="150" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="174" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">2</text>
-  <rect x="200" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="224" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">3</text>
-  <rect x="250" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="274" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">4</text>
-  <rect x="300" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="324" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">5</text>
-  <rect x="350" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="374" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">6</text>
-  <rect x="400" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="424" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">7</text>
-  <rect x="450" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="474" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">8</text>
-  <rect x="500" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="524" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">9</text>
-  <rect x="550" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="574" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">10</text>
-  <rect x="600" y="369" width="48" height="55" rx="6" fill="#e6f1ff" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="624" y="403" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">11</text>
-  <rect x="650" y="369" width="48" height="55" rx="6" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="674" y="403" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">12</text>
-  <rect x="700" y="369" width="48" height="55" rx="6" fill="#f3edff" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="724" y="403" font-size="18" fill="#7049ab" text-anchor="middle" font-weight="bold">13</text>
-  <rect x="750" y="369" width="48" height="55" rx="6" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="774" y="403" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">14</text>
-  <rect x="800" y="369" width="48" height="55" rx="6" fill="#e0f6ee" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="824" y="403" font-size="18" fill="#087769" text-anchor="middle" font-weight="bold">15</text>
-  <text x="350" y="461" font-size="18" fill="#235aab" text-anchor="middle" font-weight="bold">Beacon and contention access</text>
-  <text x="697" y="461" font-size="17" fill="#7049ab" text-anchor="middle" font-weight="bold">GTS 1</text>
-  <text x="797" y="461" font-size="17" fill="#087769" text-anchor="middle" font-weight="bold">GTS 2</text>
-  <text x="450" y="509" font-size="18" fill="#223a55" text-anchor="middle" font-weight="bold">1 slot = 1.92 ms     •     Each two-slot reservation lasts 3.84 ms</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+  <title id="title">One beacon interval with two illustrative reservations</title>
+  <rect x="0" y="0" width="900" height="470" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="212" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="28" width="6" height="24" rx="3" fill="#235aab"/>
+  <text x="44" y="48" font-size="22" fill="#235aab" font-weight="bold" text-anchor="start">A.  One interval between beacons</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="46" y="59" width="48" height="48"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="806" y="59" width="48" height="48"/>
+  <path d="M50 110v63m800-63v63" stroke="#193956" stroke-width="2" fill="none"/>
+  <rect x="51" y="112" width="199" height="57" rx="0" fill="#d9f6ec"/>
+  <rect x="250" y="112" width="599" height="57" rx="0" fill="#eaf0f6"/>
+  <text x="150" y="148" font-size="21" fill="#087466" font-weight="bold">Active</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNDggOUE0MSA0MSAwIDEgMCA5MSA1OVE0MiA2OSA0OCA5WiIgZmlsbD0iI2ZmZGE4OCIvPgogIDxwYXRoIGQ9Ik03MCAxMHEwIDEyIDEyIDEyLTEyIDAtMTIgMTIgMC0xMi0xMi0xMiAxMiAwIDEyLTEyWk04NyAzNnYxMG0tNS01aDEwIiBzdHJva2U9IiM2MjRlYWMiIGZpbGw9IiNkZmNlZmYiLz4KPC9zdmc+Cg==" x="460" y="120" width="40" height="40"/>
+  <text x="568" y="148" font-size="21" fill="#496680" font-weight="bold">Inactive</text>
+  <path d="M250 104V176" stroke="#193956" stroke-width="2" fill="none"/>
+  <text x="50" y="201" font-size="19" fill="#193956" font-weight="bold">0</text>
+  <text x="250" y="201" font-size="19" fill="#193956" font-weight="bold">30.72 ms</text>
+  <text x="800" y="201" font-size="19" fill="#193956" font-weight="bold">122.88 ms</text>
+  <text x="450" y="88" font-size="19" fill="#496680">BO = 3     ·     SO = 1</text>
+  <rect x="12" y="239" width="876" height="219" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <rect x="26" y="255" width="6" height="24" rx="3" fill="#087466"/>
+  <text x="44" y="275" font-size="22" fill="#087466" font-weight="bold" text-anchor="start">B.  The 16 slots of the active interval</text>
+  <rect x="51" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="75" y="333" font-size="19" fill="#235aab" font-weight="bold">0</text>
+  <rect x="101" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="125" y="333" font-size="19" fill="#235aab" font-weight="bold">1</text>
+  <rect x="151" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="175" y="333" font-size="19" fill="#235aab" font-weight="bold">2</text>
+  <rect x="201" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="225" y="333" font-size="19" fill="#235aab" font-weight="bold">3</text>
+  <rect x="251" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="275" y="333" font-size="19" fill="#235aab" font-weight="bold">4</text>
+  <rect x="301" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="325" y="333" font-size="19" fill="#235aab" font-weight="bold">5</text>
+  <rect x="351" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="375" y="333" font-size="19" fill="#235aab" font-weight="bold">6</text>
+  <rect x="401" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="425" y="333" font-size="19" fill="#235aab" font-weight="bold">7</text>
+  <rect x="451" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="475" y="333" font-size="19" fill="#235aab" font-weight="bold">8</text>
+  <rect x="501" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="525" y="333" font-size="19" fill="#235aab" font-weight="bold">9</text>
+  <rect x="551" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="575" y="333" font-size="19" fill="#235aab" font-weight="bold">10</text>
+  <rect x="601" y="299" width="48" height="53" rx="5" fill="#e3efff"/>
+  <text x="625" y="333" font-size="19" fill="#235aab" font-weight="bold">11</text>
+  <rect x="651" y="299" width="48" height="53" rx="5" fill="#f0e9ff"/>
+  <text x="675" y="333" font-size="19" fill="#7047a1" font-weight="bold">12</text>
+  <rect x="701" y="299" width="48" height="53" rx="5" fill="#f0e9ff"/>
+  <text x="725" y="333" font-size="19" fill="#7047a1" font-weight="bold">13</text>
+  <rect x="751" y="299" width="48" height="53" rx="5" fill="#d9f6ec"/>
+  <text x="775" y="333" font-size="19" fill="#087466" font-weight="bold">14</text>
+  <rect x="801" y="299" width="48" height="53" rx="5" fill="#d9f6ec"/>
+  <text x="825" y="333" font-size="19" fill="#087466" font-weight="bold">15</text>
+  <text x="350" y="385" font-size="20" fill="#235aab" font-weight="bold">Beacon and contention access</text>
+  <text x="700" y="385" font-size="18" fill="#7047a1" font-weight="bold">GTS 1</text>
+  <text x="800" y="385" font-size="18" fill="#087466" font-weight="bold">GTS 2</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgMjBWNk0zOSA2aDIybTE3IDE4IDctNyIgc3Ryb2tlLXdpZHRoPSI3Ii8+CiAgPGNpcmNsZSBjeD0iNTAiIGN5PSI1NSIgcj0iMzkiIGZpbGw9IiNmZmZkZjciLz4KICA8cGF0aCBkPSJNNTAgMjV2NW0wIDUwdjVNMjAgNTVoNW01MCAwaDUiIHN0cm9rZT0iIzY3OWFiYSIvPgogIDxwYXRoIGQ9Ik01MCAzNHYyMWwxNyAxMCIgc3Ryb2tlPSIjYjI1NzE3IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjU1IiByPSI1IiBmaWxsPSIjZmZjMTZkIi8+Cjwvc3ZnPgo=" x="144" y="406" width="40" height="40"/>
+  <text x="474" y="434" font-size="20" fill="#193956" font-weight="bold">One slot lasts 1.92 ms. Each grant lasts 3.84 ms.</text>
 </svg>

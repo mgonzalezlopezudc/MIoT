@@ -5,8 +5,11 @@ A sensor keeps publishing while a display is offline. When the
 display returns, can it receive the reading it missed without asking
 the sensor to send it again?
 
-An MQTT subscription can outlive a TCP connection. We will stop
-the subscriber application for two seconds and change just one flag
+An MQTT broker receives publications from the sensor. It forwards
+a copy to the display when the topic matches the display's
+subscription. The broker can keep that subscription after the TCP
+connection closes. We will stop the subscriber application for
+two seconds and change just one flag
 in its connection request. Watch the broker during the outage and
 count deliveries after restart.
 
@@ -25,6 +28,9 @@ The subscriber asks for ``factory/+/temperature``. The plus sign
 matches the level ``line1`` in the publisher's topic. The publisher
 sends ``23.5`` and ``24.0`` one and three seconds after its own
 connection acknowledgement. Both legs use quality of service (QoS) 1.
+Each sender keeps a copy until its peer acknowledges it with PUBACK.
+The sensor can therefore finish its exchange while a copy for the
+display is still waiting at the broker.
 
 The scenario manager stops ``subscriber.app[0]`` at simulation time
 2 s and restarts it at 4 s. The publisher and broker keep running.
@@ -90,14 +96,14 @@ Start at the MIoT root with the environment active.
    done
    opp_scavetool query -l -T s -f 'module =~ "**.subscriber.app[*]"' "$out"/*.sca
 
-Read ``deliveredMessages:count`` and ``deliveredBytes:sum``. For a late
-subscriber, try ``Retained`` in the :doc:`MQTT guide </users-guide/ch-mqtt>`.
+Read ``deliveredMessages:count`` and ``deliveredBytes:sum``.
 
 The :download:`showcase configuration <../omnetpp.ini>` inherits the
 outage from :download:`PersistentReconnect </examples/mqtt/omnetpp.ini>`.
 
-Now compare the ``Retained`` example. There the subscriber arrives
-for the first time after the publication. It can still receive the
+Now compare ``Retained`` in the :doc:`MQTT guide </users-guide/ch-mqtt>`.
+There the subscriber arrives for the first time after the publication.
+It can still receive the
 latest value because the publisher asked the broker to store it
 under the topic. That experiment answers a different question from
 recovery of an offline session.

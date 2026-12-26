@@ -1,12 +1,15 @@
 When does the temperature arrive?
 =================================
 
-A client sends a confirmable GET. Just over 2 ms later a packet
-arrives from the server. Is it time to update the display?
+A controller asks a sensor for the temperature. Just over 2 ms
+later a packet arrives from the sensor. Is it time to update the
+display?
 
-A CoAP server can acknowledge a request as soon as it arrives and
-send the value later. We will give the server half a second to
-prepare the answer, then remove that wait. Follow the first packet
+The controller is a CoAP client. Its GET asks to read a value.
+Making the message **confirmable** asks the server to acknowledge
+receipt. The server can do that before it sends the value.
+We will delay the answer by half a second, then remove that wait.
+Follow the first packet
 in each run and compare its size with the time of the first completed
 read.
 
@@ -31,6 +34,8 @@ In ``Immediate`` the server puts the answer in its acknowledgement
 (ACK). In ``Delayed`` the first ACK is empty. The later value travels
 in a new confirmable message, so the client must acknowledge it.
 Only the server's :par:`responseDelay` differs between runs.
+The sensor returns the value it read when the request arrived.
+The delay models the wait to send that value.
 
 .. figure:: response.svg
    :alt: The quick exchange uses two messages. The delayed exchange uses four, with the value in the third message.

@@ -12,9 +12,10 @@ send the sample again or move on to the next reading?
 
 **Datagram Transport Layer Security (DTLS)** lets two applications
 exchange protected datagrams over an unreliable transport such as
-UDP. We will follow the handshake, see which messages a peer can
-recover after a loss and calculate how much room one reading needs.
-Then we will measure setup, processing and delivery in MIoT.
+the User Datagram Protocol (UDP). A real DTLS endpoint can check who
+its peer is, keep the contents private and detect changes to a
+datagram. It preserves message boundaries. Each reading can reach
+the application independently, even if an earlier reading went missing.
 
 .. important::
 
@@ -29,7 +30,9 @@ Two peers first agree on a protocol version and how to protect their
 traffic. The **handshake** builds the state for a conversation, called
 an **association**. A **record** carries a piece of handshake traffic,
 an alert or application data. Several records can belong to the same
-association, each with a record number.
+association, each with a record number. In the following example a
+single UDP datagram carries one application record. The receiver
+removes the record overhead before passing the sample up.
 
 A server can ask the client to echo a **cookie**, a value chosen by
 the server. The returning value gives the server evidence that a
@@ -42,9 +45,18 @@ server sends the rest of its handshake.
    :align: center
    :width: 100%
 
-   The upper arrows belong to setup. The lower two show the beginning
-   of a stream of independent samples. The diagram omits handshake
-   acknowledgements and combines the server's reply into one arrow.
+   The ``Basic`` example uses DTLS 1.3. The diagram groups the
+   server's handshake messages and omits acknowledgements and retries.
+   The two samples reuse the same association.
+
+The **ClientHello** offers the versions and options the sensor can
+use. After the cookie exchange, the **ServerHello** reports the
+server's selection. With a **pre-shared key (PSK)** the peers already
+share a secret. A certificate profile can instead carry credentials
+in the handshake. The **Finished** messages let real peers check
+that they agree on the handshake. MIoT models the messages and
+their sizes. A longer certificate can add transmissions before the
+first sample even when the sample size stays fixed.
 
 A peer often has several handshake messages to send before it expects
 an answer. This group is a **flight**. A long message, for example a
@@ -61,6 +73,29 @@ together even when UDP delivers them out of order.
   sample 9. DTLS supplies no application retransmission. An application
   that needs an answer can run a protocol such as :doc:`CoAP <ch-coap>`
   inside the association.
+
+Can a late sample still arrive?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Imagine that the receiver gets records **7, 9, 8, 9** in that order.
+It can deliver 9 before 8. When 8 finally arrives the receiver can
+see that it fills a gap. The second copy of 9 has already been seen
+and is discarded. A display that cares about the newest measurement
+still needs a sample time or sequence number to avoid replacing a
+newer reading with an older one.
+
+The receiver keeps this history in a sliding **replay window**.
+MIoT's default :par:`replayWindowSize` is 64. If 80 is the highest
+record number accepted, the window covers 17 through 80. An unseen
+17 can still pass this check. A late 16 falls outside. The example
+assumes a single direction and **epoch**, the period using one set
+of traffic keys. See
+`RFC 9147, section 4.5.1 <https://www.rfc-editor.org/rfc/rfc9147.html#section-4.5.1>`__.
+
+Now suppose the application retries a confirmable CoAP GET. DTLS
+carries the repeated GET in a **new record**. The CoAP message ID
+still identifies it as a retry. The two layers recognize different
+kinds of duplicates.
 
 How large can a sample be?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -85,7 +120,8 @@ port changes. Including it consumes some of the record budget.
 
    The router allows 828 bytes. Subtract 20 for IPv4 and 8 for UDP.
    The remaining 800 bytes include a five-byte record header, one byte
-   identifying the content and a 16-byte tag. That leaves **778 bytes**.
+   identifying the content and a 16-byte tag. In a real record the
+   receiver uses the tag to check integrity. That leaves **778 bytes**.
 
    An eight-byte CID reduces the limit to **770 bytes**. The sample
    now exceeds it by five bytes. Splitting a large handshake message
@@ -125,6 +161,14 @@ Read the establishment time at the client to measure setup. A count
 at UDP includes the handshake packets. A count at the application
 sink excludes them.
 
+Why does each endpoint report one ``handshakeRetransmission:count``
+even with the link error rate set to zero? In run 0 the client's
+first ACK covers only part of the server's flight. The server
+repeats its Finished message. When the client sees that repeat,
+its own Finished still awaits acknowledgement, so it sends it
+again. A retry tells you what the sender still needed to confirm.
+It cannot establish that the link dropped a packet.
+
 Which bytes cross the link?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -144,8 +188,8 @@ Choose a handshake
 ~~~~~~~~~~~~~~~~~~
 
 :download:`omnetpp.ini </examples/dtls/omnetpp.ini>` selects the endpoint
-profiles. By default the endpoints use version 1.3, a pre-shared key
-(PSK) profile and a cookie. Look for the second ClientHello
+profiles. By default the endpoints use version 1.3, a PSK profile
+and a cookie. Look for the second ClientHello
 before the first sample leaves the transport.
 
 * ``Certificate`` replaces the PSK profile with certificate messages.

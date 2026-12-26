@@ -21,9 +21,17 @@ explains how to reproduce all 20 runs.
 
 ## Explore the models
 
-The [user guide](users-guide/ch-iot-overview.rst)
-follows a temperature reading from one device to another. Each directory
-below contains a network description and runnable configurations.
+In the [user guide](users-guide/ch-iot-overview.rst),
+a controller asks a sensor for the current value using **CoAP**. A
+recorder subscribes to a stream of readings using **MQTT**. A sensor
+that speaks **MQTT-SN** can reach the same broker through a gateway.
+These are application choices. On the radio, **IEEE 802.15.4** governs
+access to the channel and **6LoWPAN** fits IPv6 packets into the frames.
+The CoAP client can also use **DTLS** to model the cost of protecting
+the exchange.
+
+Each directory below contains a network description and runnable
+configurations.
 
 | What would you like to measure? | Example |
 | --- | --- |

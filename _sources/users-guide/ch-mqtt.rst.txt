@@ -10,10 +10,11 @@ A display reads **23.5** when it loses its connection. A moment later
 the sensor publishes **24.0** and the broker acknowledges it. How can
 the display recover the missing reading when it reconnects?
 
-**MQTT** is a publish/subscribe protocol. A **broker** receives
-publications and forwards them to interested clients. We will follow
-a topic through the broker, work out what a publication acknowledgement
-means and choose which state to keep in an MIoT simulation.
+**MQTT** is a publish/subscribe protocol. The sensor sends a message
+to an intermediary called a **broker**. The display tells the broker
+which messages it wants. Both devices are clients of the broker.
+The sensor can keep sending while the display is offline. Whether the
+display catches up depends on what the broker remembers.
 
 Who receives a publication?
 ---------------------------
@@ -45,6 +46,27 @@ of remaining levels. A control room can subscribe to all the temperature
 sensors without knowing how many lines there are. Adding a third line
 leaves its filter unchanged.
 
+What happens before the first reading?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The display opens a TCP connection and sends **CONNECT**, giving
+its client identifier and session preferences. The broker replies
+with **CONNACK**. Acceptance lets the display use the broker. The
+display still has to tell it what to forward.
+
+The display sends **SUBSCRIBE** with a filter and the maximum
+**quality of service (QoS)** it wants for matching messages. This
+level determines how the two peers acknowledge a publication.
+**SUBACK** reports the level the broker granted or indicates failure
+for each filter. The broker can start forwarding as soon as it has
+installed the subscription, even before SUBACK reaches the display.
+
+The thermometer connects independently. It sends a **PUBLISH**
+packet containing a topic name and a payload. The broker matches
+the name against subscriptions. It can forward the bytes ``23.5``
+without knowing whether they represent degrees Celsius or a percentage.
+The applications have to agree on the meaning and units.
+
 What has the broker acknowledged?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -54,16 +76,20 @@ connection. It cannot tell the publisher whether a subscriber exists.
 MQTT adds control packets to manage the delivery on each leg.
 
 .. figure:: figures/mqtt-delivery.svg
-   :alt: The publisher and broker exchange a publication and an acknowledgement. The broker and subscriber have their own exchange.
+   :alt: After the subscription, the broker acknowledges publication 8. The subscriber acknowledges the forwarded reading with identifier 17.
    :align: center
    :width: 100%
 
-   At quality of service level 1, find the two PUBACK packets. Only
-   the one on the left travels back to the original publisher. Either
-   exchange can finish while the other still has work outstanding.
+   At QoS 1 each receiver returns a publication acknowledgement
+   (PUBACK). The broker chooses its own packet identifier when it
+   forwards the reading. The illustrated numbers apply only to the
+   connection on which they appear.
 
-**Quality of service (QoS)** determines which MQTT exchanges a sender
-keeps until the peer replies. Track each leg separately.
+Why acknowledge a publication when TCP already acknowledges bytes?
+Suppose the broker accepts the reading and the connection breaks
+before its PUBACK reaches the sensor. On a new TCP connection the
+sensor still needs to decide whether to send the reading again.
+MQTT keeps track of that unfinished work separately on each leg.
 
 .. list-table:: One publication on one MQTT connection
    :header-rows: 1
@@ -76,12 +102,26 @@ keeps until the peer replies. Track each leg separately.
      - MQTT sends once. A reading can be lost.
    * - 1
      - PUBLISH, PUBACK
-     - A resumed sender can repeat an unacknowledged publication.
-       The receiver may see a duplicate.
+     - On resuming a session the sender repeats an unacknowledged
+       publication. The receiver may see a duplicate.
    * - 2
      - PUBLISH, PUBREC, PUBREL, PUBCOMP
      - The receiver remembers the exchange and hands off the value
-       once within the retained session.
+       once within the same session.
+
+At QoS 2 the receiver records the packet identifier and reports
+receipt (PUBREC). The sender then releases the publication
+(PUBREL). The receiver confirms completion (PUBCOMP), freeing the
+identifier for reuse by the sender. If the connection breaks
+after the sender processes PUBREC, it can resume
+by repeating PUBREL without sending the payload again. The
+:doc:`exchange diagram </developers-guide/ch-mqtt>` follows one
+identifier through all four packets.
+
+The usual names for the three levels are **at most once**, **at
+least once** and **exactly once**. They describe delivery between
+MQTT peers with the necessary session state. Two separate publications
+of the same sample can still produce two deliveries at QoS 2.
 
 A subscription sets an upper limit on the QoS of a forwarded
 publication. A publisher can request QoS 2 while a dashboard asks
@@ -94,7 +134,11 @@ Which state outlives the connection?
 A **session** holds the state that belongs to a client identifier,
 including subscriptions and unfinished exchanges. MQTT 3.1.1 uses the
 Clean Session flag in CONNECT to choose whether earlier state should
-survive. A **retained message** belongs to a topic. It can supply a
+survive. With the flag clear, check the **Session Present** bit in
+an accepted CONNACK. A value of one means the broker found the
+previous session. Zero means the client needs to subscribe again.
+
+A **retained message** belongs to a topic. It can supply a
 starting value to a client that has never subscribed before.
 
 .. figure:: figures/mqtt-storage.svg
