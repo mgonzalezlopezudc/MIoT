@@ -1,10 +1,11 @@
 %description:
 
-RFC 7641 Section 3.3.1 -- Notification freshness (Max-Age + uniform [5s, 15s])
-re-registration using original token and request options across multiple RNG seeds,
-fresh-notification reset of pending refresh timer, and stale non-reuse by normal GET.
+Observe freshness for three seeds. RFC 7641 section 3.3.1 recommends
+a random minimum wait after expiry. This fixture also checks the configured
+client's 5 to 15 second jitter window and a local arrival deadline.
 
 %includes:
+#include <memory>
 #include "miot/applications/coap/CoapClient.h"
 #include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
@@ -22,19 +23,12 @@ using namespace inet::protocoltest;
 class FreshTestClient : public CoapClient
 {
   public:
-    std::vector<CoapClientObserveNotification> notes;
-
     uint64_t startObs(const std::string& host, int port, const std::string& uri) {
         return subscribeObserve(L3AddressResolver().resolve(host.c_str()), port, uri, true, 0);
     }
 
     uint64_t plainGet(const std::string& host, int port, const std::string& uri) {
         return submitCoapRequest(L3AddressResolver().resolve(host.c_str()), port, COAP_CODE_GET, true, uri, {}, -1, 0);
-    }
-
-  protected:
-    virtual void onObserveNotification(const CoapClientObserveNotification& notification) override {
-        notes.push_back(notification);
     }
 };
 
@@ -54,42 +48,62 @@ Define_Module(CountingFreshServer);
 
 Define_ProtocolTest(coap_observe_freshness)
 {
+    auto expiry = std::make_shared<simtime_t>();
+    auto registration = std::make_shared<RawCoapMessage>();
     return ProtocolTest("coap_observe_freshness")
-        // 1. Register at t=1.0s on resource with Max-Age=10s -> re-registration must NOT fire before t=16.0s (1 + 10 + 5),
-        //    and MUST fire in [16.0s, 26.05s] with Observe=0 and SAME registration token!
+        // Measure the wait on the client clock, starting at response expiry.
         .act(action().at(1.0).run<FreshTestClient>("hostA.app[0]", [](FreshTestClient& cli) {
             cli.startObs("hostB", 5683, "/sensors/fresh");
         }))
         .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .capture("regTokenHex", [](const PacketEvent& ev) {
-                      RawCoapMessage req;
-                      if (!extractRawCoapFromAppEvent(ev, req))
-                          return cValue("");
-                      return cValue(bytesToHexString(req.token).c_str());
-                  })
-                  .within(0.5))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower").within(0.5))
-        .act(action().at(15.9).run<CountingFreshServer>("hostB.app[0]", [](CountingFreshServer& srv) {
-            if (srv.getHandledCount != 1)
-                throw cRuntimeError("Expected no re-registration before Max-Age+5s (count=%d)", srv.getHandledCount);
-        }))
+            .assertEvent([registration](const MatchContext& ctx) {
+                if (!extractRawCoapFromAppEvent(ctx.event, *registration))
+                    return false;
+                auto observe = getRawOptionValues(*registration, COAP_OPT_OBSERVE);
+                auto accept = getRawOptionValues(*registration, COAP_OPT_ACCEPT);
+                return registration->code == COAP_CODE_GET && !registration->token.empty()
+                        && observe.size() == 1 && coapDecodedUint(observe.front()) == 0
+                        && accept.size() == 1 && coapDecodedUint(accept.front()) == 0;
+            }).within(0.5))
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([registration, expiry](const MatchContext& ctx) {
+                RawCoapMessage response;
+                if (!extractRawCoapFromAppEvent(ctx.event, response) || response.token != registration->token)
+                    return false;
+                auto ages = getRawOptionValues(response, COAP_OPT_MAX_AGE);
+                uint32_t age = 0;
+                if (ages.size() != 1 || !rawDecodeUint(ages.front(), age) || age != 10)
+                    return false;
+                *expiry = ctx.event.time + SimTime(age, SIMTIME_S);
+                return true;
+            }).within(0.5))
+        .once(on("hostA.app[0]").signal("packetSentToLower")
+            .assertEvent([expiry](const MatchContext& ctx) {
+                auto delay = ctx.event.time - *expiry;
+                return delay >= SimTime(5, SIMTIME_S) && delay <= SimTime(15, SIMTIME_S);
+            }).within(26))
         .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage req;
-                      if (!extractRawCoapFromAppEvent(ctx.event, req))
-                          return false;
-                      auto obs = getRawOptionValues(req, COAP_OPT_OBSERVE);
-                      auto acc = getRawOptionValues(req, COAP_OPT_ACCEPT);
-                      return req.code == COAP_CODE_GET && obs.size() == 1 && coapDecodedUint(obs[0]) == 0
-                              && acc.size() == 1 && coapDecodedUint(acc[0]) == 0
-                              && bytesToHexString(req.token) == ctx.get("regTokenHex").stringValue()
-                              && ctx.event.time >= SimTime(16, SIMTIME_S)
-                              && ctx.event.time <= SimTime(27, SIMTIME_S);
-                  }).within(12.0))
+            .assertEvent([registration](const MatchContext& ctx) {
+                RawCoapMessage request;
+                if (!extractRawCoapFromAppEvent(ctx.event, request) || request.code != COAP_CODE_GET
+                        || request.token != registration->token || ctx.event.time > SimTime(26050, SIMTIME_MS))
+                    return false;
+                auto options = [](const RawCoapMessage& message) {
+                    std::vector<std::pair<uint16_t, std::vector<uint8_t>>> result;
+                    for (const auto& option : message.options)
+                        if (option.number != COAP_OPT_ETAG)
+                            result.emplace_back(option.number, option.value);
+                    return result;
+                };
+                return options(request) == options(*registration);
+            }).within(0.5))
         .once(on("hostA.app[0]").signal("packetReceivedFromLower").within(0.5))
 
-        // 2. Push fresh notification at t=32.0s (well before Max-Age+5s of re-registration at ~[21..26]+10s):
-        //    this cancels old timer and pushes next expiry to t=42.0 + [5..15]s -> check stale non-reuse at t=42.5s!
+        .act(action().at(26.1).run<CountingFreshServer>("hostB.app[0]", [](CountingFreshServer& srv) {
+            if (srv.getHandledCount != 2)
+                throw cRuntimeError("Expected one registration and one refresh");
+        }))
+        // Check a plain GET after the next notification has expired.
         .act(action().at(32.0).run<CountingFreshServer>("hostB.app[0]", [](CountingFreshServer& srv) {
             srv.updateResourceValue("/sensors/fresh", {'f', 'r', 'e', 's', 'h', '2'});
         }))
@@ -143,6 +157,8 @@ seed-set = ${seed=0, 1, 2}
 *.hostB.app[0].typename = "CountingFreshServer"
 *.hostB.app[0].localPort = 5683
 *.hostB.app[0].resources = xml("<resources><resource path='/sensors/fresh' methods='GET,PUT' contentFormat='0' maxAge='10' obs='true'>fresh1</resource></resources>")
+
+%extraargs: -r 0..2
 
 %contains: stdout
 PROTOCOLTEST coap_observe_freshness: PASS

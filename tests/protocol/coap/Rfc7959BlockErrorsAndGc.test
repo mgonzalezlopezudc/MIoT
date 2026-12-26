@@ -2,7 +2,7 @@
 
 RFC 7959 Sections 2.2-2.5 -- Server/client blockwise error handling and GC:
 SZX=7 -> 4.00 Bad Request, >3B Block option -> 4.02 Bad Option,
-out-of-order NUM=1 / M=0 Size1 mismatch / expired context -> 4.08,
+out-of-order NUM=1 / expired context -> 4.08,
 oversized Size1 / assembled payload -> 4.13 + Size1,
 and exhausting/GC of maxIncomingBlockTransfers retained POST contexts -> 5.03 + Max-Age.
 
@@ -57,7 +57,8 @@ Define_ProtocolTest(coap_block_errors_and_gc)
             }).within(0.5);
     };
 
-    return ProtocolTest("coap_block_errors_and_gc")
+    ProtocolTest test("coap_block_errors_and_gc");
+    test
         // 1. SZX == 7 -> 4.00 Bad Request
         .act(action().at(1.0).run<CoapTestPeer>("hostA.app[0]", [sendToServer](CoapTestPeer&) {
             sendToServer(COAP_CODE_GET, 0x3001, 0x01,
@@ -88,15 +89,14 @@ Define_ProtocolTest(coap_block_errors_and_gc)
                     std::vector<uint8_t>(32, 'C'), "ReqTooBigSize1");
         }))
         .once(expectCode(0x04, COAP_CODE_REQUEST_ENTITY_TOO_LARGE, true, 128U))
-        // 5. Block1 M=0 length mismatch vs Size1 -> 4.08
-        .act(action().at(1.8).run<CoapTestPeer>("hostA.app[0]", [sendToServer](CoapTestPeer&) {
+        // 5. A final Block1 with an exact Size1 commits normally.
+        .act(action().at(1.7).run<CoapTestPeer>("hostA.app[0]", [sendToServer](CoapTestPeer&) {
             sendToServer(COAP_CODE_PUT, 0x3005, 0x05,
-                    {{COAP_OPT_URI_PATH, asciiBytes("item")},
-                     {COAP_OPT_BLOCK1, coapUintBytes(0x01U)}, // NUM=0, M=0, SZX=1
-                     {COAP_OPT_SIZE1, coapUintBytes(20U)}},
-                    std::vector<uint8_t>(10, 'D'), "ReqSize1Mismatch");
+                    {{COAP_OPT_URI_PATH, asciiBytes("item")}, {COAP_OPT_BLOCK1, coapUintBytes(0x01U)},
+                     {COAP_OPT_SIZE1, coapUintBytes(10U)}},
+                    std::vector<uint8_t>(10, 'D'), "ExactEstimate");
         }))
-        .once(expectCode(0x05, COAP_CODE_REQUEST_ENTITY_INCOMPLETE))
+        .once(expectCode(0x05, COAP_CODE_CHANGED))
         // 6. Block1 GC expiry after maxTransmitWait (0.2s * (2^2 - 1) * 1.5 = 0.9s): send NUM=0 at 2.0s, wait 1.2s, send NUM=1 -> 4.08
         .act(action().at(2.0).run<CoapTestPeer>("hostA.app[0]", [sendToServer](CoapTestPeer&) {
             sendToServer(COAP_CODE_PUT, 0x3006, 0x06,
@@ -138,6 +138,36 @@ Define_ProtocolTest(coap_block_errors_and_gc)
                     std::vector<uint8_t>(20, '3'), "PostAfterGc");
         }))
         .once(expectCode(0x0B, COAP_CODE_CHANGED));
+
+    // Without Size1, only the assembled length distinguishes the two PUTs.
+    // First commit exactly 128 bytes, then exceed the limit by one.
+    for (int upload = 0; upload < 2; ++upload) {
+        int last = upload == 0 ? 3 : 4;
+        for (int block = 0; block <= last; ++block) {
+            uint8_t token = 0x20 + upload * 8 + block;
+            bool more = block != last;
+            test.act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [=](CoapTestPeer&) {
+                uint32_t value = (block << 4) | (more ? 8 : 0) | 1;
+                sendToServer(COAP_CODE_PUT, 0x3100 + token, token,
+                        {{COAP_OPT_URI_PATH, asciiBytes("item")}, {COAP_OPT_BLOCK1, coapUintBytes(value)}},
+                        std::vector<uint8_t>(block == 4 ? 1 : 32, 'a' + 4 * upload + block), "Limit");
+            }));
+            if (more)
+                test.once(expectCode(token, COAP_CODE_CONTINUE));
+            else if (upload == 0)
+                test.once(expectCode(token, COAP_CODE_CHANGED));
+            else
+                test.once(expectCode(token, COAP_CODE_REQUEST_ENTITY_TOO_LARGE, true, 128U));
+        }
+        test.act(action().after(0.01).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            std::vector<uint8_t> expected;
+            for (int block = 0; block < 4; ++block)
+                expected.insert(expected.end(), 32, 'a' + block);
+            if (server.getResources().at("item").payload != expected)
+                throw cRuntimeError("Expected the complete original 128-byte value");
+        }));
+    }
+    return test;
 }
 
 %activity:

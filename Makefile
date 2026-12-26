@@ -4,7 +4,7 @@ INET_LIBRARY = $(INET_ROOT)/src/libINET$(if $(filter debug,$(MODE)),_dbg).so
 OPTIONS = --deep --make-so -o MIoT -O out -pMIoT -DINET_IMPORT \
           -I. -I"$(INET_ROOT)/src" -L"$(INET_ROOT)/src" '-lINET$$(D)'
 
-.PHONY: all makefiles clean check
+.PHONY: all makefiles clean check check-python check-integration
 all: makefiles
 	$(MAKE) -C src MODE=$(MODE)
 
@@ -16,8 +16,17 @@ makefiles:
 clean:
 	@if test -f src/Makefile; then $(MAKE) -C src MODE=$(MODE) clean; fi
 
-check: all
+check-python:
+	python3 tests/quality/report.py
+	python3 -m unittest discover -s tests/runner
+
+check: check-python all
 	python3 tests/check-examples.py --mode $(MODE)
+
+# Native fixtures rely on ASSERT. Match tests/run-test's debug default.
+check-integration: MODE = debug
+check-integration: check-python all
+	MODE=$(MODE) xargs -a tests/integration-tests.txt tests/run-test
 
 .PHONY: docs
 docs:

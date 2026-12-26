@@ -186,6 +186,8 @@ cmdenv-express-mode = true
 **.mobility.constraintAreaMaxY = 100m
 **.mobility.constraintAreaMaxZ = 100m
 
+%extraargs: -r 0..3
+
 %contains: stdout
 PROTOCOLTEST ieee802154_slotted_management: PASS
 

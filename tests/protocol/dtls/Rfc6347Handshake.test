@@ -1,6 +1,5 @@
 %description:
-Production DTLS 1.2 full handshake with explicit CCS/epoch-one Finished and
-whole application datagrams. No unified header or 1.3-only message is emitted.
+After a DTLS 1.2 PSK handshake, check the exact bytes delivered in both directions.
 %includes:
 #include "DtlsTestUtils.h"
 #include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
@@ -25,6 +24,14 @@ auto observe=[](const MatchContext& c) {
     }
     return false;
 };
+auto expectDatagram = [](const char *receiver, int marker, int length) {
+    return on(receiver).signal("packetSentToUpper")
+        .assertEvent([marker, length](const MatchContext& c) {
+            auto packet = c.event.packet;
+            return packet && packet->getDataLength() == B(length)
+                && packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>(length, marker);
+        }).within(1);
+};
 return ProtocolTest("rfc6347_handshake")
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(observe).within(4)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(observe).within(4)))
@@ -34,9 +41,9 @@ return ProtocolTest("rfc6347_handshake")
         require(ccs==2 && finished==2 && requests==1 && done==1 && certificates==0, "one cookie exchange and one full handshake without spurious recovery");
         app.sendMarker(101,1100);
     }))
-    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
+    .once(expectDatagram("host2.app[0].driver", 101, 1100))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers==std::vector<int>{101} && app.establishedCount==1 && app.errorCount==0, "one original forward datagram delivers"); app.sendMarker(102,700); }))
-    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
+    .once(expectDatagram("host1.app[0].driver", 102, 700))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers==std::vector<int>{102} && app.errorCount==0, "the reverse datagram delivers"); }));
 }
 %activity:

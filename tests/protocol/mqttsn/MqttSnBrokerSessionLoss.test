@@ -1,7 +1,7 @@
 %description:
-A scripted broker loses its session after a QoS2 delivery. The sensor reconnects
-through the production gateway. Session Present false restores the subscription
-and clears upstream incoming duplicate state, allowing the same broker id again.
+A scripted broker interrupts a QoS 2 exchange after PUBREC. On resubscription
+it sends a different payload under the same packet identifier. The test counts
+sensor deliveries and observes PUBCOMP at the broker.
 
 %includes:
 #include "ProtocolTest.h"
@@ -12,7 +12,11 @@ and clears upstream incoming duplicate state, allowing the same broker id again.
 
 %file: test.ned
 import inet.protocoltest.TcpTestApp;
-simple MqttScriptedPeer extends TcpTestApp { parameters: @class(::inet::mqtttest::MqttScriptedPeer); }
+simple MqttScriptedPeer extends TcpTestApp {
+    parameters:
+        @class(::inet::mqtttest::MqttScriptedPeer);
+        @signal[scenarioComplete](type=long);
+}
 
 %global:
 using namespace inet;

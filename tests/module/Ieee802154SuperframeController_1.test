@@ -257,5 +257,7 @@ record-scalar-results = false
     <at t="1.0062s"><startup module="controller"/></at>
 </scenario>
 
+%extraargs: -r 0..1
+
 %contains: stdout
 Superframe reception clock anchors verified.

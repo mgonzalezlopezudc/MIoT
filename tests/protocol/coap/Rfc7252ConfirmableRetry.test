@@ -257,6 +257,8 @@ seed-set = ${seed=0, 1, 2}
 *.host6B.app[0].dropsRemaining = 1
 *.host6B.app[0].resources = xml("<resources><resource path='/ok6' contentFormat='0'>retry6-ok</resource></resources>")
 
+%extraargs: -r 0..2
+
 %contains: stdout
 PROTOCOLTEST coap_confirmable_retry: PASS
 

@@ -1,0 +1,81 @@
+name: MIoT verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '37 3 * * 1' # Monday, UTC
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run every native fixture in debug
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  reviews:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: make check-python
+
+  simulation:
+    needs: reviews
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [debug, release]
+    env:
+      MODE: ${{ matrix.mode }}
+      OMNETPP_ROOT: ${{ github.workspace }}/omnetpp
+      INET_ROOT: ${{ github.workspace }}/inet
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: miot
+      - uses: actions/checkout@v6
+        with:
+          repository: omnetpp/omnetpp
+          ref: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f # 6.5.0
+          path: omnetpp
+      - uses: actions/checkout@v6
+        with:
+          repository: inet-framework/inet
+          ref: d32fbda99f64004f9797f40da6626b1b390cf033 # 4.8.0
+          path: inet
+      - name: Build OMNeT++ and INET
+        run: |
+          COVERAGE=false HIT=false SNAPSHOT="$RUNNER_TEMP/apt" inet/_scripts/github/install-packages.sh install
+          sudo apt-get install -y --no-install-recommends patch ripgrep
+          source "$INET_ROOT/_scripts/github/build-omnetpp.sh"
+          cd "$INET_ROOT"
+          source ./setenv -q
+          opp_featuretool enable -f VisualizationOsg
+          make -j"$(nproc)" MODE="$MODE"
+      - name: Build MIoT and check examples
+        working-directory: miot
+        run: |
+          source ./setenv
+          make -j"$(nproc)" check MODE="$MODE"
+      - name: Run native fixtures with assertions enabled
+        if: matrix.mode == 'debug'
+        working-directory: miot
+        env:
+          FULL: ${{ github.event_name == 'schedule' || inputs.full || false }}
+        shell: bash
+        run: |
+          source ./setenv
+          if [[ "$FULL" == true ]]; then
+            # Finish shared library generation before starting independent probes.
+            tests/build-protocol-lib
+            git ls-files -z 'tests/*.test' | JOBS=1 xargs -0 -n1 -P"$(nproc)" tests/run-test
+          else
+            make check-integration MODE=debug
+          fi

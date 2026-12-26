@@ -1,6 +1,5 @@
 %description:
-A real version mismatch or framed downgrade/selection fault cannot establish
-an association. Explicit alerts and client invalidation are observed through UDP.
+Only the selected version changes in ServerHello. RFC 8446 section 4.2.1 requires illegal_parameter.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
@@ -9,27 +8,63 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static bool marker=false;
-return ProtocolTest("version_negativeunoffered")
-    .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { auto h=findChunk<inet::tls::TlsServerHello>(p); return h && !hasHelloExtension(*h,44); }).nth(1).mutate([](Packet *p) {
-        mutateNestedHeader<inet::tls::TlsServerHello>(p,[](auto& h) {
-            h.setCipherSuite(0x00a8);
-            for (size_t i=0; i+4<=h.getExtensionsArraySize();) {
-                auto type=(h.getExtensions(i)<<8)|h.getExtensions(i+1);
-                auto size=(h.getExtensions(i+2)<<8)|h.getExtensions(i+3);
-                if (type==43 && size==2) { h.setExtensions(i+4,0xfe); h.setExtensions(i+5,0xfd); }
-                i+=4+size;
+    auto versionBytes = [](const auto& hello) {
+        for (size_t i = 0; i + 4 <= hello.getExtensionsArraySize();) {
+            int type = hello.getExtensions(i) * 256 + hello.getExtensions(i + 1);
+            size_t length = hello.getExtensions(i + 2) * 256 + hello.getExtensions(i + 3);
+            require(i + 4 + length <= hello.getExtensionsArraySize(), "extension fits");
+            if (type == 43) {
+                std::vector<uint8_t> value;
+                for (size_t j = 0; j < length; j++)
+                    value.push_back(hello.getExtensions(i + 4 + j));
+                return value;
             }
-        });
-    }))
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-        if (auto h=findChunk<inet::tls::TlsServerHello>(c.event.packet)) { static const uint8_t value[]={'D','O','W','N','G','R','D',1}; bool match=true; for (size_t i=0; i<8; ++i) match &= h->getRandom(24+i)==value[i]; marker |= match; }
-        return false;
-    }).within(4)))
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a=findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription()==70; }).within(3))
-    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount==1 && app.establishedCount==0 && app.maximumDatagramSize()==0, "invalid selection is never accepted"); require(marker==false, "the required downgrade sentinel is represented"); }))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==0 && app.receivedMarkers.empty(), "the failed exchange delivers no application data"); }));
+            i += 4 + length;
+        }
+        throw cRuntimeError("Expected supported_versions");
+    };
+    static int originalSuite = -1;
+    return ProtocolTest("version_negativeunoffered")
+        .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *packet) {
+            auto hello = findChunk<inet::tls::TlsServerHello>(packet);
+            return hello && !hasHelloExtension(*hello, 44);
+        }).nth(1).mutate([versionBytes](Packet *packet) {
+            mutateNestedHeader<inet::tls::TlsServerHello>(packet, [versionBytes](auto& hello) {
+                require(versionBytes(hello) == std::vector<uint8_t>{0xfe, 0xfc}, "server selected DTLS 1.3");
+                originalSuite = hello.getCipherSuite();
+                editHelloExtension(hello, 43, {0xfe, 0xfd});
+            });
+        }))
+        .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+            return handshake(c, 1);
+        }).assertEvent([versionBytes](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return hello && versionBytes(*hello) == std::vector<uint8_t>{2, 0xfe, 0xfc};
+        }).within(2))
+        .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+            return hello && !hasHelloExtension(*hello, 44);
+        }).assertEvent([versionBytes](const MatchContext& c) {
+            auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+            return originalSuite >= 0 && hello->getCipherSuite() == originalSuite
+                    && versionBytes(*hello) == std::vector<uint8_t>{0xfe, 0xfd};
+        }).within(2))
+        .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+            return findChunk<inet::dtls::DtlsAlert>(c.event.packet) != nullptr;
+        }).assertEvent([](const MatchContext& c) {
+            auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+            if (alert->getDescription() != 47)
+                throw cRuntimeError("Expected illegal_parameter (47), received %d", (int)alert->getDescription());
+            return true;
+        }).within(1))
+        .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1))
+        .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+            require(app.errorCount == 1 && app.establishedCount == 0 && app.maximumDatagramSize() == 0,
+                    "invalid selection rejected");
+        }))
+        .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+            require(app.establishedCount == 0 && app.receivedMarkers.empty(), "no server establishment or data");
+        }));
 }
 %activity:
 EV << "negative version compiled\n";

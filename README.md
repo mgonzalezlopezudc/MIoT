@@ -115,10 +115,16 @@ You can also [build the full documentation locally](doc/README.md).
 
 ## Verify the build
 
-From the repository root, `make check` runs 20 simulations and checks
-delivery and association counters. For the sixteen DTLS scenarios, choose a
-new output directory. To run individual OMNeT++ fixtures, build debug MIoT
-and debug INET first.
+See [test status and open findings](tests/STATUS.md) for what the checks
+establish. Every new or changed test needs an [independent black-box
+review](tests/quality/README.md#review-a-change). [Enable the pre-push
+hook](tests/quality/README.md#before-pushing) once per clone. Run
+`make check-python` to validate the register without building the simulator.
+
+From the repository root, `make check` validates the register, then runs 20
+simulations and checks delivery and association counters.
+Choose a new output directory for the sixteen DTLS scenarios. Build debug
+MIoT and INET before running individual OMNeT++ fixtures.
 
 ```bash
 out=$(mktemp -d)
@@ -129,14 +135,15 @@ tests/run-test tests/protocol/mqtt/MqttConnect.test tests/unit/LowpanNativeFrame
 ```
 
 Run the [36 selected integration fixtures](tests/integration-tests.txt)
-from the repository root with `xargs -a tests/integration-tests.txt tests/run-test`.
+from the repository root with `make check-integration` (debug by default).
 They cover the protocol interfaces, native frames, registration, selective
 recovery and path MTU changes. The repository also contains additional
 fixtures from the original branches.
 
-The fixture runner defaults to debug mode so that assertions execute. It
-requires INET's test sources and GNU patch. It prepares the protocol test
-library under `out/test-support` on first use and leaves INET untouched.
+The [fixture runner](tests/README.md) defaults to debug mode so that assertions
+execute. It needs INET's test sources and GNU patch. On first use it
+prepares the protocol test library under `out/test-support` and leaves
+INET untouched.
 The [original evidence](doc/project/evidence) records results in the source
 branches. Those results and historical paths predate this port.
 

@@ -112,6 +112,7 @@ seed-set=0
 **.hasIpv6=true
 *.authority.forwarding=true
 *.authority.numWlanInterfaces=0
+*.requester.ipv6.typename="LowpanIpv6NetworkLayer"
 *.authority.ipv6.typename="LowpanIpv6NetworkLayer"
 *.authority.ipv6.neighbourDiscovery.nativeNdRole="borderRouter"
 *.authority.ipv6.neighbourDiscovery.maxDuplicateAddressEntries=1

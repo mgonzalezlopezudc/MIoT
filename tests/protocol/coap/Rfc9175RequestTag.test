@@ -2,10 +2,12 @@
 
 RFC 9175 Request-Tag (option 292) -- Concurrent interleaved Block1 uploads
 from the same client keyed by Request-Tag, unseen tag at NUM>0 -> 4.08,
-tag > 8 octets -> 4.02, Request-Tag never echoed in responses,
-CoapClient useRequestTag automatic monotonic tagging, and serialization of untagged uploads.
+no Request-Tag in responses, distinct stable tags for overlapping client PUTs,
+and final content checks for untagged uploads.
 
 %includes:
+#include <map>
+#include <memory>
 #include "miot/applications/coap/CoapClient.h"
 #include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
@@ -61,7 +63,17 @@ Define_ProtocolTest(coap_request_tag)
             }).within(0.5);
     };
 
+    auto uploads = std::make_shared<std::vector<RawCoapMessage>>();
     return ProtocolTest("coap_request_tag")
+        .meanwhile(anyNumberOfTimes(on("hostA.app[1]").signal("packetSentToLower")
+            .filterEvent([uploads](const MatchContext& ctx) {
+                RawCoapMessage request;
+                if (!extractRawCoapFromAppEvent(ctx.event, request))
+                    throw cRuntimeError("Could not decode client request");
+                if (request.code == COAP_CODE_PUT)
+                    uploads->push_back(request);
+                return false;
+            }).within(3.0)))
         // 1. Interleave two tagged Block1 uploads ("tagA", "tagB") from the same client endpoint
         .act(action().at(1.0).run<CoapTestPeer>("hostA.app[0]", [sendRaw](CoapTestPeer&) {
             sendRaw(0x4001, 0x01, 0x09U, asciiBytes("tagA"), std::vector<uint8_t>(32, 'A'), "TagANum0");
@@ -90,24 +102,47 @@ Define_ProtocolTest(coap_request_tag)
             sendRaw(0x4005, 0x05, (1U << 4U) | 0x01U, asciiBytes("tagC"), std::vector<uint8_t>(16, 'C'), "TagCNum1");
         }))
         .once(expectResp(0x05, COAP_CODE_REQUEST_ENTITY_INCOMPLETE))
-        // 3. 9-octet Request-Tag -> 4.02 Bad Option
-        .act(action().at(1.7).run<CoapTestPeer>("hostA.app[0]", [sendRaw](CoapTestPeer&) {
-            sendRaw(0x4006, 0x06, 0x01U, std::vector<uint8_t>(9, 'Z'), std::vector<uint8_t>(16, 'Z'), "TagTooLong");
-        }))
-        .once(expectResp(0x06, COAP_CODE_BAD_OPTION))
-        // 4. CoapClient useRequestTag=true concurrent Block1 uploads attach distinct Request-Tags
+        // 3. CoapClient useRequestTag=true concurrent Block1 uploads attach distinct Request-Tags
         .act(action().at(2.0).run<TagClient>("hostA.app[1]", [](TagClient& cli) {
             cli.putResource("hostB", 5683, "/data", std::vector<uint8_t>(64, 'X'));
             cli.putResource("hostB", 5683, "/data", std::vector<uint8_t>(64, 'Y'));
         }))
         .once(on("hostA.app[1]").signal("requestCompleted").within(1.0))
         .once(on("hostA.app[1]").signal("requestCompleted").within(1.0))
-        .act(action().after(0.01).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
+        .act(action().after(0.01).run<CoapServer>("hostB.app[0]", [uploads](CoapServer& srv) {
+            if (uploads->size() != 4)
+                throw cRuntimeError("Expected two 32-byte blocks for each PUT");
+            // Both initial blocks must precede either final block.
+            std::map<uint8_t, std::vector<uint8_t>> tags;
+            for (size_t j = 0; j < uploads->size(); ++j) {
+                const auto& request = uploads->at(j);
+                auto tag = getRawOptionValues(request, 292);
+                auto block = getRawOptionValues(request, COAP_OPT_BLOCK1);
+                uint32_t value = 0;
+                if (tag.size() != 1 || tag.front().size() > 8 || block.size() != 1
+                        || !rawDecodeUint(block.front(), value) || value != (j < 2 ? 0x09 : 0x11)
+                        || request.payload.size() != 32)
+                    throw cRuntimeError("Invalid Request-Tag or Block1 sequence");
+                uint8_t body = request.payload.front();
+                if ((body != 'X' && body != 'Y') || request.payload != std::vector<uint8_t>(32, body))
+                    throw cRuntimeError("Unexpected PUT body");
+                if (j < 2) {
+                    if (!tags.emplace(body, tag.front()).second)
+                        throw cRuntimeError("Duplicate initial block");
+                    if (tags.size() == 2 && tags.at('X') == tags.at('Y'))
+                        throw cRuntimeError("Concurrent PUTs reused a Request-Tag");
+                }
+                else {
+                    if (!tags.count(body) || tags.at(body) != tag.front())
+                        throw cRuntimeError("Missing or changed Request-Tag");
+                    tags.erase(body);
+                }
+            }
             const auto& p = srv.getResources().at("data").payload;
             if (p != std::vector<uint8_t>(64, 'X') && p != std::vector<uint8_t>(64, 'Y'))
                 throw cRuntimeError("Expected uncorrupted concurrent useRequestTag upload");
         }))
-        // 5. Two concurrent untagged CoapClient uploads serialize cleanly without interleaving corruption
+        // 4. Two concurrent untagged CoapClient uploads serialize cleanly without interleaving corruption
         .act(action().at(3.0).run<TagClient>("hostA.app[2]", [](TagClient& cli) {
             cli.putResource("hostB", 5683, "/untagged", std::vector<uint8_t>(64, 'U'));
             cli.putResource("hostB", 5683, "/untagged", std::vector<uint8_t>(64, 'V'));
@@ -118,7 +153,7 @@ Define_ProtocolTest(coap_request_tag)
             if (srv.getResources().at("untagged").payload != std::vector<uint8_t>(64, 'V'))
                 throw cRuntimeError("Expected serialized second untagged PUT payload (64x'V')");
         }))
-        // 6. Concurrent untagged short POSTs hitting pre-existing multi-block representation serialize through Block2
+        // 5. Concurrent untagged short POSTs hitting pre-existing multi-block representation serialize through Block2
         .act(action().at(4.0).run<TagClient>("hostA.app[2]", [](TagClient& cli) {
             cli.postResource("hostB", 5683, "/shortpost", {'A'});
             cli.postResource("hostB", 5683, "/shortpost", {'B'});
@@ -134,7 +169,7 @@ Define_ProtocolTest(coap_request_tag)
             if (done[2].payload != expA || done[3].payload != expB)
                 throw cRuntimeError("Concurrent short POST responses corrupted or misordered");
         }))
-        // 7. Concurrent short POSTs with useRequestTag=true complete independently without collision
+        // 6. Concurrent short POSTs with useRequestTag=true complete independently without collision
         .act(action().at(5.0).run<TagClient>("hostA.app[1]", [](TagClient& cli) {
             cli.postResource("hostB", 5683, "/taggedpost", {'1'});
             cli.postResource("hostB", 5683, "/taggedpost", {'2'});

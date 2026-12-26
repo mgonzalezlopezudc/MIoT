@@ -1,5 +1,5 @@
 %description:
-Selected legacy CID wire/admission boundary through real UDP endpoints.
+The client declines inbound CID framing. Inspect application records in both directions.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
@@ -8,14 +8,33 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-auto wire=[](const MatchContext& c, bool expected) { auto h=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); auto cid=findChunk<inet::dtls::Dtls12CidHeader>(c.event.packet); require((h || cid) && !findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet),"legacy record format"); if (cid || h->getEpoch()!=0) require(bool(cid)==expected,"each direction uses its peer-selected CID form"); return false; };
-return establish12("cid_empty_client")
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([wire](const MatchContext& c) { return wire(c,true); }).within(4)))
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([wire](const MatchContext& c) { return wire(c,false); }).within(4)))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.maximumDatagramSize()==1154,"client direction accounts for the negotiated form"); app.sendMarker(170,1154); }))
-    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.maximumDatagramSize()==1163 && app.receivedMarkers==std::vector<int>{170},"server direction uses its actual overhead"); app.sendMarker(171,1163); }))
-    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1));
+    auto expectRecord = [](const char *sender, bool expectCid) {
+        return on(sender).signal("packetSentToLower").filterEvent(applicationRecord)
+            .assertEvent([expectCid](const MatchContext& c) {
+                auto plain = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+                auto cid = findChunk<inet::dtls::Dtls12CidHeader>(c.event.packet);
+                if (findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet))
+                    return false;
+                return expectCid ? cid && !plain : plain && plain->getEpoch() != 0 && !cid;
+            }).within(1);
+    };
+    return establish12("cid_empty_client")
+        .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+            require(app.maximumDatagramSize() == 1154, "client datagram budget");
+            app.sendMarker(170, 1154);
+        }))
+        .once(expectRecord("host1.app[0].dtls", true))
+        .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
+        .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+            require(app.receivedMarkers == std::vector<int>{170}, "server received marker 170");
+            require(app.maximumDatagramSize() == 1163, "server datagram budget");
+            app.sendMarker(171, 1163);
+        }))
+        .once(expectRecord("host2.app[0].dtls", false))
+        .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
+        .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+            require(app.receivedMarkers == std::vector<int>{171}, "client received marker 171");
+        }));
 }
 %activity:
 EV << "legacy CID boundary compiled\n";

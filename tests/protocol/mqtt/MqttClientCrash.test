@@ -63,7 +63,11 @@ EV << "MQTT client crash fixture compiled\n";
 import inet.protocoltest.TcpTestApp;
 import miot.tests.mqtt.MqttTestNetwork;
 import inet.common.scenario.ScenarioManager;
-simple MqttScriptedPeer extends TcpTestApp { parameters: @class(::inet::mqtttest::MqttScriptedPeer); }
+simple MqttScriptedPeer extends TcpTestApp {
+    parameters:
+        @class(::inet::mqtttest::MqttScriptedPeer);
+        @signal[scenarioComplete](type=long);
+}
 network CrashNetwork extends MqttTestNetwork { submodules: scenarioManager: ScenarioManager; }
 
 %inifile: omnetpp.ini

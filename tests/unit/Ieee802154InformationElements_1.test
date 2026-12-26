@@ -4,7 +4,7 @@ Independent version-2 IE termination, bounded regions and auxiliary security vec
 %includes:
 #include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
-#include "inet/linklayer/ieee802154/Ieee802154ProtocolDissector.h"
+#include "inet/common/packet/dissector/ProtocolDissectorRegistry.h"
 #include "inet/common/packet/Packet.h"
 #include <vector>
 using namespace inet;
@@ -36,8 +36,9 @@ typedCommand->setFrameType(3); typedCommand->setFrameVersion(2); typedCommand->s
 typedCommand->setInformationElementsPresent(true); typedCommand->setFcsPresent(false);
 typedCommand->setPayloadArraySize(2); typedCommand->setPayload(0,0x80); typedCommand->setPayload(1,0x3f); typedCommand->setChunkLength(B(4));
 Packet typedCommandPacket("typed command without ID"); typedCommandPacket.insertAtBack(typedCommand);
-Ieee802154ProtocolDissector typedCommandDissector; IeDissectorProbe commandProbe; commandProbe.checkLayout = false;
-typedCommandDissector.dissect(&typedCommandPacket,&Protocol::ieee802154,commandProbe);
+auto dissector = ProtocolDissectorRegistry::getInstance().getProtocolDissector(&Protocol::ieee802154);
+IeDissectorProbe commandProbe; commandProbe.checkLayout = false;
+dissector->dissect(&typedCommandPacket,&Protocol::ieee802154,commandProbe);
 ASSERT(commandProbe.visited && commandProbe.incorrect);
 for (const auto& bytes : std::vector<std::vector<uint8_t>>{
         {0x03,0x23,0x80,0x3f}, {0x03,0x23,0x01,0x09,0xaa},
@@ -141,12 +142,12 @@ auto typed = makeShared<Ieee802154Frame>();
 typed->setFrameVersion(2); typed->setSequenceSuppressed(true); typed->setInformationElementsPresent(true); typed->setFcsPresent(false);
 typed->setPayloadArraySize(3); typed->setPayload(0,0x01); typed->setPayload(1,0x09); typed->setPayload(2,0xaa); typed->setChunkLength(B(5));
 Packet validTyped("valid typed IE"); validTyped.insertAtBack(typed);
-Ieee802154ProtocolDissector dissector; IeDissectorProbe validProbe;
-dissector.dissect(&validTyped,&Protocol::ieee802154,validProbe);
+IeDissectorProbe validProbe;
+dissector->dissect(&validTyped,&Protocol::ieee802154,validProbe);
 ASSERT(validProbe.visited && !validProbe.incorrect);
 auto invalidTyped = makeShared<Ieee802154Frame>(*typed); invalidTyped->setPayload(0,0x02);
 Packet invalidPacket("truncated typed IE"); invalidPacket.insertAtBack(invalidTyped);
-IeDissectorProbe invalidProbe; dissector.dissect(&invalidPacket,&Protocol::ieee802154,invalidProbe);
+IeDissectorProbe invalidProbe; dissector->dissect(&invalidPacket,&Protocol::ieee802154,invalidProbe);
 ASSERT(invalidProbe.visited && invalidProbe.incorrect);
 
 for (const auto& bytes : std::vector<std::vector<uint8_t>>{

@@ -26,7 +26,11 @@ for file in "$@"; do (
     if [[ $PWD == "$root/tests/serializer" ]]; then
         cp "$INET_ROOT/tests/serializer/lib/SerializerTestLib.cc" "$work/"
     fi
-    if compgen -G "$work/*/*.cc" >/dev/null; then
+    if grep -Fq 'inet.test.moduletest.lib.NetfilterHookProbe' "$file"; then
+        cp "$INET_ROOT/tests/module/lib/NetfilterHookProbe."{cc,h} "$work/"
+        args+=(-n "$INET_ROOT/tests/module/lib")
+    fi
+    if compgen -G "$work/*/*.cc" >/dev/null || compgen -G "$work/*.cc" >/dev/null; then
         (
             cd "$work"
             opp_makemake --deep --make-so -o probe "${includes[@]}" -DINET_IMPORT \
@@ -39,4 +43,5 @@ for file in "$@"; do (
         tail -n 40 "$work"/*/test.err >&2 || true
         exit 1
     fi
+    python3 "$root/tests/runner/check_runs.py" "$file" "$work"/*/test.out "$work"/*/test.err
 ); done

@@ -1,5 +1,5 @@
 %description:
-Gateway downlink QoS 1 retries PUBLISH with the same id and DUP after a missing PUBACK.
+Gateway downlink QoS 1 retries PUBLISH for the same short topic, message ID and payload with DUP set.
 
 %includes:
 #include "ProtocolTest.h"
@@ -26,7 +26,8 @@ seed-set = 0
 sim-time-limit = 3s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='30' clientId='script'/><expect type='5'/><send type='18' messageId='1' flags='34' topicId='29812'/><expect type='19' messageId='1' qos='1'/><expect type='12' qos='1' messageId='1' topicId='29812' payload='41'/><expect type='12' messageId='1' dup='1' payload='41'/><send type='13' messageId='1' topicId='29812'/><send type='24'/><expect type='24'/></script>")
+# Short name tt is 0x7474 (29812). Flags 0x22 become 0xa2 on retry.
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='30' clientId='script'/><expect type='5'/><send type='18' messageId='1' flags='34' topicId='29812'/><expect type='19' messageId='1' qos='1'/><expect type='12' flags='34' qos='1' messageId='1' topicId='29812' payload='41'/><expect type='12' flags='162' qos='1' messageId='1' topicId='29812' dup='1' payload='41'/><send type='13' messageId='1' topicId='29812'/><send type='24'/><expect type='24'/></script>")
 *.sensor.app[0].remoteAddress = "gateway"
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"

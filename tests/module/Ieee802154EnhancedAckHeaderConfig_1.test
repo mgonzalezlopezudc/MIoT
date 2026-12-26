@@ -14,6 +14,8 @@ network AckHeaderConfigTest { submodules: host: AckHeaderHost; }
 
 %inifile: omnetpp.ini
 [General]
+# Each invalid configuration must reach its own initialization check.
+cmdenv-stop-batch-on-error = false
 network = AckHeaderConfigTest
 *.host.nic.enhancedAckHeaderIes = ${scenario=0,1} == 0 ? [{id: 35, content: [1,2,3]}] : [{id: 0, content: [1,2]}]
 

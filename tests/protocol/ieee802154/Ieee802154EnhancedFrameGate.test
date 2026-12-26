@@ -1,5 +1,5 @@
 %description:
-Structurally valid version-2 frames reach the native receiver but cannot activate enhanced operation.
+Valid and malformed version-2 frames reach the native receiver without triggering an ACK or data indication.
 
 %extraargs: -r 0..23
 
@@ -71,7 +71,7 @@ EV << "Enhanced frame gate fixture compiled\n";
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
-#include "inet/linklayer/ieee802154/Ieee802154ProtocolDissector.h"
+#include "inet/common/packet/dissector/ProtocolDissectorRegistry.h"
 #include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
 #include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
 namespace inet {
@@ -134,15 +134,18 @@ class EnhancedFrameGateClient : public cSimpleModule, public cListener, public I
     }
     void handleMessage(cMessage *message) override {
         delete message;
-        ASSERT(service->submitSet(1,{"macMinBe",uint64_t(0)}) == Ieee802154MacServiceAdmission::ACCEPTED);
-        ASSERT(service->submitSet(2,{"macMaxFrameRetries",uint64_t(0)}) == Ieee802154MacServiceAdmission::ACCEPTED);
+        if (service->submitSet(1,{"macMinBe",uint64_t(0)}) != Ieee802154MacServiceAdmission::ACCEPTED)
+            throw cRuntimeError("MAC rejected the test request");
+        if (service->submitSet(2,{"macMaxFrameRetries",uint64_t(0)}) != Ieee802154MacServiceAdmission::ACCEPTED)
+            throw cRuntimeError("MAC rejected the test request");
         auto packet = new Packet("enhanced-gate-input");
         packet->insertAtBack(makeShared<BytesChunk>(scenario == 11 ? std::vector<uint8_t>(14,0x55) : scenario == 10 ? std::vector<uint8_t>(13,0x55) : std::vector<uint8_t>{0xde,0xad,0xbe,0xef}));
         Ieee802154MacDataRequest request;
         request.sourceAddressMode = Ieee802154Address::AddressType::EXTENDED;
         request.destinationAddress = Ieee802154Address::fromExtended(0x0401123456789abcULL);
         request.destinationPanId = 0x1234; request.ackTx = true;
-        ASSERT(service->submitData(3,packet,request) == Ieee802154MacServiceAdmission::ACCEPTED);
+        if (service->submitData(3,packet,request) != Ieee802154MacServiceAdmission::ACCEPTED)
+            throw cRuntimeError("MAC rejected the test request");
     }
   public:
     void receiveSignal(cComponent *,simsignal_t signal,cObject *object,cObject *) override {
@@ -156,15 +159,20 @@ class EnhancedFrameGateClient : public cSimpleModule, public cListener, public I
         ASSERT(bool(bytes[1] & 1) == (scenario == 4 || scenario == 7 || scenario == 9));
         if (scenario >= 5) {
             auto copy = packet->dup();
-            Ieee802154ProtocolDissector dissector; Dissection callback(scenario);
-            dissector.dissect(copy,&Protocol::ieee802154,callback); delete copy;
+            auto dissector = ProtocolDissectorRegistry::getInstance().getProtocolDissector(&Protocol::ieee802154);
+            Dissection callback(scenario);
+            dissector->dissect(copy,&Protocol::ieee802154,callback); delete copy;
             ASSERT(callback.visited && callback.incorrect == (scenario == 6 || scenario == 9));
         }
-        ASSERT(++forensic == 1); emit(registerSignal("forensic"),1L);
+        if (++forensic != 1)
+            throw cRuntimeError("Unexpected duplicate forensic signal");
+        emit(registerSignal("forensic"),1L);
     }
     void handleDataConfirm(uint64_t id,const Ieee802154MacDataConfirm& c) override {
         Enter_Method("handleDataConfirm"); ASSERT(id == 3 && c.result == Ieee802154MacServiceResult(Ieee802154MacStatus::NO_ACK));
-        ASSERT(++confirmed == 1); emit(registerSignal("confirmed"),1L);
+        if (++confirmed != 1)
+            throw cRuntimeError("Unexpected duplicate confirmed signal");
+        emit(registerSignal("confirmed"),1L);
     }
     void handleDataIndication(Packet *p,const Ieee802154MacDataIndication&) override { Enter_Method("handleDataIndication"); take(p); delete p; emit(registerSignal("dataIndicated"),1L); }
     void handleGetConfirm(uint64_t,const Ieee802154MacGetConfirm&) override { ASSERT(false); }

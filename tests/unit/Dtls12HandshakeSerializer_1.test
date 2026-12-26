@@ -79,7 +79,7 @@ Chunk::serialize(empty, done, b(0), b(0));
 DTLS_TEST_CHECK(empty.getLength() == b(0));
 DTLS_TEST_CHECK(rejects<Dtls12HelloVerifyRequest>({0xfe,0xff,3,1}));
 DTLS_TEST_CHECK(rejects<Dtls12Certificate>({0,0,4,0,0,2,1}));
-DTLS_TEST_CHECK(rejects<Dtls12PskClientKeyExchange>({0,0}));
+DTLS_TEST_CHECK(rejects<Dtls12PskClientKeyExchange>({0,1}));
 DTLS_TEST_CHECK(rejects<Dtls12EcdheClientKeyExchange>({2,4}));
 DTLS_TEST_CHECK(rejects<Dtls12CertificateRequest>({1,64,0,1,4,0,0}));
 DTLS_TEST_CHECK(rejects<Dtls12EcdheServerKeyExchange>({1,0,23,1,4,4,3,0,1,0}));
@@ -101,6 +101,9 @@ auto invalid = makeShared<TlsServerHello>(); invalid->setExtensionsPresent(false
 bool refused = false;
 try { Packet p("invalid omission", invalid); p.peekDataAsBytes(); } catch (const cRuntimeError&) { refused = true; }
 if (!refused) throw cRuntimeError("TLS 1.3 legacy version accepted omitted extension vector");
+// RFC 4279 section 2 permits an empty identity vector. A missing byte
+// in a declared one-byte identity above is a distinct framing error.
+oracle(makeShared<Dtls12PskClientKeyExchange>(), {0,0});
 std::cout << "DTLS 1.2 handshake serializers PASS" << std::endl;
 %contains: stdout
 DTLS 1.2 handshake serializers PASS

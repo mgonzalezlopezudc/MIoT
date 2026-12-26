@@ -1,0 +1,98 @@
+%description:
+Block1 PUT commits all 42 bytes in three independent runs.
+Run 0 is the control. Run 1 overestimates Size1. Run 2 supplies an
+out-of-range elective Request-Tag on the last block only.
+
+%includes:
+#include "miot/applications/coap/CoapServer.h"
+#include "inet/networklayer/common/L3AddressResolver.h"
+#include "CoapChecks.h"
+#include "CoapTestPeer.h"
+#include "CoapTestPeer.cc"
+#include "ProtocolTest.h"
+
+%global:
+
+using namespace inet;
+using namespace inet::coap;
+using namespace inet::protocoltest;
+
+Define_ProtocolTest(coap_block1_elective)
+{
+    auto send = [](CoapTestPeer& peer, bool last) {
+        RawCoapMessage m;
+        m.type = 0;
+        m.code = COAP_CODE_PUT;
+        m.messageId = last ? 0x2102 : 0x2101;
+        m.token = {0x61};
+        m.options.push_back({COAP_OPT_URI_PATH, asciiBytes("item")});
+        m.options.push_back({COAP_OPT_CONTENT_FORMAT, coapUintBytes(0)});
+        // NUM=0, M=1 then NUM=1, M=0 with a 32-byte block size.
+        m.options.push_back({COAP_OPT_BLOCK1, coapUintBytes(last ? 0x11 : 0x09)});
+        int run = getEnvir()->getConfigEx()->getActiveRunNumber();
+        if (run == 1 && !last)
+            m.options.push_back({COAP_OPT_SIZE1, coapUintBytes(60)});
+        if (run == 2 && last)
+            m.options.push_back({292, std::vector<uint8_t>(9, 0x5a)});
+        m.payload = last ? std::vector<uint8_t>(10, 'B') : std::vector<uint8_t>(32, 'A');
+        peer.sendRawNow(L3AddressResolver().resolve("hostB"), 5683, encodeRawCoap(m), last ? "Last" : "First");
+    };
+    auto reply = [](uint16_t mid, uint8_t expected) {
+        return on("hostA.app[0]").signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            RawCoapMessage m;
+            if (!extractRawCoapFromAppEvent(c.event, m) || m.token != std::vector<uint8_t>{0x61} || m.messageId != mid)
+                return false;
+            if (m.code != expected)
+                throw cRuntimeError("Expected CoAP code %d.%02d for MID %d, received %d.%02d",
+                    expected >> 5, expected & 31, mid, m.code >> 5, m.code & 31);
+            return true;
+        }).within(0.5);
+    };
+    return ProtocolTest("coap_block1_elective")
+        .act(action().at(1).run<CoapTestPeer>("hostA.app[0]", [send](auto& peer) { send(peer, false); }))
+        .once(reply(0x2101, COAP_CODE_CONTINUE))
+        .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [send](auto& peer) { send(peer, true); }))
+        .once(reply(0x2102, COAP_CODE_CHANGED))
+        .act(action().after(0.01).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            std::vector<uint8_t> expected(32, 'A');
+            expected.insert(expected.end(), 10, 'B');
+            if (server.getResources().at("item").payload != expected)
+                throw cRuntimeError("Expected the complete 42-byte representation");
+        }));
+}
+
+%activity:
+EV << "coap_block1_elective compiled\n";
+
+%file: resources.xml
+<resources>
+    <resource path="/item" contentFormat="0" maxAge="60" methods="GET,PUT">init</resource>
+</resources>
+
+%inifile: omnetpp.ini
+
+[General]
+network = inet.protocoltest.coap.CoapPairNetwork
+sim-time-limit = 8s
+seed-set = 0
+repeat = 3
+*.tester.testName = "coap_block1_elective"
+
+*.hostA.numApps = 1
+*.hostA.app[0].typename = "CoapTestPeer"
+*.hostA.app[0].localPort = 16000
+
+*.hostB.numApps = 1
+*.hostB.app[0].typename = "CoapServer"
+*.hostB.app[0].localPort = 5683
+*.hostB.app[0].preferredBlockSize = 32B
+*.hostB.app[0].maxIncomingBlockSize = 128B
+*.hostB.app[0].resources = xmldoc("resources.xml")
+
+%extraargs: -r 0..2
+
+%contains: stdout
+PROTOCOLTEST coap_block1_elective: PASS
+
+%not-contains: stdout
+FAIL

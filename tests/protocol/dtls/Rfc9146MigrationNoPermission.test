@@ -1,27 +1,50 @@
 %description:
-Missing permission to probe the changed peer rejects migration without replay poisoning.
+A source-port change alone does not invalidate CID data when probes are forbidden.
 %includes:
 #include "DtlsHeartbeatTestUtils.h"
-#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "inet/transportlayer/common/L4PortTag_m.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static bool active = false;
-static uint64_t rejectedNumber = 0;
-return establish12("legacy_migration_no_permission")
-    .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetApplication(p) && findChunk<BytesChunk>(p)->getByte(0) == 2; }).mutate([](Packet *p) { mutateHeader<inet::dtls::Dtls12CidHeader>(p, [](auto& h) { h.setSequenceNumber(rejectedNumber); }); mutateNestedHeader<inet::dtls::Dtls12ExplicitNonce>(p,[](auto& h) { h.setValue((uint64_t(1)<<48)|rejectedNumber); }); }))
-    .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *) { return active; }).mutate([](Packet *p) {
-        rejectedNumber = findChunk<inet::dtls::Dtls12CidHeader>(p)->getSequenceNumber();
-        mutateHeader<UdpHeader>(p, [](auto& h) { h.setSrcPort(5534); });
-    }))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { active = true; app.rebindPort(4438); app.sendMarker(1); }))
-    .once(on("host2.app[0].dtls").signal("recordDropped").filterValue(5).within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.migrationResults == std::vector<bool>{false}, "local socket movement refuses missing permission with a negotiated static CID"); active = false; app.sendMarker(2); }))
-    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{2} && app.confirmedPaths.empty() && app.errorCount == 0, "rejected path neither delivers nor poisons its reused record number"); }));
+    static bool translated = false;
+    return establish12("legacy_migration_no_permission")
+        .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434")
+                .filterPacket(packetApplication).nth(2).mutate([](Packet *packet) {
+            translated = mutateHeader<UdpHeader>(packet, [](auto& header) { header.setSrcPort(5534); });
+        }))
+        .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+            app.sendMarker(9);
+        }))
+        .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
+        .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+            require(app.receivedMarkers == std::vector<int>{9}, "untranslated control delivered");
+        }))
+        .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+            app.rebindPort(4438);
+            app.sendMarker(1);
+        }))
+        .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent(applicationRecord)
+                .assertEvent([](const MatchContext& c) {
+            auto ports = c.event.packet->findTag<L4PortInd>();
+            auto bytes = findChunk<BytesChunk>(c.event.packet);
+            return translated && ports && ports->getSrcPort() == 5534
+                    && findChunk<inet::dtls::Dtls12CidHeader>(c.event.packet)
+                    && bytes && bytes->getByte(0) == 1;
+        }).within(1))
+        .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
+        .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+            require(app.receivedMarkers == std::vector<int>{9, 1}, "CID data delivered despite port change");
+            require(app.confirmedPaths.empty(), "no new path confirmed");
+            app.sendMarker(2);
+        }))
+        .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
+        .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+            require(app.migrationResults == std::vector<bool>{false}, "local rebind refused");
+            require(app.receivedMarkers == std::vector<int>{2}, "reply reaches the original socket");
+        }));
 }
 %activity:
 EV << "migration permission compiled\n";

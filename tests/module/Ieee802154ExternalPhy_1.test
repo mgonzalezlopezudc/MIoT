@@ -28,10 +28,15 @@ class ConstantReferenceSnir : public SnirBase
     virtual double getMin() const override { return value; }
     virtual double getMax() const override { return value; }
     virtual double getMean() const override { return value; }
+    // Every subinterval, including a single instant, has the same SNIR.
+    virtual double getMin(simtime_t, simtime_t) const override { return value; }
+    virtual double getMax(simtime_t, simtime_t) const override { return value; }
+    virtual double getMean(simtime_t, simtime_t) const override { return value; }
 };
 class ExternalPhyExercise : public cSimpleModule, public cListener, public IIeee802154PhyServiceClient
 {
     ModuleRefByPar<IIeee802154PhyServiceProvider> provider;
+    const std::array<int,5> lengths = {2,5,18,20,127};
     uint64_t nextId = 0;
     int transmissions = 0, confirms = 0, comparisons = 0;
     static long double referenceBer(long double snir) {
@@ -54,13 +59,15 @@ class ExternalPhyExercise : public cSimpleModule, public cListener, public IIeee
   protected:
     virtual void activity() override {
         wait(SimTime(1,SIMTIME_US));
-        ASSERT(provider->submitState(++nextId,Ieee802154PhyState::TRANSMIT) == Ieee802154PhyServiceAdmission::ACCEPTED);
+        auto stateAdmission = provider->submitState(++nextId,Ieee802154PhyState::TRANSMIT);
+        ASSERT(stateAdmission == Ieee802154PhyServiceAdmission::ACCEPTED);
         wait(SimTime(200,SIMTIME_US));
-        for (auto length : {2,5,18,20,127}) {
+        for (auto length : lengths) {
             auto packet = new Packet("external PHY oracle");
             packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(length,0)));
             packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ieee802154);
-            ASSERT(provider->submitTransmit(++nextId,packet,{}) == Ieee802154PhyServiceAdmission::ACCEPTED);
+            auto admission = provider->submitTransmit(++nextId,packet,{});
+            ASSERT(admission == Ieee802154PhyServiceAdmission::ACCEPTED);
             wait(SimTime(5,SIMTIME_MS));
         }
         ASSERT(transmissions == 5 && confirms == 5 && comparisons == 25);
@@ -69,7 +76,8 @@ class ExternalPhyExercise : public cSimpleModule, public cListener, public IIeee
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
         Enter_Method_Silent();
         auto tx = check_and_cast<const Ieee802154StandardTransmission *>(object);
-        auto length = tx->getDataLength().get<b>()/8;
+        auto length = lengths.at(transmissions);
+        ASSERT(tx->getDataLength() == B(length));
         ASSERT(tx->getDuration() == SimTime((6+length)*32,SIMTIME_US));
         ASSERT(tx->getPreambleDuration() == SimTime(128,SIMTIME_US));
         ASSERT(tx->getHeaderLength() == b(16) && tx->getBitrate() == kbps(250));

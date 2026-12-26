@@ -79,7 +79,11 @@ EV << "MQTT pre-PUBREC recovery compiled\n";
 
 %file: test.ned
 import inet.protocoltest.TcpTestApp;
-simple MqttScriptedPeer extends TcpTestApp { parameters: @class(::inet::mqtttest::MqttScriptedPeer); }
+simple MqttScriptedPeer extends TcpTestApp {
+    parameters:
+        @class(::inet::mqtttest::MqttScriptedPeer);
+        @signal[scenarioComplete](type=long);
+}
 
 %inifile: omnetpp.ini
 [General]

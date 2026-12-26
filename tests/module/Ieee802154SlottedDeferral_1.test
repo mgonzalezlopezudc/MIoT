@@ -57,13 +57,17 @@ class SlottedDeferralExercise : public cSimpleModule, public cListener, public I
             do {
                 selecting = true;
                 selectedSlots = -1;
-                ASSERT(access->start(++id,request) == Ieee802154MacServiceAdmission::ACCEPTED);
+                // The draw and cancellation must execute even when ASSERT is disabled.
+                if (access->start(++id,request) != Ieee802154MacServiceAdmission::ACCEPTED)
+                    throw cRuntimeError("Slotted access request refused");
                 selecting = false;
                 if (scenario == 1 || selectedSlots > (scenario == 2 ? 1 : 3))
                     break;
-                ASSERT(id < 100);
+                if (id >= 100)
+                    throw cRuntimeError("No suitable backoff in 100 draws");
                 selecting = true;
-                ASSERT(access->cancel(id,Ieee802154MacServiceAbortReason::CANCELLED) == Ieee802154MacServiceCancelResult::CANCELLED);
+                if (access->cancel(id,Ieee802154MacServiceAbortReason::CANCELLED) != Ieee802154MacServiceCancelResult::CANCELLED)
+                    throw cRuntimeError("Could not cancel the rejected backoff draw");
                 selecting = false;
             } while (true);
             scheduleAt(SimTime(2,SIMTIME_MS),update);
@@ -71,14 +75,17 @@ class SlottedDeferralExercise : public cSimpleModule, public cListener, public I
         else {
             auto before = draws;
             auto next = window(2,SimTime(2240,SIMTIME_US),SimTime(200,SIMTIME_MS),scenario == 2,SimTime(194240,SIMTIME_US));
-            ASSERT(access->updateWindow(id,next) == Ieee802154MacServiceAdmission::ACCEPTED);
-            ASSERT(draws == before + (scenario == 0 ? 0 : 1));
+            if (access->updateWindow(id,next) != Ieee802154MacServiceAdmission::ACCEPTED)
+                throw cRuntimeError("Replacement access window refused");
+            if (draws != before + (scenario == 0 ? 0 : 1))
+                throw cRuntimeError("Unexpected backoff draw count after window replacement");
             if (scenario == 0)
                 firstCca = SimTime(2240,SIMTIME_US) + SimTime(320,SIMTIME_US) * (selectedSlots - 3);
         }
     }
     virtual void finish() override {
-        ASSERT(finished && requests == 2 && completions == 1);
+        if (!finished || requests != 2 || completions != 1)
+            throw cRuntimeError("Expected two assessments and one completion, got %d and %d", requests, completions);
         std::cout << "Slotted CAP deferral state verified.\n";
     }
   public:

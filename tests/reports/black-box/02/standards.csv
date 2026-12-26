@@ -1,0 +1,31 @@
+document,source,sha256
+RFC 768,https://www.rfc-editor.org/rfc/rfc768.txt,7dc8880e1ecef9c3f9da0db4b876a16e96bfa4f0953cc9d977d414f8f680c2f0
+RFC 4279,https://www.rfc-editor.org/rfc/rfc4279.txt,448e6ccacec7f2430e039d1551a828235c3506228ead65a7a900c2d80efa8656
+RFC 4443,https://www.rfc-editor.org/rfc/rfc4443.txt,f20d1de8878e1142000bfeaa3ad1b0540fab7653a395cf7b07e81d2da2f650bf
+RFC 4861,https://www.rfc-editor.org/rfc/rfc4861.txt,1a4309c117d765a7c0edfcb2297fc90c3c09f0fcae255f15e53b20748bcc09fb
+RFC 4862,https://www.rfc-editor.org/rfc/rfc4862.txt,6d3d2af5d2f6c9109b4ebd038ff7a6cec56771bbb0b5d8bd520357e03f097aa2
+RFC 4944,https://www.rfc-editor.org/rfc/rfc4944.txt,2a1d639aa85e37d860f4c1e535865cdcc3dfc9f48518a2fcc922b3b18ce78c63
+RFC 5077,https://www.rfc-editor.org/rfc/rfc5077.txt,e9f9cb247c4930a773dadf87b4cedf06cad9bbeec5e364d08fd5a83f678817ef
+RFC 5246,https://www.rfc-editor.org/rfc/rfc5246.txt,2ebe1b8e651696aeacc8ab3848bedb465505737901ea3b691acf40c392958feb
+RFC 6282,https://www.rfc-editor.org/rfc/rfc6282.txt,a3b46845b7223dff27bb78c1c094caa1a6ffdc1f87ec17b8ff905c4aedc4a7f2
+RFC 6347,https://www.rfc-editor.org/rfc/rfc6347.txt,16c851f2ee94586e653566cc3276c6c58256f0b54f3331a68784a6d55357104b
+RFC 6520,https://www.rfc-editor.org/rfc/rfc6520.txt,c91107dd629722b8bd9b5a03ae9493d33f7ea0930d3aab3b2e081e8d2946c44d
+RFC 6690,https://www.rfc-editor.org/rfc/rfc6690.txt,ded9aa53ed2b8266d0b296fb9fa5b468a4ef0701849f0faf2540eb236a4c4ced
+RFC 6775,https://www.rfc-editor.org/rfc/rfc6775.txt,6dd3ce61b64f8bf3ef11d4ad8053186b3cf161b72b9aab2250a6b7b752f7a727
+RFC 7252,https://www.rfc-editor.org/rfc/rfc7252.txt,abfe8cce3370b5b32487421b35725eb6eaf962ea454cad008b5a5cd052e27c5f
+RFC 7641,https://www.rfc-editor.org/rfc/rfc7641.txt,5f1a4fce0f4754ab0de0f10eed23c4a7ce48fdd657bc4a88712c5b860a1d701f
+RFC 7959,https://www.rfc-editor.org/rfc/rfc7959.txt,0b1e50d6a5d5a3684dcf990e1b25c54d6ea953a544a5c54bfb7103dec0c37da1
+RFC 8025,https://www.rfc-editor.org/rfc/rfc8025.txt,d950672f7e9e1fc18e9436e618cbc1cdb9d5ada06448df4506325454b19ba9b8
+RFC 8066,https://www.rfc-editor.org/rfc/rfc8066.txt,0719f355586c94bc87b11f71341cb2a5b58331460177ded8b61855cdc26ff935
+RFC 8200,https://www.rfc-editor.org/rfc/rfc8200.txt,371ae3f133d562db5d6385e6def4ca9914c4f831be228ea7779fd28799c2f490
+RFC 8446,https://www.rfc-editor.org/rfc/rfc8446.txt,47871bc8820a2c3b6ea89f061055577058862cf543686b82d10131239702b3bd
+RFC 8505,https://www.rfc-editor.org/rfc/rfc8505.txt,e880c13f36521516e2c5e9cde1cb90a10dcbe398fbd0a0a8aa64692903d936c0
+RFC 8899,https://www.rfc-editor.org/rfc/rfc8899.txt,174304cb9fc263675a59666cd91d8e3564c25aac858509bbda5d099dcc05f889
+RFC 8930,https://www.rfc-editor.org/rfc/rfc8930.txt,1264d84d57ab03952155a513199722b22c1e6c9d0cb6d777a35f22d6c0485e0c
+RFC 8931,https://www.rfc-editor.org/rfc/rfc8931.txt,beafdfbf5ea038df6b6673fa8f40af4196f782bd428d91b34790715e51c7b919
+RFC 9146,https://www.rfc-editor.org/rfc/rfc9146.txt,b6a4a2ace20ceefb4c8c6c2433b21fb39bc4d7279f52030d960f981a29aac1be
+RFC 9147,https://www.rfc-editor.org/rfc/rfc9147.txt,04e2142333923e36268eb565ec44bdda4db06390114897b819c2f022cb351ebe
+RFC 9175,https://www.rfc-editor.org/rfc/rfc9175.txt,103a997a5a3391f9432a84162168e63c0e7de83c08cf0159339d8e7358a4666a
+IEEE Std 802.15.4-2024,802154-2024.pdf,851d81127297f898c956fdd1ce92929324d68cd696fd338d1e876f6a372f22d3
+MQTT 3.1.1 OASIS Standard 29 October 2014,https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.pdf,c45a1f4f3d0d9a66b3f890dce49a1e2ddeae69cfd67f907a5b6e97a6d64a0b54
+IBM MQTT-SN 1.2 revision 20 May 2011,https://www.oasis-open.org/committees/download.php/66091/MQTT-SN_spec_v1.2.pdf,6a74113800a2869cad7e76058a892d55b7b4fb3d21cd2f451ade802e91eedcc3

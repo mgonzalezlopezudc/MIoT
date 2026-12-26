@@ -37,6 +37,14 @@ Define_Module(TestInjectCoapServer);
 
 Define_ProtocolTest(coap_malformed_datagrams)
 {
+    auto expectEmptyReset = [](uint16_t messageId) {
+        return on("hostA.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([messageId](const MatchContext& ctx) {
+                // Version 1, Reset, no token, Code 0.00 and exactly the original Message ID.
+                return extractAppCoapWireBytes(ctx.event.packet) == std::vector<uint8_t>{
+                    0x70, 0x00, uint8_t(messageId >> 8), uint8_t(messageId)};
+            }).within(0.2);
+    };
     return ProtocolTest("coap_malformed_datagrams")
         // 1. 0-byte empty datagram -> silent ignore, NO reply.
         .act(action().at(0.5).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
@@ -60,46 +68,24 @@ Define_ProtocolTest(coap_malformed_datagrams)
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x49, 0x01, 0x10, 0x01, 1,2,3,4,5,6,7,8,9}, "BadTklCon");
         }))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      if (!extractRawCoapFromAppEvent(ctx.event, raw))
-                          return false;
-                      return raw.type == 3 && raw.code == 0 && raw.messageId == 0x1001;
-                  })
-                  .within(0.2))
+        .once(expectEmptyReset(0x1001))
 
-        // 5. Reserved code classes 1, 6, 7 in CON -> Empty RST with matching MIDs.
+        // 5. Reserved code classes 1 and 6 in CON -> Empty RST with matching MIDs.
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x40, 0x20, 0x10, 0x02}, "ReservedClass1Con");
         }))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw) && raw.type == 3 && raw.code == 0 && raw.messageId == 0x1002;
-                  })
-                  .within(0.2))
+        .once(expectEmptyReset(0x1002))
 
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x40, 0xC0, 0x10, 0x03}, "ReservedClass6Con");
         }))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw) && raw.type == 3 && raw.code == 0 && raw.messageId == 0x1003;
-                  })
-                  .within(0.2))
+        .once(expectEmptyReset(0x1003))
 
         // 6. 0xFF with no trailing payload in CON -> RST; in NON -> silent ignore.
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x40, 0x01, 0x10, 0x04, 0xFF}, "TrailingMarkerCon");
         }))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw) && raw.type == 3 && raw.code == 0 && raw.messageId == 0x1004;
-                  })
-                  .within(0.2))
+        .once(expectEmptyReset(0x1004))
 
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x50, 0x01, 0x10, 0x05, 0xFF}, "TrailingMarkerNon");
@@ -117,12 +103,7 @@ Define_ProtocolTest(coap_malformed_datagrams)
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x40, 0x01, 0x10, 0x08, 0xF0}, "OptionDelta15Con");
         }))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw) && raw.type == 3 && raw.code == 0 && raw.messageId == 0x1008;
-                  })
-                  .within(0.2))
+        .once(expectEmptyReset(0x1008))
 
         // 9. Unrecognized critical option 99 in CON -> 4.02 Bad Option; in NON -> silent ignore.
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
@@ -238,7 +219,6 @@ seed-set = 0
 *.hostB.app[0].typename = "TestInjectCoapServer"
 *.hostB.app[0].localPort = 5683
 *.hostB.app[0].resources = xml("<resources><resource path='/sensors/temp' contentFormat='0'>22.5C</resource></resources>")
-*.hostB.app[0].resources = xml("<resources><resource path='/temp'>21C</resource></resources>")
 
 %contains: stdout
 PROTOCOLTEST coap_malformed_datagrams: PASS

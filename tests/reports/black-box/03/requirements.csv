@@ -1,0 +1,482 @@
+catalog,requirement,catalog_locator,topic,status,examples,related
+ieee802154,IEEE802154-ACCESS-1,6.3.2.1,Initialize attempt-local backoff state,related,,radio-033 radio-136 radio-142
+ieee802154,IEEE802154-ACCESS-2,6.6.1,Nonperiodic-beacon transmission follows successful unslotted access,related,,radio-047
+ieee802154,IEEE802154-ACCESS-3,6.3.1,Interframe spacing depends on the preceding MPDU length,example,radio-105,radio-022 radio-036
+ieee802154,IEEE802154-ACK-1,6.6.3.1,Broadcast and group-addressed frames do not request ACK,example,radio-007,radio-029
+ieee802154,IEEE802154-ACK-2,6.6.3.2,AR-clear frames receive no ACK,related,,radio-029
+ieee802154,IEEE802154-ACK-3,6.6.3.3,Outside-CAP ACK start is measured from the received last symbol,related,,radio-010
+ieee802154,IEEE802154-ACK-4,6.6.3.4,Direct retransmissions retain the DSN,example,radio-010 radio-018 radio-025 radio-031 radio-043 radio-147,radio-019
+ieee802154,IEEE802154-ACK-5,6.6.3.4,Failed indirect transmission waits for a new poll,related,,radio-021
+ieee802154,IEEE802154-ADDRESS-1,7.1,Device extended identity uses EUI-64,related,,radio-099 radio-112 radio-117 radio-130 radio-145
+ieee802154,IEEE802154-ADDRESS-2,4.5.1,Address octets are transmitted from rightmost to leftmost,related,,radio-108 radio-145
+ieee802154,IEEE802154-GTS-1,"10.25.1, 10.25.2, 10.25.3",Allocation is coordinator-owned and advertised in beacons,related,,radio-017 radio-109 radio-110
+ieee802154,IEEE802154-GTS-2,10.25.4,GTS DATA and ACK/IFS fit in the matching reserved interval,example,radio-018,radio-016 radio-039 radio-105
+ieee802154,IEEE802154-GTS-3,"10.25.5, 10.25.6, figure 10-167","Removal, relocation and descriptor persistence follow the initiating party",related,,radio-019
+ieee802154,IEEE802154-GTS-4,"10.25.7, table 10-121",Inactivity expiry uses the BO-dependent bound and observable evidence,example,radio-020,
+ieee802154,IEEE802154-GTS-5,table 8-31,An entire CAP/GTS cannot fit the requested transaction reports FRAME_TOO_LONG,related,,radio-046 radio-137
+ieee802154,IEEE802154-PHY-1,11.2.8,CCA Mode 1 detects energy above its threshold,related,,radio-129 radio-134
+ieee802154,IEEE802154-PHY-10,11.2.3,RX-to-TX turnaround is bounded,related,,radio-027 radio-047
+ieee802154,IEEE802154-PHY-11,11.2.6,ED zero identifies sufficiently low power,unlinked,,
+ieee802154,IEEE802154-PHY-12,11.2.6,ED spans at least 40 dB with linear decibel mapping,unlinked,,
+ieee802154,IEEE802154-PHY-13,11.2.7,LQI is measured for every received packet,related,,radio-129
+ieee802154,IEEE802154-PHY-14,11.1.3.3,2450 MHz channels use the specified center frequencies,unlinked,,
+ieee802154,IEEE802154-PHY-15,11.1.3.1,Supported PHY channels include those allowed in the operating region,unlinked,,
+ieee802154,IEEE802154-PHY-2,11.2.8,A CCA request during PPDU reception reports busy,unlinked,,
+ieee802154,IEEE802154-PHY-3,11.2.8,CCA observes for phyCcaDuration,related,,radio-027 radio-129
+ieee802154,IEEE802154-PHY-4,11.2.6,ED averages over the selected measurement interval,related,,radio-119 radio-129
+ieee802154,IEEE802154-PHY-5,11.2.7,LQI uses at least eight values,related,,radio-129
+ieee802154,IEEE802154-PHY-6,13.1.2.2,O-QPSK preamble is eight zero symbols,example,phy-airtime,
+ieee802154,IEEE802154-PHY-7,13.1.3.2,PHR length counts the complete PSDU,example,phy-airtime,
+ieee802154,IEEE802154-PHY-8,13.2.2,2450 MHz O-QPSK operates at 250 kbit/s,example,phy-airtime,radio-134
+ieee802154,IEEE802154-PHY-9,11.2.2,TX-to-RX readiness is bounded by turnaround,unlinked,,
+ieee802154,IEEE802154-PIB-1,8.4.3.1,Dagger-marked MAC attributes are read-only to the upper layer,related,,radio-112
+ieee802154,IEEE802154-PIB-2,table 8-9,Unknown PIB reads return unsupported attribute,unlinked,,
+ieee802154,IEEE802154-PIB-3,table 8-12,Reset can preserve or restore MAC PIB values,example,radio-112,radio-140
+ieee802154,IEEE802154-PIB-4,12.3.1,PHY PIB read-only markers restrict upper writes,unlinked,,
+ieee802154,IEEE802154-PIB-5,table 8-11,Read-only writes report READ_ONLY,related,,radio-112
+ieee802154,IEEE802154-PIB-6,table 8-11,Unknown writes report UNSUPPORTED_ATTRIBUTE,unlinked,,
+ieee802154,IEEE802154-PIB-7,table 8-11,Out-of-range writes report INVALID_PARAMETER,example,radio-112,
+ieee802154,IEEE802154-PIB-8,table 8-11,Invalid hierarchical indices have a distinct status,unlinked,,
+ieee802154,IEEE802154-PIB-9,table 8-13,Reset success is reported on completion,related,,radio-140
+ieee802154,IEEE802154-RECEIVE-1,6.6.2,An incorrect FCS causes discard,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-10,6.6.2,PAN coordinators accept matching source-only data,unlinked,,
+ieee802154,IEEE802154-RECEIVE-11,6.6.2,An omitted source PAN can be inferred from destination PAN,unlinked,,
+ieee802154,IEEE802154-RECEIVE-12,6.6.2,Idle receiver control is restored after a transceiver task,unlinked,,
+ieee802154,IEEE802154-RECEIVE-13,10.23.1,Promiscuous entry enables reception,unlinked,,
+ieee802154,IEEE802154-RECEIVE-14,10.23.1,Promiscuous indications contain MAC header plus payload,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-15,10.23.1,Promiscuous exit restores the idle receiver policy,unlinked,,
+ieee802154,IEEE802154-RECEIVE-16,table 10-114,Promiscuous mode accepts received frames for monitor delivery,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-2,6.6.2,A present destination PAN must match or be broadcast,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-3,6.6.2,Valid legacy unicast AR frames require immediate ACK,related,,radio-010 radio-029 radio-043 radio-130
+ieee802154,IEEE802154-RECEIVE-4,6.6.2,Data delivery requires successful incoming security processing,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-5,6.6.2,Reserved frame types fail filtering,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-6,6.6.2,Reserved frame versions fail filtering,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-7,6.6.2,Short destination acceptance includes local and broadcast addresses,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-8,6.6.2,Extended destination acceptance includes enabled group addresses,related,,radio-029 radio-130
+ieee802154,IEEE802154-RECEIVE-9,6.6.2,Implicit broadcast is an explicit receive predicate,unlinked,,
+ieee802154,IEEE802154-SCAN-1,6.4.1.1,All devices support passive scan,example,radio-041,radio-132
+ieee802154,IEEE802154-SCAN-2,6.4.1.1,Scan visits channels in ascending order,related,,radio-132
+ieee802154,IEEE802154-SECURITY-1,9.2.2,Security level zero returns the outgoing frame unchanged,unlinked,,
+ieee802154,IEEE802154-SECURITY-2,9.2.2,A nonzero outgoing security request fails when security is disabled,unlinked,,
+ieee802154,IEEE802154-SECURITY-3,9.2.4,Incoming secured version zero reports unsupported legacy security,related,,radio-029
+ieee802154,IEEE802154-SECURITY-4,9.2.4,Incoming nonlegacy secured frames fail when security is disabled,related,,radio-029
+ieee802154,IEEE802154-SECURITY-5,9.2.5,Unsecured input succeeds when security is disabled,related,,radio-029
+ieee802154,IEEE802154-SEQUENCE-1,6.6.1,Sequence allocation is device-wide,example,radio-031,
+ieee802154,IEEE802154-SEQUENCE-2,6.6.1,Sequence counters wrap at their representable maximum,example,radio-031,
+ieee802154,IEEE802154-SERVICE-1,table 8-31,Oversize MPDUs fail before transmission,related,,radio-001
+ieee802154,IEEE802154-SERVICE-2,table 8-31,Legacy data cannot omit both addresses,unlinked,,
+ieee802154,IEEE802154-SERVICE-3,table 8-31,Direct retry exhaustion reports NO_ACK,example,radio-010 radio-043,
+ieee802154,IEEE802154-SERVICE-4,table 8-31,Direct access exhaustion reports CHANNEL_ACCESS_FAILURE,example,radio-047,radio-033 radio-142
+ieee802154,IEEE802154-SERVICE-5,table 8-32,Indications expose received DSN when present,related,,radio-010
+ieee802154,IEEE802154-SERVICE-6,table 8-32,AckSent indicates an ACK actually sent,related,,radio-004 radio-130
+ieee802154,IEEE802154-SERVICE-7,table 8-29,O-QPSK service DataRate uses the default selector,unlinked,,
+ieee802154,IEEE802154-SERVICE-8,table 8-5,Incoming security errors generate a communication-status indication,related,,radio-029
+ieee802154,IEEE802154-SERVICE-9,8.2.2,Unsupported or out-of-range MLME request parameters report INVALID_PARAMETER,related,,radio-140
+ieee802154,IEEE802154-SUPERFRAME-1,"10.2.1, 10.2.2.1",BO and SO define the beacon interval and active duration,example,radio-005 radio-042 radio-115,
+ieee802154,IEEE802154-SUPERFRAME-2,"10.2.2.5, 10.2.2.6, table 10-1",START updates the configuration and observes the special BO/SO cases,related,,radio-004 radio-140
+ieee802154,IEEE802154-SUPERFRAME-3,"10.2.3.2, figure 10-3",Coordinator realignment uses an old-configuration beacon and broadcast command before activation,unlinked,,
+ieee802154,IEEE802154-SUPERFRAME-4,"10.2.4, 10.2.6, 10.2.7",Beacon tracking uses the local clock and reports synchronization loss,related,,radio-006 radio-034 radio-045
+ieee802154,IEEE802154-SUPERFRAME-5,"6.5.3, table 8-36, 10.2.4, 10.2.6",Beacon timestamps use the specified common symbol boundary,example,radio-003,radio-141
+ieee802154,IEEE802154-SUPERFRAME-6,"10.11, figure 10-127",Slotted access uses a beacon-aligned grid and two-clear-CCA contention window,example,radio-033 radio-034 radio-136,radio-032 radio-036 radio-039 slotted-time
+ieee802154,IEEE802154-SUPERFRAME-7,"10.2.2.2, 10.11",CAP-fit deferral distinguishes remaining backoff from an exchange that cannot fit,example,radio-046 slotted-draw slotted-time,radio-035 radio-042 radio-137
+ieee802154,IEEE802154-WIRE-1,7.2.2.6,Legacy same-PAN dual addressing omits the source PAN,related,,radio-108 radio-147
+ieee802154,IEEE802154-WIRE-10,7.2.2.11,Legacy source omission implies a present destination,unlinked,,
+ieee802154,IEEE802154-WIRE-11,table 7-3,Legacy destination omission implies a present source,unlinked,,
+ieee802154,IEEE802154-WIRE-12,7.2.2.3,Security control and auxiliary-header presence are related,unlinked,,
+ieee802154,IEEE802154-WIRE-13,7.2.11,FCS covers MAC header and payload,related,,radio-106 radio-145 radio-147 radio-ack-fcs
+ieee802154,IEEE802154-WIRE-14,7.2.11,Two-octet FCS uses the specified polynomial division,example,radio-145 radio-ack-fcs,radio-106 radio-147
+ieee802154,IEEE802154-WIRE-15,figure 7-16,Immediate ACK FCF contains only its permitted fields,related,,radio-108 radio-145
+ieee802154,IEEE802154-WIRE-16,7.2.2.4,Frame Pending is clear outside its specified mechanisms,unlinked,,
+ieee802154,IEEE802154-WIRE-17,4.6,Reserved fields are zero on transmission and ignored on reception,related,,radio-110
+ieee802154,IEEE802154-WIRE-2,7.2.2.6,Legacy different-PAN dual addressing includes both PAN IDs,unlinked,,
+ieee802154,IEEE802154-WIRE-3,7.2.2.6,Legacy single addressing includes its PAN without compression,unlinked,,
+ieee802154,IEEE802154-WIRE-4,7.3.3,Immediate ACKs have the Figure 7-15 layout,example,lowpan-043 radio-145,radio-108 radio-ack-fcs
+ieee802154,IEEE802154-WIRE-5,7.3.2.3,A data payload preserves the supplied octets,example,radio-014 radio-130,radio-010 radio-108 radio-145 radio-147
+ieee802154,IEEE802154-WIRE-6,table 8-30,LegacyTx selects version 1 data,unlinked,,
+ieee802154,IEEE802154-WIRE-7,7.2.2.7,Legacy frames cannot suppress their sequence number,unlinked,,
+ieee802154,IEEE802154-WIRE-8,7.2.2.8,Legacy frames cannot advertise IEs,unlinked,,
+ieee802154,IEEE802154-WIRE-9,7.2.2.9,Destination addressing mode must not be reserved,unlinked,,
+mqtt311,MQTT-1.5.3-1,1.5.3,UTF-8 validity and closure,unlinked,,
+mqtt311,MQTT-1.5.3-2,1.5.3,Null character rejection,unlinked,,
+mqtt311,MQTT-1.5.3-3,1.5.3,Preserving the byte order mark as data,unlinked,,
+mqtt311,MQTT-2.2.2-1,2.2.2,Required fixed-header flag values,unlinked,,
+mqtt311,MQTT-2.2.2-2,2.2.2,Closure on illegal flag patterns,example,mqtt-024,
+mqtt311,MQTT-2.3.1-1,2.3.1,Nonzero 16-bit packet identifiers,unlinked,,
+mqtt311,MQTT-2.3.1-2,2.3.1,Unused identifier for each new request,unlinked,,
+mqtt311,MQTT-2.3.1-3,2.3.1,Stable identifier on client retries,related,,mqtt-025
+mqtt311,MQTT-2.3.1-4,2.3.1,Server publication identifier rules,unlinked,,
+mqtt311,MQTT-2.3.1-5,2.3.1,No identifier for QoS 0,unlinked,,
+mqtt311,MQTT-2.3.1-6,2.3.1,Publication identifier in acknowledgements,unlinked,,
+mqtt311,MQTT-2.3.1-7,2.3.1,Subscription change identifiers in replies,unlinked,,
+mqtt311,MQTT-3.1.0-1,3.1.0,First client packet is CONNECT,unlinked,,
+mqtt311,MQTT-3.1.0-2,3.1.0,Repeated CONNECT on one connection,unlinked,,
+mqtt311,MQTT-3.1.2-1,3.1.2,Handling an unknown protocol name,unlinked,,
+mqtt311,MQTT-3.1.2-10,3.1.2,Will removal after publication or disconnect,unlinked,,
+mqtt311,MQTT-3.1.2-11,3.1.2,Unused Will fields when disabled,unlinked,,
+mqtt311,MQTT-3.1.2-12,3.1.2,No Will publication when disabled,unlinked,,
+mqtt311,MQTT-3.1.2-13,3.1.2,Zero QoS when Will disabled,unlinked,,
+mqtt311,MQTT-3.1.2-14,3.1.2,Allowed Will QoS values,unlinked,,
+mqtt311,MQTT-3.1.2-15,3.1.2,Cleared retain flag when Will disabled,unlinked,,
+mqtt311,MQTT-3.1.2-16,3.1.2,Non-retained Will publication,unlinked,,
+mqtt311,MQTT-3.1.2-17,3.1.2,Retained Will publication,unlinked,,
+mqtt311,MQTT-3.1.2-18,3.1.2,No username when flag cleared,unlinked,,
+mqtt311,MQTT-3.1.2-19,3.1.2,Username present when flag set,unlinked,,
+mqtt311,MQTT-3.1.2-2,3.1.2,Refusing an unsupported protocol level,related,,mqtt-016
+mqtt311,MQTT-3.1.2-20,3.1.2,No password when flag cleared,unlinked,,
+mqtt311,MQTT-3.1.2-21,3.1.2,Password present when flag set,related,,mqtt-015
+mqtt311,MQTT-3.1.2-22,3.1.2,Password flag requires username flag,unlinked,,
+mqtt311,MQTT-3.1.2-23,3.1.2,Client keepalive transmission deadline,related,,mqtt-027
+mqtt311,MQTT-3.1.2-24,3.1.2,Server disconnect after 1.5 keepalive intervals,example,mqtt-017,app-006 mqtt-030
+mqtt311,MQTT-3.1.2-3,3.1.2,Checking the CONNECT reserved bit,unlinked,,
+mqtt311,MQTT-3.1.2-4,3.1.2,Resuming an existing persistent session,related,,app-014 mqtt-028
+mqtt311,MQTT-3.1.2-5,3.1.2,Queueing QoS 1 and 2 for offline persistent subscribers,example,mqtt-037,app-014
+mqtt311,MQTT-3.1.2-6,3.1.2,State lifetime for clean sessions,related,,mqtt-018 mqtt-020
+mqtt311,MQTT-3.1.2-8,3.1.2,Will storage and publication on connection loss,example,mqtt-030 mqtt-038,app-006 mqtt-018
+mqtt311,MQTT-3.1.2-9,3.1.2,Will fields when enabled,unlinked,,
+mqtt311,MQTT-3.1.3-1,3.1.3,CONNECT payload field order,unlinked,,
+mqtt311,MQTT-3.1.3-10,3.1.3,Will topic UTF-8 validity,unlinked,,
+mqtt311,MQTT-3.1.3-11,3.1.3,Username UTF-8 validity,unlinked,,
+mqtt311,MQTT-3.1.3-2,3.1.3,Client identifier as session key,unlinked,,
+mqtt311,MQTT-3.1.3-3,3.1.3,Client identifier appears first,example,mqtt-039,
+mqtt311,MQTT-3.1.3-4,3.1.3,Client identifier UTF-8 validity,unlinked,,
+mqtt311,MQTT-3.1.3-5,3.1.3,Required alphanumeric client identifier range,unlinked,,
+mqtt311,MQTT-3.1.3-6,3.1.3,Assignment on permitted empty client identifier,unlinked,,
+mqtt311,MQTT-3.1.3-7,3.1.3,Clean session required for empty client identifier,unlinked,,
+mqtt311,MQTT-3.1.3-8,3.1.3,Refusing persistent session with empty identifier,unlinked,,
+mqtt311,MQTT-3.1.3-9,3.1.3,Refusal response for rejected identifier,unlinked,,
+mqtt311,MQTT-3.1.4-1,3.1.4,Close on malformed CONNECT,related,,mqtt-024
+mqtt311,MQTT-3.1.4-2,3.1.4,Takeover of connected client identifier,unlinked,,
+mqtt311,MQTT-3.1.4-3,3.1.4,Apply clean session choice on acceptance,unlinked,,
+mqtt311,MQTT-3.1.4-4,3.1.4,Acknowledge accepted connection,unlinked,,
+mqtt311,MQTT-3.1.4-5,3.1.4,Ignore data following refused CONNECT,unlinked,,
+mqtt311,MQTT-3.10.1-1,3.10.1,UNSUBSCRIBE fixed flags,unlinked,,
+mqtt311,MQTT-3.10.3-1,3.10.3,UTF-8 in unsubscribe filters,unlinked,,
+mqtt311,MQTT-3.10.3-2,3.10.3,Nonempty unsubscribe list,unlinked,,
+mqtt311,MQTT-3.10.4-1,3.10.4,Exact comparison of filters for removal,unlinked,,
+mqtt311,MQTT-3.10.4-2,3.10.4,Stop adding deliveries after removal,related,,mqtt-036
+mqtt311,MQTT-3.10.4-3,3.10.4,Complete outstanding acknowledged deliveries,unlinked,,
+mqtt311,MQTT-3.10.4-4,3.10.4,UNSUBACK reply,unlinked,,
+mqtt311,MQTT-3.10.4-5,3.10.4,UNSUBACK even when nothing matched,unlinked,,
+mqtt311,MQTT-3.10.4-6,3.10.4,Processing multiple unsubscribe filters,unlinked,,
+mqtt311,MQTT-3.12.4-1,3.12.4,PINGRESP on PINGREQ,related,,mqtt-027
+mqtt311,MQTT-3.14.1-1,3.14.1,DISCONNECT reserved bits,unlinked,,
+mqtt311,MQTT-3.14.4-1,3.14.4,Client closes after DISCONNECT,unlinked,,
+mqtt311,MQTT-3.14.4-2,3.14.4,No packets after DISCONNECT,unlinked,,
+mqtt311,MQTT-3.14.4-3,3.14.4,Will cancellation on graceful disconnect,unlinked,,
+mqtt311,MQTT-3.2.0-1,3.2.0,CONNACK as first server packet,unlinked,,
+mqtt311,MQTT-3.2.2-1,3.2.2,No prior session flag with clean session,related,,mqtt-022
+mqtt311,MQTT-3.2.2-2,3.2.2,Session Present for persisted state,unlinked,,
+mqtt311,MQTT-3.2.2-3,3.2.2,No prior session flag when state absent,related,,mqtt-022
+mqtt311,MQTT-3.2.2-4,3.2.2,Session Present on refusal,unlinked,,
+mqtt311,MQTT-3.2.2-5,3.2.2,Close after refusal response,unlinked,,
+mqtt311,MQTT-3.2.2-6,3.2.2,Failure without a matching return code,unlinked,,
+mqtt311,MQTT-3.3.1-1,3.3.1,DUP flag when retrying PUBLISH,unlinked,,
+mqtt311,MQTT-3.3.1-10,3.3.1,Deleting retained state with empty payload,related,,mqtt-035
+mqtt311,MQTT-3.3.1-11,3.3.1,No storage for empty retained publication,related,,mqtt-035
+mqtt311,MQTT-3.3.1-12,3.3.1,Leave retained state unchanged on ordinary publication,unlinked,,
+mqtt311,MQTT-3.3.1-2,3.3.1,No DUP flag for QoS 0,unlinked,,
+mqtt311,MQTT-3.3.1-3,3.3.1,Independent DUP handling when forwarding,unlinked,,
+mqtt311,MQTT-3.3.1-4,3.3.1,Invalid QoS bit pair,unlinked,,
+mqtt311,MQTT-3.3.1-5,3.3.1,Retained publication storage,unlinked,,
+mqtt311,MQTT-3.3.1-6,3.3.1,Last retained value on subscription,related,,app-014
+mqtt311,MQTT-3.3.1-7,3.3.1,Retained QoS 0 replacement,unlinked,,
+mqtt311,MQTT-3.3.1-8,3.3.1,Retain flag on subscription replay,unlinked,,
+mqtt311,MQTT-3.3.1-9,3.3.1,Retain flag on live delivery,unlinked,,
+mqtt311,MQTT-3.3.2-1,3.3.2,Topic name position in PUBLISH,unlinked,,
+mqtt311,MQTT-3.3.2-2,3.3.2,Wildcards prohibited in topic names,unlinked,,
+mqtt311,MQTT-3.3.2-3,3.3.2,Delivered topic matches the subscription,unlinked,,
+mqtt311,MQTT-3.3.4-1,3.3.4,Acknowledgement according to publication QoS,unlinked,,
+mqtt311,MQTT-3.3.5-1,3.3.5,Delivery QoS for overlapping subscriptions,related,,mqtt-016
+mqtt311,MQTT-3.3.5-2,3.3.5,Unauthorized publication handling,unlinked,,
+mqtt311,MQTT-3.6.1-1,3.6.1,PUBREL fixed flags,unlinked,,
+mqtt311,MQTT-3.8.1-1,3.8.1,SUBSCRIBE fixed flags,unlinked,,
+mqtt311,MQTT-3.8.3-1,3.8.3,Filter UTF-8 validity,unlinked,,
+mqtt311,MQTT-3.8.3-2,3.8.3,Response when wildcards unsupported,unlinked,,
+mqtt311,MQTT-3.8.3-3,3.8.3,Nonempty subscription list,unlinked,,
+mqtt311,MQTT-3.8.4-1,3.8.4,SUBACK in response to SUBSCRIBE,unlinked,,
+mqtt311,MQTT-3.8.4-2,3.8.4,SUBACK identifier echo,related,,mqtt-106
+mqtt311,MQTT-3.8.4-3,3.8.4,Replacement of identical subscription,related,,mqtt-087
+mqtt311,MQTT-3.8.4-4,3.8.4,Processing multiple filters,unlinked,,
+mqtt311,MQTT-3.8.4-5,3.8.4,One acknowledgement code per filter,related,,mqtt-105
+mqtt311,MQTT-3.8.4-6,3.8.4,Delivery at granted QoS or lower,related,,mqtt-088 mqtt-089 mqtt-090 mqtt-102 mqtt-103
+mqtt311,MQTT-3.9.3-1,3.9.3,SUBACK return code order,unlinked,,
+mqtt311,MQTT-3.9.3-2,3.9.3,Allowed SUBACK return codes,unlinked,,
+mqtt311,MQTT-4.1.0-1,4.1.0,State retained throughout the session,unlinked,,
+mqtt311,MQTT-4.1.0-2,4.1.0,Session lasts through the connection,unlinked,,
+mqtt311,MQTT-4.3.1-1,4.3.1,QoS 0 sender behavior,unlinked,,
+mqtt311,MQTT-4.3.2-1,4.3.2,QoS 1 sender state and identifier,unlinked,,
+mqtt311,MQTT-4.3.2-2,4.3.2,QoS 1 receiver acknowledgement,related,,mqtt-031
+mqtt311,MQTT-4.3.3-1,4.3.3,QoS 2 sender exchange,related,,mqtt-005 mqtt-032 mqtt-033
+mqtt311,MQTT-4.3.3-2,4.3.3,QoS 2 receiver exchange and duplicates,example,mqtt-061,mqtt-021 mqtt-032 mqtt-034 mqtt-046 mqtt-049
+mqtt311,MQTT-4.4.0-1,4.4.0,Reconnection retransmissions with persistent state,related,,mqtt-019 mqtt-025 mqtt-033
+mqtt311,MQTT-4.5.0-1,4.5.0,Server delivery obligations on taking ownership,unlinked,,
+mqtt311,MQTT-4.5.0-2,4.5.0,Client acknowledgement duties,unlinked,,
+mqtt311,MQTT-4.6.0-1,4.6.0,PUBLISH retransmission order,related,,mqtt-005
+mqtt311,MQTT-4.6.0-2,4.6.0,PUBACK ordering,unlinked,,
+mqtt311,MQTT-4.6.0-3,4.6.0,PUBREC ordering,unlinked,,
+mqtt311,MQTT-4.6.0-4,4.6.0,PUBREL ordering,unlinked,,
+mqtt311,MQTT-4.6.0-5,4.6.0,Topics ordered by default,unlinked,,
+mqtt311,MQTT-4.6.0-6,4.6.0,Server delivery order on ordered topics,example,mqtt-037,
+mqtt311,MQTT-4.7.1-1,4.7.1,Wildcard restriction to filters,unlinked,,
+mqtt311,MQTT-4.7.1-2,4.7.1,Multi-level wildcard placement,unlinked,,
+mqtt311,MQTT-4.7.1-3,4.7.1,Single-level wildcard placement,unlinked,,
+mqtt311,MQTT-4.7.2-1,4.7.2,Leading wildcard and dollar-prefixed names,related,,mqtt-016
+mqtt311,MQTT-4.7.3-1,4.7.3,Minimum topic and filter length,unlinked,,
+mqtt311,MQTT-4.7.3-2,4.7.3,Null exclusion from topics and filters,unlinked,,
+mqtt311,MQTT-4.7.3-3,4.7.3,UTF-8 byte limit on topics and filters,unlinked,,
+mqtt311,MQTT-4.7.3-4,4.7.3,No normalization during matching,unlinked,,
+mqtt311,MQTT-4.8.0-1,4.8.0,Handling protocol violations,related,,mqtt-102 mqtt-105 mqtt-106
+mqtt311,MQTT-4.8.0-2,4.8.0,Handling transient failures,unlinked,,
+mqtt311,MQTT-6.0.0-1,6.0.0,WebSocket binary frame type,outside,,
+mqtt311,MQTT-6.0.0-2,6.0.0,Packet boundaries across WebSocket frames,outside,,
+mqtt311,MQTT-6.0.0-3,6.0.0,WebSocket client subprotocol offer,outside,,
+mqtt311,MQTT-6.0.0-4,6.0.0,WebSocket server subprotocol selection,outside,,
+mqtt311,MQTT-7.0.0-1,7.0.0,Combined client and server roles,unlinked,,
+mqtt311,MQTT-7.0.0-2,7.0.0,No dependency on extra protocol extensions,unlinked,,
+mqtt311,MQTT-7.1.1-1,7.1.1,Server transport support,unlinked,,
+mqtt311,MQTT-7.1.2-1,7.1.2,Client transport support,unlinked,,
+mqtt-sn-v1.2,MQTTSN12-CLIENT-PUBLISH,6.6,"Client publication, acknowledgements and retries",example,mqtt-061 mqtt-077 mqtt-078,mqtt-050 mqtt-066 mqtt-067 mqtt-079 mqtt-080 mqtt-081 mqtt-082 mqtt-083 mqtt-088 mqtt-089 mqtt-090
+mqtt-sn-v1.2,MQTTSN12-CONNECT,"5.4.4–5.4.5, 6.2",CONNECT and CONNACK fields,related,,mqtt-041 mqtt-042 mqtt-043 mqtt-044 mqtt-045 mqtt-051 mqtt-052 mqtt-056 mqtt-072 mqtt-073 mqtt-110 mqtt-119 mqtt-120
+mqtt-sn-v1.2,MQTTSN12-CONNECTIONLESS,"6.8, 7.1",Connectionless publication with QoS −1,related,,app-008 mqtt-076
+mqtt-sn-v1.2,MQTTSN12-DISCONNECT,"5.4.21, 6.12",Disconnect and duration handling,example,mqtt-091,mqtt-011 mqtt-012 mqtt-048 mqtt-065 mqtt-095
+mqtt-sn-v1.2,MQTTSN12-DISCOVERY,6.1,Discovery and gateway selection,related,,mqtt-053 mqtt-054 mqtt-055 mqtt-057
+mqtt-sn-v1.2,MQTTSN12-DISCOVERY-WIRE,5.4.1–5.4.3,Gateway discovery messages,related,,mqtt-053 mqtt-054
+mqtt-sn-v1.2,MQTTSN12-FIELDS,5.3.1–5.3.14,"Field sizes, identifiers and flags",example,mqtt-059,mqtt-014 mqtt-041 mqtt-042 mqtt-043 mqtt-044 mqtt-045 mqtt-048 mqtt-063 mqtt-071 mqtt-072 mqtt-077 mqtt-082 mqtt-101 mqtt-107
+mqtt-sn-v1.2,MQTTSN12-GATEWAY-PUBLISH,6.10,Gateway registration before publication,example,mqtt-085 mqtt-086,mqtt-049 mqtt-059 mqtt-060 mqtt-062 mqtt-063 mqtt-064 mqtt-066 mqtt-067 mqtt-088 mqtt-089 mqtt-090
+mqtt-sn-v1.2,MQTTSN12-LIVENESS,6.11,Client and gateway liveness,example,mqtt-058,mqtt-057 mqtt-068
+mqtt-sn-v1.2,MQTTSN12-PING-WIRE,5.4.19–5.4.20,Ping request and reply formats,related,,mqtt-058 mqtt-074 mqtt-120
+mqtt-sn-v1.2,MQTTSN12-PUBLISH-WIRE,5.4.12–5.4.14,Publication and acknowledgement fields,example,mqtt-059 mqtt-061 mqtt-078 mqtt-097,mqtt-010 mqtt-049 mqtt-060 mqtt-075 mqtt-077 mqtt-080 mqtt-091 mqtt-098 mqtt-101 mqtt-109
+mqtt-sn-v1.2,MQTTSN12-RECOMMENDATIONS,7.2–7.3,Recommended timer values and topic allocation,related,,mqtt-006 mqtt-014 mqtt-069 mqtt-070 mqtt-099 mqtt-108
+mqtt-sn-v1.2,MQTTSN12-REGISTER,"5.4.10–5.4.11, 6.5",Registering a topic and matching the reply,related,,mqtt-006 mqtt-071 mqtt-083 mqtt-086 mqtt-108 mqtt-109
+mqtt-sn-v1.2,MQTTSN12-RETRY,6.13,Client retransmission timer and retry limit,example,mqtt-012 mqtt-052 mqtt-077 mqtt-078 mqtt-115,mqtt-011 mqtt-057 mqtt-065 mqtt-101 mqtt-107
+mqtt-sn-v1.2,MQTTSN12-SESSION,6.3,Session and Will lifetime,related,,mqtt-048 mqtt-091 mqtt-113 mqtt-116 mqtt-117 mqtt-118
+mqtt-sn-v1.2,MQTTSN12-SLEEP,6.14,Sleep transitions and buffered traffic,example,mqtt-074 mqtt-092 mqtt-097 mqtt-098,mqtt-069 mqtt-070 mqtt-084 mqtt-093 mqtt-094 mqtt-095 mqtt-096 mqtt-099 mqtt-100 mqtt-113 mqtt-116 mqtt-117
+mqtt-sn-v1.2,MQTTSN12-SUBSCRIBE,"5.4.15–5.4.18, 6.9",Subscription request and reply correlation,related,,mqtt-086 mqtt-087 mqtt-103 mqtt-104 mqtt-107 mqtt-111
+mqtt-sn-v1.2,MQTTSN12-TOPIC-KINDS,6.7,"Normal, predefined and short topics",example,mqtt-075 mqtt-082,mqtt-063
+mqtt-sn-v1.2,MQTTSN12-WILL-SETUP,"5.4.6–5.4.9, 6.2",Will negotiation,example,mqtt-114,mqtt-112 mqtt-115 mqtt-119
+mqtt-sn-v1.2,MQTTSN12-WILL-UPDATE,"5.4.22–5.4.25, 6.4",Changing a Will after connection,example,mqtt-114 mqtt-115,mqtt-112 mqtt-116 mqtt-118
+mqtt-sn-v1.2,MQTTSN12-WIRE,5.1–5.3,Message length encoding,related,,mqtt-010 mqtt-071 mqtt-120
+rfc4944,RFC4944-ADDR-1,6,Stateless autoconfiguration uses a 64-bit prefix,unlinked,,
+rfc4944,RFC4944-DISPATCH-1,5,"Stacked headers follow the prescribed mesh, broadcast, fragmentation order",unlinked,,
+rfc4944,RFC4944-DISPATCH-2,5,Encapsulation header and dispatch for protocol datagrams,example,lowpan-053 lowpan-100 lowpan-113,lowpan-074
+rfc4944,RFC4944-FRAG-1,5.3,"Oversized datagrams use fragmentation, with eight-octet alignment except for the last fragment",example,lowpan-017 lowpan-037,lowpan-068 lowpan-070 lowpan-076 lowpan-088 lowpan-100 lowpan-111 lowpan-113
+rfc4944,RFC4944-FRAG-2,5.3,Subsequent fragments carry the subsequent-fragment header,related,,lowpan-017 lowpan-068 lowpan-070 lowpan-108
+rfc4944,RFC4944-FRAG-3,5.3,The fragment datagram size describes the uncompressed IP packet,example,lowpan-017,lowpan-037
+rfc4944,RFC4944-FRAG-4,5.3,"All fragments share a tag, incremented for successive datagrams with wrap at 65535",related,,lowpan-017 lowpan-021 lowpan-035
+rfc4944,RFC4944-FRAG-5,5.3,Subsequent-fragment offsets count eight-octet units from the start of the datagram,example,lowpan-017,lowpan-037
+rfc4944,RFC4944-LEGACY-1,10.3.1,Legacy HC1 carries Hop Limit after the encoding fields,unlinked,,
+rfc4944,RFC4944-LINK-1,2,IPv6 packets use IEEE 802.15.4 data frames,related,,lowpan-017 lowpan-068 lowpan-076 lowpan-100 lowpan-113
+rfc4944,RFC4944-LINK-2,3,Multicast broadcast frames carry the destination PAN identifier,example,lowpan-017,
+rfc4944,RFC4944-LINK-3,3,Multicast broadcast frames use short destination address 0xffff,example,lowpan-017,lowpan-099 lowpan-112 lowpan-115
+rfc4944,RFC4944-MESH-1,5.2,The V bit identifies the originator address width,example,lowpan-041,
+rfc4944,RFC4944-MESH-2,5.2,The F bit identifies the final destination address width,example,lowpan-041,
+rfc4944,RFC4944-MESH-3,5.2,Each forwarder decrements Hops Left and stops forwarding at zero,example,lowpan-015,
+rfc4944,RFC4944-MESH-4,11,Transmission through a mesh forwarder includes originator and ultimate destination addresses,example,lowpan-015,lowpan-041
+rfc4944,RFC4944-MTU-1,4,The IPv6 link MTU is 1280 octets,example,lowpan-066 lowpan-068 lowpan-070 lowpan-076 lowpan-087,lowpan-088 lowpan-111
+rfc4944,RFC4944-REASM-1,5.3,"Reassembly identifies a datagram by source, destination, size and tag",example,lowpan-018,
+rfc4944,RFC4944-REASM-2,5.3,An overlapping fragment with a different size or offset discards accumulated fragments,related,,lowpan-019 lowpan-046
+rfc4944,RFC4944-REASM-3,5.3,"Incomplete reassembly is discarded on timeout, with a maximum timeout of 60 seconds",example,lowpan-108,lowpan-019 lowpan-046
+rfc6282,RFC6282-ADDR-1,3.2.2,IID bits that do not match the link-layer mapping cannot be elided,unlinked,,
+rfc6282,RFC6282-ADDR-2,3.1.1,"Stateless unicast SAM/DAM selects 128, 64, 16 or zero inline address bits",example,lowpan-039 lowpan-071,
+rfc6282,RFC6282-ADDR-3,3.1.1,Stateful destination address combinations include reserved selectors,unlinked,,
+rfc6282,RFC6282-DISPATCH-1,5,LOWPAN_IPHC preempts the old ESC value and reserves 0x40 as its replacement,unlinked,,
+rfc6282,RFC6282-FRAG-1,2,A header that does not fit in the first RFC 4944 fragment is not compressed,example,lowpan-009,
+rfc6282,RFC6282-IPHC-1,3.1.1,"HLIM selects an inline value or the constants 1, 64 and 255",example,iphc-inline lowpan-071 lowpan-076,lowpan-038
+rfc6282,RFC6282-IPHC-2,3.1.1,CID zero omits the extension and uses context zero for context-based compression,example,lowpan-051,lowpan-039
+rfc6282,RFC6282-IPHC-3,3.1.1,CID one places an extension octet immediately after DAM,example,lowpan-039 lowpan-051 lowpan-071,
+rfc6282,RFC6282-IPHC-4,3.1.1,SAC one and SAM zero encode the unspecified source address,example,lowpan-071,
+rfc6282,RFC6282-IPHC-5,3.2,IPv6 Payload Length is elided and reconstructed from lower-layer information,example,lowpan-071,lowpan-038
+rfc6282,RFC6282-LEGACY-1,2,New implementations should not transmit RFC 4944 HC1-compressed packets,unlinked,,
+rfc6282,RFC6282-MCAST-1,3.1.1,Stateless eight-bit multicast compression reconstructs ff02::00XX,related,,lowpan-071
+rfc6282,RFC6282-MCAST-2,3.1.1,"Stateless multicast DAM selects literal, 48-bit, 32-bit or 8-bit forms",example,lowpan-071,
+rfc6282,RFC6282-NH-1,3.1.1,NH selects inline Next Header or a LOWPAN_NHC encoding,example,lowpan-071,lowpan-009 lowpan-044
+rfc6282,RFC6282-NHC-1,4.2,Decompressed extension headers are padded to a multiple of eight octets,example,lowpan-044,
+rfc6282,RFC6282-NHC-2,4.2,Extension headers exceeding 255 octets after the compressed Length field cannot use LOWPAN_NHC,example,lowpan-036,lowpan-044
+rfc6282,RFC6282-NHC-3,4.2,"An encapsulated IPv6 header uses EID seven, NH zero and LOWPAN_IPHC",example,lowpan-009 lowpan-044,lowpan-036
+rfc6282,RFC6282-TF-1,3.1.1,"TF selects four, three, one or zero inline octets for ECN/DSCP and Flow Label",example,lowpan-038 lowpan-071,
+rfc6282,RFC6282-UDP-1,4.3.2,Checksum elision requires upper-layer authorization under an allowed integrity case,unlinked,,
+rfc6282,RFC6282-UDP-2,4.3.2,The compressor verifies the UDP checksum with additional integrity protection in place and drops failures,unlinked,,
+rfc6282,RFC6282-UDP-3,4.3.2,The decompressor restores an elided checksum and rejects missing or failed additional integrity protection,unlinked,,
+rfc6282,RFC6282-UDP-4,4.3.3,UDP port mode zero carries both ports in full,related,,lowpan-052
+rfc6282,RFC6282-UDP-5,4.3.3,UDP port mode one elides the destination port high byte 0xf0,related,,lowpan-052
+rfc6282,RFC6282-UDP-6,4.3.3,UDP port mode two elides the source port high byte 0xf0,related,,lowpan-052
+rfc6282,RFC6282-UDP-7,4.3.3,UDP port mode three elides the common 0xf0b prefix of both ports,example,lowpan-044,lowpan-052
+rfc6282,RFC6282-UDP-8,4.3.3,UDP Length is elided and inferred from lower layers,related,,lowpan-052
+rfc6690,RFC6690-CORE-1,"1.2, 4",Discovery response and link format,related,,radio-052
+rfc6690,RFC6690-CORE-2,4.1,Filtering the discovery resource,related,,radio-052
+rfc6690,RFC6690-CORE-3,"2, 6",Advertising observable resources,unlinked,,
+rfc6775,RFC6775-ABRO-1,8.1.1,Border routers using multihop distribution include ABRO and increment its version on information changes,related,,lowpan-003
+rfc6775,RFC6775-ABRO-2,8.1.3,Routers using RA-based multihop distribution silently ignore advertisements without ABRO,unlinked,,
+rfc6775,RFC6775-ARO-1,"4.1, 6",An ARO registration includes SLLAO and registers the NS source address,unlinked,,
+rfc6775,RFC6775-ARO-2,6.5,A base ARO request with invalid Length or nonzero Status is silently ignored,unlinked,,
+rfc6775,RFC6775-ARO-3,6.5,An ARO without SLLAO or with an unspecified NS source is ignored,unlinked,,
+rfc6775,RFC6775-ARO-4,"6.5.1, 5.2",Conflicting EUI-64 ownership returns duplicate status without modifying the cache,example,lowpan-023,lowpan-001 lowpan-002 lowpan-028
+rfc6775,RFC6775-ARO-5,"6.5.2, 5.5–5.6",Base registration errors use the EUI-64-derived link-local destination,example,lowpan-023,
+rfc6775,RFC6775-ARO-6,6.5.3,A full cache returns status two when registration requires a new entry,example,lowpan-023,
+rfc6775,RFC6775-ARO-7,6.5.3,Zero registration lifetime deletes the existing neighbor entry and elicits an NA,example,lowpan-016 lowpan-023,lowpan-001
+rfc6775,RFC6775-ARO-8,6.5.3,Expired registration removes the neighbor entry,example,lowpan-016 lowpan-023,lowpan-027
+rfc6775,RFC6775-CTX-1,4.2,A 6CO context longer than 64 bits has option Length three,example,lowpan-003,
+rfc6775,RFC6775-CTX-2,4.2,A context with C clear is unavailable for compression but should remain usable for decompression,related,,lowpan-003
+rfc6775,RFC6775-CTX-3,4.2,A zero Valid Lifetime removes a context immediately,related,,lowpan-003
+rfc6775,RFC6775-CTX-4,7.2,Multiple border routers use consistent context information and CIDs,unlinked,,
+rfc6775,RFC6775-HOST-1,5.1,Hosts do not multicast Neighbor Solicitations,unlinked,,
+rfc6775,RFC6775-HOST-2,5.3,Router Solicitations include SLLAO and use a specified source address,unlinked,,
+rfc6775,RFC6775-HOST-3,5.4,Hosts ignore Prefix Information Options with the on-link flag set,unlinked,,
+rfc6775,RFC6775-HOST-4,5.5.1,Registration NS messages include SLLAO and cannot use the unspecified source address,unlinked,,
+rfc6775,RFC6775-HOST-5,5.5.3,A duplicate-address result stops use of the address and removes other registrations,unlinked,,
+rfc6775,RFC6775-ROUTER-1,6.1,Routers do not advertise the on-link flag in PIOs,example,lowpan-029,
+rfc6775,RFC6775-ROUTER-2,6.3,An RS SLLAO cannot overwrite an existing neighbor entry,unlinked,,
+rfc6775,RFC6775-ROUTER-3,6.3,Router Advertisements include the router's SLLAO,example,lowpan-029,
+rfc7252,RFC7252-CC-1,4.7,Outstanding exchanges per peer,related,,radio-054
+rfc7252,RFC7252-CON-1,4.2,Stable Message ID and exponential backoff,example,radio-053,
+rfc7252,RFC7252-CON-2,4.2,ACK and RST identifiers,example,radio-058 radio-062,radio-057 radio-066
+rfc7252,RFC7252-COND-1,"5.10.6.2, 5.10.8, 5.10.4",Conditional requests,example,radio-061,
+rfc7252,RFC7252-DTLS-1,"6.2, 9.1, 12.6",Secure URI scheme and port,related,,radio-089 radio-090
+rfc7252,RFC7252-DTLS-2,9.1,Multicast limits over DTLS,unlinked,,
+rfc7252,RFC7252-DTLS-3,"9.1.1, 9.1.2",Interaction identity across DTLS sessions,example,radio-094,radio-092 radio-093
+rfc7252,RFC7252-DUP-1,4.5,Duplicate handling,example,radio-056 radio-060,
+rfc7252,RFC7252-ERR-1,"4.2, 4.3",Response to message format errors,example,radio-057,radio-058
+rfc7252,RFC7252-FMT-1,3,Fixed header layout,related,,radio-059
+rfc7252,RFC7252-FMT-2,3,Reserved token lengths,example,radio-057,
+rfc7252,RFC7252-FMT-3,3.1,Option order and extended delta and length fields,related,,radio-059
+rfc7252,RFC7252-FMT-4,3.1,Reserved option field values,example,radio-057,
+rfc7252,RFC7252-FMT-5,3,Payload marker placement,example,radio-057,radio-059
+rfc7252,RFC7252-FMT-6,3,Short headers and unknown versions,example,radio-057,
+rfc7252,RFC7252-FMT-7,4.1,Empty message length,example,radio-058,
+rfc7252,RFC7252-FMT-8,3,Reserved code classes,example,radio-057,
+rfc7252,RFC7252-MATCH-1,"5.3.1, 5.3.2",Token and endpoint correlation,example,radio-064,radio-065
+rfc7252,RFC7252-METH-1,5.8,Method and response semantics,example,radio-091,radio-063
+rfc7252,RFC7252-NON-1,"4.3, 5.2.3",Non-confirmable delivery,related,,radio-060
+rfc7252,RFC7252-OPT-1,5.4.1,Critical and elective option handling,example,coap-overlong-tag radio-057 radio-061,
+rfc7252,RFC7252-PIGGY-1,5.2.1,Piggybacked reply,unlinked,,
+rfc7252,RFC7252-PING-1,4.2,Reset on empty confirmable message,unlinked,,
+rfc7252,RFC7252-PROXY-1,5.10.2,Proxy rejection,unlinked,,
+rfc7252,RFC7252-SEP-1,5.2.2,Separate reply after empty acknowledgement,example,radio-066,
+rfc7252,RFC7252-URI-1,"5.10.1, 5.10.7",URI component options,example,radio-061,radio-059
+rfc7641,RFC7641-CANCEL-1,"3.6, 4.2, 4.3.1",Cancellation and termination,example,radio-067,radio-068 radio-069
+rfc7641,RFC7641-FRESH-1,3.3.1,Freshness and recommended jitter before refreshing,example,radio-070,
+rfc7641,RFC7641-NOTIFY-1,"3.2, 4.2",Notification on change,related,,radio-071 radio-095
+rfc7641,RFC7641-ORDER-1,3.4,Serial number comparison and time fallback,example,radio-073,
+rfc7641,RFC7641-REG-1,"3.1, 4.1",Observation registration,related,,radio-072
+rfc7641,RFC7641-REG-2,4.1,Repeated registration,unlinked,,
+rfc7641,RFC7641-SUPER-1,"4.5.2, 4.5",Superseding a pending notification,unlinked,,
+rfc7959,RFC7959-B1-1,"2.3, 2.5",Sequential Block1 upload,example,coap-size-estimate radio-074 radio-079 radio-083,radio-075 radio-084 radio-097 radio-098
+rfc7959,RFC7959-B2-1,"2.4, 4",Sequential Block2 download,example,radio-076,radio-077 radio-097
+rfc7959,RFC7959-COMB-1,"2.7, 3.3",Block1 request with Block2 response,unlinked,,
+rfc7959,RFC7959-ERR-1,"2.4, 2.5, 2.9",Incomplete and excessive uploads,example,radio-079,radio-078
+rfc7959,RFC7959-NEG-1,"2.2, 2.5",Block size reduction and byte offsets,related,,radio-080
+rfc7959,RFC7959-OBS-1,"2.6, 3.4",Observation of a blockwise resource,example,radio-081,radio-082
+rfc7959,RFC7959-OPT-1,2.2,"Encoding NUM, M and SZX",unlinked,,
+rfc8025,RFC8025-NALP-1,4,NALP is defined only for the first octet of the packet,unlinked,,
+rfc8025,RFC8025-ORDER-1,4,Mesh headers precede the first page-one paging dispatch,example,lowpan-025,lowpan-045
+rfc8025,RFC8025-ORDER-2,4,RFC 4944 fragmentation headers precede the first page-one paging dispatch,example,lowpan-025,lowpan-045
+rfc8025,RFC8025-PAGE-1,3,Paging dispatch uses 1111 followed by the four-bit page number,example,lowpan-045,
+rfc8025,RFC8025-PAGE-2,3,Each packet starts in the default page-zero parsing context,unlinked,,
+rfc8025,RFC8025-PAGE-3,3,A selected page stays active until another paging dispatch,unlinked,,
+rfc8025,RFC8025-PAGE-4,4,Page one retains the LOWPAN_IPHC encodings from page zero,example,lowpan-025,lowpan-045
+rfc8066,RFC8066-ESC-1,3,The ESC dispatch octet is 0x40,example,lowpan-045,
+rfc8066,RFC8066-ESC-2,3,The octet immediately after ESC identifies the extension type,example,lowpan-045,lowpan-025
+rfc8066,RFC8066-ESC-3,3,Extensions cannot redefine existing ESC extension codes,unlinked,,
+rfc8066,RFC8066-ESC-4,3,An extension does not change existing dispatch semantics,unlinked,,
+rfc8066,RFC8066-ESC-5,3.1,Processing an unknown EET drops the packet,example,lowpan-025,
+rfc8066,RFC8066-ESC-6,3.1,A router should forward an EET-bearing packet when it does not process unknown extension octets,example,lowpan-025,
+rfc8066,RFC8066-ORDER-1,3.2,ESC dispatches precede LOWPAN_IPHC,unlinked,,
+rfc8200,RFC8200-CKSUM-1,8.1,The UDP checksum is mandatory over IPv6. A zero checksum is discarded,unlinked,,
+rfc8200,RFC8200-CKSUM-2,8.1,The ICMPv6 checksum covers a pseudo-header,related,,lowpan-004 lowpan-034
+rfc8200,RFC8200-DLV-1,4,The destination demultiplexes on the next header field to the upper-layer header,unlinked,,
+rfc8200,RFC8200-EXT-1,4,"Nodes en route do not process, insert, or delete extension headers",unlinked,,
+rfc8200,RFC8200-EXT-2,4,The destination processes extension headers strictly in order,unlinked,,
+rfc8200,RFC8200-EXT-3,4,An unrecognized next header should discard the packet with Parameter Problem code 1,unlinked,,
+rfc8200,RFC8200-FRAG-1,4.5,Only source nodes fragment. Routers do not,unlinked,,
+rfc8200,RFC8200-FRAG-2,4.5,The identification differs from any recent fragmented packet of the same source and destination,unlinked,,
+rfc8200,RFC8200-FRAG-3,4.5,Fragments fit the path MTU. Each but the last is a multiple of 8 octets,example,lowpan-088,lowpan-111
+rfc8200,RFC8200-FRAG-4,4.5,"First fragment with offset zero, M set and the upper-layer header",unlinked,,
+rfc8200,RFC8200-FRAG-5,4.5,"Subsequent fragment offsets, identification and final M bit",unlinked,,
+rfc8200,RFC8200-FRAG-6,4.5,Fragments of one packet do not overlap,unlinked,,
+rfc8200,RFC8200-HDR-1,3,The version field is 6,related,,lowpan-074
+rfc8200,RFC8200-HDR-2,3,"The payload length counts everything after the IPv6 header, extension headers included",related,,lowpan-074
+rfc8200,RFC8200-HDR-3,3,The next header field names the header that follows,unlinked,,
+rfc8200,RFC8200-HDR-4,3,The source and destination fields carry the originator and the intended recipient,related,,lowpan-095
+rfc8200,RFC8200-HL-1,3,Each forwarding node decrements the hop limit by 1,example,lowpan-095 lowpan-111,lowpan-107
+rfc8200,RFC8200-HL-2,3,A forwarding node discards a packet whose hop limit was zero or reaches zero,unlinked,,
+rfc8200,RFC8200-HL-3,3,The destination should not discard a packet for a hop limit of zero,unlinked,,
+rfc8200,RFC8200-MTU-1,5,Every link has an MTU of at least 1280 octets,related,,lowpan-066 lowpan-068 lowpan-070 lowpan-088 lowpan-111
+rfc8200,RFC8200-MTU-2,5,A node accepts packets as large as the MTU of each attached link,related,,lowpan-068 lowpan-070 lowpan-088 lowpan-111
+rfc8200,RFC8200-MTU-3,5,"A node should discover the path MTU, or send no more than 1280 octets",unlinked,,
+rfc8200,RFC8200-MTU-4,5,A node accepts a fragmented packet that reassembles to 1500 octets,unlinked,,
+rfc8200,RFC8200-MTU-5,5,Fragmented packets above 1500 octets should not be sent without assurance,unlinked,,
+rfc8200,RFC8200-REASM-1,4.5,"A packet is reassembled only from fragments with the same source, destination, and identification",unlinked,,
+rfc8200,RFC8200-REASM-2,4.5,"Reassembly order, Fragment header removal and final payload length",unlinked,,
+rfc8200,RFC8200-REASM-3,4.5,Reassembly is abandoned after 60 seconds. Time Exceeded code 1 if the first fragment arrived,unlinked,,
+rfc8200,RFC8200-REASM-4,4.5,"A non-final fragment whose length is not a multiple of 8 is discarded, with Parameter Problem code 0",unlinked,,
+rfc8200,RFC8200-REASM-5,4.5,Overlapping fragments abandon the reassembly,unlinked,,
+rfc8200,RFC8200-REASM-6,4.5,A fragment with offset 0 and M = 0 is processed as a whole packet,unlinked,,
+rfc8200,RFC8200-REASM-7,4.5,A first fragment without the upper-layer header should be discarded with Parameter Problem code 3,unlinked,,
+rfc8200,RFC8200-REASM-8,4.5,"A fragment that would push the reassembled length past 65,535 is discarded, with Parameter Problem code 0",unlinked,,
+rfc8446,RFC8446-ALERT,6,Closure and fatal error distinctions,example,dtls-095 dtls-110 dtls-120 dtls-164 dtls-220 dtls-330,dtls-161 dtls-169 dtls-244 dtls-271 dtls-296
+rfc8446,RFC8446-MESSAGES,4,"Handshake bodies, extension vectors and ordering",example,dtls-107 dtls-109 dtls-120 dtls-158 dtls-164 dtls-182 dtls-183 dtls-239 dtls-272 dtls-285,dtls-240 dtls-279 dtls-292
+rfc8446,RFC8446-NEGOTIATION,4.1,Offered parameters and compatible selections,example,dtls-334 dtls-335 dtls-348 dtls-351,dtls-147 dtls-239 dtls-240 dtls-243 dtls-300 dtls-312 dtls-323 dtls-324 dtls-332 dtls-339 dtls-340 dtls-341 dtls-342 dtls-345 dtls-347 dtls-349
+rfc8446,RFC8446-PROTECTION,5.2,"Inner type, padding, tag and usage limits",related,,dtls-197 dtls-217 dtls-308
+rfc8446,RFC8446-RETRY,4.1.4,One combined HelloRetryRequest,example,dtls-138 dtls-141 dtls-321,dtls-150 dtls-167 dtls-220
+rfc8446,RFC8446-UPDATE,4.6.3,KeyUpdate request/response flags,example,dtls-209 dtls-269 dtls-328,dtls-338
+rfc8505,RFC8505-ADDR-1,5.5,An NS with EARO is a registration only when it also includes SLLAO,unlinked,,
+rfc8505,RFC8505-ADDR-2,5.5,Extended registration identifies the registered address in the NS and NA Target Address,example,lowpan-007,lowpan-006
+rfc8505,RFC8505-ADDR-3,5.6,The registration source is a link-local address already registered or being registered,related,,lowpan-006
+rfc8505,RFC8505-ADDR-4,5.6,"Without an existing registered address, the first registration uses a link-local address as source and target",unlinked,,
+rfc8505,RFC8505-CAP-1,4.3,An updated router signals EARO support with the 6CIO E flag,unlinked,,
+rfc8505,RFC8505-COMPAT-1,6,A node uses base-compatible behavior until the router is known to support the extension,unlinked,,
+rfc8505,RFC8505-COMPAT-2,6,An updated router answers both ARO and EARO requests with EARO,unlinked,,
+rfc8505,RFC8505-COMPAT-3,6.1,"Capability options accompany discovery unless already known, and an RS with 6CIO always elicits RA with 6CIO",unlinked,,
+rfc8505,RFC8505-COMPAT-4,6.2,An updated router accepts a valid base-only host registration and uses base DAR/DAC messages,unlinked,,
+rfc8505,RFC8505-COMPAT-5,6.3,Registration to a base-only router uses a 64-bit ROVR,unlinked,,
+rfc8505,RFC8505-EARO-1,5.1,An EARO carries a TID with T set,example,lowpan-007,lowpan-005 lowpan-006 lowpan-050
+rfc8505,RFC8505-EARO-2,5.1,A host-only registering node sets R to request reachability services,unlinked,,
+rfc8505,RFC8505-EARO-3,5.1,EARO is backward compatible with ARO only when option Length is two,unlinked,,
+rfc8505,RFC8505-ROVR-1,5.3,ROVR is scoped to one IPv6 address and cannot correlate different addresses,related,,lowpan-050
+rfc8505,RFC8505-ROVR-2,5.3,Recognized different ROVR namespaces remain distinct even when values match,unlinked,,
+rfc8505,RFC8505-ROVR-3,5.3,ROVR cannot be the registering-node key or registration index,unlinked,,
+rfc8505,RFC8505-STATE-1,5.7,Renewal is reported by the router to the border router,related,,lowpan-008
+rfc8505,RFC8505-TID-1,5.2,Each re-registration increments the transaction identifier,related,,lowpan-005 lowpan-006 lowpan-008
+rfc8505,RFC8505-TID-2,5.2,Parallel registrations of the same transaction use the same TID,related,,lowpan-006
+rfc8930,RFC8930-FWD-1,5,First-fragment forwarding and state creation are atomic,related,,lowpan-010 lowpan-012
+rfc8930,RFC8930-FWD-2,5,Each forwarding hop rewrites the tag using its own namespace,related,,lowpan-010 lowpan-011
+rfc8930,RFC8930-FWD-3,5,Later fragments use source-address and tag state. Missing state causes a drop,unlinked,,
+rfc8930,RFC8930-FWD-4,5,The first fragment is transmitted before later fragments,related,,lowpan-010
+rfc8930,RFC8930-GAP-1,5,Consecutive fragments are separated to allow progress beyond the next hop and interference domain,related,,lowpan-024
+rfc8930,RFC8930-SEC-1,7,A firewall should reassemble and inspect uncompressed IP packets before forwarding fragments,unlinked,,
+rfc8930,RFC8930-SEC-2,7,A firewall drops a datagram whose overlapping fragments disagree,unlinked,,
+rfc8930,RFC8930-TAG-1,7,Tags should be assigned pseudorandomly to reduce prediction attacks,unlinked,,
+rfc8930,RFC8930-VRB-1,7,VRB allocation is capacity-bounded and old VRBs expire on a timer,unlinked,,
+rfc8931,RFC8931-ABORT-1,6.1.2,A later fragment without matching VRB elicits an abort acknowledgment,unlinked,,
+rfc8931,RFC8931-ABORT-2,6.3,"A NULL bitmap aborts transmission, except for the permitted first-fragment alternate-hop retry",related,,lowpan-032
+rfc8931,RFC8931-ACK-1,6,An acknowledgment-requested fragment triggers an RFRAG-ACK of received fragments,example,lowpan-030,lowpan-032 lowpan-049
+rfc8931,RFC8931-ACK-2,6,ARQ use requires X on the last fragment,unlinked,,
+rfc8931,RFC8931-ACK-3,6.2,An acknowledgment without reverse-path state is silently dropped,unlinked,,
+rfc8931,RFC8931-ARQ-1,6,ARQ uses a retransmission timeout,unlinked,,
+rfc8931,RFC8931-ARQ-2,6,"All fragments are sent once before retries, and lost fragments are retried oldest first",unlinked,,
+rfc8931,RFC8931-ECN-1,6,The receiver echoes a received ECN mark at most once in the next acknowledgment,unlinked,,
+rfc8931,RFC8931-FRAG-1,3,Headers outside the first recoverable fragment are not compressed,unlinked,,
+rfc8931,RFC8931-FRAG-2,4.1,Fragment sizes fit the path minimum MTU and the first fragment reserves slack for recompression,related,,lowpan-047
+rfc8931,RFC8931-FRAG-3,5.1,Recoverable-fragment sizes and offsets refer to the compressed datagram,related,,lowpan-047 lowpan-049
+rfc8931,RFC8931-FRAG-4,5.1,Sequence zero identifies the first fragment and its offset field carries datagram size,related,,lowpan-049
+rfc8931,RFC8931-FWD-1,4.4,Changing first-fragment size adjusts the encoded datagram size,unlinked,,
+rfc8931,RFC8931-FWD-2,4.4,The first-fragment size delta is stored and applied to subsequent offsets,unlinked,,
+rfc8931,RFC8931-FWD-3,6.1,The first fragment contains the entire IPv6 header for routing,unlinked,,
+rfc8931,RFC8931-FWD-4,6.1,Retrying a datagram with smaller fragments aborts the original attempt and uses a new tag,unlinked,,
+rfc8931,RFC8931-PARAM-1,7.1,Window size is between 1 and 32 inclusive,related,,lowpan-030
+rfc8931,RFC8931-PARAM-2,7.1,Configured protocol parameter bounds are respected,unlinked,,
+rfc9147,RFC9147-ACK,7,ACK eligibility and flight completion,example,dtls-159 dtls-162 dtls-165 dtls-194 dtls-213 dtls-247 dtls-249 dtls-358,dtls-093 dtls-134 dtls-311 dtls-322 dtls-333
+rfc9147,RFC9147-CLOSE,5.10,Alerts and closure ordering,example,dtls-110,dtls-111 dtls-112 dtls-113 dtls-161 dtls-325
+rfc9147,RFC9147-COOKIE,5.1,Cookie validation and amplification control,example,dtls-102 dtls-114 dtls-138 dtls-158,dtls-101 dtls-137 dtls-139 dtls-140 dtls-141 dtls-142 dtls-196
+rfc9147,RFC9147-DATA,10,Unreliable datagram application semantics,example,dtls-193,dtls-103 dtls-104 dtls-299
+rfc9147,RFC9147-FRAGMENT,5.5,Fragment ranges and immutable retransmitted bytes,example,dtls-168 dtls-169 dtls-171 dtls-194 dtls-212 dtls-245 dtls-248,dtls-094 dtls-096 dtls-126 dtls-170 dtls-246 dtls-305
+rfc9147,RFC9147-HELLO,5.3,DTLS-specific hello fields and retry constraints,example,dtls-214 dtls-335 dtls-340 dtls-345 dtls-347 dtls-351,dtls-108 dtls-138 dtls-330 dtls-339
+rfc9147,RFC9147-INVALID,4.5.2,Invalid records do not perturb handshake recovery,example,dtls-118 dtls-200 dtls-296 dtls-308,dtls-199 dtls-244
+rfc9147,RFC9147-NUMBER,4.2,Sequence and epoch identity,example,dtls-145 dtls-165 dtls-174 dtls-362 dtls-390,dtls-327
+rfc9147,RFC9147-RECORD,"4, 4.3",Record framing and datagram boundaries,example,dtls-307 dtls-361,dtls-195 dtls-245 dtls-247 dtls-248 dtls-249 dtls-271 dtls-308 dtls-325 dtls-326
+rfc9147,RFC9147-RECOVERY,5.8,Flight retention and timeout recovery,example,dtls-162 dtls-165 dtls-179 dtls-298 dtls-319,dtls-093 dtls-143 dtls-163 dtls-177 dtls-178 dtls-250 dtls-322 dtls-352
+rfc9147,RFC9147-REPLAY,4.5.1,Per-epoch duplicate filtering,example,dtls-309 dtls-310 dtls-323,
+rfc9147,RFC9147-RESTART,5.11,Same-quartet replacement preserves the old association until validation,example,dtls-173,dtls-320
+rfc9147,RFC9147-UPDATE,8,Reliable directional key updates,example,dtls-202 dtls-210 dtls-269,dtls-203 dtls-225 dtls-280 dtls-328 dtls-336 dtls-338
+rfc9175,RFC9175-RTAG-1,3,Request-Tag 292 and separation of concurrent bodies,example,coap-overlong-tag radio-083 radio-084,
+rfc9175,RFC9175-TOKEN-1,4,Token reuse across secure exchanges,unlinked,,
