@@ -16,6 +16,7 @@ cmdenv-express-mode = true
 **.mobility.initialZ = 0m
 **.mobility.initFromDisplayString = false
 **.mobility.updateFromDisplayString = false
+**.mobility.updateDisplayString = false
 
 [Config Managed]
 description = "Use the IEEE 802.15.4 MAC service on a configured PAN"

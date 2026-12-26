@@ -26,6 +26,23 @@ def position(path, **coordinates):
     path.write_text(text)
 
 
+def showcase(path, **coordinates):
+    """Use a compact schematic for NED types with a separate live Qtenv canvas."""
+    text = path.read_text()
+    # The IDE shows one icon per vector, plus every optional setup module.
+    # A pitch or a river sized for the running model would be out of place.
+    if coordinates:
+        text = re.sub(r'^ +@(?:figure\[.*|display\("bgb=.*)\n', '', text, flags=re.MULTILINE)
+        text = re.sub(r'(@display\("p=\d+,\d+),[^;"]+', r'\1', text)
+    # The IDE cannot resolve display parameters. Render their default icons.
+    for name, icon in re.findall(r'string (\w+Icon) = default\("([^"]+)"\);', text):
+        text = text.replace(f'i=${name}', f'i={icon}')
+        text = re.sub(r'i=\$\{[^}]*parent\.' + name + r'\}', f'i={icon}', text)
+    path.write_text(text)
+    if coordinates:
+        position(path, **coordinates)
+
+
 def arrange(inet, miot):
     # The IDE renders the full vector expression even when the vector is empty.
     position(inet / "networks/base/NetworkBase.ned", pcapRecorder=(145, 55),
@@ -38,30 +55,31 @@ def arrange(inet, miot):
     examples = miot / "examples"
     position(examples / "dtls/DtlsNetwork.ned", client=(340, 200), server=(575, 200))
     position(examples / "dtls/DtlsScenarioNetwork.ned", scenarioManager=(455, 80))
-    position(examples / "dtls/DtlsRoutedNetwork.ned", client=(325, 200), router=(465, 200), server=(605, 200))
-    position(examples / "mqtt/MqttNetwork.ned", publisher=(345, 95), subscriber=(345, 270),
+    showcase(examples / "coap/CoapNetwork.ned")
+    showcase(examples / "dtls/DtlsRoutedNetwork.ned", client=(325, 200), router=(465, 200), server=(605, 200))
+    showcase(examples / "mqtt/MqttNetwork.ned", publisher=(345, 95), subscriber=(345, 270),
              switch=(490, 180), broker=(620, 180), scenarioManager=(490, 350))
-    position(examples / "mqttsn/MqttSnNetwork.ned", sensor=(340, 95), gateway=(340, 270),
+    showcase(examples / "mqttsn/MqttSnNetwork.ned", sensor=(340, 95), gateway=(340, 270),
              switch=(480, 180), broker=(620, 95), observer=(620, 270), scenarioManager=(480, 350))
     position(examples / "mqttsn/MqttSnWirelessNetwork.ned", sensor=(335, 65), gateway=(335, 245),
              radioMedium=(465, 155), broker=(600, 65), observer=(600, 245))
     position(examples / "lowpan/LowpanRouteNetwork.ned", mediumLeft=(100, 65), mediumRight=(415, 65),
              domainLeft=(100, 180), domainRight=(415, 180), node=(260, 180), configurator=(260, 65))
-    position(examples / "lowpan/LowpanNetwork.ned", management=(300, 160))
-    position(examples / "wireless/ieee802154managed/ManagedPan.ned", mobility=(100, 80),
-             nic=(250, 80), app=(400, 80), radioMedium=(250, 60), coordinator=(100, 160), device=(400, 160))
+    showcase(examples / "lowpan/LowpanNetwork.ned", radioMedium=(90, 60), domain=(325, 60),
+             node=(90, 170), management=(325, 170))
+    showcase(examples / "wireless/ieee802154managed/ManagedPan.ned")
 
     applications = miot / "showcases/applications"
-    position(applications / "CityNetwork.ned", publisher=(415, 105), switch=(620, 105),
+    showcase(applications / "CityNetwork.ned", publisher=(415, 105), switch=(620, 105),
              scenarioManager=(400, 310), broker=(810, 105), subscriber=(810, 295))
-    position(applications / "stadium/Stadium.ned", control=(350, 110), switch=(575, 110),
+    showcase(applications / "stadium/Stadium.ned", control=(350, 110), switch=(575, 110),
              broker=(795, 110), wristband=(390, 255))
-    position(applications / "river/RiverNetwork.ned", gauge=(350, 105), switch=(535, 105),
+    showcase(applications / "river/RiverNetwork.ned", gauge=(350, 105), switch=(535, 105),
              broker=(705, 105), dashboard=(705, 295))
-    position(applications / "fire/FireNetwork.ned", radioMedium=(85, 65), domain=(290, 65),
+    showcase(applications / "fire/FireNetwork.ned", radioMedium=(85, 65), domain=(290, 65),
              sensor=(85, 200), gateway=(290, 200))
-    position(applications / "drone/DroneNetwork.ned", radioMedium=(370, 75),
-             drone=(550, 170), sensor=(370, 285))
+    showcase(applications / "drone/DroneNetwork.ned", radioMedium=(370, 75),
+             drone=(550, 170), sensor=(370, 285), scene=(550, 285))
 
     tests = miot / "tests/networks"
     position(tests / "mqtt/MqttTestNetwork.ned", publisher=(345, 85), subscriber=(345, 205),

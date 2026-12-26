@@ -22,9 +22,13 @@ class Run:
         self.elog, = directory.glob("*.elog")
         scalar_file, = directory.glob("*.sca")
         self.scalars = {}
+        self.parameters = {}
         with scalar_file.open() as stream:
             for line in stream:
-                if line.startswith("scalar "):
+                if line.startswith("par "):
+                    _, module, name, value = line.split(maxsplit=3)
+                    self.parameters[module.partition(".")[2], name] = value.strip()
+                elif line.startswith("scalar "):
                     _, module, measurement = line.split(maxsplit=2)
                     name, value = measurement.rsplit(maxsplit=1)
                     name = name.strip('"')

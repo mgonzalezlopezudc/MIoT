@@ -18,21 +18,27 @@ import inet.node.inet.StandardHost;
 //
 network CoapNetwork
 {
+    parameters:
+        string clientIcon = default("miot/display");
+        @display("bgb=812,392,#F8FBFC");
+        @figure[divider](type=line; points=146,40,146,365; lineColor=#BCD0DB; lineWidth=1; zoomLineWidth=true; lineStyle=solid; zIndex=-1);
+        @figure[resource](type=rectangle; pos=331,32; size=280,112; cornerRadius=14; fillColor=#E6EFF9; lineColor=#CFDEEF; zIndex=-1);
+        @figure[endpoints](type=rectangle; pos=181,255; size=587,109; cornerRadius=14; fillColor=#E6F3EE; lineColor=#C7E4D9; zIndex=-1);
     submodules:
         configurator: Ipv4NetworkConfigurator {
-            @display("p=80,50");
+            @display("p=74,95;is=s");
         }
         switch: EthernetSwitch {
-            @display("p=250,150");
+            @display("p=471,195;i=miot/switch");
         }
         client: StandardHost {
-            @display("p=120,250");
+            @display("p=661,300;i=$clientIcon");
         }
         updater: StandardHost {
-            @display("p=250,280");
+            @display("p=278,300;i=miot/temperature");
         }
         server: StandardHost {
-            @display("p=400,150");
+            @display("p=471,78;i=miot/broker");
         }
     connections:
         client.ethg++ <--> EthernetLink { datarate = 100Mbps; delay = 0.5ms; } <--> switch.ethg++;

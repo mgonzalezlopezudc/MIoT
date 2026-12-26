@@ -36,3 +36,17 @@ configure on the host still determine what it measures or controls.
 The default icon is 40 × 40 pixels. Add `is=vs` for 16 pixels, `is=s` for 24,
 `is=l` for 60 or `is=vl` for 100. OMNeT++ selects the corresponding transparent
 PNG automatically.
+
+## Network equipment
+
+The showcase networks use the same artwork as the manual. These icons are
+available in the five sizes above.
+
+| ![Broker](miot/broker.png) | ![Display](miot/display.png) | ![Gateway](miot/gateway.png) | ![Radio](miot/radio.png) | ![Router](miot/router.png) | ![Switch](miot/switch.png) |
+| --- | --- | --- | --- | --- | --- |
+| `miot/broker` | `miot/display` | `miot/gateway` | `miot/radio` | `miot/router` | `miot/switch` |
+
+Edit the original SVGs in [doc/src/icons](../doc/src/icons). To refresh an
+icon, render it at each size from the repository root. For example, use
+`rsvg-convert -w 60 -h 60 doc/src/icons/broker.svg -o images/miot/broker_l.png`
+for the large broker.
