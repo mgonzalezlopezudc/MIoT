@@ -1,9 +1,9 @@
 # Sharing a DTLS association between CoAP requests
 
-How many handshakes do three temperature reads need? In
-[CoapDtlsNetwork](CoapDtlsNetwork.ned), the client opens one DTLS
-association and reuses it. Each host application has two children.
-`coap` records the operations and `dtls` records the transport setup.
+Three temperature reads, one handshake. Why do the results show two
+establishments? In [CoapDtlsNetwork](CoapDtlsNetwork.ned) both ends
+record the same association. Start with the two children of the
+client application. `coap` records the reads and `dtls` records setup.
 
 ![One cookie exchange precedes application traffic.](../../doc/src/users-guide/figures/dtls-record.svg)
 
@@ -20,8 +20,8 @@ opp_scavetool query -l -T s \
 
 The client starts at 0.5 s and reads `/sensors/temp` every two seconds.
 Check for one establishment at `client.app[0].dtls` and three completions
-at `client.app[0].coap`. The server sees the same association from its
-own end. Adding the two establishment counts would count it twice.
+at `client.app[0].coap`. Compare the server's establishment count with the
+client's. Adding them would count the handshake twice.
 
 ## Change the exchange
 

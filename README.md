@@ -1,13 +1,13 @@
 # MIoT – Internet of Things Simulator
 
-A sensor can answer a request for the current temperature. It can also
-publish a reading every time it takes a sample. How long does the first
-answer take? Which samples can a display recover after a disconnection?
+At 1 s a controller asks for the temperature. The answer takes
+83.904 ms. At 3 s it asks the same sensor again and gets the same
+temperature in 7.904 ms. Where did the extra 76 ms go?
 
 MIoT is a library of Internet of Things simulation models for **OMNeT++
-6.5.0** and **INET 4.8.0**. You can run the two exchanges on the same
-radio network, follow individual frames and measure what reaches each
-application. This page builds the library and runs that network on Linux.
+6.5.0** and **INET 4.8.0**. Build it on Linux and run the example below
+to trace both reads over the radio. On the same network, follow a
+published reading from a sensor through a gateway to a subscriber.
 
 ## Play the application showcases
 
@@ -16,8 +16,9 @@ or launch `showcases/applications/replay/index.html` locally to play all ten
 animated comparisons offline.
 Watch a stadium change colour, follow a drone across a farm or race a
 radio message against a moving conveyor. Select **Key moment** to pause
-where two policies diverge. The [experiment guide](showcases/applications)
-explains how to reproduce all 20 runs.
+both runs where the outcomes begin to differ. The
+[experiment guide](showcases/applications) explains how to reproduce
+all 20 runs.
 
 ## Explore the models
 
@@ -25,10 +26,10 @@ In the [user guide](https://mgonzalezlopezudc.github.io/MIoT/users-guide/ch-iot-
 a controller asks a sensor for the current value using **CoAP**. A
 recorder subscribes to a stream of readings using **MQTT**. A sensor
 that speaks **MQTT-SN** can reach the same broker through a gateway.
-These are application choices. On the radio, **IEEE 802.15.4** governs
-access to the channel and **6LoWPAN** fits IPv6 packets into the frames.
-The CoAP client can also use **DTLS** to model the cost of protecting
-the exchange.
+On the radio, **IEEE 802.15.4** decides when a device may transmit.
+**6LoWPAN** compresses IPv6 headers and splits large packets across
+frames. To measure the cost of protecting a CoAP exchange, enable
+modeled **DTLS**.
 
 Each directory below contains a network description and runnable
 configurations.
@@ -81,8 +82,8 @@ for it and joins. The two hosts can now exchange IPv6 packets over the
 radio using 6LoWPAN. Follow the applications on node 0.
 
 1. The CoAP client reads `/sensors/temp` twice. The server on node 1
-   returns `21C`. The first request opens a modeled DTLS 1.3 association
-   that the second request can reuse.
+   returns `21C`. The first read includes **62.880 ms** to set up
+   a modeled DTLS 1.3 association. The second reuses it.
 2. The MQTT-SN client publishes `23.5` under `sensor/temperature`. On
    node 1 the gateway translates the publication into MQTT. It reaches
    the broker and a subscriber over local TCP connections. The two
@@ -103,7 +104,8 @@ Look under `LowpanNetwork`. The device joins once (`management[0]`).
 The CoAP client completes two reads (`node[0].app[0].coap`). The subscriber
 gets one publication (`node[1].app[3]`). Other clients can have a delivery
 count of zero. The [results walkthrough](https://mgonzalezlopezudc.github.io/MIoT/users-guide/ch-reading-results.html)
-shows why the first read takes 83.904 ms and the second 7.904 ms.
+shows how to measure the remaining **13.120 ms** of the difference
+after setup. The two read times alone can't tell you what caused it.
 
 For a closer look at one protocol, try the [delayed reply](https://mgonzalezlopezudc.github.io/MIoT/showcases/coap/doc/index.html)
 or the [offline display](https://mgonzalezlopezudc.github.io/MIoT/showcases/mqtt/doc/index.html).

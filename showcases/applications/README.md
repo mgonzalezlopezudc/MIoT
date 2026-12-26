@@ -1,9 +1,10 @@
 # MIoT application showcases
 
-Open [the gallery](replay/index.html) directly in a browser. The ten
-comparisons run entirely offline. Select **Key moment** to see where
-two policies diverge, then use the event buttons to step through the
-messages that explain the difference.
+Open [the gallery](replay/index.html) in a browser and start the stadium
+replay. Choose **Key moment**. Half the wristbands on the left have
+changed colour. On the right, every wristband is waiting for the beat.
+Step through the deliveries to see how the same messages produce two
+different light shows. All ten comparisons work offline.
 
 Open **Packet exchange in Qtenv** under the measurements to inspect
 the packets from run 0. Select a capture for the full-size view.
@@ -27,16 +28,18 @@ to distinguish a packet crossing a switch from a new application message.
 
 ## Repeat the experiments
 
-After [building the release library](../../README.md), from the project root run
+After [building the release library](../../README.md), check all ten
+pairs from the project root.
 
 ```bash
 source setenv
 python3 showcases/applications/run.py --check
 ```
 
-This runs 20 simulations, checks the outcomes and compares the extracted
+The check runs 20 simulations and compares their outcomes and extracted
 traces with [the gallery data](replay/traces.js). To keep the event logs,
-scalars, vectors, and extracted JSON for selected experiments, use
+scalars, vectors and extracted JSON for just the drone and firmware
+experiments, choose a fresh directory.
 
 ```bash
 output=$(mktemp -d)

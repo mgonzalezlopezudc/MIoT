@@ -1,9 +1,10 @@
 # How does a sleeping device collect a reply?
 
-A device joins a personal area network (PAN) and sends two bytes.
-The coordinator has a reply ready while the device is asleep. In
-[ManagedPan](ManagedPan.ned) the device can poll for that reply
-or request a guaranteed time slot (GTS) for reception.
+The coordinator has a reply ready, but the device that sent the
+two bytes is asleep. In [ManagedPan](ManagedPan.ned) the device
+can wake up and poll for the reply or reserve a guaranteed time
+slot (GTS) for reception. Both runs begin by joining a personal
+area network (PAN). Watch what happens after the first DATA frame.
 
 ![The device polls on the left. On the right each direction has a reserved allocation.](../../../showcases/ieee802154/doc/slots.svg)
 
@@ -36,8 +37,9 @@ unsecured packet exchanges omit waveform details.
 2. The device sends acknowledged DATA. The coordinator queues the
    indirect reply. The device schedules a poll 5 ms after its outgoing
    DATA confirmation.
-3. After the poll the device leaves. It counts the cycle when the MAC
-   confirms disassociation. The next join assigns a new short address.
+3. After the poll the device leaves. Count the cycle only when the MAC
+   confirms disassociation. The coordinator assigns a new short address
+   on the next join.
 
 Each MAC service data unit (MSDU) represents one payload. After 300 ms
 in `General`, expect two completed cycles at `device.app`. Both applications

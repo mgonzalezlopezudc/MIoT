@@ -1,9 +1,9 @@
 # Building and editing the MIoT documentation
 
-The manual follows a temperature reading from a sensor to an application.
-The NED reference shows how to configure each module. The C++ reference
-shows which method receives the packet. Build all three to follow the
-same example from a configuration entry to its implementation.
+The first temperature read takes 83.904 ms. To find out where the
+time went, start with the trace in the manual. Look up the client's
+timers in the NED reference, then follow the packet into the C++
+method that reports the result. A full build links all three.
 
 To run the example first, see [installation](../README.md) and
 [reading the results](src/users-guide/ch-reading-results.rst). To check
@@ -105,5 +105,6 @@ the result a reader should take from the drawing.
 
 The [migration notes](src/migration-guide/development/) and
 [protocol evidence](project/evidence/) cover interfaces and measurements from the
-original INET branches. The manual groups the migration notes by protocol. Consult the [integration notes](../INTEGRATION.md) for the
-standalone library and the source revisions from which it was extracted.
+original INET branches. The manual groups the migration notes by protocol.
+The [integration notes](../INTEGRATION.md) list the source revisions
+used to build the standalone library.

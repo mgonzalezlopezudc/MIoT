@@ -1,10 +1,10 @@
 # Following a reading through an MQTT-SN gateway
 
-The sensor sends `24.0` while its outgoing link is dropping every
-packet. How does the reading get to the observer? Start on the UDP
-side of [MqttSnNetwork](MqttSnNetwork.ned). The sensor waits for the
-gateway to acknowledge the publication. Its retry timer expires
-after the link has recovered.
+The observer receives `24.0` even though the link dropped every
+packet when the sensor first sent that reading. To find the retry,
+look on the UDP side of [MqttSnNetwork](MqttSnNetwork.ned). The sensor
+waits for the gateway's acknowledgement. By the time the sensor's
+timer expires, the link has recovered.
 
 ![The sensor talks to the gateway over UDP. The gateway and observer use MQTT over TCP.](../../showcases/mqttsn/doc/network.svg)
 

@@ -1,10 +1,9 @@
 Was an empty acknowledgement received?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Inspect the optional enhanced ACK content in
-:cpp:`Ieee802154MacDataConfirm`. Absence means the MAC accepted no
-enhanced ACK. A present value with empty lists and payload still
-represents an ACK.
+An enhanced ACK can arrive with empty lists and an empty payload.
+Check whether the optional content in :cpp:`Ieee802154MacDataConfirm`
+is present. Only an absent value means the MAC accepted no enhanced ACK.
 
 Configure the receiver with :par:`enhancedAckHeaderIes`,
 :par:`enhancedAckPayloadIes` and :par:`enhancedAckPayload`.

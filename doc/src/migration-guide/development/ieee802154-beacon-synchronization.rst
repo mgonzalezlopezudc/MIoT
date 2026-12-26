@@ -1,11 +1,12 @@
 Did a beacon actually arrive?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+A successful SYNC confirmation tells you that the local tracker
+is running. Wait for a beacon to arrive before using its schedule.
+
 Add :cpp:`submitSync()` to the management provider and
-:cpp:`handleSyncConfirm()` to the client. A successful confirmation
-means the local tracker is installed. Wait for a received beacon
-before using its schedule. Once installed, the request ID can no
-longer cancel tracking. Use reset or a replacement SYNC.
+:cpp:`handleSyncConfirm()` to the client. Once tracking starts, the
+request ID can no longer cancel it. Use reset or a replacement SYNC.
 
 Implement synchronization wake and deadline operations at both ends
 of the superframe service. Process packet delivery before a deadline

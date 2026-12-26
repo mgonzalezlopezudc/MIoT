@@ -6,24 +6,24 @@ MQTT publish and subscribe
    :align: center
    :width: 100%
 
-A display reads **23.5** when it loses its connection. A moment later
-the sensor publishes **24.0** and the broker acknowledges it. How can
-the display recover the missing reading when it reconnects?
+The wall display loses its connection while it reads **23.5**.
+A moment later the sensor publishes **24.0** and gets an
+acknowledgement. Who acknowledged the reading?
 
-**MQTT** is a publish/subscribe protocol. The sensor sends a message
-to an intermediary called a **broker**. The display tells the broker
-which messages it wants. Both devices are clients of the broker.
-The sensor can keep sending while the display is offline. Whether the
-display catches up depends on what the broker remembers.
+In **MQTT**, the sensor publishes to an intermediary called a
+**broker**. The display subscribes at that broker. Each is a client
+with its own connection. The broker can accept the new reading
+while the display is offline. Whether the display catches up when
+it reconnects depends on what the broker kept for it.
 
 Who receives a publication?
 ---------------------------
 
-Suppose a factory has two production lines. A temperature sensor
-publishes the text ``23.5`` under ``factory/line1/temperature``.
-The slashes separate the **topic name** into levels. The publisher
-uses a concrete name. A subscriber gives the broker a **topic filter**
-that can match many names.
+In a factory with two production lines, a sensor publishes the
+text ``23.5`` under ``factory/line1/temperature``. The slashes
+divide the **topic name** into levels. The sensor always names a
+specific topic. A subscriber can use one **topic filter** to ask
+for temperatures from both lines.
 
 .. list-table:: Three subscriptions at the same broker
    :header-rows: 1
@@ -193,9 +193,9 @@ Start at the repository root with MIoT active.
    cd examples/mqtt
    miot --release -u Cmdenv -c General -r 0
 
-The publisher sends ``23.5``,
-``24.0`` and ``24.5`` to ``factory/line1/temperature``. On the subscriber,
-the :par:`workload` parameter of :ned:`MqttClient` contains one action.
+The publisher sends ``23.5``, ``24.0`` and ``24.5`` to
+``factory/line1/temperature``. One action in the subscriber's
+:par:`workload` on :ned:`MqttClient` matches any line number.
 
 .. code-block:: xml
 

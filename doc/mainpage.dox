@@ -1,10 +1,12 @@
 /**
  * @mainpage Following a packet through MIoT
  *
- * A request can wait for an association, travel in several frames and
- * finish with one application callback. Start with the object that owns
- * the event you want to measure. The headers live under `miot/` and the
- * C++ classes use the `inet` namespace.
+ * A sensor acknowledges a request while the client is still waiting
+ * for the temperature. If you stop the clock in the acknowledgement
+ * handler, you miss part of the read. Follow the request to the
+ * application callback that reports completion.
+ *
+ * Look for headers under `miot/` and C++ classes in the `inet` namespace.
  *
  * @section read When does a read finish?
  *

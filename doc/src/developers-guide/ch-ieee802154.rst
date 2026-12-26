@@ -6,13 +6,16 @@ IEEE 802.15.4 services and the radio
    :align: center
    :width: 100%
 
-A device submitted a packet. Its MAC returned ``ACCEPTED``,
-but the coordinator has received nothing yet. Can the application
-release its copy? When can it schedule the poll for the reply?
+The MAC returns ``ACCEPTED``. The application has handed over
+its packet, but the coordinator may still have received nothing.
+If the application starts its poll timer now, the clock will run
+while the packet waits for the channel.
 
-We will follow the DATA service in :ned:`ManagedPan`, then replace
-the example's two-byte payload with a 6LoWPAN fragment. See
-:doc:`/users-guide/ch-ieee802154` for the association and slot timing.
+In :ned:`ManagedPan` the device starts that timer when the MAC
+confirms the DATA request. Trace the two-byte exchange before
+switching to a 6LoWPAN fragment, where the bridge keeps the
+original and submits a copy. See :doc:`/users-guide/ch-ieee802154`
+for association and slot timing.
 
 Who owns the packet?
 --------------------
@@ -20,8 +23,8 @@ Who owns the packet?
 The caller supplies a request ID and a packet. **Admission** is the
 immediate return value. A **confirmation** reports the eventual
 outcome to the initiator. An **indication** tells the client of the
-other MAC about incoming data. In particular a receiver can get the
-data while the acknowledgement is lost on the way back.
+other MAC about incoming data. If the acknowledgement gets lost on the way back,
+the receiver can have the data even as the sender reports a failure.
 
 .. figure:: figures/dev-mac.svg
    :align: center

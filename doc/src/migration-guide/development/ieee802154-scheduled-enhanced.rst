@@ -8,10 +8,11 @@ transmission ID. Return them with the matching reception anchor
 and clear them when that anchor retires.
 
 If several grants overlap during readiness, keep all candidates.
-At delivery the MAC rechecks the PAN, device identities, direction
-and current binding. The original end bounds DATA activity. The
-guarded end bounds ACK completion. A missing identity cannot use
-another reception's reservation. The live schedule remains authoritative.
+At delivery the MAC checks the PAN, device identities, direction
+and binding again against the current schedule. The original end
+limits DATA activity. The guarded end limits ACK completion. If
+the identity is missing, the MAC can't borrow another reception's
+reservation.
 
 Check for the optional simplified enhanced superframe and GTS values
 in :cpp:`Ieee802154PanDescriptor`. Only use the legacy body when

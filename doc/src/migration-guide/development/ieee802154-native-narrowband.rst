@@ -1,11 +1,11 @@
 Which interface belongs on the host?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Keep INET 4.8's :ned:`Ieee802154NarrowbandInterface` or its MIoT
-alias :ned:`Ieee802154LegacyNarrowbandInterface` for the existing
-IPv4 queue, 48-bit addresses and legacy wire format. For a native
-managed O-QPSK personal area network (PAN), select the interface
-explicitly.
+If your host relies on the existing IPv4 queue, 48-bit addresses
+and legacy wire format, keep INET 4.8's :ned:`Ieee802154NarrowbandInterface`
+or its MIoT alias :ned:`Ieee802154LegacyNarrowbandInterface`.
+For a native managed O-QPSK personal area network (PAN), select
+the interface explicitly.
 
 .. code-block:: ini
 

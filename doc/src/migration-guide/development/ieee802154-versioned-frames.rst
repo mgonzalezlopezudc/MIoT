@@ -1,11 +1,11 @@
 Distinguish a missing field from a zero
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Update users of :cpp:`Ieee802154Frame` for sequence suppression and
-the information element (IE) presence flag. Use the frame codec's
-:cpp:`sequenceNumber()`, :cpp:`destinationPanField()` and
-:cpp:`sourcePanField()`. A value of zero or ``0xffff`` can be present
-on the wire. Test presence separately.
+Zero and ``0xffff`` can both appear on the wire. Test whether a
+field is present before interpreting its value. Use the frame
+codec's :cpp:`sequenceNumber()`, :cpp:`destinationPanField()` and
+:cpp:`sourcePanField()`. Update users of :cpp:`Ieee802154Frame` for
+sequence suppression and the information element (IE) presence flag.
 
 :cpp:`Ieee802154InformationElements::inspect()` locates the fixed
 prefix, auxiliary fields, IEs, data and FCS in the stored payload

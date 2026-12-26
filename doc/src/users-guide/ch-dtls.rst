@@ -6,16 +6,17 @@ Datagram Transport Layer Security (DTLS)
    :align: center
    :width: 100%
 
-A sensor wakes every half second and sends one reading. If a
-datagram is lost on the way, does the sensor repeat the handshake,
-send the sample again or move on to the next reading?
+A sensor wakes every half second to send a reading. The station
+receives sample 7, then sample 9. Should it wait for sample 8?
+Would the sensor even know to send it again?
 
 **Datagram Transport Layer Security (DTLS)** lets two applications
 exchange protected datagrams over an unreliable transport such as
 the User Datagram Protocol (UDP). A real DTLS endpoint can check who
 its peer is, keep the contents private and detect changes to a
-datagram. It preserves message boundaries. Each reading can reach
-the application independently, even if an earlier reading went missing.
+datagram. Each datagram keeps its own boundaries. The station can
+deliver sample 9 immediately. If the application needs every sample,
+it has to arrange recovery itself.
 
 .. important::
 
@@ -77,12 +78,11 @@ together even when UDP delivers them out of order.
 Can a late sample still arrive?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Imagine that the receiver gets records **7, 9, 8, 9** in that order.
-It can deliver 9 before 8. When 8 finally arrives the receiver can
-see that it fills a gap. The second copy of 9 has already been seen
-and is discarded. A display that cares about the newest measurement
-still needs a sample time or sequence number to avoid replacing a
-newer reading with an older one.
+Now the receiver gets records **7, 9, 8, 9** in that order. It
+can deliver 9 before 8 and accept 8 when it fills the gap. It drops
+the second copy of 9. A display that simply shows each arrival
+would end up showing sample 8. Give the display a sample time or
+sequence number so it can keep the newest measurement on screen.
 
 The receiver keeps this history in a sliding **replay window**.
 MIoT's default :par:`replayWindowSize` is 64. If 80 is the highest
@@ -205,19 +205,18 @@ before the first sample leaves the transport.
   establishment. Enable :par:`postHandshakeAuthEnabled` at both ends.
   Only one request can be active. This option requires 1.3.
 
-Keep the application workload fixed when comparing delay. In
-``ProcessingCost`` a new packet arrives every millisecond while output
-protection alone takes 2 ms. Work accumulates in the output queue and
-some is still waiting at the cutoff. The example changes both the load
-and the service time relative to ``Basic``. The separate input and
-output costs are simulation parameters. A hardware comparison needs
-measured values for the target device.
+The server receives **4,949 samples** in ten seconds in
+``ProcessingCost``, far more than in ``Basic``. Yet the sender
+is falling behind. A new packet arrives every millisecond, and
+output protection alone takes 2 ms. The source produces
+1,000 samples/s while the output processor can handle at most
+500 samples/s. Some packets are still waiting when the run ends.
 
-In ten seconds the server receives 4,949 samples in ``ProcessingCost``,
-far more than in ``Basic``. To interpret this count, compare the input
-rate of 1,000 samples/s with the output processor's ceiling of 500
-samples/s for that service time. A higher delivery count can coexist
-with a growing backlog.
+Compared with ``Basic``, ``ProcessingCost`` changes both the load
+and the service time.
+To compare delays, hold the application workload fixed. The model
+takes separate input and output costs as parameters. For a hardware
+comparison, use measurements from the target device.
 
 Reconnect or change address?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~

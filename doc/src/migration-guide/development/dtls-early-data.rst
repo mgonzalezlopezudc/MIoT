@@ -14,7 +14,7 @@ With a ticket advertising a nonzero allowance, open with
 client hands off Finished. The engine takes the packet even on refusal.
 
 Add :cpp:`earlyDataStatus(id, accepted)` to the client callback.
-It reports admission of early data as a whole. It cannot confirm
-delivery of a specific datagram. The application decides whether to
-retry after rejection. Ordinary :cpp:`send()` and :cpp:`dataArrived()`
-continue to handle ordinary traffic.
+An acceptance covers the early data as a whole. It doesn't tell you
+whether a particular datagram arrived. After a rejection the application
+decides whether to retry. Keep using :cpp:`send()` and :cpp:`dataArrived()`
+for ordinary traffic.

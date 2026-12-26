@@ -1,10 +1,12 @@
 Resize the next datagram
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-Implement :cpp:`maximumDatagramSizeChanged(AssociationId, size_t)`.
-The value counts application bytes. Zero means sending is unavailable.
-Use :cpp:`getMaximumDatagramSize()` for the current value and handle
-:cpp:`sendError()` for a queued sample that no longer fits.
+A smaller path limit affects packets already in the queue. Handle
+:cpp:`sendError()` for a sample that no longer fits. For the next
+sample, use :cpp:`getMaximumDatagramSize()` and implement
+:cpp:`maximumDatagramSizeChanged(AssociationId, size_t)` to track
+changes. The limit counts application bytes. Zero means you can't
+send at present.
 
 The UDP budget stays fixed unless :par:`pathMtuDiscoveryEnabled` is
 set. Discovery needs negotiated heartbeat permission. It starts with

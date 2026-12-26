@@ -1,16 +1,14 @@
 Who retries a lost publication?
 ===============================
 
-One publication falls inside a burst of errors. The observer
-still gets both readings. Which sender tried again?
+The sensor sends eight datagrams. The gateway receives seven.
+At the far end of the network the observer still gets both
+temperature readings. Where did the extra datagram come from?
 
-The sensor uses MQTT-SN to publish through a gateway. Its UDP
-transport sends each datagram once. To detect a missing reply,
-the sensor starts an MQTT-SN timer when it sends a publication
-that requires acknowledgement.
-We will place the burst on one outgoing link, find the two sends
-in the sensor's UDP vector and check how many readings the observer
-actually received.
+The burst of errors affects only the link out of the sensor.
+UDP sends each datagram once. When a publication needs an
+acknowledgement, the sensor starts an MQTT-SN timer. Look for
+two sends one timer interval apart in the sensor's UDP vector.
 
 How the nodes interact
 ----------------------

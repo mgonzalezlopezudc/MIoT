@@ -1,9 +1,10 @@
 Defer a channel check that could not start
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-When the radio is busy or interframe spacing has yet to finish, the
-MAC can return an unperformed clear channel assessment (CCA) through
-:cpp:`deferCca()`. Implement the operation on the access provider.
+A busy radio or an unfinished interframe interval can prevent the MAC
+from starting a clear channel assessment (CCA). In that case the MAC
+can hand the unperformed check back to the access provider through
+:cpp:`deferCca()`. Implement this operation on the provider.
 For slotted access preserve the number of backoffs (NB), backoff
 exponent (BE) and contention window (CW) until the next eligible grid
 boundary. The MAC never asks the unslotted provider to defer this way.

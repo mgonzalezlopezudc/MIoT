@@ -1,9 +1,12 @@
 # Sending IPv6 packets over a short radio link
 
-How can a radio with a 127-byte frame limit carry a 1,280-byte ping?
-The sender compresses the IPv6 header if it can, then divides the packet
-into fragments. The receiver reconstructs the packet before passing it
-up to IPv6.
+Node 0 hands 13 fragments to the link. Has node 1 received a ping?
+In one run the answer is yes. In another, all 13 submissions expire.
+
+The radio can carry only 127 bytes per frame. To send a 1,280-byte
+ping, the sender compresses the IPv6 header when it can and divides
+the packet into fragments. Check reassembly at the receiver to see
+whether it had all the pieces it needed to pass the packet to IPv6.
 
 After [building and activating MIoT](../../README.md#build-on-linux),
 run the following commands in `examples/lowpan`.

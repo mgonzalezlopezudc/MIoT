@@ -2,11 +2,13 @@
 
 [Play both runs](../replay/index.html#port) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-A monitor that returns after a connection outage sees the container's latest
-temperature in both runs. Only the persistent MQTT session also recovers the
-12.0 °C spike that occurred while the monitor was away. The distinction
-matters when a brief excursion can require investigation even after the
-container has cooled again.
+The monitor comes back online and shows 4.1 °C. The container has
+cooled down. Did it get too warm while the connection was down?
+
+Both runs recover the latest temperature. Only the persistent MQTT
+session also delivers the **12.0 °C** reading that might prompt an
+investigation. Look for two publications in a single TCP segment
+when the monitor reconnects.
 
 ## How the readings reach the monitor
 
@@ -68,10 +70,10 @@ then 12.0 °C during the outage, then 4.1 °C before the monitor returns.
 | Latest | 2 | No |
 | Persistent | 3 | Yes |
 
-Persistent delivery preserves the excursion in this run, at the cost of
-session state and queued messages at the broker. It depends on a subscription
-established before disconnection and on eligible QoS. It is not a general
-replacement for durable archival storage.
+To recover the spike, the monitor needed a subscription before the
+outage and a QoS level eligible for queueing. The broker had to keep
+that session and its messages. For a durable temperature history,
+archive the readings separately.
 
 ## What is measured
 

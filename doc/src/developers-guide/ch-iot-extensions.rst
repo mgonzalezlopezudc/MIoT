@@ -6,15 +6,14 @@ Extending an IoT network
    :align: center
    :width: 100%
 
-You want to count the temperature readings delivered to a
-controller. The packet trace includes a topic registration, a
-publication, acknowledgements and TCP segments. Which event would
-you subscribe to?
+The sensor publishes one temperature. A radio trace shows a topic
+registration, a publication and acknowledgements, but it never
+shows the controller taking delivery. That last step happens on
+a different connection, entirely inside node 1.
 
-We will start with the observer in :doc:`/users-guide/ch-reading-results`,
-trace a statistic back to its signal and follow the code that delivers
-the packet. Then we will connect a second application to the host and
-choose a test for a change to the model.
+Start at the observer in :doc:`/users-guide/ch-reading-results`.
+To count the readings that reach it, trace the delivery statistic
+back to the line of C++ that hands over the packet.
 
 Which object owns the measurement?
 ----------------------------------
@@ -111,9 +110,8 @@ object. A gate diagram therefore shows only part of the path.
        dtls.socketOut --> socketOut;
 
 Read ``^.dtls`` relative to ``coap``. Move up to the compound
-application and select its ``dtls`` child. A path to a sibling and
-a gate connection serve different purposes. The client calls the
-engine through the module path. UDP uses the socket gates.
+application and select its ``dtls`` child. The client uses this path to call the
+engine directly. UDP traffic travels through the socket gates.
 See :doc:`ch-coap` for why the declaration order also matters when
 a host stops.
 

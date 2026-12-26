@@ -8,7 +8,7 @@ confirmation per admitted operation. A client that never requests this
 service can flag a confirmation as unexpected.
 
 Implement :cpp:`handleSuperframeCapEnd()` on the superframe client.
-The provider prepares and converts clock targets and schedules the
-end of the contention access period (CAP). Preparation precedes the
-target by the physical readiness lead. Measure transmission from the
-actual start event.
+The provider prepares and converts clock targets and schedules
+the end of the contention access period (CAP). Preparation starts
+one physical readiness interval before the target. Measure the
+transmission from the actual start event.

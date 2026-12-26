@@ -6,15 +6,16 @@ IPv6 over low-power radio (6LoWPAN)
    :align: center
    :width: 100%
 
-A radio can send a frame of at most 127 bytes on the link
-in this chapter. IPv6 expects the link to carry a packet of at least
-1,280 bytes. How can the interface satisfy both limits?
+A river gauge sends a 1,280-byte IPv6 packet. Its radio can carry
+at most 127 bytes per frame, and some of that space already belongs
+to the radio link. What does the router at the footbridge receive?
 
+IPv6 expects the link to carry packets of at least 1,280 bytes.
 **IPv6 over Low-Power Wireless Personal Area Networks (6LoWPAN)**
-adds an adaptation layer between IPv6 and the radio link. We will
-calculate the space available to it, divide an echo request between
-two frames and then use MIoT to send a larger packet across two
-radio networks.
+bridges that gap. Its adaptation layer leaves out header fields
+the receiver can reconstruct and splits the packet across frames
+when it still won't fit. At the footbridge the router puts the
+pieces back together before sending the packet over the next link.
 
 Which bytes have to travel?
 ---------------------------
@@ -48,8 +49,8 @@ How can a receiver recover 48 header bytes from nine?
 
 Take the :ref:`temperature publication <reading-on-the-radio>`.
 The sender needs 40 bytes for the IPv6 header and eight for UDP
-before compression. Here is what the receiver actually gets in
-``AssociatedGateway``, run 1.
+before compression. In ``AssociatedGateway``, run 1, the receiver
+gets just nine header bytes.
 
 * **Two bytes of IPHC.** The flags say that the traffic class and
   flow label are zero, the Hop Limit is 64 and both addresses can
@@ -151,9 +152,9 @@ A ``peer`` entry assigns an interface its native radio address.
 A ``neighbor`` entry tells that interface which radio address to use
 for a particular IPv6 next hop. The example provides both directions.
 
-For example, the peer address ``a223456789abcdef`` corresponds to
-the IPv6 next hop ``fe80::a023:4567:89ab:cdef`` on node 0. Notice
-how the first byte changes from hexadecimal ``a2`` to ``a0``. In this
+On this link the peer address ``a223456789abcdef`` corresponds to
+the IPv6 next hop ``fe80::a023:4567:89ab:cdef`` on node 0. The
+first byte changes from hexadecimal ``a2`` to ``a0``. In this
 address format, forming the IPv6 interface identifier flips the
 universal/local bit of the 64-bit radio address. Both ends know this
 rule. The configured neighbor entry supplies the mapping before

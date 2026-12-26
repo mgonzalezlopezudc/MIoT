@@ -1,9 +1,11 @@
 # Which readings reach the factory display?
 
-A sensor on line 1 publishes three temperatures. A display wants
-every line's temperature. The broker in [MqttNetwork](MqttNetwork.ned)
-matches the filter `factory/+/temperature` to the publisher's topic
-`factory/line1/temperature`. The plus sign consumes the line name.
+The factory adds a production line. Does the display need a new
+subscription? In [MqttNetwork](MqttNetwork.ned) the display asks for
+`factory/+/temperature`. The plus sign matches one level of the topic
+name, so the broker can forward all three readings from
+`factory/line1/temperature` and any readings from a new line that
+follows the same naming scheme.
 
 ![A publication reaches a broker and then a subscriber on separate connections.](../../doc/src/users-guide/figures/mqtt-delivery.svg)
 
@@ -20,10 +22,10 @@ opp_scavetool query -l -T s -f 'module =~ "**.subscriber.app[*]"' "$out"/*.sca
 
 ## Count the readings first
 
-The table gives `deliveredMessages:count` and `deliveredBytes:sum` at
-the subscriber in eight seconds. The payload `32332e35` is hexadecimal
-for the four characters `23.5`. The byte count excludes MQTT and TCP
-headers.
+Read `deliveredMessages:count` and `deliveredBytes:sum` at the
+subscriber after eight seconds. The hexadecimal payload `32332e35`
+spells `23.5`. Each delivery adds four bytes to the total. MQTT and
+TCP headers don't count.
 
 | Configuration | Readings | Bytes | What changes? |
 | --- | ---: | ---: | --- |

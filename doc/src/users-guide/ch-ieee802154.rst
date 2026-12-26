@@ -6,9 +6,13 @@ Managed IEEE 802.15.4 networks
    :align: center
    :width: 100%
 
-A sensor can send a reading and switch its receiver off while
-the coordinator prepares a reply. How do the two radios know when
-to listen to each other again?
+The coordinator has a two-byte reply ready. The sensor that asked
+for it has already switched off its receiver. Sending the reply
+now would waste airtime. Who decides when to try?
+
+The coordinator can hold the reply until the sensor wakes and
+asks for it. Or the two devices can agree in advance on a time
+when the sensor will be listening.
 
 IEEE 802.15.4 defines the physical layer (PHY) and medium access
 control (MAC) for low-rate wireless networks. The PHY sends and
@@ -39,12 +43,11 @@ short address that the device can use within the PAN in place of
 its 64-bit extended address. The response can wait at the coordinator
 until the device asks for it.
 
-Keep three choices separate. The **channel** determines where the
-radio listens. The **PAN identifier** distinguishes networks that
-can share that channel. A **device address** selects a recipient.
-For example, two coordinators could both use channel 20. A sensor
-looking for PAN 4660 must inspect the beacons before it chooses
-one. A short address assigned there has meaning within that PAN.
+Two coordinators can share **channel** 20. Tuning the radio to that
+channel lets the sensor hear both. To choose PAN 4660, it has to
+read the **PAN identifier** in each beacon. Once it joins, the
+**device address** tells it which frames are meant for it. A short
+address has meaning only within that PAN.
 
 Who starts the return transmission?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -85,8 +88,8 @@ In MIoT's default unslotted example the initial **backoff exponent**
 is 3. The MAC draws an integer from 0 through 2³ − 1. Each period
 lasts 20 symbols at 16 µs each, or 320 µs. A draw of five delays
 the first CCA by **1.6 ms**. A busy result increases the exponent
-to 4, so the next draw can be as large as 15. The MAC limits both the exponent
-and the number of attempts.
+to 4, so the next draw can be as large as 15. The MAC limits both
+the exponent and the number of attempts.
 
 Once a unicast frame goes out, a different wait begins if the sender
 requested an acknowledgement (ACK). A missing ACK can mean either

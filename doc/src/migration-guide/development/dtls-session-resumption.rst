@@ -1,8 +1,9 @@
 Will a reconnect reuse the session?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The three-argument :cpp:`IDtls::open(peer, port, callback)` still
-requests a full handshake. Enable :par:`resumptionEnabled` and call
+If every reconnect starts a full handshake, check which overload
+you call. The three-argument :cpp:`IDtls::open(peer, port, callback)`
+still requests a full handshake. Enable :par:`resumptionEnabled` and call
 ``open(peer, port, callback, true)`` to try a ticket. The engine can
 fall back to the configured full handshake if a ticket is missing,
 expired or declined. Query ``isResumed(handle)`` after establishment.

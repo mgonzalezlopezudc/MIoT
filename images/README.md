@@ -1,8 +1,8 @@
 # Showing a sensor and an actuator in Qtenv
 
-In a greenhouse network, a thermometer reads the temperature and a valve
-controls the water supply. A pair of identical host symbols makes it hard
-to follow a command. Give each host the icon of the device it represents.
+A command crosses the greenhouse network. Which host should act on it?
+If the thermometer and the water valve share a host symbol, you have to
+read the labels to find out. Give each host its own device icon instead.
 
 The `miot` launcher includes this directory in the OMNeT++ image path.
 Set the `i` tag in the submodule's NED display string. The first example

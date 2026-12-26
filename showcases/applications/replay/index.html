@@ -25,7 +25,7 @@
   <div class="cover">
     <div><p class="eyebrow">01 – 10 &nbsp; / &nbsp; Interactive experiments</p>
     <h1>When a packet <em>matters.</em></h1>
-    <p class="intro">Ten places where timing changes the outcome. Play two simulations side by side and trace the difference back to a message.</p></div>
+    <p class="intro">Why do 24 wristbands get the same cue and flash at different times? Play two runs side by side and step through the messages.</p></div>
     <a class="primary" href="#stadium">Play the first scene <span aria-hidden="true">↗</span></a>
   </div>
   <div id="grid"></div>
@@ -67,8 +67,8 @@
 <dialog id="info">
   <form method="dialog"><button aria-label="Close">✕</button></form>
   <p class="eyebrow">About the runs</p><h2>Reading a replay</h2>
-  <p>Each pair uses run 0 of two MIoT configurations. Both panels follow the same simulation clock. The player scales each comparison to a short viewing time. Use the arrow keys to step between recorded events or press Space to pause.</p>
-  <p>Each scene combines protocol measurements with the scenario’s own inputs and decision rules. The drawings illustrate those rules. The event record lists selected events, including scripted changes. Marks on the timeline show their timing. Select <strong>Timing</strong> to see network events, scenario inputs and decisions. Choose a mark to move both clocks, then switch back to the scene. The measurements below the player summarize the entire run.</p>
+  <p>Both panels replay run 0 of their respective MIoT configurations on a shared simulation clock. The player adjusts the speed for each experiment. Press Space to pause and use the arrow keys to step between events.</p>
+  <p>The stadium replay uses measured delivery times and a rule for when each wristband changes colour. Every scene combines network measurements with scripted inputs and decisions in this way. Open the event record for selected events, including scripted changes. Choose <strong>Timing</strong> and select a mark to move both clocks. Switch back to the scene to see the effect. The measurements below the player cover the entire run, even when you pause.</p>
   <p>To reproduce the runs, build MIoT, source <code>setenv</code> and run <code>python3 showcases/applications/run.py</code> from the project root. Each experiment has a README in its own directory.</p>
 </dialog>
 <script src="traces.js"></script>

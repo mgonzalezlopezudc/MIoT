@@ -11,10 +11,10 @@ records add an eight-byte explicit nonce. A legacy record with a
 connection ID (CID) also carries an inner content type. Ask the
 association for its current payload limit before sizing a sample.
 
-Keep callbacks alive through terminal notifications. A zero processing
-delay can trigger a callback inside the original call. A queued send
-can fail later through :cpp:`sendError()`. The model simulates all
-cryptographic work.
+Keep callbacks alive through the last notification. With zero
+processing delay, the engine can call back before your call returns.
+A queued send can fail later through :cpp:`sendError()`. The model
+simulates the cost of cryptographic work.
 
 :ned:`DtlsSocketIo` schedules no scenario actions by default. A command
 from :ned:`ScenarioManager` acts on its current client or most recently

@@ -8,9 +8,10 @@ associated PAN coordinator. Without the binding the request returns
 ``UNSUPPORTED_OPERATION``. Follow the matching received beacon
 descriptor for confirmation, or handle failure or retirement.
 
-Set ``gtsTx`` for direct DATA in a reservation. The default false
-keeps contention access. A missing grant gives ``INVALID_GTS``.
-An exchange too long for the entire reservation gives ``FRAME_TOO_LONG``.
+Set ``gtsTx`` to send direct DATA in a reservation. The default
+false keeps contention access. If the send fails, distinguish a
+missing grant (``INVALID_GTS``) from an exchange that won't fit
+even in the entire reservation (``FRAME_TOO_LONG``).
 
 To release a grant, disable allocation on the request. A coordinator
 also supplies the target short address in ``coordinatorDevice``.

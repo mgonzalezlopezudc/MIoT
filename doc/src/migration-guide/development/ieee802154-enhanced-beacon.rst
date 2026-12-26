@@ -1,9 +1,11 @@
 Which PAN did a beacon announce?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In :cpp:`Ieee802154PanDescriptor` test for ``coordinatorPanId`` and
-``sequenceNumber`` before using them. A legacy beacon supplies both.
-An enhanced one can omit them. Read ``sourcePanId`` for the actual
+A legacy beacon supplies both a PAN identifier and a sequence
+number. An enhanced beacon can omit either. Check that
+``coordinatorPanId`` and ``sequenceNumber`` are present in
+:cpp:`Ieee802154PanDescriptor` before using them.
+Read ``sourcePanId`` for the actual
 wire field. A valid context, such as a carried destination PAN, can
 supply an effective coordinator PAN while the source field stays
 absent. Check the optional ``destinationPanId`` of a beacon request

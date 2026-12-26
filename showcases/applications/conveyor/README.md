@@ -2,10 +2,13 @@
 
 [Play both runs](../replay/index.html#conveyor) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-A package keeps moving while the scanner waits for a sorting decision. On
-this two-node IEEE 802.15.4 link, polling sorts eight of twelve packages on
-time. Reserved slots sort four because the return slot occurs earlier than
-the scan slot in each cycle.
+The scanner has a reserved slot, the coordinator has a reserved slot,
+and a package is heading for the diverter. By the time the scanner sends
+its report, the slot for the reply has already passed.
+
+On this two-node IEEE 802.15.4 link, reserved slots get **four of twelve**
+packages sorted on time. Polling gets **eight**. Check the order of the
+slots to see why the coordinator waits for the next beacon.
 
 ## How the scanner gets a decision
 
@@ -53,7 +56,7 @@ the poll for the buffered reply. The decision follows at #147.
 the report arrived. The decision itself waits until #218. The beacon
 at #208 between those events puts the reply in the next superframe.
 
-## Which packages reach the deadline
+## Which packages make the deadline?
 
 The replay assigns four packages to each of three travel times at a fixed
 belt speed. The deadlines are 10, 50 and 180 ms. The clock starts when

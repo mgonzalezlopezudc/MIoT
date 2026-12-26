@@ -1,9 +1,10 @@
 # Reading a temperature over CoAP
 
-If a sensor needs half a second to take a measurement, should the
-controller repeat its request? In [CoapNetwork](CoapNetwork.ned) the
-server can acknowledge the GET immediately and send the temperature
-later. Follow the two replies at the client.
+The controller receives four packets but gets only two temperatures.
+In [CoapNetwork](CoapNetwork.ned) the server needs half a second to
+answer each GET. It sends an empty acknowledgement right away so the
+controller can stop retrying. Look for the temperature in the second
+reply to each request.
 
 ![A delayed read has an empty ACK and a later response.](../../showcases/coap/doc/response.svg)
 

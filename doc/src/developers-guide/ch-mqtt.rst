@@ -10,11 +10,11 @@ The broker has accepted the reading ``24.0`` while the display
 is offline. Where can you find that value after the subscriber's
 socket has disappeared?
 
-We will trace bytes arriving on a TCP connection, follow a matching
-publication into a session and check the state that survives a retry.
-Then we will cross the MQTT-SN gateway, where the sensor has a
-separate retry timer. See :doc:`/users-guide/ch-mqtt` for the three
-delivery policies.
+Look up the display by its client identifier. If the broker kept
+the session, the subscription can still match and the reading can
+wait in that session's queue. To find out why a value went missing,
+follow it from the publisher's TCP stream to the subscriber's queue.
+See :doc:`/users-guide/ch-mqtt` for the three delivery policies.
 
 Where does a packet end?
 ------------------------
@@ -26,15 +26,15 @@ control byte and the length field itself also occupy space.
 
 .. admonition:: A complete packet and the start of the next
 
-   Suppose the broker has received ``C0 00 C0`` from a connected
+   The broker receives ``C0 00 C0`` from a connected
    client. The first two bytes form a PINGREQ with a Remaining Length
    of zero. The third is the beginning of another PINGREQ. Consume
    the first two bytes and leave the third queued. When ``00`` arrives,
    the parser can return the second packet.
 
-   Compare receiving all four bytes together with receiving three
-   bytes followed by one. A counter on TCP callbacks will change.
-   A counter on complete MQTT packets should stay at two.
+   Deliver all four bytes together, then repeat with three bytes
+   followed by one. The number of TCP callbacks changes. The MQTT
+   parser should return two packets either way.
 
 .. figure:: figures/dev-mqtt.svg
    :align: center

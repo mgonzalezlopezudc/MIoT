@@ -2,20 +2,21 @@
 
 [Play both runs](../replay/index.html#parking) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-In this three-space lot, event-driven MQTT updates help the display track
-occupancy before the next driver checks it. Four independent checks produce
-three wrong space choices with the selected periodic schedule and none with
-the event schedule. Both runs use the same occupancy changes and driver arrival times.
+At 4 s the sign directs a driver to space 1. Someone parked there
+almost a second ago. Every MQTT message could arrive on time and
+the sign would still be wrong. The sensor hasn't sent the update yet.
+
+With periodic reports, three of four drivers pick an occupied space.
+When sensors report each change, none do. Both runs use the same
+three spaces, occupancy changes and driver arrival times.
 
 ## How an update reaches a driver
 
 Each sensor publishes its space's state to its own MQTT topic. The display
 subscribes to `parking/+/status`, where `+` matches a single space identifier.
-The broker matches each publication to that subscription and forwards it.
-This publish–subscribe arrangement lets one display receive updates from
-multiple sensors without connecting separately to each one. The
-[MIoT broker](../../../src/miot/applications/mqtt/MqttBroker.cc) performs the
-topic matching and forwarding.
+The [MIoT broker](../../../src/miot/applications/mqtt/MqttBroker.cc)
+matches each publication to that subscription and forwards it. One
+connection to the broker lets the display follow all three sensors.
 
 Publications and subscriptions use quality of service 1, or QoS 1. Each leg
 uses acknowledgements, with possible retransmission and duplicate delivery.

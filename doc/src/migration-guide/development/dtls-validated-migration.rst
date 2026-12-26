@@ -15,7 +15,8 @@ and sends keep their behavior.
   An occupied port is a UDP configuration error.
 
 Implement both operations and :cpp:`pathChanged(handle, const DtlsPath&)`.
-A true return admits validation. Wait for the callback before recording
-a confirmed move. Copy the borrowed local and peer addresses, ports
+A true return means the engine accepted the request to validate
+the path. Record the move only when the callback confirms it.
+Copy the borrowed local and peer addresses, ports
 and interface ID if you need them later. Failure after socket replacement
 invalidates the handle through :cpp:`error()`.

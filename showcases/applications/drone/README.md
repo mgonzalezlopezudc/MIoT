@@ -2,11 +2,15 @@
 
 [Play both runs](../replay/index.html#drone) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-With about one second of radio contact per sensor, device setup can take up
-time otherwise available for uploading data. At seed 0, MQTT-SN
-discovery delivers **16 of 20 samples** and completes **3 of 5 sensor
-uploads**. Preconfigured connectionless publishing delivers **all 20
-samples**.
+The fourth sensor wakes at 11.6 s. It has about a second to send four
+samples before the drone flies out of range. Its first search for the
+gateway starts at 12.296 s. The six setup packets take only about 3 ms.
+Most of the lost time went into waiting to start the search.
+
+At seed 0, MQTT-SN discovery delivers **16 of 20 samples** and completes
+**3 of 5 sensor uploads**. Sensors that already know the gateway address
+and topic identifier can publish without connecting. They deliver
+**all 20 samples**.
 
 ## What happens during contact
 
@@ -52,9 +56,9 @@ the fourth contact.
 
 **Discovery.** Read the `type` values in pairs. Types 1 and 2 find the
 gateway, 4 and 5 open the session, and 10 and 11 register the topic.
-Only the last row, type 12, sends a sample. Most of the time since the
-11.6 s wake-up elapsed **before** the first search at 12.296 s. The
-six setup packets themselves take only about 3 ms here.
+Only the last row, type 12, sends a sample. Compare the
+11.6 s wake-up with the first search at 12.296 s and the publication
+at 12.299 s. Which interval could you shorten by changing the search delay?
 
 <a href="../replay/packets/direct.png">
   <img src="../replay/packets/direct.png" alt="Connectionless sends four type 12 publications on predefined topic 4 between 11.6 and 12.2 s.">

@@ -1,14 +1,13 @@
 # Choosing an interface for MIoT
 
-Two networks can carry the same IPv6 packet over IEEE 802.15.4 and spend
-very different amounts of time getting ready. In one, both nodes know
-their neighbors at startup. In the other, a device must discover a
-coordinator and join its network before it can send.
+Send the same IPv6 packet over two IEEE 802.15.4 networks. On one,
+the sender already knows its neighbor and can queue the packet at
+startup. On the other, the device must find a coordinator and join
+the network first.
 
-Start with the event you want to measure. This guide connects the radio
-and network layers, explains which changes affect other INET nodes and
-shows when a link needs serialized DTLS records. The last section lists
-the source revisions for the standalone library.
+If you're timing the join, you need to see the scan and the association.
+If you're counting fragments, you can start with two known peers. Choose
+the radio interface that gives you the events you want to measure.
 
 ## Choosing a radio interface
 
@@ -40,12 +39,14 @@ with the overrides in [link.inc](examples/lowpan/link.inc).
 *.node[*].wlan[0].panId = 4660
 ```
 
-The managed bridge keeps the original fragment and submits a copy to
-the MAC. A busy service can admit a later attempt within the fragment's
-lifetime. Each attempt must fit the remaining time, including propagation.
-Unicast uses acknowledgements. At reception the bridge checks the PAN and
-decoded addresses against the domain. In `Expired` the 3 ms lifetime runs
-out for all 13 fragments. The peer receives none.
+In `Expired`, all 13 fragments reach the end of their 3 ms lifetime.
+The peer receives none. To see why, follow one fragment through the
+managed bridge. The bridge keeps the original and submits a copy to
+the MAC. If the service is busy, the bridge can try again, but each
+attempt must fit the time left, including propagation.
+
+Unicast frames use acknowledgements. At the receiver the bridge checks
+the PAN and the decoded addresses against the link domain.
 
 ### What changes when a device joins?
 
@@ -108,8 +109,8 @@ features directly.
 
 ## DTLS on byte-oriented links
 
-A radio that computes a frame check sequence needs a byte value for
-every part of the frame. Which bytes represent a simulated record?
+If the radio computes a frame check sequence, it needs the bytes of
+the entire frame, including any simulated DTLS record.
 
 The default DTLS model retains the original chunks inside INET's
 `EncryptedChunk`. For computed checksums and frame check sequences, set

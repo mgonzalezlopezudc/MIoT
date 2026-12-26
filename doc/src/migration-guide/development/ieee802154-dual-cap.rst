@@ -1,11 +1,12 @@
 Which coordinator owns the window?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A coordinator can follow a parent beacon and transmit its own.
-Preserve ``Ieee802154AccessWindow::origin`` when storing or returning
-a window. A linked coordinator requires the matching incoming parent
-or outgoing coordinator CAP. The default ``UNKNOWN`` cannot select
-one for it.
+A coordinator that follows a parent's beacons and sends its own
+has two contention access periods to track. Preserve
+``Ieee802154AccessWindow::origin`` when storing or returning a window.
+The linked coordinator needs to distinguish the incoming parent CAP
+from its own outgoing CAP. The default ``UNKNOWN`` leaves that choice
+ambiguous.
 
 Implement ``getForecastUncertainty(elapsed, maxPropagationDelay)``
 on :cpp:`IIeee802154SuperframeProvider`. Return zero for simulation

@@ -1,12 +1,13 @@
 Updating an IEEE 802.15.4 interface
 ===================================
 
-An IPv4 simulation uses 48-bit addresses. Can you switch its radio
-to a managed PAN by changing one module name? The native interface
-expects different addresses, packet metadata and service calls.
+Your IPv4 hosts already use a narrowband radio and 48-bit addresses.
+Changing the radio's module name alone won't move them to a managed
+PAN. The native MAC expects different addresses, packet metadata
+and service calls.
 
-Use these notes to move a configuration or custom provider from an
-earlier INET branch. Rebuild clients and providers together against
+If you're porting a configuration or custom provider from an earlier
+INET branch, rebuild clients and providers together against
 the types under ``src/miot/linklayer/ieee802154/contract/``.
 The :doc:`user guide </users-guide/ch-ieee802154>` explains the schedule.
 The :doc:`developer guide </developers-guide/ch-ieee802154>` follows

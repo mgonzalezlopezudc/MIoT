@@ -6,15 +6,15 @@ MQTT-SN sensor messaging
    :align: center
    :width: 100%
 
-A controller sends a command to a battery-powered sensor. The
-sensor has asked to sleep for five seconds. Can it collect the command
-early, and how will it know when it can go back to sleep?
+Half a second after connecting, a vineyard sensor asks to sleep
+for five seconds. While it sleeps, a command arrives at the gateway.
+Three seconds into the session the sensor wakes and polls. Does the
+gateway have to wait out the rest of the five seconds?
 
-**MQTT for Sensor Networks (MQTT-SN)** extends publish/subscribe
-messaging to devices that can exchange short messages without keeping
-a TCP connection open. We will follow a command through the gateway,
-see how a topic name fits into two bytes and configure a sleeping
-sensor in MIoT.
+The sensor can collect its command early. **MQTT for Sensor Networks
+(MQTT-SN)** lets it publish and subscribe without keeping a TCP
+connection open. The gateway keeps the session open and holds the
+command until the sensor asks for it.
 
 What does the gateway do?
 -------------------------
@@ -35,8 +35,8 @@ creates an application **session**. The gateway can now associate a
 client identifier with subscriptions, topic numbers and work still
 awaiting acknowledgement.
 
-Imagine the sensor publishes a temperature at quality of service
-(QoS) 1. That level asks the receiver to acknowledge each publication.
+When the sensor publishes a temperature at quality of service
+(QoS) 1, it asks the receiver to acknowledge each publication.
 The sensor sends PUBLISH and waits for PUBACK from the gateway.
 If the acknowledgement fails to arrive, it can send PUBLISH again.
 If only the acknowledgement was lost, two copies may reach the gateway.
@@ -162,9 +162,11 @@ The observer publishes the byte ``01`` to ``command/sample`` on its
 own workload clock. The sensor polls before the five seconds are up.
 The gateway delivers pending work and finishes outstanding exchanges
 before it returns PINGRESP. Look for one delivered message and one
-byte at ``sensor.app[0]``. The sleep request preserves the session even
-with a clean session on connect. It changes application behavior.
-To measure energy consumption you also need a radio power model.
+byte at ``sensor.app[0]``.
+
+Even if the sensor connected with a clean session, the gateway
+keeps the session during sleep. This example tells you when the
+application wakes. To measure energy use, add a radio power model.
 
 Change the workload
 ~~~~~~~~~~~~~~~~~~~

@@ -11,10 +11,11 @@ the client gets its first packet back after about 2 ms. If you
 record a completion here, the measurement loses the next 500 ms.
 Which entry can the client remove safely?
 
-We will follow one confirmable GET through the endpoint, inspect the
-two lookups that outlive the send and see how a block transfer or
-observation changes the meaning of completion. The
-:doc:`user guide </users-guide/ch-coap>` explains the wire format.
+Remove the retry entry for message 41. Keep the start time for
+the GET until the answer with token A7 arrives or the request
+ends in failure. These example identifiers let you follow the two
+lookups independently. See the :doc:`user guide </users-guide/ch-coap>`
+for the wire format.
 
 Why keep two tables?
 --------------------
@@ -84,7 +85,7 @@ GET can still expire while waiting for the answer. Follow
 :cpp:`processConfirmableRetransmissions()` and :cpp:`expirePendingRequests()`
 separately.
 
-To check the timer change, set breakpoints in
+To see where the timers stop, set breakpoints in
 :cpp:`CoapEndpointBase::handleEmptyAck()` and
 :cpp:`CoapClient::onRequestCompleted()`. Compare ``Immediate`` with
 ``Delayed``. The first uses the piggybacked response path. In the
@@ -112,10 +113,11 @@ corresponding application counts.
 
    Trace ``activeRequestStarts`` from submission to the terminal
    callback. A retry reuses the start time. A failure or an abort
-   also releases it. Count the failures separately so that losing
-   the slowest requests cannot masquerade as an improvement in
-   completion time. For a cached observation, check whether there
-   was a network send before expecting a latency sample.
+   also releases it. Count failures separately.
+   If the slowest requests fail, the average completion time can
+   fall even when no request gets faster. For a cached observation,
+   check whether the client sent a request over the network before
+   looking for a latency sample.
 
 Trace the DTLS binding
 ----------------------

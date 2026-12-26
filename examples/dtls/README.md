@@ -1,10 +1,13 @@
 # How many samples fit in one DTLS association?
 
-The client makes one sample every half second. Does the server see
-twenty handshakes or twenty samples? In [DtlsNetwork](DtlsNetwork.ned)
-two hosts share one Ethernet link. The client source supplies datagrams
-to `DtlsApp`. The server adapter delivers them to a sink over the same
-association.
+A client sends a sample every half second. Increase the certificate
+size to 8,192 bytes and the handshake spills across several datagrams.
+The server still receives all 20 samples in ten seconds.
+
+In [DtlsNetwork](DtlsNetwork.ned) two hosts share an Ethernet link.
+The client source feeds datagrams to `DtlsApp`. The server adapter
+hands them to a sink. All 20 samples use the same association, so
+look at the setup traffic to see what the larger certificate cost.
 
 ![A cookie exchange and handshake precede a series of datagrams.](../../doc/src/users-guide/figures/dtls-record.svg)
 

@@ -5,9 +5,9 @@
 //
 // <h1>MIoT modules and messages</h1>
 //
-// A client reads a temperature twice. Why does the first read take
-// longer? Start in the network, find the application on the client
-// host and compare its request timer with the transport's setup time.
+// The same client reads the same temperature twice. The first read
+// takes 83.904 ms and the second takes 7.904 ms. To account for the
+// difference, look for two timers inside the client application.
 //
 // <h2>Follow a read</h2>
 //

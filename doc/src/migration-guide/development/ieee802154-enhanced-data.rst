@@ -1,9 +1,10 @@
 Select version 2 for a DATA request
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The default DATA request still selects a legacy transmission. Enable
-enhanced frames at the interface and select version 2 in the copied
-request or packet tag. The supported profile uses unsecured DATA
+Enabling enhanced frames at the interface still leaves DATA
+requests in legacy mode by default. To send an enhanced frame,
+also select version 2 in the copied request or packet tag.
+The supported profile uses unsecured DATA
 and optional enhanced acknowledgements. Inspect the terminal status
 for unsupported layouts and IE features.
 
