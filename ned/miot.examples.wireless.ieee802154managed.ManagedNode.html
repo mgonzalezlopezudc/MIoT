@@ -67,51 +67,56 @@
     <span class="mdl-chip__text">compound module</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="miot.examples.wireless.ieee802154managed.ManagedNode-type.png" width="500" height="223" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.wireless.ieee802154managed.ManagedNode-type.png" width="480" height="223" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-mobility: StationaryMobility;" alt="mobility : StationaryMobility
+mobility: StationaryMobility {
+    @display(&quot;p=90,80&quot;);
+}" alt="mobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-mobility: StationaryMobility;" coords="74,100,130,165">
+mobility: StationaryMobility {
+    @display(&quot;p=90,80&quot;);
+}" coords="64,100,120,165">
 <area shape="rect" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html" title="nic : Ieee802154StandardInterface
 
 Native direct-data interface with optional radio/access composition.
 
 Source:
 nic: Ieee802154StandardInterface {
+    @display(&quot;p=240,80;i=block/wrxtx&quot;);
     extendedAddress = parent.extendedAddress;
     enableManagement = true;
     rxOnWhenIdle = parent.coordinator;
     shortAddress = parent.coordinator ? 1 : 65535;
     mac.isPanCoordinator = parent.coordinator;
-    mac.clientModule = &quot;^.^.app&quot;;
-    mac.manageme..." alt="nic : Ieee802154StandardInterface
+    mac.cl..." alt="nic : Ieee802154StandardInterface
 
 Native direct-data interface with optional radio/access composition.
 
 Source:
 nic: Ieee802154StandardInterface {
+    @display(&quot;p=240,80;i=block/wrxtx&quot;);
     extendedAddress = parent.extendedAddress;
     enableManagement = true;
     rxOnWhenIdle = parent.coordinator;
     shortAddress = parent.coordinator ? 1 : 65535;
     mac.isPanCoordinator = parent.coordinator;
-    mac.clientModule = &quot;^.^.app&quot;;
-    mac.manageme..." coords="232,100,276,165">
+    mac.cl..." coords="222,100,266,165">
 <area shape="rect" href="miot.applications.ieee802154.Ieee802154ManagementApp.html" title="app : Ieee802154ManagementApp
 
 Example PAN-selection/allocation policy and two complete join/data/poll/leave cycles.
 
 Source:
 app: Ieee802154ManagementApp {
+    @display(&quot;p=390,80;i=block/control&quot;);
     coordinator = parent.coordinator;
     serviceModule = &quot;^.nic.mac&quot;;
 }" alt="app : Ieee802154ManagementApp
@@ -120,9 +125,10 @@ Example PAN-selection/allocation policy and two complete join/data/poll/leave cy
 
 Source:
 app: Ieee802154ManagementApp {
+    @display(&quot;p=390,80;i=block/control&quot;);
     coordinator = parent.coordinator;
     serviceModule = &quot;^.nic.mac&quot;;
-}" coords="382,100,426,165">
+}" coords="372,100,416,165">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -1150,8 +1156,11 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">extendedAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=90,80&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">nic</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154StandardInterface</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=240,80;i=block/wrxtx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">extendedAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">extendedAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">enableManagement</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">rxOnWhenIdle</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; ">;
@@ -1161,6 +1170,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">managementClientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.app&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
         }
         </span><span style="color: #1a1a1a; ">app</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154ManagementApp</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=390,80;i=block/control&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">serviceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.nic.mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
         }

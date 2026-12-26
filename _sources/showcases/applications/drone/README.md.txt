@@ -42,9 +42,11 @@ flexibility for more time to publish when contact is brief.
 
 ![The fourth sensor transmits to the drone. The medium also distributes the signal to the other field radios.](qtenv-drone.png)
 
-This `Connectionless` capture uses a fixed layout to show the radios.
-The replay shows the simulated flight path. Filter the packet view to `sensor[3]` and
-`drone` during the fourth contact.
+In `Connectionless`, the fourth sensor transmits at 11.6 s as the drone
+approaches the 240 m mark. The dashed line traces the flight. Qtenv
+exaggerates the distances perpendicular to the track so you can see
+each radio. Filter the packet view to `sensor[3]` and `drone` during
+the fourth contact.
 
 <a href="../replay/packets/discovery.png">
   <img src="../replay/packets/discovery.png" alt="Discovery exchanges six setup messages before the first MQTT-SN publication at 12.299 s.">

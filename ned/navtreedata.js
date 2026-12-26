@@ -113,6 +113,9 @@ var NAVTREE =
         [`CityMqttClient`, `miot.showcases.applications.CityMqttClient.html`, null],
         [`CityNetwork`, `miot.showcases.applications.CityNetwork.html`, null],
       ] ],
+      [`miot.showcases.applications.blackout`, `packages.html#miot_showcases_applications_blackout`, [
+        [`StreetlightMonitor`, `miot.showcases.applications.blackout.StreetlightMonitor.html`, null],
+      ] ],
       [`miot.showcases.applications.drone`, `packages.html#miot_showcases_applications_drone`, [
         [`DroneNetwork`, `miot.showcases.applications.drone.DroneNetwork.html`, null],
         [`FlightMobility`, `miot.showcases.applications.drone.FlightMobility.html`, null],
@@ -127,6 +130,7 @@ var NAVTREE =
       ] ],
       [`miot.showcases.applications.stadium`, `packages.html#miot_showcases_applications_stadium`, [
         [`Stadium`, `miot.showcases.applications.stadium.Stadium.html`, null],
+        [`WristbandClient`, `miot.showcases.applications.stadium.WristbandClient.html`, null],
       ] ],
       [`miot.tests.lowpan`, `packages.html#miot_tests_lowpan`, [
         [`LowpanNetwork`, `miot.tests.lowpan.LowpanNetwork.html`, null],
@@ -220,6 +224,8 @@ var NAVTREE =
       [`MqttSnGateway`, `miot.applications.mqttsn.MqttSnGateway.html`, null],
       [`MqttSnScriptedPeer`, `miot.tests.mqttsn.MqttSnScriptedPeer.html`, null],
       [`RiverGaugeClient`, `miot.showcases.applications.river.RiverGaugeClient.html`, null],
+      [`StreetlightMonitor`, `miot.showcases.applications.blackout.StreetlightMonitor.html`, null],
+      [`WristbandClient`, `miot.showcases.applications.stadium.WristbandClient.html`, null],
     ] ],
     [`Module Interfaces`, null, [
       [`IBidirectionalChannel`, `ned.IBidirectionalChannel.html`, null],
@@ -410,12 +416,14 @@ var NAVTREE =
       [`examples/mqttsn/package.ned`, `examples-mqttsn-package.ned.html`, null],
       [`examples/package.ned`, `examples-package.ned.html`, null],
       [`examples/wireless/ieee802154managed/ManagedPan.ned`, `examples-wireless-ieee802154managed-ManagedPan.ned.html`, null],
+      [`showcases/applications/blackout/StreetlightMonitor.ned`, `showcases-applications-blackout-StreetlightMonitor.ned.html`, null],
       [`showcases/applications/CityMqttClient.ned`, `showcases-applications-CityMqttClient.ned.html`, null],
       [`showcases/applications/CityNetwork.ned`, `showcases-applications-CityNetwork.ned.html`, null],
       [`showcases/applications/drone/DroneNetwork.ned`, `showcases-applications-drone-DroneNetwork.ned.html`, null],
       [`showcases/applications/fire/FireNetwork.ned`, `showcases-applications-fire-FireNetwork.ned.html`, null],
       [`showcases/applications/river/RiverNetwork.ned`, `showcases-applications-river-RiverNetwork.ned.html`, null],
       [`showcases/applications/stadium/Stadium.ned`, `showcases-applications-stadium-Stadium.ned.html`, null],
+      [`showcases/applications/stadium/WristbandClient.ned`, `showcases-applications-stadium-WristbandClient.ned.html`, null],
       [`showcases/package.ned`, `showcases-package.ned.html`, null],
       [`src/miot/applications/coap/CoapClient.ned`, `src-miot-applications-coap-CoapClient.ned.html`, null],
       [`src/miot/applications/coap/CoapEndpointBase.ned`, `src-miot-applications-coap-CoapEndpointBase.ned.html`, null],

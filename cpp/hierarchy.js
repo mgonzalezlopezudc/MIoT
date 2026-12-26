@@ -13,7 +13,10 @@ var hierarchy =
       ] ],
       [ "inet::dtls::DtlsSocketIo", "classinet_1_1dtls_1_1DtlsSocketIo.html", null ],
       [ "inet::mqtt::MqttBroker", "classinet_1_1mqtt_1_1MqttBroker.html", null ],
-      [ "inet::mqtt::MqttClient", "classinet_1_1mqtt_1_1MqttClient.html", null ],
+      [ "inet::mqtt::MqttClient", "classinet_1_1mqtt_1_1MqttClient.html", [
+        [ "inet::showcases::StreetlightMonitor", "classinet_1_1showcases_1_1StreetlightMonitor.html", null ],
+        [ "inet::showcases::WristbandClient", "classinet_1_1showcases_1_1WristbandClient.html", null ]
+      ] ],
       [ "inet::mqttsn::MqttSnClient", "classinet_1_1mqttsn_1_1MqttSnClient.html", null ],
       [ "inet::mqttsn::MqttSnGateway", "classinet_1_1mqttsn_1_1MqttSnGateway.html", null ]
     ] ],
@@ -30,7 +33,9 @@ var hierarchy =
       [ "inet::lowpan::LowpanFragmentForwarding", "classinet_1_1lowpan_1_1LowpanFragmentForwarding.html", null ],
       [ "inet::lowpan::LowpanSelectiveRecovery", "classinet_1_1lowpan_1_1LowpanSelectiveRecovery.html", null ],
       [ "inet::lowpan::LowpanSourceFragmentation", "classinet_1_1lowpan_1_1LowpanSourceFragmentation.html", null ],
-      [ "inet::physicallayer::Ieee802154PhyService", "classinet_1_1physicallayer_1_1Ieee802154PhyService.html", null ]
+      [ "inet::physicallayer::Ieee802154PhyService", "classinet_1_1physicallayer_1_1Ieee802154PhyService.html", null ],
+      [ "inet::showcases::StreetlightMonitor", "classinet_1_1showcases_1_1StreetlightMonitor.html", null ],
+      [ "inet::showcases::WristbandClient", "classinet_1_1showcases_1_1WristbandClient.html", null ]
     ] ],
     [ "ClockUserModuleMixin", null, [
       [ "inet::Ieee802154SlottedAccess", "classinet_1_1Ieee802154SlottedAccess.html", null ],
@@ -72,6 +77,7 @@ var hierarchy =
     [ "inet::lowpan::LowpanReassemblyTable::Context", "structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Context.html", null ],
     [ "inet::lowpan::LowpanSelectiveRecovery::Control", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Control.html", null ],
     [ "inet::Ieee802154CommandCodec::CoordinatorRealignment", "structinet_1_1Ieee802154CommandCodec_1_1CoordinatorRealignment.html", null ],
+    [ "inet::showcases::WristbandClient::Cue", "structinet_1_1showcases_1_1WristbandClient_1_1Cue.html", null ],
     [ "inet::Ieee802154CommandCodec::DataRequest", "structinet_1_1Ieee802154CommandCodec_1_1DataRequest.html", null ],
     [ "inet::Ieee802154CommandCodec::DisassociationNotification", "structinet_1_1Ieee802154CommandCodec_1_1DisassociationNotification.html", null ],
     [ "inet::lowpan::LowpanHostRegistration::Discovery", "structinet_1_1lowpan_1_1LowpanHostRegistration_1_1Discovery.html", null ],
@@ -345,6 +351,7 @@ var hierarchy =
     [ "inet::lowpan::LowpanReassemblyTable::Key", "structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Key.html", null ],
     [ "inet::lowpan::LowpanSelectiveRecovery::Key", "structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Key.html", null ],
     [ "inet::dtls::DtlsAssociation::LegacyHandshake", "structinet_1_1dtls_1_1DtlsAssociation_1_1LegacyHandshake.html", null ],
+    [ "inet::showcases::StreetlightMonitor::Light", "structinet_1_1showcases_1_1StreetlightMonitor_1_1Light.html", null ],
     [ "inet::lowpan::LowpanRegistrationAuthority::Location", "structinet_1_1lowpan_1_1LowpanRegistrationAuthority_1_1Location.html", null ],
     [ "inet::LowpanAddress", "classinet_1_1LowpanAddress.html", null ],
     [ "inet::lowpan::LowpanContextAdvertisements", "classinet_1_1lowpan_1_1LowpanContextAdvertisements.html", null ],

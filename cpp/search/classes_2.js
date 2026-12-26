@@ -39,5 +39,6 @@ var searchData=
   ['content_36',['Content',['../structinet_1_1Ieee802154BeaconCodec_1_1Content.html',1,'inet::Ieee802154BeaconCodec']]],
   ['context_37',['Context',['../structinet_1_1lowpan_1_1LowpanContextTable_1_1Context.html',1,'inet::lowpan::LowpanContextTable::Context'],['../structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Context.html',1,'inet::lowpan::LowpanReassemblyTable::Context']]],
   ['control_38',['Control',['../structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Control.html',1,'inet::lowpan::LowpanSelectiveRecovery']]],
-  ['coordinatorrealignment_39',['CoordinatorRealignment',['../structinet_1_1Ieee802154CommandCodec_1_1CoordinatorRealignment.html',1,'inet::Ieee802154CommandCodec']]]
+  ['coordinatorrealignment_39',['CoordinatorRealignment',['../structinet_1_1Ieee802154CommandCodec_1_1CoordinatorRealignment.html',1,'inet::Ieee802154CommandCodec']]],
+  ['cue_40',['Cue',['../structinet_1_1showcases_1_1WristbandClient_1_1Cue.html',1,'inet::showcases::WristbandClient']]]
 ];

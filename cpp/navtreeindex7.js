@@ -1,5 +1,6 @@
 var NAVTREEINDEX7 =
 {
+"classinet_1_1coap_1_1CoapServer.html#a9f503fad13ede59c4152be6529bccc89":[1,0,0,0,23,30],
 "classinet_1_1coap_1_1CoapServer.html#a9f503fad13ede59c4152be6529bccc89":[2,0,0,0,17,30],
 "classinet_1_1coap_1_1CoapServer.html#aa89f159f4f9d21882d3f57d9efee4477":[1,0,0,0,23,7],
 "classinet_1_1coap_1_1CoapServer.html#aa89f159f4f9d21882d3f57d9efee4477":[2,0,0,0,17,7],
@@ -248,6 +249,5 @@ var NAVTREEINDEX7 =
 "classinet_1_1dtls_1_1Dtls12PacketSerializer.html#a51efbedcfa44a2d7ed936c4a2cba6c43":[1,0,0,1,7,1],
 "classinet_1_1dtls_1_1Dtls12PacketSerializer.html#a51efbedcfa44a2d7ed936c4a2cba6c43":[2,0,0,1,7,1],
 "classinet_1_1dtls_1_1Dtls12PacketSerializer.html#a59cc8c268e37946f55da80d68697a41c":[1,0,0,1,7,0],
-"classinet_1_1dtls_1_1Dtls12PacketSerializer.html#a59cc8c268e37946f55da80d68697a41c":[2,0,0,1,7,0],
-"classinet_1_1dtls_1_1Dtls12RecordProtection.html":[1,0,0,1,8]
+"classinet_1_1dtls_1_1Dtls12PacketSerializer.html#a59cc8c268e37946f55da80d68697a41c":[2,0,0,1,7,0]
 };

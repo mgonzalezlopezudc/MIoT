@@ -1,5 +1,6 @@
 var NAVTREEINDEX6 =
 {
+"classinet_1_1coap_1_1CoapEndpointBase.html#a57deb60c6f426a63a451d49984979f18":[1,0,0,0,12,11],
 "classinet_1_1coap_1_1CoapEndpointBase.html#a57deb60c6f426a63a451d49984979f18":[2,0,0,0,6,11],
 "classinet_1_1coap_1_1CoapEndpointBase.html#a5828ba4109c15dd6f24a578bb61b1b48":[1,0,0,0,12,97],
 "classinet_1_1coap_1_1CoapEndpointBase.html#a5828ba4109c15dd6f24a578bb61b1b48":[2,0,0,0,6,97],
@@ -248,6 +249,5 @@ var NAVTREEINDEX6 =
 "classinet_1_1coap_1_1CoapServer.html#a9772f525d0b77f92801362e36227360a":[1,0,0,0,23,34],
 "classinet_1_1coap_1_1CoapServer.html#a9772f525d0b77f92801362e36227360a":[2,0,0,0,17,34],
 "classinet_1_1coap_1_1CoapServer.html#a98034ffaf199174d73ce0f57b70b1c5f":[1,0,0,0,23,32],
-"classinet_1_1coap_1_1CoapServer.html#a98034ffaf199174d73ce0f57b70b1c5f":[2,0,0,0,17,32],
-"classinet_1_1coap_1_1CoapServer.html#a9f503fad13ede59c4152be6529bccc89":[1,0,0,0,23,30]
+"classinet_1_1coap_1_1CoapServer.html#a98034ffaf199174d73ce0f57b70b1c5f":[2,0,0,0,17,32]
 };

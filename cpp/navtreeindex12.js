@@ -1,5 +1,6 @@
 var NAVTREEINDEX12 =
 {
+"classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#ab8cce4ccfceb9efc51a56c43bc8646e8":[1,0,0,6,15,1],
 "classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#ab8cce4ccfceb9efc51a56c43bc8646e8":[2,0,0,5,8,1],
 "classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#aba1ac60f0a96b632a29940d82109f0fc":[1,0,0,6,15,13],
 "classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#aba1ac60f0a96b632a29940d82109f0fc":[2,0,0,5,8,13],
@@ -248,6 +249,5 @@ var NAVTREEINDEX12 =
 "classinet_1_1lowpan_1_1LowpanHostRegistration.html#a2298ed6cb33bea46e991d98c38aed334":[1,0,0,6,26,15],
 "classinet_1_1lowpan_1_1LowpanHostRegistration.html#a2298ed6cb33bea46e991d98c38aed334":[2,0,0,5,19,15],
 "classinet_1_1lowpan_1_1LowpanHostRegistration.html#a2e19369447f76ed4bc9eeeff13348a52":[1,0,0,6,26,24],
-"classinet_1_1lowpan_1_1LowpanHostRegistration.html#a2e19369447f76ed4bc9eeeff13348a52":[2,0,0,5,19,24],
-"classinet_1_1lowpan_1_1LowpanHostRegistration.html#a37a08141d33e147b11542fc245679a8f":[1,0,0,6,26,37]
+"classinet_1_1lowpan_1_1LowpanHostRegistration.html#a2e19369447f76ed4bc9eeeff13348a52":[2,0,0,5,19,24]
 };

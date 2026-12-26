@@ -147,7 +147,7 @@ var searchData=
   ['historylifetime_144',['historyLifetime',['../classinet_1_1lowpan_1_1LowpanFragmentForwarding.html#a720d0e10c48a3322c8e11cbcde089a82',1,'inet::lowpan::LowpanFragmentForwarding::historyLifetime'],['../classinet_1_1lowpan_1_1LowpanSelectiveRecovery.html#afacc0f5dcd7ba67d25693b3d095283ee',1,'inet::lowpan::LowpanSelectiveRecovery::historyLifetime']]],
   ['holdapplication_145',['holdApplication',['../classinet_1_1dtls_1_1Dtls.html#a17516b0594fe91a00910cc83ae10fd3f',1,'inet::dtls::Dtls']]],
   ['holds_20a_20reading_146',['Which session holds a reading?',['../index.html#publish',1,'']]],
-  ['host_147',['host',['../structinet_1_1coap_1_1CoapParsedUri.html#a2545a00ca602e421fbebfc22c8e9a89e',1,'inet::coap::CoapParsedUri']]],
+  ['host_147',['host',['../structinet_1_1coap_1_1CoapParsedUri.html#a2545a00ca602e421fbebfc22c8e9a89e',1,'inet::coap::CoapParsedUri::host'],['../structinet_1_1showcases_1_1StreetlightMonitor_1_1Light.html#a6f0ee4a61ecf98b0517ec56e23ac85ed',1,'inet::showcases::StreetlightMonitor::Light::host']]],
   ['hostaddresssubscription_148',['hostAddressSubscription',['../classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aa0ce30a38b5f30d53a024719f0ee48d5',1,'inet::lowpan::LowpanIpv6NeighbourDiscovery']]],
   ['hostregistration_149',['hostRegistration',['../classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#a0c73fec3315d06247a089c9549215820',1,'inet::lowpan::LowpanIpv6NeighbourDiscovery']]],
   ['hosttimer_150',['hostTimer',['../classinet_1_1lowpan_1_1LowpanHostRegistration.html#a6672d4662fe6ac8c6356dad0b7061226',1,'inet::lowpan::LowpanHostRegistration']]],

@@ -69,7 +69,7 @@
 
 <p>IPv4 CoAP example topology connecting client, updater, and server through
 an Ethernet switch.</p>
-<img src="miot.examples.coap.CoapNetwork-type.png" width="465" height="393" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.coap.CoapNetwork-type.png" width="800" height="430" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -77,7 +77,7 @@ Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
 configurator: Ipv4NetworkConfigurator {
-    @display(&quot;p=80,50&quot;);
+    @display(&quot;p=74,95;is=s&quot;);
 }" alt="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -85,8 +85,8 @@ Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
 configurator: Ipv4NetworkConfigurator {
-    @display(&quot;p=80,50&quot;);
-}" coords="39,70,125,135">
+    @display(&quot;p=74,95;is=s&quot;);
+}" coords="31,121,117,170">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetSwitch.html" title="switch : EthernetSwitch
 [from inet] ↗
 
@@ -94,7 +94,7 @@ EthernetSwitch models a Layer 2 Ethernet switch with support for various IEEE 80
 
 Source:
 switch: EthernetSwitch {
-    @display(&quot;p=250,150&quot;);
+    @display(&quot;p=471,195;i=miot/switch&quot;);
 }" alt="switch : EthernetSwitch
 [from inet] ↗
 
@@ -102,8 +102,8 @@ EthernetSwitch models a Layer 2 Ethernet switch with support for various IEEE 80
 
 Source:
 switch: EthernetSwitch {
-    @display(&quot;p=250,150&quot;);
-}" coords="230,177,276,229">
+    @display(&quot;p=471,195;i=miot/switch&quot;);
+}" coords="441,211,487,276">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="client : StandardHost
 [from inet] ↗
 
@@ -111,7 +111,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 client: StandardHost {
-    @display(&quot;p=120,250&quot;);
+    @display(&quot;p=661,300;i=$clientIcon&quot;);
 }" alt="client : StandardHost
 [from inet] ↗
 
@@ -119,8 +119,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 client: StandardHost {
-    @display(&quot;p=120,250&quot;);
-}" coords="102,270,146,335">
+    @display(&quot;p=661,300;i=$clientIcon&quot;);
+}" coords="630,314,674,379">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="updater : StandardHost
 [from inet] ↗
 
@@ -128,7 +128,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 updater: StandardHost {
-    @display(&quot;p=250,280&quot;);
+    @display(&quot;p=278,300;i=miot/temperature&quot;);
 }" alt="updater : StandardHost
 [from inet] ↗
 
@@ -136,8 +136,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 updater: StandardHost {
-    @display(&quot;p=250,280&quot;);
-}" coords="225,300,279,365">
+    @display(&quot;p=278,300;i=miot/temperature&quot;);
+}" coords="247,314,301,379">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="server : StandardHost
 [from inet] ↗
 
@@ -145,7 +145,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 server: StandardHost {
-    @display(&quot;p=400,150&quot;);
+    @display(&quot;p=471,78;i=miot/broker&quot;);
 }" alt="server : StandardHost
 [from inet] ↗
 
@@ -153,20 +153,35 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 server: StandardHost {
-    @display(&quot;p=400,150&quot;);
-}" coords="381,170,426,235">
+    @display(&quot;p=471,78;i=miot/broker&quot;);
+}" coords="442,96,487,161">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="miot.examples.coap.CoapNetwork-usage.png" width="600" height="114" usemap="#miot.examples.coap.CoapNetwork-usage"/>
 <map id="miot.examples.coap.CoapNetwork-usage" name="miot.examples.coap.CoapNetwork-usage">
-<area shape="rect" id="node1" href="miot.examples.coap.CoapNetwork.html" target="_parent" title="Network CoapNetwork" alt="" coords="232,6,342,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="6,81,115,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetSwitch.html" target="_parent" title="Compound Module EthernetSwitch [from inet] ↗" alt="" coords="139,81,259,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="283,81,467,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="491,81,595,109"/>
+<area shape="rect" id="node1" href="miot.examples.coap.CoapNetwork.html" target="_parent" title="Network CoapNetwork" alt="" coords="235,6,344,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetSwitch.html" target="_parent" title="Compound Module EthernetSwitch [from inet] ↗" alt="" coords="6,81,125,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="149,81,259,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="282,81,467,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="491,81,594,109"/>
 </map>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>clientIcon</td>
+      <td>string</td>
+      <td>"miot/display"</td>
+      <td></td>
+   </tr>
+</table>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
    <tr>
@@ -177,6 +192,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=812,392,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -2425,21 +2445,27 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 //
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapNetwork</span><span style="color: #1a1a1a; font-style: italic; ">
 {
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">clientIcon</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;miot/display&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=812,392,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">divider</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">146</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">40</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">146</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">365</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">BCD0DB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zoomLineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineStyle</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">solid</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">resource</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">331</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">32</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">280</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">112</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">14</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E6EFF9</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">CFDEEF</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">endpoints</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">181</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">255</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">587</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">109</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">14</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E6F3EE</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">C7E4D9</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=80,50&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=74,95;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">switch</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">EthernetSwitch</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=250,150&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=471,195;i=miot/switch&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">client</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=120,250&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=661,300;i=$clientIcon&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">updater</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=250,280&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=278,300;i=miot/temperature&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">server</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,150&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=471,78;i=miot/broker&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">client</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">EthernetLink</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">switch</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++;

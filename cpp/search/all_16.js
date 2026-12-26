@@ -18,10 +18,11 @@ var searchData=
   ['word_15',['word',['../structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Writer.html#aab53d6be41e2e973aa28e2f5feed0de3',1,'inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::Writer::word()'],['../structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Reader.html#aa9b72a00c38a4d3f658af04da1c93858',1,'inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}::Reader::word()'],['../structinet_1_1mqttsn_1_1anonymous__namespace_02MqttSnPacketSerializer_8cc_03_1_1Reader.html#a84c568291950774cd992267fae18d202',1,'inet::mqttsn::anonymous_namespace{MqttSnPacketSerializer.cc}::Reader::word()']]],
   ['workloadorigin_16',['workloadOrigin',['../classinet_1_1mqtt_1_1MqttClient.html#a28c729b1ce91d79cd8df11386d3bb80c',1,'inet::mqtt::MqttClient']]],
   ['worktimer_17',['workTimer',['../classinet_1_1mqtt_1_1MqttClient.html#a2a2106db993da170c37461910e12c923',1,'inet::mqtt::MqttClient']]],
-  ['writeaddress_18',['writeAddress',['../namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanContextAdvertisements_8cc_03.html#a971d7f97d66068096987de438da5e4f7',1,'inet::lowpan::anonymous_namespace{LowpanContextAdvertisements.cc}']]],
-  ['writecipheractive12_19',['writeCipherActive12',['../classinet_1_1dtls_1_1DtlsAssociation.html#a751050318853768d00c9354858ce0b96',1,'inet::dtls::DtlsAssociation']]],
-  ['writeclientprefix_20',['writeClientPrefix',['../classinet_1_1tls_1_1TlsHandshakeSerializer.html#a87a1458c759b92ad172842ce6e95655e',1,'inet::tls::TlsHandshakeSerializer']]],
-  ['writeclientsuffix_21',['writeClientSuffix',['../classinet_1_1tls_1_1TlsHandshakeSerializer.html#a51889754d4ef7466ec5950d7e6799858',1,'inet::tls::TlsHandshakeSerializer']]],
-  ['writer_22',['Writer',['../structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Writer.html',1,'inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}']]],
-  ['wrong_5ftransceiver_5fstate_23',['WRONG_TRANSCEIVER_STATE',['../namespaceinet_1_1physicallayer.html#ae2ec31dca2b06516afbd246a6b1c4851ab736544c6069c323ddd86ee97f9c0935',1,'inet::physicallayer']]]
+  ['wristbandclient_18',['WristbandClient',['../classinet_1_1showcases_1_1WristbandClient.html',1,'inet::showcases']]],
+  ['writeaddress_19',['writeAddress',['../namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanContextAdvertisements_8cc_03.html#a971d7f97d66068096987de438da5e4f7',1,'inet::lowpan::anonymous_namespace{LowpanContextAdvertisements.cc}']]],
+  ['writecipheractive12_20',['writeCipherActive12',['../classinet_1_1dtls_1_1DtlsAssociation.html#a751050318853768d00c9354858ce0b96',1,'inet::dtls::DtlsAssociation']]],
+  ['writeclientprefix_21',['writeClientPrefix',['../classinet_1_1tls_1_1TlsHandshakeSerializer.html#a87a1458c759b92ad172842ce6e95655e',1,'inet::tls::TlsHandshakeSerializer']]],
+  ['writeclientsuffix_22',['writeClientSuffix',['../classinet_1_1tls_1_1TlsHandshakeSerializer.html#a51889754d4ef7466ec5950d7e6799858',1,'inet::tls::TlsHandshakeSerializer']]],
+  ['writer_23',['Writer',['../structinet_1_1mqtt_1_1anonymous__namespace_02MqttPacketSerializer_8cc_03_1_1Writer.html',1,'inet::mqtt::anonymous_namespace{MqttPacketSerializer.cc}']]],
+  ['wrong_5ftransceiver_5fstate_24',['WRONG_TRANSCEIVER_STATE',['../namespaceinet_1_1physicallayer.html#ae2ec31dca2b06516afbd246a6b1c4851ab736544c6069c323ddd86ee97f9c0935',1,'inet::physicallayer']]]
 ];

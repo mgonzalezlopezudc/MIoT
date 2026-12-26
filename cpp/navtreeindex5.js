@@ -1,5 +1,6 @@
 var NAVTREEINDEX5 =
 {
+"classinet_1_1coap_1_1CoapClient.html#a12397128270814c326d8434cf3ac18e1":[1,0,0,0,10,43],
 "classinet_1_1coap_1_1CoapClient.html#a12397128270814c326d8434cf3ac18e1":[2,0,0,0,4,43],
 "classinet_1_1coap_1_1CoapClient.html#a1257fc9d7f8f5de3db11f62e05c72c3a":[1,0,0,0,10,0],
 "classinet_1_1coap_1_1CoapClient.html#a1257fc9d7f8f5de3db11f62e05c72c3a":[2,0,0,0,4,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX5 =
 "classinet_1_1coap_1_1CoapEndpointBase.html#a5664b8d25871ce5d9895289ff234dfc1":[1,0,0,0,12,128],
 "classinet_1_1coap_1_1CoapEndpointBase.html#a5664b8d25871ce5d9895289ff234dfc1":[2,0,0,0,6,128],
 "classinet_1_1coap_1_1CoapEndpointBase.html#a577466262e97ad8d526d92369a00177c":[1,0,0,0,12,136],
-"classinet_1_1coap_1_1CoapEndpointBase.html#a577466262e97ad8d526d92369a00177c":[2,0,0,0,6,136],
-"classinet_1_1coap_1_1CoapEndpointBase.html#a57deb60c6f426a63a451d49984979f18":[1,0,0,0,12,11]
+"classinet_1_1coap_1_1CoapEndpointBase.html#a577466262e97ad8d526d92369a00177c":[2,0,0,0,6,136]
 };

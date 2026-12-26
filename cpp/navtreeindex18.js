@@ -1,5 +1,6 @@
 var NAVTREEINDEX18 =
 {
+"classinet_1_1mqtt_1_1MqttClient.html#a13012ef12d6e4c370aa0c9fbcdb9c0c1":[1,0,0,2,4,32],
 "classinet_1_1mqtt_1_1MqttClient.html#a13012ef12d6e4c370aa0c9fbcdb9c0c1":[2,0,0,2,2,32],
 "classinet_1_1mqtt_1_1MqttClient.html#a138799a22588c21d2a1245fbdceeed6e":[1,0,0,2,4,8],
 "classinet_1_1mqtt_1_1MqttClient.html#a138799a22588c21d2a1245fbdceeed6e":[2,0,0,2,2,8],
@@ -248,6 +249,5 @@ var NAVTREEINDEX18 =
 "classinet_1_1mqttsn_1_1MqttSnGateway.html#a987c1206689b071d5beff39dedcfdd29a9298aa62c0f16b0007d6e7b5e9aa85eb":[1,0,0,3,2,1,3],
 "classinet_1_1mqttsn_1_1MqttSnGateway.html#a987c1206689b071d5beff39dedcfdd29a9298aa62c0f16b0007d6e7b5e9aa85eb":[2,0,0,3,2,1,3],
 "classinet_1_1mqttsn_1_1MqttSnGateway.html#a987c1206689b071d5beff39dedcfdd29ad060d04ca6dc89a5dc0292e4c7c81084":[1,0,0,3,2,1,7],
-"classinet_1_1mqttsn_1_1MqttSnGateway.html#a987c1206689b071d5beff39dedcfdd29ad060d04ca6dc89a5dc0292e4c7c81084":[2,0,0,3,2,1,7],
-"classinet_1_1mqttsn_1_1MqttSnGateway.html#a987c1206689b071d5beff39dedcfdd29af41010d36520d6b2e196cf72b69f9dca":[1,0,0,3,2,1,4]
+"classinet_1_1mqttsn_1_1MqttSnGateway.html#a987c1206689b071d5beff39dedcfdd29ad060d04ca6dc89a5dc0292e4c7c81084":[2,0,0,3,2,1,7]
 };

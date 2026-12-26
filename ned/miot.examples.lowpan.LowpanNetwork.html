@@ -68,35 +68,35 @@
 </span><div style="clear: both;"/>
 
 <p>Static native IEEE 802.15.4 link with RFC 4944/6282 adaptation.</p>
-<img src="miot.examples.lowpan.LowpanNetwork-type.png" width="456" height="273" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.lowpan.LowpanNetwork-type.png" width="471" height="301" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium.html" title="radioMedium : Ieee802154NarrowbandScalarRadioMedium
 [from inet] ↗
 
 Source:
 radioMedium: Ieee802154NarrowbandScalarRadioMedium {
-    @display(&quot;p=100,50&quot;);
+    @display(&quot;p=77,94;is=s&quot;);
 }" alt="radioMedium : Ieee802154NarrowbandScalarRadioMedium
 [from inet] ↗
 
 Source:
 radioMedium: Ieee802154NarrowbandScalarRadioMedium {
-    @display(&quot;p=100,50&quot;);
-}" coords="56,74,149,132">
+    @display(&quot;p=77,94;is=s&quot;);
+}" coords="46,90,139,135">
 <area shape="rect" href="miot.linklayer.lowpan.LowpanNativeLinkDomain.html" title="domain : LowpanNativeLinkDomain
 
 Static native PAN membership and routed next-hop bindings, without aliases.
 
 Source:
 domain: LowpanNativeLinkDomain {
-    @display(&quot;p=250,50&quot;);
+    @display(&quot;p=77,230;i=block/network;is=s&quot;);
 }" alt="domain : LowpanNativeLinkDomain
 
 Static native PAN membership and routed next-hop bindings, without aliases.
 
 Source:
 domain: LowpanNativeLinkDomain {
-    @display(&quot;p=250,50&quot;);
-}" coords="226,70,279,135">
+    @display(&quot;p=77,230;i=block/network;is=s&quot;);
+}" coords="301,88,354,137">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="node[2] : StandardHost
 [from inet] ↗
 
@@ -104,7 +104,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 node[2]: StandardHost {
-    @display(&quot;p=100,160,row,180&quot;);
+    @display(&quot;p=280,167,row,382;i=${index == 0 ? \&quot;miot/radio\&quot; : parent.peerIcon}&quot;);
 }" alt="node[2] : StandardHost
 [from inet] ↗
 
@@ -112,14 +112,15 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 node[2]: StandardHost {
-    @display(&quot;p=100,160,row,180&quot;);
-}" coords="76,180,129,245">
+    @display(&quot;p=280,167,row,382;i=${index == 0 ? \&quot;miot/radio\&quot; : parent.peerIcon}&quot;);
+}" coords="66,190,119,255">
 <area shape="rect" href="miot.applications.ieee802154.Ieee802154ManagementApp.html" title="management[joinPan ? 2 : 0] : Ieee802154ManagementApp
 
 Example PAN-selection/allocation policy and two complete join/data/poll/leave cycles.
 
 Source:
 management[joinPan ? 2 : 0]: Ieee802154ManagementApp {
+    @display(&quot;p=280,262,row,382;i=block/control;is=s&quot;);
     coordinator = index == 1;
     serviceModule = &quot;^.node[&quot; + string(index) + &quot;].wlan[0].mac&quot;;
     dataAdapterModule = &quot;^.node[&quot; + string(index) + &quot;].wlan[0].adapter&quot;;
@@ -129,10 +130,11 @@ Example PAN-selection/allocation policy and two complete join/data/poll/leave cy
 
 Source:
 management[joinPan ? 2 : 0]: Ieee802154ManagementApp {
+    @display(&quot;p=280,262,row,382;i=block/control;is=s&quot;);
     coordinator = index == 1;
     serviceModule = &quot;^.node[&quot; + string(index) + &quot;].wlan[0].mac&quot;;
     dataAdapterModule = &quot;^.node[&quot; + string(index) + &quot;].wlan[0].adapter&quot;;
-}" coords="204,180,400,245">
+}" coords="229,198,425,247">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -159,6 +161,12 @@ Unresolved types are missing from the diagram.</p>
       <td>false</td>
       <td></td>
    </tr>
+   <tr class="local">
+      <td>peerIcon</td>
+      <td>string</td>
+      <td>"miot/radio"</td>
+      <td></td>
+   </tr>
 </table>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
@@ -170,6 +178,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=790,365,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -839,17 +852,24 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">joinPan</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">peerIcon</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=790,365,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">divider</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">153</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">38</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">153</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">339</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">BCD0DB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zoomLineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineStyle</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">solid</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">pan</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">187</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">45</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">568</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">272</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">14</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">EAF5F7</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">CDE6EA</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">linkTitle</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">471</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">80</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">c</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;6LoWPAN over IEEE 802.15.4&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">color</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">456478</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">Arial</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">bold</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">radioWaves</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">path</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">path</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;M 401 117 q 46 60 0 120 M 427 101 q 60 76 0 152 M 541 117 q -46 60 0 120 M 515 101 q -60 76 0 152&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">C7E0E7</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zoomLineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154NarrowbandScalarRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,50&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=77,94;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">domain</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanNativeLinkDomain</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=250,50&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=77,230;i=block/network;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">node</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,160,row,180&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=280,167,row,382;i=${index == 0 ? \&quot;miot/radio\&quot; : parent.peerIcon}&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">management</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">joinPan</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">Ieee802154ManagementApp</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=280,262,row,382;i=block/control;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">serviceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.node[&quot;</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">) + </span><span style="color: #006400; ">&quot;].wlan[0].mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">dataAdapterModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.node[&quot;</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">) + </span><span style="color: #006400; ">&quot;].wlan[0].adapter&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;

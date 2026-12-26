@@ -693,10 +693,15 @@ change with the time since the broker last received a packet.</p>
 </section>
 <section id="follow-the-first-two-wills-in-qtenv">
 <h2>Follow the first two Wills in Qtenv<a class="headerlink" href="#follow-the-first-two-wills-in-qtenv" title="Link to this heading">¶</a></h2>
-<p><img alt="The broker closes the first light's connection and sends a Will towards the control subscriber." src="../../../_images/qtenv-blackout.png" /></p>
-<p>In <code class="docutils literal notranslate"><span class="pre">ShortKeepAlive</span></code> the broker closes the silent connection with a
-TCP <code class="docutils literal notranslate"><span class="pre">FIN</span></code>. The 26-byte TCP payload on the way to <code class="docutils literal notranslate"><span class="pre">subscriber</span></code> carries
-the first Will. The light need not send a final message.</p>
+<p><img alt="All eight uplinks are dark. The first Will is on its way to the control subscriber." src="../../../_images/qtenv-blackout.png" /></p>
+<p>A yellow bulb means the uplink is available. All eight bulbs go dark
+at 1.5 s, even though the lamps still have power. In <code class="docutils literal notranslate"><span class="pre">ShortKeepAlive</span></code>
+the broker closes the first silent connection with a TCP <code class="docutils literal notranslate"><span class="pre">FIN</span></code>. The
+26-byte TCP payload on the way to <code class="docutils literal notranslate"><span class="pre">subscriber</span></code> carries the first Will.</p>
+<p>Watch for a warning triangle when control receives each Will. At 20 s
+the bulbs turn yellow together as the uplinks recover. Each triangle
+clears when that light reconnects to MQTT. This last change uses the
+client’s own connection state.</p>
 <a href="../replay/packets/wills.png">
   <img src="../replay/packets/wills.png" alt="The first two broker publications and matching control acknowledgements have identifiers 1 and 2.">
 </a>

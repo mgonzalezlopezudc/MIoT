@@ -1,0 +1,15 @@
+<map id="inet::showcases::StreetlightMonitor" name="inet::showcases::StreetlightMonitor">
+<area shape="rect" id="Node000001" title=" " alt="" coords="539,110,741,155"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1mqtt_1_1MqttClient.html" title=" " alt="" coords="329,83,490,110"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="505,109,542,117,536,117,505,114"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="40,5,167,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="182,33,305,63,364,82,359,82,304,68,182,39"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="27,57,180,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="196,76,331,89,326,91,196,81"/>
+<area shape="rect" id="Node000005" href="$structinet_1_1mqtt_1_1MqttConnection.html" title=" " alt="" coords="5,109,202,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="217,121,304,115,349,110,343,111,305,120,218,126"/>
+<area shape="rect" id="Node000006" href="$structinet_1_1mqtt_1_1MqttSession.html" title=" " alt="" coords="17,163,190,190"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="205,177,256,169,303,151,311,145,315,138,319,129,327,121,349,112,354,110,330,125,323,132,319,140,315,148,306,156,257,175,206,183"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="369,135,450,162"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="465,142,541,139,536,140,465,147"/>
+</map>

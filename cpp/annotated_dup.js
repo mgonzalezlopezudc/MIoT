@@ -173,6 +173,10 @@ var annotated_dup =
         [ "Ieee802154StandardTransmission", "classinet_1_1physicallayer_1_1Ieee802154StandardTransmission.html", "classinet_1_1physicallayer_1_1Ieee802154StandardTransmission" ],
         [ "Ieee802154StandardTransmitter", "classinet_1_1physicallayer_1_1Ieee802154StandardTransmitter.html", "classinet_1_1physicallayer_1_1Ieee802154StandardTransmitter" ]
       ] ],
+      [ "showcases", "namespaceinet_1_1showcases.html", [
+        [ "StreetlightMonitor", "classinet_1_1showcases_1_1StreetlightMonitor.html", "classinet_1_1showcases_1_1StreetlightMonitor" ],
+        [ "WristbandClient", "classinet_1_1showcases_1_1WristbandClient.html", "classinet_1_1showcases_1_1WristbandClient" ]
+      ] ],
       [ "tls", "namespaceinet_1_1tls.html", [
         [ "TlsHandshakeParameters", "classinet_1_1tls_1_1TlsHandshakeParameters.html", "classinet_1_1tls_1_1TlsHandshakeParameters" ],
         [ "TlsHandshakeSerializer", "classinet_1_1tls_1_1TlsHandshakeSerializer.html", "classinet_1_1tls_1_1TlsHandshakeSerializer" ]

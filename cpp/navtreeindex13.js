@@ -1,5 +1,6 @@
 var NAVTREEINDEX13 =
 {
+"classinet_1_1lowpan_1_1LowpanHostRegistration.html#a37a08141d33e147b11542fc245679a8f":[1,0,0,6,26,37],
 "classinet_1_1lowpan_1_1LowpanHostRegistration.html#a37a08141d33e147b11542fc245679a8f":[2,0,0,5,19,37],
 "classinet_1_1lowpan_1_1LowpanHostRegistration.html#a4046e6ce818b45f278f7f62b97a1f4d8":[1,0,0,6,26,31],
 "classinet_1_1lowpan_1_1LowpanHostRegistration.html#a4046e6ce818b45f278f7f62b97a1f4d8":[2,0,0,5,19,31],
@@ -248,6 +249,5 @@ var NAVTREEINDEX13 =
 "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aebd7e228ac4134d5d827a11173dbdb11":[1,0,0,6,31,38],
 "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aebd7e228ac4134d5d827a11173dbdb11":[2,0,0,5,24,38],
 "classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aee4608b4c5b838dbf80e8af16cc84989":[1,0,0,6,31,33],
-"classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aee4608b4c5b838dbf80e8af16cc84989":[2,0,0,5,24,33],
-"classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#af3321f8dca5a8d0aed0e92b1b0ad1489":[1,0,0,6,31,57]
+"classinet_1_1lowpan_1_1LowpanIpv6NeighbourDiscovery.html#aee4608b4c5b838dbf80e8af16cc84989":[2,0,0,5,24,33]
 };

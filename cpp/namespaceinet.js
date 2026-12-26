@@ -13,6 +13,7 @@ var namespaceinet =
     [ "anonymous_namespace{Ieee802154StandardMac.cc}", "namespaceinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03.html", "namespaceinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03" ],
     [ "lowpan", "namespaceinet_1_1lowpan.html", "namespaceinet_1_1lowpan" ],
     [ "physicallayer", "namespaceinet_1_1physicallayer.html", "namespaceinet_1_1physicallayer" ],
+    [ "showcases", "namespaceinet_1_1showcases.html", "namespaceinet_1_1showcases" ],
     [ "tls", "namespaceinet_1_1tls.html", "namespaceinet_1_1tls" ],
     [ "Ieee802154ManagementApp", "classinet_1_1Ieee802154ManagementApp.html", "classinet_1_1Ieee802154ManagementApp" ],
     [ "IIeee802154AccessClient", "classinet_1_1IIeee802154AccessClient.html", "classinet_1_1IIeee802154AccessClient" ],

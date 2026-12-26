@@ -1,5 +1,6 @@
 var NAVTREEINDEX11 =
 {
+"classinet_1_1dtls_1_1DtlsSessionStore.html#a749dcf1c06989d8c46dc9da608da0e22":[1,0,0,1,21,3],
 "classinet_1_1dtls_1_1DtlsSessionStore.html#a749dcf1c06989d8c46dc9da608da0e22":[2,0,0,1,21,3],
 "classinet_1_1dtls_1_1DtlsSessionStore.html#ac7d462c4762a0c2b0ca8bde99176ca3b":[1,0,0,1,21,6],
 "classinet_1_1dtls_1_1DtlsSessionStore.html#ac7d462c4762a0c2b0ca8bde99176ca3b":[2,0,0,1,21,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX11 =
 "classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#a833a70c77a8cc1a5c9edad957c27cfbe":[1,0,0,6,15,4],
 "classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#a833a70c77a8cc1a5c9edad957c27cfbe":[2,0,0,5,8,4],
 "classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#a86d7b9728a773a24c72da3083783c338":[1,0,0,6,15,11],
-"classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#a86d7b9728a773a24c72da3083783c338":[2,0,0,5,8,11],
-"classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#ab8cce4ccfceb9efc51a56c43bc8646e8":[1,0,0,6,15,1]
+"classinet_1_1lowpan_1_1LowpanCompatibilityMac.html#a86d7b9728a773a24c72da3083783c338":[2,0,0,5,8,11]
 };

@@ -1,21 +1,15 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="194,5,398,33"/>
-<area shape="rect" id="Node000001" href="$classinet_1_1lowpan_1_1LowpanNativeMacBase.html" title=" " alt="" coords="499,86,701,131"/>
-<area shape="poly" id="edge98_Node000000_Node000001" title=" " alt="" coords="381,34,416,43,539,85,534,86,414,48,382,40"/>
-<area shape="rect" id="Node000002" href="$classinet_1_1lowpan_1_1LowpanManagedMac.html" title=" " alt="" coords="785,69,1032,97"/>
-<area shape="poly" id="edge99_Node000001_Node000002" title=" " alt="" coords="716,96,788,93,782,94,717,102"/>
-<area shape="rect" id="Node000003" href="$classinet_1_1lowpan_1_1LowpanNativeMac.html" title=" " alt="" coords="794,121,1023,149"/>
-<area shape="poly" id="edge100_Node000001_Node000003" title=" " alt="" coords="717,116,796,125,791,125,717,121"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="5,213,130,241"/>
-<area shape="rect" id="Node000006" href="$classinet_1_1lowpan_1_1LowpanPayloadMac.html" title=" " alt="" coords="178,213,415,241"/>
-<area shape="poly" id="edge101_Node000007_Node000006" title=" " alt="" coords="145,225,180,227,174,227,145,230"/>
-<area shape="rect" id="Node000005" href="$classinet_1_1lowpan_1_1LowpanCompatibilityMac.html" title=" " alt="" coords="463,176,737,204"/>
-<area shape="poly" id="edge102_Node000006_Node000005" title=" " alt="" coords="429,208,479,205,485,204,430,213"/>
-<area shape="rect" id="Node000004" href="$classinet_1_1lowpan_1_1ILowpanMac.html" title=" " alt="" coords="201,161,392,189"/>
-<area shape="poly" id="edge104_Node000004_Node000001" title=" " alt="" coords="377,155,501,130,496,131,378,160"/>
-<area shape="poly" id="edge103_Node000004_Node000005" title=" " alt="" coords="407,178,465,183,460,183,407,183"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="244,57,349,85"/>
-<area shape="poly" id="edge105_Node000008_Node000001" title=" " alt="" coords="364,77,501,95,496,97,365,82"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="230,109,363,137"/>
-<area shape="poly" id="edge106_Node000009_Node000001" title=" " alt="" coords="378,117,501,113,496,114,379,122"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,187,123,215"/>
+<area shape="rect" id="Node000001" href="$classinet_1_1Ieee802154ProtocolPrinter.html" title=" " alt="" coords="185,5,368,50"/>
+<area shape="poly" id="edge96_Node000000_Node000001" title=" " alt="" coords="77,172,114,116,140,86,169,60,193,49,189,53,172,65,143,90,118,119,82,175"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1coap_1_1CoapProtocolPrinter.html" title=" " alt="" coords="187,75,366,119"/>
+<area shape="poly" id="edge97_Node000000_Node000002" title=" " alt="" coords="94,176,130,152,169,129,200,118,196,122,172,134,132,156,98,179"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1dtls_1_1DtlsProtocolPrinter.html" title=" " alt="" coords="194,144,360,189"/>
+<area shape="poly" id="edge98_Node000000_Node000003" title=" " alt="" coords="137,187,196,178,192,182,139,191"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1lowpan_1_1LowpanProtocolPrinter.html" title=" " alt="" coords="171,213,383,258"/>
+<area shape="poly" id="edge99_Node000000_Node000004" title=" " alt="" coords="137,210,173,217,168,219,139,216"/>
+<area shape="rect" id="Node000005" href="$classinet_1_1mqtt_1_1MqttProtocolPrinter.html" title=" " alt="" coords="189,283,365,327"/>
+<area shape="poly" id="edge100_Node000000_Node000005" title=" " alt="" coords="96,222,132,246,172,268,201,282,196,283,169,273,130,250,96,227"/>
+<area shape="rect" id="Node000006" href="$classinet_1_1mqttsn_1_1MqttSnProtocolPrinter.html" title=" " alt="" coords="173,352,380,397"/>
+<area shape="poly" id="edge101_Node000000_Node000006" title=" " alt="" coords="80,226,118,283,143,312,172,337,194,352,188,351,169,342,140,316,114,286,79,231"/>
 </map>

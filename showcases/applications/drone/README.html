@@ -671,9 +671,11 @@ flexibility for more time to publish when contact is brief.</p>
 <section id="count-the-setup-packets-in-qtenv">
 <h2>Count the setup packets in Qtenv<a class="headerlink" href="#count-the-setup-packets-in-qtenv" title="Link to this heading">¶</a></h2>
 <p><img alt="The fourth sensor transmits to the drone. The medium also distributes the signal to the other field radios." src="../../../_images/qtenv-drone.png" /></p>
-<p>This <code class="docutils literal notranslate"><span class="pre">Connectionless</span></code> capture uses a fixed layout to show the radios.
-The replay shows the simulated flight path. Filter the packet view to <code class="docutils literal notranslate"><span class="pre">sensor[3]</span></code> and
-<code class="docutils literal notranslate"><span class="pre">drone</span></code> during the fourth contact.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">Connectionless</span></code>, the fourth sensor transmits at 11.6 s as the drone
+approaches the 240 m mark. The dashed line traces the flight. Qtenv
+exaggerates the distances perpendicular to the track so you can see
+each radio. Filter the packet view to <code class="docutils literal notranslate"><span class="pre">sensor[3]</span></code> and <code class="docutils literal notranslate"><span class="pre">drone</span></code> during
+the fourth contact.</p>
 <a href="../replay/packets/discovery.png">
   <img src="../replay/packets/discovery.png" alt="Discovery exchanges six setup messages before the first MQTT-SN publication at 12.299 s.">
 </a>

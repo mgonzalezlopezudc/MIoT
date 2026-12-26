@@ -5,22 +5,22 @@ from xml.etree import ElementTree
 CONFIGS = ("Immediate", "Timed")
 WRISTBANDS = 24
 WRISTBANDS_PER_SECTION = 4
-# Local timer error relative to the reference clock, repeated across each section.
-TIMER_ERRORS_S = (-0.0012, 0.0004, -0.0004, 0.0012)
 
 
 def cue_trace(run, payloads):
     cues = []
     for band in range(WRISTBANDS):
         module = f"wristband[{band}].app[0]"
+        # Read the same resolved timer settings that drive the Qtenv bulbs.
+        timed = run.parameters[module, "timed"] == "true"
+        timer_error = float(run.parameters[module, "timerError"].removesuffix("s"))
         arrivals = run.vector(module, "deliveredBytes")
         if [size for _, size in arrivals] != [len(payload) for payload in payloads]:
             raise ValueError(f"{run.config}: {module} missed an expected cue")
         for cue, (payload, (received, _)) in enumerate(zip(payloads, arrivals, strict=True), 1):
             milliseconds, color = payload.decode("ascii").split("#")
             target = int(milliseconds) / 1000
-            trigger = target + TIMER_ERRORS_S[band % WRISTBANDS_PER_SECTION]
-            lit = max(received, trigger) if run.config == "Timed" else received
+            lit = max(received, target + timer_error) if timed else received
             cues.append(dict(index=band, section=band // WRISTBANDS_PER_SECTION,
                              cue=cue, color=f"#{color}", received=received, lit=lit, target=target))
 

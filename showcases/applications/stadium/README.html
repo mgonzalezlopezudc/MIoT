@@ -659,10 +659,12 @@ distribution delays across the arena.
 </section>
 <section id="follow-the-first-cue-in-qtenv">
 <h2>Follow the first cue in Qtenv<a class="headerlink" href="#follow-the-first-cue-in-qtenv" title="Link to this heading">¶</a></h2>
-<p><img alt="Qtenv shows the switch sending copies of a cue towards the wristbands." src="../../../_images/qtenv-stadium.png" /></p>
-<p>In <code class="docutils literal notranslate"><span class="pre">Immediate</span></code>, the red markers show packets still in flight at about
-1.129 s. The bulbs identify receivers. Their icons stay yellow regardless
-of the colour in the cue.</p>
+<p><img alt="Six wristbands glow cyan while the switch is still delivering the first cue to the other 18." src="../../../_images/qtenv-stadium.png" /></p>
+<p>At about 1.129 s in <code class="docutils literal notranslate"><span class="pre">Immediate</span></code>, the first six wristbands have turned
+cyan. The rest are still dark. The red markers show packets in flight.
+Run <code class="docutils literal notranslate"><span class="pre">Timed</span></code> to see the same packets arrive while all 24 bulbs wait for
+the beat at 1.240 s. On later beats, each bulb keeps its previous colour
+until the new cue takes effect.</p>
 <a href="../replay/packets/cue.png">
   <img src="../replay/packets/cue.png" alt="Selected hops of the first MQTT publication from control through the broker to three wristbands.">
 </a>

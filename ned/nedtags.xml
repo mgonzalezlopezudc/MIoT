@@ -332,4 +332,12 @@
     <name>miot.showcases.applications.stadium.Stadium</name>
     <filename>miot.showcases.applications.stadium.Stadium.html</filename>
   </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.blackout.StreetlightMonitor</name>
+    <filename>miot.showcases.applications.blackout.StreetlightMonitor.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.showcases.applications.stadium.WristbandClient</name>
+    <filename>miot.showcases.applications.stadium.WristbandClient.html</filename>
+  </compound>
 </tagfile>
