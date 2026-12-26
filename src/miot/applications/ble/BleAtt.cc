@@ -81,7 +81,9 @@ void BleHost::att(const Bytes& pdu)
     else if (subscriber && (pdu[0] == 0x1b || pdu[0] == 0x1d)) {
         if (pdu.size() >= 3 && characteristic && int(read(pdu, 1, 2)) == characteristic) {
             samples++;
-            EV_INFO << "BLE sample=" << hex(Bytes(pdu.begin() + 3, pdu.end())) << endl;
+            Bytes data(pdu.begin() + 3, pdu.end());
+            EV_INFO << "BLE sample=" << hex(data) << endl;
+            measurementReceived(data);
             if (pdu[0] == 0x1d)
                 confirm = samples == 1 ? 2 : 0;
             if (par("reconnect").boolValue() && connections == 1 && step == SUBSCRIBED)

@@ -66,7 +66,7 @@ void BleHost::serve(const Bytes& pdu)
         configuration = pdu[3];
         sendAtt({0x13});
         EV_INFO << "BLE cccd=" << configuration << endl;
-        if (configuration && value.front() == 0)
+        if (par("runExampleActions").boolValue() && configuration && value.front() == 0)
             nextSample = 2; // drain the Write Response and its acknowledgment
     }
     else
@@ -102,7 +102,9 @@ void BleHost::response(const Bytes& pdu)
         case DESCRIPTOR:
             if (pdu.size() == 6 && pdu[1] == 1 && read(pdu, 4, 2) == 0x2902) {
                 descriptor = read(pdu, 2, 2);
-                if (connections == 1)
+                if (!par("runExampleActions").boolValue())
+                    writeConfig(SUBSCRIBE, par("indications").boolValue() ? 2 : 1);
+                else if (connections == 1)
                     readValue(ABSENT, 0xffff);
                 else
                     readValue(CHECK_DISABLED, descriptor);
@@ -166,9 +168,17 @@ void BleHost::indicate(const Bytes& pdu)
 
 void BleHost::publish(int number)
 {
-    value.resize(par("sampleSize").intValue());
-    for (size_t i = 0; i < value.size(); i++)
-        value[i] = number + i;
+    Bytes data(par("sampleSize").intValue());
+    for (size_t i = 0; i < data.size(); i++)
+        data[i] = number + i;
+    updateMeasurement(data);
+}
+
+void BleHost::updateMeasurement(const Bytes& data)
+{
+    if (data.empty() || data.size() > 512)
+        throw cRuntimeError("Invalid sensor value length");
+    value = data;
     EV_INFO << "BLE updated=" << hex(value) << " cccd=" << configuration << endl;
     if (configuration && !blocked) {
         Bytes pdu = {uint8_t(configuration == 1 ? 0x1b : 0x1d), 3, 0};

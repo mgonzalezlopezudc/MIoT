@@ -60,16 +60,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **284**. Files matching the [initial batch audit](quality/baseline.sha256) · **516**.
+Files with a [per-file review](quality/reviews.csv) · **288**. Files matching the [initial batch audit](quality/baseline.sha256) · **515**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 208 | 224 |
-| Regression | 419 | 481 |
+| Regression | 422 | 484 |
 | Mixed | 3 | — |
 | Weak | 170 | 173 |
 | Unresolved | 0 | 0 |
-| **Total** | **800** | **878** |
+| **Total** | **803** | **881** |
 
 ## Open claims
 
@@ -1121,9 +1121,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`examples/dtls`](#examplesdtls) | 1 | 0 | 0 | 0 | 1 | 0 |
 | [`examples/lorawan`](#exampleslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications`](#showcasesapplications) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`showcases/applications/baggage`](#showcasesapplicationsbaggage) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/blackout`](#showcasesapplicationsblackout) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`showcases/applications/cadence`](#showcasesapplicationscadence) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/conveyor`](#showcasesapplicationsconveyor) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/drone`](#showcasesapplicationsdrone) | 1 | 0 | 0 | 0 | 1 | 0 |
+| [`showcases/applications/espresso`](#showcasesapplicationsespresso) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/fire`](#showcasesapplicationsfire) | 1 | 0 | 0 | 0 | 1 | 0 |
 | [`showcases/applications/firmware`](#showcasesapplicationsfirmware) | 1 | 0 | 0 | 0 | 1 | 0 |
 | [`showcases/applications/greenhouse`](#showcasesapplicationsgreenhouse) | 1 | 0 | 0 | 0 | 1 | 0 |
@@ -1170,13 +1173,25 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [run.py](../showcases/applications/run.py) | Baseline | Regression | 0 | 1 | 0 | Each application comparison yields two finite, ordered timelines and check mode reproduces the saved gallery. |
+| [run.py](../showcases/applications/run.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Each application comparison yields two finite, ordered timelines and check mode reproduces the saved gallery. |
+
+### `showcases/applications/baggage`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [scenario.py](../showcases/applications/baggage/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In run 0 the reader identifies bags 5 through 1 with slow tags and 6 through 1 with fast tags near the crossing. Fast tags send more advertising packets. |
 
 ### `showcases/applications/blackout`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [scenario.py](../showcases/applications/blackout/scenario.py) | Baseline | Regression | 0 | 1 | 0 | Eight distinct length-coded Wills arrive during the outage and the last arrives sooner with short keepalive. |
+
+### `showcases/applications/cadence`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [scenario.py](../showcases/applications/cadence/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | For the same sprint the computer receives the sampled crank counts and wrapping timestamps and displays the average rpm between reported turns. |
 
 ### `showcases/applications/conveyor`
 
@@ -1189,6 +1204,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [scenario.py](../showcases/applications/drone/scenario.py) | gpt-6.2-sol | Weak | 0 | 0 | 1 | The connectionless run accounts for 20 distinct samples within modeled contacts, four per sensor, while discovery records fewer. |
+
+### `showcases/applications/espresso`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [scenario.py](../showcases/applications/espresso/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | At both scale rates the cup records a stop command at the first displayed reading of at least 36 g. The recorded closure time and final mass reflect a 120 ms delay. |
 
 ### `showcases/applications/fire`
 

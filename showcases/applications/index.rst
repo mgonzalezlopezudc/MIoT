@@ -11,7 +11,7 @@ wristbands on the left. Open **Event record** and jump to a later
 delivery. On the left each wristband changes colour when its cue
 arrives. On the right each waits for the scheduled beat.
 
-The gallery works offline. Each of the ten experiments pairs two
+The gallery works offline. Each of the 13 experiments pairs two
 recorded MIoT runs. Follow a fire alarm to a gateway, race a sorting
 decision against a moving package or `watch the 90-second tour <replay/tour.mp4>`_.
 
@@ -61,6 +61,20 @@ Canvas positions are schematic. In the radio examples, red paths show
 signals sent into the medium. Use the receiver's recorded deliveries
 to tell which messages arrived.
 
+Three ways to use Bluetooth LE
+------------------------------
+
+A :doc:`bike computer <cadence/README>` and an
+:doc:`espresso machine <espresso/README>` both subscribe to a sensor.
+The rider wants an accurate peak reading. The machine needs a fresh
+measurement in time to stop a valve. In both experiments change the
+sensor's reporting period while keeping the connection interval fixed.
+
+The :doc:`baggage reader <baggage/README>` has a different problem.
+A bag stays nearby for so little time that the reader asks for the
+tag's name during discovery. Compare how often the tags advertise with
+how many bags the reader identifies.
+
 Choose an experiment
 --------------------
 
@@ -77,6 +91,9 @@ Choose an experiment
    firmware/README
    river/README
    parking/README
+   cadence/README
+   espresso/README
+   baggage/README
 
 Reproduce the measurements
 --------------------------

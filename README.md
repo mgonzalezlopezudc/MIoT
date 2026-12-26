@@ -12,13 +12,17 @@ published reading from a sensor through a gateway to a subscriber.
 ## Play the application showcases
 
 Open [the interactive gallery](https://mgonzalezlopezudc.github.io/MIoT/showcases/applications/replay/index.html)
-or launch `showcases/applications/replay/index.html` locally to play all ten
+or launch `showcases/applications/replay/index.html` locally to play all 13
 animated comparisons offline.
 Watch a stadium change colour, follow a drone across a farm or race a
 radio message against a moving conveyor. Select **Key moment** to pause
 both runs where the outcomes begin to differ. The
 [experiment guide](showcases/applications) explains how to reproduce
-all 20 runs.
+all 26 runs.
+
+For **Bluetooth LE**, follow a [bike computer](showcases/applications/replay/index.html#cadence)
+through a sprint, [stop an espresso shot by weight](showcases/applications/replay/index.html#espresso)
+or [identify bags on a moving belt](showcases/applications/replay/index.html#baggage).
 
 ## Explore the models
 

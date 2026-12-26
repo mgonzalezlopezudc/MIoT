@@ -91,6 +91,33 @@ const catalog = {
     ],
     watch:'At 8 s, all three monitored bays are taken. A still advertises space 3. B received the change as it happened. The yellow car illustrates the latest driver’s choice. A red arrow marks a wasted trip.',
     limits:'Four independent drivers pick the lowest-numbered space advertised as free. A samples every five seconds. B sends each change. The replay checks each choice against the same scripted occupancy. The drivers do not reserve or occupy a bay.'
+  },
+  cadence: {
+    title:'The two-second sprint', protocol:'Bluetooth LE', still:7.15, key:7.12,
+    question:'Can a bike computer miss a rider’s peak cadence?',
+    captures:[
+      ["cadence", "EverySecond", "At event #6163 the computer receives 02 0a 00 00 03. The crank has turned ten times. Its clock has wrapped from 65,280 ticks to 768, a difference of 1,024 ticks. Two turns in that second give 120 rpm."]
+    ],
+    watch:'At 7.12 s both computers know about turn 10. A averages five turns over three seconds. B averages the last two turns over one second. Watch how long each display holds its peak after the sprint ends.',
+    limits:'Both sensors see the same prescribed turns. The crank fields use the Cycling Speed and Cadence format inside a custom GATT service. The sensor reports at a fixed rate over a 30 ms connection. The replay interpolates pedal motion between turns.'
+  },
+  espresso: {
+    title:'Stop at 36 grams', protocol:'Bluetooth LE', still:23.8, key:25.85,
+    question:'How much coffee flows while the machine waits for the scale?',
+    captures:[
+      ["espresso", "TenHertz", "At event #22797 the machine receives 1b 03 00 69 01. This notification for handle 3 carries 361 tenths of a gram. The machine commands a stop at 25.123536 s. Flow continues for another 120 ms."]
+    ],
+    watch:'Look at the machine’s last received weight beside the actual cup mass. At 25.85 s the faster scale has already triggered a stop. The other machine still sees 35.9 g and keeps pouring.',
+    limits:'The simulated scale sends tenths of a gram over a custom GATT characteristic. The same flow ramp, 30 ms connection and valve delay apply to both shots. The model omits scale noise, predictive stopping and residual drips.'
+  },
+  baggage: {
+    title:'A bag goes unread', protocol:'Bluetooth LE', still:4.5, key:2.4,
+    question:'Can a tag announce itself before the bag leaves the reader?',
+    captures:[
+      ["baggage", "FastTags", "At event #1192 the reader learns BAG-6 from the scan response. The trailing name bytes are 42 41 47 2d 36. Tag indices start at zero, so the first bag past the reader is tag[5]."]
+    ],
+    watch:'Follow bag 6 at the front of the line. The reader needs a scan response to learn its name. Shorter advertising intervals give each tag more chances to complete the exchange. Compare the total advertising traffic below.',
+    limits:'Six synthetic tags pass one active scanner at 2.5 m/s. The light band illustrates proximity. The radio model decides reception. This seed uses a clear path, low transmit power and a deliberately short range. One pass cannot predict an airport’s read rate.'
   }
 };
 
@@ -181,7 +208,7 @@ function details(id) {
   $('prev').href='#'+ids[(index+ids.length-1)%ids.length];
   $('next').href=$('following').href='#'+next;
   $('following').textContent=catalog[next].title+' →';
-  $('chapter').textContent=number(index)+' / 10     ·     '+data.protocol;
+  $('chapter').textContent=number(index)+' / '+ids.length+'     ·     '+data.protocol;
   for(const name of ['title','question','watch','limits']) $(name).textContent=data[name];
   $('panels').replaceChildren();$('records').replaceChildren();$('results').replaceChildren();
   $('log').open=false;
@@ -228,6 +255,7 @@ function details(id) {
   times=[...new Set(pair.flatMap(r=>r.events.map(e=>e[0])))].sort((a,b)=>a-b);
   // Wall seconds → simulation seconds. Stretch short cue bursts equally on both sides.
   knots=id==='stadium'?[[0,0],[1,1.10],[4,1.26],[5,2.6],[8,2.76],[9,4.1],[12,4.26],[13,5]]:
+        id==='espresso'?[[0,0],[7,24.5],[14,26.5],[15,duration]]:
         id==='firmware'?[[0,0],[1,.2],[14,.48],[15,duration]]:[[0,0],[id==='conveyor'?22:15,duration]];
   jump(reduced?data.key:0);
   if(!reduced) play();

@@ -2,6 +2,19 @@
 // Keep measured traffic separate from scheduled inputs and replay decisions.
 const violet='#c5a6ff';
 const tracks={
+  cadence:r=>[
+    ['Crank turns',gold,r.turns],
+    ['Samples',mint,r.sent.map(([t])=>t)],
+    ['At computer',mint,r.counts.map(([t])=>t)],
+    ['RPM updates',violet,r.rpm.map(([t])=>t)]],
+  espresso:r=>[
+    ['On scale',gold,r.samples.map(([t])=>t)],
+    ['At machine',mint,r.display.map(([t])=>t)],
+    ['Stop command',violet,[r.command]],
+    ['Valve closes',violet,[r.closed]]],
+  baggage:r=>[
+    ['Pass reader',gold,r.bags.map(b=>b.crossing)],
+    ['Name received',mint,r.reads.map(([t])=>t)]],
   stadium:r=>[
     ['Cue arrivals',mint,r.cues.map(c=>c.received)],
     ['Target beats',gold,[...new Set(r.cues.map(c=>c.target))]],

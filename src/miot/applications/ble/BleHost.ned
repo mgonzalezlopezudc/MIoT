@@ -9,6 +9,7 @@ simple BleHost
         string role @enum("advertise","active","passive","initiate","off");
         string application @enum("idle","sensor","subscriber") = default("idle");
         int localMtu = default(23);
+        bool runExampleActions = default(true); // probe invalid handles and generate numbered values
         int sampleSize = default(1);
         bool indications = default(false);
         bool reconnect = default(false);

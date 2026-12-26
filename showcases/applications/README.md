@@ -4,7 +4,7 @@ Open [the gallery](replay/index.html) in a browser and start the stadium
 replay. Choose **Key moment**. Half the wristbands on the left have
 changed colour. On the right, every wristband is waiting for the beat.
 Step through the deliveries to see how the same messages produce two
-different light shows. All ten comparisons work offline.
+different light shows. All 13 comparisons work offline.
 
 Open **Packet exchange in Qtenv** under the measurements to inspect
 the packets from run 0. Select a capture for the full-size view.
@@ -25,10 +25,29 @@ to distinguish a packet crossing a switch from a new application message.
 | [Firmware download](firmware) | Can larger blocks save time despite fragmentation? |
 | [Rising river](river) | What does an extra five seconds of warning cost? |
 | [Parking guidance](parking) | Does the sign still point to an empty space? |
+| [Bike computer](cadence) | Can a Bluetooth LE cadence sensor capture a two-second sprint? |
+| [Espresso by weight](espresso) | How much coffee flows while the machine waits for the next Bluetooth LE reading? |
+| [Baggage reader](baggage) | Can an active scanner learn the tag name before the bag leaves? |
+
+## Run just the Bluetooth LE experiments
+
+From the repository root with a release build, run the three pairs and keep
+their result files in a fresh directory.
+
+```bash
+source setenv
+output=$(mktemp -d)
+python3 showcases/applications/run.py cadence espresso baggage --output "$output"
+```
+
+The bike and scale send notifications on an established connection. The
+baggage reader uses active scanning without connecting to any of the tags.
+In each guide, match a decoded value in the Qtenv log to the device state
+above it. These are simulation results for one seed and a prescribed workload.
 
 ## Repeat the experiments
 
-After [building the release library](../../README.md), check all ten
+After [building the release library](../../README.md), check all 13
 pairs from the project root.
 
 ```bash
@@ -36,7 +55,7 @@ source setenv
 python3 showcases/applications/run.py --check
 ```
 
-The check runs 20 simulations and compares their outcomes and extracted
+The check runs 26 simulations and compares their outcomes and extracted
 traces with [the gallery data](replay/traces.js). To keep the event logs,
 scalars, vectors and extracted JSON for just the drone and firmware
 experiments, choose a fresh directory.
@@ -55,4 +74,4 @@ these workloads and seed 0.
 After reviewing an intentional change, regenerate all saved measurements
 with `python3 showcases/applications/run.py --refresh`. Reopen the gallery
 and repeat the check. The replay uses seconds internally and expands brief
-intervals in the stadium and firmware scenes.
+intervals in the stadium, firmware and espresso scenes.

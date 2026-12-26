@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 SCENES = ("stadium", "fire", "port", "conveyor", "greenhouse", "drone", "blackout",
-          "firmware", "river", "parking")
+          "firmware", "river", "parking", "cadence", "espresso", "baggage")
 
 
 class Run:
@@ -101,7 +101,7 @@ def main():
     if not __debug__:
         parser.error("Use Python without -O so all measurement checks run.")
     if (args.check or args.refresh) and args.scenes:
-        parser.error("The gallery requires all ten experiments. Omit the scene names.")
+        parser.error("The gallery requires all experiments. Omit the scene names.")
     if set(args.scenes) - set(SCENES):
         parser.error("Choose from " + ", ".join(SCENES))
     with tempfile.TemporaryDirectory(prefix="miot-apps-") as tmp:
@@ -125,7 +125,7 @@ def main():
             elif target.read_text() != script:
                 raise SystemExit("Measurements differ from the replay. Inspect --output before refreshing.")
             else:
-                print("All 20 traces match the replay.")
+                print(f"All {2 * len(traces)} traces match the replay.")
 
 
 if __name__ == "__main__":

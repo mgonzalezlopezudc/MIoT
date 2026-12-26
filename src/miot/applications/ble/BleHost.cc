@@ -85,7 +85,9 @@ void BleHost::report(const Bytes& data)
         if (data[i + 1] == 9) {
             if (!names++)
                 firstName = simTime();
-            EV_INFO << "BLE name=" << std::string(data.begin() + i + 2, data.begin() + i + 1 + data[i]) << endl;
+            std::string name(data.begin() + i + 2, data.begin() + i + 1 + data[i]);
+            EV_INFO << "BLE name=" << name << endl;
+            nameReceived(read(data, 0, 6), name);
         }
 }
 
@@ -123,6 +125,7 @@ void BleHost::handleMessage(cMessage *message)
             cancelEvent(indicationTimer);
             if (!partial.empty())
                 EV_INFO << "BLE discard partial=" << partial.size() << endl;
+            configuration = 0;
             partial.clear();
             queuedIndication.reset();
             handle = 0;

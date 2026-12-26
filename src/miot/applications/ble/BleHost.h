@@ -38,6 +38,10 @@ class BleHost : public omnetpp::cSimpleModule
     void publish(int number);
     void indicate(const Bytes& pdu);
   protected:
+    // Subclasses may supply live sensor data and consume decoded peer values.
+    void updateMeasurement(const Bytes& data);
+    virtual void measurementReceived(const Bytes& data) {}
+    virtual void nameReceived(uint64_t address, const std::string& name) {}
     void initialize() override;
     void handleMessage(omnetpp::cMessage *message) override;
     void finish() override;
