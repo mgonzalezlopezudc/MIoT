@@ -147,27 +147,79 @@ def build_api(work, output, inet):
         print(f"Doxygen warnings: {warnings}", flush=True)
 
 
+def build_manual(work, source, api):
+    result = work / "html"
+    flags = ["-t", "api"] if api else []
+    status = sphinx_main(["-W", *flags, "-d", str(work / "doctrees"), "-c", str(DOC),
+                          str(source), str(result)])
+    if status:
+        return status
+    replay = Path("showcases/applications/replay")
+    if (result / replay).exists():
+        shutil.rmtree(result / replay)
+    shutil.copytree(source / replay, result / replay)
+    # The gallery also runs from a checkout, where the guides are Markdown.
+    gallery = result / replay / "index.html"
+    gallery.write_text(gallery.read_text().replace('data-page="README.md"', 'data-page="README.html"'))
+    return 0
+
+
+def preview(output):
+    references = ("ned", "cpp")
+    if not all((output / name / "index.html").is_file() for name in references):
+        raise SystemExit("Run make docs once to supply both API references, or use --manual-only.")
+    work = output.parent / "preview"
+    source = work / "source"
+    result = work / "html"
+    work.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        staged = Path(tmp) / "source"
+        stage_manual(staged)
+        if source.exists():
+            # Sphinx tracks source mtimes. Staging rewrites even unchanged
+            # chapters, so preserve timestamps only for identical bytes.
+            for path in staged.rglob("*"):
+                old = source / path.relative_to(staged)
+                if path.is_file():
+                    if old.is_file() and path.read_bytes() == old.read_bytes():
+                        shutil.copystat(old, path)
+                    else:
+                        # A restored chapter can predate the cached doctree.
+                        path.touch()
+            shutil.rmtree(source)
+        staged.rename(source)
+    status = build_manual(work, source, api=True)
+    if status:
+        # A cached doctree could otherwise hide a warning on the next run.
+        shutil.rmtree(work / "doctrees", ignore_errors=True)
+        return status
+    for name in references:
+        link = result / name
+        if not link.is_symlink():
+            link.symlink_to(output / name, target_is_directory=True)
+    print(f"Preview {result / 'index.html'} (API pages from the last full build)")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manual-only", action="store_true", help="omit API references and links")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--manual-only", action="store_true", help="omit API references and links")
+    mode.add_argument("--preview", action="store_true",
+                      help="incrementally preview manual edits with the last full build's API pages")
     args = parser.parse_args()
     output = DOC / "_build/html"
+    if args.preview:
+        return preview(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="miot-doc-") as tmp:
         work = Path(tmp)
         source = work / "source"
         stage_manual(source)
         result = work / "html"
-        flags = [] if args.manual_only else ["-t", "api"]
-        status = sphinx_main(["-W", *flags, "-d", str(work / "doctrees"), "-c", str(DOC),
-                              str(source), str(result)])
+        status = build_manual(work, source, api=not args.manual_only)
         if status:
             return status
-        replay = Path("showcases/applications/replay")
-        shutil.copytree(source / replay, result / replay)
-        # The gallery also runs from a checkout, where the guides are Markdown.
-        gallery = result / replay / "index.html"
-        gallery.write_text(gallery.read_text().replace('data-page="README.md"', 'data-page="README.html"'))
         if not args.manual_only:
             inet = Path(os.environ.get("INET_ROOT", ROOT.parent / "inet-4.8.0")).resolve()
             build_api(work, result, inet)

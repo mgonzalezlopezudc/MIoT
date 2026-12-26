@@ -66,6 +66,17 @@ It replaces the local site with a preview that omits both API links.
 Run `make docs` to restore them. Both builds treat Sphinx warnings as errors
 and prepare the site in a temporary directory before replacing the output.
 
+After a full build, use `python doc/build.py --preview` for repeated edits
+to a chapter or figure. Open `doc/_build/preview/html/index.html`. The
+first run builds the manual. Later runs reuse Sphinx's saved work and
+link to the last full build's NED and C++ pages. The preview has its
+own output directory, so you can keep serving `doc/_build/html`.
+
+Use `make docs` to see API changes and before publishing. The preview
+updates in place and may keep old pages or navigation after a file
+removal, heading change or failed build. Delete `doc/_build/preview`
+to start a fresh preview.
+
 ## Where to make changes
 
 * Edit the [installation](../README.md) and [integration](../INTEGRATION.md)
