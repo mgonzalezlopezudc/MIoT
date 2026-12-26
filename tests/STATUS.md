@@ -3,9 +3,12 @@
 **The three DTLS and CoAP fixtures now pass in debug and release.**
 The [model follow-up](reports/black-box/04/README.md) records the focused
 reruns and their scope. The [earlier full debug run](reports/black-box/03/README.md#run-results)
-passed 749 of 753 fixtures before those fixes. The
-[stock INET capture-reader failure](reports/black-box/01/README.md#what-failed)
-still reproduces.
+passed 749 of 753 fixtures before those fixes.
+
+**Both [PCAP fixtures](reports/black-box/06/README.md) passed in debug and release.**
+Stock INET handles the complete ACKs. MIoT's opt-in reader preserves
+captured lengths on truncated records. The [original INET failure](reports/black-box/01/README.md#what-failed)
+remains reproducible separately.
 
 **Which tests check standards?** Search the
 [requirements matrix](reports/black-box/03/requirements.csv) by topic.
@@ -57,16 +60,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **278**. Files matching the [initial batch audit](quality/baseline.sha256) · **517**.
+Files with a [per-file review](quality/reviews.csv) · **280**. Files matching the [initial batch audit](quality/baseline.sha256) · **516**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 208 | 224 |
-| Regression | 414 | 447 |
+| Regression | 415 | 450 |
 | Mixed | 3 | — |
 | Weak | 170 | 173 |
 | Unresolved | 0 | 0 |
-| **Total** | **795** | **844** |
+| **Total** | **796** | **847** |
 
 ## Open claims
 
@@ -1140,7 +1143,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/runner`](#testsrunner) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 52 | 25 | 24 | 1 | 2 | 0 |
+| [`tests/unit`](#testsunit) | 53 | 25 | 25 | 1 | 2 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 
 ### `examples/dtls`
@@ -2031,7 +2034,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsTicketSelection_1.test](unit/DtlsTicketSelection_1.test) | Baseline | Weak | 0 | 0 | 1 | Fallback from incompatible tickets preserves the requested share retry. |
 | [Ieee802154Address_1.test](unit/Ieee802154Address_1.test) | Baseline | Regression | 0 | 1 | 0 | Parsing, comparison and hashing distinguish missing, short and full extended identities. |
 | [Ieee802154Beacons_1.test](unit/Ieee802154Beacons_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Legacy beacon content uses the specified octet layout in the tested packed Superframe Specification, GTS Info and Pending Address examples. |
-| [Ieee802154Capture_1.test](unit/Ieee802154Capture_1.test) | Baseline | Regression | 0 | 1 | 0 | Capture round trips preserve bytes, FCS metadata and truncation status. |
+| [Ieee802154Capture_1.test](unit/Ieee802154Capture_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Stock INET round-trips two complete IEEE 802.15.4 ACK records with and without FCS. |
 | [Ieee802154Commands_1.test](unit/Ieee802154Commands_1.test) | Baseline | Regression | 0 | 1 | 0 | Selected command contents match known octets and classify missing or surplus bytes. |
 | [Ieee802154EnhancedPib_1.test](unit/Ieee802154EnhancedPib_1.test) | Baseline | Regression | 0 | 1 | 0 | Enhanced beacon settings are gated by profile and copied across writes. |
 | [Ieee802154EnhancedSuperframeWire_1.test](unit/Ieee802154EnhancedSuperframeWire_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For one input, the Simplified Superframe content and two GTS descriptors use the specified field layouts and direction bits. |
@@ -2066,6 +2069,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanStatefulContexts.test](unit/LowpanStatefulContexts.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the supplied RFC 6282 stateful address vectors, a present CID extension carries the separate source and destination selectors and CID clear selects context zero. The decoder reconstructs both IPv6 addresses from the selected contexts and the applicable inline or link-layer bits. |
 | [LowpanUdpNhc.test](unit/LowpanUdpNhc.test) | Baseline | Regression | 0 | 1 | 0 | UDP compression chooses the expected port representation and retains checksum bytes. |
 | [LowpanUncompressedDispatch.test](unit/LowpanUncompressedDispatch.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The uncompressed IPv6 dispatch is the single octet 0x41. |
+| [MiotPcapReader.test](unit/MiotPcapReader.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | MIoT returns only captured bytes and marks truncated chunks incomplete. |
 | [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) | gpt-6.2-sol | Weak | 0 | 0 | 1 | Negotiation honors offered parameters and preference order. |
 | [TlsHandshakeSerializer_1.test](unit/TlsHandshakeSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | TLS and DTLS bodies preserve different cookie framing and selected lengths. |
 | [TlsNewSessionTicket_1.test](unit/TlsNewSessionTicket_1.test) | Baseline | Regression | 0 | 1 | 0 | Session ticket serialization preserves fields and rejects truncation. |

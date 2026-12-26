@@ -1,0 +1,144 @@
+%description:
+Check the MIoT reader against INET writer output and independently built
+classic PCAP records. Check exact data, capture metadata and record boundaries.
+
+%includes:
+#include <fstream>
+#include <memory>
+#include "inet/common/FcsInd_m.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/common/packet/recorder/PcapWriter.h"
+#include "miot/common/packet/recorder/MiotPcapReader.h"
+using namespace inet;
+
+%activity:
+using Bytes = std::vector<uint8_t>;
+const Bytes ack{2, 0, 0x6a, 0xe4, 0x79};
+const Bytes prefix{2, 0, 0x6a};
+const Bytes radio{0, 0, 9, 0, 2, 0, 0, 0, 0x10, 2, 0, 0x6a, 0xe4, 0x79};
+const char *name = "record.pcap";
+auto writeFrame = [&](PcapLinkType link, const Bytes& bytes, int limit) {
+    Packet frame("frame", makeShared<BytesChunk>(bytes));
+    PcapWriter writer;
+    writer.open(name, limit, 6);
+    writer.writePacket(SimTime(1.25), &frame, b(0), b(0), DIRECTION_INBOUND, nullptr, link);
+    writer.close();
+};
+auto checkPacket = [](PcapReader& reader, const Bytes& expected, const Protocol& protocol,
+                      bool complete, bool hasFcs) {
+    auto record = reader.readPacket();
+    std::unique_ptr<Packet> packet(record.second);
+    if (!packet || record.first.sec != 1 || record.first.usec != 250000 ||
+            packet->getTag<PacketProtocolTag>()->getProtocol() != &protocol ||
+            packet->getTag<FcsInd>()->getHasFcs() != hasFcs)
+        throw cRuntimeError("Unexpected capture metadata");
+    auto data = packet->peekDataAsBytes(Chunk::PF_ALLOW_INCOMPLETE | Chunk::PF_ALLOW_INCORRECT |
+                                        Chunk::PF_ALLOW_IMPROPERLY_REPRESENTED);
+    if (data->getBytes() != expected || data->isComplete() != complete)
+        throw cRuntimeError("Wrong captured data or completeness, expected %zu bytes, received %zu",
+                            expected.size(), data->getBytes().size());
+};
+auto checkEnd = [](PcapReader& reader) {
+    std::unique_ptr<Packet> extra(reader.readPacket().second);
+    if (extra)
+        throw cRuntimeError("Unexpected additional packet");
+};
+for (bool shorten : {false, true}) {
+    writeFrame(LINKTYPE_IEEE802_15_4, ack, shorten ? 3 : 65535);
+    inet::MiotPcapReader reader;
+    reader.openPcap(name, nullptr);
+    checkPacket(reader, shorten ? prefix : ack, Protocol::ieee802154, !shorten, true);
+    checkEnd(reader);
+    reader.closePcap();
+
+    // Synthetic radiotap header and opaque payload, without 802.11 frame decoding.
+    writeFrame(LINKTYPE_IEEE802_11_RADIOTAP, radio, shorten ? 12 : 65535);
+    reader.openPcap(name, nullptr);
+    checkPacket(reader, shorten ? prefix : ack, Protocol::ieee80211Mac, !shorten, true);
+    checkEnd(reader);
+    reader.closePcap();
+}
+writeFrame(LINKTYPE_IEEE802_15_4_NOFCS, prefix, 65535);
+inet::MiotPcapReader reader;
+reader.openPcap(name, nullptr);
+checkPacket(reader, prefix, Protocol::ieee802154, true, false);
+checkEnd(reader);
+reader.closePcap();
+
+// Two chained presence words, four bytes of padding, TSFT, then Flags.
+Bytes aligned{0, 0, 25, 0, 3, 0, 0, 0x80};
+aligned.resize(24, 0);
+aligned.push_back(0x10);
+aligned.insert(aligned.end(), ack.begin(), ack.end());
+writeFrame(LINKTYPE_IEEE802_11_RADIOTAP, aligned, 65535);
+reader.openPcap(name, nullptr);
+checkPacket(reader, ack, Protocol::ieee80211Mac, true, true);
+checkEnd(reader);
+reader.closePcap();
+
+auto reject = [&](const char *reason) {
+    inet::MiotPcapReader invalid;
+    invalid.openPcap(name, nullptr);
+    try {
+        std::unique_ptr<Packet> unexpected(invalid.readPacket().second);
+    }
+    catch (const cRuntimeError& error) {
+        if (std::string(error.what()).find(reason) != std::string::npos)
+            return;
+        throw;
+    }
+    throw cRuntimeError("Expected PCAP rejection containing %s", reason);
+};
+writeFrame(LINKTYPE_IEEE802_11_RADIOTAP, {0, 0, 32, 0, 0, 0, 0, 0, 0}, 65535);
+reject("exceeds captured length");
+writeFrame(LINKTYPE_IEEE802_11_RADIOTAP, radio, 8);
+reject("exceeds captured length");
+writeFrame(LINKTYPE_IEEE802_11_RADIOTAP, radio, 3);
+reject("Truncated radiotap header");
+writeFrame(LINKTYPE_IEEE802_11_RADIOTAP, {0, 0, 8, 0, 0, 0, 0, 0x80, 1}, 65535);
+reject("Truncated radiotap presence bitmap");
+
+// Build records independently of the writer. Both byte orders must leave
+// the second record aligned even when the first is missing its trailer.
+auto writeBytes = [&](const Bytes& bytes) {
+    std::ofstream out(name, std::ios::binary);
+    out.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+    out.close();
+    if (!out)
+        throw cRuntimeError("Could not write PCAP vectors");
+};
+for (bool bigEndian : {false, true}) {
+    Bytes file;
+    auto put = [&](uint32_t value, int width = 4) {
+        for (int i = 0; i < width; ++i)
+            file.push_back(value >> (8 * (bigEndian ? width - i - 1 : i)));
+    };
+    put(0xa1b2c3d4); put(2, 2); put(4, 2); put(0); put(0); put(65535); put(195);
+    for (const auto& data : {prefix, ack}) {
+        put(1); put(250000); put(data.size()); put(5);
+        file.insert(file.end(), data.begin(), data.end());
+    }
+    writeBytes(file);
+    reader.openPcap(name, nullptr);
+    checkPacket(reader, prefix, Protocol::ieee802154, false, true);
+    checkPacket(reader, ack, Protocol::ieee802154, true, true);
+    checkEnd(reader);
+    reader.closePcap();
+
+    file.resize(25);
+    writeBytes(file);
+    reject("record header");
+    file.resize(24);
+    put(1); put(250000); put(3); put(5); put(2, 1);
+    writeBytes(file);
+    reject("record data");
+    file.resize(24);
+    put(1); put(250000); put(6); put(5);
+    writeBytes(file);
+    reject("Invalid PCAP captured length");
+}
+std::cout << "MIoT PCAP capture boundaries and metadata verified.\n";
+
+%contains: stdout
+MIoT PCAP capture boundaries and metadata verified.

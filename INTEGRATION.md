@@ -117,14 +117,49 @@ requests and confirmations that would raise an error in the stock Neighbor
 Discovery module. Router advertisement timers convert between the millisecond
 wire fields and INET simulation time. Stock IPv6 nodes retain their own
 fragmentation and ICMPv6 behavior. The DTLS path MTU demonstration uses IPv4.
-The original branch's changes to INET's generic PCAP reader are outside
-this library.
 
 The CoAP binding uses established DTLS associations. It discards incoming
 early data and keeps the association identity when the path changes. It
 does not add CoAP policies for deferred authentication or changing datagram
 budgets. The [DTLS scenarios](examples/dtls) exercise those transport
 features directly.
+
+## Read truncated PCAP records with INET 4.8.0
+
+Use [`inet::MiotPcapReader`](src/miot/common/packet/recorder/MiotPcapReader.h)
+when a capture may contain only part of a frame. For example, a recording
+limit of three bytes cuts the last two bytes from a five-byte ACK. The
+adapter returns the three recorded bytes and marks the chunk incomplete.
+Stock INET 4.8.0 returns five bytes with two trailing zeros in this case.
+
+```cpp
+#include <memory>
+#include "miot/common/packet/recorder/MiotPcapReader.h"
+
+inet::MiotPcapReader reader;
+reader.openPcap("frames.pcap", nullptr);
+while (reader.isOpen()) {
+    auto [time, rawPacket] = reader.readPacket();
+    std::unique_ptr<inet::Packet> packet(rawPacket);
+    if (!packet)
+        break;
+    auto bytes = packet->peekDataAsBytes(inet::Chunk::PF_ALLOW_INCOMPLETE);
+    // Inspect time.sec, time.usec, bytes->getBytes() and bytes->isComplete().
+}
+reader.closePcap();
+```
+
+The reader accepts classic microsecond PCAP in either byte order with
+up to 65,536 captured bytes per record. It rejects empty records, partial
+record headers, short file reads and inconsistent lengths. For radiotap
+and loopback records, it removes the link header from the captured bytes.
+A frame check sequence (FCS) indication describes the original frame.
+Check completeness before trying to verify a trailer.
+
+Loading MIoT leaves INET's own reader and `PcapFilePacketProducer`
+unchanged. Select the adapter explicitly in C++.
+See the [capture checks](tests/reports/black-box/06/README.md) for
+the tested cases and the original failure reproducer.
 
 ## DTLS on byte-oriented links
 

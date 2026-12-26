@@ -50,8 +50,10 @@ Choose **Run workflow** and enable **Run every native fixture in debug**
 to request the same coverage manually. The workflow builds the shared
 protocol library before starting parallel probes.
 
-The full debug job includes [the known PCAP failure](reports/black-box/01/README.md#what-failed)
-on stock INET 4.8.0. The ordinary integration selection omits it.
+The full debug job checks complete ACKs with [stock INET](unit/Ieee802154Capture_1.test)
+and capture boundaries with [MIoT](unit/MiotPcapReader.test). The
+[capture follow-up](reports/black-box/06/README.md) includes a separate
+command to reproduce the original INET 4.8.0 failure.
 The [DTLS and CoAP follow-up](reports/black-box/04/README.md) records
 the reruns of the three protocol fixtures that also failed in review 03.
 
