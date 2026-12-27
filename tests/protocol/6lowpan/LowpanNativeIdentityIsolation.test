@@ -21,6 +21,7 @@ class NativeIdentityCheck : public cSimpleModule, public cListener
             0x20,1,0x0d,0xb8,0,0,0,0,0,0,0,0,0,0,0,1,
             0x20,1,0x0d,0xb8,0,0,0,0,0,0,0,0,0,0,0,2};
         std::copy(header.begin(),header.end(),bytes.begin());
+        bytes[3] = marker; // Separate flow labels make the first fragments distinct.
         return bytes;
     }
     void inject(int ms, int target, const std::vector<uint8_t>& bytes, bool first,
@@ -56,9 +57,17 @@ class NativeIdentityCheck : public cSimpleModule, public cListener
         inject(10,0,a,false);inject(11,0,b,false,0x11);
         inject(12,0,b,true,0x11);expect(12,0,b);
         inject(13,0,a,true);expect(13,0,a);
+        // Exercise both FIFO and reverse completion orders for each address
+        // difference so that arrival order alone cannot pair the fragments.
+        inject(14,0,a,false);inject(15,0,b,false,0x11);
+        inject(16,0,a,true);expect(16,0,a);
+        inject(17,0,b,true,0x11);expect(17,0,b);
         inject(20,0,a,false);inject(21,0,b,false,1,true);
         inject(22,0,b,true,1,true);expect(22,0,b);
         inject(23,0,a,true);expect(23,0,a);
+        inject(24,0,a,false);inject(25,0,b,false,1,true);
+        inject(26,0,a,true);expect(26,0,a);
+        inject(27,0,b,true,1,true);expect(27,0,b);
     }
     void receiveSignal(cComponent *, simsignal_t signal, cObject *, cObject *) override {
         ASSERT(signal != registerSignal("packetDropped"));
@@ -82,7 +91,7 @@ class NativeIdentityCheck : public cSimpleModule, public cListener
         delivered++;delete packet;
     }
     void finish() override {
-        ASSERT(injected == 12 && fragments == 12 && completed == 6 && delivered == 6);
+        ASSERT(injected == 20 && fragments == 20 && completed == 10 && delivered == 10);
         std::cout << "Native sender, interface/PAN and destination reassembly identities isolated\n";
     }
 };

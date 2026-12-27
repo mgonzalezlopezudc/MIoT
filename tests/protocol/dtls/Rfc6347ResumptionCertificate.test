@@ -11,9 +11,12 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static int unchecked = 0;
 static int done=0,exchanges=0,certificates=0,ccs=0;
 static std::set<std::vector<uint8_t>> tickets;
 auto wire=[](const MatchContext& c) {
+    // A thrown filter exception is a nonmatch. Enforce every completed inspection below.
+    ++unchecked;
     auto header=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
     require(header && !findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet),"resumption uses legacy records");
     if (header->getContentType()==20) ++ccs;
@@ -24,6 +27,7 @@ auto wire=[](const MatchContext& c) {
         std::vector<uint8_t> bytes; for (size_t i=0;i<h->getTicketArraySize();++i) bytes.push_back(h->getTicket(i));
         require(bytes.size()==16 && header->getEpoch()==0,"legacy ticket precedes cipher change"); tickets.insert(bytes);
     }
+    --unchecked;
     return false;
 };
 return ProtocolTest("resumption12certificate")
@@ -36,6 +40,7 @@ return ProtocolTest("resumption12certificate")
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount==2 && app.errorCount==0 && app.isResumed() && app.maximumDatagramSize()==1163,"client has a resumed legacy handle");
+        require(unchecked == 0, "legacy record or ticket inspection failed");
         require(done==1 && exchanges==1 && certificates==2 && ccs==4 && tickets.size()==2,"abbreviated exchange omits full-handshake messages and renews tickets");
         require(app.peerAuthentication().certificateAuthenticated==true,"saved server authentication is restored"); app.sendMarker(160,16);
     }))

@@ -55,7 +55,7 @@ Define_ProtocolTest(coap_duplicate_suppression)
 {
     return ProtocolTest("coap_duplicate_suppression")
         // Scenario 1 (t=1.0s): hostA.app[0] sends CON GET MID=0x2201. Replay exact MID at t=1.2s and t=247.9s (< 248.0s):
-        // server executes GET once, replays identical piggybacked ACK both times; then at t=248.001s (>=[t0, t0+247s)),
+        // server executes GET once, replays identical piggybacked ACK both times; then at t=248.01s (>=[t0, t0+247s)),
         // same MID is treated as fresh and executes GET a 2nd time!
         .act(action().at(1.0).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             RawCoapMessage req;
@@ -73,6 +73,14 @@ Define_ProtocolTest(coap_duplicate_suppression)
                       return extractRawCoapFromAppEvent(ctx.event, raw)
                               && raw.type == 2 && raw.code == 69 && raw.messageId == 0x2201
                               && raw.payload == asciiBytes("dup-body");
+                  })
+                  .within(0.5))
+        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
+                  .assertEvent([](const MatchContext& ctx) {
+                      RawCoapMessage raw;
+                      return simTime() >= SimTime(1.2) && extractRawCoapFromAppEvent(ctx.event, raw)
+                              && raw.type == 0 && raw.code == 1 && raw.messageId == 0x2201
+                              && raw.token == std::vector<uint8_t>{0x31};
                   })
                   .within(0.5))
         .once(on("hostA.app[0]").signal("packetReceivedFromLower")
@@ -105,7 +113,7 @@ Define_ProtocolTest(coap_duplicate_suppression)
                 throw cRuntimeError("Expected getInvokeCount=2 from distinct peer endpoint, got %d", srv.getInvokeCount);
         }))
 
-        // Scenario 3: Duplicate CON at t=247.9s (1.0 + 246.9s < 1.0 + 247.0s) still suppressed; at 248.005s (>= 248s) executed!
+        // Scenario 3: Duplicate CON at t=247.9s (1.0 + 246.9s < 1.0 + 247.0s) still suppressed; at 248.01s (>= 248s) executed!
         .act(action().at(247.9).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             RawCoapMessage req;
             req.type = 0; req.code = 1; req.messageId = 0x2201; req.token = {0x31};
@@ -190,6 +198,14 @@ Define_ProtocolTest(coap_duplicate_suppression)
                       return extractRawCoapFromAppEvent(ctx.event, raw)
                               && raw.type == 2 && raw.code == COAP_CODE_CHANGED && raw.messageId == 0x3301
                               && raw.payload == asciiBytes("init+one");
+                  })
+                  .within(0.5))
+        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
+                  .assertEvent([](const MatchContext& ctx) {
+                      RawCoapMessage raw;
+                      return simTime() >= SimTime(252.2) && extractRawCoapFromAppEvent(ctx.event, raw)
+                              && raw.type == 0 && raw.code == 2 && raw.messageId == 0x3301
+                              && raw.token == std::vector<uint8_t>{0x41};
                   })
                   .within(0.5))
         .once(on("hostA.app[0]").signal("packetReceivedFromLower")

@@ -6,6 +6,26 @@
 
 namespace inet::protocoltest::dtls {
 
+// An outbound datagram can carry several records. A negative guard must
+// reject the target even when it occurs in the last ACK of the datagram.
+inline bool acknowledgesRecord(const Ptr<const Chunk>& chunk, uint64_t epoch, uint64_t number)
+{
+    if (auto ack = dynamicPtrCast<const inet::dtls::DtlsAck>(chunk)) {
+        if (ack->getEpochsArraySize() != ack->getSequenceNumbersArraySize())
+            return true; // Inconsistent pairs cannot prove absence.
+        for (size_t i = 0; i < ack->getEpochsArraySize(); ++i)
+            if (ack->getEpochs(i) == epoch && ack->getSequenceNumbers(i) == number)
+                return true;
+    }
+    else if (auto encrypted = dynamicPtrCast<const EncryptedChunk>(chunk))
+        return acknowledgesRecord(encrypted->getChunk(), epoch, number);
+    else if (auto sequence = dynamicPtrCast<const SequenceChunk>(chunk))
+        for (const auto& child : sequence->getChunks())
+            if (acknowledgesRecord(child, epoch, number))
+                return true;
+    return false;
+}
+
 inline void resizeFragmentEnvelope(Packet *packet, int delta)
 {
     require(mutateHeader<UdpHeader>(packet, [=](auto& h) { h.setTotalLengthField(h.getTotalLengthField() + B(delta)); }), "fragment edit requires UDP");

@@ -31,6 +31,7 @@ class ExchangeCheck : public cSimpleModule, public cListener
     int substituted = 0;
     int outcomes = 0;
     int matching = 0;
+    simtime_t matchingArrival;
     int tx = 0;
     int firstSequence = -1;
     int completed = 0;
@@ -67,6 +68,8 @@ class ExchangeCheck : public cSimpleModule, public cListener
         CHECK_NATIVE(source == sender && signal == registerSignal("lowpanUnicastAttempt"));
         CHECK_NATIVE(tx == outcomes + 1 && intercepted == tx);
         CHECK_NATIVE(substituted + matching == tx && success == (matching == 1));
+        if (success)
+            CHECK_NATIVE(simTime() == matchingArrival);
         outcomes++;
     }
     virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *details) override
@@ -86,7 +89,10 @@ class ExchangeCheck : public cSimpleModule, public cListener
             if (signal == registerSignal("originalAck")) {
                 CHECK_NATIVE(intercepted == outcomes && bytes[2] == firstSequence);
                 intercepted++;
-                if (tx == 2) matching++;
+                if (tx == 2) {
+                    matchingArrival = simTime();
+                    matching++;
+                }
             }
             else {
                 CHECK_NATIVE(intercepted == tx && substituted == outcomes);

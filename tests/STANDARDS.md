@@ -74,6 +74,7 @@ The running total uses the last available row for each requirement through that 
 | [34](reports/black-box/34/requirements.csv) | 571 | 596 |
 | [35](reports/black-box/35/requirements.csv) | 572 | 597 |
 | [37](reports/black-box/37/requirements.csv) | 572 | 597 |
+| [39](reports/black-box/39/requirements.csv) | 572 | 597 |
 | Current | 572 | 597 |
 
 **Gained since the last snapshot** — none.
@@ -185,7 +186,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | IEEE802154-SUPERFRAME-3 | 10.2.3.2, figure 10-3 | Coordinator realignment uses an old-configuration beacon and broadcast command before activation | [gk-I-realignment](../tests/protocol/ieee802154/Ieee802154BeaconReconfiguration.test) |
 | IEEE802154-SUPERFRAME-4 | 10.2.4, 10.2.6, 10.2.7 | Beacon tracking uses the local clock and reports synchronization loss | [gk-I-tracking-loss](../tests/protocol/ieee802154/Ieee802154BeaconReconfiguration.test) |
 | IEEE802154-SUPERFRAME-5 | 6.5.3, table 8-36, 10.2.4, 10.2.6 | Beacon timestamps use the specified common symbol boundary | [radio-003](../tests/protocol/ieee802154/Ieee802154BeaconClock.test) |
-| IEEE802154-SUPERFRAME-6 | 10.11, figure 10-127 | Slotted access uses a beacon-aligned grid and two-clear-CCA contention window | [radio-033](../tests/protocol/ieee802154/Ieee802154SlottedBusy.test), [radio-034](../tests/protocol/ieee802154/Ieee802154SlottedClock.test), [radio-136](../tests/module/Ieee802154SlottedAccess_1.test) |
+| IEEE802154-SUPERFRAME-6 | 10.11, figure 10-127 | Slotted access uses a beacon-aligned grid and two-clear-CCA contention window | [radio-033](../tests/protocol/ieee802154/Ieee802154SlottedBusy.test), [radio-136](../tests/module/Ieee802154SlottedAccess_1.test) |
 | IEEE802154-SUPERFRAME-7 | 10.2.2.2, 10.11 | CAP-fit deferral distinguishes remaining backoff from an exchange that cannot fit | [radio-046](../tests/protocol/ieee802154/Ieee802154SlottedTooLong.test), [slotted-draw](../tests/module/Ieee802154SlottedDeferral_1.test), [slotted-time](../tests/module/Ieee802154SlottedDeferral_1.test) |
 | IEEE802154-WIRE-1 | 7.2.2.6 | Legacy same-PAN dual addressing omits the source PAN | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test), [radio-legacy-pan](../tests/unit/Ieee802154FrameWire_1.test) |
 | IEEE802154-WIRE-10 | 7.2.2.11 | Legacy source omission implies a present destination | [gk-I-addresses](../tests/protocol/ieee802154/Ieee802154Admission.test) |

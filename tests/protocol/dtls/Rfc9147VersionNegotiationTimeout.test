@@ -8,12 +8,22 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static int hellos=0;
+static int hellos = 0, unchecked = 0;
+static bool invalidOffer = false;
 return ProtocolTest("version_timeout")
     .meanwhile(tap("tap").from("host2").drop())
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (auto h=findChunk<inet::dtls::DtlsClientHello>(c.event.packet)) { ++hellos; require(hasHelloExtension(*h,43), "every retry preserves supported_versions"); } require(!findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet), "no selected protected version on timeout"); return false; }).within(3)))
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        ++unchecked;
+        if (auto h = findChunk<inet::dtls::DtlsClientHello>(c.event.packet)) {
+            ++hellos;
+            invalidOffer |= !hasHelloExtension(*h, 43);
+        }
+        invalidOffer |= bool(findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet));
+        --unchecked;
+        return false;
+    }).within(3)))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(3))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(hellos>=2 && app.establishedCount==0 && app.errorCount==1 && app.lastError.find("timeout")!=std::string::npos, "timeout ends the attempt without fallback"); }));
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!unchecked && !invalidOffer && hellos>=2 && app.establishedCount==0 && app.errorCount==1 && app.lastError.find("timeout")!=std::string::npos, "timeout ends the attempt without fallback"); }));
 }
 %activity:
 EV << "version timeout compiled\n";

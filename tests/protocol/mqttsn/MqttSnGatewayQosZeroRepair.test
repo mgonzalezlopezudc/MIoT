@@ -26,7 +26,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='30' clientId='script'/><expect type='5'/><send type='18' messageId='1' topic='data/+'/><expect type='19' messageId='1' topicId='0'/><expect type='10' topicId='1' messageId='1'/><send type='11' topicId='1' messageId='1'/><expect type='12' topicId='1' messageId='0' payload='41'/><send type='13' topicId='1' messageId='0' code='2'/><expect type='10' topicId='2' messageId='2'/><send type='11' topicId='2' messageId='2'/><expect type='12' topicId='2' messageId='0' payload='42'/><send type='24'/><expect type='24'/></script>")
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='30' clientId='script'/><expect type='5'/><send type='18' messageId='1' topic='data/+'/><expect type='19' messageId='1' topicId='0'/><expect type='10' topic='data/one' topicId='1' messageId='1'/><send type='11' topicId='1' messageId='1'/><expect type='12' flags='0' topicId='1' messageId='0' payload='41'/><send type='13' topicId='1' messageId='0' code='2'/><expect type='10' topic='data/one' topicId='2' messageId='2'/><send type='11' topicId='2' messageId='2'/><expect type='12' flags='0' topicId='2' messageId='0' payload='42'/><send type='24'/><expect type='24'/></script>")
 *.sensor.app[0].remoteAddress = "gateway"
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"

@@ -53,7 +53,8 @@ class ReceiverEnableExercise : public cSimpleModule, public LifecycleController,
     }
     void sendData(bool foreign = false) {
         auto packet = new Packet("receiver window probe");
-        packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>{1,2,3}));
+        uint8_t marker = scenario == 1 ? simTime().inUnit(SIMTIME_MS) : 1;
+        packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>{marker,2,3}));
         Ieee802154MacDataRequest request;
         request.sourceAddressMode = Ieee802154Address::AddressType::EXTENDED;
         request.destinationPanId = 0x1234;
@@ -212,6 +213,8 @@ class ReceiverEnableExercise : public cSimpleModule, public LifecycleController,
     }
     virtual void handleDataIndication(Packet *packet, const Ieee802154MacDataIndication& indication) override {
         Enter_Method("handleDataIndication"); take(packet);
+        if (scenario == 1)
+            ASSERT(packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({6,2,3}));
         if (packet->getByteLength() == 100) { ASSERT(indication.ackSent); ownPackets++; } else packets++;
         delete packet;
     }

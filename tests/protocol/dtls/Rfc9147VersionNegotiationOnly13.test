@@ -1,26 +1,41 @@
 %description:
-Real endpoint version negotiation preserves 1.3 preference, explicit legacy
-fallback and downgrade representation; both application directions deliver.
+The DTLS 1.3-only client offers supported_versions without the legacy PSK suite.
+Check for a unified record and reject plaintext ChangeCipherSpec through setup.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
+static bool containsChangeCipherSpec(const Ptr<const Chunk>& chunk)
+{
+    if (auto header = dynamicPtrCast<const inet::dtls::DtlsPlaintextHeader>(chunk))
+        return header->getContentType() == 20;
+    if (auto sequence = dynamicPtrCast<const SequenceChunk>(chunk))
+        for (const auto& child : sequence->getChunks())
+            if (containsChangeCipherSpec(child))
+                return true;
+    return false;
+}
+
 Define_ProtocolTestProgram()
 {
 static int ccs=0, unified=0;
-static bool initial=false, marker=false;
-auto wire=[](const MatchContext& c) { if (findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)) ++unified; auto p=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); if (p && p->getContentType()==20) ++ccs; return false; };
+static bool initial=false, offerValid=false, marker=false;
+auto wire = [](const MatchContext& c) {
+    if (findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet))
+        ++unified;
+    if (containsChangeCipherSpec(c.event.packet->peekData()))
+        ++ccs;
+};
 return ProtocolTest("version_negotiationonly13")
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([wire](const MatchContext& c) {
         wire(c);
         if (auto hello=findChunk<inet::dtls::DtlsClientHello>(c.event.packet); hello && !initial) {
             initial=true;
-            require(hasHelloExtension(*hello,43)==true, "the initial offer reflects the allowed versions");
             bool legacySuite=false;
             for (size_t i=0; i<hello->getCipherSuitesArraySize(); ++i) legacySuite |= hello->getCipherSuites(i)==0x00a8;
-            require(legacySuite==false, "the fixed legacy suite is offered only when permitted");
+            offerValid = hasHelloExtension(*hello,43) && !legacySuite;
         }
         return false;
     }).within(5)))
@@ -35,7 +50,8 @@ return ProtocolTest("version_negotiationonly13")
     }).within(5)))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(initial && marker==false && ccs==0 && (unified>0)==true, "actual records and sentinel identify the selected version");
+        require(initial && offerValid, "first ClientHello must include supported_versions and omit the legacy suite");
+        require(marker==false && ccs==0 && (unified>0)==true, "actual records and sentinel identify the selected version");
         require(app.maximumDatagramSize()==1178 && app.establishedCount==1 && app.errorCount==0, "selected-version overhead and one establishment");
         app.sendMarker(111,1100);
     }))

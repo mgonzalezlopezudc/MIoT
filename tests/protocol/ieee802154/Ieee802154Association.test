@@ -179,7 +179,7 @@ class AssociationExercise : public cSimpleModule, public cListener, public Lifec
                 set(provider,"macTransactionPersistenceTime",uint64_t(scenario == 8 ? 1 : 10));
             }
             set(coordinator.get(),"macAssociationPermit",scenario != 3);
-            set(coordinator.get(),"macShortAddress",uint64_t(scenario == 9 ? 1 : 0xfffe));
+            set(coordinator.get(),"macShortAddress",uint64_t(scenario == 9 || scenario == 14 ? 1 : 0xfffe));
             set(coordinator.get(),"macDsn",uint64_t(7));
             ASSERT(coordinatorManagement->submitStart(++nextId,{0x1234,channel()}) == Admission::ACCEPTED);
         }
@@ -211,6 +211,8 @@ class AssociationExercise : public cSimpleModule, public cListener, public Lifec
             if (scenario == 20) set(coordinator.get(),"phyCcaEdThreshold",W(0));
         }
         else if (kind == 8) {
+            if (scenario == 14)
+                check(device.get(),"macCoordShortAddress",uint64_t(1));
             if (scenario == 31) queuePeerData(99,Ieee802154Address::fromExtended(0x0601123456789abcULL));
             bool leaving = scenario == 14 || scenario == 17 || scenario == 19;
             Ieee802154MacDisassociateRequest request{0x1234,leaving ? coordinatorAddress : deviceExtended(),uint8_t(leaving ? 2 : 1)};

@@ -12,6 +12,25 @@ using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnSleep");
+    const char *gateway = "gateway.app[0]";
+    auto bytes = [](std::vector<uint8_t> expected) {
+        return [expected](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes() == expected;
+        };
+    };
+    auto pingResponse = bytes({2, 23});
+    auto poll = bytes({8, 22, 's', 'c', 'r', 'i', 'p', 't'});
+    auto publish = bytes({8, 12, 0x42, 't', 't', 0, 1, 'A'});
+    // Two polls and exactly two replies. An early PINGRESP cannot be
+    // hidden by a later duplicate satisfying the ordered expectations.
+    test.meanwhile(exactlyTimes(2, on(gateway).signal("packetSentToLower").filterEvent(pingResponse).within(3.5)));
+    test.meanwhile(exactlyTimes(1, on(gateway).signal("packetSentToLower").filterEvent(publish).within(3.5)));
+    test.once(on(gateway).signal("packetReceivedFromLower").filterEvent(poll).within(3.5));
+    test.once(on(gateway).signal("packetSentToLower").filterEvent(publish).within(0.1));
+    test.once(on(gateway).signal("packetReceivedFromLower").filterEvent(bytes({4, 14, 0, 1})).within(3.5));
+    test.once(on(gateway).signal("packetSentToLower").filterEvent(pingResponse).within(0.1));
+    test.once(on(gateway).signal("packetReceivedFromLower").filterEvent(poll).within(0.1));
+    test.once(on(gateway).signal("packetSentToLower").filterEvent(pingResponse).within(0.1));
     test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(3.5));
     return test;
 }

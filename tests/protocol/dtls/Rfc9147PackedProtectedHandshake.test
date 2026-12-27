@@ -2,7 +2,8 @@
 
 A real EncryptedExtensions record also carries a represented Finished envelope.
 The standalone Finished is suppressed. Both logical messages must be processed
-once, allowing both endpoints to establish from that single protected record.
+for both endpoints to establish. This profile also checks an explicit ACK.
+RFC 9147 §7.1 permits implicit acknowledgment by the next flight.
 
 %includes:
 #include "DtlsFragmentTestUtils.h"

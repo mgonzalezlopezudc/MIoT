@@ -15,6 +15,7 @@ class SlottedDeferralExercise : public cSimpleModule, public cListener, public I
     ModuleRefByPar<IIeee802154AccessProvider> access;
     cMessage *update = nullptr, *cca = nullptr;
     uint64_t id = 0;
+    int expectedDraws = -1;
     int scenario = 0, draws = 0, selectedSlots = -1, requests = 0, completions = 0;
     bool selecting = false, finished = false;
     simtime_t firstCca;
@@ -70,20 +71,26 @@ class SlottedDeferralExercise : public cSimpleModule, public cListener, public I
                     throw cRuntimeError("Could not cancel the rejected backoff draw");
                 selecting = false;
             } while (true);
+            expectedDraws = draws;
+            if (scenario == 0)
+                firstCca = SimTime(2240,SIMTIME_US) + SimTime(320,SIMTIME_US) * (selectedSlots - 3);
             scheduleAt(SimTime(2,SIMTIME_MS),update);
         }
         else {
-            auto before = draws;
+            if (draws != expectedDraws)
+                throw cRuntimeError("Unexpected backoff draw before window replacement");
             auto next = window(2,SimTime(2240,SIMTIME_US),SimTime(200,SIMTIME_MS),scenario == 2,SimTime(194240,SIMTIME_US));
             if (access->updateWindow(id,next) != Ieee802154MacServiceAdmission::ACCEPTED)
                 throw cRuntimeError("Replacement access window refused");
-            if (draws != before + (scenario == 0 ? 0 : 1))
+            if (scenario != 0)
+                ++expectedDraws;
+            if (draws != expectedDraws)
                 throw cRuntimeError("Unexpected backoff draw count after window replacement");
-            if (scenario == 0)
-                firstCca = SimTime(2240,SIMTIME_US) + SimTime(320,SIMTIME_US) * (selectedSlots - 3);
         }
     }
     virtual void finish() override {
+        if (draws != expectedDraws)
+            throw cRuntimeError("Unexpected extra backoff draw before completion");
         if (!finished || requests != 2 || completions != 1)
             throw cRuntimeError("Expected two assessments and one completion, got %d and %d", requests, completions);
         std::cout << "Slotted CAP deferral state verified.\n";

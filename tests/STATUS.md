@@ -1,11 +1,15 @@
 # MIoT test status
 
+[Review 39](reports/black-box/39/README.md) addresses 29 findings,
+including all remaining priority-two and priority-three cases. All 29
+fixtures passed in both builds. There are 118 priority-four findings left.
+
 [Review 38](reports/black-box/38/README.md) records seven detected
 production faults and the controls for missing links and shared inputs.
 
 [Review 37](reports/black-box/37/README.md) resolves the 18 priority-one
 findings from qualification 36. All 14 revised fixtures passed in debug
-and release. The other 147 findings are tracked separately.
+and release. Later reports track the remaining findings.
 
 **At qualification 36 all 793 native fixtures passed in debug and release.** The
 [full independent audit](reports/black-box/36/README.md) reviewed 1,319 claims
@@ -207,16 +211,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **548**. Files matching the [initial batch audit](quality/baseline.sha256) · **363**.
+Files with a [per-file review](quality/reviews.csv) · **552**. Files matching the [initial batch audit](quality/baseline.sha256) · **359**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 278 | 613 |
-| Regression | 548 | 707 |
+| Supported | 277 | 611 |
+| Regression | 549 | 710 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **911** | **1320** |
+| **Total** | **911** | **1321** |
 
 ## Open claims
 
@@ -260,7 +264,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/coap/ned`](#testsprotocolcoapned) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 12 | 2 | 7 | 3 | 0 | 0 |
 | [`tests/protocol/dtls`](#testsprotocoldtls) | 376 | 104 | 242 | 30 | 0 | 0 |
-| [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 20 | 18 | 6 | 0 | 0 |
+| [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 19 | 19 | 6 | 0 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 37 | 21 | 15 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
@@ -449,7 +453,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsVersionConfigUnknown_1.test](module/DtlsVersionConfigUnknown_1.test) | Baseline | Regression | 0 | 1 | 0 | Version configuration rejects version 1.0. |
 | [Ieee802154AccessWindowContract_1.test](module/Ieee802154AccessWindowContract_1.test) | Baseline | Regression | 0 | 1 | 0 | Unslotted access refuses a CAP window and the native MAC honors a valid scripted start time. |
 | [Ieee802154Composition_1.test](module/Ieee802154Composition_1.test) | Baseline | Regression | 0 | 1 | 0 | Interface creation publishes configured identities and explicitly refuses unsupported DATA. |
-| [Ieee802154Discovery_1.test](module/Ieee802154Discovery_1.test) | gpt-6.2-sol | Mixed | 4 | 1 | 0 | A fresh unslotted beacon attempt starts with NB and BE reset to zero after the previous attempt reached one for both, with macMinBe zero. |
+| [Ieee802154Discovery_1.test](module/Ieee802154Discovery_1.test) | gpt-6.2-sol | Mixed | 3 | 2 | 0 | A fresh unslotted beacon attempt starts with NB and BE reset to zero after the previous attempt reached one for both, with macMinBe zero. |
 | [Ieee802154EnergyObservation_1.test](module/Ieee802154EnergyObservation_1.test) | Baseline | Regression | 0 | 1 | 0 | Energy measurement distinguishes constant background from a partial pulse without packet reception. |
 | [Ieee802154EnhancedAckHeaderConfig_1.test](module/Ieee802154EnhancedAckHeaderConfig_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Exercise two invalid local ACK header configurations, a forbidden ID 35 and a two-byte vendor identifier. |
 | [Ieee802154EnhancedAckNestedConfig_1.test](module/Ieee802154EnhancedAckNestedConfig_1.test) | Baseline | Regression | 0 | 1 | 0 | The truncated vendor identifier in a nested element is rejected. |
@@ -610,7 +614,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanHostRegistration.test](protocol/6lowpan/LowpanHostRegistration.test) | Baseline | Regression | 0 | 1 | 0 | Host registration failure bounds retries and suppresses data. |
 | [LowpanHostRetryTiming.test](protocol/6lowpan/LowpanHostRetryTiming.test) | Baseline | Regression | 0 | 1 | 0 | Advertised intervals govern host retries and final response acceptance. |
 | [LowpanMeshForwarding.test](protocol/6lowpan/LowpanMeshForwarding.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested A–B–C mesh, B preserves the originator and final addresses and decrements Hops Left on relayed unicast and broadcast frames. The unicast run configured with one hop requires a hop-exhaustion drop and no relay transmission. |
-| [LowpanMultihopRegistration.test](protocol/6lowpan/LowpanMultihopRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the exercised multihop registration, the 6LR waits for a DAC before acknowledging a new registration, retries a DAR when no DAC returns, and removes the usable neighbor binding and its owned route after a zero-lifetime registration or expiry. |
+| [LowpanMultihopRegistration.test](protocol/6lowpan/LowpanMultihopRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With a delayed DAC, the 6LR waits for confirmation before acknowledging a new registration. Without a DAC, three DARs per address and host registration success are observed. A zero-lifetime registration or expiry removes the usable neighbor binding. |
 | [LowpanNativeFragmentBoundaries.test](protocol/6lowpan/LowpanNativeFragmentBoundaries.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In four native link profiles sweeping IPv6 sizes 40 through 1280, emitted fragments encode uncompressed datagram size and eight-octet offsets from the original IPv6 start. The tested multicast frames carry the configured PAN and short broadcast destination 0xffff. |
 | [LowpanNativeIdentityIsolation.test](protocol/6lowpan/LowpanNativeIdentityIsolation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested native MAC injections, interleaved fragments with equal size and tag yield the expected datagrams when the source address differs or when the destination address changes from extended unicast to short broadcast. |
 | [LowpanNativeReassembly.test](protocol/6lowpan/LowpanNativeReassembly.test) | Baseline | Regression | 0 | 1 | 0 | Native reassembly handles conflicting inputs and fixed deadlines. |
@@ -707,7 +711,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsAuthResponse.h](protocol/dtls/DtlsAuthResponse.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A fresh helper compares the request context and complete typed certificate list, including an expected empty list. |
 | [DtlsCertificateProfile.h](protocol/dtls/DtlsCertificateProfile.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The helper keeps separate expectations and observations for each of three server DTLS modules. |
 | [DtlsCidRequest.h](protocol/dtls/DtlsCidRequest.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The shared request scenario observes the request ACK, a timeout on the saved handle and subsequent delivery on the initial server handle. |
-| [DtlsFragmentTestUtils.h](protocol/dtls/DtlsFragmentTestUtils.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The fragment helpers require successful record and transport edits and compare record, UDP and IPv4 lengths with the rebuilt chunks. |
+| [DtlsFragmentTestUtils.h](protocol/dtls/DtlsFragmentTestUtils.h) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The fragment helpers require successful record and transport edits and compare record, UDP and IPv4 lengths with the rebuilt chunks. |
 | [DtlsFragmentedOffer.h](protocol/dtls/DtlsFragmentedOffer.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The helper counts contiguous hello bytes at client output and server input and checks both directions of application delivery after legacy selection. |
 | [DtlsHeartbeatTestApp.ned](protocol/dtls/DtlsHeartbeatTestApp.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsHeartbeatTestApp declares a probe DTLS submodule, driver and message dispatcher. |
 | [DtlsHeartbeatTestUtils.h](protocol/dtls/DtlsHeartbeatTestUtils.h) | Baseline | Regression | 0 | 1 | 0 | Probe tests record admission on the first available association. |
@@ -804,7 +808,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9146ConnectionIdPeerLength.test](protocol/dtls/Rfc9146ConnectionIdPeerLength.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Client Finished uses the peer-selected three-byte ID. |
 | [Rfc9146ConnectionIdRenegotiation.test](protocol/dtls/Rfc9146ConnectionIdRenegotiation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The DTLS 1.2 server sends warning no_renegotiation when it receives the post-handshake ClientHello in this CID scenario. |
 | [Rfc9146ConnectionIdResumption.test](protocol/dtls/Rfc9146ConnectionIdResumption.test) | Baseline | Regression | 0 | 1 | 0 | Resumption replaces identifiers in both directions. |
-| [Rfc9146ConnectionIdTags.test](protocol/dtls/Rfc9146ConnectionIdTags.test) | Baseline | Regression | 0 | 1 | 0 | Creation-time metadata moves with the protected payload. |
+| [Rfc9146ConnectionIdTags.test](protocol/dtls/Rfc9146ConnectionIdTags.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Creation-time metadata moves with the protected payload. |
 | [Rfc9146ConnectionIdUnknown.test](protocol/dtls/Rfc9146ConnectionIdUnknown.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this established DTLS 1.2 exchange, the receiver discards the application record with the altered CID and delivers the following valid record. |
 | [Rfc9146ConnectionIdWrongVersion.test](protocol/dtls/Rfc9146ConnectionIdWrongVersion.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In the mixed-version PSK run, replacing the CID in the first DTLS 1.2 application record with the captured DTLS 1.3 CID results in a server drop signal and no delivery of that marker. Later markers from both clients are delivered on distinct handles. |
 | [Rfc9146Migration.test](protocol/dtls/Rfc9146Migration.test) | Baseline | Regression | 0 | 1 | 0 | Port translation changes the return destination only after validation. |
@@ -971,7 +975,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147PackedClientHello.test](protocol/dtls/Rfc9147PackedClientHello.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The server accepts the tested initial ClientHello with two contiguous fragments in one plaintext record and the handshake reaches establishment. |
 | [Rfc9147PackedClientHelloConflict.test](protocol/dtls/Rfc9147PackedClientHelloConflict.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The server emits illegal_parameter for a ClientHello whose two fragments conflict at offset zero within the same plaintext record. |
 | [Rfc9147PackedClientHelloMalformed.test](protocol/dtls/Rfc9147PackedClientHelloMalformed.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The server does not explicitly acknowledge the epoch-0 record containing a ClientHello fragment with a missing body during the three-second guard. |
-| [Rfc9147PackedProtectedHandshake.test](protocol/dtls/Rfc9147PackedProtectedHandshake.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The modeled DTLS handshake establishes at both endpoints when the peer Finished envelope shares the protected EncryptedExtensions record and matching standalone Finished packets are dropped. |
+| [Rfc9147PackedProtectedHandshake.test](protocol/dtls/Rfc9147PackedProtectedHandshake.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the explicit-ACK profile, both endpoints establish when the Finished envelope shares the protected EncryptedExtensions record and matching standalone Finished packets are dropped. |
 | [Rfc9147PackedProtectedMalformed.test](protocol/dtls/Rfc9147PackedProtectedMalformed.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The client omits the tested protected record with a truncated trailing Finished from its ACKs during the 3 s observation window. |
 | [Rfc9147PartialRetryImplicitAck.test](protocol/dtls/Rfc9147PartialRetryImplicitAck.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The server emits no handshake-retransmission signal during the 1.05 s after receiving the initial fragment of the retry ClientHello in this loss scenario. |
 | [Rfc9147PathMtu.test](protocol/dtls/Rfc9147PathMtu.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | In DTLS 1.3 with CID, the client sends the seven IPv4 discovery probes with DF set and without endpoint fragmentation. |
@@ -1073,7 +1077,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147VersionNegotiationOnly13.test](protocol/dtls/Rfc9147VersionNegotiationOnly13.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the DTLS 1.3-only client case, the initial ClientHello carries supported_versions and the observed handshake includes a unified record header and no plaintext ChangeCipherSpec. |
 | [Rfc9147VersionNegotiationReject12.test](protocol/dtls/Rfc9147VersionNegotiationReject12.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A DTLS 1.3-only server rejects the configured DTLS 1.2-only client with a protocol_version alert. |
 | [Rfc9147VersionNegotiationReject13.test](protocol/dtls/Rfc9147VersionNegotiationReject13.test) | Baseline | Regression | 0 | 1 | 0 | A 1.3-only client cannot establish without version overlap. |
-| [Rfc9147VersionNegotiationTimeout.test](protocol/dtls/Rfc9147VersionNegotiationTimeout.test) | Baseline | Regression | 0 | 1 | 0 | A silent server cannot trigger legacy fallback. |
+| [Rfc9147VersionNegotiationTimeout.test](protocol/dtls/Rfc9147VersionNegotiationTimeout.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With server traffic dropped, every observed ClientHello retains supported_versions through client timeout. |
 | [Rfc9147VersionNegotiationUnoffered.test](protocol/dtls/Rfc9147VersionNegotiationUnoffered.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A DTLS 1.3 client that offers only DTLS 1.3 must abort the handshake with illegal_parameter if ServerHello carries DTLS 1.2 in supported_versions. |
 | [Rfc9147WrongSequenceImplicitAck.test](protocol/dtls/Rfc9147WrongSequenceImplicitAck.test) | Baseline | Regression | 0 | 1 | 0 | An unrelated response fragment cannot acknowledge the first hello. |
 | [package.ned](protocol/dtls/package.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The test directory declares the NED package inet.protocoltest.dtls. |
@@ -1083,7 +1087,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [Ieee802154Admission.test](protocol/ieee802154/Ieee802154Admission.test) | gpt-6.2-sol | Mixed | 3 | 1 | 0 | Nine legacy O-QPSK addressing layouts reject a 128-octet MPDU with FRAME_TOO_LONG and transmit the 127-octet counterpart. |
-| [Ieee802154Association.test](protocol/ieee802154/Ieee802154Association.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the selected successful joins, the device stores 0x0042 when allocated a short address or 0xFFFE when no short address is allocated, and the submitted DATA is delivered with the corresponding source address. In the selected device- and coordinator-initiated leaves, the device restores the five PAN-related PIB attributes to their defaults. |
+| [Ieee802154Association.test](protocol/ieee802154/Ieee802154Association.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the selected successful joins, the device stores 0x0042 when allocated a short address or 0xFFFE when no short address is allocated, and the submitted DATA is delivered with the corresponding source address. In the selected device- and coordinator-initiated leaves, the device reports the five default PAN-related PIB attributes after leaving. |
 | [Ieee802154BeaconClock.test](protocol/ieee802154/Ieee802154BeaconClock.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested on-demand 2.4 GHz O-QPSK beacons, a receiver reporting macSyncSymbolOffset = 10 timestamps its beacon notice in local-clock symbol periods at reception start. The sender reports the boundary ten symbols after transmission start as macBeaconTxTime for each tested request. |
 | [Ieee802154BeaconReconfiguration.test](protocol/ieee802154/Ieee802154BeaconReconfiguration.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | In scenario 49, the tracked child starts its periodic beacon at the scheduled target despite receiving a data frame requesting an ACK 292 µs before that target. |
 | [Ieee802154BeaconSchedule.test](protocol/ieee802154/Ieee802154BeaconSchedule.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The first two periodic beacon starts are separated by 960 × 2^BO local-clock symbols in the tested uninterrupted schedules with BO 0, 3 and 14. The BO 3/SO 15 case reports no outgoing CAP transition between the two beacons. |
@@ -1114,7 +1118,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154SequenceWrap.test](protocol/ieee802154/Ieee802154SequenceWrap.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | One sender uses a device-wide DSN that wraps across two alternating unicast destinations. In the first-ACK-loss case, the repeated MSDU indication retains DSN 255. |
 | [Ieee802154SlottedAccess.test](protocol/ieee802154/Ieee802154SlottedAccess.test) | Baseline | Regression | 0 | 1 | 0 | Two or five synchronized children settle their requests and transmit on the configured grid. |
 | [Ieee802154SlottedBusy.test](protocol/ieee802154/Ieee802154SlottedBusy.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the fixture’s first- and second-CCA busy scenarios, the reported backoff count advances from zero to one and the contention window is reported at two after the busy assessment. |
-| [Ieee802154SlottedClock.test](protocol/ieee802154/Ieee802154SlottedClock.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested drifting-clock scenarios, each observed child DATA start falls on its beacon-reception-relative backoff grid, and its end leaves room for the fixture's interframe spacing before the projected CAP end. |
+| [Ieee802154SlottedClock.test](protocol/ieee802154/Ieee802154SlottedClock.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In the tested drifting-clock scenarios, each observed child DATA start falls on its beacon-reception-relative backoff grid, and its end leaves room for the fixture's interframe spacing before the projected CAP end. |
 | [Ieee802154SlottedFit.test](protocol/ieee802154/Ieee802154SlottedFit.test) | Baseline | Regression | 0 | 1 | 0 | Completion plus long interframe spacing fits exactly at the boundary but fails one tick later. |
 | [Ieee802154SlottedIfs.test](protocol/ieee802154/Ieee802154SlottedIfs.test) | Baseline | Regression | 0 | 1 | 0 | Receiving DATA and sending its ACK postpone the pending assessment without a new draw. |
 | [Ieee802154SlottedLateAck.test](protocol/ieee802154/Ieee802154SlottedLateAck.test) | Baseline | Regression | 0 | 1 | 0 | The sender accepts a later grid-aligned ACK and one ending at the guarded deadline, but rejects a one-tick overrun. |
@@ -1189,7 +1193,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnBrokerSessionLoss.test](protocol/mqttsn/MqttSnBrokerSessionLoss.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | After interruption following PUBREC, a new broker session reuses upstream QoS 2 identifier 7. The sensor receives A then B exactly once each. |
 | [MqttSnChangedPort.test](protocol/mqttsn/MqttSnChangedPort.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The gateway acknowledges each accepted registration by the current endpoint with its request message identifier, an assigned topic identifier and success. |
 | [MqttSnCleanSessionDiscard.test](protocol/mqttsn/MqttSnCleanSessionDiscard.test) | Baseline | Regression | 0 | 1 | 0 | Clean reconnect discards the previous QoS 2 release phase. |
-| [MqttSnClientQosTwoDuplicate.test](protocol/mqttsn/MqttSnClientQosTwoDuplicate.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | For accepted QoS 2 input the sensor acknowledges both copies of A, answers both releases, and treats B under the completed identifier as new. Each payload reaches the upper interface once. |
+| [MqttSnClientQosTwoDuplicate.test](protocol/mqttsn/MqttSnClientQosTwoDuplicate.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | In the MIoT early-delivery profile for accepted QoS 2 input the sensor acknowledges both copies of A, answers both releases, and treats B under the completed identifier as new. Each payload reaches the upper interface once. |
 | [MqttSnCongestion.test](protocol/mqttsn/MqttSnCongestion.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | After a congestion PUBACK the client stops publishing for at least the configured TWAIT in both QoS 1 runs. |
 | [MqttSnConnect.test](protocol/mqttsn/MqttSnConnect.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The gateway directly accepts a no-Will CONNECT with a successful CONNACK in both production broker runs. |
 | [MqttSnConnectRetry.test](protocol/mqttsn/MqttSnConnectRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A silent peer sees a bounded CONNECT burst. |
@@ -1204,7 +1208,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnGatewayQosTwoDuplicate.test](protocol/mqttsn/MqttSnGatewayQosTwoDuplicate.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the scripted MQTT-SN client-to-gateway exchange, the gateway responds to initial and repeated QoS 2 PUBLISH with PUBREC and to initial and repeated PUBREL with PUBCOMP for MsgId 7. After completion, reuse of MsgId 7 with a different payload yields a second observer delivery. |
 | [MqttSnGatewayQosZeroCongestion.test](protocol/mqttsn/MqttSnGatewayQosZeroCongestion.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The gateway uses message identifier zero for both QoS 0 publications to the subscribed client. |
 | [MqttSnGatewayQosZeroNamespace.test](protocol/mqttsn/MqttSnGatewayQosZeroNamespace.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After a QoS 0 invalid-topic PUBACK for predefined ID 1, the gateway forwards the next publication for registered normal ID 1 without a new REGISTER in this script. |
-| [MqttSnGatewayQosZeroRepair.test](protocol/mqttsn/MqttSnGatewayQosZeroRepair.test) | Baseline | Regression | 0 | 1 | 0 | Gateway repair precedes later data for a rejected normal topic. |
+| [MqttSnGatewayQosZeroRepair.test](protocol/mqttsn/MqttSnGatewayQosZeroRepair.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After the invalid-topic response the gateway registers the same normal topic with a different ID before the next QoS 0 downlink. |
 | [MqttSnGatewayRediscovery.test](protocol/mqttsn/MqttSnGatewayRediscovery.test) | Baseline | Regression | 0 | 1 | 0 | A previously exhausted gateway can be selected again. |
 | [MqttSnIpv6.test](protocol/mqttsn/MqttSnIpv6.test) | Baseline | Regression | 0 | 1 | 0 | The configured QoS 1 IPv6 sensor path carries both binary values. |
 | [MqttSnIpv6Qos0.test](protocol/mqttsn/MqttSnIpv6Qos0.test) | Baseline | Regression | 0 | 1 | 0 | The configured QoS 0 IPv6 sensor path carries both binary values. |
@@ -1224,7 +1228,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnQosTwoErrors.test](protocol/mqttsn/MqttSnQosTwoErrors.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | After an invalid-topic PUBACK the client registers value again before publishing on that name and uses the newly assigned identifier. |
 | [MqttSnQosZeroCongestion.test](protocol/mqttsn/MqttSnQosZeroCongestion.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | After congestion feedback for a QoS 0 publication the client pauses publishing toward that gateway for at least TWAIT. |
 | [MqttSnQosZeroNamespace.test](protocol/mqttsn/MqttSnQosZeroNamespace.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For client QoS 0 PUBLISH with numeric ID 1, the TopicIdType flag distinguishes the registered normal topic from the configured predefined topic. |
-| [MqttSnQosZeroRepair.test](protocol/mqttsn/MqttSnQosZeroRepair.test) | Baseline | Regression | 0 | 1 | 0 | A normal-topic error triggers client registration repair. |
+| [MqttSnQosZeroRepair.test](protocol/mqttsn/MqttSnQosZeroRepair.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A normal-topic error triggers client registration repair. |
 | [MqttSnQueuedWill.test](protocol/mqttsn/MqttSnQueuedWill.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | For a clean CONNECT requesting a Will, the gateway prompts for topic and message in sequence before accepting the client. |
 | [MqttSnRegistrationRefusal.test](protocol/mqttsn/MqttSnRegistrationRefusal.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Rejecting the gateway REGISTER for data/one under data/+ still permits delivery of the subsequent data/two publication under that wildcard. |
 | [MqttSnRegistrationRetry.test](protocol/mqttsn/MqttSnRegistrationRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the first publication matching data/+, the peer observes PUBLISH with the registered topic ID only after sending the corresponding accepted REGACK. |
@@ -1234,7 +1238,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnRoutingQos1.test](protocol/mqttsn/MqttSnRoutingQos1.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | Both MQTT-SN PUBACKs accept the corresponding QoS 1 publication with matching topic and message IDs. On each MQTT hop PUBACK echoes the positive PUBLISH identifier. |
 | [MqttSnRoutingQos2.test](protocol/mqttsn/MqttSnRoutingQos2.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | In both directions the QoS 2 acknowledgment sequence preserves the publication identifier on each MQTT-SN and MQTT hop. |
 | [MqttSnSessionRecovery.test](protocol/mqttsn/MqttSnSessionRecovery.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The client sends a new CONNECT to the same gateway after an unsolicited gateway DISCONNECT during the scripted QoS 2 exchange. |
-| [MqttSnSleep.test](protocol/mqttsn/MqttSnSleep.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the scripted sleep case, the client-ID poll delivers the matching QoS 2 publication and the gateway sends PINGRESP after the exchange completes. |
+| [MqttSnSleep.test](protocol/mqttsn/MqttSnSleep.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the scripted sleep case, the gateway sends the matching QoS 2 publication after receiving the client-ID poll and sends PINGRESP after receiving PUBCOMP. |
 | [MqttSnSleepAckRetry.test](protocol/mqttsn/MqttSnSleepAckRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A publication buffered during sleep survives a repeated sleep request and reaches the scripted client once before PINGRESP. |
 | [MqttSnSleepChangeDuration.test](protocol/mqttsn/MqttSnSleepChangeDuration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A client can extend its sleep, poll after the prior interval and then disconnect normally or expire after renewed supervision. |
 | [MqttSnSleepClientActive.test](protocol/mqttsn/MqttSnSleepClientActive.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The sleeping client uses CONNECT to return to active publishing before its original sleep duration elapses. |

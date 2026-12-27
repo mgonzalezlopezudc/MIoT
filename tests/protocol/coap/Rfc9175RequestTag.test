@@ -116,6 +116,9 @@ Define_ProtocolTest(coap_request_tag)
             std::map<uint8_t, std::vector<uint8_t>> tags;
             for (size_t j = 0; j < uploads->size(); ++j) {
                 const auto& request = uploads->at(j);
+                const auto paths = getRawOptionValues(request, 11); // Uri-Path
+                if (paths.size() != 1 || paths.front() != asciiBytes("data"))
+                    throw cRuntimeError("Expected both tagged PUTs to target /data");
                 auto tag = getRawOptionValues(request, 292);
                 auto block = getRawOptionValues(request, COAP_OPT_BLOCK1);
                 uint32_t value = 0;

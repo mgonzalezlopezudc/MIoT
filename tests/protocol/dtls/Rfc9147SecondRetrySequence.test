@@ -5,19 +5,35 @@ messageSequence1. It must fail with unexpected_message, even if its cookie match
 The normal ServerHello is delayed so the client is still waiting for it.
 
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsRetryChecks.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+auto cookie = std::make_shared<DtlsHelloChecks::Bytes>();
 return ProtocolTest("rfc9147_second_retry_sequence")
     .intercept(tap("tap").from("host2").filterPacket("udp.srcPort == 4433").filterPacket([](const Packet *p) { return packetHandshake(p, 2); }).nth(1).duplicate(0.02))
-    .intercept(tap("tap").from("host2").copiesOnly().filterPacket("udp.srcPort == 4433").filterPacket([](const Packet *p) { return packetHandshake(p, 2); }).mutate([](Packet *p) { mutateNestedHeader<inet::dtls::DtlsHandshakeHeader>(p, [](auto& h) { h.setMessageSequence(1); }); }))
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); }).within(1))
+    .intercept(tap("tap").from("host2").copiesOnly().filterPacket("udp.srcPort == 4433").filterPacket([](const Packet *p) { return packetHandshake(p, 2); }).mutate([](Packet *p) {
+        require(mutateHeader<inet::dtls::DtlsPlaintextHeader>(p, [](auto& h) { h.setSequenceNumber(1); }), "missing plaintext record");
+        mutateNestedHeader<inet::dtls::DtlsHandshakeHeader>(p, [](auto& h) { h.setMessageSequence(1); });
+    }))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower")
+        .assertEvent([cookie](const MatchContext& c) {
+            *cookie = retryCookie(c);
+            auto record = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+            auto header = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            return record && record->getEpoch() == 0 && record->getSequenceNumber() == 0 && header->getMessageSequence() == 0;
+        }).within(1))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h && h->getMessageType() == 1 && h->getMessageSequence() == 1; }).within(1))
-    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h && h->getMessageType() == 2 && h->getMessageSequence() == 1; }).within(0.05))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower")
+        .assertEvent([cookie](const MatchContext& c) {
+            auto record = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+            auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            return record && record->getEpoch() == 0 && record->getSequenceNumber() == 1 &&
+                   h && h->getMessageSequence() == 1 && retryCookie(c) == *cookie;
+        }).within(0.05))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 10; }).within(1))
     .act(action().after(0.01).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount == 1 && app.establishedCount == 0, "second logical retry fails despite matching original body"); }));
 }

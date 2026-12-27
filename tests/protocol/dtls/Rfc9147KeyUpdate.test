@@ -15,14 +15,31 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static uint16_t original;
+static uint16_t message;
+static int request;
 return establish("rfc9147_key_update")
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.update(); }))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 24); })
-        .assertEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet); original = h->getSequenceNumber(); return h->getEpochBits() == 3; }).within(1))
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            auto update = findChunk<inet::tls::TlsKeyUpdate>(c.event.packet);
+            if (!h || !update)
+                return false;
+            original = h->getSequenceNumber();
+            message = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence();
+            request = update->getRequestUpdate();
+            return h->getEpochBits() == 3 && (request == 0 || request == 1);
+        }).within(1))
     .meanwhile(tap("tap").from("host2").filterPacket("udp.srcPort == 4433").filterPacket([](const Packet *p) { return packetAckForEpoch(p, 3); }).nth(1).drop().describe("lose KeyUpdate ACK"))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(4); }))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 24); })
-        .assertEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet); return h->getEpochBits() == 3 && h->getSequenceNumber() != original; }).within(3))
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            auto update = findChunk<inet::tls::TlsKeyUpdate>(c.event.packet);
+            return h && h->getEpochBits() == 3 && h->getSequenceNumber() != original &&
+                   findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence() == message &&
+                   update && update->getRequestUpdate() == request;
+        }).within(3))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(acknowledgement).within(1))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord)
         .assertEvent([](const MatchContext& c) { return protectedRecord(c, 0); }).within(1))

@@ -9,10 +9,17 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 return establish12("cid_tags12")
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (applicationRecord(c)) require(c.event.packet->getRegionTag<CreationTimeTag>(B(30),B(2))->getCreationTime()==SimTime(123),"CID header and nonce shift the actual outgoing payload region"); return false; }).within(4)))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendTaggedMarker(172); }))
+    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord)
+          .assertEvent([](const MatchContext& c) {
+              return c.event.packet->getRegionTag<CreationTimeTag>(B(30), B(2))->getCreationTime() == SimTime(123);
+          }).within(1))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").assertEvent([](const MatchContext& c) { return c.event.packet->getRegionTag<CreationTimeTag>(B(1),B(2))->getCreationTime()==SimTime(123); }).within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.sendTaggedMarker(173); }))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord)
+          .assertEvent([](const MatchContext& c) {
+              return c.event.packet->getRegionTag<CreationTimeTag>(B(30), B(2))->getCreationTime() == SimTime(123);
+          }).within(1))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").assertEvent([](const MatchContext& c) { return c.event.packet->getRegionTag<CreationTimeTag>(B(1),B(2))->getCreationTime()==SimTime(123); }).within(1));
 }
 %activity:

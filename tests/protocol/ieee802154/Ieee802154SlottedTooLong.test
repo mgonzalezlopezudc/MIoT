@@ -103,7 +103,9 @@ class SlottedTooLongExercise : public cSimpleModule, public cListener, public II
         data.ackTx = true;
         dataId = ++nextId;
         ASSERT(child->submitData(dataId,packet,data) == Admission::ACCEPTED);
-        wait(SimTime(500,SIMTIME_US));
+        // BO = SO = 0. The final-slot-15 CAP ends 15.36 ms after
+        // the 2 ms beacon start. Keep the 16.5 ms request live past it.
+        wait(SimTime(scenario == 0 ? 500 : 1500,SIMTIME_US));
         if (scenario == 0)
             ASSERT(confirms == 1);
         else {
