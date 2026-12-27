@@ -26,6 +26,8 @@ simple Ieee802154StandardMac extends SimpleModule like IIeee802154MacServiceProv
         int tschPanPriority = default(0);
         string tschTimeSource = default(""); // Empty selects a pre-synchronized local clock.
         double tschSyncTimeout @unit(s) = default(10s);
+        bool modelThreadSecurity = default(false); // Framing and replay markers only; no cryptography.
+        int threadDataKeyIndex = default(1);
         bool modelTschSecurity = default(false); // ASN markers only. No cryptographic operations.
         int tschBeaconKeyIndex = default(1);
         int tschDataKeyIndex = default(2);

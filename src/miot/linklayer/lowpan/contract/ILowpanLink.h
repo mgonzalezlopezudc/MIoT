@@ -12,6 +12,7 @@ class INET_API ILowpanLink : public virtual queueing::IPassivePacketSink
 {
   public:
     virtual LowpanAddress getLinkAddress() const = 0;
+    virtual bool acceptsDestination(const LowpanAddress& address) const { return address.isBroadcast() || address == getLinkAddress(); }
     virtual uint16_t getPanId() const = 0;
     virtual const LowpanAddress *resolveNeighbor(const Ipv6Address& nextHop) const = 0;
     virtual Ptr<const LowpanTransmissionReq> prepareTransmission(const LowpanAddressReq& request) const = 0;

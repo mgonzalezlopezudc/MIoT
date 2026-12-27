@@ -8,6 +8,7 @@ import inet.linklayer.contract.IMacProtocol;
 simple LowpanManagedMac extends MacProtocolBase like IMacProtocol
 {
     parameters:
+        bool threadMode = default(false); // Select the installed short address for Thread.
         string linkDomainModule;
         double maxLowerDeliveryLifetime @unit(s) = default(1s);
         @class(LowpanManagedMac);

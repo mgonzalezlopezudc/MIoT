@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#pragma once
+
+#include "inet/applications/base/ApplicationBase.h"
+#include "inet/transportlayer/contract/udp/UdpSocket.h"
+#include "miot/linklayer/ieee802154/Ieee802154MacServiceAdapter.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/routing/thread/ParentDiscovery.h"
+
+namespace inet::thread {
+
+class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, public IIeee802154SetClient
+{
+    static constexpr int MLE_PORT = 19788;
+    UdpSocket socket;
+    NetworkInterface *radioInterface = nullptr;
+    lowpan::LowpanNativeLinkDomain *domain = nullptr;
+    cMessage *timer = nullptr;
+    bool parentRole = false;
+    uint32_t context = 0;
+    uint64_t nextCounter = 0;
+    std::map<Ipv6Address, uint32_t> lastCounter;
+    Ipv6Address peer;
+    std::optional<uint64_t> challenge;
+    std::optional<DiscoveryMessage> candidate;
+    simtime_t deadline;
+    int attempts = 0;
+    int requestsSent = 0, responsesSent = 0, rejected = 0, stale = 0, expired = 0;
+
+    // Discovery-only configurations stop at the candidate. Attachment runs
+    // collect all eligible responses until the search window closes.
+    enum Phase { DETACHED, SEARCHING, WAIT_ID, SET_ADDRESS, ATTACHED, CLEAR_ADDRESS };
+    Phase phase = DETACHED;
+    bool attach = false;
+    struct Offer {
+        uint64_t challenge;
+        simtime_t until;
+    };
+    struct Child {
+        uint16_t address;
+        uint64_t endpoint;
+        simtime_t until;
+    };
+    std::map<Ipv6Address, Offer> offers;
+    std::map<Ipv6Address, Child> children;
+    UdpSocket probeSocket;
+    static constexpr int PROBE_PORT = 30001;
+    cMessage *expiry = nullptr, *probe = nullptr, *update = nullptr;
+    Ipv6Address endpoint, probeTarget;
+    uint16_t locator = 0;
+    uint32_t lifetime = 0;
+    int capacity = 0, setAttempts = 0;
+    int selections = 0, eligible = 0, idRequests = 0, idResponses = 0, lost = 0;
+    int updates = 0, expirations = 0, full = 0, probes = 0, echoes = 0, blocked = 0;
+    bool updatePending = false;
+    simtime_t attachedAt = -1;
+    void startAttachment();
+    void stopAttachment();
+    void selectParent();
+    void submitAddress();
+    void handleAdapterSetConfirm(Ieee802154MacServiceRequestId id, const Ieee802154MacSetConfirm& confirm) override;
+    bool handleAttachment(const Ipv6Address& source, const DiscoveryMessage& message);
+    bool registerChild(const Ipv6Address& source, const DiscoveryMessage& message);
+    void expireChildren();
+    void sendUpdate();
+    void sendProbe(const Ipv6Address& destination);
+    void receiveProbe(Packet *packet);
+    bool bindPeer(const Ipv6Address& address, simtime_t until);
+    void recordAttachment();
+
+    uint64_t newChallenge();
+    void transmit(const Ipv6Address& destination, DiscoveryMessage message);
+    void onTimer();
+    void handleDiscovery(const Ipv6Address& source, const DiscoveryMessage& message);
+
+  protected:
+    void initialize(int stage) override;
+    void finish() override;
+    void handleStartOperation(LifecycleOperation *) override;
+    void handleStopOperation(LifecycleOperation *) override;
+    void handleCrashOperation(LifecycleOperation *operation) override { handleStopOperation(operation); }
+    void handleMessageWhenUp(cMessage *msg) override;
+    void socketDataArrived(UdpSocket *, Packet *packet) override;
+    void socketErrorArrived(UdpSocket *, Indication *error) override { delete error; }
+    void socketClosed(UdpSocket *) override {}
+
+  public:
+    ~ThreadDiscovery() override
+    {
+        for (auto event : {timer, expiry, probe, update})
+            cancelAndDelete(event);
+    }
+};
+
+} // namespace inet::thread

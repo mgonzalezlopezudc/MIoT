@@ -3,8 +3,7 @@ package miot.routing.thread;
 
 import inet.applications.contract.IApp;
 
-// One MLE candidate exchange over a preconfigured native IEEE 802.15.4 PAN.
-// Neither role establishes an attachment or provides cryptographic security.
+// MLE discovery and optional child attachment on a provisioned PAN.
 simple ThreadDiscovery like IApp
 {
     parameters:
@@ -13,7 +12,7 @@ simple ThreadDiscovery like IApp
         @signal[packetSent](type=inet::Packet);
         @signal[packetReceived](type=inet::Packet);
         @display("i=block/control");
-        string role @enum("child","leader");
+        string role @enum("child","leader","router");
         string interfaceModule = default("^.wlan[0]");
         string linkDomainModule = default("^.^.domain");
         int context = default(1); // Shared simulation marker context.
@@ -21,6 +20,18 @@ simple ThreadDiscovery like IApp
         double responseDelay @unit(s) = default(20ms);
         double responseWindow @unit(s) = default(750ms);
         int maxRequests = default(1);
+        bool attach = default(false);
+        int linkMargin = default(40); // Advertised dB for the local selection experiment.
+        int minLinkMargin = default(10);
+        int routerLocator = default(1024);
+        int childCapacity = default(1);
+        int childTimeout @unit(s) = default(12s);
+        int endpointId = default(1); // Low bits of the mesh-local endpoint address.
+        int probeTargetId = default(2);
+        double probeTime @unit(s) = default(16s); // Negative selects one second after attachment.
+        bool staleResponse = default(false);
+        bool loseFirstChildId = default(false);
+        bool maintain = default(true);
     gates:
         input socketIn @labels(UdpCommand/up);
         output socketOut @labels(UdpCommand/down);

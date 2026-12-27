@@ -18,6 +18,7 @@ class INET_API LowpanNativeBoundary : public LowpanBoundaryBase
     virtual bool canPushSomePacket(const cGate *gate) const override;
     virtual bool canPushPacket(Packet *packet, const cGate *gate) const override;
     virtual LowpanAddress getLinkAddress() const override;
+    virtual bool acceptsDestination(const LowpanAddress& address) const override;
     virtual uint16_t getPanId() const override;
     virtual const LowpanAddress *resolveNeighbor(const Ipv6Address& nextHop) const override;
 };

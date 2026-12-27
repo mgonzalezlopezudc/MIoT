@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/linklayer/lowpan/LowpanNativeMacBase.h"
 #include "miot/linklayer/ieee802154/Ieee802154FrameLayout.h"
+#include "miot/linklayer/ieee802154/Ieee802154InterfaceData.h"
 #include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
 #include "miot/linklayer/lowpan/LowpanProtocol.h"
 #include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
@@ -19,6 +20,7 @@ void LowpanNativeMacBase::initialize(int stage)
         domain = getModuleFromPar<LowpanNativeLinkDomain>(par("linkDomainModule"), this);
         txQueue = getQueue(gate(upperLayerInGateId));
         maxLifetime = par("maxLowerDeliveryLifetime");
+        threadMode = hasPar("threadMode") && par("threadMode").boolValue();
     }
     else if (stage == INITSTAGE_QUEUEING) {
         auto queue = check_and_cast<cModule *>(txQueue.get());
@@ -45,12 +47,23 @@ void LowpanNativeMacBase::configureNetworkInterface()
 
 bool LowpanNativeMacBase::isRequestValid(const LowpanAddressReq& request) const
 {
-    return request.getSrcAddress() == domain->getPeer(networkInterface).address && request.getSrcPanId() == domain->getPanId() &&
+    auto local = domain->getPeer(networkInterface).address;
+    if (threadMode) {
+        auto identity = networkInterface->getProtocolData<Ieee802154InterfaceData>();
+        if (identity && identity->getShortAddress().getShort() < 0xfffe)
+            local = LowpanAddress(LowpanAddress::SHORT, identity->getShortAddress().getShort());
+    }
+    return request.getSrcAddress() == local && request.getSrcPanId() == domain->getPanId() &&
         request.getDestPanId() == domain->getPanId() && (request.getDestAddress().isBroadcast() || domain->contains(request.getDestAddress()));
 }
 
-int LowpanNativeMacBase::payloadLimit(bool broadcast) const
+int LowpanNativeMacBase::payloadLimit(const LowpanAddress& source, const LowpanAddress& destination) const
 {
+    bool broadcast = destination.isBroadcast();
+    if (threadMode) {
+        auto layout = Ieee802154FrameLayout::fromControl(1, destination.getMode(), source.getMode(), true, false);
+        return Ieee802154FrameFormat::MAX_FRAME_BYTES - Ieee802154FrameFormat::FCS_BYTES - layout->headerLength() - 10;
+    }
     if (!tsch)
         return Ieee802154FrameFormat::getPayloadLimit(broadcast);
     // The 10 ms template accommodates a 127-octet PSDU. Version 2 uses
@@ -68,7 +81,7 @@ Ptr<const LowpanTransmissionReq> LowpanNativeMacBase::prepareTransmission(const 
     prepared->setSrcPanId(request.getSrcPanId());
     prepared->setDestPanId(request.getDestPanId());
     prepared->setProfile(2);
-    prepared->setPayloadLimit(payloadLimit(request.getDestAddress().isBroadcast()));
+    prepared->setPayloadLimit(payloadLimit(request.getSrcAddress(), request.getDestAddress()));
     prepared->setDeliveryDeadline(simTime() + maxLifetime);
     return prepared;
 }
@@ -78,7 +91,7 @@ bool LowpanNativeMacBase::isPreparedValid(const Packet *packet, bool encapsulate
     auto request = packet->findTag<LowpanTransmissionReq>();
     auto protocol = packet->findTag<PacketProtocolTag>();
     if (!request || !isRequestValid(*request) || request->getProfile() != 2 ||
-        request->getPayloadLimit() != payloadLimit(request->getDestAddress().isBroadcast()) ||
+        request->getPayloadLimit() != payloadLimit(request->getSrcAddress(), request->getDestAddress()) ||
         request->getDeliveryDeadline() < SIMTIME_ZERO || packet->findTag<SignalBitrateReq>() ||
         !protocol || protocol->getProtocol() != &lowpanProtocol || packet->getDataLength().get() % 8 != 0)
         return false;

@@ -8,6 +8,7 @@ import miot.linklayer.lowpan.contract.ILowpanLink;
 simple LowpanNativeBoundary extends PacketPusherBase like ILowpanLink
 {
     parameters:
+        bool threadMode = default(false); // Select the installed short address for Thread.
         string linkDomainModule = default(""); // Required shared native domain.
         string macModule = default("^.mac");
         @class(LowpanNativeBoundary);

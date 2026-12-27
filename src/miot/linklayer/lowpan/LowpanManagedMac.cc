@@ -18,7 +18,7 @@ namespace {
 Ieee802154Address destinationOf(const Packet *packet)
 {
     auto dest = packet->getTag<LowpanTransmissionReq>()->getDestAddress();
-    return dest.isBroadcast() ? Ieee802154Address::SHORT_BROADCAST_ADDRESS : Ieee802154Address::fromExtended(dest.getInt());
+    return dest.getMode() == LowpanAddress::SHORT ? Ieee802154Address::fromShort(dest.getInt()) : Ieee802154Address::fromExtended(dest.getInt());
 }
 
 struct CellFilter : queueing::IPacketFilterFunction
@@ -82,6 +82,9 @@ void LowpanManagedMac::initialize(int stage)
     }
     else if (stage == INITSTAGE_LAST) {
         auto mac = networkInterface->getSubmodule("mac");
+        if (threadMode && (tsch || !mac->par("modelThreadSecurity").boolValue() ||
+                mac->par("threadDataKeyIndex").intValue() < 1 || mac->par("threadDataKeyIndex").intValue() > 255))
+            throw cRuntimeError("Thread managed mode requires the legacy simulated security profile and key index 1..255");
         // An unassociated station starts with the broadcast PAN. DATA still requires the actual PAN.
         bool joining = mac->par("enableManagement").boolValue() && *mac->par("managementClientModule").stringValue();
         if (!identityMatches(joining))
@@ -196,11 +199,12 @@ void LowpanManagedMac::handleSelfMessage(cMessage *message)
     auto& request = msdu->addTag<Ieee802154MacDataReq>()->request;
     request.legacyTx = !tsch;
     if (tschKey) request.security = {5,1,{},tschKey};
+    if (threadMode) request.security = {5,1,{},checked_int_cast<uint8_t>(networkInterface->getSubmodule("mac")->par("threadDataKeyIndex").intValue())};
     request.msduHandle = ++handle;
-    request.sourceAddressMode = Ieee802154Address::AddressType::EXTENDED;
+    request.sourceAddressMode = envelope->getSrcAddress().getMode() == LowpanAddress::SHORT ? Ieee802154Address::AddressType::SHORT : Ieee802154Address::AddressType::EXTENDED;
     request.destinationPanId = envelope->getDestPanId();
     auto destination = envelope->getDestAddress();
-    request.destinationAddress = destination.isBroadcast() ? Ieee802154Address::SHORT_BROADCAST_ADDRESS :
+    request.destinationAddress = destination.getMode() == LowpanAddress::SHORT ? Ieee802154Address::fromShort(destination.getInt()) :
             Ieee802154Address::fromExtended(destination.getInt());
     request.ackTx = !destination.isBroadcast();
     sendDown(msdu);
@@ -236,15 +240,19 @@ void LowpanManagedMac::handleLowerPacket(Packet *packet)
     const auto& indication = data->indication;
     auto pan = domain->getPanId();
     auto local = domain->getPeer(networkInterface).address;
-    if ((tsch ? indication.frameVersion != 2 : indication.frameVersion > 1) || indication.security.securityLevel != (tschKey ? 5 : 0) ||
-            (tschKey && (indication.security.keyIdMode != 1 || indication.security.keyIndex != tschKey)) ||
+    auto expectedKey = threadMode ? checked_int_cast<uint8_t>(networkInterface->getSubmodule("mac")->par("threadDataKeyIndex").intValue()) : tschKey;
+    auto identity = networkInterface->getProtocolData<Ieee802154InterfaceData>();
+    if ((tsch ? indication.frameVersion != 2 : indication.frameVersion > 1) || indication.security.securityLevel != (expectedKey ? 5 : 0) ||
+            (expectedKey && (indication.security.keyIdMode != 1 || indication.security.keyIndex != expectedKey)) ||
             indication.destinationPanId != pan || indication.effectiveSourcePanId.value_or(indication.sourcePanId.value_or(0xffff)) != pan ||
-            !indication.sourceAddress.isExtended() || indication.sourceAddress.isExtendedGroup() ||
-            (!indication.destinationAddress.isShortBroadcast() && indication.destinationAddress != Ieee802154Address::fromExtended(local.getInt()))) {
+            (indication.sourceAddress.isExtended() ? indication.sourceAddress.isExtendedGroup() :
+                !threadMode || !indication.sourceAddress.isShort() || indication.sourceAddress.getShort() >= 0xfffe) ||
+            (!indication.destinationAddress.isShortBroadcast() && indication.destinationAddress != Ieee802154Address::fromExtended(local.getInt()) &&
+                (!threadMode || indication.destinationAddress != identity->getShortAddress()))) {
         dropReceived(packet, NOT_ADDRESSED_TO_US);
         return;
     }
-    LowpanAddress source(LowpanAddress::EXTENDED, indication.sourceAddress.getExtended());
+    LowpanAddress source = indication.sourceAddress.isShort() ? LowpanAddress(LowpanAddress::SHORT, indication.sourceAddress.getShort()) : LowpanAddress(LowpanAddress::EXTENDED, indication.sourceAddress.getExtended());
     if (!domain->contains(source)) {
         dropReceived(packet, NOT_ADDRESSED_TO_US);
         return;
@@ -252,7 +260,7 @@ void LowpanManagedMac::handleLowerPacket(Packet *packet)
     packet->clearTags();
     auto address = packet->addTag<LowpanAddressInd>();
     address->setSrcAddress(source);
-    address->setDestAddress(indication.destinationAddress.isShortBroadcast() ? LowpanAddress(LowpanAddress::SHORT, 0xffff) : local);
+    address->setDestAddress(indication.destinationAddress.isShort() ? LowpanAddress(LowpanAddress::SHORT, indication.destinationAddress.getShort()) : local);
     address->setSrcPanId(pan);
     address->setDestPanId(pan);
     packet->addTag<InterfaceInd>()->setInterfaceId(networkInterface->getInterfaceId());

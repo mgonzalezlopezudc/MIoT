@@ -705,7 +705,7 @@ void LowpanLayer::processLowerPacket(Packet *packet)
     auto indication = packet->findTag<LowpanAddressInd>();
     if (indication == nullptr || indication->getSrcAddress().isUnspecified() || indication->getSrcAddress().isBroadcast() ||
         indication->getSrcPanId() != link->getPanId() || indication->getDestPanId() != link->getPanId() ||
-        (indication->getDestAddress() != link->getLinkAddress() && !indication->getDestAddress().isBroadcast()) ||
+        !link->acceptsDestination(indication->getDestAddress()) ||
         packet->getDataLength() < B(1) || packet->getDataLength().get() % 8 != 0) {
         dropLowpanPacket(packet, LOWPAN_MALFORMED);
         return;

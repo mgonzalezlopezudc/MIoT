@@ -3,6 +3,8 @@
 #ifndef __INET_IEEE802154STANDARDMAC_H
 #define __INET_IEEE802154STANDARDMAC_H
 
+#include <tuple>
+
 #include "miot/linklayer/ieee802154/Ieee802154Tsch.h"
 #include <memory>
 #include <optional>
@@ -36,6 +38,8 @@ class INET_API Ieee802154StandardMac : public ClockUserModuleMixin<SimpleModule>
         public IIeee802154SuperframeClient
 {
   private:
+    uint64_t threadFrameCounter = 0;
+    std::map<Ieee802154Address, std::tuple<uint32_t, uint8_t, uint64_t>> threadRxCounters;
     friend class Ieee802154Tsch;
     std::unique_ptr<Ieee802154Tsch> tsch;
     ModuleRefByPar<IIeee802154MacServiceClient> client;
@@ -438,6 +442,8 @@ class INET_API Ieee802154StandardMac : public ClockUserModuleMixin<SimpleModule>
     void completeStart(const Ieee802154MacServiceResult& result);
 
   public:
+    // Retire replay state when Thread releases this short-address lease.
+    void retireThreadPeer(uint16_t shortAddress);
     Ieee802154Address getJoinProxy() const { return tsch ? tsch->getJoinProxy() : Ieee802154Address(); }
     bool joinAdvertised() const { return tsch && tsch->hasJoinProxy(); }
     bool completeJoin(int beaconKey, int dataKey);

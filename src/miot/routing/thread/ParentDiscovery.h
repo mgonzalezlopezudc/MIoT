@@ -9,16 +9,23 @@ namespace inet::thread {
 
 using Bytes = std::vector<uint8_t>;
 
-// The first profile has one provisioned Leader and one always-listening child.
+// A bounded MLE profile with one mesh-local registration per listening child.
 // The simulated integrity marker leaves the command and TLVs visible.
 struct DiscoveryMessage
 {
-    enum Command : uint8_t { PARENT_REQUEST = 9, PARENT_RESPONSE = 10 };
+    enum Command : uint8_t {
+        PARENT_REQUEST = 9, PARENT_RESPONSE = 10, CHILD_ID_REQUEST = 11,
+        CHILD_ID_RESPONSE = 12, CHILD_UPDATE_REQUEST = 13, CHILD_UPDATE_RESPONSE = 14
+    };
     Command command;
     uint32_t counter;
     uint64_t challenge;
     uint64_t response = 0;
-    uint16_t locator = 0;
+    uint16_t locator = 0; // Source Address TLV
+    uint8_t margin = 40;
+    uint16_t assigned = 0;
+    uint64_t endpoint = 0; // Context 0, mesh-local IID
+    uint32_t timeout = 0; // Seconds
 
     Bytes encode(uint32_t context) const;
     static std::optional<DiscoveryMessage> decode(const Bytes& wire, uint32_t context);

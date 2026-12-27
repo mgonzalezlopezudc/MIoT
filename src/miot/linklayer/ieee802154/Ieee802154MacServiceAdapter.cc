@@ -26,6 +26,19 @@ Ieee802154MacServiceRequestId Ieee802154MacServiceAdapter::allocateRequestId()
     return ++lastRequestId;
 }
 
+Ieee802154MacServiceAdmission Ieee802154MacServiceAdapter::submitSet(cModule *client, const Ieee802154MacSetRequest& request)
+{
+    Enter_Method("submitSet");
+    if (!client || !dynamic_cast<IIeee802154SetClient *>(client))
+        throw cRuntimeError("SET client must be a module implementing IIeee802154SetClient");
+    auto id = allocateRequestId();
+    setClients.emplace(id, client->getId()); // Install before submission: confirmation may be inline.
+    auto admission = service ? service->submitSet(id, request) : Ieee802154MacServiceAdmission::UNAVAILABLE;
+    if (admission != Ieee802154MacServiceAdmission::ACCEPTED)
+        setClients.erase(id);
+    return admission;
+}
+
 void Ieee802154MacServiceAdapter::handleMessage(cMessage *message)
 {
     auto packet = check_and_cast<Packet *>(message);
@@ -97,9 +110,17 @@ void Ieee802154MacServiceAdapter::handleGetConfirm(Ieee802154MacServiceRequestId
     throw cRuntimeError("Native data adapter did not issue GET");
 }
 
-void Ieee802154MacServiceAdapter::handleSetConfirm(Ieee802154MacServiceRequestId, const Ieee802154MacSetConfirm&)
+void Ieee802154MacServiceAdapter::handleSetConfirm(Ieee802154MacServiceRequestId id, const Ieee802154MacSetConfirm& confirm)
 {
-    throw cRuntimeError("Native data adapter did not issue SET");
+    Enter_Method("handleSetConfirm");
+    auto it = setClients.find(id);
+    if (it == setClients.end())
+        throw cRuntimeError("Unexpected SET confirmation");
+    int moduleId = it->second;
+    setClients.erase(it);
+    if (auto module = getSimulation()->getModule(moduleId))
+        if (auto client = dynamic_cast<IIeee802154SetClient *>(module))
+            client->handleAdapterSetConfirm(id, confirm);
 }
 
 void Ieee802154MacServiceAdapter::handleResetConfirm(Ieee802154MacServiceRequestId, const Ieee802154MacResetConfirm&)

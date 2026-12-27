@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
 #include "miot/linklayer/lowpan/LowpanNativeMacBase.h"
+#include "miot/linklayer/ieee802154/Ieee802154InterfaceData.h"
 #include "miot/linklayer/lowpan/LowpanRadioProfile.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
@@ -87,9 +88,17 @@ const LowpanNativeLinkDomain::Peer& LowpanNativeLinkDomain::getPeer(const Networ
 
 bool LowpanNativeLinkDomain::contains(const LowpanAddress& address) const
 {
-    for (const auto& entry : peers)
-        if (entry.second.address == address) return true;
-    return false;
+    unsigned int matches = 0;
+    for (const auto& entry : peers) {
+        if (entry.second.address == address) ++matches;
+        else if (address.getMode() == LowpanAddress::SHORT && address.getInt() < 0xfffe) {
+            auto bridge = entry.second.networkInterface->getSubmodule("bridge");
+            auto identity = entry.second.networkInterface->findProtocolData<Ieee802154InterfaceData>();
+            if (bridge && bridge->hasPar("threadMode") && bridge->par("threadMode").boolValue() && identity &&
+                    identity->getShortAddress().isShort() && identity->getShortAddress().getShort() == address.getInt()) ++matches;
+        }
+    }
+    return matches == 1;
 }
 
 const LowpanAddress *LowpanNativeLinkDomain::resolveNeighbor(int interfaceId, const Ipv6Address& nextHop) const

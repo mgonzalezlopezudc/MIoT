@@ -8,9 +8,9 @@ namespace inet::thread {
 namespace {
 
 enum Field : uint8_t {
-    SOURCE_ADDRESS = 0, MODE = 1, CHALLENGE = 3, RESPONSE = 4,
-    LINK_COUNTER = 5, MLE_COUNTER = 8, LEADER_DATA = 11,
-    SCAN_MASK = 14, CONNECTIVITY = 15, LINK_MARGIN = 16, VERSION = 18
+    SOURCE_ADDRESS = 0, MODE = 1, TIMEOUT = 2, CHALLENGE = 3, RESPONSE = 4,
+    LINK_COUNTER = 5, MLE_COUNTER = 8, ADDRESS16 = 10, LEADER_DATA = 11, NETWORK_DATA = 12, REQUEST = 13,
+    SCAN_MASK = 14, CONNECTIVITY = 15, LINK_MARGIN = 16, VERSION = 18, REGISTRATION = 19, TIMESTAMP = 22
 };
 
 void append(Bytes& wire, uint64_t value, size_t width)
@@ -50,23 +50,58 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
         wire.push_back(length);
         append(wire, value, length);
     };
-    if (command == PARENT_REQUEST) {
-        field(MODE, 1, 0x0c);
-        field(CHALLENGE, 8, challenge);
-        field(SCAN_MASK, 1, 0x80);
-    }
-    else {
+    auto registration = [&]() {
+        wire.insert(wire.end(), {REGISTRATION, 9, 0x80});
+        append(wire, endpoint, 8);
+    };
+    auto sourceAndLeader = [&]() {
         field(SOURCE_ADDRESS, 2, locator);
         // Fixed partition 1, weight 64, data versions 1, Leader router ID 1.
         field(LEADER_DATA, 8, 0x0000000140010101ULL);
+    };
+    switch (command) {
+    case PARENT_REQUEST:
+        field(MODE, 1, 0x0c);
+        field(CHALLENGE, 8, challenge);
+        field(SCAN_MASK, 1, 0x80);
+        field(VERSION, 2, 5);
+        break;
+    case PARENT_RESPONSE:
+        sourceAndLeader();
         field(LINK_COUNTER, 4, 0);
         field(MLE_COUNTER, 4, counter);
         field(RESPONSE, 8, response);
         field(CHALLENGE, 8, challenge);
-        field(LINK_MARGIN, 1, 40);
-        field(CONNECTIVITY, 7, 1); // One active router, no neighboring routers.
+        field(LINK_MARGIN, 1, margin);
+        field(CONNECTIVITY, 7, 1);
+        field(VERSION, 2, 5);
+        break;
+    case CHILD_ID_REQUEST:
+        field(RESPONSE, 8, response);
+        field(LINK_COUNTER, 4, 0);
+        field(MLE_COUNTER, 4, counter);
+        field(MODE, 1, 0x0c);
+        field(TIMEOUT, 4, timeout);
+        field(VERSION, 2, 5);
+        registration();
+        field(REQUEST, 2, (ADDRESS16 << 8) | NETWORK_DATA);
+        field(TIMESTAMP, 8, 0x10000);
+        break;
+    case CHILD_ID_RESPONSE:
+        sourceAndLeader();
+        field(TIMESTAMP, 8, 0x10000);
+        field(ADDRESS16, 2, assigned);
+        field(NETWORK_DATA, 0, 0); // No external prefixes or services.
+        registration();
+        break;
+    case CHILD_UPDATE_REQUEST:
+    case CHILD_UPDATE_RESPONSE:
+        field(MODE, 1, 0x0c);
+        sourceAndLeader();
+        field(TIMEOUT, 4, timeout);
+        registration();
+        break;
     }
-    field(VERSION, 2, 5);
     append(wire, marker(wire.data(), wire.size(), context), 4);
     return wire;
 }
@@ -75,7 +110,7 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
 {
     if (wire.size() < 16 || wire[0] != 0 || wire[1] != 0x15 ||
         read(&wire[6], 4) != 0 || wire[10] != 1 ||
-        (wire[11] != PARENT_REQUEST && wire[11] != PARENT_RESPONSE))
+        wire[11] < PARENT_REQUEST || wire[11] > CHILD_UPDATE_RESPONSE)
         return {};
     const size_t end = wire.size() - 4;
     if (read(&wire[end], 4) != marker(wire.data(), end, context))
@@ -83,36 +118,76 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
     uint32_t counter = 0;
     for (int i = 0; i < 4; ++i)
         counter |= uint32_t(wire[2 + i]) << (8 * i);
-    // Only the two supported command profiles are admitted. Validate each
-    // complete TLV before reading it, independently of field order.
-    static constexpr std::array<uint8_t, VERSION + 1> lengths{
-        2, 1, 0, 8, 8, 4, 0, 0, 4, 0, 0, 8, 0, 0, 1, 7, 1, 0, 2};
-    std::array<std::optional<uint64_t>, VERSION + 1> fields;
+    // Check widths and duplicates before reading fields in any order.
+    static constexpr std::array<int, TIMESTAMP + 1> lengths{
+        2, 1, 4, 8, 8, 4, -1, -1, 4, -1, 2, 8, 0, 2, 1, 7, 1, -1, 2, 9, -1, -1, 8};
+    std::array<std::optional<uint64_t>, TIMESTAMP + 1> fields;
     size_t count = 0;
     for (size_t pos = 12; pos < end; ) {
         if (end - pos < 2)
             return {};
         uint8_t type = wire[pos++];
         uint8_t length = wire[pos++];
-        if (type >= fields.size() || fields[type] || !length || length != lengths[type] || length > end - pos)
+        if (type >= fields.size() || fields[type] || length != lengths[type] || length > end - pos)
             return {};
+        if (type == REGISTRATION) {
+            if (wire[pos++] != 0x80)
+                return {};
+            --length;
+        }
         fields[type] = read(&wire[pos], length);
         pos += length;
         ++count;
     }
-    if (fields[VERSION] != 5 || !fields[CHALLENGE])
+    auto exact = [&](std::initializer_list<Field> required) {
+        if (count != required.size())
+            return false;
+        for (auto type : required)
+            if (!fields[type])
+                return false;
+        return true;
+    };
+    if ((fields[MODE] && fields[MODE] != 0x0c) || (fields[VERSION] && fields[VERSION] != 5) ||
+        (fields[MLE_COUNTER] && fields[MLE_COUNTER] != counter) || fields[TIMEOUT] == 0 ||
+        fields[REGISTRATION] == 0 || (fields[TIMESTAMP] && fields[TIMESTAMP] != 0x10000) ||
+        (fields[LEADER_DATA] && fields[LEADER_DATA] != 0x0000000140010101ULL))
         return {};
-    if (wire[11] == PARENT_REQUEST) {
-        if (count != 4 || fields[MODE] != 0x0c || fields[SCAN_MASK] != 0x80)
+    DiscoveryMessage msg{Command(wire[11]), counter, fields[CHALLENGE].value_or(0),
+        fields[RESPONSE].value_or(0), uint16_t(fields[SOURCE_ADDRESS].value_or(0))};
+    msg.endpoint = fields[REGISTRATION].value_or(0);
+    msg.timeout = fields[TIMEOUT].value_or(0);
+    bool router = msg.locator > 0 && msg.locator < 0xfc00 && !(msg.locator & 0x3ff);
+    switch (msg.command) {
+    case PARENT_REQUEST:
+        if (!exact({MODE, CHALLENGE, SCAN_MASK, VERSION}) || fields[SCAN_MASK] != 0x80)
             return {};
-        return DiscoveryMessage{PARENT_REQUEST, counter, *fields[CHALLENGE]};
+        break;
+    case PARENT_RESPONSE:
+        if (!router || !exact({SOURCE_ADDRESS, LEADER_DATA, LINK_COUNTER, MLE_COUNTER, RESPONSE,
+                CHALLENGE, LINK_MARGIN, CONNECTIVITY, VERSION}))
+            return {};
+        msg.margin = *fields[LINK_MARGIN];
+        break;
+    case CHILD_ID_REQUEST:
+        if (!exact({RESPONSE, LINK_COUNTER, MLE_COUNTER, MODE, TIMEOUT, VERSION, REGISTRATION, REQUEST, TIMESTAMP}) ||
+            fields[REQUEST] != ((ADDRESS16 << 8) | NETWORK_DATA))
+            return {};
+        break;
+    case CHILD_ID_RESPONSE:
+        if (!router || !exact({SOURCE_ADDRESS, LEADER_DATA, TIMESTAMP, ADDRESS16, NETWORK_DATA, REGISTRATION}))
+            return {};
+        msg.assigned = *fields[ADDRESS16];
+        if (msg.assigned <= msg.locator || msg.assigned > msg.locator + 511)
+            return {};
+        break;
+    case CHILD_UPDATE_REQUEST:
+    case CHILD_UPDATE_RESPONSE:
+        if (!exact({MODE, SOURCE_ADDRESS, LEADER_DATA, TIMEOUT, REGISTRATION}) ||
+            (msg.command == CHILD_UPDATE_RESPONSE && !router))
+            return {};
+        break;
     }
-    if (count != 9 || fields[SOURCE_ADDRESS] != 0x0400 || fields[LEADER_DATA] != 0x0000000140010101ULL ||
-        !fields[LINK_COUNTER] || fields[MLE_COUNTER] != counter || !fields[RESPONSE] ||
-        !fields[LINK_MARGIN] || !fields[CONNECTIVITY])
-        return {};
-    return DiscoveryMessage{PARENT_RESPONSE, counter, *fields[CHALLENGE], *fields[RESPONSE],
-            uint16_t(*fields[SOURCE_ADDRESS])};
+    return msg;
 }
 
 } // namespace inet::thread

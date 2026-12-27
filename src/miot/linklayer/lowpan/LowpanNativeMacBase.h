@@ -14,8 +14,9 @@ class INET_API LowpanNativeMacBase : public MacProtocolBase, public IMacProtocol
     LowpanNativeLinkDomain *domain = nullptr;
     simtime_t maxLifetime;
     bool tsch = false;
+    bool threadMode = false;
     uint8_t tschKey = 0;
-    int payloadLimit(bool broadcast) const;
+    int payloadLimit(const LowpanAddress& source, const LowpanAddress& destination) const;
     bool completing = false;
     bool draining = false;
     queueing::ActivePacketSourceRef completionProducer;

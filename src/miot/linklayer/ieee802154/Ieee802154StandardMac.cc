@@ -391,6 +391,14 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::admitRadio(uint64_t id, boo
             Ieee802154MacServiceAdmission::UNAVAILABLE : admission;
 }
 
+void Ieee802154StandardMac::retireThreadPeer(uint16_t shortAddress)
+{
+    Enter_Method("retireThreadPeer");
+    if (!par("modelThreadSecurity").boolValue() || tsch || shortAddress >= 0xfffe)
+        throw cRuntimeError("Thread peer retirement requires a valid short address and Thread security mode");
+    threadRxCounters.erase(Ieee802154Address::fromShort(shortAddress));
+}
+
 simtime_t Ieee802154StandardMac::transactionPersistence() const
 {
     auto order = getInteger("macBeaconOrder");
@@ -439,7 +447,10 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
         failure = Ieee802154MacStatus::UNSUPPORTED_FEATURE;
     else if (request.security.securityLevel > 7)
         failure = Ieee802154MacStatus::INVALID_PARAMETER;
-    else if (tsch && tsch->keyIndex() ?
+    else if (par("modelThreadSecurity").boolValue() && !tsch ?
+            !request.legacyTx || par("threadDataKeyIndex").intValue() < 1 || par("threadDataKeyIndex").intValue() > 255 ||
+            request.security.securityLevel != 5 || request.security.keyIdMode != 1 || request.security.keyIndex != par("threadDataKeyIndex").intValue() :
+            tsch && tsch->keyIndex() ?
             request.security.securityLevel != 5 || request.security.keyIdMode != 1 || request.security.keyIndex != tsch->keyIndex() :
             request.security.securityLevel != 0)
         failure = Ieee802154MacStatus::UNSUPPORTED_SECURITY;
@@ -555,14 +566,36 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
                 bytes = Ieee802154InformationElements::encode(request.headerIes,request.payloadIes,bytes);
                 frame->setInformationElementsPresent(!request.headerIes.empty() || !request.payloadIes.empty());
             }
-            size_t headerLength = layout->headerLength() + 2 + (tsch ? tsch->overhead() : 0);
+            bool threadSecurity = par("modelThreadSecurity").boolValue() && !tsch;
+            size_t headerLength = layout->headerLength() + 2 + (tsch ? tsch->overhead() : threadSecurity ? 10 : 0);
             if (headerLength + bytes.size() > 127)
                 failure = Ieee802154MacStatus::FRAME_TOO_LONG;
             else {
                 frame->setPayloadArraySize(bytes.size());
                 for (size_t i = 0; i < bytes.size(); ++i)
                     frame->setPayload(i, bytes[i]);
-                Ieee802154FrameCodec::finalize(*frame);
+                if (threadSecurity) {
+                    if (threadFrameCounter > UINT32_MAX)
+                        failure = Ieee802154MacStatus::COUNTER_ERROR;
+                    else {
+                        uint32_t counter = threadFrameCounter++;
+                        uint8_t key = request.security.keyIndex;
+                        frame->setSecurityEnabled(true);
+                        frame->setPayloadArraySize(bytes.size() + 10);
+                        frame->setPayload(0, 0x0d); // level 5, key identifier mode 1
+                        for (int i = 0; i < 4; ++i) frame->setPayload(1 + i, counter >> (8 * i));
+                        frame->setPayload(5, key);
+                        uint32_t marker = 2166136261u ^ counter ^ key;
+                        for (size_t i = 0; i < bytes.size(); ++i) { frame->setPayload(6 + i, bytes[i]); marker = (marker ^ bytes[i]) * 16777619u; }
+                        for (int i = 0; i < 4; ++i) frame->setPayload(6 + bytes.size() + i, marker >> (8 * i));
+                        frame->setComputeFcs(false);
+                        auto wire = Ieee802154FrameCodec::encode(*frame);
+                        frame->setChunkLength(B(wire.size()));
+                        wire.resize(wire.size() - 2);
+                        frame->setFcs(Ieee802154FrameCodec::calculateFcs(wire));
+                    }
+                }
+                else Ieee802154FrameCodec::finalize(*frame);
             }
         }
         catch (const cRuntimeError&) {
@@ -2522,6 +2555,36 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
     auto frame = Ieee802154FrameCodec::decode(bytes);
     if (frame->getDecodeStatus() != Ieee802154FrameCodec::OK || !frame->getFcsValid())
         return;
+    bool threadSecured = false;
+    bool threadDuplicate = false;
+    uint32_t threadCounter = 0;
+    uint64_t threadFingerprint = 0;
+    if (!tsch && par("modelThreadSecurity").boolValue() && frame->getFrameType() == 1) {
+        auto n = frame->getPayloadArraySize();
+        int key = par("threadDataKeyIndex").intValue();
+        if (!frame->getSecurityEnabled() || frame->getFrameVersion() != 1 || n < 10 || key < 1 || key > 255 ||
+                frame->getPayload(0) != 0x0d || frame->getPayload(5) != key)
+            return;
+        uint32_t counter = 0;
+        for (int i = 0; i < 4; ++i) counter |= uint32_t(frame->getPayload(1 + i)) << (8 * i);
+        uint32_t marker = 2166136261u ^ counter ^ key;
+        for (size_t i = 6; i < n - 4; ++i) marker = (marker ^ frame->getPayload(i)) * 16777619u;
+        uint32_t received = 0;
+        for (int i = 0; i < 4; ++i) received |= uint32_t(frame->getPayload(n - 4 + i)) << (8 * i);
+        if (marker != received) return;
+        auto previous = threadRxCounters.find(frame->getSourceAddress());
+        uint64_t fingerprint = (uint64_t(marker) << 16) | frame->getFcs();
+        if (previous != threadRxCounters.end() && (counter < std::get<0>(previous->second) ||
+                (counter == std::get<0>(previous->second) &&
+                    (frame->getDsn() != std::get<1>(previous->second) || fingerprint != std::get<2>(previous->second))))) return;
+        threadDuplicate = previous != threadRxCounters.end() && counter == std::get<0>(previous->second);
+        threadCounter = counter;
+        threadFingerprint = fingerprint;
+        for (size_t i = 0; i < n - 10; ++i) frame->setPayload(i, frame->getPayload(i + 6));
+        frame->setPayloadArraySize(n - 10);
+        frame->setSecurityEnabled(false);
+        threadSecured = true;
+    }
     if (tsch && !tsch->unwrap(*frame))
         return;
     if (tsch && frame->getFrameType() == 0) {
@@ -2829,6 +2892,8 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
     }
     if (!accepted)
         return;
+    if (threadSecured)
+        threadRxCounters[frame->getSourceAddress()] = {threadCounter, frame->getDsn(), threadFingerprint};
     if (frame->getFrameType() == 1 && !frame->getSecurityEnabled() && destination.isBroadcast() &&
             isAssociatedCoordinator(frame->getSourcePanId(),frame->getSourceAddress()))
         broadcastReceivePending = frame->getFramePending();
@@ -2875,6 +2940,8 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
     indication.frameVersion = frame->getFrameVersion();
     if (tsch && tsch->keyIndex())
         indication.security = {5,1,{},tsch->keyIndex()};
+    else if (threadSecured)
+        indication.security = {5,1,{},uint8_t(par("threadDataKeyIndex").intValue())};
     indication.lqi = quality.lqi.value_or(0);
     indication.rssi = receivedRssi(quality);
     if (dataRequest) {
@@ -2916,7 +2983,7 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
         }
         for (size_t i = payloadStart; i < frame->getPayloadArraySize(); ++i)
             payload.push_back(frame->getPayload(i));
-        if (!tsch || !tsch->duplicate(*frame)) {
+        if (!threadDuplicate && (!tsch || !tsch->duplicate(*frame))) {
             received.msdu = new Packet("MCPS-DATA.indication");
             if (!payload.empty())
                 received.msdu->insertAtBack(makeShared<BytesChunk>(payload));
