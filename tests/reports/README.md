@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [32 · Full debug and release qualification, 27 December 2026](black-box/32/README.md) | 768 native fixtures, examples, showcases and controls | All 1,536 native invocations passed. The report explains how to count retries in packet captures. |
 | [31 · Reviewing shared test inputs, 27 December 2026](black-box/31/README.md) | 49 claims in 38 files | The review gate now covers shared networks, capture vectors, the integration list and the verification workflow. |
 | [30 · Release probes and continuous verification, 27 December 2026](black-box/30/README.md) | 12 claims in 8 files | The runner enables assertions inside temporary release probes while retaining the release libraries. |
 | [29 · Standards examples and DTLS correction, 27 December 2026](black-box/29/README.md) | 11 claims in 9 files | The reviewed examples below cover individual decisions in specified profiles. |

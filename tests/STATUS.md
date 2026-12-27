@@ -1,5 +1,10 @@
 # MIoT test status
 
+**All 768 native fixtures passed in debug and release.**
+The [full qualification report](reports/black-box/32/README.md) covers
+the [1,536 fixture results](reports/black-box/32/native.csv), examples,
+showcases, independent packet decoding and checks of the review gate.
+
 [Review 31](reports/black-box/31/README.md) adds 34 shared inputs to the
 review gate and verifies how Git changes select native fixtures.
 
