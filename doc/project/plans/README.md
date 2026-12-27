@@ -6,29 +6,40 @@ example guides describe the implemented profiles, measured runs and limits.
 The milestone IDs identify design steps. Some acceptance cases remain
 outside the checked examples.
 
-## First runnable milestones
+## Energy, SCHC and Thread
 
-Each example runs independently on stock INET 4.8.0. The plans cover
-more behavior than these first experiments.
-
-| Plan | Runnable example | Next milestone |
+| Plan | Runnable profile | Next milestone |
 | --- | --- | --- |
-| [Energy consumption](energy.md) | [E1](../../../examples/energy/README.md) reconciles radio loads and measures energy per timely reading on a 6TiSCH link. | Add sourced device power profiles. |
-| [SCHC over LoRaWAN](schc.md) | [Fixed uplink rule](../../../examples/schc/README.md) carries a serialized IPv6/UDP datagram and checks reconstruction at the sink. | Connect live IPv6 endpoints and support more rules. |
-| [Thread](thread.md) | [Parent discovery](../../../examples/thread/README.md) exchanges a request and response over managed IEEE 802.15.4 and 6LoWPAN. | Complete TH1 and attach a child at TH2. |
+| [Energy consumption](energy.md) | [E1 and E2](../../../examples/energy/README.md) measure radio loads for TSCH, LoRaWAN and BLE. | Add CPU and sensor loads, then storage depletion. |
+| [SCHC over LoRaWAN](schc.md) | [S1 and S2](../../../examples/schc/README.md) compress IPv6/UDP with configured rules, check frame budgets and deliver to an INET UDP socket. | Return application data in a Class A receive window. |
+| [Thread](thread.md) | [TH1 and TH2 examples](../../../examples/thread/README.md) select a parent, install a child address, refresh or expire it and verify an echo. | Extend the one-hop control and data paths to router forwarding. |
+
+The [environmental reading showcase](../../../showcases/lorawan/environment/README.md)
+combines the LoRaWAN power profile and SCHC. Each representation
+delivers one reading. At DR0, the native and compressed frames require
+the same number of symbol groups, while the full IPv6 packet takes more
+than twice as long on air.
 
 The [Thread readiness review](thread-review.md) records the gaps found
-before implementation. The example now joins the router multicast group
-and learns the return mapping. Address installation, forwarding, error
-handling and sleepy-child queues remain open.
+before implementation. The example uses explicit next hops for its
+control and probe sockets. General routing, error propagation, mobility
+and sleepy-child queues remain open.
 
-Run the [ten regression cases](../../../tests/check-iot-profiles.py)
-from the repository root after building the corresponding mode.
+Run the [ten initial cases](../../../tests/check-iot-profiles.py) and
+[23 further cases](../../../tests/check-iot-extensions.py) from the
+repository root after building both modes. The
+[SCHC datagrams](../../../tests/unit/SchcDatagrams.test) and
+[Thread MLE messages](../../../tests/unit/ThreadMleMessages.test)
+also have fixed byte examples that exercise the codecs in isolation.
+These are local regression checks. They use no external protocol peer.
 
 ```bash
 source setenv
-python3 tests/check-iot-profiles.py --mode debug
-python3 tests/check-iot-profiles.py --mode release
+for mode in debug release; do
+    python3 tests/check-iot-profiles.py --mode "$mode" || exit 1
+    python3 tests/check-iot-extensions.py --mode "$mode" || exit 1
+    MODE="$mode" tests/run-test tests/unit/SchcDatagrams.test tests/unit/ThreadMleMessages.test || exit 1
+done
 ```
 
 ## Implemented profiles

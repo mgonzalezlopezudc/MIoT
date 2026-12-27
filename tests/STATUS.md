@@ -234,16 +234,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **674**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
+Files with a [per-file review](quality/reviews.csv) · **677**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 286 | 625 |
-| Regression | 553 | 716 |
+| Regression | 556 | 727 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **924** | **1341** |
+| **Total** | **927** | **1352** |
 
 ## Open claims
 
@@ -274,7 +274,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 7 | 0 | 7 | 0 | 0 | 0 |
+| [`tests`](#tests) | 8 | 0 | 8 | 0 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -297,7 +297,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer/tools`](#testsserializertools) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 82 | 49 | 27 | 6 | 0 | 0 |
+| [`tests/unit`](#testsunit) | 84 | 49 | 29 | 6 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 | [`tests/validation/lorawan`](#testsvalidationlorawan) | 1 | 1 | 0 | 0 | 0 | 0 |
 
@@ -427,6 +427,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
 | [build-protocol-lib](build-protocol-lib) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol harness stages and patches its own copy of the INET support sources. |
 | [check-examples.py](check-examples.py) | Baseline | Regression | 0 | 2 | 0 | The selected example runs produce the expected application and link counts in the chosen build. |
+| [check-iot-extensions.py](check-iot-extensions.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | Ten seed-0 cases reproduce per-radio energy for Class A windows, BLE scanning and notifications, and TSCH schedules. |
 | [check-iot-profiles.py](check-iot-profiles.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In seed 0 Hopping and Adaptive both deliver 40 readings. One and 40 respectively meet the 250 ms deadline under the illustrative two-radio profile. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
 | [integration-tests.txt](integration-tests.txt) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The integration list selects 36 native fixture paths including seven protocol subdirectories. |
@@ -1428,9 +1429,11 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6282MulticastHeader.test](unit/Rfc6282MulticastHeader.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | Stateless eight-bit multicast IPHC expands to ff02::00XX. |
 | [Rfc9147InnerContent.test](unit/Rfc9147InnerContent.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The modeled DTLS receiver removes trailing zero padding and returns application type 23 while preserving zero-valued content bytes. |
 | [RplControlProfile.test](unit/RplControlProfile.test) | gpt-6.2-sol | Supported | 16 | 0 | 0 | An unsecured DIO carries its instance, version, rank, mode, DTSN and DODAGID in the base format. |
+| [SchcDatagrams.test](unit/SchcDatagrams.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | The parsed uplink rule and default downlink rule map two fixed 60-byte IPv6/UDP datagrams to port 30 with exact 14- and 15-byte residues and reconstruct the original bytes. |
 | [SixTischConcurrentRequest.test](unit/SixTischConcurrentRequest.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A second same-direction Request before the first Response receives RC_RESET and has no scheduling effect. |
 | [SixTischJoinReserved.test](unit/SixTischJoinReserved.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The receiver ignores reserved bits in Join Information. The encoder follows the recommendation to clear those bits. The optional proxy IID occupies eight octets and network ID at most sixteen. |
 | [SixTischProfile.test](unit/SixTischProfile.test) | gpt-6.2-sol | Supported | 12 | 0 | 0 | A 6P responder returns a version-zero error Response to an unsupported version Request. |
+| [ThreadMleMessages.test](unit/ThreadMleMessages.test) | gpt-6.1-terra | Regression | 0 | 2 | 0 | Six local MLE message bodies for commands 9 through 14 decode with counter 0x01020304 and re-encode byte for byte. |
 | [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Certificate selection honors local preference order among compatible offered choices. |
 | [TlsHandshakeSerializer_1.test](unit/TlsHandshakeSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | TLS and DTLS bodies preserve different cookie framing and selected lengths. |
 | [TlsNewSessionTicket_1.test](unit/TlsNewSessionTicket_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Session ticket serialization preserves fields and rejects truncation. |

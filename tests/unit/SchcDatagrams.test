@@ -1,0 +1,90 @@
+%description:
+Configured MIoT IPv6/UDP byte vectors, in both directions. The reading
+contains the twelve octets from 0 to 11.
+
+%includes:
+#include "miot/linklayer/schc/Rule30.h"
+#include <stdexcept>
+
+%activity:
+using namespace inet::schc;
+auto require = [](bool condition, const char *check) {
+    if (!condition)
+        throw omnetpp::cRuntimeError("SCHC mismatch in %s", check);
+};
+auto bytes = [](const std::string& hex) {
+    Bytes result;
+    for (size_t i = 0; i < hex.size(); i += 2)
+        result.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
+    return result;
+};
+const auto up = bytes("600000000014114020010db800010000000000000000000120010db8000100000000000000000002"
+                      "f0b0f0b10014a4c8000102030405060708090a0b");
+const auto down = bytes("600000000014112020010db800010000000000000000000220010db8000100000000000000000001"
+                        "f0b1f0b00014a4c8000102030405060708090a0b");
+const auto residue = bytes("a4c8000102030405060708090a0b");
+const auto reverse = bytes("20a4c8000102030405060708090a0b");
+auto parsed = Context::parse(
+    "30 version 4 1 up 60 equal not-sent\n"
+    "30 traffic-class 8 1 up 00 equal not-sent\n"
+    "30 flow-label 20 1 up 000000 equal not-sent\n"
+    "30 ipv6-length 16 1 up - ignore compute-length\n"
+    "30 next-header 8 1 up 11 equal not-sent\n"
+    "30 hop-limit 8 1 up 40 equal not-sent\n"
+    "30 device-prefix 64 1 up 20010db800010000 equal not-sent\n"
+    "30 device-iid 64 1 up 0000000000000001 equal not-sent\n"
+    "30 application-prefix 64 1 up 20010db800010000 equal not-sent\n"
+    "30 application-iid 64 1 up 0000000000000002 equal not-sent\n"
+    "30 device-port 16 1 up f0b0 equal not-sent\n"
+    "30 application-port 16 1 up f0b1 equal not-sent\n"
+    "30 udp-length 16 1 up - ignore compute-length\n"
+    "30 checksum 16 1 up - ignore value-sent\n");
+auto encoded = parsed.compress(up, Direction::Uplink);
+require(encoded && encoded->port == 30 && encoded->bytes == residue, "parsed rule");
+require(parsed.decompress(30, residue, Direction::Uplink) == up, "uplink");
+require(!parsed.decompress(30, reverse, Direction::Downlink), "missing direction");
+auto context = defaultContext();
+encoded = context.compress(down, Direction::Downlink);
+require(encoded && encoded->port == 30 && encoded->bytes == reverse, "reverse roles and hop limit");
+require(context.decompress(30, reverse, Direction::Downlink) == down, "downlink");
+require(!context.decompress(30, reverse, Direction::Uplink), "opposite direction");
+require(!context.decompress(31, residue, Direction::Uplink), "unknown port");
+auto damaged = residue;
+damaged[0] ^= 1;
+require(!context.decompress(30, damaged, Direction::Uplink), "changed checksum");
+damaged = up;
+damaged[46] = damaged[47] = 0;
+require(!context.compress(damaged, Direction::Uplink), "missing checksum");
+damaged = up;
+damaged[5]--;
+require(!context.compress(damaged, Direction::Uplink), "wrong IPv6 length");
+
+auto rule = defaultRule();
+for (auto& field : rule.fields)
+    if (field.field == Field::Version)
+        field.action = Action::ValueSent;
+rule.port = 32;
+auto second = rule;
+second.port = 31;
+Context ordered({rule, second});
+encoded = ordered.compress(up, Direction::Uplink);
+auto unaligned = bytes("6a4c8000102030405060708090a0b0");
+require(encoded && encoded->port == 31 && encoded->bytes == unaligned, "priority and bit packing");
+require(ordered.decompress(31, unaligned, Direction::Uplink) == up, "bit unpacking");
+unaligned.back() |= 1;
+require(!ordered.decompress(31, unaligned, Direction::Uplink), "nonzero padding");
+for (int port : {10, 20, 21, 22}) {
+    rule.port = port;
+    bool rejected = false;
+    try {
+        Context invalid({rule});
+    }
+    catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    require(rejected, "reserved port");
+}
+std::cout << "SCHC datagram vectors passed" << std::endl;
+
+%contains: stdout
+SCHC datagram vectors passed
