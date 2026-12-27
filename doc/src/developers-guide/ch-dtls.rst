@@ -1,20 +1,33 @@
 DTLS associations and callbacks
 ===============================
 
-.. figure:: figures/openings/admit.svg
-   :alt: A sample passes to the DTLS engine, waits for establishment and is handed to UDP.
+.. figure:: figures/landscapes/dev-dtls.webp
+   :figclass: chapter-scene
+   :alt: A technician at a coastal radio station sets aside one sample from an offshore buoy.
    :align: center
    :width: 100%
 
-Your application has called :cpp:`open()` and submitted its first
+   **On the shore.** One sample no longer fits on the path from the
+   buoy. Can the next one use the same association?
+
+Datagram Transport Layer Security (DTLS) provides a secure association
+over datagrams. MIoT models its exchanges and costs. It does not encrypt
+the application data. Your application has called :cpp:`open()` and submitted its first
 sample. The handshake is still in progress. By the time the engine
 can send the sample, the path may have changed and the packet may
 be too large. Who owns it now?
 
+.. figure:: figures/openings/admit.svg
+   :alt: The DTLS engine owns a 775-byte sample. A drop in the application limit from 778 to 770 bytes causes a packet error.
+   :align: center
+   :width: 100%
+
+   A change in the application limit can reject a queued packet while its
+   association remains usable.
+
 Save the packet ID before you send. The engine takes ownership even
 if it refuses the packet, and the error callback can run before
-your call returns. The model accounts for traffic and processing
-costs without performing cryptography. See :doc:`/users-guide/ch-dtls`
+your call returns. See :doc:`/users-guide/ch-dtls`
 for handshake flights and record sizes.
 
 Which lifetime does the handle describe?
@@ -56,7 +69,9 @@ is a member of the application.
    if (id == 0)
        throw cRuntimeError("DTLS association refused");
 
-A nonzero handle identifies an admitted association. Wait for
+For example, if two samples use one handle and the first is too large,
+the error identifies that sample. The second can still be sent on the
+same association. A nonzero handle identifies an admitted association. Wait for
 :cpp:`established()` to observe handshake completion. Ordinary sends
 can wait in the meantime. A server calls :cpp:`listen()` and learns
 the incoming handle from :cpp:`accepted()`.
@@ -77,27 +92,28 @@ error even if the callback runs inside the last line.
    EV_INFO << "Sending sample " << packetId << " on " << id << endl;
    socket.send(id, sample);
 
-The application owns the callback object throughout. Keep the
-association handle as the key in your map and store the path in
-the value. A successful rebind changes the UDP port, so a lookup
-by the new port would miss the old entry.
+Keep the callback object alive throughout the association. Use the
+association handle as the map key and store the path in the value. After
+a successful rebind, the port has changed but the handle still identifies
+the conversation. A map keyed only by the old port would lose that link.
 
 Check the processing queues
 ---------------------------
 
-:cpp:`Dtls` owns separate input and output processors. In
-:cpp:`DtlsProcessingQueue::enqueue()`, admission reserves at least one
-byte. The limit covers pending and active operations. :cpp:`pump()`
-can finish zero-cost work **before the call returns**. A positive
-delay schedules a timer. Because a callback can close an association,
-look up the handle again before continuing work that depends on it.
+:cpp:`Dtls` owns separate input and output processors. Each operation
+accepted by :cpp:`DtlsProcessingQueue::enqueue()` reserves at least one
+byte against a limit shared by pending and active work. A zero-cost
+operation can finish in :cpp:`pump()` **before the call returns**. With
+a positive delay, it finishes through a timer. Either path can invoke a
+callback that closes the association, so look up the handle again before
+continuing work that depends on it.
 
 :cpp:`DtlsAssociation` keeps the state for a handshake **flight**, a
 group of messages sent before waiting for the peer. Retransmission
 uses fresh record numbers while preserving the logical handshake.
 Inspect ``packetSentToLower`` for traffic handed to UDP and
 ``packetSent`` for application output. See the
-:doc:`processing example </users-guide/ch-dtls>` for a workload that
+:doc:`processing example </users-guide/lab-dtls>` for a workload that
 leaves work in the queue at the cutoff.
 
 Handle changing limits
@@ -176,3 +192,7 @@ The sixteen fixed-seed scenarios exercise selected outcomes. For a
 change to queue admission, also check ``tests/module/DtlsProcessingQueue_1.test``.
 If you maintain a custom engine, see :doc:`/migration-guide/dtls`
 for the callbacks added with each feature.
+
+CoAP uses a request and response. The next chapter follows a different
+application pattern, in which an MQTT broker routes a publication to
+subscribers that may not currently be connected.

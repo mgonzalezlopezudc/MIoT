@@ -1,6 +1,8 @@
 Did the device join the PAN coordinator?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+Association records the chosen parent; the parent need not be the PAN
+coordinator, the coordinator responsible for the personal area network.
 A device can join through an ordinary coordinator and still report
 ``macAssociatedPanCoord = false``. That flag describes the parent's
 role. Read the association confirmation to find out whether the

@@ -1,7 +1,10 @@
 Defer a channel check that could not start
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A busy radio or an unfinished interframe interval can prevent the MAC
+Slotted access checks the channel on a timing grid. An inability to start
+a check is different from observing a busy channel: the access provider
+must resume the unperformed check. A busy radio or an unfinished
+interframe interval can prevent the MAC
 from starting a clear channel assessment (CCA). In that case the MAC
 can hand the unperformed check back to the access provider through
 :cpp:`deferCca()`. Implement this operation on the provider.

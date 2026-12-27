@@ -1,15 +1,22 @@
 # Choosing an interface for MIoT
 
-Send the same IPv6 packet over two IEEE 802.15.4 networks. On one,
-the sender already knows its neighbor and can queue the packet at
-startup. On the other, the device must find a coordinator and join
-the network first.
+Imagine measuring the time to deliver one IPv6 packet. In one network
+the sender can queue it at startup. In another the sender must first find
+a coordinator and join. A fair comparison begins by deciding whether
+that wait belongs in the measurement.
 
-If you're timing the join, you need to see the scan and the association.
-If you're counting fragments, you can start with two known peers. Choose
-the radio interface that gives you the events you want to measure.
+For a first experiment with fragmentation, start with fixed neighbors.
+Then enable the managed medium access control (MAC) service, keeping
+the network membership fixed. Finally let the device discover and join
+a personal area network (PAN). The last two steps separate the cost of
+using the service from the cost of joining the network.
 
 ## Choosing a radio interface
+
+Read across one row to find a module and a runnable starting point.
+The first three rows use IEEE 802.15.4. The later rows introduce
+scheduled links, compatibility with older experiments and radios that
+can exchange data without IP on the device.
 
 | Experiment | Interface | First configuration |
 | --- | --- | --- |
@@ -22,6 +29,11 @@ the radio interface that gives you the events you want to measure.
 | Time a Class A reply through two gateways | `LoRaDevice` with `ClassAMac` and `LoRaRadio` | [FirstWindow](examples/lorawan/) |
 
 ### What does the link need to know?
+
+An IPv6 route gets a packet as far as a next-hop address. To transmit
+one frame, the sender still needs the corresponding link address. The
+first experiment supplies that mapping in advance, so no discovery
+delay appears in the ping time.
 
 For the first two rows, select `LowpanIpv6NetworkLayer` and provide a
 `LowpanNativeLinkDomain`. Each peer has a 64-bit radio address. The link
@@ -42,24 +54,46 @@ with the overrides in [link.inc](examples/lowpan/link.inc).
 *.node[*].wlan[0].panId = 4660
 ```
 
-In `Expired`, all 13 fragments reach the end of their 3 ms lifetime.
-The peer receives none. To see why, follow one fragment through the
-managed bridge. The bridge keeps the original and submits a copy to
-the MAC. If the service is busy, the bridge can try again, but each
+Try the `Expired` configuration. Will a sender that hands 13
+fragments to its interface produce 13 receptions? Each fragment
+has a 3 ms lifetime. Follow one through the managed bridge. The bridge
+keeps the original and submits a copy to the MAC. If the service is busy, the bridge can try again, but each
 attempt must fit the time left, including propagation.
+All 13 fragments expire here. The receiver gets none.
 
 Unicast frames use acknowledgements. At the receiver the bridge checks
 the PAN and the decoded addresses against the link domain.
+
+### What changes when a device joins?
+
+`Associated` starts with unassociated interfaces. The coordinator starts
+the PAN and the device scans and joins it. The management application uses
+`dataAdapterModule` to share the DATA service's request identifiers and
+forward callbacks to 6LoWPAN. The coordinator assigns a short address,
+but the static IPv6 neighbor mappings continue to use extended addresses.
+
+These examples use direct, unsecured, legacy DATA frames on a stationary
+link. To schedule beacons, poll for indirect data or request guaranteed
+time slots, follow the [managed MAC example](examples/wireless/ieee802154managed).
+INET's `Ieee802154NarrowbandInterface` retains its original behavior.
+
+## When the device has no IP address
+
+The two examples below end the radio protocol at a nearby peer.
+Follow the bytes through that peer before looking for a UDP packet.
+A Bluetooth reader can consume a value locally. A LoRaWAN gateway
+can forward a report on a different network.
 
 ### Follow a Bluetooth LE transaction
 
 Start with [BleNetwork](examples/ble/BleNetwork.ned). Each device has
 one half-duplex LE 1M radio on INET's scalar medium. The controller handles
 radio reservations and retries. The host owns the application, attribute
-transactions and L2CAP reassembly. Neither device needs IP.
+transactions and reassembly of Logical Link Control and Adaptation
+Protocol (L2CAP) frames. Neither device needs IP.
 
 To script a peer, connect to the controller's `hostIn` and `hostOut` gates
-using [BleMessage](src/miot/linklayer/ble/BleInterface.h). Send a GAP
+using [BleMessage](src/miot/linklayer/ble/BleInterface.h). Send a Generic Access Profile (GAP)
 command such as `INITIATE` and wait for `CONNECTED` before using the local
 handle. Use `SEND` with a logical link identifier of 2 for the start of
 an L2CAP frame and 1 for a continuation, up to 27 bytes each. A successful
@@ -76,7 +110,29 @@ forwards received bytes and metadata over a separate INET UDP/IPv4 path.
 When changing the link rate or propagation time, update the server's
 delay estimate as described in the [timing experiment](examples/lorawan/).
 
-### Add routing or scheduled access
+To study [header compression over LoRaWAN](https://mgonzalezlopezudc.github.io/MIoT/users-guide/lab-schc.html),
+start from [the SCHC network configuration](examples/schc/omnetpp.ini).
+It replaces the sensor and sink with `SchcSensor` and `SchcSink`.
+They exchange bytes from a configured IPv6/UDP datagram. The sink
+compares the reconstruction with independent expected bytes. Use this
+pair for packet budgets. A live IPv6 application would need an interface
+to the compressor on each endpoint.
+
+## Add routing or scheduled access
+
+Suppose a distant sensor needs two relays to reach a collector.
+Each relay must choose **where** to forward a packet. Two neighbors
+that sleep also need to agree on **when** and on **which channel**
+to exchange it.
+
+The IPv6 Routing Protocol for Low-Power and Lossy Networks (RPL)
+organizes paths toward a root, such as the collector. A node selects
+a preferred parent as its next hop toward that root. Time Slotted
+Channel Hopping (TSCH) divides time into slots and assigns channel
+offsets. A scheduled opportunity for a pair of radios is called a
+**cell**. Consecutive uses of the same cell can fall on different
+frequencies. A route can exist while its next hop still lacks a
+suitable transmission opportunity.
 
 For [RPL](examples/rpl/), set `ipv6.enableRpl = true` on participating
 nodes with `LowpanIpv6NetworkLayer`. Select one root, enable forwarding
@@ -90,21 +146,26 @@ For TSCH, use the [radio settings](examples/sixtisch/radio.inc) and
 declare the radios in the native link domain. Keep legacy management and
 superframe operation disabled. Choose matching slotframes and channels
 before adding scheduling negotiations. The [enrollment example](examples/sixtisch/join.md)
-starts with provisional synchronization. It uses modeled link and OSCORE
-contexts and gates ordinary traffic on validation of the join response.
+starts with provisional synchronization. The model represents link
+protection and Object Security for Constrained RESTful Environments (OSCORE). A joining node waits until
+it validates the join response before sending ordinary traffic.
 
-### What changes when a device joins?
+To add a power measurement, follow [the radio energy lab](https://mgonzalezlopezudc.github.io/MIoT/users-guide/lab-energy.html).
+The [energy configuration](examples/energy/energy.ini) adds a supply and
+a consumer to each measured node. Check traffic against the original
+schedule before attributing an energy difference to the new settings.
 
-`Associated` starts with unassociated interfaces. The coordinator starts
-the PAN and the device scans and joins it. The management application uses
-`dataAdapterModule` to share the DATA service's request identifiers and
-forward callbacks to 6LoWPAN. The coordinator assigns a short address,
-but the static IPv6 neighbor mappings continue to use extended addresses.
+### Discover a Thread parent
 
-These examples use direct, unsecured, legacy DATA frames on a stationary
-link. To schedule beacons, poll for indirect data or request guaranteed
-time slots, follow the [managed MAC example](examples/wireless/ieee802154managed).
-INET's `Ieee802154NarrowbandInterface` retains its original behavior.
+Start with [Discovery](examples/thread/omnetpp.ini). Both nodes use the
+managed 6LoWPAN pair on channel 15. Choose `ThreadDiscovery` as the
+application, with one child and one Leader. The domain lists the radios
+without preloading neighbor mappings. The Leader learns a return
+mapping from the request. A [candidate response](https://mgonzalezlopezudc.github.io/MIoT/users-guide/lab-thread.html)
+ends this experiment. To study subsequent forwarding over an established
+route, use the separate RPL network above.
+
+## Port an existing model
 
 The original MAC and 6LoWPAN branches used one C++ address name
 for two different interfaces.
@@ -113,7 +174,7 @@ The managed MAC retains `Ieee802154Address`. The adaptation layer uses
 addresses and tags. Include MIoT headers under `miot/` and use the `miot.*`
 NED packages. The original C++ namespaces under `inet` are retained.
 
-## Behavior with INET 4.8.0
+### Behavior with INET 4.8.0
 
 MIoT builds as a shared library. It does not patch the installed framework.
 Three changes apply as soon as the library loads, even on nodes where
@@ -209,6 +270,10 @@ authentication. Captures contain plaintext and cannot be used with a real
 DTLS peer.
 
 ## Imported revisions
+
+There are two revisions to identify when reproducing an older result.
+The table tells you where the models came from. The installed framework
+determines which underlying services they use today.
 
 The source is [mgonzalezlopezudc/inet](https://github.com/mgonzalezlopezudc/inet).
 These are the remote branch tips used for extraction. The runtime dependency

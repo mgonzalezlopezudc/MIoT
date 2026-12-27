@@ -2,13 +2,15 @@
 
 [Play both runs](../replay/index.html#river) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-At about 6.1 s the upstream gauge reports 2.5 m. The dashboard warns
-the town at 3.0 m. Should the gauge wait another six seconds to look?
+A flood dashboard can warn only after a gauge samples a high water
+level and sends it. MQTT distributes that sample, but the sampling
+schedule determines how soon a threshold crossing becomes visible.
 
-Sampling again after one second gives the town **12.0 s of warning**
-instead of **7.0 s**. The MQTT delivery path stays the same. Across
-the three gauges, the extra five seconds of warning cost nine more
-reports.
+At about 6.1 s the upstream gauge reports 2.5 m. The water rises
+0.5 m each second and the warning threshold is 3.0 m. Sketch two
+sampling schedules, one with the next reading a second away and one
+with a six-second wait. How much warning could the town gain if the
+network delay stayed the same?
 
 ## How the dashboard learns what each gauge sees
 
@@ -32,7 +34,9 @@ In `Periodic`, the next sample comes six seconds after the 2.5 m reading,
 so the dashboard first warns at about 12.112 s upon receiving 5.0 m. The
 difference comes from when the gauges sample. The broker still forwards each
 report through the same exchange. Adaptive sampling delivers 24 reports
-across the three gauges. Periodic sampling delivers 15.
+across the three gauges and gives **12.0 s** of warning. Periodic sampling
+delivers 15 and gives **7.0 s**. In this workload the five-second gain
+comes with nine additional reports.
 
 ## Follow the threshold crossing in Qtenv
 

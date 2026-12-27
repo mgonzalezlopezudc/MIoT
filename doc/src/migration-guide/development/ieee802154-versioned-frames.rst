@@ -1,6 +1,8 @@
 Distinguish a missing field from a zero
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+Enhanced frame formats can omit fields that older formats carry. A missing
+field is different from a present field whose value happens to be zero.
 Zero and ``0xffff`` can both appear on the wire. Test whether a
 field is present before interpreting its value. Use the frame
 codec's :cpp:`sequenceNumber()`, :cpp:`destinationPanField()` and

@@ -1,7 +1,9 @@
 Start a superframe
 ~~~~~~~~~~~~~~~~~~
 
-Implement :cpp:`submitStartSuperframe()` in the management provider
+A superframe divides a coordinator's schedule into access periods.
+Starting one is an asynchronous management operation: admission and its
+terminal confirmation are separate. Implement :cpp:`submitStartSuperframe()` in the management provider
 and :cpp:`handleStartSuperframeConfirm()` in its client. Use the paired
 types in ``Ieee802154MacStartSuperframeRequest.h``. Expect one terminal
 confirmation per admitted operation. A client that never requests this

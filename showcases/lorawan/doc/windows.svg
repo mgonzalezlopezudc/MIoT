@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" aria-labelledby="title desc">
+  <title id="title">Two chances to start a Class A reply</title>
+  <desc id="desc">The example counts the first and second seconds from the end of the uplink. Network processing and gateway preparation leave 955 milliseconds for the first return path and 1,955 for the second.</desc>
+  <rect width="900" height="330" fill="#fffaf0"/>
+  <g font-family="DejaVu Sans,sans-serif" fill="#123847" font-size="20">
+    <text x="26" y="39" font-size="24" font-weight="bold">How long can the return path take?</text>
+    <g text-anchor="middle" font-weight="bold">
+      <text x="170" y="87">Uplink ends</text>
+      <text x="496" y="87">RX1 · 1 s</text>
+      <text x="822" y="87">RX2 · 2 s</text>
+    </g>
+    <path d="M170 100V253M496 100V253M822 100V253" stroke="#8c9d9a" stroke-dasharray="4 4" stroke-width="2"/>
+    <text x="26" y="149">First chance</text>
+    <text x="26" y="227">Second</text>
+    <path d="M170 118H181.41V166H170ZM170 196H181.41V244H170Z"/>
+    <path fill="#006d68" d="M181.41 118H492.74V166H181.41ZM181.41 196H818.74V244H181.41Z"/>
+    <path fill="#a44a16" d="M492.74 118H496V166H492.74ZM818.74 196H822V244H818.74Z"/>
+    <g fill="white" text-anchor="middle" font-weight="bold">
+      <text x="337" y="149">955 ms</text><text x="500" y="227">1,955 ms</text>
+    </g>
+    <rect x="26" y="280" width="17" height="17"/><text x="54" y="296">35 ms to decide</text>
+    <rect x="285" y="280" width="17" height="17" fill="#006d68"/><text x="313" y="296">Return path</text>
+    <rect x="501" y="280" width="17" height="17" fill="#a44a16"/><text x="529" y="296">10 ms for gateway setup</text>
+  </g>
+</svg>

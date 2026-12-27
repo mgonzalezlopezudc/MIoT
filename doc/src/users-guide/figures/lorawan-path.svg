@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" aria-labelledby="title desc">
+  <title id="title">One uplink and a timed downlink</title>
+  <desc id="desc">The meter broadcasts one uplink heard by two gateways. Both forward a report to the server, which delivers one reading. For a downlink, the server selects one gateway to transmit to the meter during a receive window.</desc>
+  <defs>
+    <marker id="up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#006d68"/></marker>
+    <marker id="down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a44a16"/></marker>
+    <g id="meter" stroke="#123847" stroke-width="3" fill="none"><rect x="-24" y="-30" width="48" height="58" rx="5"/><rect x="-14" y="-19" width="28" height="17" rx="2"/><path d="M-10 12H10M0 -30V-42M-9 -40Q0 -48 9 -40"/></g>
+    <g id="gateway" stroke="#123847" stroke-width="3" fill="none"><rect x="-24" y="-13" width="48" height="31" rx="5"/><path d="M0 -13V-32M-12 -26Q0 -38 12 -26M-8 7H-3M5 7H10"/></g>
+    <g id="server" stroke="#123847" stroke-width="3" fill="none"><rect x="-27" y="-29" width="54" height="58" rx="4"/><path d="M-19 -12H19M-19 4H19M-19 19H5"/><circle cx="14" cy="19" r="2" fill="#123847"/></g>
+  </defs>
+  <rect width="900" height="470" fill="#fffaf0"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#123847" font-size="20">
+    <text x="30" y="35" font-weight="bold">Uplink · one radio transmission, two reports</text>
+    <use href="#meter" x="90" y="154"/>
+    <use href="#gateway" x="366" y="92"/><use href="#gateway" x="366" y="211"/>
+    <use href="#server" x="731" y="150"/>
+    <g fill="none" stroke="#006d68" stroke-width="3" marker-end="url(#up)">
+      <path d="M122 137L330 98" stroke-dasharray="7 5"/><path d="M122 170L330 207" stroke-dasharray="7 5"/>
+      <path d="M400 92L690 140"/><path d="M400 211L690 160"/>
+    </g>
+    <g text-anchor="middle"><text x="90" y="215">Meter</text><text x="366" y="57">Gateway A</text><text x="366" y="257">Gateway B</text><text x="731" y="211">Network server</text><text x="731" y="239">one reading</text></g>
+    <text x="165" y="91" fill="#006d68">radio</text><text x="490" y="94" fill="#006d68">report A</text><text x="490" y="218" fill="#006d68">report B</text>
+    <path d="M30 281H870" stroke="#d7d9ca" stroke-width="2"/>
+    <text x="30" y="318" font-weight="bold">Downlink · one gateway sends during a receive window</text>
+    <use href="#meter" x="90" y="391"/><use href="#gateway" x="366" y="391"/><use href="#server" x="731" y="391"/>
+    <g fill="none" stroke="#a44a16" stroke-width="3" marker-end="url(#down)"><path d="M690 391H403"/><path d="M330 391H125" stroke-dasharray="7 5"/></g>
+    <g text-anchor="middle"><text x="90" y="451">Meter listens</text><text x="366" y="451">Gateway A</text><text x="731" y="451">Network server</text></g>
+    <text x="185" y="379" fill="#913c0d">radio reply</text><text x="485" y="379" fill="#913c0d">command</text>
+  </g>
+</svg>

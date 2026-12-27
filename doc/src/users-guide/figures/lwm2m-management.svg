@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="410" viewBox="0 0 900 410" role="img" aria-labelledby="title desc">
+<title id="title">Register and read a device resource</title>
+<desc id="desc">The device registers with the management server, which reads Manufacturer at object 3, instance 0, resource 0.</desc>
+<rect width="900" height="410" fill="#fffaf0"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#123847" font-size="20">
+ <text x="30" y="40" font-size="22" font-weight="bold">A registration enables a later Read</text>
+ <rect x="30" y="80" width="290" height="275" rx="8" fill="#e2f0e9" stroke="#006d68" stroke-width="2"/>
+ <rect x="580" y="80" width="290" height="275" rx="8" fill="#fbe4ca" stroke="#a44a16" stroke-width="2"/>
+ <text x="50" y="115" font-weight="bold">Device</text><text x="50" y="143">LwM2M client</text>
+ <text x="50" y="210">Object 3 · Device</text><text x="50" y="242">Instance 0</text><text x="50" y="274">Resource 0</text><text x="50" y="306">Manufacturer = MIoT</text>
+ <text x="600" y="115" font-weight="bold">Management server</text><text x="600" y="210">Registration /rd/a1</text><text x="600" y="242">Lifetime 300 s</text><text x="600" y="306">Result = MIoT</text>
+ <g fill="none" stroke="#123847" stroke-width="2.5"><path d="M330 164 H565"/><path d="M554 157 L565 164 L554 171"/><path d="M570 226 H335"/><path d="M346 219 L335 226 L346 233"/><path d="M330 298 H565"/><path d="M554 291 L565 298 L554 305"/></g>
+ <text x="450" y="153" text-anchor="middle">Register</text><text x="450" y="215" text-anchor="middle">GET /3/0/0</text><text x="450" y="287" text-anchor="middle">2.05 Content</text>
+</g>
+</svg>

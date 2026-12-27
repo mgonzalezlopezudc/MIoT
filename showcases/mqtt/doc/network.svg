@@ -1,30 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="297" viewBox="0 0 900 297" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
-  <title id="title">Two independent connections to the broker</title>
-  <rect x="0" y="0" width="900" height="297" rx="18" fill="#f4f8fc"/>
-  <rect x="12" y="12" width="876" height="273" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
-  <rect x="26" y="28" width="6" height="24" rx="3" fill="#235aab"/>
-  <text x="44" y="48" font-size="22" fill="#235aab" font-weight="bold" text-anchor="start">Two independent connections to the broker</text>
-  <image href="../../../images/miot/temperature_vl.png" x="94.5" y="74.5" width="87" height="87"/>
-  <text x="138" y="186.5" font-size="21" fill="#235aab" font-weight="bold">Publisher</text>
-  <text x="138" y="215" font-size="18" fill="#496680">23.5 and 24.0</text>
-  <path d="M192 108H384" stroke="#235aab" stroke-width="3" fill="none"/>
-  <path d="M396 108l-14 -7v14Z" fill="#235aab"/>
-  <text x="294" y="97" font-size="19" fill="#235aab" font-weight="bold">PUBLISH</text>
-  <path d="M396 138H204" stroke="#7047a1" stroke-width="3" fill="none"/>
-  <path d="M192 138l14 -7v14Z" fill="#7047a1"/>
-  <text x="294" y="164" font-size="19" fill="#7047a1" font-weight="bold">PUBACK</text>
-  <image href="../../../doc/src/icons/broker.svg" x="406.5" y="74.5" width="87" height="87"/>
-  <text x="450" y="186.5" font-size="21" fill="#7047a1" font-weight="bold">Broker</text>
-  <text x="450" y="215" font-size="18" fill="#496680">Match the filter</text>
-  <path d="M504 108H696" stroke="#235aab" stroke-width="3" fill="none"/>
-  <path d="M708 108l-14 -7v14Z" fill="#235aab"/>
-  <text x="606" y="97" font-size="19" fill="#235aab" font-weight="bold">PUBLISH</text>
-  <path d="M708 138H516" stroke="#7047a1" stroke-width="3" fill="none"/>
-  <path d="M504 138l14 -7v14Z" fill="#7047a1"/>
-  <text x="606" y="164" font-size="19" fill="#7047a1" font-weight="bold">PUBACK</text>
-  <image href="../../../doc/src/icons/display.svg" x="718.5" y="74.5" width="87" height="87"/>
-  <text x="762" y="186.5" font-size="21" fill="#087466" font-weight="bold">Subscriber</text>
-  <text x="762" y="215" font-size="18" fill="#496680">Offline from 2 to 4 s</text>
-  <rect x="28" y="235" width="844" height="37" rx="9" fill="#edf3fa"/>
-  <text x="450" y="260" font-size="17" fill="#193956">All three hosts share an Ethernet switch. Only the subscriber application stops.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-label="A publisher sends two readings to a broker while the subscriber is offline from 2 to 4 seconds. The session persistence changes.">
+<title>A publisher sends two readings to a broker while the subscriber is offline from 2 to 4 seconds. The session persistence changes.</title>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/></marker>
+</defs>
+<rect width="900" height="340" fill="#fffaf0"/>
+<g font-family="Arial, sans-serif">
+<text x="30" y="38" font-size="20" fill="#006d68" font-weight="bold" text-anchor="start">TWO INDEPENDENT MQTT CONNECTIONS</text>
+<rect x="35.0" y="80" width="180" height="103" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
+<text x="125" y="120" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Publisher</text>
+<text x="125" y="154" font-size="19" fill="#006d68" font-weight="normal" text-anchor="middle">23.5 and 24.0</text>
+<rect x="365.0" y="80" width="170" height="103" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
+<text x="450" y="120" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Broker</text>
+<text x="450" y="154" font-size="19" fill="#006d68" font-weight="normal" text-anchor="middle">topic matching</text>
+<rect x="685.0" y="80" width="180" height="103" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
+<text x="775" y="120" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Subscriber</text>
+<text x="775" y="154" font-size="19" fill="#006d68" font-weight="normal" text-anchor="middle">offline 2–4 s</text>
+<line x1="215" y1="130" x2="358" y2="130" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="535" y1="130" x2="677" y2="130" stroke="#006d68" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow)"/>
+<text x="287" y="110" font-size="19" fill="#123847" font-weight="normal" text-anchor="middle">PUBLISH</text>
+<text x="606" y="110" font-size="19" fill="#123847" font-weight="normal" text-anchor="middle">delivery</text>
+<rect x="30" y="218" width="840" height="46" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
+<text x="46" y="247" font-size="18" fill="#006d68" font-weight="bold" text-anchor="start">FIXED</text>
+<text x="125" y="247" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Same readings, switch and subscriber outage</text>
+<rect x="30" y="274" width="840" height="46" rx="10" fill="#f9ead9" stroke="#a44a16" stroke-width="2"/>
+<text x="46" y="303" font-size="18" fill="#a44a16" font-weight="bold" text-anchor="start">CHANGE</text>
+<text x="137" y="303" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Session  ·  clean or persistent across reconnect</text>
+</g>
 </svg>

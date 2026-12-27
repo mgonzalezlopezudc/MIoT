@@ -2,15 +2,20 @@
 
 [Play both runs](../replay/index.html#espresso) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-At 25.85 s one machine is still pouring. Its last reading says **35.9 g**
-but the cup already holds **37.44 g**. The other machine has closed its
-valve at **36.33 g**. Choose **Key moment** to compare the two cups.
-
 A connected scale can tell an espresso machine when to stop a shot.
 [Decent Espresso's scale](https://decentespresso.com/decentscale) is a
-real example of this use of Bluetooth. Here the machine uses a simple
-rule. It orders the valve to close on the first received weight of at
-least 36.0 g. Only the scale's reporting rate changes.
+real example of this use of Bluetooth. In this experiment the machine
+orders its valve to close when it receives a weight of at least 36.0 g.
+The scale samples the cup and sends measurements as Bluetooth Low Energy
+notifications. Coffee continues to flow during sampling, radio delivery
+and valve closure.
+
+A faster reporting rate should reduce the time the controller waits
+for a qualifying sample. The two runs change that rate while keeping
+the flow and control rule fixed. At 25.85 s the slow machine is still
+pouring with a last reading of **35.9 g** and **37.44 g** in the cup.
+The faster machine has closed its valve at **36.33 g**. Choose **Key
+moment** to compare the cups.
 
 ![The two cups follow the same flow curve until the faster scale triggers a stop. The two valves close 0.9 seconds apart.](pour.svg)
 
@@ -25,14 +30,16 @@ the most recent reading it received.
 
 ## Follow the reading that stops the pour
 
-The scale beneath the cup advertises. The machine initiates a connection,
-finds the weight value through the Generic Attribute Profile (GATT)
-and subscribes to notifications. The [bike computer](../cadence/README.md#how-the-computer-subscribes)
-shows the same setup exchange.
-Both connections have a 30 ms interval. Each sample waits for a connection
-event. The scale display updates when it samples. The machine's display
-changes only when the notification arrives. The green light beside
-**At the machine** flashes on each delivery.
+The scale advertises and the machine initiates a connection. Through the
+Generic Attribute Profile (GATT), the machine finds the weight value
+and enables notifications. The [bike computer](../cadence/README.md#how-the-computer-subscribes)
+shows the setup exchange. Each connection has a 30 ms interval, so a
+new sample may wait for a connection event before it travels.
+
+At 25.1 s the scale samples 36.1 g. Until that notification arrives,
+the machine still acts on the earlier 35.9 g reading. The scale display
+updates at sampling and the machine display updates at delivery. The
+green light beside **At the machine** flashes with each delivery.
 
 In `TenHertz`, pause before event **22798**. Look for two **19-byte**
 frames from `scale` to `machine` in **Message/Packet Traffic**.
@@ -40,11 +47,11 @@ frames from `scale` to `machine` in **Message/Packet Traffic**.
 ![Sender events 22684 and 22792 are 19-byte transmissions from the scale. Three empty packet pairs separate them.](../replay/packets/ble-weigh.png)
 
 The first frame at event **22684** carries 35.9 g. Three pairs of
-10-byte packets follow. The radios keep exchanging packets every
-30 ms, but those frames carry no new measurement. At **22784** the
-machine opens the next connection event. The scale replies at **22792**
-with another 19-byte frame. Its length alone cannot tell you whether
-the machine should stop.
+10-byte packets follow as the radios meet every 30 ms. Those packets
+carry no new measurement. At **22784** the machine opens the next
+event, and the scale replies at **22792** with another 19-byte frame.
+The packet length identifies its size. Decoding the value reveals
+whether it satisfies the stop rule.
 
 Switch to **Log** and filter for `Machine: scale reports`. The capture
 also includes the matching Attribute Protocol (ATT) notifications and
@@ -76,10 +83,11 @@ For the 10 Hz shot, separate three contributions to the **0.33 g** excess.
 | Deliver the reading | 23.536 ms from sample to host delivery, including 152 µs on air | 0.043 g |
 | Close the valve | Flow continues for 120 ms after the command. | 0.221 g |
 
-The 1 Hz scale also reported 35.9 g at 25 s. It sampled again at 26 s,
-0.9 s later than the 10 Hz scale. Both qualifying samples took the same
-23.536 ms to arrive. At 1.84 g/s the extra 0.9 s explains the entire
-**1.656 g difference** between the unrounded final masses.
+The 1 Hz scale also reported 35.9 g at 25 s. Its next sample came at
+26 s, 0.9 s after the 10 Hz sample. Both qualifying samples took
+23.536 ms to arrive. At 1.84 g/s, multiplying the extra 0.9 s by the
+flow rate predicts 1.656 g. That matches the difference between the
+unrounded final masses in these runs.
 
 ## What determines the weight
 

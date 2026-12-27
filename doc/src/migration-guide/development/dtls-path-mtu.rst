@@ -1,7 +1,9 @@
 Resize the next datagram
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-A smaller path limit affects packets already in the queue. Handle
+A path MTU limits the size a datagram can take along a path. If that
+limit shrinks, the change affects packets already in the queue as well
+as new packets. Handle
 :cpp:`sendError()` for a sample that no longer fits. For the next
 sample, use :cpp:`getMaximumDatagramSize()` and implement
 :cpp:`maximumDatagramSizeChanged(AssociationId, size_t)` to track

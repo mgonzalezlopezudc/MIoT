@@ -1,123 +1,161 @@
-MIoT Internet of Things Simulator
-=================================
+IoT communications with MIoT
+=============================
 
-A greenhouse sensor sends 23.5 °C to a gateway. By the time the
-sensor gets an acknowledgement, the subscriber has already had
-the reading for 2.944 ms. How did the reading get there first?
+The greenhouse reaches 30 °C and the vent stays shut. The thermometer
+works. The network delivers every reply. The controller even follows
+its instructions to the letter. How did the heat go unnoticed?
 
-In this run the gateway, broker and subscriber share a host. Their
-messages stay on that host. The acknowledgement has to cross the
-radio link. Move the subscriber to another network and the order
-could reverse.
-
-.. figure:: miot-telemetry.svg
-   :alt: A greenhouse sensor sends a reading to a gateway. The broker distributes it to a display and a recorder.
-   :align: center
+.. figure:: users-guide/figures/greenhouse.svg
+   :alt: The probe reports 30 degrees from 6.1 to 8.2 seconds. The controller checks at 5 and 9 seconds, on either side of the hot interval.
    :width: 100%
 
-   The display needs the latest value. The recorder needs every
-   sample. The broker can serve both from the same publication.
+   The controller opens the vent at 28 °C. Cover the orange part of the
+   trace and read just the two dots. What could the controller possibly
+   conclude about those four seconds?
 
-If you are new to IoT protocols, start with
-:doc:`users-guide/ch-iot-overview`. Compare asking a sensor for a
-value with subscribing to its readings. Then :ref:`follow four bytes
-<reading-on-the-radio>` from the application to a radio frame.
+This book follows a measurement from a sensor to the device that acts
+on it. Along the way we'll meet a radio that sleeps through a command,
+a server that acknowledges a question before it can answer, and a
+recorder that comes back online to find a gap in its history.
 
-To try both exchanges, see :doc:`installation and first run <README>`.
-:doc:`users-guide/ch-reading-results` shows how to measure the wait
-for an answer and check when a publication reaches the display.
+Start with :doc:`users-guide/ch-iot-overview`. You'll need a working
+knowledge of packets, transport protocols and digital communication.
+We introduce each Internet of Things (IoT) protocol as we need it.
+You can read the explanations and play the recorded experiments in a
+browser. To change the network or inspect the raw results, follow
+:doc:`the installation instructions <README>` for MIoT, a library of
+simulation models for OMNeT++ and INET.
 
-Choose a first experiment
--------------------------
+Reading the book
+----------------
 
-Start with the :doc:`application showcases <showcases/applications/index>`.
-Play two runs together and step through the messages that explain a
-missed fire alarm, a mistimed light show or the extra warning a town
-gets before a flood.
+Parts I–IV follow the reading through the protocols. At the end of a
+chapter, write down what the receiver should see and which event would
+prove you wrong. Part V shows how to obtain that evidence. Part VI
+collects the experiments so you can also use them as a laboratory manual.
 
-* **Check a remote site.** Compare a leak warning, a refrigerator
-  alarm and a morning collection list in :doc:`LoRaWAN in the field
-  <showcases/lorawan/doc/index>`.
-* **Read a sensor.** The server receives a request before the value
-  is ready. See :doc:`which reply carries the temperature
-  <showcases/coap/doc/index>`. Then calculate :doc:`how much room
-  remains for the reading <showcases/dtls/doc/index>` on a routed path.
-* **Keep a record.** Stop a display while a sensor continues to send.
-  Find out :doc:`which readings survive <showcases/mqtt/doc/index>`,
-  then introduce a burst of errors and see :doc:`who repeats a lost
-  publication <showcases/mqttsn/doc/index>`.
-* **Share a channel.** Count :doc:`how many frames carry a ping
-  <showcases/lowpan/doc/index>`. Compare a device that polls for a
-  reply with one that :doc:`reserves time to receive it
-  <showcases/ieee802154/doc/index>`.
+In Part VII you'll return to the greenhouse with two customers to
+satisfy. The vent needs a warning while the air is hot. The gardener
+needs a record that survives a network outage. Part VIII follows the
+measurements into the source code and asks how much confidence to put
+in the result. Keep the :doc:`glossary <users-guide/glossary>` and the
+:doc:`guide to reproducing a run <users-guide/reproduce>` handy.
 
-Each showcase includes the configuration, measurements and commands
-to repeat it. To change how an endpoint handles a message, start with
-:doc:`developers-guide/ch-iot-extensions`.
+Contents
+--------
 
 .. toctree::
-   :caption: Getting started
-   :maxdepth: 3
-
-   Installation and first run <README>
-   Choosing an interface <INTEGRATION>
-   users-guide/ch-reading-results
-
-.. toctree::
-   :caption: User guide
-   :maxdepth: 3
+   :caption: I · Understanding IoT communications
+   :maxdepth: 1
 
    users-guide/ch-iot-overview
+   users-guide/ch-constraints
+
+.. toctree::
+   :caption: II · Communicating with devices
+   :maxdepth: 1
+
    users-guide/ch-coap
    users-guide/ch-dtls
    users-guide/ch-mqtt
+   users-guide/ch-mqtt5
    users-guide/ch-mqtt-sn
-   users-guide/ch-6lowpan
-   users-guide/ch-ieee802154
-   users-guide/ch-ble
+   users-guide/ch-lwm2m
 
 .. toctree::
-   :caption: Showcases
-   :maxdepth: 4
+   :caption: III · Connecting constrained devices
+   :maxdepth: 1
+
+   users-guide/ch-ieee802154
+   users-guide/ch-6lowpan
+   users-guide/ch-ble
+   users-guide/ch-lorawan
+   users-guide/ch-schc
+
+.. toctree::
+   :caption: IV · Building multihop networks
+   :maxdepth: 1
+
+   users-guide/ch-tsch
+   users-guide/ch-rpl
+   users-guide/ch-sixtisch
+   users-guide/ch-thread
+
+.. toctree::
+   :caption: V · The simulation laboratory
+   :maxdepth: 1
+
+   Installation and first run <README>
+   users-guide/ch-reading-results
+   Choosing an interface <INTEGRATION>
+
+.. toctree::
+   :caption: VI · Experimental investigations
+   :maxdepth: 1
+
+   users-guide/lab-coap
+   showcases/coap/doc/index
+   users-guide/lab-dtls
+   showcases/dtls/doc/index
+   users-guide/lab-mqtt
+   showcases/mqtt/doc/index
+   users-guide/lab-mqtt5
+   users-guide/lab-mqtt-sn
+   showcases/mqttsn/doc/index
+   users-guide/lab-lwm2m
+   users-guide/lab-ieee802154
+   showcases/ieee802154/doc/index
+   users-guide/lab-6lowpan
+   showcases/lowpan/doc/index
+   users-guide/lab-ble
+   users-guide/ble-study
+   users-guide/lab-lorawan
+   users-guide/lab-schc
+   users-guide/lab-tsch
+   users-guide/lab-rpl
+   users-guide/lab-sixtisch
+   users-guide/lab-thread
+   users-guide/lab-energy
+
+.. toctree::
+   :caption: VII · Designing IoT systems
+   :maxdepth: 2
 
    showcases/applications/index
    showcases/lorawan/doc/index
-   showcases/coap/doc/index
-   showcases/dtls/doc/index
-   showcases/mqtt/doc/index
-   showcases/mqttsn/doc/index
-   showcases/lowpan/doc/index
-   showcases/ieee802154/doc/index
+   users-guide/ch-design
 
 .. toctree::
-   :caption: Developer guide
-   :maxdepth: 3
+   :caption: VIII · Inside MIoT
+   :maxdepth: 1
 
-   developers-guide/conformance
    developers-guide/ch-iot-extensions
    developers-guide/ch-coap
    developers-guide/ch-dtls
    developers-guide/ch-mqtt
-   developers-guide/ch-6lowpan
    developers-guide/ch-ieee802154
+   developers-guide/ch-6lowpan
+   developers-guide/ch-recovery
+   developers-guide/ch-evidence
+   developers-guide/conformance
 
 .. toctree::
-   :caption: Migration guide
-   :maxdepth: 2
+   :caption: Appendices · Reference and migration
+   :maxdepth: 1
 
+   users-guide/glossary
+   users-guide/reproduce
    migration-guide/dtls
    migration-guide/ieee802154
 
 .. only:: api
 
-   API reference
-   -------------
+   Reference books
+   ---------------
 
-   * Find the parameters, gates and statistics of a simulated device in
-     `NED and message types <ned/index.html>`_. OMNeT++ uses the NED
-     language to describe a network and its modules.
-   * Open `C++ classes and files <cpp/index.html>`_ to trace a
-     packet from its arrival at a module to the callback that reports
-     the outcome.
+   To look up the parameters, connections or statistics of a simulated
+   device, use the `module and message reference <ned/index.html>`_.
+   To follow an incoming packet through to the method that reports
+   the outcome, use the `C++ reference <cpp/index.html>`_.
 
 `MIoT source code on GitHub <https://github.com/mgonzalezlopezudc/MIoT>`_

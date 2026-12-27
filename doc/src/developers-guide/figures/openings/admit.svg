@@ -1,38 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
-  <title id="title">A DTLS send can wait for the handshake</title>
-  <rect x="0" y="0" width="900" height="300" rx="18" fill="#fafbfd" stroke="none" stroke-width="1.6"/>
-  <rect x="16" y="16" width="264" height="268" rx="14" fill="#e6f1ff" stroke="none" stroke-width="1.6"/>
-  <text x="148" y="57" font-size="24" fill="#235aab" text-anchor="middle" font-weight="bold">Application</text>
-  <g transform="translate(148 127) scale(0.99)">
-  <image x="-50" y="-50" width="100" height="100" href="../../../../../images/miot/temperature_vl.png"/>
-  </g>
-  <rect x="34.0" y="190.0" width="228" height="42" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="148" y="217.8" font-size="20" fill="#235aab" text-anchor="middle" font-weight="bold">send()</text>
-  <text x="148" y="262" font-size="19" fill="#235aab" text-anchor="middle" font-weight="normal">Transfer ownership</text>
-  <rect x="318" y="16" width="264" height="268" rx="14" fill="#f3edff" stroke="none" stroke-width="1.6"/>
-  <text x="450" y="57" font-size="24" fill="#7049ab" text-anchor="middle" font-weight="bold">Engine</text>
-  <g transform="translate(450 127) scale(0.99)">
-  <rect x="-46" y="-46" width="78" height="50" rx="6" fill="white" stroke="#7049ab" stroke-width="2.6"/>
-  <path d="M-36 -36h46m-46 10h34" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <rect x="-36" y="-28" width="78" height="50" rx="6" fill="white" stroke="#7049ab" stroke-width="2.6"/>
-  <path d="M-26 -18h46m-46 10h34" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <rect x="-26" y="-10" width="78" height="50" rx="6" fill="white" stroke="#7049ab" stroke-width="2.6"/>
-  <path d="M-16 0h46m-46 10h34" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  </g>
-  <rect x="336.0" y="190.0" width="228" height="42" rx="9" fill="white" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="450" y="217.8" font-size="20" fill="#7049ab" text-anchor="middle" font-weight="bold">Pending data</text>
-  <text x="450" y="262" font-size="19" fill="#7049ab" text-anchor="middle" font-weight="normal">Wait for setup</text>
-  <rect x="620" y="16" width="264" height="268" rx="14" fill="#e0f6ee" stroke="none" stroke-width="1.6"/>
-  <text x="752" y="57" font-size="24" fill="#087769" text-anchor="middle" font-weight="bold">Transport</text>
-  <g transform="translate(752 127) scale(0.99)">
-  <rect x="-58" y="-36" width="116" height="76" rx="6" fill="#fff" stroke="#223a55" stroke-width="3"/>
-  <path d="M-54 -30L0 9L54 -30M-53 30L-17 -2M53 30L17 -2" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  </g>
-  <rect x="638.0" y="190.0" width="228" height="42" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="752" y="217.8" font-size="20" fill="#087769" text-anchor="middle" font-weight="bold">UDP</text>
-  <text x="752" y="262" font-size="19" fill="#087769" text-anchor="middle" font-weight="normal">Hand off a record</text>
-  <path d="M226 127H361" stroke="#5c78a7" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M372 127l-13 -7v14Z" stroke="#5c78a7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#5c78a7"/>
-  <path d="M528 127H663" stroke="#389e88" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M674 127l-13 -7v14Z" stroke="#389e88" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#389e88"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-label="A queued 775-byte packet no longer fits after the application limit falls from 778 to 770 bytes. The engine reports a packet error.">
+<title>A queued 775-byte packet no longer fits after the application limit falls from 778 to 770 bytes. The engine reports a packet error.</title>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/></marker>
+</defs>
+<rect width="900" height="340" fill="#fffaf0"/>
+<g font-family="Arial, sans-serif">
+<text x="30" y="38" font-size="20" fill="#006d68" font-weight="bold" text-anchor="start">A QUEUED SEND MEETS A SMALLER PATH LIMIT</text>
+<rect x="30" y="88" width="195" height="105" rx="12" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
+<text x="127" y="126" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Application</text>
+<text x="127" y="160" font-size="21" fill="#123847" font-weight="normal" text-anchor="middle">sample 775 B</text>
+<line x1="225" y1="140" x2="302" y2="140" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="310" y="88" width="230" height="105" rx="12" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
+<text x="425" y="126" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">DTLS engine</text>
+<text x="425" y="160" font-size="20" fill="#006d68" font-weight="normal" text-anchor="middle">owns the sample</text>
+<line x1="540" y1="140" x2="616" y2="140" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="624" y="88" width="246" height="105" rx="12" fill="#f9ead9" stroke="#a44a16" stroke-width="2"/>
+<text x="747" y="126" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Application limit</text>
+<text x="747" y="160" font-size="21" fill="#a44a16" font-weight="bold" text-anchor="middle">778 B → 770 B</text>
+<text x="30" y="245" font-size="23" fill="#a44a16" font-weight="bold" text-anchor="start">775 B no longer fits</text>
+<text x="30" y="281" font-size="20" fill="#123847" font-weight="normal" text-anchor="start">sendError identifies the packet. The association can stay open.</text>
+</g>
 </svg>

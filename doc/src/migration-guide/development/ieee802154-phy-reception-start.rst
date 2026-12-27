@@ -1,7 +1,8 @@
 Capture the clock at the first symbol
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To timestamp the first symbol, sample the clock as soon as reception
+A completed reception arrives too late to sample the clock at its first
+symbol. To timestamp that symbol, sample the clock as soon as reception
 starts. Add this callback to each :cpp:`IIeee802154PhyServiceClient`.
 Clients that don't need the timestamp can supply an empty body.
 

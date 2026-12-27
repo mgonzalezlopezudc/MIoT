@@ -2,13 +2,16 @@
 
 [Play both runs](../replay/index.html#greenhouse) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-At 5 s the controller reads 24 °C. At 9 s it reads 23 °C. Both readings
-are correct. Between them the greenhouse reaches 30 °C and the vent
-stays shut.
+The book opens with a greenhouse vent that stays shut even though its
+controller polls correctly at 5 and 9 s. The readings are 24 °C and
+23 °C, while the temperature reaches 30 °C between them. Each response
+is accurate at the instant it is sampled, yet neither tells the
+controller what happened between polls.
 
-CoAP Observe catches the two-second spike that four-second polling
-misses. It also uses fewer messages at the controller, **16** against
-**22** over the same 43 s run.
+Suppose the controller could ask once and receive each change as
+the server learned of it. Would it see the hot spell? To compare
+the traffic costs, count both directions at the controller, including
+the acknowledgements it sends.
 
 ## One temperature resource, two ways to read it
 
@@ -53,10 +56,12 @@ controller's message count.
 
 ## What changes on the wire
 
-The polling run sends 11 GETs and receives 11 responses. The Observe run
-exchanges one GET and its response, then seven notification and
-acknowledgement pairs. These counts cover the controller. The probe's seven
-writes happen in both runs.
+The polling run sends 11 GETs and receives 11 responses, for **22**
+controller messages. The Observe run exchanges one GET and its response,
+then seven notification and acknowledgement pairs, for **16**. These
+counts cover the controller over the same 43 s run. The probe's seven
+writes happen in both runs. In this 43 s trace the controller
+sees the peak and exchanges six fewer messages.
 
 When the temperature holds steady, Observe saves the controller
 repeated trips to the server. Polling gives the controller a fixed

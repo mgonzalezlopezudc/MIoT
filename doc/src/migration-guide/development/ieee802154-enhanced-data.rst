@@ -1,7 +1,8 @@
 Select version 2 for a DATA request
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Enabling enhanced frames at the interface still leaves DATA
+An interface can support enhanced frames without changing every client
+that uses it. Enabling enhanced frames at the interface still leaves DATA
 requests in legacy mode by default. To send an enhanced frame,
 also select version 2 in the copied request or packet tag.
 The supported profile uses unsecured DATA

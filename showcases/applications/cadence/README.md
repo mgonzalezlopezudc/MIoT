@@ -2,16 +2,18 @@
 
 [Play both runs](../replay/index.html#cadence) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-At 7.12 s both bike computers have just heard about the rider's tenth
-crank revolution. One shows **100 rpm** and the other **120 rpm**.
-Both received every reading sampled before the end of the run. Why do
-they disagree?
+A bike computer needs a cadence, measured in crank revolutions per
+minute (rpm). The sensor sends a running revolution count and the time
+of the **last completed revolution** over Bluetooth Low Energy (BLE).
+The computer compares successive reports and calculates the average
+rate across those turns. Its first report establishes the baseline.
 
-The rider pedals at 80 revolutions per minute (rpm), accelerates to 120 rpm
-at 5.25 s and returns to 80 rpm at 7.25 s. The sensor reports a running
-count and the time of the **last completed revolution**. The computer
-calculates the average over the turns since the previous report. The first
-report only establishes a baseline.
+Now imagine a two-second sprint from 80 to 120 rpm. A report spanning
+both ordinary pedalling and the sprint will average them together. A
+shorter reporting window can fit inside the sprint and reveal the peak.
+The two computers here receive every reading sampled before the run
+ends, yet at 7.12 s one shows **100 rpm** and the other **120 rpm**.
+The rider accelerates at 5.25 s and returns to 80 rpm at 7.25 s.
 
 ![The three-second window starts at turn 5 before the sprint. The one-second window starts at turn 8 during the sprint. Both end at turn 10.](turns.svg)
 
@@ -20,18 +22,26 @@ report only establishes a baseline.
 | EveryThreeSeconds | 5 at 3.75 s | 5 turns in 3 s → 100 rpm | 5 |
 | EverySecond | 8 at 5.75 s | 2 turns in 1 s → 120 rpm | 14 |
 
-Choose **Key moment**, then **Timing**. Both computers receive turn 10 at
-the same time. Only the faster reporting window fits completely inside the
-sprint. Step past 7.25 s to see how long the old reading stays on screen.
-The pedal animation interpolates between the recorded revolutions.
+For the three-second window, five turns in three seconds give
+5 × 60 / 3 = 100 rpm. For the one-second window, two turns give
+2 × 60 / 1 = 120 rpm. Choose **Key moment**, then **Timing**, and
+check turn 10 in both runs. The faster window fits inside the sprint.
+Step past 7.25 s to see how long the last calculated value remains on
+screen. The pedal animation interpolates between recorded revolutions.
 
 ## How the computer subscribes
 
-The crank sensor advertises its presence. The computer connects and
-uses the Generic Attribute Profile (GATT) to find the measurement and
-enable automatic updates. In `EverySecond`, stop before event **276**.
-In Qtenv's **Message/Packet Traffic** view, follow the arrows in
-**Relevant Hops**. Each row is a radio transmission.
+The sensor first advertises its presence and the computer initiates a
+connection. The Generic Attribute Profile (GATT) organizes the sensor
+value as a characteristic identified by a handle. The computer discovers
+that handle and writes the associated configuration descriptor to
+enable notifications. Once enabled, the sensor can send new values at
+connection events without an application read for each sample.
+
+In `EverySecond`, stop before event **276**. In Qtenv's
+**Message/Packet Traffic** view, follow **Relevant Hops** from
+advertisement through discovery and the write. Each row is a radio
+transmission.
 
 ![Qtenv packet traffic from the initial advertisement through the write response. The final four rows are selected.](../replay/packets/ble-subscribe.png)
 
@@ -43,11 +53,11 @@ In Qtenv's **Message/Packet Traffic** view, follow the arrows in
 | 175 and 212 | Descriptor discovery | Handle 4 controls notifications. |
 | 233 and 270 | Write request and response | Enable notifications and receive confirmation. |
 
-Why are there other rows between the requests and responses? Each
-connection event starts with the computer transmitting. The sensor
-can reply with an empty packet while its host prepares the response.
-For example, the 10-byte frames at 244 and 262 carry no application
-data. The 15-byte frame at 270 delivers the write response.
+The computer begins each connection event. While the sensor host
+prepares a response, the radios can still exchange empty packets. The
+10-byte frames at events 244 and 262 carry no application data. The
+15-byte frame at 270 carries the write response. Radio activity between
+a request and a response therefore does not imply another measurement.
 
 Switch to **Log** and filter for `BLE att-rx|BLE cccd` with **Regular
 expression** enabled. These are the Attribute Protocol (ATT) messages
@@ -63,9 +73,11 @@ the opcode in the write request.
 
 ## How ten turns become 120 rpm
 
-Continue to just before event **6164**. Filter for `Bike computer` to
-compare the two readings delivered at 6.013560 s and 7.003560 s. The
-crank count rises from 8 to 10, but the timestamp gets smaller.
+The rate calculation uses the sensor's event clock. A fixed-width
+clock eventually wraps to zero, so a later report can contain a smaller
+timestamp. Continue to just before event **6164** and filter for
+`Bike computer`. The readings delivered at 6.013560 s and 7.003560 s
+show the count rising from 8 to 10 while the timestamp wraps.
 
 ![Qtenv records turn 8 with 65,280 ticks at event 5299 and turn 10 with 768 ticks at event 6163.](../replay/packets/ble-turns.png)
 
@@ -85,9 +97,11 @@ measurement in the [Bluetooth SIG Cycling Speed and Cadence Service,
 The 16-bit clock wraps every 64 seconds. Starting the sensor clock at
 58 s makes a wrap visible during this short ride. The previous report
 carried 65,280 ticks. Count 256 ticks to the wrap, then another 768.
-That gives exactly one second for two revolutions. The notifications arrived
-only 0.990 s apart. Using that interval would give about 121.2 rpm
-because each report waited a different time for a connection event.
+That gives exactly one second for two revolutions and predicts 120 rpm.
+The notifications arrived only 0.990 s apart. Their delivery spacing
+would give about 121.2 rpm because each report waited a different time
+for a connection event. The event timestamps preserve the interval
+between turns across that variable transport delay.
 
 [![Qtenv shows ten crank turns and a 120 rpm display. The log shows the received notification at event 6163.](../replay/packets/cadence.png)](../replay/packets/cadence.png)
 

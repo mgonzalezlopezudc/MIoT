@@ -1,8 +1,9 @@
 Did a beacon actually arrive?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A successful SYNC confirmation tells you that the local tracker
-is running. Wait for a beacon to arrive before using its schedule.
+A beacon announces timing information for a PAN. A device tracking
+beacons needs an actual reception to anchor that timing. A successful
+SYNC confirmation tells you that the local tracker is running. Wait for a beacon to arrive before using its schedule.
 
 Add :cpp:`submitSync()` to the management provider and
 :cpp:`handleSyncConfirm()` to the client. Once tracking starts, the

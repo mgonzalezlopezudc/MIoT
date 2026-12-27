@@ -1,15 +1,32 @@
 IEEE 802.15.4 services and the radio
 ====================================
 
-.. figure:: figures/openings/service.svg
-   :alt: A DATA request transfers ownership on admission. The MAC confirms the outcome later.
+.. figure:: figures/landscapes/dev-ieee802154.webp
+   :figclass: chapter-scene
+   :alt: A field engineer checks the radio at a marsh station across the water from a sensor.
    :align: center
    :width: 100%
+
+   **At the marsh station.** The sensor reports a failed transmission.
+   Could the reading already be here?
+
+IEEE 802.15.4 defines a radio link often used by constrained devices.
+Its medium access control (MAC) layer accepts frames from a client and
+arranges access to the shared channel. These steps take time, so a call
+to the MAC cannot by itself prove that the peer received a frame.
 
 The MAC returns ``ACCEPTED``. The application has handed over
 its packet, but the coordinator may still have received nothing.
 If the application starts its poll timer now, the clock will run
 while the packet waits for the channel.
+
+.. figure:: figures/openings/service.svg
+   :alt: A client submits DATA to its MAC. Acceptance transfers ownership, confirmation comes later, and the peer may receive data even if an acknowledgement is lost.
+   :align: center
+   :width: 100%
+
+   Admission transfers the packet. Confirmation and peer reception are
+   separate observations.
 
 In :ned:`ManagedPan` the device starts that timer when the MAC
 confirms the DATA request. Trace the two-byte exchange before
@@ -25,6 +42,8 @@ immediate return value. A **confirmation** reports the eventual
 outcome to the initiator. An **indication** tells the client of the
 other MAC about incoming data. If the acknowledgement gets lost on the way back,
 the receiver can have the data even as the sender reports a failure.
+Consequently, a retry policy must tolerate a possible duplicate at the
+receiver. A sender-side failure can therefore accompany delivery.
 
 .. figure:: figures/dev-mac.svg
    :align: center
@@ -46,11 +65,11 @@ hands the packet to the provider.
        delete packet;
    accepted(admission);
 
-The example treats refusal as an error and deletes the packet it
-still owns. An application that intends to try again could retain
-it on refusal. On acceptance the MAC owns the packet. Retain the
-request ID and any application metadata needed by the confirmation
-handler separately.
+On refusal, this example treats the outcome as an error and deletes the
+packet it still owns. A client planning another attempt could retain it
+instead. Acceptance transfers ownership to the MAC, so the client must
+keep the request ID and any metadata needed by its confirmation handler
+separately from the packet.
 
 The service can call the client before the submission returns.
 Install any pending state before calling the provider and remove it
@@ -96,10 +115,10 @@ Trace a reply
    after the grants and leaves on receiving the reply. In either
    configuration :cpp:`handleDisassociateConfirm()` completes the cycle.
 
-Inspect ``confirmedMsdus`` on the sender and ``receivedMsdus`` on
-the receiver. For an unacknowledged transmission in ``Enhanced``
-the sender lacks a link acknowledgement even if its own transmission
-completed.
+Compare ``confirmedMsdus`` on the sender with ``receivedMsdus`` on the
+receiver. These counters describe different observations. For an
+unacknowledged transmission in ``Enhanced``, the sender has no link
+acknowledgement even when its own transmission completed.
 
 To instrument a cycle, record the DATA confirmation time and the
 next poll submission on the device. The example schedules its timer
@@ -129,4 +148,6 @@ the decoded addresses, PAN and frame profile before creating
 :msg:`LowpanAddressInd`. To diagnose a missing datagram, continue at
 :doc:`ch-6lowpan`. Use ``tests/module/Ieee802154ReceiveMetadata.test``
 when changing the receive boundary. For custom clients or providers,
-see :doc:`/migration-guide/ieee802154`.
+see :doc:`/migration-guide/ieee802154`. The next chapter follows
+the IPv6 datagram through the adaptation layer, including the case
+where one datagram needs several MAC frames.

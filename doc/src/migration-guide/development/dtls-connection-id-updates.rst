@@ -1,7 +1,9 @@
 Obtain a spare connection ID
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Enable :par:`connectionIdEnabled`. The receive capacity
+A connection ID lets a peer identify an association independently of
+the UDP address and port. Spare IDs give the engine alternatives for
+a later change. Enable :par:`connectionIdEnabled`. The receive capacity
 :par:`maxReceiveConnectionIds` accepts one to four IDs and defaults
 to four. Add three operations to a custom engine. :cpp:`DtlsSocket`
 forwards each call.

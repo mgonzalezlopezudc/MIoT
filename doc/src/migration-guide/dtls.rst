@@ -1,7 +1,18 @@
 Updating a DTLS application
 ===========================
 
-A source queues a 775-byte sample. The client moves to a new path and
+.. figure:: figures/landscapes/migration-dtls.webp
+   :figclass: chapter-scene
+   :alt: A researcher on a boat watches two shore stations across a narrow channel.
+   :align: center
+   :width: 100%
+
+   **Between headlands.** The boat changes its route to the server.
+   What should the application check before sending the next sample?
+
+A migration must preserve both the lifetime of an association and the
+lifetime of each packet submitted to it. Consider an application whose
+source queues a 775-byte sample. The client moves to a new path and
 the application limit falls to 770 bytes. The sample can fail while
 the association stays open. Which part of the application should
 handle the failure?
@@ -24,6 +35,10 @@ disabled. For a first application, start with :doc:`/developers-guide/ch-dtls`.
 Choose the handshake and the delivery policy
 --------------------------------------------
 
+A version choice determines the available handshake and record behavior.
+Resumption and early data then add distinct decisions about what a new
+association may reuse and when the application may act.
+
 .. include:: development/dtls-extension-profiles.rst
 
 .. include:: development/dtls-session-resumption.rst
@@ -34,6 +49,10 @@ Choose the handshake and the delivery policy
 
 Move an established association
 -------------------------------
+
+A stable association handle can survive a path change, but the engine
+needs suitable connection IDs and a validated path. Once the move is
+complete, the application must also respect the current datagram limit.
 
 .. include:: development/dtls-connection-id-updates.rst
 

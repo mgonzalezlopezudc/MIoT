@@ -1,19 +1,23 @@
 Application showcases
 =====================
 
-At 2.651 s, half the stadium has turned pink. In the arena beside
-it, all 24 wristbands are still blue. Both audiences received the
-same cues. Why is one still waiting?
+At 5 s a greenhouse controller reads 24 °C. At 9 s it reads 23 °C.
+Between those polls the temperature reaches 30 °C and the vent stays
+shut. Both readings are correct. Their timing leaves the controller
+unaware of the peak.
 
-`Open the interactive gallery <replay/index.html>`_, start the
-stadium replay and choose **Key moment**. Count the 12 pink
-wristbands on the left. Open **Event record** and jump to a later
-delivery. On the left each wristband changes colour when its cue
-arrives. On the right each waits for the scheduled beat.
+Start with the :doc:`greenhouse <greenhouse/README>` and ask what a
+sensor must report, when it must report it, and how the controller can
+act on the information. The other twelve experiments carry those
+questions into moving devices, shared radio links, interrupted
+connections and scheduled actions. Each compares two recorded MIoT
+runs. The `interactive gallery <replay/index.html>`_ works offline, and
+the `90-second tour <replay/tour.mp4>`_ introduces its controls.
 
-The gallery works offline. Each of the 13 experiments pairs two
-recorded MIoT runs. Follow a fire alarm to a gateway, race a sorting
-decision against a moving package or `watch the 90-second tour <replay/tour.mp4>`_.
+Choose **Key moment** in a replay to align its runs at the same instant.
+The event record connects the visible result to individual deliveries.
+In the greenhouse, follow the hot reading at 6.1 s to the controller
+and then to the vent.
 
 The clock beside the playback controls shows simulation time. The coloured ticks
 mark selected events in each run. **Previous event** and **Next event**
@@ -40,6 +44,15 @@ Which one opens the vent? Follow **Relevant Hops** to the controller
 and match message ID 33524 to its acknowledgment. **Sending Time** gives
 the start of each hop in seconds. Use the replay's event record to find
 when the reading reached the application.
+
+.. figure:: vent-timing.svg
+   :alt: The server confirms write 15430 to the probe. Notification 33524 goes to the controller, which opens the vent on receipt.
+   :width: 100%
+
+   Pair arrows by message ID. The response on the left tells the
+   probe that its write succeeded. Only the notification on the
+   right carries the hot reading to the controller. The two sides
+   can be active at the same time.
 
 To inspect this exchange yourself, build MIoT and run the following
 commands from the project root.
@@ -111,25 +124,66 @@ event by direction, time and contents. For example, the scale starts
 sending at 25.123384 s. The machine acts at 25.123536 s, when all
 19 bytes have arrived.
 
-Choose an experiment
---------------------
+Choose the next question
+------------------------
+
+When does a reading become useful?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The greenhouse shows a peak between polls. The river gauge asks how
+sampling affects warning time, and the parking sign asks how stale
+occupancy changes a driver's decision. The bike and scale extend the
+question to Bluetooth measurements and control.
 
 .. toctree::
    :maxdepth: 1
 
-   stadium/README
-   fire/README
-   port/README
-   conveyor/README
    greenhouse/README
-   drone/README
-   blackout/README
-   firmware/README
    river/README
    parking/README
    cadence/README
    espresso/README
+
+Can messages reach the receiver in time?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A moving bag has a short discovery window. A drone has a limited
+contact with each sensor. Fire sensors must share a channel, while a
+conveyor reply must arrive before a package reaches the diverter.
+
+.. toctree::
+   :maxdepth: 1
+
    baggage/README
+   drone/README
+   fire/README
+   conveyor/README
+
+What happens when communication stops?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The refrigerated container needs a temperature reported during an
+outage. Streetlight monitoring asks how quickly a lost connection can
+be detected.
+
+.. toctree::
+   :maxdepth: 1
+
+   port/README
+   blackout/README
+
+How should a transfer or action be scheduled?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Firmware blocks trade request overhead against fragmentation. Stadium
+wristbands receive the same cues at different times and use a scheduled
+beat to act together.
+
+.. toctree::
+   :maxdepth: 1
+
+   firmware/README
+   stadium/README
 
 Reproduce the measurements
 --------------------------

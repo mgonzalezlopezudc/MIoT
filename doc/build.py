@@ -48,9 +48,12 @@ def stage_manual(source):
             (source / figure.relative_to(DOC / "src")).write_text(embed_icons(figure))
     conformance.render(source / "developers-guide/qualification.html")
     # Keep downloads in sync with the inputs the launcher actually reads.
+    # Standalone example notes are appendix downloads, excluded from the toctree in conf.py.
     for folder in ("examples", "showcases"):
-        shutil.copytree(ROOT / folder, source / folder,
-                        ignore=shutil.ignore_patterns("results", "__pycache__", "*.md"))
+        ignored = ["out", "results", "__pycache__"]
+        if folder == "showcases":
+            ignored.append("*.md")
+        shutil.copytree(ROOT / folder, source / folder, ignore=shutil.ignore_patterns(*ignored))
     for figure in (ROOT / "showcases").glob("*/doc/*.svg"):
         (source / figure.relative_to(ROOT)).write_text(embed_icons(figure))
     # MyST treats relative file links as downloads. The browser needs to open

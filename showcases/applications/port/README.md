@@ -2,13 +2,15 @@
 
 [Play both runs](../replay/index.html#port) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-The monitor comes back online and shows 4.1 °C. The container has
-cooled down. Did it get too warm while the connection was down?
+A refrigerated container keeps reporting while its shore-side monitor
+is offline. The monitor returns to a reading of 4.1 °C. That tells an
+operator the latest reported state, but it leaves open what happened
+during the outage.
 
-Both runs recover the latest temperature. Only the persistent MQTT
-session also delivers the **12.0 °C** reading that might prompt an
-investigation. Look for two publications in a single TCP segment
-when the monitor reconnects.
+The container reported 12.0 °C while the monitor was away. In one
+run the monitor starts a new subscription. In the other it resumes
+its old one. Which broker record would you look for to decide whether
+the operator will ever see the 12.0 °C reading?
 
 ## How the readings reach the monitor
 
@@ -70,8 +72,9 @@ then 12.0 °C during the outage, then 4.1 °C before the monitor returns.
 | Latest | 2 | No |
 | Persistent | 3 | Yes |
 
-To recover the spike, the monitor needed a subscription before the
-outage and a QoS level eligible for queueing. The broker had to keep
+Both monitors recover the 4.1 °C reading. Only the persistent session
+also delivers the 12.0 °C spike. To recover it, the monitor needed a
+subscription before the outage and a QoS level eligible for queueing. The broker had to keep
 that session and its messages. For a durable temperature history,
 archive the readings separately.
 

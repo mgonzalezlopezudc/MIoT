@@ -1,14 +1,30 @@
 Fragmentation and reassembly
 ============================
 
-.. figure:: figures/openings/offset.svg
-   :alt: The first range covers 96 bytes. Offset 12 starts the remaining 16 bytes.
+.. figure:: figures/landscapes/dev-6lowpan.webp
+   :figclass: chapter-scene
+   :alt: An engineer fits two unequal strips together beside a receiver above the river.
    :align: center
    :width: 100%
+
+   **At the river station.** The receiver has two pieces of one
+   packet. How does it know where the second piece begins?
+
+6LoWPAN adapts IPv6 to links with small frames. It can compress headers
+and split a datagram into fragments, which the receiver must put back
+together before delivering the IPv6 packet.
 
 A sender has room for 104 bytes. The first fragment covers only
 96 bytes of the packet, and the next carries offset 12. Which of
 these numbers belongs in the reassembly buffer?
+
+.. figure:: figures/openings/offset.svg
+   :alt: A 112-byte datagram is split into bytes 0 through 95 and bytes 96 through 111. Wire offset 12 corresponds to byte 96.
+   :align: center
+   :width: 100%
+
+   The offset counts eight-byte units in the original datagram. The link
+   payload budget also has to accommodate the fragment header.
 
 Place the next 16 bytes at **byte 96**. The offset on the wire
 counts groups of eight. The 104-byte limit tells the sender how
@@ -88,12 +104,13 @@ save its own copy.
 
 In ``Expired``, node 0 issues 13 fragments and node 1 receives
 none. All 13 exceed their 3 ms lifetime. Check the counters in
-:doc:`/users-guide/ch-6lowpan` before diagnosing a radio loss.
+:doc:`/users-guide/lab-6lowpan` before diagnosing a radio loss.
 
-The adaptation layer emits ``fragmentSent`` before the lower layer
-decides whether it can send. A successful unicast result indicates
-a matching link acknowledgement. For broadcast the result describes
-local transmission. To check IP delivery, look at the receiver.
+The adaptation layer emits ``fragmentSent`` when it hands a fragment
+down, before the lower layer decides whether it can send. A successful
+unicast result indicates a matching link acknowledgement. A broadcast
+result describes local transmission. Inspect the receiver to determine
+whether the reconstructed IPv6 packet reached it.
 
 Reconstruct the IPv6 datagram
 -----------------------------
@@ -104,8 +121,11 @@ inserting the range. For later fragments it multiplies the offset
 by eight.
 
 :cpp:`LowpanReassemblyTable::Key` combines interface, both PAN IDs,
-source, destination, size and tag. Two neighbors can use the same
-tag. Including the addresses keeps their data apart. At admission
+source, destination, size and tag. The tag alone cannot identify a
+datagram because two neighbors can choose the same value. The addresses
+keep their data apart. For example, two
+fragments with equal size and tag but different sources belong to
+different contexts. Neither should complete the other's datagram. At admission
 the table reserves the entire datagram size against the byte limit.
 
 .. figure:: figures/ranges.svg
@@ -148,3 +168,7 @@ For a change to the calculation start with
 ``tests/module/LowpanCompressionBudget.test`` varies the space for
 the first encoded header and checks the reconstructed data. Its
 small budgets isolate the adaptation layer from radio timing.
+
+An accepted datagram can still disappear on the next hop. In
+:doc:`ch-recovery` we'll follow a numbered reading across two radio
+links and see how a monitor decides when a route has recovered.

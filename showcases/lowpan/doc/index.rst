@@ -1,18 +1,17 @@
 Can one ping fit in a frame?
 ============================
 
-The ping application gets a reply in both runs. In one of them
-the sender records **zero fragments**. How many times did the radio
-send the request?
+A radio frame has a finite byte budget. An IPv6 ping may fit after
+its headers are compressed, while the same ping with a full header
+needs multiple frames. What should the sender's counters show in
+each case?
 
-A ping sends an IPv6 echo request and waits for a reply. Each
-travels in one or more radio **frames**. The 6LoWPAN layer can
-shorten the headers. If the packet still won't fit, it splits the
-packet into **fragments**, each carried in its own frame.
-
-Keep the ping size fixed and change only the header encoding.
-Count successful data frames alongside fragments, then compare
-the round-trip times.
+A ping sends an IPv6 echo request and waits for a reply. 6LoWPAN can
+shorten the headers by omitting fields the receiver can reconstruct.
+If the result still exceeds the frame budget, it splits the datagram
+into **fragments** carried in separate frames. This experiment holds
+the ping size fixed and changes header encoding, so the byte budget
+gives a prediction to check against frame and reassembly counts.
 
 How the nodes interact
 ----------------------
@@ -55,10 +54,12 @@ Results
 One frame or two?
 ~~~~~~~~~~~~~~~~~
 
-At ``node[0].wlan[0].lowpan`` compare ``fragmentSent:count`` with
-``nativeFrameTransmissionSucceeded:count``. A datagram that fits
-on its own goes straight to the link. At the receiver, only a packet
-that had to be split contributes a completed reassembly.
+The compressed request fits in one frame, so expect one successful
+data frame and zero fragments. The full header exceeds the budget, so
+expect two fragments and a completed reassembly at the receiver.
+Compare ``fragmentSent:count`` and
+``nativeFrameTransmissionSucceeded:count`` at
+``node[0].wlan[0].lowpan`` to test the first part of that prediction.
 
 .. list-table:: One request and one reply in 500 ms, run 0
    :header-rows: 1
@@ -79,16 +80,17 @@ that had to be split contributes a completed reassembly.
      - 1
      - 19.872
 
-In ``Compressed`` the receiver reconstructs omitted IPv6 fields.
-The request fits in a single frame and never enters the fragmentation
-path. In ``FullHeader`` the first fragment needs four bytes for its
-fragment header and one for the dispatch. Of the 99 bytes left, the
-sender uses 96 so that the next offset is a multiple of eight. The
-second fragment carries the last 16 bytes.
+The counts match the budget. In ``Compressed`` the receiver
+reconstructs omitted IPv6 fields from the one frame. In ``FullHeader``
+the first fragment needs four bytes for its fragment header and one
+for the dispatch. Of the 99 bytes left, the sender uses 96 so that
+the next offset is a multiple of eight. The second fragment carries
+the last 16 bytes, completing the original 112-byte datagram.
 
-The return trip uses the same number of frames. The round-trip times
-include channel access and both directions, so do not use their
-difference as a fixed cost per extra frame.
+The return trip uses the same number of frames. The measured
+round-trip times include channel access and both directions. Their
+difference describes these runs, including their particular waits for
+the channel.
 
 Run the experiment
 ------------------
@@ -111,7 +113,7 @@ Read the round-trip time in the ping output. Use the
 :download:`showcase configuration <../omnetpp.ini>` with the
 :download:`echo example </examples/lowpan/omnetpp.ini>` and its
 :download:`link parameters </examples/lowpan/link.inc>`. For a packet
-that needs fragmentation in both runs, see :doc:`/users-guide/ch-6lowpan`.
+that needs fragmentation in both runs, see :doc:`/users-guide/lab-6lowpan`.
 
 Find the boundary
 -----------------

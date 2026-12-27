@@ -1,14 +1,29 @@
 Following an MQTT publication
 =============================
 
-.. figure:: figures/openings/forward.svg
-   :alt: The broker routes a publication to a persistent session. Its queued value reaches the subscriber on reconnect.
+.. figure:: figures/landscapes/dev-mqtt.webp
+   :figclass: chapter-scene
+   :alt: A technician checks a receiver beside a dark display on a citrus packing line.
    :align: center
    :width: 100%
+
+   **Behind the packing line.** The display goes offline while the
+   sensor keeps publishing. Who keeps the readings for its return?
+
+MQTT is a publish/subscribe protocol. Publishers name a topic, while
+subscribers express interest in topics through filters. The broker matches
+the two and delivers a separate copy to each eligible subscriber.
 
 The broker has accepted the reading ``24.0`` while the display
 is offline. Where can you find that value after the subscriber's
 socket has disappeared?
+
+.. figure:: figures/openings/forward.svg
+   :alt: The broker queues an eligible publication containing 24.0 in an offline subscriber’s persistent session.
+   :align: center
+   :width: 100%
+
+   The broker can send the queued copy when the subscriber reconnects.
 
 Look up the display by its client identifier. If the broker kept
 the session, the subscription can still match and the reading can
@@ -64,27 +79,29 @@ The NED statistics count the handoffs and sum their payload bytes.
 Keep a session across a disconnect
 ----------------------------------
 
-The broker looks up a session by client identifier. In the
-:doc:`reconnect experiment </showcases/mqtt/doc/index>`,
+In the :doc:`reconnect experiment </showcases/mqtt/doc/index>`, the
+broker uses the client identifier to find the subscriber's session.
 :cpp:`closeConnection()` removes a clean session. A persistent session
-keeps the subscription. :cpp:`route()` matches the next publication
-against that subscription and can enqueue the value while the client
-is offline.
+keeps its subscription. When a later publication arrives, :cpp:`route()`
+can match that subscription and enqueue an eligible copy for the offline
+client. Reconnection gives the broker an opportunity to send the copy.
 
 For the second reading, inspect ``granted`` and ``recipient`` in
 :cpp:`route()`. A value of −1 for ``granted`` means no filter matched.
 Otherwise the broker uses the smaller of the publication QoS and
 the highest matching grant. When ``recipient`` is null, only a
-positive outgoing QoS qualifies for queueing. The copy starts with
+positive outgoing QoS qualifies for queueing. For example, a QoS 2 publication matched by a QoS 1 grant goes out
+at QoS 1. An offline persistent recipient can queue it. A QoS 0 copy
+would not qualify for that offline queue. The copy starts with
 a cleared packet identifier, duplicate flag and retain flag. The
 broker keeps retained values in a separate map indexed by topic.
 
-Each :cpp:`MqttSession` keeps pending publications and the outgoing
-exchanges awaiting acknowledgement. :cpp:`flush()` assigns an available
-identifier for QoS 1 or 2. :cpp:`retry()` replays incomplete exchanges
-in order. A resumed client can also have an interrupted subscription
-change. When the broker has lost the session the client must restore
-its desired subscriptions.
+Each :cpp:`MqttSession` stores pending publications and outgoing
+exchanges awaiting acknowledgement. :cpp:`flush()` gives a QoS 1 or 2
+exchange an available identifier, and :cpp:`retry()` replays incomplete
+exchanges in order. A disconnect can also interrupt a subscription
+change. If the broker has lost the session, the client must restore its
+desired subscriptions before future publications can match them.
 
 .. figure:: figures/qos2.svg
    :align: center
@@ -130,8 +147,8 @@ feedback ambiguous if a number changes meaning.
 
 For encoding changes, compare ``tests/module/mqtt_serializer.test``
 and ``tests/module/mqttsn_serializer.test``. To change only the arrival
-pattern, edit the XML workloads described in :doc:`/users-guide/ch-mqtt`
-and :doc:`/users-guide/ch-mqtt-sn`.
+pattern, edit the XML workloads described in :doc:`/users-guide/lab-mqtt`
+and :doc:`/users-guide/lab-mqtt-sn`.
 
 Exercise the parser separately from the broker
 ----------------------------------------------
@@ -141,3 +158,7 @@ Use ``tests/module/mqtt_framing.test`` for TCP boundaries and
 gateway, check a stop during an outstanding sensor exchange as well.
 A retry after a normal restart and a fresh session after a crash
 exercise different paths in :cpp:`MqttSnClient`.
+
+The gateway example crosses a radio link as well as an application
+boundary. The next chapter follows that link, where acceptance by the
+MAC and reception by another node are also separate events.

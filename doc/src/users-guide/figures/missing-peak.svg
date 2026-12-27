@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="346" viewBox="0 0 900 346" role="img" aria-labelledby="title">
+  <title id="title">Which device still knows about the peak?</title>
+  <rect width="900" height="346" fill="#fffaf0"/>
+  <defs>
+    <g id="peak"><path d="M-78 15H-22V-17H25V20H78" fill="none" stroke="#006d68" stroke-width="5"/><circle cy="-17" r="6" fill="#006d68"/></g>
+    <g id="gap" stroke="#a44a16" stroke-width="4"><path d="M-78 15H-47M47 20H78M-11 -11L11 11M-11 11L11 -11"/></g>
+  </defs>
+  <g fill="#123847" font-family="DejaVu Sans,sans-serif" font-size="20">
+    <text x="26" y="40" font-weight="bold">What went wrong?</text>
+    <g text-anchor="middle" font-weight="bold">
+      <text x="352" y="40">Probe</text><text x="557" y="40">Controller</text><text x="771" y="40">Office log</text>
+    </g>
+    <path d="M25 57H875M25 134H875M25 211H875M25 288H875" stroke="#cbcdbf"/>
+    <text x="26" y="103">No sample</text><text x="26" y="180">Late poll</text><text x="26" y="257">Office offline</text>
+    <use href="#gap" x="352" y="95"/><use href="#gap" x="557" y="95"/><use href="#gap" x="771" y="95"/>
+    <use href="#peak" x="352" y="172"/><use href="#gap" x="557" y="172"/><use href="#gap" x="771" y="172"/>
+    <use href="#peak" x="352" y="249"/><use href="#peak" x="557" y="249"/><use href="#gap" x="771" y="249"/>
+    <text x="26" y="325" fill="#006d68">Step · the device saw the peak</text><text x="452" y="325" fill="#a44a16">Cross · the peak is missing</text>
+  </g>
+</svg>

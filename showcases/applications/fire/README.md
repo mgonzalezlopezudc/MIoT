@@ -2,13 +2,15 @@
 
 [Play both runs](../replay/index.html#fire) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Four sensors spot the fire at the same instant. Should they all send
-their alarms straight away? Repeat that decision across three rows of
-sensors and the gateway maps **3 of 12 alarms** at seed 0.
+Four sensors spot a fire at the same instant and share one radio
+channel. Each UDP alarm needs two IEEE 802.15.4 frames, so the gateway
+needs both fragments before it can deliver the alarm to the map. A
+frame lost to contention can therefore prevent a complete alarm.
 
-Space the reports in each row 50 ms apart and the gateway maps
-**12 of 12**. Both runs use the same IEEE 802.15.4 radio settings.
-Only the time each alarm first competes for the channel changes.
+Would you deliberately delay a fire alarm? Suppose the last of the
+four sensors waits 150 ms. It gives the others a chance to finish,
+but spends part of its own warning time. Count the complete alarms
+that reach the map under each policy.
 
 ## How an alarm reaches the gateway
 
@@ -58,6 +60,12 @@ detection. At the first tick, the first sensor transmits both fragments and
 the sink receives the alarm at about 2.009 s. The second sensor starts at
 2.050 s, after that exchange has ended. The last sensor waits 150 ms
 before it even tries to send. That delay reduces overlap in this workload.
+
+At seed 0, simultaneous attempts produce **3 of 12** mapped alarms.
+Staggering them produces **12 of 12**. This result is consistent with
+reduced overlap under the configured retry budget, though it does not
+measure every possible loss cause or guarantee the same outcome for
+another seed or topology.
 
 The fire front is a straight line advancing through equally spaced rows. The
 replay compares those prescribed threshold crossings with the alarms

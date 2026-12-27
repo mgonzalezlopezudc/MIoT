@@ -1,16 +1,14 @@
 Which readings survive a disconnect?
 ====================================
 
-At 2 s the factory display goes offline. While it's down the
-sensor publishes a new temperature and gets an acknowledgement.
-At 4 s the display reconnects. Can it get the reading without
-asking the sensor to send it again?
+At 2 s a factory display goes offline. A sensor publishes a temperature
+during the outage and receives an acknowledgement from the MQTT broker.
+When the display reconnects at 4 s, can it receive that reading?
 
-The MQTT broker forwards a publication when its topic matches
-a subscription. One flag in the display's connection request
-determines whether the broker keeps that subscription during
-the two-second outage. Watch the broker when the reading arrives,
-then count deliveries at the display after restart.
+Look first at the subscription. If the broker discards it on
+disconnect, who would the broker queue a new reading for? If it
+survives, a QoS 1 publication can wait for the display. Count how
+many readings the display should receive under each policy.
 
 How the nodes interact
 ----------------------
@@ -44,6 +42,28 @@ In ``KeepSession`` the subscriber returns with the same identifier and
 
    Two runs with the same outage. The shaded interval shows when the
    subscriber is stopped. Times for the readings are approximate.
+
+Run the experiment
+------------------
+
+Start at the MIoT root with the environment active.
+
+.. code-block:: bash
+
+   cd showcases/mqtt
+   out=$(mktemp -d)
+   for c in CleanSession KeepSession; do
+       miot --release -u Cmdenv -c "$c" -r 0 --result-dir="$out"
+   done
+   opp_scavetool query -l -T s -f 'module =~ "**.subscriber.app[*]"' "$out"/*.sca
+
+Read ``deliveredMessages:count`` and ``deliveredBytes:sum``. Both
+runs should deliver the first four-byte reading before the outage.
+The persistent run should deliver one additional four-byte reading
+after reconnection.
+
+The :download:`showcase configuration <../omnetpp.ini>` inherits the
+outage from :download:`PersistentReconnect </examples/mqtt/omnetpp.ini>`.
 
 Results
 -------
@@ -81,27 +101,7 @@ Neither publication sets the retain flag. A retained value is available
 to a **new** subscription. The queue here belongs to the **returning**
 subscriber. This comparison assumes the broker keeps running throughout.
 
-Run the experiment
-------------------
 
-Start at the MIoT root with the environment active.
-
-.. code-block:: bash
-
-   cd showcases/mqtt
-   out=$(mktemp -d)
-   for c in CleanSession KeepSession; do
-       miot --release -u Cmdenv -c "$c" -r 0 --result-dir="$out"
-   done
-   opp_scavetool query -l -T s -f 'module =~ "**.subscriber.app[*]"' "$out"/*.sca
-
-Read ``deliveredMessages:count`` and ``deliveredBytes:sum``.
-
-The :download:`showcase configuration <../omnetpp.ini>` inherits the
-outage from :download:`PersistentReconnect </examples/mqtt/omnetpp.ini>`.
-
-Now compare ``Retained`` in the :doc:`MQTT guide </users-guide/ch-mqtt>`.
-There the subscriber arrives for the first time after the publication.
-The publisher asked the broker to store the latest value under
-the topic, so even a first-time subscriber can receive it. In this
-experiment, look for a queue belonging to a particular subscriber.
+Compare ``Retained`` in the :doc:`MQTT guide </users-guide/lab-mqtt>`.
+There a first-time subscriber can receive the latest value stored under
+the topic. Here the queue belongs to the returning subscriber.

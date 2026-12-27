@@ -1,13 +1,110 @@
 # MIoT – Internet of Things Simulator
 
-At 1 s a controller asks for the temperature. The answer takes
-83.904 ms. At 3 s it asks the same sensor again and gets the same
-temperature in 7.904 ms. Where did the extra 76 ms go?
+A greenhouse vent stays shut through a hot spell. Did the network lose
+a packet, or did the controller never ask for the temperature while it
+was high? The [book](https://mgonzalezlopezudc.github.io/MIoT/) starts
+with this puzzle and follows a reading from the probe to the device
+that acts on it. Start with [the first chapter](https://mgonzalezlopezudc.github.io/MIoT/users-guide/ch-iot-overview.html)
+if you're new to the Internet of Things (IoT).
 
-MIoT is a library of Internet of Things simulation models for **OMNeT++
-6.5.0** and **INET 4.8.0**. Build it on Linux and run the example below
-to trace both reads over the radio. On the same network, follow a
-published reading from a sensor through a gateway to a subscriber.
+MIoT lets you repeat these experiments and change the network. Three
+pieces work together. **OMNeT++ 6.5.0** advances the simulation clock
+from event to event. **INET 4.8.0** supplies hosts, network protocols
+and radio models. **MIoT** adds the IoT devices and protocols. You can
+also [play the recorded comparisons](showcases/applications)
+in a browser before installing anything.
+
+## Build on Linux
+
+Start with Bash and a built OMNeT++ 6.5.0 installation. Use the same
+toolchain to build INET from the
+[v4.8.0 release](https://github.com/inet-framework/inet/tree/v4.8.0)
+with the usual protocol and wireless features. MIoT loads alongside
+that release. An INET feature branch containing the original IoT models
+would register some types twice.
+
+From the MIoT repository root, adjust the two paths to your installations.
+
+```bash
+export OMNETPP_ROOT="$HOME/omnetpp-6.5.0"
+export INET_ROOT="$HOME/workspace/inet-4.8.0"
+source setenv
+make -j4 MODE=release
+make check MODE=release
+```
+
+The build produces `src/libMIoT.so`. The `miot` launcher loads both
+libraries and their network descriptions. These descriptions use the
+OMNeT++ Network Description language (NED). Source `setenv` in each new
+shell. For debug builds,
+build both projects with `MODE=debug` and use `miot --debug`.
+
+## Run the first example
+
+Two hosts share a radio link. One host has a client that asks twice
+for the same temperature. It also has a sensor that publishes a separate
+reading. Before looking at the results, predict how many times the two
+hosts will need to join the network and how many readings each
+application will receive.
+
+A **network** defines which modules exist and how they connect.
+A **configuration** picks a network and supplies parameters. A **run**
+selects one combination of those parameters and random seeds.
+Start in the repository root and keep the output in a fresh directory.
+
+```bash
+cd examples/lowpan
+out=$(mktemp -d)
+miot --release -u Cmdenv -f secure.ini -c AssociatedGateway -r 1 --result-dir="$out"
+```
+
+Here `Cmdenv` runs the model in the terminal. Use `Qtenv` to watch
+the events in the graphical interface. The file `secure.ini` supplies
+the CoAP workload. The configuration `AssociatedGateway` adds a network
+join and a second application. Run numbers start at zero. Run 1 sends
+radio frames as a sequence of bytes, so the receiver must decode them.
+
+Node 1 starts an IEEE 802.15.4 personal area network (PAN). Node 0
+scans and joins once. Both applications can now use IPv6 over this
+link. The 6LoWPAN adaptation layer compresses headers and splits
+packets into frames when necessary.
+
+* **Read a resource.** The CoAP client on node 0 requests
+  `/sensors/temp` at 1 s and 3 s. The server on node 1 returns
+  `21C` each time. The first request establishes a modeled DTLS 1.3
+  association. The second can reuse it.
+* **Publish a reading.** The MQTT-SN sensor on node 0 sends `23.5`
+  to the gateway on node 1. The gateway translates this into an MQTT
+  publication on `sensor/temperature`. Both the broker and the
+  subscriber run on node 1, so only the first leg crosses the radio.
+
+These are two independent inputs. Only the read uses DTLS. The model
+simulates protocol messages and costs. Its byte format exposes the
+contents and provides **no encryption or authentication**.
+
+### Check the result
+
+```bash
+opp_scavetool query -l -T s \
+    -f 'name =~ "associations" OR name =~ "requestCompleted:count"
+        OR name =~ "deliveredMessages:count"' "$out"/*.sca
+```
+
+The `.sca` file holds summary values for this run. Read the module
+path beside each counter. The same counter name can appear at several
+places in the network.
+
+| Where to look under `LowpanNetwork` | Expected observation |
+| --- | --- |
+| `management[0]` | One successful join |
+| `node[0].app[0].coap` | Two completed reads |
+| `node[0].app[1]` | Zero deliveries to the publishing sensor |
+| `node[1].app[3]` | One delivery to the subscriber |
+
+The first read takes **83.904 ms** and the second **7.904 ms**.
+The [results walkthrough](https://mgonzalezlopezudc.github.io/MIoT/users-guide/ch-reading-results.html)
+shows how to locate all 76 ms of difference in the traces. Keep the
+terminal open to inspect the files in `$out`.
 
 ## Play the application showcases
 
@@ -28,18 +125,12 @@ In [LoRaWAN in the field](showcases/lorawan/doc/index.rst), investigate a
 possible leak, a refrigerator alarm and a morning waste collection route.
 Open `showcases/lorawan/replay/index.html` to compare all three pairs offline.
 
-## Explore the models
+## Choose your next experiment
 
-In the [user guide](https://mgonzalezlopezudc.github.io/MIoT/users-guide/ch-iot-overview.html),
-a controller asks a sensor for the current value using **CoAP**. A
-recorder subscribes to a stream of readings using **MQTT**. A sensor
-that speaks **MQTT-SN** can reach the same broker through a gateway.
-On the radio, **IEEE 802.15.4** decides when a device may transmit.
-**6LoWPAN** compresses IPv6 headers and splits large packets across
-frames. To measure the cost of protecting a CoAP exchange, enable
-modeled **DTLS**.
-
-Choose an example to see its network, configuration and measurements.
+For a guided experiment, start with the [CoAP laboratory](https://mgonzalezlopezudc.github.io/MIoT/users-guide/lab-coap.html)
+or the [guide to repeating a run](https://mgonzalezlopezudc.github.io/MIoT/users-guide/reproduce.html).
+The example directories below contain the networks, configurations and
+instructions for additional runs.
 
 | What would you like to measure? | Example |
 | --- | --- |
@@ -57,75 +148,16 @@ Choose an example to see its network, configuration and measurements.
 | How long does a failed parent interrupt collection? | [RPL routing and repair](examples/rpl/) |
 | Which channel carries the retry? | [Time Slotted Channel Hopping](examples/wireless/tsch/) |
 | How does scheduling affect delivery deadlines? | [6TiSCH](examples/sixtisch/), [enrollment](examples/sixtisch/join.md) and [interference](examples/sixtisch/comparison.md) |
+| How much IPv6 data fits in a LoRaWAN uplink? | [SCHC compression](examples/schc/) |
+| Can a child recognize a reply to an old search? | [Thread parent discovery](examples/thread/) |
+| How much radio energy buys a timely reading? | [Energy and 6TiSCH scheduling](examples/energy/) |
 
-## Build on Linux
+See the [implementation plans](doc/project/plans/README.md) for proposed
+experiments and the design of existing profiles.
 
-Use Bash and a built OMNeT++ 6.5.0 installation. Build INET from the
-[v4.8.0 release](https://github.com/inet-framework/inet/tree/v4.8.0) with the
-same toolchain and its usual protocol and wireless features enabled. A checkout
-of one of the source feature branches would register duplicate models.
-
-From the MIoT repository root, set the two paths to your installations.
-
-```bash
-export OMNETPP_ROOT="$HOME/omnetpp-6.5.0"
-export INET_ROOT="$HOME/workspace/inet-4.8.0"
-source setenv
-make -j4 MODE=release
-make check MODE=release
-```
-
-The build produces `src/libMIoT.so`. The `miot` launcher loads INET, MIoT
-and their NED packages. Source `setenv` in each new shell. For debug builds,
-build both projects with `MODE=debug` and use `miot --debug`.
-
-## Run the first example
-
-From the repository root, run the second variant of `AssociatedGateway`.
-It sends serialized radio frames. Keep the results in a new directory so
-you can identify the measurements from this run.
-
-```bash
-cd examples/lowpan
-out=$(mktemp -d)
-miot --release -u Cmdenv -f secure.ini -c AssociatedGateway -r 1 --result-dir="$out"
-```
-
-Node 1 starts an IEEE 802.15.4 personal area network (PAN). Node 0 scans
-for it and joins. The two hosts can now exchange IPv6 packets over the
-radio using 6LoWPAN. Follow the applications on node 0.
-
-1. The CoAP client reads `/sensors/temp` twice. The server on node 1
-   returns `21C`. The first read includes **62.880 ms** to set up
-   a modeled DTLS 1.3 association. The second reuses it.
-2. The MQTT-SN client publishes `23.5` under `sensor/temperature`. On
-   node 1 the gateway translates the publication into MQTT. It reaches
-   the broker and a subscriber over local TCP connections. The two
-   readings come from separate inputs. Only the CoAP path uses DTLS.
-
-**Simulation only.** MIoT models the DTLS messages and costs. Its byte
-format exposes the contents and provides no encryption or authentication.
-
-### Check the result
-
-```bash
-opp_scavetool query -l -T s \
-    -f 'name =~ "associations" OR name =~ "requestCompleted:count"
-        OR name =~ "deliveredMessages:count"' "$out"/*.sca
-```
-
-Look under `LowpanNetwork`. The device joins once (`management[0]`).
-The CoAP client completes two reads (`node[0].app[0].coap`). The subscriber
-gets one publication (`node[1].app[3]`). Other clients can have a delivery
-count of zero. The [results walkthrough](https://mgonzalezlopezudc.github.io/MIoT/users-guide/ch-reading-results.html)
-shows how to measure the remaining **13.120 ms** of the difference
-after setup. The two read times alone can't tell you what caused it.
-
-For a closer look at one protocol, try the [delayed reply](https://mgonzalezlopezudc.github.io/MIoT/showcases/coap/doc/index.html)
-or the [offline display](https://mgonzalezlopezudc.github.io/MIoT/showcases/mqtt/doc/index.html).
-The [integration guide](INTEGRATION.md) explains how to select an interface
-and how the library works with a separate, unmodified INET installation.
-You can also [build the full documentation locally](doc/README.md).
+The [integration guide](INTEGRATION.md) explains how to select an
+interface for your own experiment. You can also
+[build the full documentation locally](doc/README.md).
 
 ## Verify the build
 

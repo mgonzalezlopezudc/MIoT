@@ -1,7 +1,9 @@
 Request and release reserved time
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Add :cpp:`submitGts()` to the management provider and
+A guaranteed time slot (GTS) reserves time in the superframe for a
+device, avoiding ordinary contention during that allocation. Add
+:cpp:`submitGts()` to the management provider and
 :cpp:`handleGtsConfirm()` and :cpp:`handleGtsIndication()` to the client.
 A device requests a guaranteed time slot (GTS) while tracking its
 associated PAN coordinator. Without the binding the request returns

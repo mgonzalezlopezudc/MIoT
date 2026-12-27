@@ -1,7 +1,9 @@
 When was the peer identity established?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For post-handshake authentication, enable :par:`postHandshakeAuthEnabled`
+A server can request client authentication after the initial handshake.
+The time at which it issues a resumption ticket matters because the ticket
+retains the identity known at issuance. For post-handshake authentication, enable :par:`postHandshakeAuthEnabled`
 on both peers. A certificate or selected ticket permits the request.
 A full external-PSK handshake refuses it.
 

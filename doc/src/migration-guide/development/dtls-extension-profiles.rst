@@ -1,7 +1,8 @@
 Which settings change an existing run?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The default version is still 1.3. To use only 1.2 set
+Start by preserving the version selection of the existing run. The default
+version is still 1.3. To use only 1.2 set
 ``versions = "1.2"``. A client offering ``"1.3 1.2"`` prefers 1.3
 when both peers support it. A timeout never changes the offer.
 

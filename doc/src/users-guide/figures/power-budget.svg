@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="336" viewBox="0 0 900 336" role="img" aria-labelledby="title desc">
+  <title id="title">Time and energy in a one-second radio cycle</title>
+  <desc id="desc">The radio sleeps for 99 percent of the time and spends 67 percent of the energy in sleep. Transmission takes 0.2 percent of the time and 27 percent of the energy.</desc>
+  <rect width="900" height="336" fill="#fffaf0"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#123847" font-size="21">
+    <g font-weight="bold">
+      <text x="30" y="46">Time</text><text x="870" y="46" text-anchor="end">1,000 ms</text>
+      <text x="30" y="147">Energy</text><text x="870" y="147" text-anchor="end">1.470 mJ</text>
+    </g>
+    <path d="M30 64h831.6v37H30z M30 165h565.714v37H30z" fill="#75b9ae"/>
+    <path d="M861.6 64h6.72v37h-6.72z M595.714 165h45.715v37h-45.715z" fill="#30617b"/>
+    <path d="M868.32 64H870v37h-1.68z M641.429 165H870v37H641.429z" fill="#c05a20"/>
+    <path d="M30 243h22v22H30z" fill="#75b9ae"/>
+    <path d="M318 243h22v22h-22z" fill="#30617b"/>
+    <path d="M608 243h22v22h-22z" fill="#c05a20"/>
+    <g font-weight="bold"><text x="66" y="261">Sleeping</text><text x="354" y="261">Listening</text><text x="644" y="261">Sending</text></g>
+    <text x="30" y="303">990 ms · 0.990 mJ</text><text x="318" y="303">8 ms · 0.080 mJ</text><text x="608" y="303">2 ms · 0.400 mJ</text>
+  </g>
+</svg>

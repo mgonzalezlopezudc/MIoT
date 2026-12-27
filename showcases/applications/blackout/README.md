@@ -2,13 +2,16 @@
 
 [Play both runs](../replay/index.html#blackout) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-At 1.5 s all eight streetlight icons go dark together. The lamps still
-have power. They've lost their outbound links, and the control room
-learns about each failure at a different time.
+A control room needs to know when a streetlight stops communicating.
+MQTT can turn prolonged silence into a notification using a keepalive
+timer and a prearranged Will. The choice of timer matters because a
+short interval detects silence sooner and also causes idle clients to
+send liveness traffic more often.
 
-With a 2 s MQTT keepalive, control receives all eight notifications
-within 2.66 s of the outage. With an 8 s keepalive the last one takes
-11.66 s. Earlier detection costs more frequent traffic on idle links.
+At 1.5 s all eight lamps lose their outbound links together. They
+still have power. Will eight outage reports arrive together too?
+Look for the last message the broker heard from each lamp before
+starting its timer.
 
 ## How MQTT reports silence
 
@@ -37,6 +40,11 @@ simultaneous.
 | --- | ---: | ---: | ---: |
 | 2 s | 8 of 8 | 2.66 s | 8 of 8 |
 | 8 s | 8 of 8 | 11.66 s | 8 of 8 |
+
+All eight Wills arrive in each run. The last reaches control 2.66 s
+after the outage with a 2 s keepalive and 11.66 s after it with an 8 s
+keepalive. Both sets of clients reconnect. The spread reflects the time
+of each client's last received packet as well as the timeout.
 
 The control client's delivery vector measures the Wills, whose unique payload
 sizes identify the lights. Client connection vectors measure reconnection.

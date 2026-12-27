@@ -2,13 +2,15 @@
 
 [Play both runs](../replay/index.html#parking) · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-At 4 s the sign directs a driver to space 1. Someone parked there
-almost a second ago. Every MQTT message could arrive on time and
-the sign would still be wrong. The sensor hasn't sent the update yet.
+A parking sign can receive every MQTT publication and still show an
+outdated space if a sensor has yet to report a change. MQTT quality of
+service governs delivery of a publication. The sensor's reporting policy
+determines when that publication exists.
 
-With periodic reports, three of four drivers pick an occupied space.
-When sensors report each change, none do. Both runs use the same
-three spaces, occupancy changes and driver arrival times.
+At 4 s a driver checks space 1, which became occupied almost a second
+earlier. What was the last update the sign could have received?
+Answer once for a sensor reporting on a timer and once for a sensor
+reporting each change.
 
 ## How an update reaches a driver
 
@@ -58,8 +60,10 @@ that space is actually occupied.
 | Periodic | 3 of 4 checks | 9 |
 | Event-driven | 0 of 4 checks | 7 |
 
-At 4 s the periodic display still offers occupied space 1, while the event
-display offers space 2. At 8 s the event display offers no space, while the
+Three of four periodic choices are wrong, while all four event-driven
+choices reflect the actual occupancy in this schedule. At 4 s the
+periodic display still offers occupied space 1, while the event display
+offers space 2. At 8 s the event display offers no space, while the
 periodic display still offers occupied space 3. Event updates reduce delay in
 this example, but frequent changes could produce more messages than periodic
 sampling.

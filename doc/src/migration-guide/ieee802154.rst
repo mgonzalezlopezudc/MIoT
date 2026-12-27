@@ -1,7 +1,18 @@
 Updating an IEEE 802.15.4 interface
 ===================================
 
-Your IPv4 hosts already use a narrowband radio and 48-bit addresses.
+.. figure:: figures/landscapes/migration-ieee802154.webp
+   :figclass: chapter-scene
+   :alt: An engineer replaces the radio module in a solar-powered monitoring station on a jetty.
+   :align: center
+   :width: 100%
+
+   **On the jetty.** The new radio fits the station. What else has to
+   change before the sensor can join the network?
+
+An interface migration changes the contract between the host and its
+link. Suppose your IPv4
+hosts already use a narrowband radio and 48-bit addresses.
 Changing the radio's module name alone won't move them to a managed
 PAN. The native MAC expects different addresses, packet metadata
 and service calls.
@@ -24,12 +35,19 @@ the packet through the callbacks.
 Choose the link and join a network
 ----------------------------------
 
+The interface choice determines the addressing and service contract.
+Association then records which coordinator the device actually joined.
+
 .. include:: development/ieee802154-native-narrowband.rst
 
 .. include:: development/ieee802154-association-role.rst
 
 Synchronize the MAC and schedule access
 ---------------------------------------
+
+A beacon-enabled network divides time into a superframe. Providers and
+clients must agree on clock boundaries and distinguish a local request
+to synchronize from the later reception that establishes timing.
 
 .. include:: development/ieee802154-superframe-management.rst
 
@@ -47,6 +65,10 @@ Synchronize the MAC and schedule access
 
 Read and write enhanced frames
 ------------------------------
+
+Enhanced frame formats introduce optional fields and information elements.
+A custom client must preserve field presence as well as field value when
+it interprets the received frame.
 
 .. include:: development/ieee802154-versioned-frames.rst
 

@@ -1,11 +1,11 @@
 Refrigeration | Who saw the warm spell?
 =======================================
 
-`Pause the refrigerator replay <../replay/index.html#cold>`_ at
-11 minutes. One desk still shows **3.9 °C**. The other shows
-**9.8 °C** and a warm alarm. By the next routine update both will
-show 4.2 °C. What would an operator miss by checking only the latest
-reading?
+A refrigerator can warm and cool between routine network reports.
+`Pause the replay <../replay/index.html#cold>`_ at 11 minutes. One
+desk still shows **3.9 °C**. The other shows **9.8 °C** and a warm
+alarm. By the next routine update both will show 4.2 °C. Both probes sample the same air temperature. Why does only one desk
+learn of the warm spell?
 
 A gap between reports
 ---------------------
@@ -26,11 +26,13 @@ air temperature trace with no model of the food or thermostat.
    different source addresses. The desk receives just three
    temperatures, all outside the warm spell.
 
-**LocalAlarm** keeps the same routine schedule. The probe also counts
-consecutive samples above 8 °C. It measures 8.4 °C at 481 s, 9.2 °C at
-541 s and 9.8 °C at 601 s. On that third sample it requests a
-confirmed uplink. The two-minute wait between the first warm sample
-and the alarm dwarfs the radio and network delay.
+**LocalAlarm** retains the routine schedule and counts consecutive
+samples above 8 °C. The probe measures 8.4 °C at 481 s, 9.2 °C at
+541 s and 9.8 °C at 601 s. The third sample triggers a confirmed
+uplink. Before following the packets, predict the earliest alarm
+time. The rule cannot trigger before 601 s because it needs all three
+samples. The two minutes since the first warm sample dominate the
+subsequent radio and network delay in this run.
 
 Two copies and one reply
 ------------------------
@@ -44,8 +46,9 @@ Two copies and one reply
    is still waiting for its receive window.
 
 Run **LocalAlarm** to 602.2 s in Fast mode. In **Message/Packet
-Traffic** use the regular expression ``60[12][.]``. Read the rows
-from top to bottom.
+Traffic** use the regular expression ``60[12][.]``. The original
+uplink should produce a report from each gateway and one application
+delivery. Read the rows in time order to follow the subsequent reply.
 
 .. figure:: ../replay/packets/localalarm-packets.png
    :alt: Qtenv shows one uplink at event 56, gateway reports at 68 and 73, the return command at 88 and a downlink at 97.
@@ -97,7 +100,8 @@ without requesting confirmation. The desk clears the alarm at
 841.148153 s. The two extra uplinks increase total probe transmit
 time from 339.456 to 565.760 ms over the 41-minute run.
 
-The temperature threshold and sample count are example settings.
-The simulation tracks cabinet air, with no food safety assessment.
-The radio ACK confirms network receipt. Whether a member of staff
-saw the warning remains unknown.
+The alarm rule determines when the probe acts, and the Class A receive
+window determines when it can hear the acknowledgement. The threshold
+and sample count are example settings. The simulation tracks cabinet
+air and makes no food safety assessment. The radio ACK confirms network
+receipt. Whether a member of staff saw the warning remains unknown.

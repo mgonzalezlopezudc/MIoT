@@ -1,14 +1,20 @@
 Datagram Transport Layer Security (DTLS)
 ========================================
 
-.. figure:: figures/landscapes/dtls.png
+.. figure:: figures/landscapes/dtls.webp
+   :figclass: chapter-scene
    :alt: A monitoring buoy and a coastal station exchange handshake messages across an inlet.
    :align: center
    :width: 100%
 
-A sensor wakes every half second to send a reading. The station
-receives sample 7, then sample 9. Should it wait for sample 8?
-Would the sensor even know to send it again?
+   **Across the inlet.** The station receives samples 7 and 9 from
+   a buoy. Should it wait for sample 8 before displaying 9?
+
+Move the thermometer to a buoy and imagine that anyone within radio
+range can listen or transmit. The shore station needs to distinguish
+a genuine reading from an altered one. Even a genuine reading can
+arrive late, or go missing entirely. Which problems can the transport
+solve for us?
 
 **Datagram Transport Layer Security (DTLS)** lets two applications
 exchange protected datagrams over an unreliable transport such as
@@ -27,9 +33,9 @@ it has to arrange recovery itself.
 What survives the loss of a datagram?
 -------------------------------------
 
-Two peers first agree on a protocol version and how to protect their
-traffic. The **handshake** builds the state for a conversation, called
-an **association**. A **record** carries a piece of handshake traffic,
+In a full **handshake** the two peers agree on a protocol version
+and how to protect their traffic. This creates the state for a
+conversation, called an **association**. A **record** carries a piece of handshake traffic,
 an alert or application data. Several records can belong to the same
 association, each with a record number. In the following example a
 single UDP datagram carries one application record. The receiver
@@ -76,13 +82,23 @@ together even when UDP delivers them out of order.
   inside the association.
 
 Can a late sample still arrive?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-------------------------------
 
-Now the receiver gets records **7, 9, 8, 9** in that order. It
-can deliver 9 before 8 and accept 8 when it fills the gap. It drops
+Protection also has to deal with an attacker replaying an old record.
+The receiver must distinguish a duplicate from a delayed record that
+it has not yet seen. Suppose it gets records **7, 9, 8, 9** in that
+order. It can deliver 9 before 8 and accept 8 when it fills the gap.
+It drops
 the second copy of 9. A display that simply shows each arrival
 would end up showing sample 8. Give the display a sample time or
 sequence number so it can keep the newest measurement on screen.
+
+.. figure:: figures/dtls-replay-example.svg
+   :alt: Records arrive in the order 7, 9, 8, 9. The first three are delivered and the second 9 is dropped.
+   :align: center
+   :width: 100%
+
+   Delivery order can differ from sample order even when duplicates are rejected.
 
 The receiver keeps this history in a sliding **replay window**.
 MIoT's default :par:`replayWindowSize` is 64. If 80 is the highest
@@ -98,7 +114,7 @@ still identifies it as a retry. The two layers recognize different
 kinds of duplicates.
 
 How large can a sample be?
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+--------------------------
 
 The **path maximum transmission unit (MTU)** is the smallest IP packet
 limit along the route. Count the headers from the outside in. The
@@ -127,154 +143,8 @@ port changes. Including it consumes some of the record budget.
    now exceeds it by five bytes. Splitting a large handshake message
    is a DTLS operation. Dividing this sample is up to the application.
 
-DTLS modeling in MIoT
----------------------
+So far the controller and sensor have addressed each other directly.
+How would the sensor reach ten displays whose addresses it never learns?
 
-:ned:`DtlsApp` supplies a source, a sink and a socket adapter. The
-adapter passes samples to :ned:`Dtls`, which uses INET's UDP stack.
-Choose the load at the source and the transport profile at the engine.
-
-.. code-block:: ini
-
-   *.client.app[0].io.destAddress = "server"
-   *.client.app[0].io.destPort = 4433
-   *.server.app[0].server = true
-   *.server.app[0].dtls.localPort = 4433
-   *.client.app[0].source.initialProductionOffset = 100ms
-   *.client.app[0].source.productionInterval = 500ms
-   *.client.app[0].source.packetLength = 128B
-
-Measure setup and delivery separately
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-From the repository root with MIoT active, run the two-host example.
-
-.. code-block:: bash
-
-   cd examples/dtls
-   miot --release -u Cmdenv -c Basic -r 0
-
-In ten seconds the client produces 20 samples of 128 bytes each,
-from 0.1 s through 9.6 s. Look at ``server.app[0].dtls`` for
-one ``associationEstablished:count`` and 20 ``packetReceived:count``.
-Read the establishment time at the client to measure setup. A count
-at UDP includes the handshake packets. A count at the application
-sink excludes them.
-
-Why does each endpoint report one ``handshakeRetransmission:count``
-even with the link error rate set to zero? In run 0 the client's
-first ACK covers only part of the server's flight. The server
-repeats its Finished message. When the client sees that repeat,
-its own Finished still awaits acknowledgement, so it sends it
-again. A retry tells you what the sender still needed to confirm.
-It cannot establish that the link dropped a packet.
-
-Which bytes cross the link?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Identity labels stand in for credential checks. Certificate and
-signature lengths change the traffic. The model omits key derivation,
-real signatures and certificate-chain validation.
-
-The default uses INET's ``EncryptedChunk`` to keep logical content
-alongside the modeled expansion. Use declared UDP checksums and Ethernet
-frame checks with this representation. For a link that needs actual
-bytes, such as the :doc:`native radio <ch-6lowpan>`, set
-``serializeRecords = true`` at both peers. The simulation bytes contain
-visible content and a model-specific tag. They cannot serve as ciphertext
-for a real peer.
-
-Choose a handshake
-~~~~~~~~~~~~~~~~~~
-
-:download:`omnetpp.ini </examples/dtls/omnetpp.ini>` selects the endpoint
-profiles. By default the endpoints use version 1.3, a PSK profile
-and a cookie. Look for the second ClientHello
-before the first sample leaves the transport.
-
-* ``Certificate`` replaces the PSK profile with certificate messages.
-  ``Fragmentation`` raises :par:`certificateBytes` to 8192 B and lowers
-  :par:`udpPayloadLimit` to 500 B. A handshake message now needs several
-  datagrams. ``LossyHandshake`` adds link errors. Compare
-  ``handshakeRetransmission:count`` with application deliveries.
-* ``Legacy`` sets ``versions = "1.2"`` at both ends. In ``MixedVersions``
-  the client offers ``"1.3 1.2"`` and the server accepts only 1.2.
-  Peers prefer 1.3 when both support it. A timeout alone never selects
-  an older version.
-* ``DeferredAuthentication`` asks the client for a certificate after
-  establishment. Enable :par:`postHandshakeAuthEnabled` at both ends.
-  Only one request can be active. This option requires 1.3.
-
-The server receives **4,949 samples** in ten seconds in
-``ProcessingCost``, far more than in ``Basic``. Yet the sender
-is falling behind. A new packet arrives every millisecond, and
-output protection alone takes 2 ms. The source produces
-1,000 samples/s while the output processor can handle at most
-500 samples/s. Some packets are still waiting when the run ends.
-
-Compared with ``Basic``, ``ProcessingCost`` changes both the load
-and the service time.
-To compare delays, hold the application workload fixed. The model
-takes separate input and output costs as parameters. For a hardware
-comparison, use measurements from the target device.
-
-Reconnect or change address?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-In ``Reconnect`` the client closes at 2 s and opens again at 2.5 s.
-The endpoints keep a **ticket**, a reference to saved session state.
-With :par:`resumptionEnabled`, a compatible live ticket can shorten
-the second handshake. The endpoints establish twice. Expired tickets
-or a missing entry lead to a full handshake. :par:`ticketLifetime`
-and :par:`maxSessions` bound the store. Stopping or crashing the engine
-clears it.
-
-``EarlyData`` offers one 32-byte datagram during resumption. It requires
-version 1.3, an unused allowance, explicit sender and receiver choices
-and :par:`earlyDataEnabled`. The example disables the cookie requirement
-because a cookie retry rejects early data. The application decides what
-to do after rejection. MIoT never resends it automatically.
-
-In ``Migration`` the client changes its local UDP port to 44001 at 2 s.
-The peers use **connection IDs** (CIDs) to recognize the association
-and a heartbeat exchange to check the new path. Look for one
-establishment per endpoint. Version 1.3 needs a spare peer ID for the
-local move. ``LegacyMigration`` uses static negotiated IDs in version
-1.2. A failed port change ends the association because the adapter
-has already replaced the old socket.
-
-Check the limit in each direction
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Run ``PathMtu`` for the routed example in the figure. The router
-limits its outgoing interface toward the server. An answer travelling
-back to the client can encounter a different limit.
-
-.. list-table:: Overhead per modeled application record without padding
-   :header-rows: 1
-
-   * - Version
-     - No CID
-     - With an 8-byte outgoing CID
-   * - DTLS 1.3
-     - 22 B
-     - 30 B
-   * - DTLS 1.2
-     - 37 B
-     - 46 B
-
-The :doc:`path experiment </showcases/dtls/doc/index>` shows the client
-confirm a **770-byte** limit. Each direction has its own limit. An endpoint
-can offer an empty receive ID with ``receiveConnectionId = false``.
-
-With :par:`pathMtuDiscoveryEnabled`, heartbeat probes start at a
-configured base of 512 UDP bytes and search upward in 128-byte steps.
-This small base is a simulation choice. The sender allows three attempts
-per size with increasing waits from :par:`pathMtuProbeTimeout`.
-Successful migration resets confirmation to the base. A smaller budget
-can cause a queued datagram to be refused. DTLS leaves application
-segmentation to the sender.
-
-For an application using this transport, see :doc:`ch-coap`. For callback
-ownership, path changes and version-specific limits, see
-:doc:`/developers-guide/ch-dtls`.
+Continue with :doc:`MQTT <ch-mqtt>` or test your predictions in
+:doc:`lab-dtls`.

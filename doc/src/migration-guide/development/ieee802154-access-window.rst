@@ -1,7 +1,9 @@
 When may a successful sender transmit?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In :cpp:`IIeee802154AccessProvider` implement :cpp:`updateWindow()`.
+A successful access decision can reserve a future physical start time.
+The client must respect that time to keep transmission inside the
+contention access period (CAP). In :cpp:`IIeee802154AccessProvider` implement :cpp:`updateWindow()`.
 Read the optional copied CAP window and exchange duration from the
 request. The unslotted provider refuses a windowed request.
 

@@ -1,7 +1,8 @@
 Which PAN did a beacon announce?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A legacy beacon supplies both a PAN identifier and a sequence
+A beacon describes a coordinator and can carry information about its
+network. A legacy beacon supplies both a PAN identifier and a sequence
 number. An enhanced beacon can omit either. Check that
 ``coordinatorPanId`` and ``sequenceNumber`` are present in
 :cpp:`Ieee802154PanDescriptor` before using them.

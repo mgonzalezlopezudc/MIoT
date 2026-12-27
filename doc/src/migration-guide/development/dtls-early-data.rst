@@ -1,8 +1,10 @@
 Can the application act on an early sample?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Decide which operations the server can accept before peer
-authentication finishes. :cpp:`earlyDataArrived(id, packet)` transfers
+Early data can reach the server before peer authentication finishes.
+For example, a read may be acceptable while an operation with side
+effects requires a policy decision. Decide which operations the server
+can accept at this point. :cpp:`earlyDataArrived(id, packet)` transfers
 ownership to the callback. Discard the packet unless the application
 explicitly allows the operation. :ned:`DtlsSocketIo` discards it by
 default. Set :par:`acceptEarlyData` to permit delivery.

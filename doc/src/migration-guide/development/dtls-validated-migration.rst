@@ -1,7 +1,8 @@
 Wait for the new path to be confirmed
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Enable :par:`migrationEnabled`, :par:`connectionIdEnabled` and
+A local address or port change is only a proposed path until the engine
+has validated it with the peer. Enable :par:`migrationEnabled`, :par:`connectionIdEnabled` and
 :par:`heartbeatEnabled`. A deliberate local move in 1.3 needs heartbeat
 permission and nonempty IDs in both directions. Obtain a suitable
 peer spare before moving. With migration disabled existing opens

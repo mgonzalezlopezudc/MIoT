@@ -1,7 +1,9 @@
 Was an empty acknowledgement received?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-An enhanced ACK can arrive with empty lists and an empty payload.
+An enhanced acknowledgement (ACK) can carry information elements (IEs),
+but it need not contain any. An enhanced ACK can arrive with empty lists
+and an empty payload.
 Check whether the optional content in :cpp:`Ieee802154MacDataConfirm`
 is present. Only an absent value means the MAC accepted no enhanced ACK.
 

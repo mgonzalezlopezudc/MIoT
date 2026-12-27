@@ -2,8 +2,10 @@ Waste collection | Which bins need a pickup?
 ============================================
 
 Bin 9 was **76% full** at the first check. Three hours later the
-sensor measures **91%**. The truck leaves soon. Can the dispatcher
-trust the number on the screen?
+sensor measures **91%**, above the collection threshold. A dispatcher
+can use that new value only if the radio update arrives before the
+list is due. Simultaneous surveys make the readings current, but they
+can also concentrate transmissions in the same short interval.
 
 `Compare the collection lists <../replay/index.html#bins>`_. The
 desk flags a bin at or above 80% only if it has a reading from the
@@ -24,8 +26,11 @@ simulation ends there, before vehicles depart.
 
 Both runs sample at exactly the same times. **FleetBurst** gives
 each device a random upload delay of up to one second.
-**Staggered** allows up to five minutes. Each device spends
-205.824 ms transmitting its 23-byte update in either run.
+**Staggered** allows up to five minutes. Each 23-byte update occupies
+205.824 ms on air in either run. With twelve devices choosing starts
+within one second, overlapping transmissions are plausible. Spreading
+those starts over five minutes creates more separation, while using
+part of the time available before the dispatch deadline.
 
 When six milliseconds matter
 ----------------------------
@@ -60,11 +65,12 @@ gateway paths for these two uplinks and any reports sent in seconds
    gateways. The earlier pair ends near 10801.62948 s and the
    later pair near 10801.82939 s.
 
-In this model two above-threshold frames that overlap at the same
-frequency and data rate both fail. The receiver cannot recover a
-stronger signal by capture. In seed 0 each new transmission overlaps
-another on its channel. Each gateway records 12 overlaps. The desk
-retains all 12 old readings and has no fresh ones.
+The two frames use the same frequency and data rate. In this model,
+above-threshold frames with that overlap both fail, even if one signal
+is stronger. In seed 0 each new transmission overlaps another on its
+channel. Each gateway records 12 overlaps. No fresh update reaches the
+desk, which retains all 12 old readings. The packet paths show attempts
+to receive the signals, while the reception results establish failure.
 
 Separate the uploads
 --------------------
@@ -89,10 +95,11 @@ the last two rows with the burst.
    the received powers differ. The single ``Site 9`` entry gives the
    original sample time, 10801 s, and delivery at 10988.309935 s.
 
-The reading is already **187.310 s old** when it arrives. Most of
-that time was the planned delay before transmission. The dispatcher
-still has about 172 s before the cutoff. A longer spread can reduce
-collisions while leaving less time to act.
+Subtract the sample time from delivery to find the age of the
+reading. It is already **187.310 s old**, mostly because of the
+planned delay before transmission. The dispatcher still has about
+172 s before the cutoff. Spreading uploads gives this reading a clearer
+channel while consuming part of the decision window.
 
 .. figure:: survey.png
    :alt: Qtenv shows the fill levels of twelve bins, two gateways and a server with 24 readings, 12 fresh sites and six active sites.
@@ -128,10 +135,12 @@ mean gives equal weight to all 20 runs of that configuration.
      - 11.70 (10–12)
      - 5.90 (5–6)
 
-Varying the seed changes radio channel draws and upload delays.
-The comparison holds the sites, fill levels and propagation model
-fixed. The results describe this workload. They cannot predict
-a city's collection costs or coverage.
+Varying the seed changes radio channel draws and upload delays. The
+comparison holds sites, fill levels and propagation fixed. The mean
+fresh-site count rises from 2.95 to 11.70 under the longer spread in
+these runs. The observed ranges show that individual outcomes vary.
+These results describe the modeled workload and do not predict a
+city's collection costs or coverage.
 
 Repeat the comparison
 ---------------------

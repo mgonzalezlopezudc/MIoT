@@ -1,26 +1,36 @@
 MQTT publish and subscribe
 ==========================
 
-.. figure:: figures/landscapes/mqtt.png
+.. figure:: figures/landscapes/mqtt.webp
+   :figclass: chapter-scene
    :alt: A broker forwards a temperature reading from a packing line to both a wall display and a chart recorder.
    :align: center
    :width: 100%
 
-The wall display loses its connection while it reads **23.5**.
-A moment later the sensor publishes **24.0** and gets an
-acknowledgement. Who acknowledged the reading?
+   **On the packing line.** A display needs the latest temperature.
+   A recorder needs the intervening readings too. What should the broker
+   save while each is offline?
 
-In **MQTT**, the sensor publishes to an intermediary called a
-**broker**. The display subscribes at that broker. Each is a client
-with its own connection. The broker can accept the new reading
-while the display is offline. Whether the display catches up when
-it reconnects depends on what the broker kept for it.
+A greenhouse reading may be useful to a vent controller, a wall
+display and a history service at the same time. With the direct CoAP
+exchange studied earlier, each interested client can ask the sensor
+for its resource. **MQTT** offers another arrangement. The sensor
+publishes a reading to an intermediary, the **broker**, and interested
+applications subscribe there. Each connects independently, so the
+sensor need not know the subscribers.
+
+That indirection raises a question. Suppose a wall display loses its
+connection while showing **23.5**. The sensor publishes **24.0** and
+receives an acknowledgement from the broker. When the display
+reconnects, will it get the reading it missed? To answer, follow
+the two connections separately.
 
 Who receives a publication?
 ---------------------------
 
-In a factory with two production lines, a sensor publishes the
-text ``23.5`` under ``factory/line1/temperature``. The slashes
+The same pattern applies outside the greenhouse. In a factory with two
+production lines, a sensor publishes the text ``23.5`` under
+``factory/line1/temperature``. The slashes
 divide the **topic name** into levels. The sensor always names a
 specific topic. A subscriber can use one **topic filter** to ask
 for temperatures from both lines.
@@ -46,8 +56,15 @@ of remaining levels. A control room can subscribe to all the temperature
 sensors without knowing how many lines there are. Adding a third line
 leaves its filter unchanged.
 
+.. figure:: figures/mqtt-topic-tree.svg
+   :alt: A factory topic branches into line1 and line2, each followed by temperature. The filter factory slash plus slash temperature matches both.
+   :align: center
+   :width: 100%
+
+   The plus sign matches the line level in each name.
+
 What happens before the first reading?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+--------------------------------------
 
 The display opens a TCP connection and sends **CONNECT**, giving
 its client identifier and session preferences. The broker replies
@@ -68,7 +85,7 @@ without knowing whether they represent degrees Celsius or a percentage.
 The applications have to agree on the meaning and units.
 
 What has the broker acknowledged?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---------------------------------
 
 The publisher talks to the broker over TCP. The display has a separate
 TCP connection to the broker. TCP delivers bytes in order on each
@@ -123,6 +140,11 @@ least once** and **exactly once**. They describe delivery between
 MQTT peers with the necessary session state. Two separate publications
 of the same sample can still produce two deliveries at QoS 2.
 
+If the broker accepts a QoS 1 reading but its PUBACK is lost, the
+publisher may resend the unfinished publication when the session
+resumes. The broker may receive the same reading twice. A sample
+identifier in the payload lets an application recognize that repetition.
+
 A subscription sets an upper limit on the QoS of a forwarded
 publication. A publisher can request QoS 2 while a dashboard asks
 only for QoS 0. In that case the four-packet exchange finishes at the
@@ -131,7 +153,9 @@ broker and a single PUBLISH suffices on the way to the dashboard.
 Which state outlives the connection?
 ------------------------------------
 
-A **session** holds the state that belongs to a client identifier,
+A TCP connection can end while the application still has unfinished
+work. To understand recovery, distinguish the connection from the
+state associated with the client. A **session** holds that state,
 including subscriptions and unfinished exchanges. MQTT 3.1.1 uses the
 Clean Session flag in CONNECT to choose whether earlier state should
 survive. With the flag clear, check the **Session Present** bit in
@@ -163,128 +187,15 @@ starting value to a client that has never subscribed before.
    an existing session nor a retained value it must wait for the next
    publication.
 
+A session preserves work for an identified returning client. A retained
+message gives a new matching subscription the latest retained value. Neither
+is a general archive of all measurements.
+
 These rules assume the broker still has the state. See the
 `MQTT 3.1.1 specification <https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html>`__,
 sections 3.1.2, 3.3 and 4.3, for the session, retain and QoS rules.
 
-MQTT modeling in MIoT
----------------------
-
-Use one :ned:`MqttBroker` on the broker host and one :ned:`MqttClient`
-on each of the other hosts. In the factory example all three connect
-to an Ethernet switch. Set the subscriber's connection parameters in
-``omnetpp.ini`` and put the filter in its workload.
-
-.. code-block:: ini
-
-   *.subscriber.numApps = 1
-   *.subscriber.app[0].typename = "MqttClient"
-   *.subscriber.app[0].clientIdentifier = "subscriber"
-   *.subscriber.app[0].connectAddress = "broker"
-   *.subscriber.app[0].startTime = 0.1s
-
-Subscribe to a production line
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Start at the repository root with MIoT active.
-
-.. code-block:: bash
-
-   cd examples/mqtt
-   miot --release -u Cmdenv -c General -r 0
-
-The publisher sends ``23.5``, ``24.0`` and ``24.5`` to
-``factory/line1/temperature``. One action in the subscriber's
-:par:`workload` on :ned:`MqttClient` matches any line number.
-
-.. code-block:: xml
-
-   <mqtt>
-     <subscribe at="0s" filter="factory/+/temperature"/>
-   </mqtt>
-
-If several live filters match, this broker forwards one copy at the
-highest matching granted QoS, capped by the incoming publication's QoS.
-
-Look at ``subscriber.app[0]``. The three deliveries account for 12
-payload bytes. In the XML a payload is hexadecimal. The four bytes
-``32332e35`` spell ``23.5``. The MQTT headers and TCP traffic make the
-transfer larger than those four bytes.
-
-Configure a client
-~~~~~~~~~~~~~~~~~~
-
-Set :par:`connectAddress` to the broker and :par:`connectPort` to its
-listening port, normally 1883. An empty address leaves the client
-inactive. Give each client a distinct :par:`clientIdentifier`. The broker
-accepts 1 to 23 ASCII letters or digits. A new connection with the same
-identifier can displace an existing one.
-
-At :par:`startTime` the client attempts a TCP connection. It sends
-CONNECT and waits for the broker's reply, CONNACK. The first accepted
-CONNACK starts the workload clock. For example, a publish action with
-``at="1s"`` becomes due one second **after acceptance**.
-
-The same client can publish and subscribe. List ``subscribe``,
-``unsubscribe`` and ``publish`` actions in order of increasing time,
-starting at zero or later. Equal offsets preserve XML order.
-A subscribe or unsubscribe waits for its acknowledgement before the
-next action proceeds. The client reports a refused subscription.
-Work that becomes due while disconnected waits for reconnection.
-
-Try ``General``, ``Qos1`` and ``Qos2`` in
-:download:`omnetpp.ini </examples/mqtt/omnetpp.ini>`. The publisher
-sends three, two and one readings respectively. To compare overhead
-per reading, account for those different workloads.
-
-Which readings survive?
-~~~~~~~~~~~~~~~~~~~~~~~
-
-* **A late subscriber** can receive the latest value for a topic.
-  In ``Retained`` the publisher sets ``retain="true"`` and the subscriber
-  starts at 2 s. A retained publication with an empty payload removes
-  the stored value and still reaches current matching subscribers.
-* **A returning subscriber** can recover queued readings. In
-  ``PersistentReconnect`` it sets ``cleanSession = false``. The broker
-  keeps eligible QoS 1 and 2 publications while the client is offline.
-  Offline QoS 0 storage is disabled. Compare this with the
-  :doc:`clean session </showcases/mqtt/doc/index>`.
-* **A crashed subscriber** loses its local state and first reconnects
-  with a clean session. An orderly stop and restart can preserve it.
-  The broker stores sessions and retained records in memory. A broker
-  crash loses both.
-
-When does the broker detect a failure?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Set :par:`keepAlive` to a whole number of seconds from 1 to 65535.
-An idle client sends PINGREQ. The broker disconnects a client after
-1.5 times the interval without a complete control packet. Zero disables
-the idle check. The client measures time at the handoff to TCP, so a
-backlog in TCP can delay what the broker sees.
-
-The client waits up to 5 s for a ping reply (:par:`pingResponseTimeout`).
-A separate 5 s timeout covers TCP setup and CONNACK (:par:`connectTimeout`).
-After a failure it waits 1 s before trying again (:par:`reconnectInterval`).
-
-A **Will** is a publication the broker makes on detecting an abnormal
-disconnect, including a keepalive expiry or an identifier takeover.
-Configure ``willTopic``, hexadecimal ``willPayload``, ``willQos`` and
-``willRetain``. An orderly DISCONNECT cancels the Will. A partition
-can precede detection by several seconds.
-
-What the counts include
-~~~~~~~~~~~~~~~~~~~~~~~
-
-``deliveredMessages`` and ``deliveredBytes`` count application handoffs,
-including duplicates. Divide the payload bytes by an explicit observation
-interval to obtain bytes per second. To count distinct readings, supply
-a sample identifier.
-
-The model encodes MQTT 3.1.1 over plain TCP. The broker accepts anonymous
-clients by default. If you set :par:`userName` and :par:`password`, the broker
-compares the values directly. Use dummy values. The model omits TLS,
-MQTT 5.0, WebSockets, clustering, durable storage and processor or disk
-timing. Keep queues small enough for available host memory. For UDP
-sensors, see :doc:`ch-mqtt-sn`. For session recovery in the code, see
-:doc:`/developers-guide/ch-mqtt`.
+A returning gardener wants yesterday's record. A controller needs to
+know whether to open the vent *now*. How long should each message
+survive? Continue with :doc:`ch-mqtt5` or test subscription matching
+in :doc:`lab-mqtt`.

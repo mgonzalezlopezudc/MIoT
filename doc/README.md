@@ -122,9 +122,15 @@ Give the reader a question to follow through the drawing. In the
 shows an empty acknowledgement. The [exchange diagram](src/users-guide/figures/coap-identifiers.svg)
 then lets the reader match the two message IDs and the token.
 
-For each user guide chapter, keep the opening landscape and its exact
-generation prompt together in [figures/landscapes](src/users-guide/figures/landscapes/).
-Use a 2:1 PNG and matching filenames such as `coap.png` and `coap.prompt.txt`.
+Keep each chapter’s opening landscape and its exact generation prompt
+together in `figures/landscapes/` under the [user guide](src/users-guide/figures/landscapes/),
+[developer guide](src/developers-guide/figures/landscapes/) or
+[migration guide](src/migration-guide/figures/landscapes/). Use a 2:1 WebP
+and matching filenames such as `coap.webp` and `coap.prompt.txt`. Prefix
+developer images and prompts with `dev-` and migration pairs with
+`migration-` so the image names stay distinct in Sphinx’s `_images/`.
+Use the `chapter-scene` figure class and pair the scene with a short
+question about the chapter.
 
 Keep editable SVG diagrams beside the chapter in `figures/`. Reuse the
 [device icons](../images/README.md) for sensors and actuators and

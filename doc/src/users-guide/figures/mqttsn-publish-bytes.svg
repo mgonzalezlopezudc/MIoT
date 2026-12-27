@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="262" viewBox="0 0 900 262">
+  <rect width="900" height="262" rx="14" fill="#fffaf0"/>
+  <style>text{font-family:Arial,sans-serif;fill:#123847} .title{font-size:26px;font-weight:bold} .label{font-size:20px;font-weight:bold} .small{font-size:19px} .white{fill:#fffaf0}</style>
+  <text x="28" y="42" class="title">An 11-byte MQTT-SN publication</text>
+  <text x="28" y="76" class="small">The registered topic number replaces the full topic name on this leg.</text>
+  <g text-anchor="middle">
+    <rect x="28" y="112" width="90" height="64" rx="5" fill="#123847"/>
+    <rect x="121" y="112" width="90" height="64" rx="5" fill="#123847"/>
+    <rect x="214" y="112" width="90" height="64" rx="5" fill="#123847"/>
+    <rect x="307" y="112" width="145" height="64" rx="5" fill="#006d68"/>
+    <rect x="455" y="112" width="145" height="64" rx="5" fill="#006d68"/>
+    <rect x="603" y="112" width="269" height="64" rx="5" fill="#a44a16"/>
+    <text x="73" y="137" class="small white">length</text>
+    <text x="73" y="162" class="small white">1 B</text>
+    <text x="166" y="137" class="small white">type</text>
+    <text x="166" y="162" class="small white">1 B</text>
+    <text x="259" y="137" class="small white">flags</text>
+    <text x="259" y="162" class="small white">1 B</text>
+    <text x="379" y="137" class="small white">topic ID</text>
+    <text x="379" y="162" class="small white">2 B</text>
+    <text x="527" y="137" class="small white">message ID</text>
+    <text x="527" y="162" class="small white">2 B</text>
+    <text x="737" y="137" class="small white">payload “23.5”</text>
+    <text x="737" y="162" class="small white">4 B</text>
+  </g>
+  <text x="28" y="222" class="small">The topic ID selects the topic. The message ID identifies the exchange.</text>
+</svg>

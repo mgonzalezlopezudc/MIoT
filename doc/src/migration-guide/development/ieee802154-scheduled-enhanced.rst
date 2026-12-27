@@ -1,7 +1,10 @@
 Match a scheduled frame to its reception
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Update :cpp:`IIeee802154SuperframeProvider::recordReceptionStart()`
+A reception can begin while more than one scheduled grant is a candidate.
+Keep the candidates until the received frame supplies enough identity
+to check the correct grant. Update
+:cpp:`IIeee802154SuperframeProvider::recordReceptionStart()`
 to copy the optional CAP window and bounded CFP candidates. Save
 the original activity end and guarded ACK end with the PHY
 transmission ID. Return them with the matching reception anchor

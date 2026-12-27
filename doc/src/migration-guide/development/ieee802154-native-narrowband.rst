@@ -1,7 +1,8 @@
 Which interface belongs on the host?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-If your host relies on the existing IPv4 queue, 48-bit addresses
+Choose the interface from the host's required address and service
+contracts. If your host relies on the existing IPv4 queue, 48-bit addresses
 and legacy wire format, keep INET 4.8's :ned:`Ieee802154NarrowbandInterface`
 or its MIoT alias :ned:`Ieee802154LegacyNarrowbandInterface`.
 For a native managed O-QPSK personal area network (PAN), select

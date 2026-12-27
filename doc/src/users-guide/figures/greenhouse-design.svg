@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="435" viewBox="0 0 900 435" role="img" aria-labelledby="title desc">
+  <title id="title">Two local decisions, one office record</title>
+  <desc id="desc">The controllers and event logs are inside each building. Two separate paths lead to a common office broker. Each can fail without isolating the local vent.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#006d68"/></marker>
+    <g id="local">
+      <path d="M12 53L220 10 428 53V191H12Z" stroke="#88ac9c" stroke-width="2.5" fill="#e1f1e7"/>
+      <g fill="none" stroke="#006d68" marker-end="url(#arrow)" stroke-width="3">
+        <path d="M90 105H145"/><path d="M285 105H331"/><path d="M215 121V145"/>
+      </g>
+      <rect x="145" y="82" width="140" height="44" rx="8" fill="#006d68"/>
+      <text x="215" y="111" fill="white">Controller</text>
+      <rect x="145" y="146" width="140" height="34" rx="4" fill="white"/>
+      <text x="215" y="170">Event log</text>
+      <image href="../../../../images/miot/temperature_vl.png" x="30" y="69" height="64" width="64"/>
+      <image href="../../../../images/miot/fan_vl.png" x="333" y="69" height="64" width="64"/>
+      <text x="62" y="160">Probe</text><text x="365" y="151">Vent</text>
+    </g>
+  </defs>
+  <rect width="900" height="435" fill="#fffaf0"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="20" text-anchor="middle" fill="#123847">
+    <use href="#local" y="4"/><use href="#local" y="220"/>
+    <text x="220" y="59" font-weight="bold">Greenhouse A</text>
+    <text x="220" y="275" font-weight="bold">Greenhouse B</text>
+    <rect x="610" y="25" width="275" height="385" rx="12" fill="#e2edf0"/>
+    <text x="748" y="64" font-weight="bold">Office</text>
+    <image href="../../icons/broker.svg" x="628" y="167" width="80" height="80"/>
+    <text x="668" y="271">Broker</text>
+    <image href="../../icons/display.svg" x="769" y="94" width="70" height="70"/>
+    <text x="804" y="189">Display</text>
+    <image href="../../icons/queue.svg" x="769" y="258" width="70" height="70"/>
+    <text x="804" y="353">Recorder</text>
+    <g fill="none" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)">
+      <path d="M285 167H456L622 201"/><path d="M285 383H456L622 225"/>
+      <path d="M708 198L763 140"/><path d="M708 220L763 286"/>
+    </g>
+    <path d="M496 156l34 42m0-42l-34 42M499 305l34 42m0-42l-34 42" stroke="#ac4912" stroke-width="6"/>
+    <text x="516" y="240" fill="#913a0b" font-weight="bold">Office link</text>
+    <text x="516" y="266" fill="#913a0b">unavailable</text>
+  </g>
+</svg>
