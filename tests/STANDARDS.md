@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**571 of 596 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**572 of 597 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -22,7 +22,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [lwm2m122](#lwm2m122) | 6 | 0 | 0 | 0 | 0 | 0 | 6 |
 | [mqtt-sn-v1.2](#mqtt-sn-v12) | 21 | 0 | 0 | 0 | 0 | 0 | 21 |
 | [mqtt311](#mqtt311) | 129 | 0 | 0 | 3 | 7 | 0 | 139 |
-| [mqtt5](#mqtt5) | 32 | 0 | 0 | 0 | 0 | 0 | 32 |
+| [mqtt5](#mqtt5) | 33 | 0 | 0 | 0 | 0 | 0 | 33 |
 | [rfc4944](#rfc4944) | 19 | 0 | 0 | 1 | 0 | 0 | 20 |
 | [rfc5246](#rfc5246) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc6282](#rfc6282) | 25 | 0 | 0 | 1 | 0 | 0 | 26 |
@@ -46,7 +46,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rpl](#rpl) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [sixtisch](#sixtisch) | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 571 | 2 | 0 | 10 | 12 | 1 | 596 |
+| All | 572 | 2 | 0 | 10 | 12 | 1 | 597 |
 
 ## Change since each review
 
@@ -72,7 +72,8 @@ The running total uses the last available row for each requirement through that 
 | [20](reports/black-box/20/requirements.csv) | 189 | 494 |
 | [33](reports/black-box/33/requirements.csv) | 478 | 507 |
 | [34](reports/black-box/34/requirements.csv) | 571 | 596 |
-| Current | 571 | 596 |
+| [35](reports/black-box/35/requirements.csv) | 572 | 597 |
+| Current | 572 | 597 |
 
 **Gained since the last snapshot** — none.
 
@@ -436,6 +437,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTT5-PUBREL-REASON | 2.4, 3.6.2.1, 3.6.2.2.2 | PUBREL nondefault reason and Reason String | [lr-mqtt-pubrel-reason](../tests/unit/MqttPeerPackets.test) |
 | MQTT5-DISCONNECT-EXPIRY | 3.14.2.1, 3.14.2.2.2, 3.14.2.2.4 | DISCONNECT reason and session properties wire fields | [lr-mqtt-disconnect-expiry](../tests/unit/MqttPeerPackets.test) |
 | MQTT5-AUTH | 3.15.2.1, 3.15.2.2.2–3 | AUTH reason, method and binary data wire fields | [lr-mqtt-auth](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-DISCONNECT-FLAGS | 3.14.1, 3.14.2.1, 3.14.2.2.1, 3.14.4 and 4.13.1 | Reserved DISCONNECT flags on an active connection | [lr-disconnect-broker](../tests/protocol/mqtt/Mqtt5DisconnectFlags.test), [lr-disconnect-client](../tests/protocol/mqtt/Mqtt5DisconnectFlags.test) |
 
 ### rfc4944
 

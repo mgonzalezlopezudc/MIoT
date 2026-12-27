@@ -1,0 +1,132 @@
+%description:
+OASIS MQTT 5.0 §§3.14.1 and 4.13.1. Compare a normal DISCONNECT
+and every nonzero reserved nibble on two established connections.
+MIoT selects the recommended Malformed Packet response without properties.
+
+%extraargs: -r 0..15
+
+%includes:
+#include "ProtocolTest.h"
+#include "TcpTestApp.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+
+class FlagPeer : public TcpTestApp {
+    std::vector<uint8_t> bytes;
+    bool ended = false;
+    bool reset = false;
+  protected:
+    void socketPeerClosed(TcpSocket *) override { ended = true; }
+    void socketFailure(TcpSocket *, int) override { reset = true; }
+    void socketDataArrived(TcpSocket *, Packet *packet, bool) override {
+        auto part = packet->peekDataAsBytes()->getBytes();
+        bytes.insert(bytes.end(), part.begin(), part.end());
+        delete packet;
+    }
+  public:
+    void inject(TcpSocket& target) {
+        if (ended || reset || target.getState() != TcpSocket::CONNECTED)
+            throw cRuntimeError("Expected an open connection before DISCONNECT");
+        transmit(target, {static_cast<uint8_t>(0xe0 | par("flags").intValue()), 0});
+    }
+    void checkReply() {
+        if (par("flags").intValue() != 0) {
+            expect({0xe0, 1, 0x81});
+            if (!ended || reset)
+                throw cRuntimeError("Expected peer FIN after Malformed Packet");
+        }
+        else {
+            expect({});
+            if (!ended && !reset)
+                throw cRuntimeError("Expected connection termination after normal DISCONNECT");
+        }
+    }
+    void transmit(TcpSocket& target, const std::vector<uint8_t>& data) {
+        Enter_Method("transmit");
+        target.send(new Packet("bytes", makeShared<BytesChunk>(data)));
+    }
+    void expect(const std::vector<uint8_t>& expected) {
+        if (bytes != expected)
+            throw cRuntimeError("Unexpected stream at %s, received %zu bytes, expected %zu",
+                                getFullPath().c_str(), bytes.size(), expected.size());
+        bytes.clear();
+    }
+};
+Define_Module(FlagPeer);
+
+Define_ProtocolTestProgram()
+{
+    return ProtocolTest("mqtt5_disconnect_flags")
+        .act(action().at(0).run<FlagPeer>("observer.app[0]", [](auto& peer) {
+            peer.socket().bind(1883);
+            peer.socket().listen();
+        }))
+        .act(action().at(0.1).run<FlagPeer>("publisher.app[0]", [](auto& peer) {
+            peer.socket().connect(peer.addressOf("broker"), 1883);
+        }))
+        .once(on("publisher.app[0]").signal("socketEstablished").within(0.5))
+        .act(action().after(0.01).run<FlagPeer>("publisher.app[0]", [](auto& peer) {
+            peer.transmit(peer.socket(), {0x10,14,0,4,'M','Q','T','T',5,2,0,0,0,0,1,'p'});
+        }))
+        .act(action().at(0.7).run<FlagPeer>("observer.app[0]", [](auto& peer) {
+            peer.expect({0x10,14,0,4,'M','Q','T','T',5,2,0,0,0,0,1,'c'});
+            peer.transmit(peer.accepted(), {0x20,3,0,0,0});
+        }))
+        .act(action().at(1.2).run<FlagPeer>("publisher.app[0]", [](auto& peer) {
+            peer.expect({0x20,3,0,0,0});
+            peer.inject(peer.socket());
+        }))
+        .act(action().at(1.3).run<FlagPeer>("observer.app[0]", [](auto& peer) {
+            // A QoS 0 publication shows that the client accepted CONNACK.
+            peer.expect({0x30,5,0,1,'x',0,0x41});
+            peer.inject(peer.accepted());
+        }))
+        .act(action().at(1.8).run<FlagPeer>("publisher.app[0]", [](auto& peer) {
+            peer.checkReply();
+        }))
+        .act(action().at(1.9).run<FlagPeer>("observer.app[0]", [](auto& peer) {
+            if (peer.getNumAccepted() != 1)
+                throw cRuntimeError("Expected a single client connection");
+            peer.checkReply();
+        }));
+}
+
+%activity:
+EV << "MQTT 5 disconnect flags compiled\n";
+
+%file: test.ned
+import inet.protocoltest.TcpTestApp;
+simple FlagPeer extends TcpTestApp {
+    parameters:
+        int flags;
+        @class(::Mqtt5DisconnectFlags::FlagPeer);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = miot.tests.mqtt.MqttTestNetwork
+seed-set = 0
+sim-time-limit = 3s
+*.broker.numApps = 1
+*.broker.app[0].typename = "MqttBroker"
+*.broker.app[0].acceptLevel5 = true
+*.publisher.app[0].flags = ${flags=0..15}
+*.observer.app[0].flags = ${flags}
+*.publisher.numApps = 1
+*.publisher.app[0].typename = "FlagPeer"
+*.observer.numApps = 1
+*.observer.app[0].typename = "FlagPeer"
+*.subscriber.numApps = 1
+*.subscriber.app[0].typename = "MqttClient"
+*.subscriber.app[0].clientIdentifier = "c"
+*.subscriber.app[0].protocolLevel = 5
+*.subscriber.app[0].connectAddress = "observer"
+*.subscriber.app[0].startTime = 0.2s
+*.subscriber.app[0].reconnectInterval = 10s
+*.subscriber.app[0].workload = xml("<mqtt><publish at='0s' qos='0' topic='x' payload='41'/></mqtt>")
+
+%contains: stdout
+PROTOCOLTEST mqtt5_disconnect_flags: PASS

@@ -1,6 +1,9 @@
 # MIoT test status
 
-**571 of 596 standards entries have a directly reviewed example.**
+**572 of 597 standards entries have a directly reviewed example.**
+[Review 35](reports/black-box/35/README.md) records the MQTT 5 DISCONNECT
+flag correction and the results for both endpoints.
+
 [Review 34](reports/black-box/34/README.md) covers the packet comparisons,
 IPv6 and 6P corrections, and release mutations. All 792 native fixtures
 passed both builds. The [standards index](../doc/project/evidence/conformance/README.md)
@@ -190,16 +193,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **546**. Files matching the [initial batch audit](quality/baseline.sha256) · **363**.
+Files with a [per-file review](quality/reviews.csv) · **547**. Files matching the [initial batch audit](quality/baseline.sha256) · **363**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 277 | 611 |
+| Supported | 278 | 613 |
 | Regression | 547 | 706 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **909** | **1317** |
+| **Total** | **910** | **1319** |
 
 ## Open claims
 
@@ -245,7 +248,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/dtls`](#testsprotocoldtls) | 376 | 104 | 242 | 30 | 0 | 0 |
 | [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 20 | 18 | 6 | 0 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 36 | 20 | 15 | 1 | 0 | 0 |
+| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 37 | 21 | 15 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/runner`](#testsrunner) | 10 | 0 | 10 | 0 | 0 | 0 |
@@ -1125,6 +1128,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Mqtt311Delivery.test](protocol/mqtt/Mqtt311Delivery.test) | gpt-6.2-sol | Supported | 12 | 0 | 0 | For SUBSCRIBE 41 with a/#, a/+ and b, the broker returns one SUBACK with identifier 41 and the ordered grants 1, 2 and 0, and applies all three filters. |
 | [Mqtt311FirstPing.test](protocol/mqtt/Mqtt311FirstPing.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The first idle PINGREQ must be sent within the one-second Keep Alive interval measured from CONNECT, including the time spent waiting for CONNACK. |
 | [Mqtt311SessionState.test](protocol/mqtt/Mqtt311SessionState.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The broker keeps a persistent subscription active and resumes it by ClientId after a disconnect and a change of host. |
+| [Mqtt5DisconnectFlags.test](protocol/mqtt/Mqtt5DisconnectFlags.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The active MQTT 5 broker distinguishes all fifteen nonzero DISCONNECT flag combinations from flags zero and for each invalid form the probe receives a Malformed Packet DISCONNECT and observes a peer TCP close without a socket failure. |
 | [Mqtt5Stream.test](protocol/mqtt/Mqtt5Stream.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The broker returns mixed per-filter results in request order for three level 5 packets in one scripted send. |
 | [MqttAuthentication.test](protocol/mqtt/MqttAuthentication.test) | Baseline | Regression | 0 | 1 | 0 | A present empty password admits alice while the wrong password is refused. |
 | [MqttBoundaryCases.test](protocol/mqtt/MqttBoundaryCases.test) | Baseline | Regression | 0 | 1 | 0 | The broker distinguishes admission failures, wildcard matches and overlapping filters. |
