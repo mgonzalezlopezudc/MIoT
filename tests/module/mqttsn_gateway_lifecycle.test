@@ -23,7 +23,11 @@ class GatewayLifecycleCheck : public cSimpleModule, public cListener {
             throw cRuntimeError("Gateway callback sent while down");
         if (path.find("sensor.app[0]") != std::string::npos && signal == upper) {
             auto bytes = check_and_cast<Packet *>(value)->peekDataAsBytes()->getBytes();
-            ASSERT(bytes.size() == 1); delivered.insert(bytes[0]);
+            ASSERT(bytes.size() == 1);
+            if (bytes[0] == 65) ASSERT(simTime() < SimTime(1));
+            if (bytes[0] == 67) ASSERT(simTime() >= SimTime(2) && simTime() < SimTime(3));
+            if (bytes[0] == 69) ASSERT(simTime() >= SimTime(4));
+            delivered.insert(bytes[0]);
         }
     }
     void finish() override {

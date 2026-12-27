@@ -1,5 +1,8 @@
 # MIoT test status
 
+[Review 42](reports/black-box/42/README.md) corrects 28 findings about
+release checks. All passed both builds, leaving 64 priority-four findings.
+
 [Review 41](reports/black-box/41/README.md) covers six unit test findings.
 All six fixtures passed both builds, leaving 92 priority-four findings.
 
@@ -218,7 +221,7 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **574**. Files matching the [initial batch audit](quality/baseline.sha256) · **337**.
+Files with a [per-file review](quality/reviews.csv) · **602**. Files matching the [initial batch audit](quality/baseline.sha256) · **309**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
@@ -486,8 +489,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154UnslottedAccess_1.test](module/Ieee802154UnslottedAccess_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Busy assessments increment the backoff count through the configured limit and stale results produce no extra CCA request or confirmation in the checked interval. |
 | [LowpanBoundaryExternalBuffer.test](module/LowpanBoundaryExternalBuffer.test) | Baseline | Regression | 0 | 1 | 0 | The compatibility boundary refuses an external queue buffer. |
 | [LowpanBoundaryWrongDomain.test](module/LowpanBoundaryWrongDomain.test) | Baseline | Regression | 0 | 1 | 0 | The compatibility boundary rejects another domain’s interface. |
-| [LowpanCompatibilityBoundary.test](module/LowpanCompatibilityBoundary.test) | Baseline | Regression | 0 | 1 | 0 | A compatibility queue accepts or refuses two maximum payloads according to capacity. |
-| [LowpanCompressionBudget.test](module/LowpanCompressionBudget.test) | Baseline | Regression | 0 | 1 | 0 | First-fragment dispatch adapts to three link budgets. |
+| [LowpanCompatibilityBoundary.test](module/LowpanCompatibilityBoundary.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A compatibility queue accepts or refuses two maximum payloads according to capacity. |
+| [LowpanCompressionBudget.test](module/LowpanCompressionBudget.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | First-fragment dispatch adapts to three link budgets. |
 | [LowpanDeadlinePropagation.test](module/LowpanDeadlinePropagation.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Propagation consumes part of the compatibility delivery deadline. |
 | [LowpanDomainAliasCollision.test](module/LowpanDomainAliasCollision.test) | Baseline | Regression | 0 | 1 | 0 | A compatibility alias collision blocks domain setup. |
 | [LowpanDomainMovingRadio.test](module/LowpanDomainMovingRadio.test) | Baseline | Regression | 0 | 1 | 0 | Display-driven position changes invalidate the compatibility deadline model. |
@@ -497,39 +500,39 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanDomainUnlistedRadio.test](module/LowpanDomainUnlistedRadio.test) | Baseline | Regression | 0 | 1 | 0 | A compatibility medium cannot include an unlisted radio. |
 | [LowpanDynamicBindings.test](module/LowpanDynamicBindings.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Learned bindings honor ownership and expire independently of fixed entries. |
 | [LowpanForwardedPtb.test](module/LowpanForwardedPtb.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | On the configured two-PAN IPv6 route, the source receives an ICMPv6 Packet Too Big with MTU 1280 when the router is given a 1281-byte datagram to forward. |
-| [LowpanFragmentQueueRefusal.test](module/LowpanFragmentQueueRefusal.test) | Baseline | Regression | 0 | 1 | 0 | Partial queue admission leaves no complete echo. |
+| [LowpanFragmentQueueRefusal.test](module/LowpanFragmentQueueRefusal.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A fragmented ping with a two-entry queue leaves no complete echo. |
 | [LowpanFragmented1280.test](module/LowpanFragmented1280.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The uncompressed IPv6 echo exchange carries 1280-octet datagrams over IEEE 802.15.4 link fragments. |
 | [LowpanFragmentedLifecycle.test](module/LowpanFragmentedLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The source uses distinct first-fragment tags before crash and after restart. |
 | [LowpanHeaderInput.test](module/LowpanHeaderInput.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | With no additional integrity check, the native receiver drops the C=1 UDP NHC datagram. The C=0 counterpart reaches the UDP sink. |
 | [LowpanIphc1280.test](module/LowpanIphc1280.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | In the configured echo exchange, each radio transmits a first fragment whose IPHC header carries Hop Limit 30 inline. |
 | [LowpanIphcReceiveMatrix.test](module/LowpanIphcReceiveMatrix.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The 1,280 literal IPHC inputs deliver the expected IPv6 bytes on the tested native MAC receive path. |
 | [LowpanIpv6Errors.test](module/LowpanIpv6Errors.test) | gpt-6.2-sol | Supported | 8 | 0 | 0 | A zero UDP checksum prevents delivery to the native IPv6 sink. |
-| [LowpanLinkDomain.test](module/LowpanLinkDomain.test) | Baseline | Regression | 0 | 1 | 0 | Shared aliases preserve interface-specific routing. |
-| [LowpanLowerLifetime.test](module/LowpanLowerLifetime.test) | Baseline | Regression | 0 | 1 | 0 | Expiring before access suppresses the compatibility frame. |
+| [LowpanLinkDomain.test](module/LowpanLinkDomain.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The compatibility domain exposes interface-scoped IPv6 next-hop bindings. |
+| [LowpanLowerLifetime.test](module/LowpanLowerLifetime.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Expiring before access suppresses the compatibility frame. |
 | [LowpanMalformedReceive.test](module/LowpanMalformedReceive.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The configured receiver drops the nine tested inputs and emits IPv6 for the final uncompressed input. |
 | [LowpanMixedNeighbourDiscovery.test](module/LowpanMixedNeighbourDiscovery.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The observed Ethernet duplicate address detection solicitations use the unspecified source, the probed link-local target and its solicited-node multicast destination. |
 | [LowpanNative1280.test](module/LowpanNative1280.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A native two-node echo at the 1280-octet IPv6 link MTU delivers the configured echo data in both the default-Hop-Limit and inline-Hop-Limit runs. |
 | [LowpanNativeAckPropagation.test](module/LowpanNativeAckPropagation.test) | Baseline | Regression | 0 | 1 | 0 | Native configuration rejects excessive propagation for immediate ACKs. |
 | [LowpanNativeBoundaryWrongDomain.test](module/LowpanNativeBoundaryWrongDomain.test) | Baseline | Regression | 0 | 1 | 0 | Native boundary membership is enforced at startup. |
 | [LowpanNativeCcaPulse.test](module/LowpanNativeCcaPulse.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A busy pulse during clear-channel assessment blocks transmission. |
-| [LowpanNativeDeadlineBoundary.test](module/LowpanNativeDeadlineBoundary.test) | Baseline | Regression | 0 | 1 | 0 | One tick changes the maximum broadcast frame’s deadline outcome. |
+| [LowpanNativeDeadlineBoundary.test](module/LowpanNativeDeadlineBoundary.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | One tick changes the maximum broadcast frame’s deadline outcome. |
 | [LowpanNativeDomainDuplicateAddress.test](module/LowpanNativeDomainDuplicateAddress.test) | Baseline | Regression | 0 | 1 | 0 | Reusing a native identity blocks startup. |
 | [LowpanNativeDomainMovingRadio.test](module/LowpanNativeDomainMovingRadio.test) | Baseline | Regression | 0 | 1 | 0 | The native domain excludes display-driven movement. |
 | [LowpanNativeDomainRadioDelay.test](module/LowpanNativeDomainRadioDelay.test) | Baseline | Regression | 0 | 1 | 0 | The native profile disallows delayed radio input. |
 | [LowpanNativeDomainSharedMedium.test](module/LowpanNativeDomainSharedMedium.test) | Baseline | Regression | 0 | 1 | 0 | The native medium cannot be shared across domains. |
 | [LowpanNativeDomainUnlistedRadio.test](module/LowpanNativeDomainUnlistedRadio.test) | Baseline | Regression | 0 | 1 | 0 | All radios on the native medium must be listed. |
-| [LowpanNativeEnvelope.test](module/LowpanNativeEnvelope.test) | Baseline | Regression | 0 | 1 | 0 | Native frames are revalidated before transmission. |
+| [LowpanNativeEnvelope.test](module/LowpanNativeEnvelope.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Native frames are revalidated before transmission. |
 | [LowpanNativeForwardedPtb.test](module/LowpanNativeForwardedPtb.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested 1281-octet IPv6 packet, the router returns an ICMPv6 Packet Too Big on the sender’s 6LoWPAN interface with the outgoing IEEE 802.15.4 IPv6 MTU of 1280 octets. |
 | [LowpanNativeFragmentInput.test](module/LowpanNativeFragmentInput.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | A UDP datagram with Hop Limit zero addressed to the receiving interface reaches the local sink. |
 | [LowpanNativeIpv6Fragment.test](module/LowpanNativeIpv6Fragment.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the directly connected two-host echo case, a 1281-byte IPv6 packet crosses the 1280-byte MTU link using IPv6 source fragmentation and 6LoWPAN link fragmentation. |
 | [LowpanNativeLifecycle.test](module/LowpanNativeLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The source uses distinct first-fragment tags before crash and after restart. |
-| [LowpanNativeLifetime.test](module/LowpanNativeLifetime.test) | Baseline | Regression | 0 | 1 | 0 | Native queue expiry prevents sending. |
+| [LowpanNativeLifetime.test](module/LowpanNativeLifetime.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Native queue expiry prevents sending. |
 | [LowpanNativeReceive.test](module/LowpanNativeReceive.test) | gpt-6.1-terra | Mixed | 1 | 1 | 0 | The native receiver discards an otherwise valid DATA frame with a damaged FCS and filters a mismatched destination PAN or extended destination address. |
 | [LowpanNativeRetry.test](module/LowpanNativeRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | On a direct ACK-requested DATA transfer a wrong-DSN ACK leaves the attempt unsuccessful. The retry retains the DSN and a matching ACK completes it. |
-| [LowpanNativeRetryEnvelope.test](module/LowpanNativeRetryEnvelope.test) | Baseline | Regression | 0 | 1 | 0 | A changed retained envelope blocks retransmission after ACK loss. |
+| [LowpanNativeRetryEnvelope.test](module/LowpanNativeRetryEnvelope.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A changed retained envelope blocks retransmission after ACK loss. |
 | [LowpanNativeRetryExhaustion.test](module/LowpanNativeRetryExhaustion.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With three retries allowed, substituting a wrong-DSN ACK on every direct ACK-requested attempt yields four sends with one DSN and retry exhaustion. |
 | [LowpanNativeRouteOver.test](module/LowpanNativeRouteOver.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The router decrements IPv6 Hop Limit from 32 to 31 for both tested UDP payload sizes across the two configured PANs. |
-| [LowpanNativeTransmissionCompletion.test](module/LowpanNativeTransmissionCompletion.test) | Baseline | Regression | 0 | 1 | 0 | Native completion callbacks preserve original packet identity, lifetime and outcome. |
+| [LowpanNativeTransmissionCompletion.test](module/LowpanNativeTransmissionCompletion.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Native completion callbacks preserve original packet identity, lifetime and outcome. |
 | [LowpanNativeTurnaroundLifecycle.test](module/LowpanNativeTurnaroundLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | No source FRAG1 is observed before restart and the resumed source uses tag 1. |
 | [LowpanNativeTwoFlows.test](module/LowpanNativeTwoFlows.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The forwarding hop decrements the IPv6 Hop Limit once for each of the two UDP flows. |
 | [LowpanNativeUdp.test](module/LowpanNativeUdp.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For ff02::1 every observed native DATA transmission uses PAN 0x1234 and short broadcast 0xffff. Unicast uses the configured extended peer. |
@@ -553,17 +556,17 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [mqtt5_framing.test](module/mqtt5_framing.test) | gpt-6.1-terra | Mixed | 3 | 3 | 0 | The level 5 CONNECT codec preserves User Name and Password field presence independently. |
 | [mqtt_framing.test](module/mqtt_framing.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the six tested PUBLISH Remaining Length boundaries, encoding uses the specified length digits. |
 | [mqtt_lifecycle.test](module/mqtt_lifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The publisher connects at startup and after both publisher restarts and the broker restart. Neither stopped application transmits during its monitored downtime. |
-| [mqtt_parameters.test](module/mqtt_parameters.test) | Baseline | Regression | 0 | 1 | 0 | Invalid MQTT settings fail local initialization. |
+| [mqtt_parameters.test](module/mqtt_parameters.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Invalid MQTT settings fail local initialization. |
 | [mqtt_serializer.test](module/mqtt_serializer.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Sixteen MQTT packet cases pass the isolated serializer harness. |
 | [mqtt_sessions.test](module/mqtt_sessions.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Identifier wrap preserves retry order and repeated PUBREC retains the PUBREL phase until PUBCOMP. |
 | [mqttsn_gateway_capacity.test](module/mqttsn_gateway_capacity.test) | Baseline | Regression | 0 | 1 | 0 | The gateway reports topic exhaustion without changing an independent mapping. |
-| [mqttsn_gateway_lifecycle.test](module/mqttsn_gateway_lifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Gateway lifecycle suppresses down-state sends and restores selected data flows. |
-| [mqttsn_lifecycle.test](module/mqttsn_lifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Client lifecycle limits sends and delivered values. |
-| [mqttsn_restoration_capacity.test](module/mqttsn_restoration_capacity.test) | Baseline | Regression | 0 | 1 | 0 | Identifier pressure delays session restoration and pending publication. |
-| [mqttsn_serializer.test](module/mqttsn_serializer.test) | Baseline | Regression | 0 | 1 | 0 | MQTT-SN vectors and payload boundaries survive serialization. |
-| [mqttsn_stop_ack.test](module/mqttsn_stop_ack.test) | Baseline | Regression | 0 | 1 | 0 | Acknowledged shutdown suppresses repeated DISCONNECT and permits reconnect. |
+| [mqttsn_gateway_lifecycle.test](module/mqttsn_gateway_lifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The gateway remains silent in the monitored outage windows and the sensor receives a distinct payload in each active period. |
+| [mqttsn_lifecycle.test](module/mqttsn_lifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Client lifecycle limits sends and delivered values. |
+| [mqttsn_restoration_capacity.test](module/mqttsn_restoration_capacity.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Identifier pressure delays session restoration and pending publication. |
+| [mqttsn_serializer.test](module/mqttsn_serializer.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | MQTT-SN vectors and payload boundaries survive serialization. |
+| [mqttsn_stop_ack.test](module/mqttsn_stop_ack.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After replying to DISCONNECT the peer sees no repeat for 1200 ms and later sees CONNECT. |
 | [mqttsn_stop_retry.test](module/mqttsn_stop_retry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the configured unicast shutdown with no DISCONNECT acknowledgement, the scripted gateway observes the initial DISCONNECT and two retransmissions. |
-| [mqttsn_stop_timeout.test](module/mqttsn_stop_timeout.test) | Baseline | Regression | 0 | 1 | 0 | A short shutdown timeout suppresses further DISCONNECT attempts. |
+| [mqttsn_stop_timeout.test](module/mqttsn_stop_timeout.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With the short shutdown timeout configured, the peer observes a single DISCONNECT through the 1300 ms guard. |
 | [mqttsn_topic_capacity.test](module/mqttsn_topic_capacity.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A separate session can allocate topic and message IDs while the first is exhausted. |
 
 ### `tests/networks`
@@ -619,29 +622,29 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanFragmentForwardingLifecycle.test](protocol/6lowpan/LowpanFragmentForwardingLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Restart prevents old forwarding state from completing a second datagram. |
 | [LowpanFragmentForwardingMtu.test](protocol/6lowpan/LowpanFragmentForwardingMtu.test) | Baseline | Regression | 0 | 1 | 0 | Forwarding MTU uses original length and reacts to a changed path. |
 | [LowpanHostRegistration.test](protocol/6lowpan/LowpanHostRegistration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Host registration failure bounds retries and suppresses data. |
-| [LowpanHostRetryTiming.test](protocol/6lowpan/LowpanHostRetryTiming.test) | Baseline | Regression | 0 | 1 | 0 | Advertised intervals govern host retries and final response acceptance. |
+| [LowpanHostRetryTiming.test](protocol/6lowpan/LowpanHostRetryTiming.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Advertised intervals govern host retries and final response acceptance. |
 | [LowpanMeshForwarding.test](protocol/6lowpan/LowpanMeshForwarding.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested A–B–C mesh, B preserves the originator and final addresses and decrements Hops Left on relayed unicast and broadcast frames. The unicast run configured with one hop requires a hop-exhaustion drop and no relay transmission. |
 | [LowpanMultihopRegistration.test](protocol/6lowpan/LowpanMultihopRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With a delayed DAC, the 6LR waits for confirmation before acknowledging a new registration. Without a DAC, three DARs per address and host registration success are observed. A zero-lifetime registration or expiry removes the usable neighbor binding. |
 | [LowpanNativeFragmentBoundaries.test](protocol/6lowpan/LowpanNativeFragmentBoundaries.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In four native link profiles sweeping IPv6 sizes 40 through 1280, emitted fragments encode uncompressed datagram size and eight-octet offsets from the original IPv6 start. The tested multicast frames carry the configured PAN and short broadcast destination 0xffff. |
 | [LowpanNativeIdentityIsolation.test](protocol/6lowpan/LowpanNativeIdentityIsolation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested native MAC injections, interleaved fragments with equal size and tag yield the expected datagrams when the source address differs or when the destination address changes from extended unicast to short broadcast. |
-| [LowpanNativeReassembly.test](protocol/6lowpan/LowpanNativeReassembly.test) | Baseline | Regression | 0 | 1 | 0 | Native reassembly handles conflicting inputs and fixed deadlines. |
-| [LowpanNativeReceiveRestart.test](protocol/6lowpan/LowpanNativeReceiveRestart.test) | Baseline | Regression | 0 | 1 | 0 | Old partial datagrams and expiry timers do not survive restart. |
-| [LowpanNativeTagGuards.test](protocol/6lowpan/LowpanNativeTagGuards.test) | Baseline | Regression | 0 | 1 | 0 | Sender tag guards survive restart and reopen exactly on time. |
+| [LowpanNativeReassembly.test](protocol/6lowpan/LowpanNativeReassembly.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Native reassembly handles conflicting inputs and fixed deadlines. |
+| [LowpanNativeReceiveRestart.test](protocol/6lowpan/LowpanNativeReceiveRestart.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Pre-restart first fragments do not complete a datagram after restart, and pre-restart deadlines emit no expiry. |
+| [LowpanNativeTagGuards.test](protocol/6lowpan/LowpanNativeTagGuards.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Sender tag guards survive restart and reopen exactly on time. |
 | [LowpanNdOptionInput.test](protocol/6lowpan/LowpanNdOptionInput.test) | gpt-6.2-sol | Supported | 9 | 0 | 0 | The base router silently ignores a Length 1 ARO and a Length 2 ARO with Status 1. |
 | [LowpanNdWireValidation.test](protocol/6lowpan/LowpanNdWireValidation.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The receiver discards the 31-octet Code 0 DAR, the one-octet DAC input and the Neighbor Solicitation containing a zero-length option. |
 | [LowpanNeighborRegistration.test](protocol/6lowpan/LowpanNeighborRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the one-slot native router fixture, the tested ownership conflicts and full-table request return statuses 1 and 2, respectively, to the EUI-64-derived IPv6 link-local and native destinations. A zero-lifetime request for the registered address receives a success reply and removes its binding. The other one-minute binding stops resolving at expiry. |
-| [LowpanPacedFragmentation.test](protocol/6lowpan/LowpanPacedFragmentation.test) | Baseline | Regression | 0 | 1 | 0 | Source pacing gates continuation and bounds recovery. |
+| [LowpanPacedFragmentation.test](protocol/6lowpan/LowpanPacedFragmentation.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Source pacing delays continuation after reported completion and bounds retained datagram admission. |
 | [LowpanPagingDispatch.test](protocol/6lowpan/LowpanPagingDispatch.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The tested Page 1 LOWPAN_IPHC vectors deliver the expected IPv6 bytes. For the tested unknown ESC extension type, a mesh relay forwards the extension bytes and the final recipient drops the packet. |
-| [LowpanPinnedSourceValidity.test](protocol/6lowpan/LowpanPinnedSourceValidity.test) | Baseline | Regression | 0 | 1 | 0 | Pinned IPv6 and native addressing cannot bypass registration. |
+| [LowpanPinnedSourceValidity.test](protocol/6lowpan/LowpanPinnedSourceValidity.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Pinned IPv6 and native addressing cannot bypass registration. |
 | [LowpanRecoveryExchange.test](protocol/6lowpan/LowpanRecoveryExchange.test) | gpt-6.2-sol | Supported | 8 | 0 | 0 | In the two-hop recovery fixture the relay forwards sequence zero first, swaps the datagram tag and uses its outgoing tag consistently. The gap permits the preceding fragment to reach the second-hop receiver. |
-| [LowpanRegistrarValidity.test](protocol/6lowpan/LowpanRegistrarValidity.test) | Baseline | Regression | 0 | 1 | 0 | Local target validity and maximum lifetime constrain registrar replies. |
+| [LowpanRegistrarValidity.test](protocol/6lowpan/LowpanRegistrarValidity.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Local target validity and maximum lifetime constrain registrar replies. |
 | [LowpanRegistrationAuthority.test](protocol/6lowpan/LowpanRegistrationAuthority.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Routed ownership state produces bounded replies including a probe at the inferred one-minute lifetime boundary. |
 | [LowpanRegistrationExchange.test](protocol/6lowpan/LowpanRegistrationExchange.test) | gpt-6.2-sol | Supported | 8 | 0 | 0 | On each monitored registration link the host sends an all-routers RS with its link-local source and sends unicast registration NS messages with specified sources. Each carries the native SLLAO. |
 | [LowpanRouterDiscovery.test](protocol/6lowpan/LowpanRouterDiscovery.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the exercised native Router Solicitations, the router unicasts Router Advertisements to the solicitor with a native destination matching the address in the solicitation’s source link-layer address option, includes its own source link-layer address option, and clears the on-link bit in all three Prefix Information Options. |
 | [LowpanSelectiveRecovery.test](protocol/6lowpan/LowpanSelectiveRecovery.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In three eight-link runs without injected loss, the source receives an RFRAG-ACK with the matching tag and the requested fragment bit set for each X-marked source fragment. |
-| [LowpanSelectiveRecoveryLifecycle.test](protocol/6lowpan/LowpanSelectiveRecoveryLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Source or relay restart interrupts recovery while retaining bounded history. |
-| [LowpanSelectiveRecoveryNoUdp.test](protocol/6lowpan/LowpanSelectiveRecoveryNoUdp.test) | Baseline | Regression | 0 | 1 | 0 | Raw IPv6 recovery separates loss, invalid transit and tag reuse. |
-| [LowpanStatefulContexts.test](protocol/6lowpan/LowpanStatefulContexts.test) | Baseline | Regression | 0 | 1 | 0 | Context snapshots survive expiry but replacement invalidates pending reception. |
+| [LowpanSelectiveRecoveryLifecycle.test](protocol/6lowpan/LowpanSelectiveRecoveryLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Source or relay restart interrupts recovery while retaining bounded history. |
+| [LowpanSelectiveRecoveryNoUdp.test](protocol/6lowpan/LowpanSelectiveRecoveryNoUdp.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Raw IPv6 recovery separates loss, invalid transit and tag reuse. |
+| [LowpanStatefulContexts.test](protocol/6lowpan/LowpanStatefulContexts.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Context snapshots survive expiry but replacement invalidates pending reception. |
 | [LowpanTransitFragments.test](protocol/6lowpan/LowpanTransitFragments.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The mesh-under source submits a Mesh header, BC0 header and then FRAG1 or FRAGN on every fragment of this broadcast. |
 
 ### `tests/protocol/coap`
@@ -1206,7 +1209,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnConnectRetry.test](protocol/mqttsn/MqttSnConnectRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A silent peer sees a bounded CONNECT burst. |
 | [MqttSnDiscovery.test](protocol/mqttsn/MqttSnDiscovery.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | The gateway broadcasts an ADVERTISE carrying its identifier and configured interval after receiving broker acceptance. |
 | [MqttSnDiscoveryBackoff.test](protocol/mqttsn/MqttSnDiscoveryBackoff.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The client gives the network layer the radius carried in every one-hop SEARCHGW in the unanswered search sequences. |
-| [MqttSnDiscoveryExpiry.test](protocol/mqttsn/MqttSnDiscoveryExpiry.test) | Baseline | Regression | 0 | 1 | 0 | Gateway information expires before the advertised candidate. |
+| [MqttSnDiscoveryExpiry.test](protocol/mqttsn/MqttSnDiscoveryExpiry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Gateway information expires before the advertised candidate. |
 | [MqttSnDuplicateConnect.test](protocol/mqttsn/MqttSnDuplicateConnect.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The gateway accepts a repeated no-Will CONNECT after acceptance without another per-sensor MQTT setup, including when a duplicate already arrived during setup. |
 | [MqttSnGatewayFailover.test](protocol/mqttsn/MqttSnGatewayFailover.test) | gpt-6.2-sol | Mixed | 2 | 2 | 0 | After unanswered pings and two retries, the client tries the other gateway first, following the recommended recovery order. |
 | [MqttSnGatewayPing.test](protocol/mqttsn/MqttSnGatewayPing.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A client with autonomous keepalive disabled answers a gateway ping. |

@@ -1,5 +1,5 @@
 %description:
-A queued frame expires before its first CCA. It must drop exactly once and never transmit.
+With a 5 ms lifetime, check for one expiry drop and no transmission or delivery.
 No IPv6 or native-wire conformance is claimed.
 
 

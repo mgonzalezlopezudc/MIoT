@@ -1,6 +1,6 @@
 %description:
-A production client's graceful shutdown reaches the lifecycle timeout fallback.
-No further old DISCONNECT can be sent while down, and startup binds a new socket.
+The peer withholds the shutdown DISCONNECT reply and checks for no repeat
+for 1300 ms before waiting for a later CONNECT.
 
 %file: peer.cc
 #include "../../../networks/mqttsn/MqttSnScriptedPeer.cc"

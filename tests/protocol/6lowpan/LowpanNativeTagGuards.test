@@ -33,6 +33,7 @@ Define_Module(TagLossQueue);
 class NativeTagGuardCheck : public cSimpleModule, public cListener
 {
     int burst=0,attempts=0,accepted=0,allocations=0,fragments=0,discarded=0,downChecks=0;
+    int acceptedAtReuse = 0, acceptedAfterReuse = 0;
     int currentTag=-1;
     std::vector<simtime_t> refusals;
     const simtime_t reuseAt=SimTime(61001,SIMTIME_MS);
@@ -72,6 +73,8 @@ class NativeTagGuardCheck : public cSimpleModule, public cListener
         }
         if (signal==registerSignal("datagramAccepted")) {
             ASSERT(simTime()==SimTime(1,SIMTIME_MS) || simTime()==reuseAt || simTime()==reuseAt+tick);
+            if (simTime() == reuseAt) ++acceptedAtReuse;
+            if (simTime() == reuseAt + tick) ++acceptedAfterReuse;
             accepted++;return;
         }
         ASSERT(signal==registerSignal("fragmentSent"));
@@ -104,6 +107,7 @@ class NativeTagGuardCheck : public cSimpleModule, public cListener
     }
     void finish() override {
         ASSERT(attempts==65541 && accepted==65538 && allocations==65538);
+        ASSERT(acceptedAtReuse == 1 && acceptedAfterReuse == 1);
         ASSERT(fragments==131076 && discarded==fragments && downChecks==1);
         ASSERT(refusals==std::vector<simtime_t>({SimTime(1,SIMTIME_MS),SimTime(4,SIMTIME_MS),reuseAt-tick}));
         std::cout << "Native sender tag wrap, exhaustion, restart retention and exact reuse verified\n";

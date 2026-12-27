@@ -1,7 +1,7 @@
 %description:
-Production IPv6 echo request/reply over the native adaptation contract and compatibility
-MAC/radio. A second run submits a valid packet exceeding one frame and observes
-RFC 4944 fragmentation/reassembly while the IPv6 MTU remains 1280.
+A fragmented ping with queue capacity two must produce two observed transmissions,
+one overflow and one expiry. Neither a complete datagram nor an echo reply may
+be observed before the 200 ms simulation ends.
 
 
 
