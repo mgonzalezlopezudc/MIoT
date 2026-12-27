@@ -1,5 +1,8 @@
 # MIoT test status
 
+[Review 31](reports/black-box/31/README.md) adds 34 shared inputs to the
+review gate and verifies how Git changes select native fixtures.
+
 [Review 30](reports/black-box/30/README.md) records the release probe controls
 and verification of the consolidated standards register.
 
@@ -173,16 +176,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **469**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
+Files with a [per-file review](quality/reviews.csv) · **503**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 254 | 354 |
-| Regression | 518 | 655 |
+| Regression | 552 | 693 |
 | Mixed | 71 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **843** | **1009** |
+| **Total** | **877** | **1047** |
 
 ## Open claims
 
@@ -194,6 +197,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Directory | Files | Supported | Regression | Mixed | Weak | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [`.github/workflows`](#.githubworkflows) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`examples/ble`](#examplesble) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`examples/dtls`](#examplesdtls) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`examples/lorawan`](#exampleslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -212,23 +216,36 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 4 | 0 | 4 | 0 | 0 | 0 |
+| [`tests`](#tests) | 6 | 0 | 6 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 131 | 22 | 103 | 6 | 0 | 0 |
-| [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`tests/networks/lowpan`](#testsnetworkslowpan) | 3 | 0 | 3 | 0 | 0 | 0 |
+| [`tests/networks/mqtt`](#testsnetworksmqtt) | 2 | 0 | 2 | 0 | 0 | 0 |
+| [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 4 | 0 | 4 | 0 | 0 | 0 |
+| [`tests/protocol`](#testsprotocol) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 33 | 14 | 18 | 1 | 0 | 0 |
 | [`tests/protocol/coap`](#testsprotocolcoap) | 32 | 17 | 12 | 3 | 0 | 0 |
-| [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 10 | 2 | 5 | 3 | 0 | 0 |
-| [`tests/protocol/dtls`](#testsprotocoldtls) | 369 | 104 | 235 | 30 | 0 | 0 |
+| [`tests/protocol/coap/ned`](#testsprotocolcoapned) | 4 | 0 | 4 | 0 | 0 | 0 |
+| [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 12 | 2 | 7 | 3 | 0 | 0 |
+| [`tests/protocol/dtls`](#testsprotocoldtls) | 376 | 104 | 242 | 30 | 0 | 0 |
 | [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 20 | 23 | 1 | 0 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 29 | 15 | 13 | 1 | 0 | 0 |
+| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 31 | 15 | 15 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/runner`](#testsrunner) | 9 | 0 | 9 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
+| [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
+| [`tests/serializer/tools`](#testsserializertools) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/unit`](#testsunit) | 62 | 32 | 27 | 3 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
+
+### `.github/workflows`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [verification.yml](../.github/workflows/verification.yml) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Verification requests the native selection in both build modes after checking the review register. Scheduled and full manual jobs request all fixtures. |
 
 ### `examples/ble`
 
@@ -348,8 +365,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
+| [build-protocol-lib](build-protocol-lib) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol harness stages and patches its own copy of the INET support sources. |
 | [check-examples.py](check-examples.py) | Baseline | Regression | 0 | 2 | 0 | The selected example runs produce the expected application and link counts in the chosen build. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
+| [integration-tests.txt](integration-tests.txt) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The integration list selects 36 native fixture paths including seven protocol subdirectories. |
 | [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Each fixture is generated and run in a separate temporary directory. |
 
 ### `tests/module`
@@ -488,11 +507,41 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [mqttsn_stop_timeout.test](module/mqttsn_stop_timeout.test) | Baseline | Regression | 0 | 1 | 0 | A short shutdown timeout suppresses further DISCONNECT attempts. |
 | [mqttsn_topic_capacity.test](module/mqttsn_topic_capacity.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A separate session can allocate topic and message IDs while the first is exhausted. |
 
+### `tests/networks`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [package.ned](networks/package.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The test directory declares the NED package miot.tests. |
+
+### `tests/networks/lowpan`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [LowpanNetwork.ned](networks/lowpan/LowpanNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | LowpanNetwork declares a pair of StandardHost nodes, a shared radio medium and link domain. |
+| [omnetpp.ini](networks/lowpan/omnetpp.ini) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The shared 6LoWPAN configuration schedules one IPv6 ping from node zero. |
+| [package.ned](networks/lowpan/package.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The test directory declares the NED package miot.tests.lowpan. |
+
+### `tests/networks/mqtt`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [MqttTestNetwork.ned](networks/mqtt/MqttTestNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | MqttTestNetwork declares publisher, subscriber, observer and broker hosts with an Ethernet switch. |
+| [package.ned](networks/mqtt/package.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The test directory declares the NED package miot.tests.mqtt. |
+
 ### `tests/networks/mqttsn`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [MqttSnScriptedPeer.cc](networks/mqttsn/MqttSnScriptedPeer.cc) | Baseline | Regression | 0 | 1 | 0 | UDP scripts gate completion on ordered, deadline-bound exchanges. |
+| [MqttSnScriptedPeer.ned](networks/mqttsn/MqttSnScriptedPeer.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | MqttSnScriptedPeer declares a scripted peer with a configurable XML script, socket gates and default local and remote ports of 1884. |
+| [MqttSnTestNetwork.ned](networks/mqttsn/MqttSnTestNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | MqttSnTestNetwork declares two sensor hosts, a gateway, an alternative, a broker, an observer and a switch. |
+| [package.ned](networks/mqttsn/package.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The test directory declares the NED package miot.tests.mqttsn. |
+
+### `tests/protocol`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [typed-interception.patch](protocol/typed-interception.patch) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The harness patch adds a packet predicate before frame counting. |
 
 ### `tests/protocol/6lowpan`
 
@@ -569,12 +618,22 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc7959ObserveVersionChange.test](protocol/coap/Rfc7959ObserveVersionChange.test) | Baseline | Regression | 0 | 1 | 0 | New versions replace delayed or inconsistent partial representations. |
 | [Rfc9175RequestTag.test](protocol/coap/Rfc9175RequestTag.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For two interleaved tagged Block1 PUTs to the same resource from one endpoint, the server stores both bodies separately and omits Request-Tag from the checked responses. |
 
+### `tests/protocol/coap/ned`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [CoapIpv6PairNetwork.ned](protocol/coap/ned/CoapIpv6PairNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | CoapIpv6PairNetwork declares two standard hosts with an IPv6 configurator and protocol tester. |
+| [CoapPairNetwork.ned](protocol/coap/ned/CoapPairNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | CoapPairNetwork declares two standard hosts with an IPv4 configurator and protocol tester. |
+| [CoapTestPeer.ned](protocol/coap/ned/CoapTestPeer.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | CoapTestPeer declares a UDP peer with socket gates, a default local port of 5683 and lower-layer packet signals. |
+| [package.ned](protocol/coap/ned/package.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The test directory declares the NED package inet.protocoltest.coap. |
+
 ### `tests/protocol/coapdtls`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [CoapDtlsLifecycle.test](protocol/coapdtls/CoapDtlsLifecycle.test) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Stopping during delayed setup and stopping after Observe registration produce different client callbacks and outbound signals. |
 | [CoapDtlsStatistics.test](protocol/coapdtls/CoapDtlsStatistics.test) | Baseline | Regression | 0 | 1 | 0 | The protected cache hit avoids transport traffic and termination balances the application counters. |
+| [CoapDtlsTestApp.ned](protocol/coapdtls/CoapDtlsTestApp.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | CoapDtlsTestApp declares a peer referencing the sibling DTLS submodule and external socket gates connected to DTLS. |
 | [CoapDtlsTestPeer.cc](protocol/coapdtls/CoapDtlsTestPeer.cc) | Baseline | Regression | 0 | 1 | 0 | The peer separates delivered application bytes by association and records establishment, closure and errors. |
 | [CoapDtlsTestPeer.h](protocol/coapdtls/CoapDtlsTestPeer.h) | Baseline | Regression | 0 | 1 | 0 | The peer exposes established-session data and callback histories to the fixtures. |
 | [Rfc7252DtlsHandshakeAndExchange.test](protocol/coapdtls/Rfc7252DtlsHandshakeAndExchange.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The initial ClientHello omits the cookie extension and the second ClientHello echoes the nonempty server cookie with the legacy cookie field empty. The first CoAP GET follows the delayed handshake. |
@@ -583,6 +642,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc7252DtlsSessionIsolation.test](protocol/coapdtls/Rfc7252DtlsSessionIsolation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this two-session exchange, no delayed response to the first GET is delivered to the peer before it reuses Message ID 42 on the second session, which returns content with the second request token. |
 | [Rfc7641DtlsObserve.test](protocol/coapdtls/Rfc7641DtlsObserve.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Closing an association removes the client and server observation state. |
 | [Rfc7959DtlsBlockwise.test](protocol/coapdtls/Rfc7959DtlsBlockwise.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | Two overlapping Block1 PUTs to the same resource on one DTLS association use stable, distinct Request-Tags and produce separate, unmixed bodies. |
+| [package.ned](protocol/coapdtls/package.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The test directory declares the NED package inet.protocoltest.coapdtls. |
 
 ### `tests/protocol/dtls`
 
@@ -596,12 +656,18 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsCidRequest.h](protocol/dtls/DtlsCidRequest.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The shared request scenario observes the request ACK, a timeout on the saved handle and subsequent delivery on the initial server handle. |
 | [DtlsFragmentTestUtils.h](protocol/dtls/DtlsFragmentTestUtils.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The fragment helpers require successful record and transport edits and compare record, UDP and IPv4 lengths with the rebuilt chunks. |
 | [DtlsFragmentedOffer.h](protocol/dtls/DtlsFragmentedOffer.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The helper counts contiguous hello bytes at client output and server input and checks both directions of application delivery after legacy selection. |
+| [DtlsHeartbeatTestApp.ned](protocol/dtls/DtlsHeartbeatTestApp.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsHeartbeatTestApp declares a probe DTLS submodule, driver and message dispatcher. |
 | [DtlsHeartbeatTestUtils.h](protocol/dtls/DtlsHeartbeatTestUtils.h) | Baseline | Regression | 0 | 1 | 0 | Probe tests record admission on the first available association. |
 | [DtlsHelloChecks.h](protocol/dtls/DtlsHelloChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The test helper distinguishes an absent extension from an empty one and extracts the first PSK identity or an eight-byte receive CID. |
+| [DtlsMigrationNetwork.ned](protocol/dtls/DtlsMigrationNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsMigrationNetwork declares two hosts and an Ethernet switch. |
+| [DtlsMigrationRoutedNetwork.ned](protocol/dtls/DtlsMigrationRoutedNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsMigrationRoutedNetwork declares two hosts and a router. |
+| [DtlsMultihomedNetwork.ned](protocol/dtls/DtlsMultihomedNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsMultihomedNetwork declares three hosts and two packet taps. |
 | [DtlsPathMtuChecks.h](protocol/dtls/DtlsPathMtuChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The path MTU helpers compare DTLS send sizes with unfragmented IPv4 UDP sizes and check both endpoints’ budget histories across migration. |
+| [DtlsPathMtuNetwork.ned](protocol/dtls/DtlsPathMtuNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsPathMtuNetwork declares two hosts, an intervening router and two packet taps. |
 | [DtlsProbeQuote.h](protocol/dtls/DtlsProbeQuote.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The quote observer relates ICMP feedback to oversized client attempts by IPv4 identification and, for the longer quotes, DTLS record number. |
 | [DtlsRetryChecks.h](protocol/dtls/DtlsRetryChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The retry helper identifies a type-2 HelloRetryRequest by the full random, selected version and a nonempty framed cookie. |
 | [DtlsTestApp.h](protocol/dtls/DtlsTestApp.h) | Baseline | Regression | 0 | 1 | 0 | The driver records delivery order and handle identity for normal packets. |
+| [DtlsTestApp.ned](protocol/dtls/DtlsTestApp.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsTestApp declares a DTLS submodule, driver and message dispatcher. |
 | [DtlsTestUtils.h](protocol/dtls/DtlsTestUtils.h) | Baseline | Regression | 0 | 1 | 0 | The protocol helpers distinguish setup milestones and inspect nested records. |
 | [DtlsTicketChecks.h](protocol/dtls/DtlsTicketChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The ticket helper compares a 16-byte identity and checks the requested hello extension shapes in the four resumption fixtures. |
 | [DtlsUpdateFragment.h](protocol/dtls/DtlsUpdateFragment.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The tap substitutes the first two KeyUpdate fragments and leaves the next retry intact. The guard checks server ACKs before and after the valid arrival. |
@@ -957,6 +1023,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147VersionNegotiationTimeout.test](protocol/dtls/Rfc9147VersionNegotiationTimeout.test) | Baseline | Regression | 0 | 1 | 0 | A silent server cannot trigger legacy fallback. |
 | [Rfc9147VersionNegotiationUnoffered.test](protocol/dtls/Rfc9147VersionNegotiationUnoffered.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A DTLS 1.3 client that offers only DTLS 1.3 must abort the handshake with illegal_parameter if ServerHello carries DTLS 1.2 in supported_versions. |
 | [Rfc9147WrongSequenceImplicitAck.test](protocol/dtls/Rfc9147WrongSequenceImplicitAck.test) | Baseline | Regression | 0 | 1 | 0 | An unrelated response fragment cannot acknowledge the first hello. |
+| [package.ned](protocol/dtls/package.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The test directory declares the NED package inet.protocoltest.dtls. |
 
 ### `tests/protocol/ieee802154`
 
@@ -1046,6 +1113,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSession.test](protocol/mqtt/MqttSession.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After a CleanSession=0 reconnect, the subscriber receives the two same-topic QoS 1 messages published during its disconnect in publisher order. |
 | [MqttWill.test](protocol/mqtt/MqttWill.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The broker publishes the configured Will after the scripted publisher closes its TCP connection without DISCONNECT. |
 | [MqttWireFormat.test](protocol/mqtt/MqttWireFormat.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | With assertions enabled, one literal TCP write is decoded as CONNECT with ClientId c followed by PINGREQ. |
+| [capture-reference.py](protocol/mqtt/capture-reference.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The reference generator separates captured directions by connection and produces a sorted set of distinct wire vectors. |
+| [reference-exchanges.json](protocol/mqtt/reference-exchanges.json) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The stored MQTT 3.1.1 sample contains twelve connections and twelve recorded commands. |
 
 ### `tests/protocol/mqttsn`
 
@@ -1142,7 +1211,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
-| [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The review inventory includes the classifier, the live requirement register and the five listed gallery inputs when present. |
+| [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register and the five listed gallery inputs when present. |
 | [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The consolidated register retains the historical requirement IDs and links new direct examples to reviewed supported claims. |
 
 ### `tests/runner`
@@ -1153,10 +1222,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check_controls.py](runner/check_controls.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The application controls require rejection of five altered showcase measurements and two DTLS callback transcripts. |
 | [check_probe.py](runner/check_probe.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release control requires two assertion side effects and rejects a deliberately false assertion. |
 | [check_runs.py](runner/check_runs.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Explicit ranges and protocol verdicts require ordered, contiguous run starts and the expected completion count in each successful run. |
-| [check_selection.py](runner/check_selection.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Given two comparable Git trees the selector adds changed surviving native fixtures and fixture claims to the integration list. Recognized shared inputs select all native fixtures. |
-| [test_quality.py](runner/test_quality.py) | gpt-6.2-sol | Regression | 0 | 8 | 0 | Discovery includes tracked and untracked tests and C++ helpers. |
+| [check_selection.py](runner/check_selection.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Given two comparable Git trees the selector adds changed surviving native fixtures and fixture claims to the integration list. Recognized shared inputs select all native fixtures. |
+| [test_quality.py](runner/test_quality.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | Discovery includes tracked and untracked tests and C++ helpers. |
 | [test_runs.py](runner/test_runs.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Synthetic protocol transcripts distinguish missing, repeated, out-of-order and conflicting results from complete runs. |
-| [test_selection.py](runner/test_selection.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The CI selection controls exercise a rename, deletion, additions, a claim edit and shared-input changes against temporary Git commits. |
+| [test_selection.py](runner/test_selection.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The CI selection controls exercise a rename, deletion, additions, a claim edit and shared-input changes against temporary Git commits. |
 | [test_standards.py](runner/test_standards.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Synthetic mutations exercise the standards gate and distinguish a related claim from a direct example. |
 
 ### `tests/serializer`
@@ -1172,6 +1241,22 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [ChunkFillers_mqtt.cc](serializer/lib/fillers/ChunkFillers_mqtt.cc) | gpt-6.1-terra | Regression | 0 | 1 | 0 | MQTT fillers exercise type-specific content and a refusal. |
 | [ChunkFillers_mqttsn.cc](serializer/lib/fillers/ChunkFillers_mqttsn.cc) | Baseline | Regression | 0 | 1 | 0 | MQTT-SN fillers derive packet input from literal vectors. |
+
+### `tests/serializer/pcap/generated`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [ieee802154-e102-no-fcs.pcap](serializer/pcap/generated/ieee802154-e102-no-fcs.pcap) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The capture contains 13 complete records under link type 230. |
+| [ieee802154-e102-with-fcs.pcap](serializer/pcap/generated/ieee802154-e102-with-fcs.pcap) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The capture contains 13 complete records under link type 195. |
+| [ieee802154-m1-no-fcs.pcap](serializer/pcap/generated/ieee802154-m1-no-fcs.pcap) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The capture contains 2 complete records under link type 230. |
+| [ieee802154-m1-with-fcs.pcap](serializer/pcap/generated/ieee802154-m1-with-fcs.pcap) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The capture contains 2 complete records under link type 195. |
+
+### `tests/serializer/tools`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [generate_ieee802154_enhanced_vectors.py](serializer/tools/generate_ieee802154_enhanced_vectors.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The generator writes paired capture streams from the same literal enhanced-frame list. |
+| [generate_ieee802154_vectors.py](serializer/tools/generate_ieee802154_vectors.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The generator constructs two captures of an ACK and a data frame with and without a computed FCS. |
 
 ### `tests/unit`
 

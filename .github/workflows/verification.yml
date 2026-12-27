@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: Run every native fixture in debug
+        description: Run every native fixture in debug and release
         type: boolean
         default: false
 
@@ -27,7 +27,7 @@ jobs:
   simulation:
     needs: reviews
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +40,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           path: miot
+          fetch-depth: 0
       - uses: actions/checkout@v6
         with:
           repository: omnetpp/omnetpp
@@ -64,18 +65,38 @@ jobs:
         run: |
           source ./setenv
           make -j"$(nproc)" check MODE="$MODE"
-      - name: Run native fixtures with assertions enabled
-        if: matrix.mode == 'debug'
+      - name: Run integration and changed fixtures, or the full suite
         working-directory: miot
         env:
           FULL: ${{ github.event_name == 'schedule' || inputs.full || false }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
         shell: bash
         run: |
           source ./setenv
-          if [[ "$FULL" == true ]]; then
-            # Finish shared library generation before starting independent probes.
-            tests/build-protocol-lib
-            git ls-files -z 'tests/*.test' | JOBS=1 xargs -0 -n1 -P"$(nproc)" tests/run-test
-          else
-            make check-integration MODE=debug
+          args=(--base "$BASE")
+          if [[ "$FULL" == true ]]; then args=(--full); fi
+          python3 tests/runner/check_selection.py "${args[@]}" > "$RUNNER_TEMP/fixtures"
+          tests/build-protocol-lib
+          JOBS=1 xargs -0 -n1 -P"$(nproc)" tests/run-test < "$RUNNER_TEMP/fixtures"
+      - name: Verify release probe assertions
+        if: matrix.mode == 'release'
+        working-directory: miot
+        run: |
+          source ./setenv
+          python3 tests/runner/check_probe.py
+      - name: Verify the application gallery and endpoint callbacks
+        if: matrix.mode == 'release'
+        working-directory: miot
+        run: |
+          source ./setenv
+          python3 showcases/applications/run.py --check --output "$RUNNER_TEMP/gallery"
+          python3 examples/dtls/verify.py --mode release --output "$RUNNER_TEMP/dtls"
+      - name: Challenge application measurements and check serialized records
+        if: github.event_name == 'schedule' || inputs.full
+        working-directory: miot
+        run: |
+          source ./setenv
+          if [[ "$MODE" == release ]]; then
+            python3 tests/runner/check_controls.py "$RUNNER_TEMP/gallery" "$RUNNER_TEMP/dtls"
           fi
+          python3 examples/dtls/verify.py --mode "$MODE" --serialize-records --output "$RUNNER_TEMP/serialized"

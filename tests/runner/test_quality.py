@@ -51,9 +51,18 @@ class TestQuality(unittest.TestCase):
             "tests/runner/trace_test.py",
             "tests/smoke",
             "tests/run-test",
+            "tests/helpers.py",
+            "tests/networks/node.ned",
+            "tests/profile.ini",
+            "tests/stimulus.xml",
+            "tests/reference.json",
+            "tests/vector.pcap",
+            "tests/adapter.patch",
+            "tests/build-protocol-lib",
+            "tests/integration-tests.txt",
+            ".github/workflows/verification.yml",
         }
         for path in new | {
-            "tests/helpers.py",
             "tests/.work/Copy.test",
             "examples/Node.cc",
         }:
@@ -151,6 +160,13 @@ class TestQuality(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Black-box review required"):
             validate(self.root, {path: [self.row]}, baseline, [])
         validate(self.root, {path: [self.row]}, baseline, [self.review()])
+
+    def test_capture_is_binary(self):
+        path = self.root / "sample.pcap"
+        path.write_bytes(b"\x00\r\n")
+        original = report["fingerprint"](path, [self.row])
+        path.write_bytes(b"\x00\n")
+        self.assertNotEqual(report["fingerprint"](path, [self.row]), original)
 
     def test_fingerprint_inputs(self):
         self.make_inventory()

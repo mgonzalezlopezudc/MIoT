@@ -47,7 +47,9 @@ class SelectionTest(unittest.TestCase):
     def test_shared_inputs_and_full_selection(self):
         all_files = {f"tests/{path.name}" for path in self.tests.glob("*.test")}
         self.assertEqual(select(self.root, None, True), all_files)
-        for path in ("helper.h", "peer.cc", "Network.ned", "run-test", "profile.ini"):
+        for path in ("helper.h", "peer.cc", "Network.ned", "run-test", "profile.ini",
+                     "data.pcap", "exchanges.json", "serializer/tools/generate.py"):
+            (self.tests / path).parent.mkdir(parents=True, exist_ok=True)
             with self.subTest(path=path):
                 (self.tests / path).touch()
                 self.commit()

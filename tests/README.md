@@ -1,9 +1,12 @@
 # Running MIoT checks
 
-A fixture can print a success message in release even if it never
-sent the packet. OMNeT++ removes the entire expression inside `ASSERT`,
-including any call that starts the exchange. **Run native fixtures in
-debug.** Run Python without `-O` so its assertions execute too.
+Use `tests/run-test` in debug and release. Run Python without `-O`.
+The runner defaults to debug. In release it keeps `NDEBUG` and the
+optimized libraries, and enables `ASSERT` and `ASSERT2` in temporary C++
+probes through [ProbeAssertions.h](runner/ProbeAssertions.h). This includes
+headers parsed after the override. It does not enable C `assert` or change
+prebuilt libraries. Keep state changes outside assertions so the same
+source works with other runners too.
 
 To find out what a pass establishes, look up the fixture in the
 [status report](STATUS.md). Before changing a test, read the
@@ -12,7 +15,7 @@ To find out what a pass establishes, look up the fixture in the
 
 With Git and Python 3.10 or newer, run `make check-python` from the
 repository root. It validates the inventory, reviews and generated
-report, then runs the regression tests for the checker. You can do
+reports, checks the [standards links](STANDARDS.md) and runs the checker tests. You can do
 this without a simulator.
 
 ## Simulations
@@ -27,28 +30,44 @@ Follow the [Linux build instructions](../README.md#build-on-linux). Source
 | `make check-integration` | Validate reviews, build debug MIoT and run the [selected fixtures](integration-tests.txt). |
 | `tests/run-test tests/protocol/mqtt/MqttConnect.test` | Run one fixture using the existing debug build. Supply more paths to run them in order. |
 | `python3 examples/dtls/verify.py --mode release --output "$(mktemp -d)/dtls"` | Check the 16 DTLS scenarios and keep their logs and measurements. |
-| `python3 showcases/applications/run.py --check` | Compare the 20 release traces with the application gallery. |
+| `python3 showcases/applications/run.py --check` | Compare the 26 release traces with the application gallery. |
 
 [The runner](run-test) builds each probe in a temporary directory. It uses
 the INET test sources and GNU patch to prepare the private protocol library
 under `out/test-support`. Some fixtures also use ripgrep (`rg`) to select
-diagnostics. After a debug build, this command runs each tracked native fixture
+diagnostics. After building the selected mode, run each tracked native fixture
 separately. `xargs` reports failure if any invocation fails.
 
 ```bash
-git ls-files -z 'tests/*.test' | MODE=debug xargs -0 -n1 tests/run-test
+export MODE=release  # or debug
+tests/build-protocol-lib
+python3 tests/runner/check_selection.py --full | JOBS=1 xargs -0 -n1 -P4 tests/run-test
 ```
 
 ## Continuous integration
 
-[GitHub Actions](../.github/workflows/verification.yml) runs the review
-checks first on pull requests, pushes to main, manual and weekly runs. The
-simulation jobs build OMNeT++ 6.5.0 and INET 4.8.0, check examples in
-debug and release and normally run the integration list in debug. Every
-Monday at 03:37 UTC, the debug job runs every tracked native fixture.
-Choose **Run workflow** and enable **Run every native fixture in debug**
-to request the same coverage manually. The workflow builds the shared
-protocol library before starting parallel probes.
+[GitHub Actions](../.github/workflows/verification.yml) checks reviews
+before building OMNeT++ 6.5.0, INET 4.8.0 and MIoT. Each build runs the
+examples and the [integration list](integration-tests.txt). On pull requests
+and pushes to main it adds new and changed native fixtures, including
+claim-only edits. A change to a recognized shared input, including a
+C++ helper, NED network or the runner, selects all native fixtures in
+both builds. A missing comparison revision also selects the full suite.
+A manual run without a comparison uses the integration list by default.
+
+Every Monday at 03:37 UTC both builds run every tracked fixture.
+Select **Run workflow** and enable **Run every native fixture in debug
+and release** to repeat this manually. The release job also checks that
+a deliberately false assertion fails, verifies the application gallery
+and runs the DTLS demonstrations. Full jobs add serialized DTLS records
+and challenge seven application measurements.
+
+To inspect the local selection for a proposed change, compare the
+committed tree against the relevant base revision.
+
+```bash
+python3 tests/runner/check_selection.py --base HEAD^ | tr '\0' '\n'
+```
 
 The full debug job checks complete ACKs with [stock INET](unit/Ieee802154Capture_1.test)
 and capture boundaries with [MIoT](unit/MiotPcapReader.test). The

@@ -55,8 +55,9 @@ make check-python
 ```
 
 The fingerprint covers the source and every field of that file's claims,
-including its path. Source CRLF conversion, CSV quoting and claim row order
-do not affect it. The [initial baseline](baseline.sha256) is frozen. A
+including its path. The checker normalizes CRLF in text sources and keeps
+every byte of a PCAP capture. CSV quoting and claim row order do not affect
+the fingerprint. The [initial baseline](baseline.sha256) is frozen. A
 changed baseline file needs a review in the same way as a new file.
 The checker validates records, reviewer settings and distinct context IDs.
 The reviewer and maintainer are responsible for independence, choosing the
@@ -139,10 +140,20 @@ regression as direct evidence fails validation.
 Under `tests/`, `examples/`, `showcases/` and `python/`, the checker finds
 tracked and non-ignored untracked files matching `*.test`, `test*.py`,
 `*_test.py`, `check.py`, `check_*.py`, `check-*.py`, `verify.py`, `verify_*.py`,
-`verify-*.py` or `scenario.py`. It also includes `tests/smoke`, the
-[native runner](../run-test), the [replay runner](../../showcases/applications/run.py)
-and C++ `.cc` and `.h` test helpers under `tests/`. Extend [discovery](report.py) and its
-[tests](../runner/test_quality.py) together for new naming conventions.
+`verify-*.py` or `scenario.py`. The inventory also covers the following inputs.
+
+- Under `tests/` it includes all Python files, C++ sources and headers
+  (`.cc`, `.cpp`, `.h`, `.hpp`), NED, INI, XML, patches, PCAP and JSON files.
+- The [native runner](../run-test), [harness builder](../build-protocol-lib),
+  [integration list](../integration-tests.txt), `tests/smoke`, the
+  [requirement register](requirements.csv) and the
+  [verification workflow](../../.github/workflows/verification.yml) have
+  explicit entries.
+- The [replay runner](../../showcases/applications/run.py) and the four
+  application INI files and firmware XML input also have explicit entries.
+
+Extend [discovery](report.py) and its [tests](../runner/test_quality.py)
+together for new naming conventions.
 
 A shared helper receives its own review. Check its effect on the fixtures
 that use it. Each fingerprint covers one file, so a change to an external

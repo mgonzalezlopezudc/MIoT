@@ -49,8 +49,10 @@ def select(root, base, full):
     for path in changed:
         if path in {"tests/run-test", "tests/build-protocol-lib", "tests/runner/check_runs.py"}:
             return native
+        if path.startswith(("tests/serializer/tools/", "tests/protocol/")) and path.endswith(".py"):
+            return native
         if path.startswith("tests/") and Path(path).suffix in {
-            ".h", ".hpp", ".cc", ".cpp", ".ned", ".ini", ".xml", ".patch"
+            ".h", ".hpp", ".cc", ".cpp", ".ned", ".ini", ".xml", ".patch", ".pcap", ".json"
         }:
             return native
     return smoke | (changed & native)

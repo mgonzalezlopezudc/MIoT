@@ -35,8 +35,10 @@ PATTERNS = (
 OTHER = {
     "tests/run-test",
     "tests/smoke",
-    "tests/quality/report.py",
+    "tests/build-protocol-lib",
+    "tests/integration-tests.txt",
     "tests/quality/requirements.csv",
+    ".github/workflows/verification.yml",
     "showcases/applications/run.py",
     "showcases/applications/drone/omnetpp.ini",
     "showcases/applications/firmware/omnetpp.ini",
@@ -44,16 +46,15 @@ OTHER = {
     "showcases/applications/greenhouse/omnetpp.ini",
     "showcases/applications/port/omnetpp.ini",
 }
-TEST_DIRS = ("tests", "examples", "showcases", "python")
+TEST_DIRS = ("tests", "examples", "showcases", "python", ".github/workflows/verification.yml")
+SUPPORT_SUFFIXES = {".cc", ".cpp", ".h", ".hpp", ".ned", ".ini", ".xml", ".py", ".patch", ".pcap", ".json"}
 
 
 def test_paths(listing):
     for name in listing.decode().split("\0"):
         path = Path(name)
-        # Scripted peers and C++ helpers implement checks shared by fixtures.
         if (
-            name.startswith("tests/")
-            and path.suffix in {".cc", ".h"}
+            (name.startswith("tests/") and path.suffix in SUPPORT_SUFFIXES)
             or name in OTHER
             or any(path.match(pattern) for pattern in PATTERNS)
         ):
@@ -157,7 +158,10 @@ REVIEW_FIELDS = [
 def fingerprint(source, rows):
     # Reordering the CSV or changing only its quoting does not change a claim.
     claims = json.dumps(sorted(rows, key=lambda row: row["id"]), sort_keys=True)
-    digest = hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n"))
+    data = source.read_bytes()
+    if source.suffix != ".pcap":
+        data = data.replace(b"\r\n", b"\n")
+    digest = hashlib.sha256(data)
     digest.update(b"\0" + claims.encode("utf-8"))
     return digest.hexdigest()
 

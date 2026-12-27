@@ -24,7 +24,7 @@ check-python:
 check: check-python all
 	python3 tests/check-examples.py --mode $(MODE)
 
-# Native fixtures rely on ASSERT. Match tests/run-test's debug default.
+# Match the debug default of tests/run-test for local integration runs.
 check-integration: MODE = debug
 check-integration: check-python all
 	MODE=$(MODE) xargs -a tests/integration-tests.txt tests/run-test
