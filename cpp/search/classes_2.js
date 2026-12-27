@@ -46,7 +46,7 @@ var searchData=
   ['configuration_43',['Configuration',['../structinet_1_1cojp_1_1JoinContext_1_1Configuration.html',1,'inet::cojp::JoinContext']]],
   ['connection_44',['Connection',['../structinet_1_1ble_1_1Connection.html',1,'inet::ble']]],
   ['content_45',['Content',['../structinet_1_1Ieee802154BeaconCodec_1_1Content.html',1,'inet::Ieee802154BeaconCodec']]],
-  ['context_46',['Context',['../structinet_1_1lowpan_1_1LowpanContextTable_1_1Context.html',1,'inet::lowpan::LowpanContextTable::Context'],['../structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Context.html',1,'inet::lowpan::LowpanReassemblyTable::Context']]],
+  ['context_46',['Context',['../structinet_1_1lowpan_1_1LowpanContextTable_1_1Context.html',1,'inet::lowpan::LowpanContextTable::Context'],['../structinet_1_1lowpan_1_1LowpanReassemblyTable_1_1Context.html',1,'inet::lowpan::LowpanReassemblyTable::Context'],['../classinet_1_1schc_1_1Context.html',1,'inet::schc::Context']]],
   ['control_47',['Control',['../structinet_1_1lowpan_1_1LowpanSelectiveRecovery_1_1Control.html',1,'inet::lowpan::LowpanSelectiveRecovery']]],
   ['coordinatorrealignment_48',['CoordinatorRealignment',['../structinet_1_1Ieee802154CommandCodec_1_1CoordinatorRealignment.html',1,'inet::Ieee802154CommandCodec']]],
   ['cue_49',['Cue',['../structinet_1_1showcases_1_1WristbandClient_1_1Cue.html',1,'inet::showcases::WristbandClient']]]

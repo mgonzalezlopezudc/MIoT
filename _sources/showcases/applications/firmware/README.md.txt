@@ -4,13 +4,15 @@
 
 <a href="../replay/index.html#firmware">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Each small firmware block fits without fragmentation. Each large
-response needs four link fragments. Yet the client finishes the
-512-byte download sooner with large blocks.
+A firmware client must retrieve 512 bytes over a small-frame radio
+link. CoAP Block2 divides the image into application blocks, while
+6LoWPAN may further divide the packet carrying each block into link
+fragments. A larger block needs fewer request and response exchanges,
+but its fragments must all arrive before the block can be used.
 
-On this single IEEE 802.15.4 hop, raising the CoAP block limit from
-32 to 256 bytes cuts the download from **273.34 to 149.25 ms**. Count
-the requests as well as the fragments to see where the time goes.
+With 32-byte blocks, divide 512 by 32 to get 16 requests. Raising
+the limit to 256 bytes cuts that to two. Will the saving survive
+the cost of fragmenting the larger replies over IEEE 802.15.4?
 
 ## How a firmware block crosses the link
 
@@ -64,7 +66,9 @@ them would overstate the 256 bytes of firmware delivered to CoAP.
 | 32 B | 16 | 0 | 94 | 273.34 ms |
 | 256 B | 2 | 8 | 50 | 149.25 ms |
 
-The larger block eliminates fourteen CoAP request and response exchanges. The
+The large-block run completes in **149.25 ms**, compared with
+**273.34 ms** for small blocks. The larger block eliminates fourteen
+CoAP request and response exchanges. The
 trade-off is that all four fragments of a response must arrive for CoAP to
 use the block. The experiment does not vary the loss rate. Summed radio
 airtime falls from 171.84 to 92.93 ms, including both nodes, DTLS handshake

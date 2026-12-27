@@ -1,14 +1,14 @@
 Who retries a lost publication?
 ===============================
 
-The sensor sends eight datagrams. The gateway receives seven.
-At the far end of the network the observer still gets both
-temperature readings. Where did the extra datagram come from?
+A sensor sends two readings through a gateway to an MQTT observer.
+Suppose an error burst destroys a datagram on the sensor link. Can the
+observer still receive both readings?
 
-The burst of errors affects only the link out of the sensor.
-UDP sends each datagram once. When a publication needs an
-acknowledgement, the sensor starts an MQTT-SN timer. Look for
-two sends one timer interval apart in the sensor's UDP vector.
+UDP leaves recovery to the applications. At QoS 1 the sensor waits
+for the gateway to acknowledge a publication. If the wait expires,
+which counters should increase? Check the UDP sends at the sensor,
+then look for the reading at the observer.
 
 How the nodes interact
 ----------------------
@@ -42,6 +42,28 @@ schedule with an empty scenario script.
 
    The second publication in run 0. The timer starts with the send,
    so the retry occurs about 62 ms after the link recovers.
+
+Run the experiment
+------------------
+
+Start at the MIoT root with the environment active.
+
+.. code-block:: bash
+
+   cd showcases/mqttsn
+   out=$(mktemp -d)
+   for c in ClearLink ErrorBurst; do
+       miot --release -u Cmdenv -c "$c" -r 0 --result-dir="$out"
+   done
+   opp_scavetool export -F CSV-R -f 'module =~ "**.sensor.udp"' \
+       -o "$out/sensor.csv" "$out"/*.vec
+   opp_scavetool query -l -T s -f 'name =~ "deliveredMessages:count"' "$out"/*.sca
+
+In ``sensor.csv`` compare ``packetSent:vector(packetBytes)`` with
+``packetReceived:vector(packetBytes)``. Look for two sends separated by
+the 200 ms retry interval and a reply following the second send. See :doc:`/users-guide/ch-mqtt-sn`
+for the retry policy. The :download:`showcase configuration <../omnetpp.ini>`
+uses the :download:`MQTT-SN example </examples/mqttsn/omnetpp.ini>`.
 
 Results
 -------
@@ -84,28 +106,7 @@ The UDP counts include connection and topic management. The observer
 counts only the two delivered payloads. Losing a reply instead of the
 original publication could produce a duplicate under QoS 1.
 
-Run the experiment
-------------------
 
-Start at the MIoT root with the environment active.
-
-.. code-block:: bash
-
-   cd showcases/mqttsn
-   out=$(mktemp -d)
-   for c in ClearLink ErrorBurst; do
-       miot --release -u Cmdenv -c "$c" -r 0 --result-dir="$out"
-   done
-   opp_scavetool export -F CSV-R -f 'module =~ "**.sensor.udp"' \
-       -o "$out/sensor.csv" "$out"/*.vec
-   opp_scavetool query -l -T s -f 'name =~ "deliveredMessages:count"' "$out"/*.sca
-
-In ``sensor.csv`` compare ``packetSent:vector(packetBytes)`` with
-``packetReceived:vector(packetBytes)``. See :doc:`/users-guide/ch-mqtt-sn`
-for the retry policy. The :download:`showcase configuration <../omnetpp.ini>`
-uses the :download:`MQTT-SN example </examples/mqttsn/omnetpp.ini>`.
-
-Subtract the end of the burst from the retry time. The sensor waits
-another 62.08656 ms after the link recovers because its timer runs
-from the original send. A shorter timer could expire while the link
-is still dropping every outgoing packet.
+The retry occurs 62.08656 ms after the burst ends because the timer runs
+from the original send. A shorter timer could expire while the link is
+still dropping every outgoing packet.

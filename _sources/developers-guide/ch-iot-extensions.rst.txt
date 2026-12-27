@@ -1,15 +1,29 @@
 Extending an IoT network
 ========================
 
-.. figure:: figures/openings/observe.svg
-   :alt: The sensor publishes over MQTT-SN, the gateway translates and the observer receives four bytes.
+.. figure:: figures/landscapes/dev-iot-extensions.webp
+   :figclass: chapter-scene
+   :alt: A vineyard sensor sends a reading to a gateway connected to a chart recorder.
    :align: center
    :width: 100%
 
-The sensor publishes one temperature. A radio trace shows a topic
-registration, a publication and acknowledgements, but it never
-shows the controller taking delivery. That last step happens on
-a different connection, entirely inside node 1.
+   **At the recorder.** The gateway light flashes. Which event tells
+   you the reading made it onto the chart?
+
+Imagine a temperature sensor reporting to a controller. The sensor uses
+MQTT-SN, a messaging protocol designed for constrained devices, to reach
+a gateway over the radio. The gateway forwards the reading using MQTT.
+A radio trace shows registration, publication and acknowledgements.
+The controller receives the reading on a separate connection entirely
+inside node 1.
+
+.. figure:: figures/openings/observe.svg
+   :alt: A sensor sends 23.5 over MQTT-SN to a gateway. The gateway forwards it over MQTT to an observer that receives four bytes.
+   :align: center
+   :width: 100%
+
+   The radio trace covers the sensor-to-gateway leg. Count delivery at the
+   observer to see the outcome of the complete route.
 
 Start at the observer in :doc:`/users-guide/ch-reading-results`.
 To count the readings that reach it, trace the delivery statistic
@@ -18,7 +32,10 @@ back to the line of C++ that hands over the packet.
 Which object owns the measurement?
 ----------------------------------
 
-An OMNeT++ module **emits a signal** when an event of interest occurs.
+Before changing the model, decide what outcome you want to measure. A
+transmission can be followed by retries, forwarding and subscription
+matching before delivery. An OMNeT++ module **emits a
+signal** when an event of interest occurs.
 A statistic selects a signal, optionally transforms its value and
 records the result. One signal can drive several statistics. A
 delivery count and a byte total can therefore describe exactly the
@@ -56,10 +73,11 @@ matched.
 Find the module that owns the decision
 --------------------------------------
 
-A NED file selects the modules and their parameters. The C++ class
-handles events. A message declaration describes fields, and a
-serializer determines which bytes cross the network. Start under
-``src/miot/``.
+Start under ``src/miot/`` and follow the decision that determines your
+result. NED selects modules and parameters. Their C++ classes handle
+events. Message declarations define fields, while serializers determine
+the bytes sent across a network. Following only one of these views can
+leave a gap between the configured model and the packet on the wire.
 
 .. list-table:: Where to follow a packet
    :header-rows: 1
@@ -109,9 +127,10 @@ object. A gate diagram therefore shows only part of the path.
        socketIn --> dtls.socketIn;
        dtls.socketOut --> socketOut;
 
-Read ``^.dtls`` relative to ``coap``. Move up to the compound
-application and select its ``dtls`` child. The client uses this path to call the
-engine directly. UDP traffic travels through the socket gates.
+Resolve ``^.dtls`` from ``coap`` by moving up to the compound application
+and selecting its ``dtls`` child. The path lets the client call the engine
+directly. The engine then sends UDP traffic through the socket gates.
+This distinction helps when a gate trace appears to skip the client.
 See :doc:`ch-coap` for why the declaration order also matters when
 a host stops.
 
@@ -138,3 +157,7 @@ checks. For individual fixtures, build matching debug libraries and
 use ``tests/run-test`` as described in :doc:`/README`. Consult
 :doc:`/INTEGRATION` before changing registration or initialization
 order. Those choices can affect every node that loads the library.
+
+The next chapter follows a single CoAP read through two independent
+lifetimes, acknowledgement of a message and completion of the request.
+That distinction makes a useful starting point for modifying an application.

@@ -72,15 +72,15 @@
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance.png" width="1375" height="114" usemap="#miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance"/>
+<img src="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance.png" width="1377" height="114" usemap="#miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance"/>
 <map id="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance" name="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance">
-<area shape="rect" id="node1" href="miot.linklayer.ieee802154.Ieee802154StandardMac.html" target="_parent" title="Simple Module Ieee802154StandardMac" alt="" coords="582,81,765,109"/>
+<area shape="rect" id="node1" href="miot.linklayer.ieee802154.Ieee802154StandardMac.html" target="_parent" title="Simple Module Ieee802154StandardMac" alt="" coords="500,81,682,109"/>
 <area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
-<area shape="rect" id="node3" href="miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceProvider.html" target="_parent" title="Module Interface IIeee802154ManagementServiceProvider" alt="" coords="143,6,433,33"/>
-<area shape="rect" id="node4" href="miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient.html" target="_parent" title="Module Interface IIeee802154PhyServiceClient" alt="" coords="457,6,668,33"/>
-<area shape="rect" id="node5" href="miot.linklayer.ieee802154.contract.IIeee802154AccessClient.html" target="_parent" title="Module Interface IIeee802154AccessClient" alt="" coords="692,6,876,33"/>
-<area shape="rect" id="node6" href="miot.linklayer.ieee802154.contract.IIeee802154SuperframeClient.html" target="_parent" title="Module Interface IIeee802154SuperframeClient" alt="" coords="900,6,1116,33"/>
-<area shape="rect" id="node7" href="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html" target="_parent" title="Module Interface IIeee802154MacServiceProvider" alt="" coords="1140,6,1370,33"/>
+<area shape="rect" id="node3" href="miot.linklayer.ieee802154.contract.IIeee802154AccessClient.html" target="_parent" title="Module Interface IIeee802154AccessClient" alt="" coords="144,6,328,33"/>
+<area shape="rect" id="node4" href="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html" target="_parent" title="Module Interface IIeee802154MacServiceProvider" alt="" coords="353,6,583,33"/>
+<area shape="rect" id="node5" href="miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient.html" target="_parent" title="Module Interface IIeee802154PhyServiceClient" alt="" coords="608,6,819,33"/>
+<area shape="rect" id="node6" href="miot.linklayer.ieee802154.contract.IIeee802154SuperframeClient.html" target="_parent" title="Module Interface IIeee802154SuperframeClient" alt="" coords="843,6,1058,33"/>
+<area shape="rect" id="node7" href="miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceProvider.html" target="_parent" title="Module Interface IIeee802154ManagementServiceProvider" alt="" coords="1082,6,1371,33"/>
 </map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
@@ -203,6 +203,20 @@ Unresolved types are missing from the diagram.</p>
       <td>tschSyncTimeout</td>
       <td>double</td>
       <td>10s</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>modelThreadSecurity</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Framing and replay markers only; no cryptography.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>threadDataKeyIndex</td>
+      <td>int</td>
+      <td>1</td>
       <td></td>
    </tr>
    <tr class="local">
@@ -610,6 +624,8 @@ Unresolved types are missing from the diagram.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschPanPriority</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschTimeSource</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Empty selects a pre-synchronized local clock.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschSyncTimeout</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">modelThreadSecurity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Framing and replay markers only; no cryptography.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">threadDataKeyIndex</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">modelTschSecurity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// ASN markers only. No cryptographic operations.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschBeaconKeyIndex</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">tschDataKeyIndex</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);

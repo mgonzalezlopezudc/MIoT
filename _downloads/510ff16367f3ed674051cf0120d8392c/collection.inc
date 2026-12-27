@@ -1,0 +1,14 @@
+*.monitor.enabled = true
+*.node[3].numApps = 1
+*.node[3].app[0].typename = "UdpBasicApp"
+*.node[3].app[0].destAddresses = "2001:db8:1:0:211:2233:4455:6601"
+*.node[3].app[0].destPort = 61631
+*.node[3].app[0].localPort = 61616
+*.node[3].app[0].timeToLive = 32
+*.node[3].app[0].startTime = 3s
+*.node[3].app[0].stopTime = 14s
+*.node[3].app[0].sendInterval = 250ms
+*.node[3].app[0].messageLength = 32B
+*.node[0].numApps = 1
+*.node[0].app[0].typename = "UdpSink"
+*.node[0].app[0].localPort = 61631

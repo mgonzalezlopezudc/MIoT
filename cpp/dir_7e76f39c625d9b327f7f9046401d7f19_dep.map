@@ -1,8 +1,11 @@
 <map id="miot/routing" name="miot/routing">
-<area shape="rect" id="node1" href="dir_2590b0e83623eee32ab29c9c7f2f9ef4.html" title="linklayer" alt="" coords="100,141,178,168"/>
+<area shape="rect" id="node1" href="dir_2590b0e83623eee32ab29c9c7f2f9ef4.html" title="linklayer" alt="" coords="146,141,224,168"/>
 <area shape="rect" id="node3" href="dir_fab3937ce9ecbd2a0353b2fdad147f10.html" title="rpl" alt="" coords="129,65,167,93"/>
-<area shape="poly" id="edge1" href="dir_000032_000018.html" alt="" coords="148,91,145,127,140,124,145,95"/>
-<area shape="rect" id="edge1-headlabel" href="dir_000032_000018.html" title="4" alt="" coords="147,115,155,132"/>
-<area shape="rect" id="clust2" href="dir_7e76f39c625d9b327f7f9046401d7f19.html" alt="" coords="27,54,177,103"/>
-<area shape="rect" id="clust1" href="dir_b6cf9ecc8b5cb1e8379c71ceb986948e.html" title="miot" alt="" coords="16,16,188,179"/>
+<area shape="poly" id="edge1" href="dir_000032_000018.html" alt="" coords="156,91,175,127,169,126,153,96"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000032_000018.html" title="4" alt="" coords="174,112,182,129"/>
+<area shape="rect" id="node4" href="dir_28cc35f82a1ba8f1c72c3720283cc05a.html" title="thread" alt="" coords="191,65,254,93"/>
+<area shape="poly" id="edge2" href="dir_000036_000018.html" alt="" coords="218,92,201,129,197,125,214,95"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000036_000018.html" title="4" alt="" coords="204,119,212,136"/>
+<area shape="rect" id="clust2" href="dir_7e76f39c625d9b327f7f9046401d7f19.html" alt="" coords="27,54,265,103"/>
+<area shape="rect" id="clust1" href="dir_b6cf9ecc8b5cb1e8379c71ceb986948e.html" title="miot" alt="" coords="16,16,276,179"/>
 </map>

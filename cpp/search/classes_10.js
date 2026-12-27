@@ -16,5 +16,6 @@ var searchData=
   ['router_13',['Router',['../structinet_1_1lowpan_1_1LowpanHostRegistration_1_1Router.html',1,'inet::lowpan::LowpanHostRegistration']]],
   ['rpl_14',['Rpl',['../classinet_1_1rpl_1_1Rpl.html',1,'inet::rpl']]],
   ['rplmessage_15',['RplMessage',['../structinet_1_1rpl_1_1RplMessage.html',1,'inet::rpl']]],
-  ['rplprotocolprinter_16',['RplProtocolPrinter',['../classinet_1_1rpl_1_1RplProtocolPrinter.html',1,'inet::rpl']]]
+  ['rplprotocolprinter_16',['RplProtocolPrinter',['../classinet_1_1rpl_1_1RplProtocolPrinter.html',1,'inet::rpl']]],
+  ['rule_17',['Rule',['../structinet_1_1schc_1_1Rule.html',1,'inet::schc']]]
 ];

@@ -1,15 +1,9 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="5,187,123,215"/>
-<area shape="rect" id="Node000001" href="$classinet_1_1Ieee802154ProtocolPrinter.html" title=" " alt="" coords="185,5,368,50"/>
-<area shape="poly" id="edge135_Node000000_Node000001" title=" " alt="" coords="77,172,114,116,140,86,169,60,193,49,189,53,172,65,143,90,118,119,82,175"/>
-<area shape="rect" id="Node000002" href="$classinet_1_1coap_1_1CoapProtocolPrinter.html" title=" " alt="" coords="187,75,366,119"/>
-<area shape="poly" id="edge136_Node000000_Node000002" title=" " alt="" coords="94,176,130,152,169,129,200,118,196,122,172,134,132,156,98,179"/>
-<area shape="rect" id="Node000003" href="$classinet_1_1dtls_1_1DtlsProtocolPrinter.html" title=" " alt="" coords="194,144,360,189"/>
-<area shape="poly" id="edge137_Node000000_Node000003" title=" " alt="" coords="137,187,196,178,192,182,139,191"/>
-<area shape="rect" id="Node000004" href="$classinet_1_1lowpan_1_1LowpanProtocolPrinter.html" title=" " alt="" coords="171,213,383,258"/>
-<area shape="poly" id="edge138_Node000000_Node000004" title=" " alt="" coords="137,210,173,217,168,219,139,216"/>
-<area shape="rect" id="Node000005" href="$classinet_1_1mqtt_1_1MqttProtocolPrinter.html" title=" " alt="" coords="189,283,365,327"/>
-<area shape="poly" id="edge139_Node000000_Node000005" title=" " alt="" coords="96,222,132,246,172,268,201,282,196,283,169,273,130,250,96,227"/>
-<area shape="rect" id="Node000006" href="$classinet_1_1mqttsn_1_1MqttSnProtocolPrinter.html" title=" " alt="" coords="173,352,380,397"/>
-<area shape="poly" id="edge140_Node000000_Node000006" title=" " alt="" coords="80,226,118,283,143,312,172,337,194,352,188,351,169,342,140,316,114,286,79,231"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,57,158,85"/>
+<area shape="rect" id="Node000001" href="$structinet_1_1ble_1_1BleMessage.html" title=" " alt="" coords="231,5,392,33"/>
+<area shape="poly" id="edge133_Node000000_Node000001" title=" " alt="" coords="160,51,249,32,245,35,162,56"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1lorawan_1_1PortData.html" title=" " alt="" coords="226,57,398,85"/>
+<area shape="poly" id="edge134_Node000000_Node000002" title=" " alt="" coords="173,69,228,70,223,72,173,74"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1lorawan_1_1PortDataResult.html" title=" " alt="" coords="206,109,418,137"/>
+<area shape="poly" id="edge135_Node000000_Node000003" title=" " alt="" coords="161,86,250,108,244,109,161,92"/>
 </map>

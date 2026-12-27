@@ -4,8 +4,15 @@
 
 <a href="../replay/index.html#baggage">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-Bag 6 passes the reader first. At 2.4 s it has already left the reading
-zone. One reader knows its name. The other has yet to identify a single
+A moving baggage tag has only a short time to identify itself to a
+reader. Bluetooth Low Energy (BLE) tags advertise on radio channels
+37, 38 and 39. A scanner listening on the matching channel can receive
+an advertisement. With active scanning it can request a response that
+contains the tag's name, without establishing a connection.
+
+More frequent advertising creates more chances for this exchange while
+the bag is nearby. Bag 6 passes first. At 2.4 s it has left the reading
+zone. One reader knows its name and the other has yet to identify a
 bag. Choose **Key moment**, then step forward to see both readers find
 bag 5.
 
@@ -30,9 +37,12 @@ alone cannot tell us battery life.
 
 The six tags start four metres apart and travel at 2.5 m/s. The reader
 sits one metre to the side of the belt at the 26 m mark. Bag 6 starts at
-22 m, so it reaches the reader after 1.6 s. Its first advertising event
-starts at 0.725 s in both runs. With a two-second interval, the next
-event cannot start before 2.725 s. The bag passes the reader in between.
+22 m, so its closest approach occurs after 4 / 2.5 = 1.6 s. Its first
+advertising event starts at 0.725 s in both runs. A two-second base
+interval places the next event no earlier than 2.725 s, after closest
+approach. A 250 ms interval creates additional opportunities while the
+bag approaches. Received power and scanner timing still determine
+whether any particular exchange succeeds.
 
 In `FastTags`, pause just before event **1193**. In **Message/Packet
 Traffic**, enable the regular expression filter
@@ -42,9 +52,10 @@ so `tag[5]` is BAG-6.
 ![Qtenv shows three advertisements without a reply, then an advertisement, request and response between tag 5 and the reader.](../replay/packets/ble-scan.png)
 
 The first three rows show one advertising event on channels 37, 38
-and 39. The arrows tell us where the radio signals went. A successful
-read requires a reply and a decoded name. In the first row the signal
-at the reader is too weak. Compare channel 37 in the two runs.
+and 39. The arrows show radio paths. To identify the bag, the reader
+must receive an advertisement, exchange a request and response, and
+decode the name. The first channel 37 signal is too weak at the reader.
+Compare it with the next channel 37 opportunity in each run.
 
 | Advertising event | Time (s) | Power at reader | Outcome |
 | --- | --- | --- | --- |
@@ -59,10 +70,11 @@ the reader learn the name before the bag reaches the 26 m mark.
 
 ## Follow the scan on channel 37
 
-The reader uses **active scanning**. It can ask for more information
-during discovery without first opening a connection. Read the diagram
-from top to bottom. The numbers next to the arrows are the sender
-events in the highlighted rows above.
+The successful exchange has three transmissions on channel 37. The
+advertisement supplies an address, which lets the scanner address its
+request to this tag. The tag then returns its name in a scan response.
+Read the diagram from top to bottom. The arrow labels are sender events
+in the highlighted rows above.
 
 ![An advertisement, scan request and scan response complete in 812 microseconds, including two 150 microsecond gaps.](scan.svg)
 
@@ -110,7 +122,8 @@ short read zone under free-space propagation. The replay draws a
 proximity band and marks a missing name 0.7 s after passage. That display
 rule never controls reception.
 
-These choices isolate the time available for discovery. A real belt
-has metalwork, changing bag orientations, other transmitters and varying
-tag placement. One pass with these settings cannot estimate a read
-probability for an airport.
+These settings make the time available for discovery visible. A real
+belt has metalwork, changing bag orientations, other transmitters and
+varying tag placement. One pass with these settings cannot estimate a
+read probability for an airport. The BLE study in the user guide repeats
+the scenario across starting phases and interference settings.

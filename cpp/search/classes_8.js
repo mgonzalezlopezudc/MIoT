@@ -123,10 +123,11 @@ var searchData=
   ['iieee802154managementserviceprovider_120',['IIeee802154ManagementServiceProvider',['../classinet_1_1IIeee802154ManagementServiceProvider.html',1,'inet']]],
   ['iieee802154physerviceclient_121',['IIeee802154PhyServiceClient',['../classinet_1_1physicallayer_1_1IIeee802154PhyServiceClient.html',1,'inet::physicallayer']]],
   ['iieee802154physerviceprovider_122',['IIeee802154PhyServiceProvider',['../classinet_1_1physicallayer_1_1IIeee802154PhyServiceProvider.html',1,'inet::physicallayer']]],
-  ['iieee802154superframeclient_123',['IIeee802154SuperframeClient',['../classinet_1_1IIeee802154SuperframeClient.html',1,'inet']]],
-  ['iieee802154superframeprovider_124',['IIeee802154SuperframeProvider',['../classinet_1_1IIeee802154SuperframeProvider.html',1,'inet']]],
-  ['ilowpanlink_125',['ILowpanLink',['../classinet_1_1lowpan_1_1ILowpanLink.html',1,'inet::lowpan']]],
-  ['ilowpanmac_126',['ILowpanMac',['../classinet_1_1lowpan_1_1ILowpanMac.html',1,'inet::lowpan']]],
-  ['instrumenthost_127',['InstrumentHost',['../classinet_1_1showcases_1_1InstrumentHost.html',1,'inet::showcases']]],
-  ['itschqueue_128',['ITschQueue',['../classinet_1_1ITschQueue.html',1,'inet']]]
+  ['iieee802154setclient_123',['IIeee802154SetClient',['../classinet_1_1IIeee802154SetClient.html',1,'inet']]],
+  ['iieee802154superframeclient_124',['IIeee802154SuperframeClient',['../classinet_1_1IIeee802154SuperframeClient.html',1,'inet']]],
+  ['iieee802154superframeprovider_125',['IIeee802154SuperframeProvider',['../classinet_1_1IIeee802154SuperframeProvider.html',1,'inet']]],
+  ['ilowpanlink_126',['ILowpanLink',['../classinet_1_1lowpan_1_1ILowpanLink.html',1,'inet::lowpan']]],
+  ['ilowpanmac_127',['ILowpanMac',['../classinet_1_1lowpan_1_1ILowpanMac.html',1,'inet::lowpan']]],
+  ['instrumenthost_128',['InstrumentHost',['../classinet_1_1showcases_1_1InstrumentHost.html',1,'inet::showcases']]],
+  ['itschqueue_129',['ITschQueue',['../classinet_1_1ITschQueue.html',1,'inet']]]
 ];

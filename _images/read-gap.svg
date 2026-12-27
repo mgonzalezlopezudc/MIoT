@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title">
+  <title id="title">Time from a CoAP send to a completed read, excluding setup</title>
+  <rect width="900" height="300" fill="#fffaf0"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="20" fill="#123847">
+    <text x="24" y="38" font-weight="bold" font-size="24">Elapsed time after the GET leaves CoAP</text>
+    <text x="25" y="109">First read</text>
+    <text x="25" y="221">Second</text>
+    <path d="M151 77H702.232V128H151ZM151 189H269.272V240H151Z"/>
+    <path d="M702.232 77H844.792V128H702.232ZM269.272 189H411.832V240H269.272Z" fill="#006d68"/>
+    <g fill="white" text-anchor="middle" font-weight="bold">
+      <text x="427" y="110">16.704 ms</text><text x="773" y="110">4.320 ms</text>
+      <text x="210" y="222">3.584 ms</text><text x="341" y="222">4.320 ms</text>
+    </g>
+    <path d="M269.272 186V147H702.232V131" fill="none" stroke="#a44a16" stroke-width="2"/>
+    <text x="485" y="174" text-anchor="middle" fill="#a44a16" font-weight="bold">13.120 ms difference</text>
+    <rect x="151" y="262" width="18" height="18"/><text x="182" y="279">Until the server replies</text>
+    <rect x="530" y="262" width="18" height="18" fill="#006d68"/><text x="561" y="279">Return trip</text>
+  </g>
+</svg>

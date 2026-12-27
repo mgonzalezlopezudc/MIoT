@@ -1,42 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title" font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
-  <title id="title">One uncompressed echo request in two pieces</title>
-  <rect x="0" y="0" width="900" height="300" rx="18" fill="#fafbfd" stroke="none" stroke-width="1.6"/>
-  <rect x="16" y="16" width="264" height="268" rx="14" fill="#e6f1ff" stroke="none" stroke-width="1.6"/>
-  <text x="148" y="57" font-size="24" fill="#235aab" text-anchor="middle" font-weight="bold">Datagram</text>
-  <g transform="translate(148 127) scale(0.99)">
-  <rect x="-58" y="-36" width="116" height="76" rx="6" fill="#fff" stroke="#223a55" stroke-width="3"/>
-  <path d="M-54 -30L0 9L54 -30M-53 30L-17 -2M53 30L17 -2" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  </g>
-  <rect x="34.0" y="190.0" width="228" height="42" rx="9" fill="white" stroke="#88b2ef" stroke-width="1.6"/>
-  <text x="148" y="217.8" font-size="20" fill="#235aab" text-anchor="middle" font-weight="bold">112 bytes</text>
-  <text x="148" y="262" font-size="19" fill="#235aab" text-anchor="middle" font-weight="normal">IPv6 length</text>
-  <rect x="318" y="16" width="264" height="268" rx="14" fill="#f3edff" stroke="none" stroke-width="1.6"/>
-  <text x="450" y="57" font-size="24" fill="#7049ab" text-anchor="middle" font-weight="bold">Fragmenter</text>
-  <g transform="translate(450 127) scale(0.99)">
-  <rect x="-54" y="-47" width="75" height="27" rx="4" fill="white" stroke="#235aab" stroke-width="2"/>
-  <rect x="-52" y="-45" width="15" height="23" rx="3" fill="#235aab" stroke="none" stroke-width="1.6"/>
-  <path d="M-28 -33h37" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <rect x="-36" y="-13" width="75" height="27" rx="4" fill="white" stroke="#7049ab" stroke-width="2"/>
-  <rect x="-34" y="-11" width="15" height="23" rx="3" fill="#7049ab" stroke="none" stroke-width="1.6"/>
-  <path d="M-10 1h37" stroke="#7049ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <rect x="-18" y="21" width="75" height="27" rx="4" fill="white" stroke="#087769" stroke-width="2"/>
-  <rect x="-16" y="23" width="15" height="23" rx="3" fill="#087769" stroke="none" stroke-width="1.6"/>
-  <path d="M8 35h37" stroke="#087769" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  </g>
-  <rect x="336.0" y="190.0" width="228" height="42" rx="9" fill="white" stroke="#baa2e1" stroke-width="1.6"/>
-  <text x="450" y="217.8" font-size="20" fill="#7049ab" text-anchor="middle" font-weight="bold">96 + 16</text>
-  <text x="450" y="262" font-size="19" fill="#7049ab" text-anchor="middle" font-weight="normal">Original bytes</text>
-  <rect x="620" y="16" width="264" height="268" rx="14" fill="#e0f6ee" stroke="none" stroke-width="1.6"/>
-  <text x="752" y="57" font-size="24" fill="#087769" text-anchor="middle" font-weight="bold">Receiver</text>
-  <g transform="translate(752 127) scale(0.99)">
-  <rect x="-58" y="-36" width="116" height="76" rx="6" fill="#fff" stroke="#223a55" stroke-width="3"/>
-  <path d="M-54 -30L0 9L54 -30M-53 30L-17 -2M53 30L17 -2" stroke="#235aab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  </g>
-  <rect x="638.0" y="190.0" width="228" height="42" rx="9" fill="white" stroke="#73c6ad" stroke-width="1.6"/>
-  <text x="752" y="217.8" font-size="20" fill="#087769" text-anchor="middle" font-weight="bold">Offset 12</text>
-  <text x="752" y="262" font-size="19" fill="#087769" text-anchor="middle" font-weight="normal">Start at byte 96</text>
-  <path d="M226 127H361" stroke="#5c78a7" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M372 127l-13 -7v14Z" stroke="#5c78a7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#5c78a7"/>
-  <path d="M528 127H663" stroke="#389e88" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-  <path d="M674 127l-13 -7v14Z" stroke="#389e88" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#389e88"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-label="The first fragment covers bytes 0 through 95 of a 112-byte datagram. Wire offset 12 places the second fragment at byte 96.">
+<title>The first fragment covers bytes 0 through 95 of a 112-byte datagram. Wire offset 12 places the second fragment at byte 96.</title>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/></marker>
+</defs>
+<rect width="900" height="340" fill="#fffaf0"/>
+<g font-family="Arial, sans-serif">
+<text x="30" y="38" font-size="20" fill="#006d68" font-weight="bold" text-anchor="start">FRAGMENT OFFSETS COUNT GROUPS OF EIGHT</text>
+<text x="30" y="82" font-size="21" fill="#123847" font-weight="bold" text-anchor="start">Original datagram · 112 bytes</text>
+<rect x="30" y="100" width="720" height="70" rx="12" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
+<rect x="750" y="100" width="120" height="70" rx="12" fill="#f9ead9" stroke="#a44a16" stroke-width="2"/>
+<text x="390" y="130" font-size="21" fill="#123847" font-weight="bold" text-anchor="middle">first fragment</text>
+<text x="390" y="156" font-size="20" fill="#006d68" font-weight="normal" text-anchor="middle">bytes 0–95</text>
+<text x="810" y="130" font-size="20" fill="#123847" font-weight="bold" text-anchor="middle">last</text>
+<text x="810" y="156" font-size="19" fill="#a44a16" font-weight="normal" text-anchor="middle">16 bytes</text>
+<line x1="750" y1="185" x2="750" y2="215" stroke="#006d68" stroke-width="3"/>
+<text x="750" y="250" font-size="20" fill="#123847" font-weight="bold" text-anchor="middle">offset 12 × 8 = byte 96</text>
+<text x="30" y="305" font-size="20" fill="#123847" font-weight="normal" text-anchor="start">A 104-byte link payload budget also includes the fragment header.</text>
+</g>
 </svg>

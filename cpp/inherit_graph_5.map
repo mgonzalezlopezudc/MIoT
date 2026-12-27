@@ -1,43 +1,43 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
 <area shape="rect" id="Node000000" title=" " alt="" coords="5,618,167,646"/>
 <area shape="rect" id="Node000001" href="$classinet_1_1Ieee802154FrameHeaderSerializer.html" title=" " alt="" coords="230,5,448,50"/>
-<area shape="poly" id="edge84_Node000000_Node000001" title=" " alt="" coords="87,602,100,484,125,322,142,240,162,165,186,103,213,61,231,48,228,52,217,64,190,105,167,166,147,241,130,323,106,485,93,602"/>
+<area shape="poly" id="edge99_Node000000_Node000001" title=" " alt="" coords="87,602,100,484,125,322,142,240,162,165,186,103,213,61,231,48,228,52,217,64,190,105,167,166,147,241,130,323,106,485,93,602"/>
 <area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154FrameSerializer.html" title=" " alt="" coords="223,74,455,102"/>
-<area shape="poly" id="edge85_Node000000_Node000002" title=" " alt="" coords="88,602,102,494,127,347,144,273,164,205,187,150,213,112,233,100,230,104,217,116,192,153,169,207,149,274,133,348,107,495,93,603"/>
+<area shape="poly" id="edge100_Node000000_Node000002" title=" " alt="" coords="88,602,102,494,127,347,144,273,164,205,187,150,213,112,233,100,230,104,217,116,192,153,169,207,149,274,133,348,107,495,93,603"/>
 <area shape="rect" id="Node000003" href="$classinet_1_1coap_1_1CoapHeaderSerializer.html" title=" " alt="" coords="222,126,456,154"/>
-<area shape="poly" id="edge86_Node000000_Node000003" title=" " alt="" coords="89,602,104,504,131,372,148,305,167,245,189,196,213,163,231,152,228,156,217,167,193,199,172,247,153,307,136,373,109,505,94,603"/>
+<area shape="poly" id="edge101_Node000000_Node000003" title=" " alt="" coords="89,602,104,504,131,372,148,305,167,245,189,196,213,163,231,152,228,156,217,167,193,199,172,247,153,307,136,373,109,505,94,603"/>
 <area shape="rect" id="Node000004" href="$classinet_1_1dtls_1_1Dtls12PacketSerializer.html" title=" " alt="" coords="254,177,424,222"/>
-<area shape="poly" id="edge87_Node000000_Node000004" title=" " alt="" coords="85,602,91,528,110,429,126,376,148,324,177,275,213,232,231,219,255,209,252,213,234,223,216,236,181,278,153,326,131,377,115,430,96,528,90,602"/>
+<area shape="poly" id="edge102_Node000000_Node000004" title=" " alt="" coords="85,602,91,528,110,429,126,376,148,324,177,275,213,232,231,219,255,209,252,213,234,223,216,236,181,278,153,326,131,377,115,430,96,528,90,602"/>
 <area shape="rect" id="Node000005" href="$classinet_1_1dtls_1_1DtlsPacketSerializer.html" title=" " alt="" coords="231,246,446,274"/>
-<area shape="poly" id="edge88_Node000000_Node000005" title=" " alt="" coords="86,602,94,536,115,449,131,404,152,359,179,318,213,283,232,272,229,276,216,287,184,322,157,362,136,406,120,451,100,537,92,603"/>
+<area shape="poly" id="edge103_Node000000_Node000005" title=" " alt="" coords="86,602,94,536,115,449,131,404,152,359,179,318,213,283,232,272,229,276,216,287,184,322,157,362,136,406,120,451,100,537,92,603"/>
 <area shape="rect" id="Node000006" href="$classinet_1_1lowpan_1_1LowpanBroadcastHeaderSerializer.html" title=" " alt="" coords="227,297,451,342"/>
-<area shape="poly" id="edge89_Node000000_Node000006" title=" " alt="" coords="90,602,103,549,126,481,162,412,185,380,213,352,233,340,230,345,216,356,189,384,166,415,131,484,108,550,95,603"/>
+<area shape="poly" id="edge104_Node000000_Node000006" title=" " alt="" coords="90,602,103,549,126,481,162,412,185,380,213,352,233,340,230,345,216,356,189,384,166,415,131,484,108,550,95,603"/>
 <area shape="rect" id="Node000007" href="$classinet_1_1lowpan_1_1LowpanExtendedDispatchHeaderSerializer.html" title=" " alt="" coords="229,367,449,411"/>
-<area shape="poly" id="edge90_Node000000_Node000007" title=" " alt="" coords="94,603,111,562,136,513,170,464,213,422,236,410,233,414,216,426,174,467,141,516,116,564,99,604"/>
+<area shape="poly" id="edge105_Node000000_Node000007" title=" " alt="" coords="94,603,111,562,136,513,170,464,213,422,236,410,233,414,216,426,174,467,141,516,116,564,99,604"/>
 <area shape="rect" id="Node000008" href="$classinet_1_1lowpan_1_1LowpanFrag1HeaderSerializer.html" title=" " alt="" coords="241,436,436,481"/>
-<area shape="poly" id="edge91_Node000000_Node000008" title=" " alt="" coords="102,604,148,546,179,516,213,491,242,478,239,482,216,495,182,520,152,550,107,606"/>
+<area shape="poly" id="edge106_Node000000_Node000008" title=" " alt="" coords="102,604,148,546,179,516,213,491,242,478,239,482,216,495,182,520,152,550,107,606"/>
 <area shape="rect" id="Node000009" href="$classinet_1_1lowpan_1_1LowpanFragnHeaderSerializer.html" title=" " alt="" coords="241,505,436,550"/>
-<area shape="poly" id="edge92_Node000000_Node000009" title=" " alt="" coords="121,608,165,583,214,560,249,549,246,553,216,565,167,588,125,611"/>
+<area shape="poly" id="edge107_Node000000_Node000009" title=" " alt="" coords="121,608,165,583,214,560,249,549,246,553,216,565,167,588,125,611"/>
 <area shape="rect" id="Node000010" href="$classinet_1_1lowpan_1_1LowpanHeaderSerializer.html" title=" " alt="" coords="236,575,442,619"/>
-<area shape="poly" id="edge93_Node000000_Node000010" title=" " alt="" coords="181,616,237,609,233,613,184,621"/>
+<area shape="poly" id="edge108_Node000000_Node000010" title=" " alt="" coords="181,616,237,609,233,613,184,621"/>
 <area shape="rect" id="Node000011" href="$classinet_1_1lowpan_1_1LowpanIphcHeaderSerializer.html" title=" " alt="" coords="246,644,432,689"/>
-<area shape="poly" id="edge94_Node000000_Node000011" title=" " alt="" coords="181,642,248,652,243,655,183,647"/>
+<area shape="poly" id="edge109_Node000000_Node000011" title=" " alt="" coords="181,642,248,652,243,655,183,647"/>
 <area shape="rect" id="Node000012" href="$classinet_1_1lowpan_1_1LowpanMeshHeaderSerializer.html" title=" " alt="" coords="242,713,436,758"/>
-<area shape="poly" id="edge95_Node000000_Node000012" title=" " alt="" coords="122,651,167,676,216,699,250,712,245,714,214,703,165,680,124,656"/>
+<area shape="poly" id="edge110_Node000000_Node000012" title=" " alt="" coords="122,651,167,676,216,699,250,712,245,714,214,703,165,680,124,656"/>
 <area shape="rect" id="Node000013" href="$classinet_1_1lowpan_1_1LowpanNhcExtensionHeaderSerializer.html" title=" " alt="" coords="215,783,463,827"/>
-<area shape="poly" id="edge96_Node000000_Node000013" title=" " alt="" coords="104,656,152,713,182,743,216,768,241,781,236,783,213,773,179,747,148,717,105,661"/>
+<area shape="poly" id="edge111_Node000000_Node000013" title=" " alt="" coords="104,656,152,713,182,743,216,768,241,781,236,783,213,773,179,747,148,717,105,661"/>
 <area shape="rect" id="Node000014" href="$classinet_1_1lowpan_1_1LowpanPageHeaderSerializer.html" title=" " alt="" coords="244,852,434,897"/>
-<area shape="poly" id="edge97_Node000000_Node000014" title=" " alt="" coords="97,657,116,699,141,747,174,796,216,838,246,855,241,857,213,842,170,800,136,750,111,701,97,662"/>
+<area shape="poly" id="edge112_Node000000_Node000014" title=" " alt="" coords="97,657,116,699,141,747,174,796,216,838,246,855,241,857,213,842,170,800,136,750,111,701,97,662"/>
 <area shape="rect" id="Node000015" href="$classinet_1_1lowpan_1_1LowpanRfragAckHeaderSerializer.html" title=" " alt="" coords="242,921,436,966"/>
-<area shape="poly" id="edge98_Node000000_Node000015" title=" " alt="" coords="92,658,108,713,131,780,166,848,189,880,216,907,244,925,239,926,213,911,185,883,162,851,126,782,103,714,92,663"/>
+<area shape="poly" id="edge113_Node000000_Node000015" title=" " alt="" coords="92,658,108,713,131,780,166,848,189,880,216,907,244,925,239,926,213,911,185,883,162,851,126,782,103,714,92,663"/>
 <area shape="rect" id="Node000016" href="$classinet_1_1lowpan_1_1LowpanRfragHeaderSerializer.html" title=" " alt="" coords="242,991,436,1035"/>
-<area shape="poly" id="edge99_Node000000_Node000016" title=" " alt="" coords="89,658,101,726,122,811,138,856,159,900,185,941,216,976,244,995,239,996,213,980,180,944,154,903,133,858,116,813,96,727,89,664"/>
+<area shape="poly" id="edge114_Node000000_Node000016" title=" " alt="" coords="89,658,101,726,122,811,138,856,159,900,185,941,216,976,244,995,239,996,213,980,180,944,154,903,133,858,116,813,96,727,89,664"/>
 <area shape="rect" id="Node000017" href="$classinet_1_1lowpan_1_1LowpanUdpNhcHeaderSerializer.html" title=" " alt="" coords="234,1060,444,1105"/>
-<area shape="poly" id="edge100_Node000000_Node000017" title=" " alt="" coords="87,659,95,738,113,841,129,897,151,951,180,1001,216,1046,236,1061,231,1062,213,1050,175,1005,146,953,123,898,107,843,90,739,87,664"/>
+<area shape="poly" id="edge115_Node000000_Node000017" title=" " alt="" coords="87,659,95,738,113,841,129,897,151,951,180,1001,216,1046,236,1061,231,1062,213,1050,175,1005,146,953,123,898,107,843,90,739,87,664"/>
 <area shape="rect" id="Node000018" href="$classinet_1_1mqtt_1_1MqttPacketSerializer.html" title=" " alt="" coords="226,1128,452,1156"/>
-<area shape="poly" id="edge101_Node000000_Node000018" title=" " alt="" coords="91,658,109,762,135,900,152,969,171,1031,193,1081,217,1115,233,1128,227,1128,213,1119,188,1084,166,1033,146,970,129,901,103,763,91,663"/>
+<area shape="poly" id="edge116_Node000000_Node000018" title=" " alt="" coords="91,658,109,762,135,900,152,969,171,1031,193,1081,217,1115,233,1128,227,1128,213,1119,188,1084,166,1033,146,970,129,901,103,763,91,663"/>
 <area shape="rect" id="Node000019" href="$classinet_1_1mqttsn_1_1MqttSnPacketSerializer.html" title=" " alt="" coords="241,1180,437,1225"/>
-<area shape="poly" id="edge102_Node000000_Node000019" title=" " alt="" coords="91,659,107,772,133,924,149,1001,169,1071,192,1127,217,1166,243,1186,238,1186,213,1170,187,1130,164,1072,144,1002,127,925,102,773,90,664"/>
+<area shape="poly" id="edge117_Node000000_Node000019" title=" " alt="" coords="91,659,107,772,133,924,149,1001,169,1071,192,1127,217,1166,243,1186,238,1186,213,1170,187,1130,164,1072,144,1002,127,925,102,773,90,664"/>
 <area shape="rect" id="Node000020" href="$classinet_1_1tls_1_1TlsHandshakeSerializer.html" title=" " alt="" coords="224,1248,454,1276"/>
-<area shape="poly" id="edge103_Node000000_Node000020" title=" " alt="" coords="90,658,103,785,126,959,143,1047,164,1127,188,1192,202,1217,217,1235,232,1249,226,1248,213,1239,197,1220,183,1194,159,1128,138,1048,121,959,98,786,89,664"/>
+<area shape="poly" id="edge118_Node000000_Node000020" title=" " alt="" coords="90,658,103,785,126,959,143,1047,164,1127,188,1192,202,1217,217,1235,232,1249,226,1248,213,1239,197,1220,183,1194,159,1128,138,1048,121,959,98,786,89,664"/>
 </map>

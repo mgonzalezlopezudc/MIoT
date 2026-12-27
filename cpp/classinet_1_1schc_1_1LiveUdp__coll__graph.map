@@ -1,0 +1,7 @@
+<map id="inet::schc::LiveUdp" name="inet::schc::LiveUdp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="126,81,270,109"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,193,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="130,40,183,80,178,81,128,45"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="217,5,376,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="269,42,216,83,214,78,264,43"/>
+</map>

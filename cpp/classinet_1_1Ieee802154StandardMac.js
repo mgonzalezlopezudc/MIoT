@@ -29,6 +29,7 @@ var classinet_1_1Ieee802154StandardMac =
     [ "handleTransmitStarted", "classinet_1_1Ieee802154StandardMac.html#a4517e8e56701270183989781bc4ea5d9", null ],
     [ "joinAdvertised", "classinet_1_1Ieee802154StandardMac.html#aae90b2d5db85c77ad0bf652fd0df9055", null ],
     [ "negotiatedServiceReady", "classinet_1_1Ieee802154StandardMac.html#a50d139c7ab94ad619814ecf679ba8667", null ],
+    [ "retireThreadPeer", "classinet_1_1Ieee802154StandardMac.html#a6d5db9d444bd472c06237a0d799e226f", null ],
     [ "submitAssociate", "classinet_1_1Ieee802154StandardMac.html#aaaa62ce49545d1e6cc4b4ceb223f61f1", null ],
     [ "submitAssociateResponse", "classinet_1_1Ieee802154StandardMac.html#a8f303788fdc883074523a3ad9098df6d", null ],
     [ "submitBeacon", "classinet_1_1Ieee802154StandardMac.html#a7a49042f2ade9acd07e370a319f6565b", null ],

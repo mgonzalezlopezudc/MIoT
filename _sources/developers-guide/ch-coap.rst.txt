@@ -1,15 +1,29 @@
 Following a CoAP request
 ========================
 
-.. figure:: figures/openings/pending.svg
-   :alt: Request 41 is acknowledged while token A7 remains pending. The response completes the read.
+.. figure:: figures/landscapes/dev-coap.webp
+   :figclass: chapter-scene
+   :alt: At an orchard field station, one of two lamps on the receiver lights up.
    :align: center
    :width: 100%
 
-In the :doc:`delayed exchange </showcases/coap/doc/index>`
+   **At the field station.** One lamp signals a receipt. The other
+   waits for the reading. What must the client remember between the
+   two?
+
+CoAP (Constrained Application Protocol) lets a client operate on resources
+with compact messages, often over UDP. A request may be acknowledged
+before the resource has produced an answer. In the :doc:`delayed exchange </showcases/coap/doc/index>`
 the client gets its first packet back after about 2 ms. If you
 record a completion here, the measurement loses the next 500 ms.
 Which entry can the client remove safely?
+
+.. figure:: figures/openings/pending.svg
+   :alt: A GET with message ID 41 and token A7 receives an empty ACK for message 41, followed by a response with token A7.
+   :align: center
+   :width: 100%
+
+   The ACK ends message retries. The response completes the request.
 
 Remove the retry entry for message 41. Keep the start time for
 the GET until the answer with token A7 arrives or the request
@@ -52,9 +66,14 @@ the client. The peer is the server in all three rows.
      - No GET exchange
      - Request removed
 
-The application also needs a local request ID. Two operations on the
-same URI can be pending at once. Using the URI as the timer key would
-let the second overwrite the first.
+Receiving the empty ACK twice cannot complete the GET. Neither ACK
+contains the answer. The pending request still needs a matching response
+or a terminal failure.
+
+The application also assigns a local request ID. Consider two reads of
+the same URI submitted before either completes. A timer keyed by URI
+would overwrite the first start time with the second. Separate IDs let
+each completion retrieve its own start time.
 
 Follow the two lookups
 ----------------------
@@ -79,11 +98,11 @@ of individual messages.
    the token and peer. :cpp:`CoapClient::onRequestCompleted()` uses
    ``activeRequestStarts`` to compute elapsed time.
 
-When troubleshooting a timeout, first identify which lookup still
-has an entry. A lost ACK can cause a message retry. An acknowledged
-GET can still expire while waiting for the answer. Follow
-:cpp:`processConfirmableRetransmissions()` and :cpp:`expirePendingRequests()`
-separately.
+When troubleshooting a timeout, inspect the two lookups independently.
+A lost ACK can leave an exchange active and cause a message retry. Once
+the ACK has arrived, a GET can still expire while waiting for its answer.
+Follow :cpp:`processConfirmableRetransmissions()` for the first case and
+:cpp:`expirePendingRequests()` for the second.
 
 To see where the timers stop, set breakpoints in
 :cpp:`CoapEndpointBase::handleEmptyAck()` and
@@ -106,7 +125,7 @@ relation in ``observationsByPeerToken``. The client can serve more
 than one local consumer of a resource. A local cache hit can complete
 a request without producing a network latency sample. In
 ``ObserveBlockwise`` the client may need follow-up GETs before it can
-deliver a single update. See :doc:`/users-guide/ch-coap` for the
+deliver a single update. See :doc:`/users-guide/lab-coap` for the
 corresponding application counts.
 
 .. admonition:: Changing the latency statistic
@@ -136,4 +155,6 @@ applications. See :doc:`ch-dtls` when adding a callback.
 
 To check the lifetime of an outstanding exchange, start with
 ``tests/protocol/coap/CoapLifecycle.test`` and
-``tests/protocol/coapdtls/CoapDtlsLifecycle.test``.
+``tests/protocol/coapdtls/CoapDtlsLifecycle.test``. The next chapter
+examines the DTLS engine behind this binding and explains why an
+association and an individual send have different lifetimes.

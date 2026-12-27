@@ -1,14 +1,16 @@
 How much room is left for a sample?
 ===================================
 
-A 775-byte reading would fit on the way to the server with three
-bytes to spare. Add an eight-byte connection ID and the same reading
-is five bytes too large. Nothing about the route has changed.
+A sensor may be able to send a sample over a path until a change in
+record overhead leaves too little room for it. A DTLS **record** wraps
+the sample with information the receiver uses to process it. An optional
+connection ID occupies part of that record and helps identify an
+association when an address changes.
 
-A DTLS **record** wraps the reading with the information the receiver
-uses to process it. The ID goes inside that record. Follow the
-sender's probes to find the limit in each run. The experiment sends
-128-byte samples, so the 775-byte case is a calculation.
+Could a 775-byte reading still fit if each record carried an
+eight-byte connection ID? Work out the two limits, then compare them
+with the limits the client discovers. The experiment sends 128-byte
+samples. The 775-byte case is a calculation.
 
 How the nodes interact
 ----------------------
@@ -43,6 +45,35 @@ an address change. Here both addresses stay fixed.
 
    Client to server in DTLS 1.3. The application limit is the space
    left after subtracting the IP, UDP and DTLS overhead.
+
+Run the experiment
+------------------
+
+Start at the MIoT root with the environment active. Save the event
+output because the limit changes during discovery.
+
+.. code-block:: bash
+
+   cd showcases/dtls
+   out=$(mktemp -d)
+   for c in WithoutId WithId; do
+       miot --release -u Cmdenv -c "$c" -r 0 --result-dir="$out" \
+           > "$out/$c.log"
+       grep 'maximum application datagram' "$out/$c.log"
+   done
+   opp_scavetool query -l -T s \
+       -f 'name =~ "recordOverhead:mean" OR name =~ "packetReceived:count"' \
+       "$out"/*.sca
+
+In these runs association 1 is the client. Check the preceding event's
+module name in the log. The server probes in the reverse direction
+and reports a different limit. Use ``client.app[0].dtls`` for overhead
+and ``server.app[0].dtls`` for delivered samples. Both runs should
+deliver 20 samples because 128 bytes fits even the initial budget.
+
+The :download:`showcase configuration <../omnetpp.ini>` builds on
+:download:`PathMtu </examples/dtls/omnetpp.ini>`. See
+:doc:`/users-guide/lab-dtls` for version 1.2 and processing costs.
 
 Results
 -------
@@ -88,35 +119,7 @@ ID leaves **770 bytes**. A 775-byte sample would fit only in the first
 case after confirmation. The runs measure the limits using probes.
 Their actual 128-byte samples fit in both cases.
 
-Run the experiment
-------------------
 
-Start at the MIoT root with the environment active. Save the event
-output because the limit changes during discovery.
-
-.. code-block:: bash
-
-   cd showcases/dtls
-   out=$(mktemp -d)
-   for c in WithoutId WithId; do
-       miot --release -u Cmdenv -c "$c" -r 0 --result-dir="$out" \
-           > "$out/$c.log"
-       grep 'maximum application datagram' "$out/$c.log"
-   done
-   opp_scavetool query -l -T s \
-       -f 'name =~ "recordOverhead:mean" OR name =~ "packetReceived:count"' \
-       "$out"/*.sca
-
-In these runs association 1 is the client. Check the preceding event's
-module name in the log. The server probes in the reverse direction
-and reports a different limit. Use ``client.app[0].dtls`` for overhead
-and ``server.app[0].dtls`` for delivered samples.
-
-The :download:`showcase configuration <../omnetpp.ini>` builds on
-:download:`PathMtu </examples/dtls/omnetpp.ini>`. See
-:doc:`/users-guide/ch-dtls` for version 1.2 and processing costs.
-
-To check the calculation, add the reported overhead to each client
-limit. In both runs the resulting UDP budgets are 512, 640, 768 and
-800 bytes. A source selecting its datagram size at startup would
-see only the first of those limits.
+Adding the reported overhead to each client limit gives UDP budgets of
+512, 640, 768 and 800 bytes in both runs. A source choosing its datagram
+size at startup would see only the first limit.

@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['valid_0',['valid',['../structinet_1_1ble_1_1Connection.html#a7a94cbff91e6d77df0a162be9213ce38',1,'inet::ble::Connection']]],
+  ['valid_0',['valid',['../structinet_1_1ble_1_1Connection.html#a7a94cbff91e6d77df0a162be9213ce38',1,'inet::ble::Connection::valid()'],['../namespaceinet_1_1schc_1_1anonymous__namespace_02Rule30_8cc_03.html#afdd69783cf9ebdd2d153fdcf2306bd7d',1,'inet::schc::anonymous_namespace{Rule30.cc}::valid()']]],
   ['validack_1',['validAck',['../classinet_1_1Ieee802154Tsch.html#ac9270a272e4146c01c48b7ae14ecd910',1,'inet::Ieee802154Tsch']]],
   ['validate_2',['validate',['../namespaceinet_1_1ble.html#a482ca843ae31c78b286df62cc51e6f6c',1,'inet::ble']]],
   ['validateclienthello_3',['validateClientHello',['../classinet_1_1dtls_1_1DtlsAssociation.html#adcebca63b692f1a50599ea2a564c9512',1,'inet::dtls::DtlsAssociation']]],

@@ -4,13 +4,15 @@
 
 <a href="../replay/index.html#stadium">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-At 1.129 s six wristbands glow cyan. The other eighteen are still
-dark. The controller sent a single cue, but each wristband changed
-colour as soon as its own copy arrived.
+A stadium controller can publish one colour cue to many MQTT
+subscribers. The broker forwards a separate copy to each wristband,
+and the copies can arrive at different times. If each wristband acts
+on receipt, one publication can produce a visible wave across the crowd.
 
-Give all 24 wristbands in the six seating sectors a time to change
-colour and the worst spread across three beats falls from **66.15 ms**
-to **2.40 ms**. The cues arrive at the same times in both runs.
+Put a future time in the cue and let each wristband wait for that
+instant. If all the copies arrive early, what will limit the precision
+of the light show? Think about the clocks on the wristbands before
+comparing the two replays.
 
 ## One cue reaches every subscriber
 
@@ -65,8 +67,9 @@ can line up their flashes only if the cue arrives in time.
 | On receipt | 72/72 | 66.15 ms | 0/3 |
 | Timed | 72/72 | 2.40 ms | 3/3 |
 
-Flash spread is the interval between the first and last wristband firing for
-a cue. Every delivery is at least 58.76 ms early in these runs, so local
+The worst spread falls from **66.15 ms** on receipt to **2.40 ms** with
+timed actuation. Flash spread is the interval between the first and last
+wristband firing for a cue. Every delivery is at least 58.76 ms early in these runs, so local
 timer error determines the timed spread. The replay assumes synchronised
 clocks with the stated errors and instantaneous LED actuation. MQTT itself
 provides no shared clock.

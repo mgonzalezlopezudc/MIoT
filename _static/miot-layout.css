@@ -36,11 +36,16 @@
     display: none;
   }
 
+  /* The fixed toggle occupies the gutter even when the sidebar is hidden. */
+  .content {
+    padding-left: 2.75rem;
+  }
+
   #miot-sidebar-toggle {
     position: fixed;
     z-index: 15;
     top: calc(var(--header-height) + 0.4rem);
-    left: calc(var(--miot-sidebar-width) + 0.5rem);
+    left: calc(var(--miot-sidebar-width) + 0.25rem);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -113,4 +118,89 @@
     height: auto;
     border: 0;
     border-radius: 0.6rem;
+}
+
+/* Pair the chapter scene with the question the reader can answer from it. */
+article figure.chapter-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  background: #fffaf0;
+  color: #123847;
+  margin: 1.5rem 0;
+}
+article figure.chapter-scene figcaption {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  text-align: left;
+  padding: 1rem 1.4rem;
+  margin: 0;
+  color: inherit;
+}
+article figure.chapter-scene figcaption strong {
+  display: block;
+  color: #006d68;
+  margin-bottom: 0.35em;
+}
+article figure.chapter-scene img {
+  display: block;
+}
+@media (max-width: 46rem) {
+  article figure.chapter-scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  article figure.chapter-scene figcaption strong {
+    display: inline;
+  }
+}
+
+#energy-budget, #route-replay {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #fffaf0;
+  color: #123847;
+}
+#energy-budget select, #route-replay button {
+  color: #123847;
+  background: white;
+  font: inherit;
+  border: 1px solid #006d68;
+  border-radius: .25rem;
+  padding: .3rem .6rem;
+}
+#energy-bars {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  gap: .6rem;
+}
+#energy-bars meter {
+  width: 100%;
+  height: 1.6rem;
+}
+@media (max-width: 32rem) {
+  #energy-bars { grid-template-columns: auto auto; }
+  #energy-bars meter { grid-column: 1 / -1; }
+  #energy-bars span { text-align: right; grid-column: 2; }
+  #energy-bars meter:nth-of-type(1) { grid-row: 2; }
+  #energy-bars meter:nth-of-type(2) { grid-row: 4; }
+  #energy-bars meter:nth-of-type(3) { grid-row: 6; }
+}
+
+#route-replay svg {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto 1rem;
+}
+.route-controls {
+  display: flex;
+  gap: .5rem;
+  justify-content: center;
+}
+#route-replay button:disabled { opacity: .55; }
+#route-event {
+  min-height: 3em;
+  font-variant-numeric: tabular-nums;
 }

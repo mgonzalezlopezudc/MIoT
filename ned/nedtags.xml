@@ -313,6 +313,30 @@
     <filename>miot.examples.sixtisch.JoinNetwork.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.examples.schc.LiveDevice</name>
+    <filename>miot.examples.schc.LiveDevice.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.schc.LiveSchcNetwork</name>
+    <filename>miot.examples.schc.LiveSchcNetwork.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.schc.LiveSensor</name>
+    <filename>miot.examples.schc.LiveSensor.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.schc.LiveServer</name>
+    <filename>miot.examples.schc.LiveServer.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.schc.LiveSink</name>
+    <filename>miot.examples.schc.LiveSink.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.schc.LiveUdp</name>
+    <filename>miot.examples.schc.LiveUdp.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.applications.lorawan.LoRaApplication</name>
     <filename>miot.applications.lorawan.LoRaApplication.html</filename>
   </compound>
@@ -529,6 +553,14 @@
     <filename>miot.showcases.applications.ScaleHost.html</filename>
   </compound>
   <compound kind="class">
+    <name>miot.linklayer.schc.SchcSensor</name>
+    <filename>miot.linklayer.schc.SchcSensor.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.linklayer.schc.SchcSink</name>
+    <filename>miot.linklayer.schc.SchcSink.html</filename>
+  </compound>
+  <compound kind="class">
     <name>miot.routing.rpl.ScheduledPathLoss</name>
     <filename>miot.routing.rpl.ScheduledPathLoss.html</filename>
   </compound>
@@ -543,6 +575,14 @@
   <compound kind="class">
     <name>miot.showcases.applications.TagHost</name>
     <filename>miot.showcases.applications.TagHost.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.routing.thread.ThreadDiscovery</name>
+    <filename>miot.routing.thread.ThreadDiscovery.html</filename>
+  </compound>
+  <compound kind="class">
+    <name>miot.examples.thread.ThreadTrio</name>
+    <filename>miot.examples.thread.ThreadTrio.html</filename>
   </compound>
   <compound kind="class">
     <name>miot.showcases.applications.stadium.WristbandClient</name>

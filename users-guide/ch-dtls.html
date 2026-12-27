@@ -11,7 +11,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/miot-layout.css?v=bd1c4ba0" />
+    <link rel="stylesheet" type="text/css" href="../_static/miot-layout.css?v=17f53803" />
     
     
 
@@ -197,33 +197,176 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+  <p class="caption" role="heading"><span class="caption-text">I · Understanding IoT communications</span></p>
 <ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../README.html">Installation and first run</a><input aria-label="Toggle navigation of Installation and first run" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../README.html#play-the-application-showcases">Play the application showcases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../README.html#explore-the-models">Explore the models</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-iot-overview.html">The reading that nobody saw</a><input aria-label="Toggle navigation of The reading that nobody saw" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#three-clocks-in-one-greenhouse">Three clocks in one greenhouse</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#what-should-the-probe-remember">What should the probe remember?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#two-ways-to-ask-for-a-temperature">Two ways to ask for a temperature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#was-it-fresh-was-it-complete">Was it fresh? Was it complete?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#what-does-it-cost-to-send-four-bytes">What does it cost to send four bytes?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-constraints.html">How much time can a radio spend asleep?</a><input aria-label="Toggle navigation of How much time can a radio spend asleep?" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-constraints.html#spend-a-second-three-ways">Spend a second three ways</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-constraints.html#who-waits-for-whom">Who waits for whom?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-constraints.html#what-counts-as-reliable">What counts as reliable?</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">II · Communicating with devices</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-coap.html">Constrained Application Protocol (CoAP)</a><input aria-label="Toggle navigation of Constrained Application Protocol (CoAP)" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-coap.html#what-travels-in-a-get">What travels in a GET?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-coap.html#when-is-an-acknowledgement-enough">When is an acknowledgement enough?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-coap.html#how-does-the-client-recognize-a-late-answer">How does the client recognize a late answer?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-coap.html#what-if-the-value-changes-during-the-read">What if the value changes during the read?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-coap.html#how-does-a-long-response-fit">How does a long response fit?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">Datagram Transport Layer Security (DTLS)</a><input aria-label="Toggle navigation of Datagram Transport Layer Security (DTLS)" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="#what-survives-the-loss-of-a-datagram">What survives the loss of a datagram?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#can-a-late-sample-still-arrive">Can a late sample still arrive?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-large-can-a-sample-be">How large can a sample be?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-mqtt.html">MQTT publish and subscribe</a><input aria-label="Toggle navigation of MQTT publish and subscribe" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt.html#who-receives-a-publication">Who receives a publication?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt.html#what-happens-before-the-first-reading">What happens before the first reading?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt.html#what-has-the-broker-acknowledged">What has the broker acknowledged?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt.html#which-state-outlives-the-connection">Which state outlives the connection?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-mqtt5.html">MQTT 5 gives messages a lifetime</a><input aria-label="Toggle navigation of MQTT 5 gives messages a lifetime" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt5.html#two-independent-clocks">Two independent clocks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt5.html#follow-one-spike-through-the-broker">Follow one spike through the broker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt5.html#properties-carry-context">Properties carry context</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-mqtt-sn.html">MQTT-SN sensor messaging</a><input aria-label="Toggle navigation of MQTT-SN sensor messaging" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt-sn.html#what-does-the-gateway-do">What does the gateway do?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt-sn.html#how-does-the-receiver-find-the-topic">How does the receiver find the topic?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt-sn.html#what-do-the-eleven-bytes-contain">What do the eleven bytes contain?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-mqtt-sn.html#when-can-the-sensor-sleep-again">When can the sensor sleep again?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-lwm2m.html">Manage a device with LwM2M</a><input aria-label="Toggle navigation of Manage a device with LwM2M" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-lwm2m.html#what-does-the-server-address">What does the server address?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-lwm2m.html#read-once-or-observe-changes">Read once or observe changes?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-lwm2m.html#when-a-device-sleeps">When a device sleeps</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">III · Connecting constrained devices</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-ieee802154.html">Managed IEEE 802.15.4 networks</a><input aria-label="Toggle navigation of Managed IEEE 802.15.4 networks" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-ieee802154.html#how-does-the-device-find-its-network">How does the device find its network?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-ieee802154.html#who-starts-the-return-transmission">Who starts the return transmission?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-ieee802154.html#when-is-the-channel-available">When is the channel available?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-ieee802154.html#how-much-of-the-delay-is-airtime">How much of the delay is airtime?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-ieee802154.html#can-the-device-reserve-time-instead">Can the device reserve time instead?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-6lowpan.html">IPv6 over low-power radio (6LoWPAN)</a><input aria-label="Toggle navigation of IPv6 over low-power radio (6LoWPAN)" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-6lowpan.html#which-bytes-have-to-travel">Which bytes have to travel?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-6lowpan.html#how-can-a-receiver-recover-48-header-bytes-from-nine">How can a receiver recover 48 header bytes from nine?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-6lowpan.html#where-does-the-next-fragment-start">Where does the next fragment start?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-6lowpan.html#who-recovers-a-missing-fragment">Who recovers a missing fragment?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-ble.html">Bluetooth Low Energy</a><input aria-label="Toggle navigation of Bluetooth Low Energy" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-ble.html#getting-a-name-in-three-packets">Getting a name in three packets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-ble.html#meeting-again-on-a-data-channel">Meeting again on a data channel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-ble.html#who-supplies-the-reading">Who supplies the reading?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-ble.html#why-did-the-radio-send-one-reading-twice">Why did the radio send one reading twice?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-lorawan.html">LoRaWAN carries a reading across a wide area</a><input aria-label="Toggle navigation of LoRaWAN carries a reading across a wide area" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-lorawan.html#why-do-two-reports-not-mean-two-readings">Why do two reports not mean two readings?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-lorawan.html#count-the-bytes-in-the-example">Count the bytes in the example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-lorawan.html#when-can-the-server-reply">When can the server reply?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-lorawan.html#how-does-the-radio-rate-change-the-trade-off">How does the radio rate change the trade-off?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-schc.html">SCHC carries a datagram in a small frame</a><input aria-label="Toggle navigation of SCHC carries a datagram in a small frame" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-schc.html#follow-one-reading">Follow one reading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-schc.html#what-if-it-still-does-not-fit">What if it still does not fit?</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">IV · Building multihop networks</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-tsch.html">How TSCH radios meet on a changing channel</a><input aria-label="Toggle navigation of How TSCH radios meet on a changing channel" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-tsch.html#when-does-a-reading-leave">When does a reading leave?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-tsch.html#how-do-clocks-and-acknowledgements-help">How do clocks and acknowledgements help?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-tsch.html#follow-one-transmission">Follow one transmission</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-rpl.html">How RPL chooses a path to the gateway</a><input aria-label="Toggle navigation of How RPL chooses a path to the gateway" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-rpl.html#how-does-a-sensor-choose-a-parent">How does a sensor choose a parent?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-rpl.html#follow-a-repair-in-the-diamond">Follow a repair in the diamond</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-rpl.html#what-information-moves-downward">What information moves downward?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-sixtisch.html">How 6TiSCH schedules a route</a><input aria-label="Toggle navigation of How 6TiSCH schedules a route" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-sixtisch.html#how-does-a-station-enter">How does a station enter?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-sixtisch.html#how-is-capacity-added">How is capacity added?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-sixtisch.html#from-enrollment-to-the-first-reading">From enrollment to the first reading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-sixtisch.html#where-can-a-multihop-reading-wait">Where can a multihop reading wait?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-thread.html">How a Thread child finds a router</a><input aria-label="Toggle navigation of How a Thread child finds a router" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-thread.html#why-include-a-challenge">Why include a challenge?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-thread.html#follow-two-searches">Follow two searches</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-thread.html#what-has-the-child-learned">What has the child learned?</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">V · The simulation laboratory</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../README.html">Installation and first run</a><input aria-label="Toggle navigation of Installation and first run" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#build-on-linux">Build on Linux</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../README.html#run-the-first-example">Run the first example</a><input aria-label="Toggle navigation of Run the first example" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../README.html#run-the-first-example">Run the first example</a><input aria-label="Toggle navigation of Run the first example" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../README.html#check-the-result">Check the result</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../README.html#verify-the-build">Verify the build</a><input aria-label="Toggle navigation of Verify the build" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#play-the-application-showcases">Play the application showcases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#choose-your-next-experiment">Choose your next experiment</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../README.html#verify-the-build">Verify the build</a><input aria-label="Toggle navigation of Verify the build" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../README.html#reusing-compiled-objects-across-checkouts">Reusing compiled objects across checkouts</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#license">License</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../INTEGRATION.html">Choosing an interface</a><input aria-label="Toggle navigation of Choosing an interface" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../INTEGRATION.html#choosing-a-radio-interface">Choosing a radio interface</a><input aria-label="Toggle navigation of Choosing a radio interface" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-reading-results.html">Reading a simulation result</a><input aria-label="Toggle navigation of Reading a simulation result" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#one-link-two-conversations">One link, two conversations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#choose-the-ends-of-the-interval">Choose the ends of the interval</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#repeat-one-run">Repeat one run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#read-the-module-name-first">Read the module name first</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#time-one-request">Time one request</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#where-did-the-other-13-120-ms-go">Where did the other 13.120 ms go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#which-came-first-delivery-or-puback">Which came first, delivery or PUBACK?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#compare-two-configurations">Compare two configurations</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../INTEGRATION.html">Choosing an interface</a><input aria-label="Toggle navigation of Choosing an interface" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../INTEGRATION.html#choosing-a-radio-interface">Choosing a radio interface</a><input aria-label="Toggle navigation of Choosing a radio interface" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#what-does-the-link-need-to-know">What does the link need to know?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#follow-a-bluetooth-le-transaction">Follow a Bluetooth LE transaction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#send-a-reading-over-lorawan">Send a reading over LoRaWAN</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#add-routing-or-scheduled-access">Add routing or scheduled access</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#what-changes-when-a-device-joins">What changes when a device joins?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../INTEGRATION.html#behavior-with-inet-4-8-0">Behavior with INET 4.8.0</a><input aria-label="Toggle navigation of Behavior with INET 4.8.0" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../INTEGRATION.html#when-the-device-has-no-ip-address">When the device has no IP address</a><input aria-label="Toggle navigation of When the device has no IP address" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#follow-a-bluetooth-le-transaction">Follow a Bluetooth LE transaction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#send-a-reading-over-lorawan">Send a reading over LoRaWAN</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../INTEGRATION.html#add-routing-or-scheduled-access">Add routing or scheduled access</a><input aria-label="Toggle navigation of Add routing or scheduled access" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#discover-a-thread-parent">Discover a Thread parent</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../INTEGRATION.html#port-an-existing-model">Port an existing model</a><input aria-label="Toggle navigation of Port an existing model" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#behavior-with-inet-4-8-0">Behavior with INET 4.8.0</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../INTEGRATION.html#which-changes-require-a-module-selection">Which changes require a module selection?</a></li>
 </ul>
 </li>
@@ -232,243 +375,286 @@
 <li class="toctree-l2"><a class="reference internal" href="../INTEGRATION.html#imported-revisions">Imported revisions</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="ch-reading-results.html">Reading a simulation result</a><input aria-label="Toggle navigation of Reading a simulation result" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#when-does-a-read-begin">When does a read begin?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#repeat-one-run">Repeat one run</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#read-the-module-name-first">Read the module name first</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#time-one-request">Time one request</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#which-came-first-delivery-or-puback">Which came first, delivery or PUBACK?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-reading-results.html#compare-two-configurations">Compare two configurations</a></li>
 </ul>
-</li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">User guide</span></p>
-<ul class="current">
-<li class="toctree-l1 has-children"><a class="reference internal" href="ch-iot-overview.html">Choosing an IoT model</a><input aria-label="Toggle navigation of Choosing an IoT model" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-iot-overview.html#what-does-the-receiver-need">What does the receiver need?</a><input aria-label="Toggle navigation of What does the receiver need?" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-iot-overview.html#when-would-you-subscribe">When would you subscribe?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-iot-overview.html#how-old-is-the-reading">How old is the reading?</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#what-can-delay-a-small-message">What can delay a small message?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#two-application-paths-in-miot">Two application paths in MIoT</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#from-four-bytes-to-a-radio-frame">From four bytes to a radio frame</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#choose-what-to-measure">Choose what to measure</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-iot-overview.html#choose-a-network">Choose a network</a></li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="ch-coap.html">Constrained Application Protocol (CoAP)</a><input aria-label="Toggle navigation of Constrained Application Protocol (CoAP)" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-coap.html#what-travels-in-a-get">What travels in a GET?</a><input aria-label="Toggle navigation of What travels in a GET?" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-coap.html#when-is-an-acknowledgement-enough">When is an acknowledgement enough?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-coap.html#how-does-the-client-recognize-a-late-answer">How does the client recognize a late answer?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-coap.html#what-if-the-value-changes-during-the-read">What if the value changes during the read?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-coap.html#how-does-a-long-response-fit">How does a long response fit?</a></li>
-</ul>
-</li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-coap.html#coap-modeling-in-miot">CoAP modeling in MIoT</a><input aria-label="Toggle navigation of CoAP modeling in MIoT" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-coap.html#read-a-temperature">Read a temperature</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-coap.html#who-retries-a-lost-request">Who retries a lost request?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-coap.html#watch-a-resource-change">Watch a resource change</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-coap.html#transfer-a-larger-value">Transfer a larger value</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-coap.html#use-a-protected-association">Use a protected association</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">Datagram Transport Layer Security (DTLS)</a><input aria-label="Toggle navigation of Datagram Transport Layer Security (DTLS)" checked="" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="#what-survives-the-loss-of-a-datagram">What survives the loss of a datagram?</a><input aria-label="Toggle navigation of What survives the loss of a datagram?" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="#can-a-late-sample-still-arrive">Can a late sample still arrive?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#how-large-can-a-sample-be">How large can a sample be?</a></li>
-</ul>
-</li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="#dtls-modeling-in-miot">DTLS modeling in MIoT</a><input aria-label="Toggle navigation of DTLS modeling in MIoT" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="#measure-setup-and-delivery-separately">Measure setup and delivery separately</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#which-bytes-cross-the-link">Which bytes cross the link?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#choose-a-handshake">Choose a handshake</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#reconnect-or-change-address">Reconnect or change address?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#check-the-limit-in-each-direction">Check the limit in each direction</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="ch-mqtt.html">MQTT publish and subscribe</a><input aria-label="Toggle navigation of MQTT publish and subscribe" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-mqtt.html#who-receives-a-publication">Who receives a publication?</a><input aria-label="Toggle navigation of Who receives a publication?" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt.html#what-happens-before-the-first-reading">What happens before the first reading?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt.html#what-has-the-broker-acknowledged">What has the broker acknowledged?</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="ch-mqtt.html#which-state-outlives-the-connection">Which state outlives the connection?</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-mqtt.html#mqtt-modeling-in-miot">MQTT modeling in MIoT</a><input aria-label="Toggle navigation of MQTT modeling in MIoT" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt.html#subscribe-to-a-production-line">Subscribe to a production line</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt.html#configure-a-client">Configure a client</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt.html#which-readings-survive">Which readings survive?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt.html#when-does-the-broker-detect-a-failure">When does the broker detect a failure?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt.html#what-the-counts-include">What the counts include</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="ch-mqtt-sn.html">MQTT-SN sensor messaging</a><input aria-label="Toggle navigation of MQTT-SN sensor messaging" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-mqtt-sn.html#what-does-the-gateway-do">What does the gateway do?</a><input aria-label="Toggle navigation of What does the gateway do?" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt-sn.html#how-does-the-receiver-find-the-topic">How does the receiver find the topic?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt-sn.html#what-do-the-eleven-bytes-contain">What do the eleven bytes contain?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt-sn.html#when-can-the-sensor-sleep-again">When can the sensor sleep again?</a></li>
-</ul>
-</li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-mqtt-sn.html#mqtt-sn-modeling-in-miot">MQTT-SN modeling in MIoT</a><input aria-label="Toggle navigation of MQTT-SN modeling in MIoT" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt-sn.html#follow-a-command">Follow a command</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt-sn.html#change-the-workload">Change the workload</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt-sn.html#connect-the-two-sides">Connect the two sides</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt-sn.html#send-without-connecting">Send without connecting</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-mqtt-sn.html#what-if-a-datagram-goes-missing">What if a datagram goes missing?</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="ch-6lowpan.html">IPv6 over low-power radio (6LoWPAN)</a><input aria-label="Toggle navigation of IPv6 over low-power radio (6LoWPAN)" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-6lowpan.html#which-bytes-have-to-travel">Which bytes have to travel?</a><input aria-label="Toggle navigation of Which bytes have to travel?" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-6lowpan.html#how-can-a-receiver-recover-48-header-bytes-from-nine">How can a receiver recover 48 header bytes from nine?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-6lowpan.html#where-does-the-next-fragment-start">Where does the next fragment start?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-6lowpan.html#who-recovers-a-missing-fragment">Who recovers a missing fragment?</a></li>
-</ul>
-</li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-6lowpan.html#lowpan-modeling-in-miot">6LoWPAN modeling in MIoT</a><input aria-label="Toggle navigation of 6LoWPAN modeling in MIoT" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-6lowpan.html#connect-two-radios">Connect two radios</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-6lowpan.html#send-one-echo-request">Send one echo request</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-6lowpan.html#which-part-of-the-link-do-you-want-to-study">Which part of the link do you want to study?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-6lowpan.html#carry-application-traffic">Carry application traffic</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-6lowpan.html#route-across-two-pans">Route across two PANs</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="ch-ieee802154.html">Managed IEEE 802.15.4 networks</a><input aria-label="Toggle navigation of Managed IEEE 802.15.4 networks" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-ieee802154.html#how-does-the-device-find-its-network">How does the device find its network?</a><input aria-label="Toggle navigation of How does the device find its network?" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-ieee802154.html#who-starts-the-return-transmission">Who starts the return transmission?</a></li>
-</ul>
-</li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-ieee802154.html#when-is-the-channel-available">When is the channel available?</a><input aria-label="Toggle navigation of When is the channel available?" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-ieee802154.html#how-much-of-the-delay-is-airtime">How much of the delay is airtime?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-ieee802154.html#can-the-device-reserve-time-instead">Can the device reserve time instead?</a></li>
-</ul>
-</li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-ieee802154.html#ieee-802-15-4-modeling-in-miot">IEEE 802.15.4 modeling in MIoT</a><input aria-label="Toggle navigation of IEEE 802.15.4 modeling in MIoT" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="ch-ieee802154.html#follow-a-device-through-two-cycles">Follow a device through two cycles</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-ieee802154.html#run-the-same-exchange-on-a-schedule">Run the same exchange on a schedule</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ch-ieee802154.html#choose-a-frame-format">Choose a frame format</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="ch-ble.html">Bluetooth Low Energy</a><input aria-label="Toggle navigation of Bluetooth Low Energy" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="ch-ble.html#getting-a-name-in-three-packets">Getting a name in three packets</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-ble.html#meeting-again-on-a-data-channel">Meeting again on a data channel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-ble.html#who-supplies-the-reading">Who supplies the reading?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-ble.html#why-did-the-radio-send-one-reading-twice">Why did the radio send one reading twice?</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="ch-ble.html#choosing-what-to-measure">Choosing what to measure</a><input aria-label="Toggle navigation of Choosing what to measure" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3 has-children"><a class="reference internal" href="ble-study.html">How often should a BLE sensor report?</a><input aria-label="Toggle navigation of How often should a BLE sensor report?" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="ble-study.html#what-was-varied">What was varied?</a></li>
-<li class="toctree-l4"><a class="reference internal" href="ble-study.html#when-does-a-faster-report-help">When does a faster report help?</a></li>
-<li class="toctree-l4"><a class="reference internal" href="ble-study.html#why-did-one-bag-go-missing">Why did one bag go missing?</a></li>
-<li class="toctree-l4"><a class="reference internal" href="ble-study.html#repeat-the-study">Repeat the study</a></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Showcases</span></p>
+<p class="caption" role="heading"><span class="caption-text">VI · Experimental investigations</span></p>
 <ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/applications/index.html">Application showcases</a><input aria-label="Toggle navigation of Application showcases" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-coap.html">Count reads, replies and retries in CoAP</a><input aria-label="Toggle navigation of Count reads, replies and retries in CoAP" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-coap.html#read-a-temperature">Read a temperature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-coap.html#who-retries-a-lost-request">Who retries a lost request?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-coap.html#watch-a-resource-change">Watch a resource change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-coap.html#transfer-a-larger-value">Transfer a larger value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-coap.html#use-a-protected-association">Use a protected association</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/coap/doc/index.html">When does the temperature arrive?</a><input aria-label="Toggle navigation of When does the temperature arrive?" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/coap/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/coap/doc/index.html#run-the-experiment">Run the experiment</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/coap/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../showcases/coap/doc/index.html#which-packet-completes-the-read">Which packet completes the read?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/coap/doc/index.html#change-the-wait-without-changing-the-exchange">Change the wait without changing the exchange</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-dtls.html">Measure DTLS setup and record overhead</a><input aria-label="Toggle navigation of Measure DTLS setup and record overhead" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-dtls.html#measure-setup-and-delivery-separately">Measure setup and delivery separately</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-dtls.html#which-bytes-cross-the-link">Which bytes cross the link?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-dtls.html#choose-a-handshake">Choose a handshake</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-dtls.html#reconnect-or-change-address">Reconnect or change address?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-dtls.html#check-the-limit-in-each-direction">Check the limit in each direction</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/dtls/doc/index.html">How much room is left for a sample?</a><input aria-label="Toggle navigation of How much room is left for a sample?" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/dtls/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/dtls/doc/index.html#run-the-experiment">Run the experiment</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/dtls/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../showcases/dtls/doc/index.html#how-does-the-limit-change-during-discovery">How does the limit change during discovery?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-mqtt.html">Recover an MQTT subscription</a><input aria-label="Toggle navigation of Recover an MQTT subscription" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt.html#subscribe-to-a-production-line">Subscribe to a production line</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt.html#configure-a-client">Configure a client</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt.html#which-readings-survive">Which readings survive?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt.html#when-does-the-broker-detect-a-failure">When does the broker detect a failure?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt.html#what-the-counts-include">What the counts include</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/mqtt/doc/index.html">Which readings survive a disconnect?</a><input aria-label="Toggle navigation of Which readings survive a disconnect?" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/mqtt/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/mqtt/doc/index.html#run-the-experiment">Run the experiment</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/mqtt/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../showcases/mqtt/doc/index.html#what-did-the-broker-have-at-3-seconds">What did the broker have at 3 seconds?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-mqtt5.html">Find a missing temperature spike</a><input aria-label="Toggle navigation of Find a missing temperature spike" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt5.html#run-the-three-cases">Run the three cases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt5.html#calculate-the-expiry-boundary">Calculate the expiry boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt5.html#change-the-question">Change the question</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-mqtt-sn.html">Trace the two sides of an MQTT-SN gateway</a><input aria-label="Toggle navigation of Trace the two sides of an MQTT-SN gateway" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt-sn.html#follow-a-command">Follow a command</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt-sn.html#change-the-workload">Change the workload</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt-sn.html#connect-the-two-sides">Connect the two sides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt-sn.html#send-without-connecting">Send without connecting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-mqtt-sn.html#what-if-a-datagram-goes-missing">What if a datagram goes missing?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/mqttsn/doc/index.html">Who retries a lost publication?</a><input aria-label="Toggle navigation of Who retries a lost publication?" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/mqttsn/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/mqttsn/doc/index.html#run-the-experiment">Run the experiment</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/mqttsn/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../showcases/mqttsn/doc/index.html#where-does-the-extra-datagram-appear">Where does the extra datagram appear?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-lwm2m.html">Manage a sleeping device</a><input aria-label="Toggle navigation of Manage a sleeping device" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-lwm2m.html#run-and-follow-the-operation">Run and follow the operation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-lwm2m.html#try-a-bounded-queue">Try a bounded queue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-lwm2m.html#observe-a-changing-battery">Observe a changing battery</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-ieee802154.html">Join an IEEE 802.15.4 network</a><input aria-label="Toggle navigation of Join an IEEE 802.15.4 network" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-ieee802154.html#follow-a-device-through-two-cycles">Follow a device through two cycles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-ieee802154.html#run-the-same-exchange-on-a-schedule">Run the same exchange on a schedule</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-ieee802154.html#choose-a-frame-format">Choose a frame format</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/ieee802154/doc/index.html">Who decides when to send the reply?</a><input aria-label="Toggle navigation of Who decides when to send the reply?" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/ieee802154/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/ieee802154/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../showcases/ieee802154/doc/index.html#did-the-device-use-both-reservations">Did the device use both reservations?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/ieee802154/doc/index.html#run-the-experiment">Run the experiment</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-6lowpan.html">Reassemble a ping and route a reading</a><input aria-label="Toggle navigation of Reassemble a ping and route a reading" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-6lowpan.html#connect-two-radios">Connect two radios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-6lowpan.html#send-one-echo-request">Send one echo request</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-6lowpan.html#which-part-of-the-link-do-you-want-to-study">Which part of the link do you want to study?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-6lowpan.html#carry-application-traffic">Carry application traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-6lowpan.html#route-across-two-pans">Route across two PANs</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/lowpan/doc/index.html">Can one ping fit in a frame?</a><input aria-label="Toggle navigation of Can one ping fit in a frame?" class="toctree-checkbox" id="toctree-checkbox-45" name="toctree-checkbox-45" role="switch" type="checkbox"/><label for="toctree-checkbox-45"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/lowpan/doc/index.html#how-the-nodes-interact">How the nodes interact</a><input aria-label="Toggle navigation of How the nodes interact" class="toctree-checkbox" id="toctree-checkbox-46" name="toctree-checkbox-46" role="switch" type="checkbox"/><label for="toctree-checkbox-46"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../showcases/lowpan/doc/index.html#how-much-room-does-the-request-need">How much room does the request need?</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/lowpan/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-47" name="toctree-checkbox-47" role="switch" type="checkbox"/><label for="toctree-checkbox-47"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../showcases/lowpan/doc/index.html#one-frame-or-two">One frame or two?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/lowpan/doc/index.html#run-the-experiment">Run the experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/lowpan/doc/index.html#find-the-boundary">Find the boundary</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-ble.html">Follow a Bluetooth LE exchange</a><input aria-label="Toggle navigation of Follow a Bluetooth LE exchange" class="toctree-checkbox" id="toctree-checkbox-48" name="toctree-checkbox-48" role="switch" type="checkbox"/><label for="toctree-checkbox-48"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-ble.html#read-an-advertisement-and-a-name">Read an advertisement and a name</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-ble.html#locate-a-connection-event">Locate a connection event</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-ble.html#count-application-handoffs">Count application handoffs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-ble.html#choosing-what-to-measure">Choosing what to measure</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ble-study.html">How often should a BLE sensor report?</a><input aria-label="Toggle navigation of How often should a BLE sensor report?" class="toctree-checkbox" id="toctree-checkbox-49" name="toctree-checkbox-49" role="switch" type="checkbox"/><label for="toctree-checkbox-49"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ble-study.html#what-was-varied">What was varied?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ble-study.html#when-does-a-faster-report-help">When does a faster report help?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ble-study.html#why-did-one-bag-go-missing">Why did one bag go missing?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ble-study.html#repeat-the-study">Repeat the study</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-lorawan.html">Trace a LoRaWAN reply</a><input aria-label="Toggle navigation of Trace a LoRaWAN reply" class="toctree-checkbox" id="toctree-checkbox-50" name="toctree-checkbox-50" role="switch" type="checkbox"/><label for="toctree-checkbox-50"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-lorawan.html#run-the-three-cases">Run the three cases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-lorawan.html#try-the-boundary">Try the boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-lorawan.html#what-if-the-acknowledgement-is-lost">What if the acknowledgement is lost?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-schc.html">Test a SCHC rule and its size limit</a><input aria-label="Toggle navigation of Test a SCHC rule and its size limit" class="toctree-checkbox" id="toctree-checkbox-51" name="toctree-checkbox-51" role="switch" type="checkbox"/><label for="toctree-checkbox-51"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-schc.html#run-the-cases">Run the cases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-schc.html#compare-the-same-reading-with-and-without-ipv6">Compare the same reading with and without IPv6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-schc.html#check-the-boundary">Check the boundary</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-tsch.html">Watch a TSCH retry hop</a><input aria-label="Toggle navigation of Watch a TSCH retry hop" class="toctree-checkbox" id="toctree-checkbox-52" name="toctree-checkbox-52" role="switch" type="checkbox"/><label for="toctree-checkbox-52"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-tsch.html#read-the-appointments">Read the appointments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-tsch.html#change-the-rendezvous">Change the rendezvous</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-rpl.html">Follow a reading around a failed link</a><input aria-label="Toggle navigation of Follow a reading around a failed link" class="toctree-checkbox" id="toctree-checkbox-53" name="toctree-checkbox-53" role="switch" type="checkbox"/><label for="toctree-checkbox-53"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-rpl.html#trace-the-last-good-reading-and-the-first-new-one">Trace the last good reading and the first new one</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-rpl.html#remove-one-way-out">Remove one way out</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-sixtisch.html">From synchronization to scheduled delivery</a><input aria-label="Toggle navigation of From synchronization to scheduled delivery" class="toctree-checkbox" id="toctree-checkbox-54" name="toctree-checkbox-54" role="switch" type="checkbox"/><label for="toctree-checkbox-54"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-sixtisch.html#separate-a-send-from-a-delivery">Separate a send from a delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-sixtisch.html#follow-a-reading-over-three-hops">Follow a reading over three hops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-sixtisch.html#compare-a-deadline-under-interference">Compare a deadline under interference</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-thread.html">Reject an old parent response</a><input aria-label="Toggle navigation of Reject an old parent response" class="toctree-checkbox" id="toctree-checkbox-55" name="toctree-checkbox-55" role="switch" type="checkbox"/><label for="toctree-checkbox-55"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-thread.html#follow-the-two-windows">Follow the two windows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-thread.html#find-the-return-path">Find the return path</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lab-energy.html">How much energy buys a timely reading?</a><input aria-label="Toggle navigation of How much energy buys a timely reading?" class="toctree-checkbox" id="toctree-checkbox-56" name="toctree-checkbox-56" role="switch" type="checkbox"/><label for="toctree-checkbox-56"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="lab-energy.html#keep-the-traffic-fixed">Keep the traffic fixed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-energy.html#run-the-comparison">Run the comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-energy.html#check-the-energy-calculation-by-hand">Check the energy calculation by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-energy.html#which-design-wins">Which design wins?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-energy.html#change-the-deadline">Change the deadline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lab-energy.html#how-far-can-you-generalize">How far can you generalize?</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">VII · Designing IoT systems</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/applications/index.html">Application showcases</a><input aria-label="Toggle navigation of Application showcases" class="toctree-checkbox" id="toctree-checkbox-57" name="toctree-checkbox-57" role="switch" type="checkbox"/><label for="toctree-checkbox-57"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../showcases/applications/index.html#read-a-packet-exchange-in-qtenv">Read a packet exchange in Qtenv</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/applications/index.html#three-ways-to-use-bluetooth-le">Three ways to use Bluetooth LE</a><input aria-label="Toggle navigation of Three ways to use Bluetooth LE" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/applications/index.html#three-ways-to-use-bluetooth-le">Three ways to use Bluetooth LE</a><input aria-label="Toggle navigation of Three ways to use Bluetooth LE" class="toctree-checkbox" id="toctree-checkbox-58" name="toctree-checkbox-58" role="switch" type="checkbox"/><label for="toctree-checkbox-58"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../showcases/applications/index.html#how-to-follow-the-ble-captures">How to follow the BLE captures</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/applications/index.html#choose-an-experiment">Choose an experiment</a><input aria-label="Toggle navigation of Choose an experiment" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/stadium/README.html">Stadium light show</a><input aria-label="Toggle navigation of Stadium light show" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/stadium/README.html#one-cue-reaches-every-subscriber">One cue reaches every subscriber</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/stadium/README.html#follow-the-first-cue-in-qtenv">Follow the first cue in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/stadium/README.html#what-makes-the-flash-line-up">What makes the flash line up</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/applications/index.html#choose-the-next-question">Choose the next question</a><input aria-label="Toggle navigation of Choose the next question" class="toctree-checkbox" id="toctree-checkbox-59" name="toctree-checkbox-59" role="switch" type="checkbox"/><label for="toctree-checkbox-59"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/index.html#when-does-a-reading-become-useful">When does a reading become useful?</a><input aria-label="Toggle navigation of When does a reading become useful?" class="toctree-checkbox" id="toctree-checkbox-60" name="toctree-checkbox-60" role="switch" type="checkbox"/><label for="toctree-checkbox-60"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-61" name="toctree-checkbox-61" role="switch" type="checkbox"/><label for="toctree-checkbox-61"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/greenhouse/README.html#one-temperature-resource-two-ways-to-read-it">One temperature resource, two ways to read it</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/greenhouse/README.html#trace-the-30-c-update-in-qtenv">Trace the 30 °C update in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/greenhouse/README.html#what-changes-on-the-wire">What changes on the wire</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/fire/README.html">Wildfire alarm map</a><input aria-label="Toggle navigation of Wildfire alarm map" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/fire/README.html#how-an-alarm-reaches-the-gateway">How an alarm reaches the gateway</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/fire/README.html#follow-one-alarm-in-qtenv">Follow one alarm in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/fire/README.html#why-a-short-delay-improves-coverage">Why a short delay improves coverage</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/river/README.html">River flood warning</a><input aria-label="Toggle navigation of River flood warning" class="toctree-checkbox" id="toctree-checkbox-62" name="toctree-checkbox-62" role="switch" type="checkbox"/><label for="toctree-checkbox-62"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/river/README.html#how-the-dashboard-learns-what-each-gauge-sees">How the dashboard learns what each gauge sees</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/river/README.html#why-the-warning-arrives-earlier">Why the warning arrives earlier</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/river/README.html#follow-the-threshold-crossing-in-qtenv">Follow the threshold crossing in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/river/README.html#what-determines-the-warning-time">What determines the warning time</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/port/README.html">Refrigerated container monitoring</a><input aria-label="Toggle navigation of Refrigerated container monitoring" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/port/README.html#how-the-readings-reach-the-monitor">How the readings reach the monitor</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/port/README.html#inspect-the-reconnect-in-qtenv">Inspect the reconnect in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/port/README.html#what-the-runs-show">What the runs show</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/port/README.html#what-is-measured">What is measured</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/parking/README.html">Parking guidance</a><input aria-label="Toggle navigation of Parking guidance" class="toctree-checkbox" id="toctree-checkbox-63" name="toctree-checkbox-63" role="switch" type="checkbox"/><label for="toctree-checkbox-63"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/parking/README.html#how-an-update-reaches-a-driver">How an update reaches a driver</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/parking/README.html#trace-one-occupied-space-in-qtenv">Trace one occupied space in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/parking/README.html#compare-the-two-update-policies">Compare the two update policies</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/parking/README.html#what-is-measured">What is measured</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/cadence/README.html">The two-second sprint</a><input aria-label="Toggle navigation of The two-second sprint" class="toctree-checkbox" id="toctree-checkbox-64" name="toctree-checkbox-64" role="switch" type="checkbox"/><label for="toctree-checkbox-64"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/cadence/README.html#how-the-computer-subscribes">How the computer subscribes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/cadence/README.html#how-ten-turns-become-120-rpm">How ten turns become 120 rpm</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/cadence/README.html#reproduce-the-ride">Reproduce the ride</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/greenhouse/README.html">Greenhouse vent controller</a><input aria-label="Toggle navigation of Greenhouse vent controller" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/greenhouse/README.html#one-temperature-resource-two-ways-to-read-it">One temperature resource, two ways to read it</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/greenhouse/README.html#trace-the-30-c-update-in-qtenv">Trace the 30 °C update in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/greenhouse/README.html#what-changes-on-the-wire">What changes on the wire</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/espresso/README.html">Stop at 36 grams</a><input aria-label="Toggle navigation of Stop at 36 grams" class="toctree-checkbox" id="toctree-checkbox-65" name="toctree-checkbox-65" role="switch" type="checkbox"/><label for="toctree-checkbox-65"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/espresso/README.html#follow-the-reading-that-stops-the-pour">Follow the reading that stops the pour</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/espresso/README.html#where-the-extra-coffee-comes-from">Where the extra coffee comes from</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/espresso/README.html#what-determines-the-weight">What determines the weight</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/espresso/README.html#repeat-the-shot">Repeat the shot</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/drone/README.html">Drone sensor flyby</a><input aria-label="Toggle navigation of Drone sensor flyby" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/drone/README.html#what-happens-during-contact">What happens during contact</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/drone/README.html#what-preconfiguration-buys">What preconfiguration buys</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/drone/README.html#count-the-setup-packets-in-qtenv">Count the setup packets in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/drone/README.html#how-long-is-the-contact">How long is the contact?</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/blackout/README.html">Streetlight outage detection</a><input aria-label="Toggle navigation of Streetlight outage detection" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/blackout/README.html#how-mqtt-reports-silence">How MQTT reports silence</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/blackout/README.html#follow-the-outage">Follow the outage</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/blackout/README.html#follow-the-first-two-wills-in-qtenv">Follow the first two Wills in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/blackout/README.html#what-the-replay-represents">What the replay represents</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/index.html#can-messages-reach-the-receiver-in-time">Can messages reach the receiver in time?</a><input aria-label="Toggle navigation of Can messages reach the receiver in time?" class="toctree-checkbox" id="toctree-checkbox-66" name="toctree-checkbox-66" role="switch" type="checkbox"/><label for="toctree-checkbox-66"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/baggage/README.html">A bag goes unread</a><input aria-label="Toggle navigation of A bag goes unread" class="toctree-checkbox" id="toctree-checkbox-67" name="toctree-checkbox-67" role="switch" type="checkbox"/><label for="toctree-checkbox-67"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/baggage/README.html#why-the-first-bag-matters">Why the first bag matters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/baggage/README.html#follow-the-scan-on-channel-37">Follow the scan on channel 37</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/baggage/README.html#repeat-the-pass">Repeat the pass</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/firmware/README.html">Firmware download</a><input aria-label="Toggle navigation of Firmware download" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/firmware/README.html#how-a-firmware-block-crosses-the-link">How a firmware block crosses the link</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/firmware/README.html#count-the-frames-in-qtenv">Count the frames in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/firmware/README.html#where-the-airtime-goes">Where the airtime goes</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/drone/README.html">Drone sensor flyby</a><input aria-label="Toggle navigation of Drone sensor flyby" class="toctree-checkbox" id="toctree-checkbox-68" name="toctree-checkbox-68" role="switch" type="checkbox"/><label for="toctree-checkbox-68"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/drone/README.html#what-happens-during-contact">What happens during contact</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/drone/README.html#what-preconfiguration-buys">What preconfiguration buys</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/drone/README.html#count-the-setup-packets-in-qtenv">Count the setup packets in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/drone/README.html#how-long-is-the-contact">How long is the contact?</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/river/README.html">River flood warning</a><input aria-label="Toggle navigation of River flood warning" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/river/README.html#how-the-dashboard-learns-what-each-gauge-sees">How the dashboard learns what each gauge sees</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/river/README.html#why-the-warning-arrives-earlier">Why the warning arrives earlier</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/river/README.html#follow-the-threshold-crossing-in-qtenv">Follow the threshold crossing in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/river/README.html#what-determines-the-warning-time">What determines the warning time</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/fire/README.html">Wildfire alarm map</a><input aria-label="Toggle navigation of Wildfire alarm map" class="toctree-checkbox" id="toctree-checkbox-69" name="toctree-checkbox-69" role="switch" type="checkbox"/><label for="toctree-checkbox-69"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/fire/README.html#how-an-alarm-reaches-the-gateway">How an alarm reaches the gateway</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/fire/README.html#follow-one-alarm-in-qtenv">Follow one alarm in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/fire/README.html#why-a-short-delay-improves-coverage">Why a short delay improves coverage</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/parking/README.html">Parking guidance</a><input aria-label="Toggle navigation of Parking guidance" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/parking/README.html#how-an-update-reaches-a-driver">How an update reaches a driver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/parking/README.html#trace-one-occupied-space-in-qtenv">Trace one occupied space in Qtenv</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/parking/README.html#compare-the-two-update-policies">Compare the two update policies</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/parking/README.html#what-is-measured">What is measured</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/conveyor/README.html">Conveyor sorting</a><input aria-label="Toggle navigation of Conveyor sorting" class="toctree-checkbox" id="toctree-checkbox-70" name="toctree-checkbox-70" role="switch" type="checkbox"/><label for="toctree-checkbox-70"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/conveyor/README.html#how-the-scanner-gets-a-decision">How the scanner gets a decision</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/conveyor/README.html#find-the-missed-slot-in-qtenv">Find the missed slot in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/conveyor/README.html#which-packages-make-the-deadline">Which packages make the deadline?</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/cadence/README.html">The two-second sprint</a><input aria-label="Toggle navigation of The two-second sprint" class="toctree-checkbox" id="toctree-checkbox-45" name="toctree-checkbox-45" role="switch" type="checkbox"/><label for="toctree-checkbox-45"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/cadence/README.html#how-the-computer-subscribes">How the computer subscribes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/cadence/README.html#how-ten-turns-become-120-rpm">How ten turns become 120 rpm</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/cadence/README.html#reproduce-the-ride">Reproduce the ride</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/espresso/README.html">Stop at 36 grams</a><input aria-label="Toggle navigation of Stop at 36 grams" class="toctree-checkbox" id="toctree-checkbox-46" name="toctree-checkbox-46" role="switch" type="checkbox"/><label for="toctree-checkbox-46"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/espresso/README.html#follow-the-reading-that-stops-the-pour">Follow the reading that stops the pour</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/espresso/README.html#where-the-extra-coffee-comes-from">Where the extra coffee comes from</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/espresso/README.html#what-determines-the-weight">What determines the weight</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/espresso/README.html#repeat-the-shot">Repeat the shot</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/index.html#what-happens-when-communication-stops">What happens when communication stops?</a><input aria-label="Toggle navigation of What happens when communication stops?" class="toctree-checkbox" id="toctree-checkbox-71" name="toctree-checkbox-71" role="switch" type="checkbox"/><label for="toctree-checkbox-71"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/port/README.html">Refrigerated container monitoring</a><input aria-label="Toggle navigation of Refrigerated container monitoring" class="toctree-checkbox" id="toctree-checkbox-72" name="toctree-checkbox-72" role="switch" type="checkbox"/><label for="toctree-checkbox-72"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/port/README.html#how-the-readings-reach-the-monitor">How the readings reach the monitor</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/port/README.html#inspect-the-reconnect-in-qtenv">Inspect the reconnect in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/port/README.html#what-the-runs-show">What the runs show</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/port/README.html#what-is-measured">What is measured</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/baggage/README.html">A bag goes unread</a><input aria-label="Toggle navigation of A bag goes unread" class="toctree-checkbox" id="toctree-checkbox-47" name="toctree-checkbox-47" role="switch" type="checkbox"/><label for="toctree-checkbox-47"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/baggage/README.html#why-the-first-bag-matters">Why the first bag matters</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/baggage/README.html#follow-the-scan-on-channel-37">Follow the scan on channel 37</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../showcases/applications/baggage/README.html#repeat-the-pass">Repeat the pass</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/blackout/README.html">Streetlight outage detection</a><input aria-label="Toggle navigation of Streetlight outage detection" class="toctree-checkbox" id="toctree-checkbox-73" name="toctree-checkbox-73" role="switch" type="checkbox"/><label for="toctree-checkbox-73"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/blackout/README.html#how-mqtt-reports-silence">How MQTT reports silence</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/blackout/README.html#follow-the-outage">Follow the outage</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/blackout/README.html#follow-the-first-two-wills-in-qtenv">Follow the first two Wills in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/blackout/README.html#what-the-replay-represents">What the replay represents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/applications/index.html#how-should-a-transfer-or-action-be-scheduled">How should a transfer or action be scheduled?</a><input aria-label="Toggle navigation of How should a transfer or action be scheduled?" class="toctree-checkbox" id="toctree-checkbox-74" name="toctree-checkbox-74" role="switch" type="checkbox"/><label for="toctree-checkbox-74"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/firmware/README.html">Firmware download</a><input aria-label="Toggle navigation of Firmware download" class="toctree-checkbox" id="toctree-checkbox-75" name="toctree-checkbox-75" role="switch" type="checkbox"/><label for="toctree-checkbox-75"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/firmware/README.html#how-a-firmware-block-crosses-the-link">How a firmware block crosses the link</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/firmware/README.html#count-the-frames-in-qtenv">Count the frames in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/firmware/README.html#where-the-airtime-goes">Where the airtime goes</a></li>
+</ul>
+</li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../showcases/applications/stadium/README.html">Stadium light show</a><input aria-label="Toggle navigation of Stadium light show" class="toctree-checkbox" id="toctree-checkbox-76" name="toctree-checkbox-76" role="switch" type="checkbox"/><label for="toctree-checkbox-76"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/stadium/README.html#one-cue-reaches-every-subscriber">One cue reaches every subscriber</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/stadium/README.html#follow-the-first-cue-in-qtenv">Follow the first cue in Qtenv</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../showcases/applications/stadium/README.html#what-makes-the-flash-line-up">What makes the flash line up</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -476,9 +662,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../showcases/applications/index.html#reproduce-the-measurements">Reproduce the measurements</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/lorawan/doc/index.html">LoRaWAN in the field</a><input aria-label="Toggle navigation of LoRaWAN in the field" class="toctree-checkbox" id="toctree-checkbox-48" name="toctree-checkbox-48" role="switch" type="checkbox"/><label for="toctree-checkbox-48"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/lorawan/doc/index.html#choose-an-investigation">Choose an investigation</a><input aria-label="Toggle navigation of Choose an investigation" class="toctree-checkbox" id="toctree-checkbox-49" name="toctree-checkbox-49" role="switch" type="checkbox"/><label for="toctree-checkbox-49"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/lorawan/doc/water.html">Water meters | Did the leak warning arrive?</a><input aria-label="Toggle navigation of Water meters | Did the leak warning arrive?" class="toctree-checkbox" id="toctree-checkbox-50" name="toctree-checkbox-50" role="switch" type="checkbox"/><label for="toctree-checkbox-50"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/lorawan/doc/index.html">LoRaWAN in the field</a><input aria-label="Toggle navigation of LoRaWAN in the field" class="toctree-checkbox" id="toctree-checkbox-77" name="toctree-checkbox-77" role="switch" type="checkbox"/><label for="toctree-checkbox-77"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../showcases/lorawan/doc/index.html#why-the-network-has-to-wait-for-the-device">Why the network has to wait for the device</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/lorawan/doc/index.html#choose-an-investigation">Choose an investigation</a><input aria-label="Toggle navigation of Choose an investigation" class="toctree-checkbox" id="toctree-checkbox-78" name="toctree-checkbox-78" role="switch" type="checkbox"/><label for="toctree-checkbox-78"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/lorawan/doc/water.html">Water meters | Did the leak warning arrive?</a><input aria-label="Toggle navigation of Water meters | Did the leak warning arrive?" class="toctree-checkbox" id="toctree-checkbox-79" name="toctree-checkbox-79" role="switch" type="checkbox"/><label for="toctree-checkbox-79"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/water.html#how-the-meter-decides">How the meter decides</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/water.html#can-the-gateway-decode-it">Can the gateway decode it?</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/water.html#find-the-first-difference-in-qtenv">Find the first difference in Qtenv</a></li>
@@ -486,13 +673,13 @@
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/water.html#what-did-the-extra-coverage-cost">What did the extra coverage cost?</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/lorawan/doc/cold.html">Refrigeration | Who saw the warm spell?</a><input aria-label="Toggle navigation of Refrigeration | Who saw the warm spell?" class="toctree-checkbox" id="toctree-checkbox-51" name="toctree-checkbox-51" role="switch" type="checkbox"/><label for="toctree-checkbox-51"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/lorawan/doc/cold.html">Refrigeration | Who saw the warm spell?</a><input aria-label="Toggle navigation of Refrigeration | Who saw the warm spell?" class="toctree-checkbox" id="toctree-checkbox-80" name="toctree-checkbox-80" role="switch" type="checkbox"/><label for="toctree-checkbox-80"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/cold.html#a-gap-between-reports">A gap between reports</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/cold.html#two-copies-and-one-reply">Two copies and one reply</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/cold.html#why-the-acknowledgement-comes-later">Why the acknowledgement comes later</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/lorawan/doc/bins.html">Waste collection | Which bins need a pickup?</a><input aria-label="Toggle navigation of Waste collection | Which bins need a pickup?" class="toctree-checkbox" id="toctree-checkbox-52" name="toctree-checkbox-52" role="switch" type="checkbox"/><label for="toctree-checkbox-52"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../showcases/lorawan/doc/bins.html">Waste collection | Which bins need a pickup?</a><input aria-label="Toggle navigation of Waste collection | Which bins need a pickup?" class="toctree-checkbox" id="toctree-checkbox-81" name="toctree-checkbox-81" role="switch" type="checkbox"/><label for="toctree-checkbox-81"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/bins.html#a-shared-sampling-time">A shared sampling time</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/bins.html#when-six-milliseconds-matter">When six milliseconds matter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../showcases/lorawan/doc/bins.html#separate-the-uploads">Separate the uploads</a></li>
@@ -507,87 +694,35 @@
 <li class="toctree-l2"><a class="reference internal" href="../showcases/lorawan/doc/index.html#what-the-model-represents">What the model represents</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/coap/doc/index.html">When does the temperature arrive?</a><input aria-label="Toggle navigation of When does the temperature arrive?" class="toctree-checkbox" id="toctree-checkbox-53" name="toctree-checkbox-53" role="switch" type="checkbox"/><label for="toctree-checkbox-53"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/coap/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/coap/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-54" name="toctree-checkbox-54" role="switch" type="checkbox"/><label for="toctree-checkbox-54"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../showcases/coap/doc/index.html#which-packet-completes-the-read">Which packet completes the read?</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/coap/doc/index.html#run-the-experiment">Run the experiment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/coap/doc/index.html#change-the-wait-without-changing-the-exchange">Change the wait without changing the exchange</a></li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/dtls/doc/index.html">How much room is left for a sample?</a><input aria-label="Toggle navigation of How much room is left for a sample?" class="toctree-checkbox" id="toctree-checkbox-55" name="toctree-checkbox-55" role="switch" type="checkbox"/><label for="toctree-checkbox-55"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/dtls/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/dtls/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-56" name="toctree-checkbox-56" role="switch" type="checkbox"/><label for="toctree-checkbox-56"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../showcases/dtls/doc/index.html#how-does-the-limit-change-during-discovery">How does the limit change during discovery?</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/dtls/doc/index.html#run-the-experiment">Run the experiment</a></li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/mqtt/doc/index.html">Which readings survive a disconnect?</a><input aria-label="Toggle navigation of Which readings survive a disconnect?" class="toctree-checkbox" id="toctree-checkbox-57" name="toctree-checkbox-57" role="switch" type="checkbox"/><label for="toctree-checkbox-57"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/mqtt/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/mqtt/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-58" name="toctree-checkbox-58" role="switch" type="checkbox"/><label for="toctree-checkbox-58"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../showcases/mqtt/doc/index.html#what-did-the-broker-have-at-3-seconds">What did the broker have at 3 seconds?</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/mqtt/doc/index.html#run-the-experiment">Run the experiment</a></li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/mqttsn/doc/index.html">Who retries a lost publication?</a><input aria-label="Toggle navigation of Who retries a lost publication?" class="toctree-checkbox" id="toctree-checkbox-59" name="toctree-checkbox-59" role="switch" type="checkbox"/><label for="toctree-checkbox-59"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/mqttsn/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/mqttsn/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-60" name="toctree-checkbox-60" role="switch" type="checkbox"/><label for="toctree-checkbox-60"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../showcases/mqttsn/doc/index.html#where-does-the-extra-datagram-appear">Where does the extra datagram appear?</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/mqttsn/doc/index.html#run-the-experiment">Run the experiment</a></li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/lowpan/doc/index.html">Can one ping fit in a frame?</a><input aria-label="Toggle navigation of Can one ping fit in a frame?" class="toctree-checkbox" id="toctree-checkbox-61" name="toctree-checkbox-61" role="switch" type="checkbox"/><label for="toctree-checkbox-61"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/lowpan/doc/index.html#how-the-nodes-interact">How the nodes interact</a><input aria-label="Toggle navigation of How the nodes interact" class="toctree-checkbox" id="toctree-checkbox-62" name="toctree-checkbox-62" role="switch" type="checkbox"/><label for="toctree-checkbox-62"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../showcases/lowpan/doc/index.html#how-much-room-does-the-request-need">How much room does the request need?</a></li>
-</ul>
-</li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/lowpan/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-63" name="toctree-checkbox-63" role="switch" type="checkbox"/><label for="toctree-checkbox-63"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../showcases/lowpan/doc/index.html#one-frame-or-two">One frame or two?</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/lowpan/doc/index.html#run-the-experiment">Run the experiment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/lowpan/doc/index.html#find-the-boundary">Find the boundary</a></li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../showcases/ieee802154/doc/index.html">Who decides when to send the reply?</a><input aria-label="Toggle navigation of Who decides when to send the reply?" class="toctree-checkbox" id="toctree-checkbox-64" name="toctree-checkbox-64" role="switch" type="checkbox"/><label for="toctree-checkbox-64"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/ieee802154/doc/index.html#how-the-nodes-interact">How the nodes interact</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../showcases/ieee802154/doc/index.html#results">Results</a><input aria-label="Toggle navigation of Results" class="toctree-checkbox" id="toctree-checkbox-65" name="toctree-checkbox-65" role="switch" type="checkbox"/><label for="toctree-checkbox-65"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../showcases/ieee802154/doc/index.html#did-the-device-use-both-reservations">Did the device use both reservations?</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../showcases/ieee802154/doc/index.html#run-the-experiment">Run the experiment</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ch-design.html">Design a warning that arrives in time</a><input aria-label="Toggle navigation of Design a warning that arrives in time" class="toctree-checkbox" id="toctree-checkbox-82" name="toctree-checkbox-82" role="switch" type="checkbox"/><label for="toctree-checkbox-82"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ch-design.html#three-ways-to-lose-a-peak">Three ways to lose a peak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-design.html#where-should-the-record-live">Where should the record live?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-design.html#test-the-timing-of-the-first-design">Test the timing of the first design</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="ch-design.html#design-project-a-second-greenhouse">Design project · a second greenhouse</a><input aria-label="Toggle navigation of Design project · a second greenhouse" class="toctree-checkbox" id="toctree-checkbox-83" name="toctree-checkbox-83" role="switch" type="checkbox"/><label for="toctree-checkbox-83"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="ch-design.html#work-through-four-decisions">Work through four decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ch-design.html#check-the-design-against-a-failure">Check the design against a failure</a></li>
 </ul>
 </li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Developer guide</span></p>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">VIII · Inside MIoT</span></p>
 <ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/conformance.html">Conformance dashboard</a><input aria-label="Toggle navigation of Conformance dashboard" class="toctree-checkbox" id="toctree-checkbox-66" name="toctree-checkbox-66" role="switch" type="checkbox"/><label for="toctree-checkbox-66"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developers-guide/conformance.html#how-to-read-the-evidence">How to read the evidence</a></li>
-</ul>
-</li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-iot-extensions.html">Extending an IoT network</a><input aria-label="Toggle navigation of Extending an IoT network" class="toctree-checkbox" id="toctree-checkbox-67" name="toctree-checkbox-67" role="switch" type="checkbox"/><label for="toctree-checkbox-67"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-iot-extensions.html">Extending an IoT network</a><input aria-label="Toggle navigation of Extending an IoT network" class="toctree-checkbox" id="toctree-checkbox-84" name="toctree-checkbox-84" role="switch" type="checkbox"/><label for="toctree-checkbox-84"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-iot-extensions.html#which-object-owns-the-measurement">Which object owns the measurement?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-iot-extensions.html#find-the-module-that-owns-the-decision">Find the module that owns the decision</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-iot-extensions.html#add-an-application-to-an-existing-host">Add an application to an existing host</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-iot-extensions.html#choose-a-check-for-the-change">Choose a check for the change</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-coap.html">Following a CoAP request</a><input aria-label="Toggle navigation of Following a CoAP request" class="toctree-checkbox" id="toctree-checkbox-68" name="toctree-checkbox-68" role="switch" type="checkbox"/><label for="toctree-checkbox-68"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-coap.html">Following a CoAP request</a><input aria-label="Toggle navigation of Following a CoAP request" class="toctree-checkbox" id="toctree-checkbox-85" name="toctree-checkbox-85" role="switch" type="checkbox"/><label for="toctree-checkbox-85"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-coap.html#why-keep-two-tables">Why keep two tables?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-coap.html#follow-the-two-lookups">Follow the two lookups</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-coap.html#count-an-operation-that-needs-several-packets">Count an operation that needs several packets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-coap.html#trace-the-dtls-binding">Trace the DTLS binding</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-dtls.html">DTLS associations and callbacks</a><input aria-label="Toggle navigation of DTLS associations and callbacks" class="toctree-checkbox" id="toctree-checkbox-69" name="toctree-checkbox-69" role="switch" type="checkbox"/><label for="toctree-checkbox-69"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-dtls.html">DTLS associations and callbacks</a><input aria-label="Toggle navigation of DTLS associations and callbacks" class="toctree-checkbox" id="toctree-checkbox-86" name="toctree-checkbox-86" role="switch" type="checkbox"/><label for="toctree-checkbox-86"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-dtls.html#which-lifetime-does-the-handle-describe">Which lifetime does the handle describe?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-dtls.html#connect-a-socket">Connect a socket</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-dtls.html#check-the-processing-queues">Check the processing queues</a></li>
@@ -596,7 +731,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-dtls.html#replay-a-sequence">Replay a sequence</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-mqtt.html">Following an MQTT publication</a><input aria-label="Toggle navigation of Following an MQTT publication" class="toctree-checkbox" id="toctree-checkbox-70" name="toctree-checkbox-70" role="switch" type="checkbox"/><label for="toctree-checkbox-70"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-mqtt.html">Following an MQTT publication</a><input aria-label="Toggle navigation of Following an MQTT publication" class="toctree-checkbox" id="toctree-checkbox-87" name="toctree-checkbox-87" role="switch" type="checkbox"/><label for="toctree-checkbox-87"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-mqtt.html#where-does-a-packet-end">Where does a packet end?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-mqtt.html#find-a-complete-control-packet">Find a complete control packet</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-mqtt.html#keep-a-session-across-a-disconnect">Keep a session across a disconnect</a></li>
@@ -604,7 +739,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-mqtt.html#exercise-the-parser-separately-from-the-broker">Exercise the parser separately from the broker</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-6lowpan.html">Fragmentation and reassembly</a><input aria-label="Toggle navigation of Fragmentation and reassembly" class="toctree-checkbox" id="toctree-checkbox-71" name="toctree-checkbox-71" role="switch" type="checkbox"/><label for="toctree-checkbox-71"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-ieee802154.html">IEEE 802.15.4 services and the radio</a><input aria-label="Toggle navigation of IEEE 802.15.4 services and the radio" class="toctree-checkbox" id="toctree-checkbox-88" name="toctree-checkbox-88" role="switch" type="checkbox"/><label for="toctree-checkbox-88"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-ieee802154.html#who-owns-the-packet">Who owns the packet?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-ieee802154.html#connect-the-service-clients">Connect the service clients</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-ieee802154.html#trace-a-reply">Trace a reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-ieee802154.html#share-the-mac-with-ipv6">Share the MAC with IPv6</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-6lowpan.html">Fragmentation and reassembly</a><input aria-label="Toggle navigation of Fragmentation and reassembly" class="toctree-checkbox" id="toctree-checkbox-89" name="toctree-checkbox-89" role="switch" type="checkbox"/><label for="toctree-checkbox-89"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-6lowpan.html#where-does-the-interface-set-the-limit">Where does the interface set the limit?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-6lowpan.html#plan-the-ranges">Plan the ranges</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-6lowpan.html#follow-the-frame-to-the-queue">Follow the frame to the queue</a></li>
@@ -612,25 +754,43 @@
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-6lowpan.html#select-a-forwarding-path">Select a forwarding path</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-ieee802154.html">IEEE 802.15.4 services and the radio</a><input aria-label="Toggle navigation of IEEE 802.15.4 services and the radio" class="toctree-checkbox" id="toctree-checkbox-72" name="toctree-checkbox-72" role="switch" type="checkbox"/><label for="toctree-checkbox-72"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-ieee802154.html#who-owns-the-packet">Who owns the packet?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-ieee802154.html#connect-the-service-clients">Connect the service clients</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-ieee802154.html#trace-a-reply">Trace a reply</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-ieee802154.html#share-the-mac-with-ipv6">Share the MAC with IPv6</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-recovery.html">Who decides when a route has recovered?</a><input aria-label="Toggle navigation of Who decides when a route has recovered?" class="toctree-checkbox" id="toctree-checkbox-90" name="toctree-checkbox-90" role="switch" type="checkbox"/><label for="toctree-checkbox-90"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-recovery.html#find-the-observer">Find the observer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-recovery.html#stop-before-the-answer-arrives">Stop before the answer arrives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-recovery.html#follow-the-same-evidence-in-the-api">Follow the same evidence in the API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-recovery.html#extend-the-measurement">Extend the measurement</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-evidence.html">Can we trust the simulator?</a><input aria-label="Toggle navigation of Can we trust the simulator?" class="toctree-checkbox" id="toctree-checkbox-91" name="toctree-checkbox-91" role="switch" type="checkbox"/><label for="toctree-checkbox-91"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-evidence.html#which-packet-would-settle-the-question">Which packet would settle the question?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-evidence.html#would-the-check-notice-a-defect">Would the check notice a defect?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-evidence.html#where-does-the-physical-model-stop">Where does the physical model stop?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-evidence.html#read-a-qualification-report">Read a qualification report</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/conformance.html">Conformance dashboard</a><input aria-label="Toggle navigation of Conformance dashboard" class="toctree-checkbox" id="toctree-checkbox-92" name="toctree-checkbox-92" role="switch" type="checkbox"/><label for="toctree-checkbox-92"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/conformance.html#how-to-read-the-evidence">How to read the evidence</a></li>
 </ul>
 </li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Migration guide</span></p>
+<p class="caption" role="heading"><span class="caption-text">Appendices · Reference and migration</span></p>
 <ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/dtls.html">Updating a DTLS application</a><input aria-label="Toggle navigation of Updating a DTLS application" class="toctree-checkbox" id="toctree-checkbox-73" name="toctree-checkbox-73" role="switch" type="checkbox"/><label for="toctree-checkbox-73"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/dtls.html#choose-the-handshake-and-the-delivery-policy">Choose the handshake and the delivery policy</a><input aria-label="Toggle navigation of Choose the handshake and the delivery policy" class="toctree-checkbox" id="toctree-checkbox-74" name="toctree-checkbox-74" role="switch" type="checkbox"/><label for="toctree-checkbox-74"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="reproduce.html">Reproduce an experiment</a><input aria-label="Toggle navigation of Reproduce an experiment" class="toctree-checkbox" id="toctree-checkbox-93" name="toctree-checkbox-93" role="switch" type="checkbox"/><label for="toctree-checkbox-93"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="reproduce.html#run-and-read-one-result">Run and read one result</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reproduce.html#keep-the-run-identifiable">Keep the run identifiable</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reproduce.html#find-a-standalone-example">Find a standalone example</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/dtls.html">Updating a DTLS application</a><input aria-label="Toggle navigation of Updating a DTLS application" class="toctree-checkbox" id="toctree-checkbox-94" name="toctree-checkbox-94" role="switch" type="checkbox"/><label for="toctree-checkbox-94"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/dtls.html#choose-the-handshake-and-the-delivery-policy">Choose the handshake and the delivery policy</a><input aria-label="Toggle navigation of Choose the handshake and the delivery policy" class="toctree-checkbox" id="toctree-checkbox-95" name="toctree-checkbox-95" role="switch" type="checkbox"/><label for="toctree-checkbox-95"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/dtls.html#which-settings-change-an-existing-run">Which settings change an existing run?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/dtls.html#will-a-reconnect-reuse-the-session">Will a reconnect reuse the session?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/dtls.html#can-the-application-act-on-an-early-sample">Can the application act on an early sample?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/dtls.html#when-was-the-peer-identity-established">When was the peer identity established?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/dtls.html#move-an-established-association">Move an established association</a><input aria-label="Toggle navigation of Move an established association" class="toctree-checkbox" id="toctree-checkbox-75" name="toctree-checkbox-75" role="switch" type="checkbox"/><label for="toctree-checkbox-75"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/dtls.html#move-an-established-association">Move an established association</a><input aria-label="Toggle navigation of Move an established association" class="toctree-checkbox" id="toctree-checkbox-96" name="toctree-checkbox-96" role="switch" type="checkbox"/><label for="toctree-checkbox-96"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/dtls.html#obtain-a-spare-connection-id">Obtain a spare connection ID</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/dtls.html#wait-for-the-new-path-to-be-confirmed">Wait for the new path to be confirmed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/dtls.html#resize-the-next-datagram">Resize the next datagram</a></li>
@@ -638,13 +798,13 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/ieee802154.html">Updating an IEEE 802.15.4 interface</a><input aria-label="Toggle navigation of Updating an IEEE 802.15.4 interface" class="toctree-checkbox" id="toctree-checkbox-76" name="toctree-checkbox-76" role="switch" type="checkbox"/><label for="toctree-checkbox-76"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/ieee802154.html#choose-the-link-and-join-a-network">Choose the link and join a network</a><input aria-label="Toggle navigation of Choose the link and join a network" class="toctree-checkbox" id="toctree-checkbox-77" name="toctree-checkbox-77" role="switch" type="checkbox"/><label for="toctree-checkbox-77"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/ieee802154.html">Updating an IEEE 802.15.4 interface</a><input aria-label="Toggle navigation of Updating an IEEE 802.15.4 interface" class="toctree-checkbox" id="toctree-checkbox-97" name="toctree-checkbox-97" role="switch" type="checkbox"/><label for="toctree-checkbox-97"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/ieee802154.html#choose-the-link-and-join-a-network">Choose the link and join a network</a><input aria-label="Toggle navigation of Choose the link and join a network" class="toctree-checkbox" id="toctree-checkbox-98" name="toctree-checkbox-98" role="switch" type="checkbox"/><label for="toctree-checkbox-98"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/ieee802154.html#which-interface-belongs-on-the-host">Which interface belongs on the host?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/ieee802154.html#did-the-device-join-the-pan-coordinator">Did the device join the PAN coordinator?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/ieee802154.html#synchronize-the-mac-and-schedule-access">Synchronize the MAC and schedule access</a><input aria-label="Toggle navigation of Synchronize the MAC and schedule access" class="toctree-checkbox" id="toctree-checkbox-78" name="toctree-checkbox-78" role="switch" type="checkbox"/><label for="toctree-checkbox-78"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/ieee802154.html#synchronize-the-mac-and-schedule-access">Synchronize the MAC and schedule access</a><input aria-label="Toggle navigation of Synchronize the MAC and schedule access" class="toctree-checkbox" id="toctree-checkbox-99" name="toctree-checkbox-99" role="switch" type="checkbox"/><label for="toctree-checkbox-99"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/ieee802154.html#start-a-superframe">Start a superframe</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/ieee802154.html#capture-the-clock-at-the-first-symbol">Capture the clock at the first symbol</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/ieee802154.html#did-a-beacon-actually-arrive">Did a beacon actually arrive?</a></li>
@@ -654,7 +814,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/ieee802154.html#request-and-release-reserved-time">Request and release reserved time</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/ieee802154.html#read-and-write-enhanced-frames">Read and write enhanced frames</a><input aria-label="Toggle navigation of Read and write enhanced frames" class="toctree-checkbox" id="toctree-checkbox-79" name="toctree-checkbox-79" role="switch" type="checkbox"/><label for="toctree-checkbox-79"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../migration-guide/ieee802154.html#read-and-write-enhanced-frames">Read and write enhanced frames</a><input aria-label="Toggle navigation of Read and write enhanced frames" class="toctree-checkbox" id="toctree-checkbox-100" name="toctree-checkbox-100" role="switch" type="checkbox"/><label for="toctree-checkbox-100"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/ieee802154.html#distinguish-a-missing-field-from-a-zero">Distinguish a missing field from a zero</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/ieee802154.html#select-version-2-for-a-data-request">Select version 2 for a DATA request</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../migration-guide/ieee802154.html#was-an-empty-acknowledgement-received">Was an empty acknowledgement received?</a></li>
@@ -716,13 +876,19 @@
         <article role="main" id="furo-main-content">
           <section id="datagram-transport-layer-security-dtls">
 <h1>Datagram Transport Layer Security (DTLS)<a class="headerlink" href="#datagram-transport-layer-security-dtls" title="Link to this heading">¶</a></h1>
-<figure class="align-center">
-<a class="reference internal image-reference" href="../_images/dtls.png"><img alt="A monitoring buoy and a coastal station exchange handshake messages across an inlet." src="../_images/dtls.png" style="width: 100%;" />
+<figure class="chapter-scene align-center" id="id1">
+<a class="reference internal image-reference" href="../_images/dtls.webp"><img alt="A monitoring buoy and a coastal station exchange handshake messages across an inlet." src="../_images/dtls.webp" style="width: 100%;" />
 </a>
+<figcaption>
+<p><span class="caption-text"><strong>Across the inlet.</strong> The station receives samples 7 and 9 from
+a buoy. Should it wait for sample 8 before displaying 9?</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
 </figure>
-<p>A sensor wakes every half second to send a reading. The station
-receives sample 7, then sample 9. Should it wait for sample 8?
-Would the sensor even know to send it again?</p>
+<p>Move the thermometer to a buoy and imagine that anyone within radio
+range can listen or transmit. The shore station needs to distinguish
+a genuine reading from an altered one. Even a genuine reading can
+arrive late, or go missing entirely. Which problems can the transport
+solve for us?</p>
 <p><strong>Datagram Transport Layer Security (DTLS)</strong> lets two applications
 exchange protected datagrams over an unreliable transport such as
 the User Datagram Protocol (UDP). A real DTLS endpoint can check who
@@ -738,9 +904,9 @@ for the identities and keys in an experiment.</p>
 </div>
 <section id="what-survives-the-loss-of-a-datagram">
 <h2>What survives the loss of a datagram?<a class="headerlink" href="#what-survives-the-loss-of-a-datagram" title="Link to this heading">¶</a></h2>
-<p>Two peers first agree on a protocol version and how to protect their
-traffic. The <strong>handshake</strong> builds the state for a conversation, called
-an <strong>association</strong>. A <strong>record</strong> carries a piece of handshake traffic,
+<p>In a full <strong>handshake</strong> the two peers agree on a protocol version
+and how to protect their traffic. This creates the state for a
+conversation, called an <strong>association</strong>. A <strong>record</strong> carries a piece of handshake traffic,
 an alert or application data. Several records can belong to the same
 association, each with a record number. In the following example a
 single UDP datagram carries one application record. The receiver
@@ -750,13 +916,13 @@ the server. The returning value gives the server evidence that a
 reply reached the client’s address. Follow the first three arrows
 below. This check costs a trip to the client and back before the
 server sends the rest of its handshake.</p>
-<figure class="align-center" id="id1">
+<figure class="align-center" id="id2">
 <a class="reference internal image-reference" href="../_images/dtls-record.svg"><img alt="The DTLS peers establish one association and use it to carry a series of application datagrams over UDP." src="../_images/dtls-record.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The <code class="docutils literal notranslate"><span class="pre">Basic</span></code> example uses DTLS 1.3. The diagram groups the
 server’s handshake messages and omits acknowledgements and retries.
-The two samples reuse the same association.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+The two samples reuse the same association.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>The <strong>ClientHello</strong> offers the versions and options the sensor can
@@ -783,13 +949,24 @@ sample 9. DTLS supplies no application retransmission. An application
 that needs an answer can run a protocol such as <a class="reference internal" href="ch-coap.html"><span class="doc">CoAP</span></a>
 inside the association.</p></li>
 </ul>
+</section>
 <section id="can-a-late-sample-still-arrive">
-<h3>Can a late sample still arrive?<a class="headerlink" href="#can-a-late-sample-still-arrive" title="Link to this heading">¶</a></h3>
-<p>Now the receiver gets records <strong>7, 9, 8, 9</strong> in that order. It
-can deliver 9 before 8 and accept 8 when it fills the gap. It drops
+<h2>Can a late sample still arrive?<a class="headerlink" href="#can-a-late-sample-still-arrive" title="Link to this heading">¶</a></h2>
+<p>Protection also has to deal with an attacker replaying an old record.
+The receiver must distinguish a duplicate from a delayed record that
+it has not yet seen. Suppose it gets records <strong>7, 9, 8, 9</strong> in that
+order. It can deliver 9 before 8 and accept 8 when it fills the gap.
+It drops
 the second copy of 9. A display that simply shows each arrival
 would end up showing sample 8. Give the display a sample time or
 sequence number so it can keep the newest measurement on screen.</p>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="../_images/dtls-replay-example.svg"><img alt="Records arrive in the order 7, 9, 8, 9. The first three are delivered and the second 9 is dropped." src="../_images/dtls-replay-example.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Delivery order can differ from sample order even when duplicates are rejected.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>The receiver keeps this history in a sliding <strong>replay window</strong>.
 MIoT’s default <code class="docutils literal notranslate"><span class="pre">replayWindowSize</span></code> is 64. If 80 is the highest
 record number accepted, the window covers 17 through 80. An unseen
@@ -803,20 +980,20 @@ still identifies it as a retry. The two layers recognize different
 kinds of duplicates.</p>
 </section>
 <section id="how-large-can-a-sample-be">
-<h3>How large can a sample be?<a class="headerlink" href="#how-large-can-a-sample-be" title="Link to this heading">¶</a></h3>
+<h2>How large can a sample be?<a class="headerlink" href="#how-large-can-a-sample-be" title="Link to this heading">¶</a></h2>
 <p>The <strong>path maximum transmission unit (MTU)</strong> is the smallest IP packet
 limit along the route. Count the headers from the outside in. The
 example below uses an IPv4 header without options, one UDP header
 and a single unpadded application record. A <strong>connection ID (CID)</strong>
 lets a peer recognize an association when the sender’s address or
 port changes. Including it consumes some of the record budget.</p>
-<figure class="align-center" id="id2">
+<figure class="align-center" id="id4">
 <a class="reference internal image-reference" href="../_images/record-space.svg"><img alt="IPv4 and UDP leave 800 bytes. A five-byte header, eight-byte CID, inner type and sixteen-byte tag leave 770 bytes." src="../_images/record-space.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Start with the limit in A. In B, change just the ID length. The
 fields have been widened for readability. These lengths apply to
-the 1.3 record format selected in the example.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+the 1.3 record format selected in the example.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="admonition-can-the-source-send-775-bytes admonition">
@@ -829,150 +1006,10 @@ receiver uses the tag to check integrity. That leaves <strong>778 bytes</strong>
 now exceeds it by five bytes. Splitting a large handshake message
 is a DTLS operation. Dividing this sample is up to the application.</p>
 </div>
-</section>
-</section>
-<section id="dtls-modeling-in-miot">
-<h2>DTLS modeling in MIoT<a class="headerlink" href="#dtls-modeling-in-miot" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">DtlsApp</span></code> supplies a source, a sink and a socket adapter. The
-adapter passes samples to <code class="docutils literal notranslate"><span class="pre">Dtls</span></code>, which uses INET’s UDP stack.
-Choose the load at the source and the transport profile at the engine.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.client.app[0].io.destAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"server"</span>
-<span class="na">*.client.app[0].io.destPort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4433</span>
-<span class="na">*.server.app[0].server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-<span class="na">*.server.app[0].dtls.localPort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4433</span>
-<span class="na">*.client.app[0].source.initialProductionOffset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">100ms</span>
-<span class="na">*.client.app[0].source.productionInterval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">500ms</span>
-<span class="na">*.client.app[0].source.packetLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">128B</span>
-</pre></div>
-</div>
-<section id="measure-setup-and-delivery-separately">
-<h3>Measure setup and delivery separately<a class="headerlink" href="#measure-setup-and-delivery-separately" title="Link to this heading">¶</a></h3>
-<p>From the repository root with MIoT active, run the two-host example.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>examples/dtls
-miot<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Basic<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
-</pre></div>
-</div>
-<p>In ten seconds the client produces 20 samples of 128 bytes each,
-from 0.1 s through 9.6 s. Look at <code class="docutils literal notranslate"><span class="pre">server.app[0].dtls</span></code> for
-one <code class="docutils literal notranslate"><span class="pre">associationEstablished:count</span></code> and 20 <code class="docutils literal notranslate"><span class="pre">packetReceived:count</span></code>.
-Read the establishment time at the client to measure setup. A count
-at UDP includes the handshake packets. A count at the application
-sink excludes them.</p>
-<p>Why does each endpoint report one <code class="docutils literal notranslate"><span class="pre">handshakeRetransmission:count</span></code>
-even with the link error rate set to zero? In run 0 the client’s
-first ACK covers only part of the server’s flight. The server
-repeats its Finished message. When the client sees that repeat,
-its own Finished still awaits acknowledgement, so it sends it
-again. A retry tells you what the sender still needed to confirm.
-It cannot establish that the link dropped a packet.</p>
-</section>
-<section id="which-bytes-cross-the-link">
-<h3>Which bytes cross the link?<a class="headerlink" href="#which-bytes-cross-the-link" title="Link to this heading">¶</a></h3>
-<p>Identity labels stand in for credential checks. Certificate and
-signature lengths change the traffic. The model omits key derivation,
-real signatures and certificate-chain validation.</p>
-<p>The default uses INET’s <code class="docutils literal notranslate"><span class="pre">EncryptedChunk</span></code> to keep logical content
-alongside the modeled expansion. Use declared UDP checksums and Ethernet
-frame checks with this representation. For a link that needs actual
-bytes, such as the <a class="reference internal" href="ch-6lowpan.html"><span class="doc">native radio</span></a>, set
-<code class="docutils literal notranslate"><span class="pre">serializeRecords</span> <span class="pre">=</span> <span class="pre">true</span></code> at both peers. The simulation bytes contain
-visible content and a model-specific tag. They cannot serve as ciphertext
-for a real peer.</p>
-</section>
-<section id="choose-a-handshake">
-<h3>Choose a handshake<a class="headerlink" href="#choose-a-handshake" title="Link to this heading">¶</a></h3>
-<p><a class="reference download internal" download="" href="../_downloads/367877c509d69a4f437a10aee71e5868/omnetpp.ini"><code class="xref download docutils literal notranslate"><span class="pre">omnetpp.ini</span></code></a> selects the endpoint
-profiles. By default the endpoints use version 1.3, a PSK profile
-and a cookie. Look for the second ClientHello
-before the first sample leaves the transport.</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">Certificate</span></code> replaces the PSK profile with certificate messages.
-<code class="docutils literal notranslate"><span class="pre">Fragmentation</span></code> raises <code class="docutils literal notranslate"><span class="pre">certificateBytes</span></code> to 8192 B and lowers
-<code class="docutils literal notranslate"><span class="pre">udpPayloadLimit</span></code> to 500 B. A handshake message now needs several
-datagrams. <code class="docutils literal notranslate"><span class="pre">LossyHandshake</span></code> adds link errors. Compare
-<code class="docutils literal notranslate"><span class="pre">handshakeRetransmission:count</span></code> with application deliveries.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Legacy</span></code> sets <code class="docutils literal notranslate"><span class="pre">versions</span> <span class="pre">=</span> <span class="pre">&quot;1.2&quot;</span></code> at both ends. In <code class="docutils literal notranslate"><span class="pre">MixedVersions</span></code>
-the client offers <code class="docutils literal notranslate"><span class="pre">&quot;1.3</span> <span class="pre">1.2&quot;</span></code> and the server accepts only 1.2.
-Peers prefer 1.3 when both support it. A timeout alone never selects
-an older version.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">DeferredAuthentication</span></code> asks the client for a certificate after
-establishment. Enable <code class="docutils literal notranslate"><span class="pre">postHandshakeAuthEnabled</span></code> at both ends.
-Only one request can be active. This option requires 1.3.</p></li>
-</ul>
-<p>The server receives <strong>4,949 samples</strong> in ten seconds in
-<code class="docutils literal notranslate"><span class="pre">ProcessingCost</span></code>, far more than in <code class="docutils literal notranslate"><span class="pre">Basic</span></code>. Yet the sender
-is falling behind. A new packet arrives every millisecond, and
-output protection alone takes 2 ms. The source produces
-1,000 samples/s while the output processor can handle at most
-500 samples/s. Some packets are still waiting when the run ends.</p>
-<p>Compared with <code class="docutils literal notranslate"><span class="pre">Basic</span></code>, <code class="docutils literal notranslate"><span class="pre">ProcessingCost</span></code> changes both the load
-and the service time.
-To compare delays, hold the application workload fixed. The model
-takes separate input and output costs as parameters. For a hardware
-comparison, use measurements from the target device.</p>
-</section>
-<section id="reconnect-or-change-address">
-<h3>Reconnect or change address?<a class="headerlink" href="#reconnect-or-change-address" title="Link to this heading">¶</a></h3>
-<p>In <code class="docutils literal notranslate"><span class="pre">Reconnect</span></code> the client closes at 2 s and opens again at 2.5 s.
-The endpoints keep a <strong>ticket</strong>, a reference to saved session state.
-With <code class="docutils literal notranslate"><span class="pre">resumptionEnabled</span></code>, a compatible live ticket can shorten
-the second handshake. The endpoints establish twice. Expired tickets
-or a missing entry lead to a full handshake. <code class="docutils literal notranslate"><span class="pre">ticketLifetime</span></code>
-and <code class="docutils literal notranslate"><span class="pre">maxSessions</span></code> bound the store. Stopping or crashing the engine
-clears it.</p>
-<p><code class="docutils literal notranslate"><span class="pre">EarlyData</span></code> offers one 32-byte datagram during resumption. It requires
-version 1.3, an unused allowance, explicit sender and receiver choices
-and <code class="docutils literal notranslate"><span class="pre">earlyDataEnabled</span></code>. The example disables the cookie requirement
-because a cookie retry rejects early data. The application decides what
-to do after rejection. MIoT never resends it automatically.</p>
-<p>In <code class="docutils literal notranslate"><span class="pre">Migration</span></code> the client changes its local UDP port to 44001 at 2 s.
-The peers use <strong>connection IDs</strong> (CIDs) to recognize the association
-and a heartbeat exchange to check the new path. Look for one
-establishment per endpoint. Version 1.3 needs a spare peer ID for the
-local move. <code class="docutils literal notranslate"><span class="pre">LegacyMigration</span></code> uses static negotiated IDs in version
-1.2. A failed port change ends the association because the adapter
-has already replaced the old socket.</p>
-</section>
-<section id="check-the-limit-in-each-direction">
-<h3>Check the limit in each direction<a class="headerlink" href="#check-the-limit-in-each-direction" title="Link to this heading">¶</a></h3>
-<p>Run <code class="docutils literal notranslate"><span class="pre">PathMtu</span></code> for the routed example in the figure. The router
-limits its outgoing interface toward the server. An answer travelling
-back to the client can encounter a different limit.</p>
-<div class="table-wrapper docutils container" id="id3">
-<table class="docutils align-default" id="id3">
-<caption><span class="caption-text">Overhead per modeled application record without padding</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
-<thead>
-<tr class="row-odd"><th class="head"><p>Version</p></th>
-<th class="head"><p>No CID</p></th>
-<th class="head"><p>With an 8-byte outgoing CID</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>DTLS 1.3</p></td>
-<td><p>22 B</p></td>
-<td><p>30 B</p></td>
-</tr>
-<tr class="row-odd"><td><p>DTLS 1.2</p></td>
-<td><p>37 B</p></td>
-<td><p>46 B</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The <a class="reference internal" href="../showcases/dtls/doc/index.html"><span class="doc">path experiment</span></a> shows the client
-confirm a <strong>770-byte</strong> limit. Each direction has its own limit. An endpoint
-can offer an empty receive ID with <code class="docutils literal notranslate"><span class="pre">receiveConnectionId</span> <span class="pre">=</span> <span class="pre">false</span></code>.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">pathMtuDiscoveryEnabled</span></code>, heartbeat probes start at a
-configured base of 512 UDP bytes and search upward in 128-byte steps.
-This small base is a simulation choice. The sender allows three attempts
-per size with increasing waits from <code class="docutils literal notranslate"><span class="pre">pathMtuProbeTimeout</span></code>.
-Successful migration resets confirmation to the base. A smaller budget
-can cause a queued datagram to be refused. DTLS leaves application
-segmentation to the sender.</p>
-<p>For an application using this transport, see <a class="reference internal" href="ch-coap.html"><span class="doc">Constrained Application Protocol (CoAP)</span></a>. For callback
-ownership, path changes and version-specific limits, see
-<a class="reference internal" href="../developers-guide/ch-dtls.html"><span class="doc">DTLS associations and callbacks</span></a>.</p>
-</section>
+<p>So far the controller and sensor have addressed each other directly.
+How would the sensor reach ten displays whose addresses it never learns?</p>
+<p>Continue with <a class="reference internal" href="ch-mqtt.html"><span class="doc">MQTT</span></a> or test your predictions in
+<a class="reference internal" href="lab-dtls.html"><span class="doc">Measure DTLS setup and record overhead</span></a>.</p>
 </section>
 </section>
 
@@ -1032,19 +1069,9 @@ ownership, path changes and version-specific limits, see
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Datagram Transport Layer Security (DTLS)</a><ul>
-<li><a class="reference internal" href="#what-survives-the-loss-of-a-datagram">What survives the loss of a datagram?</a><ul>
+<li><a class="reference internal" href="#what-survives-the-loss-of-a-datagram">What survives the loss of a datagram?</a></li>
 <li><a class="reference internal" href="#can-a-late-sample-still-arrive">Can a late sample still arrive?</a></li>
 <li><a class="reference internal" href="#how-large-can-a-sample-be">How large can a sample be?</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#dtls-modeling-in-miot">DTLS modeling in MIoT</a><ul>
-<li><a class="reference internal" href="#measure-setup-and-delivery-separately">Measure setup and delivery separately</a></li>
-<li><a class="reference internal" href="#which-bytes-cross-the-link">Which bytes cross the link?</a></li>
-<li><a class="reference internal" href="#choose-a-handshake">Choose a handshake</a></li>
-<li><a class="reference internal" href="#reconnect-or-change-address">Reconnect or change address?</a></li>
-<li><a class="reference internal" href="#check-the-limit-in-each-direction">Check the limit in each direction</a></li>
-</ul>
-</li>
 </ul>
 </li>
 </ul>

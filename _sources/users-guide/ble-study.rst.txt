@@ -1,10 +1,13 @@
 How often should a BLE sensor report?
 =====================================
 
-The :doc:`gallery </showcases/applications/index>` shows one ride,
-one pour and one pass along a baggage belt at each reporting rate.
-Would faster reporting still help if the devices started at different
-times or another transmitter used the same channel?
+The :doc:`previous lab <lab-ble>` followed individual advertisements,
+connection events and retries. Those traces explain how a reading travels,
+but one successful exchange cannot tell us how a reporting policy behaves
+across a whole ride, pour or baggage pass. The
+:doc:`gallery </showcases/applications/index>` shows one of each at
+each reporting rate. Would faster reporting still help if the devices
+started at different times or another transmitter used the same channel?
 
 With the gallery radio settings and no added interference, reporting
 once a second let the bike computer show the sprint in **50 of 50
@@ -29,6 +32,12 @@ four complete passes.
      - 3.84 at 2 s
      - 6.00 at 250 ms
 
+These outcomes answer different questions. Peak cadence asks whether a
+short event is visible. Excess mass measures how far a control action
+overshoots. Identified bags show whether every moving tag was seen.
+Packet counts help explain the cost of each policy, while the three
+outcomes describe what each application achieved.
+
 The cost differs by application. The faster scale took 13,257
 measurements across the 50 pours, up from 1,350. The faster tags
 sent an average of 777.04 advertising packets per pass, up from
@@ -38,11 +47,13 @@ would also need the power consumed in each radio state.
 What was varied?
 ----------------
 
-Each application ran with two reporting rates, two radio settings
-and the added transmitter either off or on. Each of the eight
-combinations used seeds 0 through 49. That gives **1,200 runs** over
-three applications. Each run starts from an empty history. The
-outcome belongs to the whole ride, pour or six-bag pass.
+To compare rates fairly, the study repeats each scenario across starting
+times and radio conditions. Each application ran with two reporting
+rates, two radio settings and the added transmitter either off or on.
+Each of the eight combinations used seeds 0 through 49. Multiplying
+eight combinations by 50 seeds and three applications gives **1,200
+runs**. Each run starts from an empty history. Its outcome belongs to
+the whole ride, pour or six-bag pass.
 
 * **Starting time.** The bike's first report falls uniformly between
   1 and 4 s. The scale's falls between 1 and 2 s. A pair of runs uses
@@ -66,7 +77,11 @@ outcome belongs to the whole ride, pour or six-bag pass.
 The source uses random number stream 2, the six tags use streams 3
 through 8 and the connected sensors use stream 9 for their first
 report. Keeping the draws separate lets us repeat the interference
-schedule while changing the reporting rate.
+schedule while changing the reporting rate. Within a pair, the same
+interference schedule helps isolate the effect of the reporting policy.
+The tag start times have a different pairing rule. A shared fraction
+of the interval produces different absolute start times when the
+interval changes.
 
 When does a faster report help?
 --------------------------------
@@ -77,7 +92,10 @@ and returns to 80 rpm at 7.25 s. A three-second interval can include
 turns on either side of that sprint. Its peak varied from **92.31
 to 109.09 rpm** over the 15 s rides. Every one-second run produced
 a 120 rpm update during the sprint, even with two channels and
-interference. A shorter sprint could still fall between reports.
+interference. A shorter sprint could fall between reports. Imagine it
+beginning just after one sample and ending before the next. Its peak
+would then be absent even if every transmitted reading arrived.
+Delivery quality and sampling resolution both matter to the display.
 
 For the :doc:`espresso machine </showcases/applications/espresso/README>`,
 the valve takes 120 ms to close after the first received value of at
@@ -119,10 +137,12 @@ both scales first reported 36.1 g at the same time within each pair.
      - 20.07 ms
      - 0.306 g
 
-The radio visits the busy channel more often when it has only two
-choices. The mean delay rose by about 5 ms in both applications.
-That is small compared with the 900 ms reduction in the scale's
-reporting period.
+With two available channels, the radio visits the busy channel more
+often. Compare the last two rows. Adding bursts raises mean bike delay
+from 15.01 to 19.73 ms and scale delay from 15.24 to 20.07 ms. The
+scale's mean excess rises from 0.289 to 0.306 g. Sampling time and
+valve closure also affect that mass. The roughly 5 ms delay increase
+is small beside the 900 ms reduction in the scale's reporting period.
 
 Delay runs from sampling to delivery at the subscriber. We pair
 values in send order, average the delays within each run, then
@@ -156,6 +176,10 @@ and the reader sends no request in response. It never records that
 name. At −76 dBm the reader already knew BAG-4 at 4.301101 s in both
 runs.
 
+The missing name is an application outcome. The overlap in the log
+explains one failed opportunity to read it. Other missed bags may have
+different causes and need their own traces.
+
 These are deliberately chosen stress conditions. The modeled receiver
 rejects a packet when another interfering transmission on the same
 centre frequency overlaps it. This rule cannot tell us whether a
@@ -176,15 +200,20 @@ new set from the repository root after a release build.
    bash showcases/applications/bleStudy/run.sh
 
 The :download:`launcher </showcases/applications/bleStudy/run.sh>`
-prints the output directory under ``out/``. It keeps
-scalars, vectors and a log for every batch. The :download:`extraction
-script </showcases/applications/bleStudy/measurements.py>` uses
-``opp_scavetool`` to write ``measurements.csv``. Match rows by
-``scene``, ``radio``, ``air`` and ``seed`` to compare rates. The
-``limited`` radio setting selects the two-channel map or −74 dBm,
-and ``busy`` enables bursts. A blank column means the measurement
-does not apply or was unavailable. The ``duplicates`` column counts
-duplicate link packets at both controllers, including empty packets.
+prints an output directory under ``out/`` and keeps scalars, vectors
+and a log for every batch. The :download:`extraction script
+</showcases/applications/bleStudy/measurements.py>` uses
+``opp_scavetool`` to create ``measurements.csv`` from those results.
+To compare rates, match rows on ``scene``, ``radio``, ``air`` and
+``seed``. For example, two scale rows with the same four values form
+a pair under the same radio and interference choices.
+
+``limited`` selects the two-channel map for connected devices or
+−74 dBm for baggage, while ``busy`` enables bursts. A blank column
+indicates an unavailable or inapplicable measurement. The
+``duplicates`` column counts duplicate link packets at both
+controllers, including empty packets, so it is a link activity count
+and can exceed the number of duplicate application readings.
 
 To see the missing advertisement, repeat just the two fast passes.
 These commands use Bash and leave the detailed logs in a temporary
@@ -206,5 +235,7 @@ directory.
    done
    grep -E 'time=4\.80[67].*BLE (air|overlap|rx|name)' "$logs"/*.log
 
-For a guided introduction to scan requests and link acknowledgements,
-return to :doc:`ch-ble`.
+When comparing a new result with this study, treat each ride, pour or
+pass as one outcome. Then use packet-level traces to investigate the
+runs that differ. For a guided introduction to scan requests and link
+acknowledgements, return to :doc:`ch-ble`.

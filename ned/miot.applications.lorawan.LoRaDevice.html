@@ -67,7 +67,7 @@
     <span class="mdl-chip__text">compound module</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="miot.applications.lorawan.LoRaDevice-type.png" width="220" height="210" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.applications.lorawan.LoRaDevice-type.png" width="495" height="310" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
 [from inet] ↗
 
@@ -80,14 +80,25 @@ mobility: StationaryMobility;" alt="mobility : StationaryMobility
 Mobility module for stationary nodes.
 
 Source:
-mobility: StationaryMobility;" coords="4,137,60,198">
+mobility: StationaryMobility;" coords="180,212,236,273">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyStorage.html" title="energyStorage : like IEnergyStorage
+
+IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
+
+Source:
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot;;" alt="energyStorage : like IEnergyStorage
+
+IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
+
+Source:
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot;;" coords="-18,54,82,115">
 <area shape="rect" href="miot.applications.lorawan.LoRaSensor.html" title="sensor : like ILoRaSensor
 
 Source:
 sensor: &lt;default(&quot;LoRaSensor&quot;)&gt; like ILoRaSensor;" alt="sensor : like ILoRaSensor
 
 Source:
-sensor: &lt;default(&quot;LoRaSensor&quot;)&gt; like ILoRaSensor;" coords="170,54,216,115">
+sensor: &lt;default(&quot;LoRaSensor&quot;)&gt; like ILoRaSensor;" coords="370,205,416,266">
 <area shape="rect" href="miot.linklayer.lorawan.ClassAMac.html" title="mac : ClassAMac
 
 Non-IP service.
@@ -98,7 +109,7 @@ mac: ClassAMac;" alt="mac : ClassAMac
 Non-IP service.
 
 Source:
-mac: ClassAMac;" coords="142,83,182,144">
+mac: ClassAMac;" coords="413,221,453,282">
 <area shape="rect" href="miot.physicallayer.wireless.lora.LoRaRadio.html" title="radio : LoRaRadio
 
 Scalar packet model with independent spreading factors and no capture.
@@ -115,20 +126,21 @@ Source:
 radio: LoRaRadio {
     initialRadioMode = &quot;sleep&quot;;
     switchingTimes = default(&quot;ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0&quot;);
-}" coords="110,111,150,172">
+}" coords="453,237,493,298">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.applications.lorawan.LoRaDevice-usage.png" width="640" height="190" usemap="#miot.applications.lorawan.LoRaDevice-usage"/>
+<img src="miot.applications.lorawan.LoRaDevice-usage.png" width="784" height="190" usemap="#miot.applications.lorawan.LoRaDevice-usage"/>
 <map id="miot.applications.lorawan.LoRaDevice-usage" name="miot.applications.lorawan.LoRaDevice-usage">
-<area shape="rect" id="node1" href="miot.applications.lorawan.LoRaDevice.html" target="_parent" title="Compound Module LoRaDevice" alt="" coords="290,81,388,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="6,157,147,185"/>
-<area shape="rect" id="node3" href="miot.physicallayer.wireless.lora.LoRaRadio.html" target="_parent" title="Compound Module LoRaRadio" alt="" coords="171,157,261,185"/>
-<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="286,157,392,185"/>
-<area shape="rect" id="node5" href="miot.linklayer.lorawan.ClassAMac.html" target="_parent" title="Simple Module ClassAMac" alt="" coords="417,157,509,185"/>
-<area shape="rect" id="node6" href="miot.applications.lorawan.ILoRaSensor.html" target="_parent" title="Module Interface ILoRaSensor" alt="" coords="534,157,635,185"/>
-<area shape="rect" id="node7" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="285,6,393,33"/>
+<area shape="rect" id="node1" href="miot.applications.lorawan.LoRaDevice.html" target="_parent" title="Compound Module LoRaDevice" alt="" coords="327,81,425,109"/>
+<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
+<area shape="rect" id="node3" href="miot.physicallayer.wireless.lora.LoRaRadio.html" target="_parent" title="Compound Module LoRaRadio" alt="" coords="136,157,227,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyStorage.html" target="_parent" title="Module Interface IEnergyStorage [from inet] ↗" alt="" coords="251,157,371,185"/>
+<area shape="rect" id="node5" href="miot.linklayer.lorawan.ClassAMac.html" target="_parent" title="Simple Module ClassAMac" alt="" coords="395,157,488,185"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="512,157,653,185"/>
+<area shape="rect" id="node7" href="miot.applications.lorawan.ILoRaSensor.html" target="_parent" title="Module Interface ILoRaSensor" alt="" coords="677,157,779,185"/>
+<area shape="rect" id="node8" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="322,6,430,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -473,6 +485,7 @@ Unresolved types are missing from the diagram.</p>
         </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/temperature&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">energyStorage</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IEnergyStorage</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> != </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;LoRaSensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSensor</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ClassAMac</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaRadio</span><span style="color: #1a1a1a; font-style: italic; "> {

@@ -107,11 +107,39 @@ Collaboration diagram for inet::lowpan::ILowpanLink:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a4fb59cfc6b653c524226ba600f5b84e4" id="r_a4fb59cfc6b653c524226ba600f5b84e4"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="classinet_1_1LowpanAddress.html">LowpanAddress</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fb59cfc6b653c524226ba600f5b84e4">getLinkAddress</a> () const =0</td></tr>
+<tr class="memitem:aca5e6c313e86a7df3e89da7ccd43bd79" id="r_aca5e6c313e86a7df3e89da7ccd43bd79"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca5e6c313e86a7df3e89da7ccd43bd79">acceptsDestination</a> (const <a class="el" href="classinet_1_1LowpanAddress.html">LowpanAddress</a> &amp;address) const</td></tr>
 <tr class="memitem:a9259956cca173d25bb2f03cddd380a42" id="r_a9259956cca173d25bb2f03cddd380a42"><td class="memItemLeft" align="right" valign="top">virtual uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9259956cca173d25bb2f03cddd380a42">getPanId</a> () const =0</td></tr>
 <tr class="memitem:a3acafe1d80716ed18b5153dcd270f5a1" id="r_a3acafe1d80716ed18b5153dcd270f5a1"><td class="memItemLeft" align="right" valign="top">virtual const <a class="el" href="classinet_1_1LowpanAddress.html">LowpanAddress</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3acafe1d80716ed18b5153dcd270f5a1">resolveNeighbor</a> (const Ipv6Address &amp;nextHop) const =0</td></tr>
 <tr class="memitem:a80ce22fa0f1ba9ba2019b7247b08a9ad" id="r_a80ce22fa0f1ba9ba2019b7247b08a9ad"><td class="memItemLeft" align="right" valign="top">virtual Ptr&lt; const LowpanTransmissionReq &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80ce22fa0f1ba9ba2019b7247b08a9ad">prepareTransmission</a> (const LowpanAddressReq &amp;request) const =0</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aca5e6c313e86a7df3e89da7ccd43bd79" name="aca5e6c313e86a7df3e89da7ccd43bd79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca5e6c313e86a7df3e89da7ccd43bd79">&#9670;&#160;</a></span>acceptsDestination()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool inet::lowpan::ILowpanLink::acceptsDestination </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classinet_1_1LowpanAddress.html">LowpanAddress</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>address</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classinet_1_1lowpan_1_1LowpanNativeBoundary.html#a8a35b1cde4859a9316498eabef20d4e1">inet::lowpan::LowpanNativeBoundary</a>.</p>
+
+</div>
+</div>
 <a id="a4fb59cfc6b653c524226ba600f5b84e4" name="a4fb59cfc6b653c524226ba600f5b84e4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4fb59cfc6b653c524226ba600f5b84e4">&#9670;&#160;</a></span>getLinkAddress()</h2>
 

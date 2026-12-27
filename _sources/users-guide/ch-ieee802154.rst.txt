@@ -1,25 +1,35 @@
 Managed IEEE 802.15.4 networks
 ==============================
 
-.. figure:: figures/landscapes/ieee802154.png
+.. figure:: figures/landscapes/ieee802154.webp
+   :figclass: chapter-scene
    :alt: A coordinator broadcasts timing beacons to three sensors in a marsh. One sensor is awake and listening.
    :align: center
    :width: 100%
 
-The coordinator has a two-byte reply ready. The sensor that asked
-for it has already switched off its receiver. Sending the reply
-now would waste airtime. Who decides when to try?
+   **In the marsh.** Only one sensor is listening. How can the other
+   two arrange to hear a reply without leaving their radios on?
 
-The coordinator can hold the reply until the sensor wakes and
-asks for it. Or the two devices can agree in advance on a time
-when the sensor will be listening.
+Imagine that a sensor has published a reading and a controller has a
+two-byte reply ready. The sensor has already switched off its receiver
+to save energy. A transmission sent now may reach the sensor's location,
+but it cannot reach its application. The network needs a way to bring
+the two radios together in time.
+
+One option is for the coordinator to hold the reply until the sensor
+wakes and asks for it. Another is to agree on a listening time in
+advance. Both choices affect delay, channel use and the time a radio
+must remain awake. This chapter follows those choices from joining a
+network to exchanging frames.
 
 IEEE 802.15.4 defines the physical layer (PHY) and medium access
 control (MAC) for low-rate wireless networks. The PHY sends and
 receives symbols. The MAC decides when a device can transmit, who
 should receive a frame and whether to ask for a link acknowledgement.
-It can carry a two-byte command directly or a piece of an IPv6
-packet prepared by :doc:`6LoWPAN <ch-6lowpan>`.
+A MAC frame can carry a two-byte command directly, or part of an IPv6
+packet prepared by :doc:`6LoWPAN <ch-6lowpan>`. The application messages
+seen in the preceding MQTT-SN chapter need such lower layers to cross
+a radio link. Their application meaning belongs to the layers above the radio.
 
 How does the device find its network?
 -------------------------------------
@@ -36,12 +46,13 @@ choose which network to join.
   that transmits periodically gives the device a timing reference.
   A short listening interval may miss the next beacon.
 
-The device asks its chosen coordinator for **association**. An
-acknowledgement of that request only confirms receipt. The coordinator
-also decides whether to admit the device. It can assign a 16-bit
-short address that the device can use within the PAN in place of
-its 64-bit extended address. The response can wait at the coordinator
-until the device asks for it.
+After choosing a PAN, the device asks the coordinator for
+**association**, the procedure for joining it. A link acknowledgement
+confirms that the request arrived. The separate association response
+carries the coordinator's admission decision and can wait at the
+coordinator until the device asks for it. The coordinator can also
+assign a 16-bit short address for use within the PAN in place of the
+device's 64-bit extended address.
 
 Two coordinators can share **channel** 20. Tuning the radio to that
 channel lets the sensor hear both. To choose PAN 4660, it has to
@@ -50,14 +61,15 @@ read the **PAN identifier** in each beacon. Once it joins, the
 address has meaning only within that PAN.
 
 Who starts the return transmission?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-----------------------------------
 
 For **direct transmission** the sender tries to send to a listening
 receiver. For **indirect transmission** the coordinator stores the
 frame. The device wakes and sends a Data Request command, called a
 **poll**. The coordinator can indicate that it has something pending
 and then send the stored frame. Waiting too long risks letting that
-transaction expire.
+transaction expire. Thus sleeping saves listening time, but the poll
+interval also contributes to how long the application waits.
 
 .. figure:: figures/managed-pan.svg
    :alt: A device finds a coordinator, joins its network, exchanges data and leaves. The device counts a cycle after disassociation.
@@ -82,7 +94,9 @@ With **carrier sense multiple access with collision avoidance
 (CSMA/CA)**, a device waits for a random number of backoff periods
 and performs a **clear channel assessment (CCA)**. A busy result
 can force another wait before the device has sent a single bit.
-Two devices can still find the channel clear at the same time.
+Two devices can still find the channel clear at the same time. Carrier
+sensing reduces the chance of a collision. Another device may also
+begin transmitting after a clear assessment.
 
 In MIoT's default unslotted example the initial **backoff exponent**
 is 3. The MAC draws an integer from 0 through 2³ − 1. Each period
@@ -97,10 +111,11 @@ the data or the reply was lost. The sender may transmit the frame
 again. In this MIoT MAC, duplicate suppression is disabled. If only
 the ACK was lost, the receiver can pass the same payload up twice
 with the same data sequence number. A busy CCA and a missing ACK can
-both increase delay, but only the latter follows a transmission.
+both increase delay. The missing ACK follows a transmission, whereas
+the busy assessment occurs before one.
 
 How much of the delay is airtime?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---------------------------------
 
 The :ref:`temperature publication <publication-trace>` uses a 43-byte
 MAC frame. At 250 kbit/s those bytes take **1.376 ms**. The physical
@@ -109,6 +124,14 @@ delimiter marking the frame start and a one-byte header carrying
 the length. The complete transmission takes
 (43 + 6) × 8 / 250,000 s = **1.568 ms**.
 
+.. figure:: figures/airtime-budget.svg
+   :alt: A 43-byte MAC frame plus six PHY bytes takes 1,568 microseconds. A five-byte acknowledgement plus six PHY bytes takes 352 microseconds.
+   :align: center
+   :width: 100%
+
+   Both transmissions pay the six-byte physical-layer overhead. The
+   time between them is additional to the airtime shown.
+
 The five-byte ACK also needs the six physical-layer bytes, so it
 occupies **352 µs**. Even on a clear link, the two radios need time
 to switch between sending and receiving. The ACK confirms receipt
@@ -116,7 +139,7 @@ of the data frame. A reply containing a temperature or command
 requires another data frame.
 
 Can the device reserve time instead?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+------------------------------------
 
 In a beacon-enabled PAN, the **superframe** defines a repeating
 schedule. The active part begins with a beacon. Devices compete for
@@ -148,88 +171,18 @@ time needs both allocations.
    15.36 × 2 = **30.72 ms**. Dividing by 16 gives **1.92 ms**
    per slot, or **3.84 ms** for two slots.
 
+Suppose data becomes ready immediately after its reserved slot. It
+cannot use that slot retroactively, so it may wait nearly 122.88 ms for
+the next opportunity in this example. Becoming ready just before the
+slot can result in a much shorter wait. The same allocation therefore
+does not imply the same delay for every reading.
+
 The timing constants come from IEEE Std 802.15.4-2024, Table 8-36.
-The orders are choices in the example. A frame that just misses a
-reservation can wait almost a beacon interval. Reserving transmission
-time alone does not establish a bound on application response time.
+The orders are choices in the example. Reserving transmission time
+alone does not establish a bound on application response time.
 
-IEEE 802.15.4 modeling in MIoT
-------------------------------
+The radio now has a time to transmit and a neighbor to receive the
+frame. How can it carry an IPv6 packet ten times the size of that frame?
 
-In :download:`ManagedPan.ned </examples/wireless/ieee802154managed/ManagedPan.ned>`
-each node has an :ned:`Ieee802154StandardInterface` and an
-:ned:`Ieee802154ManagementApp`. The application chooses a PAN and
-asks for MAC services. There is no IP layer in this network. The
-radio uses a scalar signal model. Use it to study frame exchanges
-and timing. It does not generate a sampled waveform.
-
-Follow a device through two cycles
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-From the MIoT root, run the two representations of the same exchange.
-
-.. code-block:: bash
-
-   cd examples/wireless/ieee802154managed
-   miot --release -u Cmdenv -c General -r 0
-   miot --release -u Cmdenv -c General -r 1
-
-The nodes are one metre apart. The management application uses PAN
-4660 on channel 20. Run 0 passes typed frames to the radio. Run 1
-sets ``sendRawBytes`` so that the radio carries serialized bytes.
-The application follows the same steps in both runs.
-
-1. The coordinator starts the PAN. The device actively scans channels
-   11 and 20 and asks to join.
-   The coordinator assigns a short address.
-2. The device sends two bytes. The coordinator prepares an **indirect**
-   reply, which means it holds the data for the device to collect.
-3. Five milliseconds after its data confirmation the device polls
-   the coordinator. This delay comes from the example application.
-4. The device leaves the PAN. When the MAC confirms disassociation,
-   the device records a completed cycle. It repeats the procedure once.
-
-In each 300 ms run, ``device.app`` reports two ``completedCycles``.
-Both applications report two ``receivedMsdus`` each. Beacons,
-poll commands and link acknowledgements do not increase that count.
-
-Run the same exchange on a schedule
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-In ``Beacon`` the coordinator sends periodic beacons with BO = 3
-and SO = 1. The device scans passively and synchronizes to a received
-beacon. It still polls for its reply. The configuration extends the
-run to four seconds. In ``Gts`` both nodes use the reservations
-instead. The device asks for one cycle.
-
-.. code-block:: ini
-
-   [Config Beacon]
-   sim-time-limit = 4s
-   **.nic.enableSuperframe = true
-   **.app.beaconOperation = true
-
-   [Config Gts]
-   extends = Beacon
-   **.app.gtsOperation = true
-   **.app.cycles = 1
-
-To compare the policies over the same number of cycles, run the
-:doc:`slot experiment </showcases/ieee802154/doc/index>`. Inspect
-the allocation and activity counters as well as application delivery.
-
-Choose a frame format
-~~~~~~~~~~~~~~~~~~~~~
-
-:download:`omnetpp.ini </examples/wireless/ieee802154managed/omnetpp.ini>`
-also offers three configurations with :par:`enableEnhancedFrames`.
-
-* ``Enhanced`` sends version 2 DATA without requesting an acknowledgement.
-* ``EnhancedDiscovery`` uses an enhanced beacon request in the scan.
-* ``EnhancedGts`` switches to enhanced periodic beacons after association.
-  The reserved exchange still uses legacy DATA.
-
-In these examples the management application talks directly to the
-MAC. To send an IPv6 packet after joining, use :doc:`ch-6lowpan`.
-For the callbacks that implement each step, see
-:doc:`/developers-guide/ch-ieee802154`.
+Continue with :doc:`6LoWPAN <ch-6lowpan>` or test your predictions in
+:doc:`lab-ieee802154`.

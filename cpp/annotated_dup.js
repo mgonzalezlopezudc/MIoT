@@ -79,6 +79,7 @@ var annotated_dup =
         [ "JoinRequest", "structinet_1_1lorawan_1_1JoinRequest.html", "structinet_1_1lorawan_1_1JoinRequest" ],
         [ "JoinAccept", "structinet_1_1lorawan_1_1JoinAccept.html", "structinet_1_1lorawan_1_1JoinAccept" ],
         [ "PortData", "classinet_1_1lorawan_1_1PortData.html", "classinet_1_1lorawan_1_1PortData" ],
+        [ "PortDataResult", "classinet_1_1lorawan_1_1PortDataResult.html", "classinet_1_1lorawan_1_1PortDataResult" ],
         [ "LoRaMode", "structinet_1_1lorawan_1_1LoRaMode.html", "structinet_1_1lorawan_1_1LoRaMode" ],
         [ "LoRaTransmitter", "classinet_1_1lorawan_1_1LoRaTransmitter.html", "classinet_1_1lorawan_1_1LoRaTransmitter" ],
         [ "LoRaReceiver", "classinet_1_1lorawan_1_1LoRaReceiver.html", "classinet_1_1lorawan_1_1LoRaReceiver" ],
@@ -196,6 +197,21 @@ var annotated_dup =
         [ "LowpanUdpNhcHeaderSerializer", "classinet_1_1lowpan_1_1LowpanUdpNhcHeaderSerializer.html", "classinet_1_1lowpan_1_1LowpanUdpNhcHeaderSerializer" ],
         [ "LowpanNdSerializer", "classinet_1_1lowpan_1_1LowpanNdSerializer.html", "classinet_1_1lowpan_1_1LowpanNdSerializer" ]
       ] ],
+      [ "schc", "namespaceinet_1_1schc.html", [
+        [ "anonymous_namespace{Rule30.cc}", "namespaceinet_1_1schc_1_1anonymous__namespace_02Rule30_8cc_03.html", [
+          [ "Span", "structinet_1_1schc_1_1anonymous__namespace_02Rule30_8cc_03_1_1Span.html", "structinet_1_1schc_1_1anonymous__namespace_02Rule30_8cc_03_1_1Span" ]
+        ] ],
+        [ "Encoded", "structinet_1_1schc_1_1Encoded.html", "structinet_1_1schc_1_1Encoded" ],
+        [ "Descriptor", "structinet_1_1schc_1_1Descriptor.html", "structinet_1_1schc_1_1Descriptor" ],
+        [ "Rule", "structinet_1_1schc_1_1Rule.html", "structinet_1_1schc_1_1Rule" ],
+        [ "Context", "classinet_1_1schc_1_1Context.html", "classinet_1_1schc_1_1Context" ],
+        [ "SchcSensor", "classinet_1_1schc_1_1SchcSensor.html", "classinet_1_1schc_1_1SchcSensor" ],
+        [ "SchcSink", "classinet_1_1schc_1_1SchcSink.html", null ],
+        [ "LiveSensor", "classinet_1_1schc_1_1LiveSensor.html", null ],
+        [ "LiveSink", "classinet_1_1schc_1_1LiveSink.html", null ],
+        [ "LiveUdp", "classinet_1_1schc_1_1LiveUdp.html", "classinet_1_1schc_1_1LiveUdp" ],
+        [ "PortData", "classinet_1_1schc_1_1PortData.html", "classinet_1_1schc_1_1PortData" ]
+      ] ],
       [ "physicallayer", "namespaceinet_1_1physicallayer.html", [
         [ "BleTransmitter", "classinet_1_1physicallayer_1_1BleTransmitter.html", null ],
         [ "BleReceiver", "classinet_1_1physicallayer_1_1BleReceiver.html", null ],
@@ -234,6 +250,10 @@ var annotated_dup =
         [ "RplMessage", "structinet_1_1rpl_1_1RplMessage.html", "structinet_1_1rpl_1_1RplMessage" ],
         [ "RplProtocolPrinter", "classinet_1_1rpl_1_1RplProtocolPrinter.html", "classinet_1_1rpl_1_1RplProtocolPrinter" ],
         [ "ScheduledPathLoss", "classinet_1_1rpl_1_1ScheduledPathLoss.html", "classinet_1_1rpl_1_1ScheduledPathLoss" ]
+      ] ],
+      [ "thread", "namespaceinet_1_1thread.html", [
+        [ "DiscoveryMessage", "structinet_1_1thread_1_1DiscoveryMessage.html", "structinet_1_1thread_1_1DiscoveryMessage" ],
+        [ "ThreadDiscovery", "classinet_1_1thread_1_1ThreadDiscovery.html", "classinet_1_1thread_1_1ThreadDiscovery" ]
       ] ],
       [ "showcases", "namespaceinet_1_1showcases.html", [
         [ "InstrumentHost", "classinet_1_1showcases_1_1InstrumentHost.html", "classinet_1_1showcases_1_1InstrumentHost" ],
@@ -321,6 +341,7 @@ var annotated_dup =
       [ "Ieee802154MacScanRequest", "structinet_1_1Ieee802154MacScanRequest.html", "structinet_1_1Ieee802154MacScanRequest" ],
       [ "Ieee802154PanDescriptor", "structinet_1_1Ieee802154PanDescriptor.html", "structinet_1_1Ieee802154PanDescriptor" ],
       [ "Ieee802154MacScanConfirm", "structinet_1_1Ieee802154MacScanConfirm.html", "structinet_1_1Ieee802154MacScanConfirm" ],
+      [ "IIeee802154SetClient", "classinet_1_1IIeee802154SetClient.html", "classinet_1_1IIeee802154SetClient" ],
       [ "Ieee802154MacServiceAdapter", "classinet_1_1Ieee802154MacServiceAdapter.html", "classinet_1_1Ieee802154MacServiceAdapter" ],
       [ "Ieee802154MacDataReq", "classinet_1_1Ieee802154MacDataReq.html", "classinet_1_1Ieee802154MacDataReq" ],
       [ "Ieee802154DeliveryDeadlineReq", "classinet_1_1Ieee802154DeliveryDeadlineReq.html", "classinet_1_1Ieee802154DeliveryDeadlineReq" ],

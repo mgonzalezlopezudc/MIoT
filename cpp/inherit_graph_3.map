@@ -1,13 +1,13 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
 <area shape="rect" id="Node000000" title=" " alt="" coords="53,96,123,124"/>
 <area shape="rect" id="Node000001" href="$classinet_1_1Ieee802154MacGtsObservation.html" title=" " alt="" coords="219,5,477,33"/>
-<area shape="poly" id="edge78_Node000000_Node000001" title=" " alt="" coords="124,86,168,63,218,42,260,32,255,35,220,47,171,68,127,90"/>
+<area shape="poly" id="edge93_Node000000_Node000001" title=" " alt="" coords="124,86,168,63,218,42,260,32,255,35,220,47,171,68,127,90"/>
 <area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154MacWindowObservation.html" title=" " alt="" coords="243,57,452,102"/>
-<area shape="poly" id="edge79_Node000000_Node000002" title=" " alt="" coords="138,101,245,90,241,93,139,107"/>
+<area shape="poly" id="edge94_Node000000_Node000002" title=" " alt="" coords="138,101,245,90,241,93,139,107"/>
 <area shape="rect" id="Node000003" href="$classinet_1_1lowpan_1_1LowpanNativePcapHelper.html" title=" " alt="" coords="247,177,449,222"/>
-<area shape="poly" id="edge80_Node000000_Node000003" title=" " alt="" coords="134,128,220,162,259,176,253,176,218,167,134,133"/>
+<area shape="poly" id="edge95_Node000000_Node000003" title=" " alt="" coords="134,128,220,162,259,176,253,176,218,167,134,133"/>
 <area shape="rect" id="Node000005" href="$structinet_1_1rpl_1_1ParentChange.html" title=" " alt="" coords="263,125,432,153"/>
-<area shape="poly" id="edge81_Node000000_Node000005" title=" " alt="" coords="139,113,265,128,261,131,139,118"/>
+<area shape="poly" id="edge96_Node000000_Node000005" title=" " alt="" coords="139,113,265,128,261,131,139,118"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="5,185,171,213"/>
-<area shape="poly" id="edge82_Node000004_Node000003" title=" " alt="" coords="186,197,249,199,243,199,186,202"/>
+<area shape="poly" id="edge97_Node000004_Node000003" title=" " alt="" coords="186,197,249,199,243,199,186,202"/>
 </map>

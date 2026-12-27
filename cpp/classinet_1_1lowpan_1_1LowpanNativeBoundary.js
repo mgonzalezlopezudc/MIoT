@@ -1,5 +1,6 @@
 var classinet_1_1lowpan_1_1LowpanNativeBoundary =
 [
+    [ "acceptsDestination", "classinet_1_1lowpan_1_1LowpanNativeBoundary.html#a8a35b1cde4859a9316498eabef20d4e1", null ],
     [ "canPushPacket", "classinet_1_1lowpan_1_1LowpanNativeBoundary.html#a272ed4b94e6051f6c3e9884b3cd0f14d", null ],
     [ "canPushSomePacket", "classinet_1_1lowpan_1_1LowpanNativeBoundary.html#a278cb8725ae32a048007c2c2d863b483", null ],
     [ "dropRefusedPacket", "classinet_1_1lowpan_1_1LowpanNativeBoundary.html#a94694481a3dd06ce97791e0133da1555", null ],

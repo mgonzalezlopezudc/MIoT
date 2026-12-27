@@ -4,13 +4,16 @@
 
 <a href="../replay/index.html#conveyor">Play both runs</a> · [Simulation settings](omnetpp.ini) · [Trace analysis](scenario.py)
 
-The scanner has a reserved slot, the coordinator has a reserved slot,
-and a package is heading for the diverter. By the time the scanner sends
-its report, the slot for the reply has already passed.
+A conveyor scanner must receive a sorting decision before a package
+reaches its diverter. IEEE 802.15.4 offers both shared channel access
+and reserved transmission slots. A reserved slot prevents competition
+for that window, but a two-way exchange also depends on the order of
+the two windows.
 
-On this two-node IEEE 802.15.4 link, reserved slots get **four of twelve**
-packages sorted on time. Polling gets **eight**. Check the order of the
-slots to see why the coordinator waits for the next beacon.
+Trace a report from the scanner to the coordinator. The slot for the
+reply has already passed by the time the report goes out. How long
+must the package stay on the belt for the next slot to help? Compare
+that wait with the time it takes to poll for a buffered decision.
 
 ## How the scanner gets a decision
 
@@ -70,8 +73,10 @@ the decision back to the scanner.
 | Poll during open access | 8/12 | 11.26 ms |
 | Bidirectional GTS | 4/12 | 146.24 ms |
 
-Poll meets the 50 and 180 ms deadlines. ReservedSlots meets the 180 ms
-deadline. The comparison uses a quiet link with no other devices sending
+Polling meets the 50 and 180 ms deadlines for eight packages. The
+reserved-slot run meets only the 180 ms deadline for four packages.
+The first report arrives after the coordinator's reply slot, so the
+slot order explains why reserved access can take longer in this schedule. The comparison uses a quiet link with no other devices sending
 reports. Extra traffic could increase contention during polling. Slot order
 would still matter with reserved access. Scan-to-decision measurements
 exclude association and teardown between exchanges. Package motion and

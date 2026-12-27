@@ -1,29 +1,57 @@
 Reading a simulation result
 ===========================
 
-.. figure:: figures/landscapes/reading-results.png
+.. figure:: figures/landscapes/reading-results.webp
+   :figclass: chapter-scene
    :alt: At a field station, an engineer compares two read times on a laptop. Only the first includes the long setup interval.
    :align: center
    :width: 100%
 
-The controller reads the same temperature twice. The first read
-takes **83.904 ms**, the second **7.904 ms**. Did the server spend
-an extra 76 ms on the first request?
+   **A field station.** Two reads return the same text. Which events
+   would you time to decide whether the network treated them alike?
 
-Look at the client's timestamps in the :doc:`first simulation </README>`.
-For most of those extra milliseconds, the client hasn't even sent
-its CoAP request. To see how much time that leaves for the server
-and the network, start with the two events that bound a read.
+One link, two conversations
+---------------------------
 
-When does a read begin?
------------------------
+The :doc:`first run </README>` puts two hosts one metre apart. Think
+of each host as a computer running several programs. A path such as
+``node[0].app[1]`` refers to the second application on the first host.
+Counting starts at zero.
 
-Start at the controller. Its :doc:`CoAP <ch-coap>` client wants to
-read a named value, or **resource**. Before it can send the read
-request (GET), :doc:`DTLS <ch-dtls>` sets up a conversation with
-the server. The second read can use that same conversation.
-A timer that starts at the GET misses the setup. A timer that stops
-at an empty acknowledgement can miss the wait for the actual value.
+.. figure:: figures/two-paths.svg
+   :alt: The client reads a resource across the link. A second application publishes to a gateway, broker and display, all on node 1.
+   :width: 100%
+
+   Cover panel B and follow the two arrows in A. Now cover A. In B
+   only the first arrow needs the radio. Both MQTT connections stay
+   on node 1.
+
+Open :download:`secure.ini </examples/lowpan/secure.ini>` and its two
+included files. :download:`link.inc </examples/lowpan/link.inc>` sets up
+the network. The CoAP client in ``app[0]`` on node 0 reads
+``/sensors/temp`` from node 1. The server takes ``21C`` from
+:download:`resources.xml </examples/coap/resources.xml>`. Here the
+client and server each contain a CoAP module and a DTLS module.
+
+:download:`gateway.inc </examples/lowpan/gateway.inc>` adds the second
+conversation. The MQTT-SN sensor on node 0 publishes the text ``23.5``
+on ``sensor/temperature``. On node 1 the gateway connects to the broker
+at the IPv6 loopback address ``::1``. The subscriber on that same host
+has requested ``sensor/#``, a filter that matches the publication.
+
+We can make two predictions before running the model. The first
+read should take longer if it has to establish a DTLS association.
+And the subscriber could receive a publication while the sensor is
+still waiting for the gateway's acknowledgement. What evidence would
+settle each question?
+
+Choose the ends of the interval
+-------------------------------
+
+Start the read clock when the application asks for the temperature.
+Starting it when CoAP sends the GET would omit any setup. Stop it
+when the client has the answer. An empty acknowledgement would stop
+a retry timer but leave the application waiting.
 
 OMNeT++ records a **scalar** as one value for the run, for example
 the number of completed requests. A **vector** records a sequence of
@@ -137,11 +165,73 @@ The first read therefore takes **62.880 ms for setup and 21.024 ms
 from the CoAP send to the response**. The second request goes out at
 3 s on the existing association.
 
-The difference between the two reads is 76 ms. Subtract 62.880 ms
-of setup. The remaining **13.120 ms** is the difference between the
-green sections. To attribute it to channel access, retries or server
-processing we would need timestamps at those stages for the same
-messages.
+That leaves a puzzle. The two reads differ by 76 ms, yet setup
+accounts for only 62.880 ms. Look for the other **13.120 ms** in
+the two green sections.
+
+Where did the other 13.120 ms go?
+---------------------------------
+
+Go back to the CSV file and find the **server's** CoAP
+``packetSent`` row at ``node[1].app[0].coap``. It contains two
+28-byte responses. Use the send times to cut each green section
+into two intervals. All timestamps below are rounded to microseconds.
+
+.. list-table:: AssociatedGateway run 1, measured at the two CoAP modules
+   :header-rows: 1
+
+   * - Read
+     - GET sent (s)
+     - Response sent (s)
+     - Answer received (s)
+   * - First
+     - 1.062880
+     - 1.079584
+     - 1.083904
+   * - Second
+     - 3.000000
+     - 3.003584
+     - 3.007904
+
+Subtract across each row. The time from the GET to the server's send
+falls from **16.704 ms to 3.584 ms**. Both replies take **4.320 ms**
+to get back. We have located the entire difference before the server
+sends the response. That interval includes the outward trip, so we
+still cannot charge the delay to the server.
+
+.. figure:: figures/read-gap.svg
+   :alt: Both reads take 4.320 milliseconds after the response leaves the server. An extra 13.120 milliseconds precedes the first response.
+   :width: 100%
+
+   Reset the origin to the instant each GET leaves CoAP. The dark
+   sections include time in the sending host, access to the channel,
+   transmission and handling at the server.
+
+To look inside that interval, enable the simulator's text log. Run
+these commands from ``examples/lowpan`` in the same shell.
+
+.. code-block:: bash
+
+   miot --release -u Cmdenv -f secure.ini -c AssociatedGateway -r 1 \
+       --cmdenv-express-mode=false --cmdenv-log-level=info \
+       --result-dir="$out/trace" > "$out/events.log"
+   grep -E 'Event .*t=1[.]0[67].*(adapter |ackTimer)|Transmission started: .* (72|79) B\)' \
+       "$out/events.log"
+
+At 1.062880 s the client submits a handshake packet to the radio
+interface. The CoAP request reaches that same adapter at 1.067712 s.
+By then the other host has a DTLS acknowledgement ready. Check
+``startTime`` and ``endTime`` in the transmission lines. The 72-byte
+and 79-byte frames both start near 1.068672 s and overlap. Both MAC
+acknowledgement timers fire. The two frames go out again, this time
+one after the other. The second read has just one 79-byte request
+transmission near 3 s.
+
+The client can report an established association while handshake
+traffic still occupies the radio. The timestamps locate the delay
+and the trace shows the overlap and retries in this run. A different
+backoff could change the order and the cost. Treating 13.120 ms as
+a fixed DTLS surcharge would carry that coincidence to every network.
 
 .. _publication-trace:
 
@@ -150,14 +240,10 @@ Which came first, delivery or PUBACK?
 
 The other application on node 0 publishes ``23.5``. The gateway
 acknowledges the publication with a message called PUBACK. To see
-what happens on the way to the display, repeat the run from
-``examples/lowpan`` with the event log enabled.
+which application heard first, search the same text log around 1.5 s.
 
 .. code-block:: bash
 
-   miot --release -u Cmdenv -f secure.ini -c AssociatedGateway -r 1 \
-       --cmdenv-express-mode=false --cmdenv-log-level=info \
-       --result-dir="$out/trace" > "$out/events.log"
    grep -oE 'mqttsn \([[:digit:]]+ B\) [^,]*' "$out/events.log" | uniq
    grep -E 'Event .*t=1\.5.*\(Mqtt|Transmission started: .*43 B\)' \
        "$out/events.log"
@@ -201,8 +287,17 @@ the gateway. Only the subscriber can tell us when it got the value.
 Compare two configurations
 --------------------------
 
-Repeat ``AssociatedGateway`` with ``-f telemetry.ini`` and another
-output directory. Both reads now take 6.496 ms in run 1. The device still
+What would happen if the two reads used plain UDP? Leave the
+network join and publication in place. From the same directory run
+
+.. code-block:: bash
+
+   miot --release -u Cmdenv -f telemetry.ini -c AssociatedGateway -r 1 \
+       --result-dir="$out/plain"
+   opp_scavetool export -F CSV-R -f 'name =~ "requestLatency:vector"' \
+       -o "$out/plain.csv" "$out/plain"/*.vec
+
+Look at ``node[0].app[0]``. Both reads take 6.496 ms in run 1. The device still
 joins the PAN. CoAP uses UDP directly, and the MQTT-SN publication
 still crosses the radio. Compare the first two reads only. The
 unprotected run ends at 8 s.

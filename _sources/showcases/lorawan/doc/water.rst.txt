@@ -1,15 +1,18 @@
 Water meters | Did the leak warning arrive?
 ===========================================
 
-The distant meter shows **47,706 litres** and a warning triangle.
-The utility has no reading from that address. The nearby meter
-continues to report every three hours, so the desk knows part of
-the network is working. Where did the warning disappear?
+A water meter can detect a possible leak locally while the utility
+desk remains unaware of it. The distant meter in this study displays
+**47,706 litres** and a warning triangle. The nearby meter continues
+to report every three hours, confirming that the desk receives some
+traffic. The question is whether a gateway can decode the distant
+meter's signal.
 
 `Compare the two runs <../replay/index.html#water>`_ at 24 h 13 s.
-In **FastMeters** both devices use data rate DR5. **EdgeMeter**
-changes only the distant meter to DR2. The warning reaches the
-utility in that run.
+**FastMeters** uses DR5 at both devices. **EdgeMeter** changes the
+distant meter to the slower DR2. The two rates give the receiver
+different sensitivity thresholds and occupy the channel for different
+durations. The warning reaches the utility in the DR2 run.
 
 How the meter decides
 ---------------------
@@ -28,9 +31,10 @@ Can the gateway decode it?
 --------------------------
 
 Gateway A is 1.6 km from the distant meter horizontally. At the
-alarm transmission its received power is **−127.35 dBm**. Compare
-that number with each receiver threshold. A value closer to zero
-means more power.
+alarm transmission its received power is **−127.35 dBm**. A value
+closer to zero means more power. Compare this received power with the
+threshold for each data rate. A signal below the threshold is too weak
+for the modeled receiver, even when the channel is otherwise clear.
 
 .. figure:: meter.svg
    :alt: At −127.35 dBm the alarm falls 4.35 dB short at DR5 and clears the DR2 threshold by 4.65 dB.
@@ -43,10 +47,11 @@ means more power.
 Find the first difference in Qtenv
 ----------------------------------
 
-Run each configuration to **86413 s** in Fast mode. In
-**Message/Packet Traffic** filter for ``86.412[.]`` with regular
-expressions enabled. Start at the left of each capture and compare
-the sender event numbers.
+The figure predicts failure at DR5 and reception at DR2 for gateway A.
+Run each configuration to **86413 s** in Fast mode to check the
+prediction. In **Message/Packet Traffic** filter for ``86.412[.]``
+with regular expressions enabled. Compare sender event numbers to
+separate the original uplink from any gateway report.
 
 .. figure:: ../replay/packets/fastmeters-packets.png
    :alt: FastMeters shows seven radio paths at sender event 500 and no gateway report.
@@ -77,10 +82,11 @@ the sender event numbers.
 Read the application bytes
 --------------------------
 
-Switch to **Log** and follow ``LoRa TX``, ``Forward`` and ``Site``
-for the same reading. The forwarder's ``wire`` field is the radio
-frame in hexadecimal. The ten bytes after port ``0a`` carry the
-reading.
+Gateway reception is one step on the way to the desk. Switch to
+**Log** and follow ``LoRa TX``, ``Forward`` and ``Site`` for the
+same reading. The forwarder's ``wire`` field records the radio frame
+in hexadecimal. The ten bytes after port ``0a`` carry the sample.
+Decoding them connects the delivered value to the meter that sent it.
 
 .. figure:: edgemeter-action.png
    :alt: The EdgeMeter log shows a DR2 transmission, gateway 0 receiving at −127.35 dBm and the desk marking site 1 for action.
@@ -127,11 +133,12 @@ What did the extra coverage cost?
      - 3.336192 s
      - 24 h 12.406 s
 
-Both gateways hear the nine nearby reports. In **EdgeMeter** the
-server therefore receives 27 copies and forwards 18 distinct readings.
-Each of the distant meter's nine transmissions costs an extra
-308.992 ms on air. Battery life also depends on the receiver, sleep
-current and sensor workload.
+In **EdgeMeter**, both gateways hear each of the nine nearby reports
+and gateway A hears each distant report. That produces 18 + 9 = 27
+gateway copies for 18 distinct readings. Each distant transmission
+uses 308.992 ms more airtime at DR2. The slower rate improves reception
+in this scenario while increasing transmit time. Battery life also
+depends on the receiver, sleep current and sensor workload.
 
 Try shortening the link while keeping DR5. From ``showcases/lorawan``
 run the following with the MIoT environment active.
@@ -141,6 +148,7 @@ run the following with the MIoT environment active.
    miot --release -u Cmdenv -c FastMeters -r 0 \
        '--*.device[1].mobility.initialX=800m' --result-dir="$(mktemp -d)"
 
-The desk now receives all 18 readings. Gateway A's three ``weak``
-counters are zero. Changing the configured position changes the
-radio path. Moving the icon in Qtenv only changes the diagram.
+The desk now receives all 18 readings, and gateway A's three ``weak``
+counters are zero. The shorter configured path provides enough signal
+at DR5 in this run. Physical position comes from the configuration.
+Moving the Qtenv icon changes the diagram alone.

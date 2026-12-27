@@ -94,8 +94,19 @@ var NAVTREE =
       [`miot.examples.rpl`, `packages.html#miot_examples_rpl`, [
         [`RplNetwork`, `miot.examples.rpl.RplNetwork.html`, null],
       ] ],
+      [`miot.examples.schc`, `packages.html#miot_examples_schc`, [
+        [`LiveDevice`, `miot.examples.schc.LiveDevice.html`, null],
+        [`LiveSchcNetwork`, `miot.examples.schc.LiveSchcNetwork.html`, null],
+        [`LiveSensor`, `miot.examples.schc.LiveSensor.html`, null],
+        [`LiveServer`, `miot.examples.schc.LiveServer.html`, null],
+        [`LiveSink`, `miot.examples.schc.LiveSink.html`, null],
+        [`LiveUdp`, `miot.examples.schc.LiveUdp.html`, null],
+      ] ],
       [`miot.examples.sixtisch`, `packages.html#miot_examples_sixtisch`, [
         [`JoinNetwork`, `miot.examples.sixtisch.JoinNetwork.html`, null],
+      ] ],
+      [`miot.examples.thread`, `packages.html#miot_examples_thread`, [
+        [`ThreadTrio`, `miot.examples.thread.ThreadTrio.html`, null],
       ] ],
       [`miot.examples.wireless.ieee802154managed`, `packages.html#miot_examples_wireless_ieee802154managed`, [
         [`ManagedNode`, `miot.examples.wireless.ieee802154managed.ManagedNode.html`, null],
@@ -147,6 +158,10 @@ var NAVTREE =
         [`ILowpanLayer`, `miot.linklayer.lowpan.contract.ILowpanLayer.html`, null],
         [`ILowpanLink`, `miot.linklayer.lowpan.contract.ILowpanLink.html`, null],
       ] ],
+      [`miot.linklayer.schc`, `packages.html#miot_linklayer_schc`, [
+        [`SchcSensor`, `miot.linklayer.schc.SchcSensor.html`, null],
+        [`SchcSink`, `miot.linklayer.schc.SchcSink.html`, null],
+      ] ],
       [`miot.physicallayer.wireless.ble`, `packages.html#miot_physicallayer_wireless_ble`, [
         [`BleRadio`, `miot.physicallayer.wireless.ble.BleRadio.html`, null],
         [`BleReceiver`, `miot.physicallayer.wireless.ble.BleReceiver.html`, null],
@@ -172,6 +187,9 @@ var NAVTREE =
         [`CollectionMonitor`, `miot.routing.rpl.CollectionMonitor.html`, null],
         [`Rpl`, `miot.routing.rpl.Rpl.html`, null],
         [`ScheduledPathLoss`, `miot.routing.rpl.ScheduledPathLoss.html`, null],
+      ] ],
+      [`miot.routing.thread`, `packages.html#miot_routing_thread`, [
+        [`ThreadDiscovery`, `miot.routing.thread.ThreadDiscovery.html`, null],
       ] ],
       [`miot.showcases.applications`, `packages.html#miot_showcases_applications`, [
         [`BaggageReader`, `miot.showcases.applications.BaggageReader.html`, null],
@@ -265,6 +283,7 @@ var NAVTREE =
       [`EspressoStudy`, `miot.showcases.applications.bleStudy.EspressoStudy.html`, null],
       [`FireNetwork`, `miot.showcases.applications.fire.FireNetwork.html`, null],
       [`JoinNetwork`, `miot.examples.sixtisch.JoinNetwork.html`, null],
+      [`LiveSchcNetwork`, `miot.examples.schc.LiveSchcNetwork.html`, null],
       [`LoRaNetwork`, `miot.examples.lorawan.LoRaNetwork.html`, null],
       [`LowpanNetwork`, `miot.examples.lowpan.LowpanNetwork.html`, null],
       [`LowpanNetwork`, `miot.tests.lowpan.LowpanNetwork.html`, null],
@@ -279,6 +298,7 @@ var NAVTREE =
       [`RiverNetwork`, `miot.showcases.applications.river.RiverNetwork.html`, null],
       [`RplNetwork`, `miot.examples.rpl.RplNetwork.html`, null],
       [`Stadium`, `miot.showcases.applications.stadium.Stadium.html`, null],
+      [`ThreadTrio`, `miot.examples.thread.ThreadTrio.html`, null],
     ] ],
     [`Modules`, null, [
       [`BaggageReader`, `miot.showcases.applications.BaggageReader.html`, null],
@@ -320,6 +340,11 @@ var NAVTREE =
       [`Ieee802154StandardTransmitter`, `miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardTransmitter.html`, null],
       [`Ieee802154SuperframeController`, `miot.linklayer.ieee802154.Ieee802154SuperframeController.html`, null],
       [`Ieee802154UnslottedAccess`, `miot.linklayer.ieee802154.Ieee802154UnslottedAccess.html`, null],
+      [`LiveDevice`, `miot.examples.schc.LiveDevice.html`, null],
+      [`LiveSensor`, `miot.examples.schc.LiveSensor.html`, null],
+      [`LiveServer`, `miot.examples.schc.LiveServer.html`, null],
+      [`LiveSink`, `miot.examples.schc.LiveSink.html`, null],
+      [`LiveUdp`, `miot.examples.schc.LiveUdp.html`, null],
       [`LoRaApplication`, `miot.applications.lorawan.LoRaApplication.html`, null],
       [`LoRaDevice`, `miot.applications.lorawan.LoRaDevice.html`, null],
       [`LoRaForwarder`, `miot.applications.lorawan.LoRaForwarder.html`, null],
@@ -361,9 +386,12 @@ var NAVTREE =
       [`RiverGaugeClient`, `miot.showcases.applications.river.RiverGaugeClient.html`, null],
       [`Rpl`, `miot.routing.rpl.Rpl.html`, null],
       [`ScaleHost`, `miot.showcases.applications.ScaleHost.html`, null],
+      [`SchcSensor`, `miot.linklayer.schc.SchcSensor.html`, null],
+      [`SchcSink`, `miot.linklayer.schc.SchcSink.html`, null],
       [`ScheduledPathLoss`, `miot.routing.rpl.ScheduledPathLoss.html`, null],
       [`StreetlightMonitor`, `miot.showcases.applications.blackout.StreetlightMonitor.html`, null],
       [`TagHost`, `miot.showcases.applications.TagHost.html`, null],
+      [`ThreadDiscovery`, `miot.routing.thread.ThreadDiscovery.html`, null],
       [`WristbandClient`, `miot.showcases.applications.stadium.WristbandClient.html`, null],
     ] ],
     [`Module Interfaces`, null, [
@@ -570,7 +598,9 @@ var NAVTREE =
       [`examples/mqttsn/package.ned`, `examples-mqttsn-package.ned.html`, null],
       [`examples/package.ned`, `examples-package.ned.html`, null],
       [`examples/rpl/RplNetwork.ned`, `examples-rpl-RplNetwork.ned.html`, null],
+      [`examples/schc/LiveSchcNetwork.ned`, `examples-schc-LiveSchcNetwork.ned.html`, null],
       [`examples/sixtisch/JoinNetwork.ned`, `examples-sixtisch-JoinNetwork.ned.html`, null],
+      [`examples/thread/ThreadTrio.ned`, `examples-thread-ThreadTrio.ned.html`, null],
       [`examples/wireless/ieee802154managed/ManagedPan.ned`, `examples-wireless-ieee802154managed-ManagedPan.ned.html`, null],
       [`showcases/applications/baggage/BaggageNetwork.ned`, `showcases-applications-baggage-BaggageNetwork.ned.html`, null],
       [`showcases/applications/blackout/StreetlightMonitor.ned`, `showcases-applications-blackout-StreetlightMonitor.ned.html`, null],
@@ -674,6 +704,7 @@ var NAVTREE =
       [`src/miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader.msg`, `src-miot-linklayer-lowpan-wire-Ipv6DuplicateAddressHeader.msg.html`, null],
       [`src/miot/linklayer/lowpan/wire/LowpanAddress.msg`, `src-miot-linklayer-lowpan-wire-LowpanAddress.msg.html`, null],
       [`src/miot/linklayer/lowpan/wire/LowpanAddressTagBase.msg`, `src-miot-linklayer-lowpan-wire-LowpanAddressTagBase.msg.html`, null],
+      [`src/miot/linklayer/schc/SchcExample.ned`, `src-miot-linklayer-schc-SchcExample.ned.html`, null],
       [`src/miot/miot-index.ned`, `src-miot-miot-index.ned.html`, null],
       [`src/miot/package.ned`, `src-miot-package.ned.html`, null],
       [`src/miot/physicallayer/package.ned`, `src-miot-physicallayer-package.ned.html`, null],
@@ -690,6 +721,8 @@ var NAVTREE =
       [`src/miot/routing/rpl/Rpl.ned`, `src-miot-routing-rpl-Rpl.ned.html`, null],
       [`src/miot/routing/rpl/RplHeader.msg`, `src-miot-routing-rpl-RplHeader.msg.html`, null],
       [`src/miot/routing/rpl/ScheduledPathLoss.ned`, `src-miot-routing-rpl-ScheduledPathLoss.ned.html`, null],
+      [`src/miot/routing/thread/package.ned`, `src-miot-routing-thread-package.ned.html`, null],
+      [`src/miot/routing/thread/ThreadDiscovery.ned`, `src-miot-routing-thread-ThreadDiscovery.ned.html`, null],
       [`src/miot/transportlayer/contract/dtls/package.ned`, `src-miot-transportlayer-contract-dtls-package.ned.html`, null],
       [`src/miot/transportlayer/contract/IDtls.ned`, `src-miot-transportlayer-contract-IDtls.ned.html`, null],
       [`src/miot/transportlayer/dtls/Dtls.ned`, `src-miot-transportlayer-dtls-Dtls.ned.html`, null],

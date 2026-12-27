@@ -67,7 +67,7 @@
     <span class="mdl-chip__text">compound module</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="miot.examples.ble.BleDevice-type.png" width="217" height="210" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.ble.BleDevice-type.png" width="495" height="310" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
 [from inet] ↗
 
@@ -80,7 +80,18 @@ mobility: StationaryMobility;" alt="mobility : StationaryMobility
 Mobility module for stationary nodes.
 
 Source:
-mobility: StationaryMobility;" coords="4,137,60,198">
+mobility: StationaryMobility;" coords="180,212,236,273">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyStorage.html" title="energyStorage : like IEnergyStorage
+
+IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
+
+Source:
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot;;" alt="energyStorage : like IEnergyStorage
+
+IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
+
+Source:
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot;;" coords="-18,54,82,115">
 <area shape="rect" href="miot.applications.ble.BleHost.html" title="host : BleHost
 
 A GAP policy and a single fixed ATT bearer per connection.
@@ -91,7 +102,7 @@ host: BleHost;" alt="host : BleHost
 A GAP policy and a single fixed ATT bearer per connection.
 
 Source:
-host: BleHost;" coords="173,54,213,115">
+host: BleHost;" coords="373,205,413,266">
 <area shape="rect" href="miot.linklayer.ble.BleController.html" title="controller : BleController
 
 One radio and at most one connection.
@@ -102,7 +113,7 @@ controller: BleController;" alt="controller : BleController
 One radio and at most one connection.
 
 Source:
-controller: BleController;" coords="129,83,196,144">
+controller: BleController;" coords="400,221,467,282">
 <area shape="rect" href="miot.physicallayer.wireless.ble.BleRadio.html" title="radio : BleRadio
 
 Half-duplex LE 1M packet model.
@@ -113,20 +124,21 @@ radio: BleRadio;" alt="radio : BleRadio
 Half-duplex LE 1M packet model.
 
 Source:
-radio: BleRadio;" coords="110,111,150,172">
+radio: BleRadio;" coords="453,237,493,298">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.examples.ble.BleDevice-usage.png" width="613" height="190" usemap="#miot.examples.ble.BleDevice-usage"/>
+<img src="miot.examples.ble.BleDevice-usage.png" width="758" height="190" usemap="#miot.examples.ble.BleDevice-usage"/>
 <map id="miot.examples.ble.BleDevice-usage" name="miot.examples.ble.BleDevice-usage">
-<area shape="rect" id="node1" href="miot.examples.ble.BleDevice.html" target="_parent" title="Compound Module BleDevice" alt="" coords="285,81,372,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="6,157,147,185"/>
-<area shape="rect" id="node3" href="miot.physicallayer.wireless.ble.BleRadio.html" target="_parent" title="Compound Module BleRadio" alt="" coords="171,157,251,185"/>
-<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="275,157,381,185"/>
-<area shape="rect" id="node5" href="miot.applications.ble.BleHost.html" target="_parent" title="Simple Module BleHost" alt="" coords="405,157,478,185"/>
-<area shape="rect" id="node6" href="miot.linklayer.ble.BleController.html" target="_parent" title="Simple Module BleController" alt="" coords="502,157,608,185"/>
-<area shape="rect" id="node7" href="miot.examples.ble.BleNetwork.html" target="_parent" title="Network BleNetwork" alt="" coords="280,6,377,33"/>
+<area shape="rect" id="node1" href="miot.examples.ble.BleDevice.html" target="_parent" title="Compound Module BleDevice" alt="" coords="360,81,448,109"/>
+<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
+<area shape="rect" id="node3" href="miot.linklayer.ble.BleController.html" target="_parent" title="Simple Module BleController" alt="" coords="136,157,243,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyStorage.html" target="_parent" title="Module Interface IEnergyStorage [from inet] ↗" alt="" coords="267,157,387,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="411,157,552,185"/>
+<area shape="rect" id="node6" href="miot.physicallayer.wireless.ble.BleRadio.html" target="_parent" title="Compound Module BleRadio" alt="" coords="576,157,656,185"/>
+<area shape="rect" id="node7" href="miot.applications.ble.BleHost.html" target="_parent" title="Simple Module BleHost" alt="" coords="680,157,752,185"/>
+<area shape="rect" id="node8" href="miot.examples.ble.BleNetwork.html" target="_parent" title="Network BleNetwork" alt="" coords="355,6,453,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -642,6 +654,7 @@ Unresolved types are missing from the diagram.</p>
         </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@directIn</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">energyStorage</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IEnergyStorage</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> != </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">host</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleHost</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">controller</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleController</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleRadio</span><span style="color: #1a1a1a; font-style: italic; ">;

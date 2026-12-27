@@ -1,9 +1,15 @@
 Conformance dashboard
 =====================
 
+Protocol code and a passing test are only part of a conformance argument.
+A reader must also know which requirement was selected, what the test
+actually observed and whether an independent review challenged that
+observation. This dashboard connects those pieces.
+
 Choose a protocol or search for a clause, fixture or claim. Open an entry to
 see exactly what the test observes. The figures describe the selected profiles
-in `qualification 36 <https://github.com/mgonzalezlopezudc/MIoT/tree/main/tests/reports/black-box/36>`_.
+in the latest full qualification. The `report index <https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/reports/README.md>`_
+also lists corrections and partial reruns after the audit.
 A passing simulation can still miss a defect. **Review flags** identify
 observations the independent audit challenged.
 
@@ -12,6 +18,7 @@ observations the independent audit challenged.
    <link rel="stylesheet" href="../_static/conformance.css">
    <div id="qualification">
      <noscript>Enable JavaScript to filter the evidence or use the linked CSV files below.</noscript>
+     <p id="q-snapshot"></p>
      <div class="q-stats"></div>
      <details id="q-catalogs"><summary>Coverage by protocol and edition</summary>
        <p>Each row counts selected requirements. “Clear” requires at least one linked example without a review flag. Other examples on the same row may still be challenged. Select a protocol to inspect its evidence.</p>
@@ -39,10 +46,15 @@ observations the independent audit challenged.
 How to read the evidence
 ------------------------
 
-The `requirements <https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/reports/black-box/35/requirements.csv>`_
-describe protocol decisions. For instance, an overlap check on IPv6 fragments
-cannot tell you when an incomplete datagram expires. Those two decisions have
+Each selected requirement describes a particular protocol decision.
+An overlap check on IPv6 fragments, for example, leaves open the question
+of when an incomplete datagram expires. The dashboard gives those decisions
 separate entries even though both refer to RFC 8200 section 4.5.
+
+Try searching for ``4.5``. For each relevant match, open the linked
+fixture and claim. Which one would detect an implementation that
+correctly rejects overlaps but keeps incomplete packets forever?
+Look for a check that lets time advance while a fragment is missing.
 
 A review flag concerns a test or its description. It does not by itself
 establish an implementation discrepancy. The *Profile gaps* view distinguishes
@@ -51,10 +63,11 @@ unsupported operations, exclusions and unresolved observations. The
 and the `MQTT 5 follow-up <https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/reports/black-box/35/README.md>`_
 give the failing inputs and the verified corrections.
 
-An **example** links to one or more reviewed observations. A **regression**
-guards a local behavior or a narrower result. The debug and release labels
-come from the archived native runs. The release libraries use their ordinary
-build settings and the test probes retain their assertions.
+An **example** links a requirement to one or more reviewed observations.
+A **regression** guards a local behavior or a narrower result. The debug
+and release labels identify the archived native runs. Release libraries
+use their ordinary build settings, while test probes retain assertions,
+so a release result still includes the probe's checks.
 
 Use the `standards index <https://github.com/mgonzalezlopezudc/MIoT/tree/main/doc/project/evidence/conformance>`_
 to investigate additional clauses. Its locations are candidates for review.
