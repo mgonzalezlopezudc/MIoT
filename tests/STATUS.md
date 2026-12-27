@@ -1,5 +1,8 @@
 # MIoT test status
 
+See the [live standards table](STANDARDS.md) for reviewed examples,
+remaining gaps and changes since the historical reviews.
+
 **Eight new standards fixtures passed in debug and release.**
 [Review 29](reports/black-box/29/README.md) covers MQTT 3.1.1 and 5.0,
 CoAP, DTLS, IPv6 over 6LoWPAN, IEEE 802.15.4, Bluetooth LE and LoRaWAN.
@@ -167,16 +170,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **462**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
+Files with a [per-file review](quality/reviews.csv) · **465**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 254 | 354 |
-| Regression | 511 | 647 |
+| Regression | 514 | 650 |
 | Mixed | 71 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **836** | **1001** |
+| **Total** | **839** | **1004** |
 
 ## Open claims
 
@@ -217,8 +220,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 29 | 15 | 13 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
-| [`tests/quality`](#testsquality) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests/runner`](#testsrunner) | 4 | 0 | 4 | 0 | 0 | 0 |
+| [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
+| [`tests/runner`](#testsrunner) | 5 | 0 | 5 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/unit`](#testsunit) | 62 | 32 | 27 | 3 | 0 | 0 |
@@ -1135,7 +1138,9 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The review inventory includes the classifier, the live requirement register and the five listed gallery inputs when present. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The consolidated register retains the historical requirement IDs and links new direct examples to reviewed supported claims. |
 
 ### `tests/runner`
 
@@ -1145,6 +1150,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check_runs.py](runner/check_runs.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Explicit ranges and protocol verdicts require ordered, contiguous run starts and the expected completion count in each successful run. |
 | [test_quality.py](runner/test_quality.py) | gpt-6.2-sol | Regression | 0 | 8 | 0 | Discovery includes tracked and untracked tests and C++ helpers. |
 | [test_runs.py](runner/test_runs.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Synthetic protocol transcripts distinguish missing, repeated, out-of-order and conflicting results from complete runs. |
+| [test_standards.py](runner/test_standards.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Synthetic mutations exercise the standards gate and distinguish a related claim from a direct example. |
 
 ### `tests/serializer`
 

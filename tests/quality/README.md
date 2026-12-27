@@ -105,6 +105,35 @@ show how to distinguish a supported example from a related observation.
 The reports are historical snapshots. When updating the register, review
 the final claims for the whole file even if a report discusses the example.
 
+## Keep requirement links current
+
+Use [the live standards table](../STANDARDS.md) to find a clause and
+[requirements.csv](requirements.csv) to see every link. A direct example
+requires a supported claim that observes the rule under the stated
+conditions. A related claim can point to a fixture worth extending.
+A model document naming a test is a lead until the assertion is verified.
+
+1. Review the fixture and its claims first. Update its review record.
+2. Run `python3 tests/quality/check_standards.py`. Each direct mapping binds
+   the sorted claim IDs, paths and approved file fingerprints. A reviewed
+   change to a file can therefore affect several rows. Confirm the scope
+   of each affected link, including unchanged claims in a revised file.
+3. Edit the register. Use space-separated IDs. If direct evidence no longer
+   holds, remove that link, record any remaining lead under `related` and
+   change the scope and basis when the last example is lost. For a reviewed
+   direct link, record the digest printed by the checker. A gap uses an
+   empty digest. The checker never writes approvals or evidence digests.
+4. Obtain an independent review of the final register and its claim. Run
+   `python3 tests/quality/check_standards.py --write`, regenerate the
+   status report, then run `make check-python`. Include both generated
+   reports with the register and approvals.
+
+The checker compares the current set with the latest historical row for
+each identifier in the numbered review snapshots. Historical tables
+preserve what was known at the time. A gap can be honest and useful.
+Deleting the identifier, pointing to an unknown claim or counting a
+regression as direct evidence fails validation.
+
 ## What the checker finds
 
 Under `tests/`, `examples/`, `showcases/` and `python/`, the checker finds
