@@ -22,6 +22,7 @@ auto ticket=id; ticket.sessionId.clear(); ticket.ticket={3,4}; ticket.earlyDataB
 DTLS_TEST_CHECK(store.insert(ticket,0));
 DTLS_TEST_CHECK(!store.find({3,4},true,0));
 DTLS_TEST_CHECK(store.find({3,4},true,0,0xfefd));
+DTLS_TEST_CHECK(!store.find({3,4},false,0,0xfefd));
 DTLS_TEST_CHECK(!store.consumeEarly({3,4},{7},1,0));
 auto modern=ticket; modern.version=0xfefc; modern.cipherSuite=0x1301;
 DTLS_TEST_CHECK(store.insert(modern,0));

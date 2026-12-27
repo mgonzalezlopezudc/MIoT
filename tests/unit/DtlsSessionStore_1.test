@@ -65,7 +65,9 @@ DTLS_TEST_CHECK(!store.consumeEarly({5}, random, 7, 1));
 DTLS_TEST_CHECK(store.find({5}, true, 1)->earlyConsumed);
 DTLS_TEST_CHECK(!store.insert(early, 1)); // duplicate issuance cannot restore admission
 DTLS_TEST_CHECK(!store.consumeEarly({5}, random, 8, 1));
-DTLS_TEST_CHECK(!store.consumeEarly({5}, random, 7, 10)); // exact expiry
+random[0] = 0x11;
+DTLS_TEST_CHECK(store.consumeEarly({5}, random, 7, 9));
+DTLS_TEST_CHECK(!store.consumeEarly({5}, random, 7, 10)); // same owning attempt at exact expiry
 store.configure(1);
 DTLS_TEST_CHECK(store.insert(early, 0));
 DTLS_TEST_CHECK(store.consumeEarly({5}, random, 7, 0));

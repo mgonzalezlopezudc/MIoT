@@ -30,7 +30,15 @@ data->setPayloadArraySize(123);
 bool rejected = false;
 try { Codec::encode(*data); } catch (const cRuntimeError&) { rejected = true; }
 ASSERT(rejected);
-auto oversized = std::vector<uint8_t>(128, 0);
+// Short-address DATA, PAN 0x1234, source 1 and destination 2.
+// Both literal FCS values use the reflected polynomial 0x8408 and seed 0.
+std::vector<uint8_t> maximum = {0x41, 0x88, 7, 0x34, 0x12, 2, 0, 1, 0};
+maximum.resize(125, 0x5a);
+auto oversized = maximum;
+maximum.insert(maximum.end(), {0xeb, 0x33});
+oversized.insert(oversized.end(), {0x5a, 0x31, 0xa4});
+auto accepted = Codec::decode(maximum);
+ASSERT(accepted->getDecodeStatus() == Codec::OK && accepted->getFcsValid());
 ASSERT(Codec::decode(oversized)->getDecodeStatus() == Codec::MALFORMED);
 std::cout << "Independent FCS vectors, forensic preservation and selected PSDU bounds verified.\n";
 

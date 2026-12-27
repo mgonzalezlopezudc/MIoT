@@ -75,6 +75,7 @@ The running total uses the last available row for each requirement through that 
 | [35](reports/black-box/35/requirements.csv) | 572 | 597 |
 | [37](reports/black-box/37/requirements.csv) | 572 | 597 |
 | [39](reports/black-box/39/requirements.csv) | 572 | 597 |
+| [41](reports/black-box/41/requirements.csv) | 572 | 597 |
 | Current | 572 | 597 |
 
 **Gained since the last snapshot** — none.

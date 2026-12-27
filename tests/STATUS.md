@@ -1,8 +1,11 @@
 # MIoT test status
 
+[Review 41](reports/black-box/41/README.md) covers six unit test findings.
+All six fixtures passed both builds, leaving 92 priority-four findings.
+
 [Review 40](reports/black-box/40/README.md) addresses 20 more regression
 findings across 17 native fixtures and two scenario checkers. All passed
-both builds. There are 98 priority-four findings left.
+both builds. At that point 98 priority-four findings remained.
 
 [Review 39](reports/black-box/39/README.md) addresses 29 findings,
 including all remaining priority-two and priority-three cases. All 29
@@ -215,7 +218,7 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **569**. Files matching the [initial batch audit](quality/baseline.sha256) · **342**.
+Files with a [per-file review](quality/reviews.csv) · **574**. Files matching the [initial batch audit](quality/baseline.sha256) · **337**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
@@ -1337,14 +1340,14 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Dtls12CidSerializer_1.test](unit/Dtls12CidSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested CID sizes, serialization places the 48-bit sequence number before the CID and the CID before the length; parsing recovers the sequence number, CID size and length. |
 | [Dtls12HandshakeSerializer_1.test](unit/Dtls12HandshakeSerializer_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In PSK ClientKeyExchange, an empty identity vector is encoded as 00 00. The body 00 01 is truncated because its length declares one identity byte. |
 | [Dtls12RecordSerializer_1.test](unit/Dtls12RecordSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy record and nonce encodings preserve wide fields. |
-| [Dtls12SessionStore_1.test](unit/Dtls12SessionStore_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy session IDs and tickets remain scoped by version and role. |
+| [Dtls12SessionStore_1.test](unit/Dtls12SessionStore_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Legacy session IDs and tickets remain scoped by version and role. |
 | [DtlsConnectionIdUpdateSerializer_1.test](unit/DtlsConnectionIdUpdateSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The tested NewConnectionId and RequestConnectionId bodies use the RFC 9147 Section 9 vector and field framing. |
 | [DtlsHandshakeFlight_1.test](unit/DtlsHandshakeFlight_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the flight unit, an ACK can cover previously handed-off handshake bytes after the sender divides the range into smaller fragments. |
 | [DtlsHandshakeReassembly_1.test](unit/DtlsHandshakeReassembly_1.test) | Baseline | Regression | 0 | 1 | 0 | Overlapping fragments reserve bounded space and reject conflicts atomically. |
 | [DtlsHeartbeatSerializer_1.test](unit/DtlsHeartbeatSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested heartbeat vector, decoding uses the declared payload length to separate two payload bytes from 16 padding bytes. |
 | [DtlsRecordSerializer_1.test](unit/DtlsRecordSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | Selected plaintext and unified header fields serialize in the RFC 9147 record formats. |
 | [DtlsRecordState_1.test](unit/DtlsRecordState_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Direct record-state checks observe the recommended nearest-next reconstruction in the tested 8-bit and 16-bit rollover cases. The sampled sliding-window checks admit an unseen in-window value and reject repeated or too-old values. |
-| [DtlsSessionStore_1.test](unit/DtlsSessionStore_1.test) | Baseline | Regression | 0 | 1 | 0 | Ticket lookup and early admission remain bounded by identity, role and expiry. |
+| [DtlsSessionStore_1.test](unit/DtlsSessionStore_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Client ticket lookup and selection filter the tested role and peer context. Server early admission permits the owning attempt and rejects changed ownership and exact expiry. |
 | [DtlsTicketSelection_1.test](unit/DtlsTicketSelection_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | An empty key-share offer still requires a retry on each certificate fallback. |
 | [Ieee802154Address_1.test](unit/Ieee802154Address_1.test) | Baseline | Regression | 0 | 1 | 0 | Parsing, comparison and hashing distinguish missing, short and full extended identities. |
 | [Ieee802154Beacons_1.test](unit/Ieee802154Beacons_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Legacy beacon content uses the specified octet layout in the tested packed Superframe Specification, GTS Info and Pending Address examples. |
@@ -1357,11 +1360,11 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154FrameLayout_1.test](unit/Ieee802154FrameLayout_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested version-2 addressing and compression combinations, layout and decoded field presence match Table 7-2, and sequence presence matches the suppression flag. |
 | [Ieee802154FrameWire_1.test](unit/Ieee802154FrameWire_1.test) | gpt-6.1-terra | Mixed | 1 | 1 | 0 | With legacy version 0 or 1 and the specified compression bit, the serialized header includes only the addressed PAN for one address, both PANs when different and only the destination PAN when equal. |
 | [Ieee802154GtsState_1.test](unit/Ieee802154GtsState_1.test) | Baseline | Regression | 0 | 1 | 0 | Grants and advertisements share seven reservations but age separately. |
-| [Ieee802154GtsWire_1.test](unit/Ieee802154GtsWire_1.test) | Baseline | Regression | 0 | 1 | 0 | Request flags survive reserved-bit injection and descriptor overflow is atomic. |
+| [Ieee802154GtsWire_1.test](unit/Ieee802154GtsWire_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Request flags survive reserved-bit injection and descriptor overflow is atomic. |
 | [Ieee802154InformationElements_1.test](unit/Ieee802154InformationElements_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | For the tested version 2 frames, the parser reports bounded regions and the codec preserves the secured frame bytes on re-encode. |
 | [Ieee802154MacPib_1.test](unit/Ieee802154MacPib_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The MAC PIB rejects a minimum backoff exponent of 9 with the maximum set to 8 and preserves the 56 sampled values. Retaining reset preserves the sampled values, and default reset restores them to the values of a fresh PIB with matching identity, sequence input and CCA duration. |
 | [Ieee802154NestedElements_1.test](unit/Ieee802154NestedElements_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The selected short and long Nested IE encodings use the specified descriptor fields and lengths within an MLME IE. |
-| [Ieee802154PendingTransactions_1.test](unit/Ieee802154PendingTransactions_1.test) | Baseline | Regression | 0 | 1 | 0 | Polling selects a stable FIFO entry per PAN and address and hides it exactly at expiry. |
+| [Ieee802154PendingTransactions_1.test](unit/Ieee802154PendingTransactions_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Repeated store lookups select the same FIFO entry per PAN and address and exclude it at its expiry time. |
 | [Ieee802154SuperframeTiming_1.test](unit/Ieee802154SuperframeTiming_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested conventional orders, geometry returns the specified beacon, active and slot durations in symbols; BO 15 ignores SO and SO 15 has no active duration. A selected 24-bit timestamp conversion wraps at 2^24 16-microsecond periods. |
 | [Ieee802154UnsecuredData.test](unit/Ieee802154UnsecuredData.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | An unsecured short-address data header encodes a clear Security Enabled bit with no auxiliary header. Frame Pending occupies bit four. |
 | [Ipv6NdRegistrationWire.test](unit/Ipv6NdRegistrationWire.test) | Baseline | Regression | 0 | 1 | 0 | DAR and DAC vectors retain ownership fields. Raw ND options survive rewriting. |
@@ -1401,7 +1404,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [SixTischProfile.test](unit/SixTischProfile.test) | gpt-6.2-sol | Supported | 12 | 0 | 0 | A 6P responder returns a version-zero error Response to an unsupported version Request. |
 | [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Certificate selection honors local preference order among compatible offered choices. |
 | [TlsHandshakeSerializer_1.test](unit/TlsHandshakeSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | TLS and DTLS bodies preserve different cookie framing and selected lengths. |
-| [TlsNewSessionTicket_1.test](unit/TlsNewSessionTicket_1.test) | Baseline | Regression | 0 | 1 | 0 | Session ticket serialization preserves fields and rejects truncation. |
+| [TlsNewSessionTicket_1.test](unit/TlsNewSessionTicket_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Session ticket serialization preserves fields and rejects truncation. |
 | [TschProfile.test](unit/TschProfile.test) | gpt-6.2-sol | Supported | 7 | 0 | 0 | The three-slot transmit link recurs at ASNs 4 and 7 when the five-slot link is inactive. |
 
 ### `tests/validation/ieee802154`

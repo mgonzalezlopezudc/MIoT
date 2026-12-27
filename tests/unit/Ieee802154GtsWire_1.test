@@ -36,9 +36,13 @@ auto parsed = std::get<Ieee802154BeaconCodec::Content>(Ieee802154BeaconCodec::de
 auto descriptors = parsed.getGtsDescriptors();
 ASSERT(descriptors.size() == 2 && descriptors[1].shortAddress == 0xabcd && descriptors[1].start == 1 && descriptors[1].length == 15 && descriptors[1].direction == D::DEVICE_RECEIVE);
 std::vector<Ieee802154GtsDescriptor> maximum(7,{1,1,1,D::DEVICE_TRANSMIT});
+maximum[3] = {0x5678,2,4,D::DEVICE_RECEIVE};
 content.setGtsDescriptors(maximum);
 ASSERT(content.getGtsDescriptors().size() == 7);
+const auto savedDescriptors = content.gtsDescriptors;
+const auto savedDirections = content.gtsDirections;
 maximum.push_back({2,1,1,D::DEVICE_RECEIVE});
 bool rejected = false;
 try { content.setGtsDescriptors(maximum); } catch (const cRuntimeError&) { rejected = true; }
 ASSERT(rejected && content.getGtsDescriptors().size() == 7);
+ASSERT(content.gtsDescriptors == savedDescriptors && content.gtsDirections == savedDirections);

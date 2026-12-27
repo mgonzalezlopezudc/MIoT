@@ -32,9 +32,11 @@ Packet input("input", makeShared<BytesChunk>(bytes));
 auto decoded = input.popAtFront<TlsNewSessionTicket>(B(bytes.size()));
 DTLS_TEST_CHECK(decoded->getTicketLifetime() == 0x01020304);
 DTLS_TEST_CHECK(decoded->getTicketAgeAdd() == 0xa1a2a3a4);
-DTLS_TEST_CHECK(decoded->getTicketNonce(0) == 0x55);
-DTLS_TEST_CHECK(decoded->getTicketArraySize() == 2 && decoded->getTicket(1) == 0x77);
+DTLS_TEST_CHECK(decoded->getTicketNonceArraySize() == 1 && decoded->getTicketNonce(0) == 0x55);
+DTLS_TEST_CHECK(decoded->getTicketArraySize() == 2 && decoded->getTicket(0) == 0x66 && decoded->getTicket(1) == 0x77);
 DTLS_TEST_CHECK(decoded->getExtensionsArraySize() == 4);
+for (size_t i = 0; i < 4; ++i)
+    DTLS_TEST_CHECK(decoded->getExtensions(i) == bytes.at(16 + i));
 for (size_t size = 0; size < bytes.size(); ++size) {
     Packet shortInput("short", makeShared<BytesChunk>(std::vector<uint8_t>(bytes.begin(), bytes.begin() + size)));
     bool rejected = false;

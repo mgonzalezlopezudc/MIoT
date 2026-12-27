@@ -52,6 +52,18 @@ ASSERT(store.insert({5, 0x1234, a, frame, at(50)}));
 auto cleared = store.clear();
 ASSERT(cleared.size() == 3 && cleared[0].token == 2 && cleared[2].token == 5);
 ASSERT(store.size() == 0 && store.clear().empty());
+// The second transaction has a smaller token and an earlier deadline.
+Store fifo(2);
+auto later = makeShared<Ieee802154Frame>();
+later->setDsn(17);
+Ieee802154FrameCodec::finalize(*later);
+ASSERT(fifo.insert({8, 0x1234, a, frame, at(40)}));
+ASSERT(fifo.insert({7, 0x1234, a, later, at(10)}));
+auto first = fifo.first(0x1234, a, at(1));
+ASSERT(first && first->token == 8 && first->frame->getDsn() == 255);
+ASSERT(fifo.remove(8));
+auto next = fifo.first(0x1234, a, at(1));
+ASSERT(next && next->token == 7 && next->frame->getDsn() == 17);
 Store addressStore(12);
 for (int i = 0; i < 8; i++)
     ASSERT(addressStore.insert({uint64_t(i+1),0x1234,Address::fromExtended(0x0200000000000000ULL+i),frame,at(10)}));
