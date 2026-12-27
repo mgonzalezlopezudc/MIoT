@@ -10,11 +10,12 @@ sensor and a gateway agree on header fields in advance. The sender
 transmits a rule identifier and the bits that still vary, called the
 **residue**. The receiver reconstructs the packet from its own copy of
 the rules. This plan targets a single Class A device and unicast
-traffic first. The [first SCHC example](../../../examples/schc/README.md) now
-compresses and reconstructs serialized IPv6/UDP datagrams over the
-[LoRaWAN model](../../../examples/lorawan/README.md). It implements a
-fixed uplink rule and fallback. The general rule engine, live IP
-interfaces, downlinks and fragmentation remain proposed.
+traffic first. The [S1 and S2 examples](../../../examples/schc/README.md)
+now use a configurable subset of the descriptor operations with
+serialized packets and [live INET sockets](../../../examples/schc/README.md#live-ipv6-endpoints).
+The [environmental sensor](../../../showcases/lorawan/environment/README.md)
+compares the same reading with native and uncompressed baselines.
+Live downlinks, fragmentation and CoAP compression remain proposed.
 
 ## Work through the first uplink
 
@@ -82,8 +83,8 @@ Use the reverse radio path only when an uplink opens a receive window.
 | Boundary | Proposed change |
 | --- | --- |
 | [Device and server](../../../src/miot/applications/lorawan/LoRaNodes.ned) | Add an IPv6-capable device variant and a server-side point-to-point SCHC interface. Keep the existing non-IP device and the UDP/IPv4 gateway backhaul. Use configured addresses and routes on the virtual link. Exclude Ethernet framing, neighbor discovery and unrelated IPv6 control traffic from this initial link. |
-| [PortData](../../../src/miot/linklayer/lorawan/PortData.h) | The existing message carries a port, bytes, confirmation flag and counter. Introduce a server-side envelope with device identity and session generation. Never infer identity from the port or a counter shared by many devices. |
-| [ClassAMac](../../../src/miot/linklayer/lorawan/ClassAMac.cc) | Expose the available application length after rate selection and MAC options. Recheck it at transmission. Offer an opt-in admission and completion interface for SCHC, including a way to defer when no tile fits. Preserve the native oversize and queue behavior. |
+| [PortData](../../../src/miot/linklayer/lorawan/PortData.h) | Requests now support an optional ID and MAC result alongside the port, bytes, confirmation flag and counter. Introduce a server-side envelope with device identity and session generation. Never infer identity from the port or a counter shared by many devices. |
+| [ClassAMac](../../../src/miot/linklayer/lorawan/ClassAMac.cc) | The MAC now checks the current budget after rate selection and options and reports size rejection or completion on request. Add tile deferral when no tile fits. Preserve the native oversize and queue behavior. |
 | [NetworkServer](../../../src/miot/applications/lorawan/NetworkServer.cc) | Add an application return path and per-device downlink queue. The current server schedules a configured reply in the same event that sends the uplink to its sink. An application handling that message later cannot influence the decision already made. |
 
 ## Implementation sequence
@@ -120,8 +121,8 @@ reconstructed field.
 
 ### S2. Deliver a UDP datagram in one uplink
 
-Extend [the serialized example](../../../examples/schc/omnetpp.ini)
-with live IP endpoints. Set `udp.checksumMode = "computed"` at both IP endpoints.
+Use `LiveUdp` and `LiveNoMatch` in the [example configurations](../../../examples/schc/omnetpp.ini)
+for the socket versions of `Udp` and `NoMatch` below. Set `udp.checksumMode = "computed"` at both IP endpoints.
 [INET's UDP serializer](https://github.com/inet-framework/inet/blob/v4.8.0/src/inet/transportlayer/udp/UdpHeaderSerializer.cc)
 rejects the default declared mode and decodes zero as a disabled
 checksum. Reject zero in this IPv6 profile and exercise a nonzero

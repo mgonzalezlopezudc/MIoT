@@ -1,0 +1,14 @@
+30 version 4 1 up 60 equal not-sent
+30 traffic-class 8 1 up 00 equal not-sent
+30 flow-label 20 1 up 000000 equal not-sent
+30 ipv6-length 16 1 up - ignore compute-length
+30 next-header 8 1 up 11 equal not-sent
+30 hop-limit 8 1 up 40 equal not-sent
+30 device-prefix 64 1 up 20010db800010000 equal not-sent
+30 device-iid 64 1 up 0000000000000001 equal not-sent
+30 application-prefix 64 1 up 20010db800010000 equal not-sent
+30 application-iid 64 1 up 0000000000000002 equal not-sent
+30 device-port 16 1 up f0b2 equal not-sent
+30 application-port 16 1 up f0b1 equal not-sent
+30 udp-length 16 1 up - ignore compute-length
+30 checksum 16 1 up - ignore value-sent

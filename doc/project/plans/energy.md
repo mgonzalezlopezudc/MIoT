@@ -70,6 +70,12 @@ retries, drops and schedule decisions in matched runs.
 
 ## E2. Attach a power profile to each radio
 
+The [sourced radio examples](../../../examples/energy/README.md#sourced-radio-profiles-e2)
+cover the first three rows below. The [environmental sensor](../../../showcases/lorawan/environment/README.md)
+uses the same Class A profile with three packet representations.
+These cases use constant electrical power per state. Retuning gaps
+and changes in radio settings still need separate calibration.
+
 ```mermaid
 flowchart TD
     Radio[Radio mode and signal state] --> Consumer[Electrical power in W]
