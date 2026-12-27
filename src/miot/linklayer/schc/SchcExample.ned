@@ -9,6 +9,9 @@ simple SchcSensor like ILoRaSensor
         @class(schc::SchcSensor);
         double startTime @unit(s) = default(1s);
         string datagram;
+        string nextDatagram = default("");
+        double interval @unit(s) = default(8s);
+        string rules = default("");
     gates:
         input in;
         output out;
@@ -18,6 +21,7 @@ simple SchcSink like ILoRaSink
     parameters:
         @class(schc::SchcSink);
         string expected;
+        string rules = default("");
     gates:
         input in;
 }

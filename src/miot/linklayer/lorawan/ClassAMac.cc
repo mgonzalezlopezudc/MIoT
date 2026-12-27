@@ -16,6 +16,8 @@ class ClassAMac : public cSimpleModule, public cListener {
         int port;
         Bytes bytes;
         bool confirmed;
+        bool requestStatus;
+        uint64_t requestId;
     };
 
     std::deque<Request> queue;
@@ -27,7 +29,7 @@ class ClassAMac : public cSimpleModule, public cListener {
     bool joined = false, ackPending = false, adr = false;
     Bytes persistent, answers, wire;
     Frame current;
-    int attempt = 0, limit = 1, channel = -1, window = 0, txRate = 0, rxDelay = 0;
+    int attempt = 0, limit = 1, channel = -1, window = 0, txRate = 0, rxDelay = 0, currentBudget = 0;
     simtime_t txEnd, rxStart, onTime, aggregateFree, retryFree, backoffFree;
     std::array<simtime_t, 3> bandFree{};
     int attempts = 0, joins = 0, accepted = 0, rejected = 0, acks = 0, rx1 = 0, rx2 = 0, empty = 0, oversized = 0, exhausted = 0,
@@ -122,13 +124,21 @@ class ClassAMac : public cSimpleModule, public cListener {
             current = Frame{};
             current.options = persistent;
             current.options.insert(current.options.end(), answers.begin(), answers.end());
-            if (current.options.size() > 15 ||
-                request.bytes.size() > size_t(Settings::applicationLimit(proposed.rate, current.options.size()))) {
+            // ADR and pending MAC answers may change while this request waits.
+            // Compute the budget for this transmission, not at enqueue time.
+            int budget = current.options.size() <= 15 ? Settings::applicationLimit(proposed.rate, current.options.size()) : -1;
+            EV_INFO << "Uplink application budget=" << budget << " rate=" << proposed.rate
+                    << " optionBytes=" << current.options.size() << " requested=" << request.bytes.size() << endl;
+            if (budget < 0 || request.bytes.size() > size_t(budget)) {
+                EV_WARN << "Uplink application payload exceeds current MAC budget" << endl;
                 ++oversized;
+                if (request.requestStatus)
+                    send(new PortDataResult(request.requestId, true, budget, 0), "appOut");
                 queue.pop_front();
                 requestSend();
                 return;
             }
+            currentBudget = budget;
             settings = proposed;
             current.address = address;
             current.counter = nextUp++;
@@ -224,6 +234,8 @@ class ClassAMac : public cSimpleModule, public cListener {
             EV_INFO << "Retry earliest=" << retryFree << endl;
         }
         if (attempt && (attempt >= limit || (current.confirmed ? ack : valid))) {
+            if (queue.front().requestStatus)
+                send(new PortDataResult(queue.front().requestId, false, currentBudget, current.counter), "appOut");
             queue.pop_front();
             attempt = 0;
         }
@@ -307,7 +319,7 @@ class ClassAMac : public cSimpleModule, public cListener {
             if (request->port < 1 || request->port > 223 || request->bytes.empty() ||
                 queue.size() >= size_t(par("queueCapacity").intValue()))
                 throw cRuntimeError("Invalid LoRaWAN request or queue full");
-            queue.push_back({request->port, request->bytes, request->confirmed});
+            queue.push_back({request->port, request->bytes, request->confirmed, request->requestStatus, request->requestId});
             delete request;
             requestSend();
         } else
