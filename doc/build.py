@@ -11,8 +11,9 @@ import tempfile
 from sphinx.cmd.build import main as sphinx_main
 
 if __package__:
-    from . import ned_layout
+    from . import conformance, ned_layout
 else:
+    import conformance
     import ned_layout
 
 DOC = Path(__file__).resolve().parent
@@ -45,6 +46,7 @@ def stage_manual(source):
         shutil.copytree(DOC / "src" / guide, source / guide)
         for figure in (DOC / "src" / guide / "figures").rglob("*.svg"):
             (source / figure.relative_to(DOC / "src")).write_text(embed_icons(figure))
+    conformance.render(source / "developers-guide/qualification.html")
     # Keep downloads in sync with the inputs the launcher actually reads.
     for folder in ("examples", "showcases"):
         shutil.copytree(ROOT / folder, source / folder,

@@ -6,8 +6,9 @@ import collections
 import csv
 import hashlib
 import re
-from pathlib import Path
 from itertools import islice
+from pathlib import Path
+
 from bs4 import BeautifulSoup
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -117,7 +118,8 @@ def bluetooth(text):
             yield n[1], 0, normalize(item.get_text(" "))
 
 
-def owner(profile, n):
+def owner(profile, ed, n):
+    """Choose a starting point for inspection, including unsupported operations."""
     path = {
         "CoAP": "applications/coap",
         "MQTT-SN": "applications/mqttsn",
@@ -137,12 +139,60 @@ def owner(profile, n):
     }[profile]
     if profile == "IEEE 802.15.4" and int(n.split(".")[0]) >= 11:
         path = "physicallayer/wireless/ieee802154"
+    section = n.split(".")[0]
+    by_edition = {
+        "RFC 7641": "CoapObservation",
+        "RFC 7959": "CoapBlockwiseTransfer",
+        "RFC 7252": "CoapHeaderSerializer" if section == "3" else "CoapEndpointBase",
+        "RFC 6520": "DtlsHeartbeat",
+        "RFC 8899": "DtlsPathMtu",
+        "RFC 9146": "DtlsConnectionIds",
+        "RFC 6347": "Dtls12Record"
+        if section == "4" and n.startswith("4.1")
+        else "Dtls12Handshake",
+        "RFC 6282": "LowpanUdpNhcCodec" if n.startswith("4.3") else "LowpanIphcCodec",
+        "RFC 8025": "LowpanDispatchPrefix",
+        "RFC 8505": "LowpanRegistrationAuthority",
+        "RFC 8931": "LowpanSelectiveRecovery",
+        "RFC 6550": "RplMessage" if section == "6" else "Rpl",
+        "RFC 6553": "RplData",
+        "RFC 6554": "RplData",
+        "RFC 9008": "RplData",
+        "RFC 8428": "Senml",
+        "RFC 8949": "Senml",
+        "Core 5.4 Vol 3 A": "BleHost",
+        "Core 5.4 Vol 3 C": "BleHost",
+        "Core 5.4 Vol 3 F": "BleAtt",
+        "Core 5.4 Vol 3 G": "BleGatt",
+        "Core 5.4 Vol 6 B": "BlePacket"
+        if section in ("2", "3")
+        else "BleConnection"
+        if n.startswith("4.5")
+        else "BleController",
+        "TS001-1.0.4": "LoRaWan" if section in ("1", "4", "5", "6") else "ClassAMac",
+        "MQTT-SN 1.2": "MqttSnPacketSerializer" if section == "5" else "MqttSnGateway",
+        "OMA Core 1.2.2": "LwM2mObjects"
+        if section in ("7", "8")
+        else "LwM2mLifecycle"
+        if n.startswith("6.2")
+        else "LwM2mEndpoint",
+        "OMA Transport 1.2.2": "LwM2mEndpoint",
+    }
+    if ed in by_edition:
+        return f"{path}/{by_edition[ed]}.cc"
+    if profile == "6TiSCH":
+        return path + "/SixTop.cc"
+    if profile in ("TSCH", "IPv6"):
+        return path + ".cc"
     return path
 
 
 def classify(profile, ed, n, line):
     major = int(n.split(".")[0])
-    starts = lambda *s: any(n == a or n.startswith(a + ".") for a in s)
+
+    def starts(*prefixes):
+        return any(n == a or n.startswith(a + ".") for a in prefixes)
+
     if profile == "IEEE 802.15.4":
         if major >= 14:
             return "outside", "PHY other than the selected O-QPSK PHY"
@@ -176,27 +226,79 @@ def classify(profile, ed, n, line):
         if starts("4.3.3", "4.4"):
             return "partial", "Simulated payload and integrity processing"
     if profile == "BLE LL":
+        if starts(
+            "2.3.4", "2.3.2.3", "2.3.3.2", "4.4.5", "4.4.6", "4.4.2.12", "5.1.13"
+        ) or re.match(r"^2\.3\.1\.(?:[5-9]|10)(?:$|\.)", n):
+            return (
+                "outside",
+                "Extended or periodic advertising and synchronization excluded",
+            )
+        if starts("5.1.3", "5.1.10", "5.1.15", "5.1.16", "5.4"):
+            return (
+                "outside",
+                "Encryption, PHY updates and isochronous procedures excluded",
+            )
         if starts("2.2", "2.5", "2.6", "3.3", "4.7", "5.6", "6", "7"):
-            return "outside", "LE 1M advertising and ACL with public addresses"
+            return (
+                "outside",
+                "Legacy LE 1M advertising and ACL without address resolution",
+            )
         if starts("5"):
             return "conditional", "Selected link control procedures only"
     if profile == "BLE host":
+        if (
+            ed.endswith("3 C")
+            and major in range(4, 9)
+            or ed.endswith("3 G")
+            and major == 9
+        ):
+            return "outside", "BR/EDR and SDP procedures excluded from the LE profile"
+        if ed.endswith("3 A") and (major >= 4 or starts("3.2", "3.3", "3.4")):
+            return "outside", "Only the fixed ATT channel over Basic L2CAP is selected"
+        if (
+            ed.endswith("3 C")
+            and major == 10
+            or ed.endswith("3 F")
+            and major == 4
+            or ed.endswith("3 G")
+            and major == 8
+        ):
+            return (
+                "partial",
+                "Check access restrictions without inferring pairing or encryption support",
+            )
         return (
             "conditional",
             "Fixed ATT bearer and selected GATT client and server procedures",
         )
-    if ed == "OMA Transport 1.2.2":
-        if major in (7, 8) or starts(
-            "5.3", "5.4", "6.6", "6.8.2", "6.8.3", "6.8.4", "6.8.5", "6.8.6"
-        ):
-            return "outside", "LwM2M uses CoAP over UDP with optional simulated DTLS"
+    if ed == "OMA Core 1.2.2":
+        if starts("7.5.3", "7.5.4", "7.5.5", "7.5.6"):
+            return (
+                "outside",
+                "Plain text, opaque, link format and SenML CBOR subset only",
+            )
+        if starts("6.3.8", "6.3.9", "6.4.4", "6.4.5"):
+            return (
+                "outside",
+                "Composite operations excluded from selected object methods",
+            )
+        if starts("6.1", "8"):
+            return (
+                "conditional",
+                "Check bootstrap or access rights for the configured server identity",
+            )
+    if ed == "OMA Transport 1.2.2" and (
+        major in (7, 8)
+        or starts("5.3", "5.4", "6.6", "6.8.2", "6.8.3", "6.8.4", "6.8.5", "6.8.6")
+    ):
+        return "outside", "LwM2M uses CoAP over UDP with optional simulated DTLS"
     if profile == "MQTT-SN" and starts("7.4"):
         return "outside", "No ZigBee binding"
 
     if profile in ("TLS", "DTLS", "CoJP") and re.search(
         r"key derivation|cipher|encrypt|signature|secret|certificate|AEAD|integrity|decrypt|HMAC|OSCORE",
         line,
-        re.I,
+        re.IGNORECASE,
     ):
         return (
             "partial",
@@ -220,7 +322,19 @@ def classify(profile, ed, n, line):
         return "conditional", "Selected 6P and MSF scheduling functions"
     if profile == "CoJP":
         return "partial", "Enrollment messages with simulated security"
-    return "candidate", "Confirm role, trigger and negotiated options"
+    conditions = {
+        "6LoWPAN": "Check compression context, forwarding and registration roles",
+        "RPL": "Single-root unsecured unicast. Check the selected downward mode and objective function",
+        "BLE LL": "Check advertising or ACL role and the negotiated LE 1M feature set",
+        "TSCH": "Check slotframe, link options, synchronization and time source",
+        "IEEE 802.15.4": "Check device capability, coordinator role and selected frame version",
+        "CoAP": "Check the UDP endpoint role, message type and enabled options",
+        "LwM2M": "Check client or server role, exposed object and content format",
+        "DTLS": "Check protocol version, endpoint role and negotiated extensions",
+        "LoRaWAN": "Class A, EU868. Check direction, activation method and command",
+        "MQTT-SN": "Check gateway role, session state, QoS and topic form",
+    }
+    return "candidate", conditions[profile]
 
 
 groups = {
@@ -312,7 +426,20 @@ dest = root / "locations.csv"
 with dest.open("w") as stream:
     w = csv.writer(stream, lineterminator="\n")
     w.writerow(
-        "profile edition clause ordinal force owner scope boundary line block_sha256 clause_leads work".split()
+        [
+            "profile",
+            "edition",
+            "clause",
+            "ordinal",
+            "force",
+            "owner",
+            "scope",
+            "boundary",
+            "line",
+            "block_sha256",
+            "clause_leads",
+            "work",
+        ]
     )
     for prof, ed, path, reader in refs:
         doc = load(path, ed)
@@ -325,7 +452,7 @@ with dest.open("w") as stream:
             or reader == rfc
             and ed not in ("RFC 8200", "RFC 8201")
         )
-        pattern = re.compile(r"\b(" + words + r")\b", 0 if sensitive else re.I)
+        pattern = re.compile(r"\b(" + words + r")\b", 0 if sensitive else re.IGNORECASE)
         for n, line, text in reader(doc):
             if reader == rfc and (
                 "key words" in text.lower()
@@ -350,7 +477,7 @@ with dest.open("w") as stream:
                         n,
                         counter[n],
                         match[0].upper(),
-                        owner(profile, n),
+                        owner(profile, ed, n),
                         scope,
                         boundary,
                         line or "",

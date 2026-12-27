@@ -93,6 +93,7 @@ to repeat it. To change how an endpoint handles a message, start with
    :caption: Developer guide
    :maxdepth: 3
 
+   developers-guide/conformance
    developers-guide/ch-iot-extensions
    developers-guide/ch-coap
    developers-guide/ch-dtls

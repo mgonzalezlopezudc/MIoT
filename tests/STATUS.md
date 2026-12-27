@@ -1,6 +1,13 @@
 # MIoT test status
 
-**572 of 597 standards entries have a directly reviewed example.**
+**All 793 native fixtures passed in debug and release.** The
+[full independent audit](reports/black-box/36/README.md) reviewed 1,319 claims
+in 910 files. Of 597 selected standards decisions, 572 have direct examples
+and **546 retain at least one unchallenged example**. Reviewers raised
+[165 findings](reports/black-box/36/findings.csv). For 26 decisions
+every linked example is challenged. The [dashboard](https://mgonzalezlopezudc.github.io/MIoT/developers-guide/conformance.html)
+shows the evidence and limitations for each decision.
+
 [Review 35](reports/black-box/35/README.md) records the MQTT 5 DISCONNECT
 flag correction and the results for both endpoints.
 
