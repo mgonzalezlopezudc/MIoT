@@ -459,7 +459,12 @@ void Ieee802154PhyService::handleMessage(cMessage *message)
             }
             else {
                 Ieee802154PhyEdConfirm confirm(Status::SUCCESS);
-                confirm.level = powerLevel(energy.meanPower, -75, -35);
+                // IEEE 802.15.4-2024 §§11.2.6 and 13.3.4 reserve zero for
+                // power strictly below the O-QPSK sensitivity plus 10 dB.
+                constexpr double zeroLimitDbm = -85 + 10;
+                static const W zeroLimit(std::pow(10.0, zeroLimitDbm / 10) / 1000);
+                confirm.level = energy.meanPower < zeroLimit ? 0 :
+                        std::max<uint8_t>(1, powerLevel(energy.meanPower, zeroLimitDbm, zeroLimitDbm + 40));
                 confirm.meanPower = energy.meanPower;
                 confirm.timing = Ieee802154PhyMeasurementTiming{operation.start, simTime()};
                 client->handleEdConfirm(operation.id, confirm);

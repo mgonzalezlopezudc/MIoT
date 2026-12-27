@@ -22,10 +22,11 @@ an internal O-QPSK radio binding; substitutability remains at the public PHY ser
 
 Mode 1 uses peak observed energy or an attempted PPDU reception during the interval. ED averages
 for `min(8 symbols, phyCcaDuration)` (2024, 11.2.6, physical PDF p. 596,
-`ieee802154-2024@2372031:2373031`). ED maps -75..-35 dBm linearly to 0..255: the lower endpoint
-is 10 dB above the selected PHY's specified -85-dBm sensitivity (13.3.4, physical p. 619),
-and the range is 40 dB. LQI is a separately documented model power mapping, -100..-20 dBm,
-with saturation; it characterizes received strength (11.2.7, physical p. 596), not measured PER.
+`ieee802154-2024@2372031:2373031`). The model reserves ED zero for power strictly below
+−75 dBm, 10 dB above the specified −85 dBm sensitivity (13.3.4, physical p. 619).
+Across the next 40 dB it rounds the linear scale to the nearest code and uses at least
+one, saturating at 255. This rounding rule is a model choice. LQI separately maps
+−100 to −20 dBm with saturation and characterizes received strength (11.2.7, physical p. 596).
 Both mappings are packet-level abstractions and require boundary tests.
 
 Table 12-2 names are exact. Channel descriptors select 11–26 at 2405+5*(channel-11) MHz.
