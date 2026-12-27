@@ -3,6 +3,7 @@ package miot.applications.lorawan;
 
 import inet.node.inet.StandardHost;
 import inet.mobility.static.StationaryMobility;
+import inet.power.contract.IEnergyStorage;
 import miot.physicallayer.wireless.lora.LoRaRadio;
 import miot.linklayer.lorawan.ClassAMac;
 
@@ -47,6 +48,7 @@ module LoRaDevice
         @display("i=miot/temperature");
     submodules:
         mobility: StationaryMobility;
+        energyStorage: <default("")> like IEnergyStorage if typename != "";
         sensor: <default("LoRaSensor")> like ILoRaSensor;
         mac: ClassAMac;
         radio: LoRaRadio {

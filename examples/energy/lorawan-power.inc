@@ -1,0 +1,16 @@
+*.device[*].energyStorage.typename = "IdealEpEnergyStorage"
+*.device[*].radio.energySourceModule = "^.energyStorage"
+*.device[*].radio.energyConsumer.typename = "StateBasedEpEnergyConsumer"
+*.device[*].radio.energyConsumer.offPowerConsumption = 0mW
+*.device[*].radio.energyConsumer.sleepPowerConsumption = 0.00066mW
+*.device[*].radio.energyConsumer.switchingPowerConsumption = 5.28mW
+*.device[*].radio.energyConsumer.receiverIdlePowerConsumption = 33.99mW
+*.device[*].radio.energyConsumer.receiverBusyPowerConsumption = 33.99mW
+*.device[*].radio.energyConsumer.receiverReceivingPowerConsumption = 33.99mW
+*.device[*].radio.energyConsumer.transmitterIdlePowerConsumption = 297mW
+*.device[*].radio.energyConsumer.transmitterTransmittingPowerConsumption = 297mW
+*.device[*].radio.radioMode:vector.vector-recording = true
+*.device[*].radio.receptionState:vector.vector-recording = true
+*.device[*].radio.transmissionState:vector.vector-recording = true
+*.device[*].radio.energyConsumer.powerConsumption:vector.vector-recording = true
+*.device[*].energyStorage.powerConsumption:vector.vector-recording = true

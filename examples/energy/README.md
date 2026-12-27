@@ -85,3 +85,99 @@ These measurements cover only the two radios. Estimating battery
 lifetime would require additional device loads and a battery model.
 See the [energy plan](../../doc/project/plans/energy.md) for scope and
 follow-up experiments.
+
+## Sourced radio profiles (E2)
+
+The opt-in [TSCH](tsch.ini), [LoRaWAN](lorawan.ini), and [BLE](ble.ini)
+configurations attach one INET state-based electrical consumer to each
+measured device and an ideal storage that records its load. The default
+examples do not enable these consumers. The [LoRaWAN include](lorawan-power.inc)
+can also be included in another configuration with `device[*]` and `radio`
+modules. Put it before any `**.vector-recording = false` setting. It
+records the actual state changes, including empty receive windows. The
+profiles stay fixed even when RF power or data rate changes. Electrical input and radiated power are different.
+
+| Radio | Input voltage | Electrical RX | Electrical TX | Source and applicability |
+| --- | ---: | ---: | ---: | --- |
+| CC2420, 802.15.4/TSCH | 3 V | 56.4 mW | 52.2 mW | [TI CC2420 datasheet rev. C](https://www.ti.com/lit/ds/symlink/cc2420.pdf), section 6.10, typical 18.8 mA RX and 17.4 mA TX at 0 dBm, 250 kb/s. The PHY defaults to 0 dBm. |
+| SX1276, LoRaWAN | 3.3 V | 33.99 mW | 297 mW | Semtech SX1276/77/78/79 datasheet, [rev. 4, table 10](https://www.mouser.com/datasheet/2/761/sx1276-1278113.pdf#page=19), [Semtech product page](https://www.semtech.com/products/wireless-rf/lora-connect/sx1276). Typical draws are 10.3 mA, LoRa, 868 MHz band, 125 kHz, LNA boost off and 90 mA at +17 dBm using PA_BOOST and external matching. Values are typical at 25 °C. The model sends at +16 dBm. Applying the +17 dBm figure is an explicit approximation. RX1 is DR5/SF7 and RX2 DR0/SF12. The tabulated receiver conditions use SF12 and coding rate 4/6, so using the same RX current at DR5 is an assumption. |
+| nRF52832, BLE | 3 V | 16.2 mW | 15.9 mW | [Nordic nRF52832 product specification v1.9](https://docs-be.nordicsemi.com/bundle/nRF52832_PS_v1.9/raw/resource/enus/nRF52832_PS_v1.9.pdf), RADIO electrical specification, 5.4 mA RX at 1 Mb/s and 5.3 mA TX at 0 dBm with DC/DC. These are peak radio currents, applied here as constant active-state draws. The model uses LE 1M and 0 dBm. |
+
+The profile multiplies current by voltage to obtain power. RX idle, busy, and receiving use the same RX value. Transmitter
+idle is assumed to draw the TX value. The CC2420 profile maps sleep and
+switching to its 426 µA oscillator-on idle state (1.28 mW rounded) and off
+to zero. The SX1276 profile maps sleep to 0.2 µA (0.00066 mW) and switching
+to its 1.6 mA standby state (5.28 mW), from datasheet table 6. Off is zero.
+BLE off, sleep and switching are assumed zero. These state mappings are
+assumptions about how the simulated states correspond to hardware.
+No CPU, sensor, board, regulator loss or battery depletion is included.
+For BLE, controller `transmit()` and `txEnd()` set the radio off during
+reserved turnaround. `advance()` tunes at the end of a reserved retune.
+Those intervals therefore have zero charge here, even though a physical
+controller would consume energy. No extra transition charge is inferred.
+
+### Run the controls
+
+The commands below use the debug executable, seed 0, and a fresh output
+folder. Use absolute result paths because OMNeT++ resolves relative result
+paths from the INI directory. `profiles_summary.py` checks normal termination,
+matching result IDs, samples from time zero, and equality of consumer,
+storage and mode integrals. It rejects transceiver and unknown modes. It
+uses the powers above. Update the script if changing the profile.
+
+```bash
+source setenv
+out=$(mktemp -d "$MIOT_ROOT/out/energy-profiles-XXXXXXXX")
+for spec in 'lorawan FirstWindow SecondWindow TooLate' 'ble Active Passive Notify LostAck' 'tsch Fixed Hopping Adaptive'; do
+    set -- $spec
+    kind=$1; shift
+    for cfg in "$@"; do
+        dir="$out/$kind-$cfg"; mkdir -p "$dir"
+        miot --debug -u Cmdenv -f "$MIOT_ROOT/examples/energy/$kind.ini" \
+            -c "$cfg" -r 0 --result-dir="$dir" >"$dir/log" 2>&1 || exit 1
+    done
+    python3 "$MIOT_ROOT/examples/energy/profiles_summary.py" "$kind" \
+        "$out"/"$kind"-*/ > "$out/$kind.csv" || exit 1
+done
+python3 "$MIOT_ROOT/examples/sixtisch/compare.py" "$out"/tsch-*/ > "$out/traffic.csv"
+echo "$out"
+```
+
+### What the controls show
+
+The following results cover one run per case with seed 0.
+LoRaWAN measures the device radio for 6 s. The first uplink is identical.
+`FirstWindow` receives a valid RX1 reply and suppresses RX2. `SecondWindow`
+misses RX1 and receives at RX2. `TooLate` receives neither reply. The
+window columns partition the run into [0,2), [2,3), and [3,6] seconds.
+They include sleep and switching energy, and RX2 may continue beyond 4 s.
+
+| LoRaWAN case | Radio mJ | RX1 listening ms | RX2 and later listening ms |
+| --- | ---: | ---: | ---: |
+| FirstWindow | 19.768 | 42.216 | 0 |
+| SecondWindow | 57.979 | 10.192 | 1156.072 |
+| TooLate | 27.663 | 10.192 | 264.144 |
+
+For TSCH, Fixed, Hopping and Adaptive use 65.778, 55.853 and 109.475 mJ
+respectively across the sender and sink over 18 s. The underlying run logs
+show 35, 15 and 0 transmission timeouts, and 20, 40 and 40 readings delivered
+out of 40. An empty Fixed sink opportunity at 0.17102–0.17322 s holds RX
+for 2.2 ms, costing 0.124 mJ under this profile. Comparing schedules changes
+several activities at once, so the total difference is not a per-retry cost.
+The interferer is excluded, as in E1.
+
+The Fixed/Hopping ranking depends on the electrical assumptions. Reweighting
+exactly the recorded state durations with half RX power and unchanged TX
+power gives 39.585/35.696 mJ. Keeping RX unchanged and multiplying TX by six
+gives 132.736/133.543 mJ. The ranking reverses because Hopping has more TX
+and less RX time. This sensitivity calculation holds radio schedules and delivery
+outcomes fixed. For other draws, calculate `RX seconds × RX watts + TX seconds × TX
+watts` per node, adding the other mode costs as applicable.
+
+BLE Active and Passive scanner energy is 0.321 and 0.324 mJ over 20 ms.
+The corresponding advertiser uses 0.00959 and 0.00990 mJ. The 1 s Notify
+and LostAck runs use 1.42860 and 1.42858 mJ summed across both radios. The
+lost acknowledgment changes their RX/TX time but barely changes this
+particular energy estimate because the chosen RX and TX draws are similar.
+It does not establish a general cost for retransmissions. Inspect the event
+logs and radio vectors when choosing a different run or turnaround model.

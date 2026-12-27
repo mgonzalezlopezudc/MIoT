@@ -2,6 +2,7 @@
 package miot.examples.ble;
 
 import inet.mobility.static.StationaryMobility;
+import inet.power.contract.IEnergyStorage;
 import inet.physicallayer.wireless.common.medium.ScalarRadioMedium;
 import miot.applications.ble.BleHost;
 import miot.linklayer.ble.BleController;
@@ -16,6 +17,7 @@ module BleDevice
         input radioIn @directIn;
     submodules:
         mobility: StationaryMobility;
+        energyStorage: <default("")> like IEnergyStorage if typename != "";
         host: BleHost;
         controller: BleController;
         radio: BleRadio;
