@@ -234,16 +234,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **673**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
+Files with a [per-file review](quality/reviews.csv) · **674**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 286 | 625 |
-| Regression | 552 | 713 |
+| Regression | 553 | 716 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **923** | **1338** |
+| **Total** | **924** | **1341** |
 
 ## Open claims
 
@@ -274,7 +274,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 6 | 0 | 6 | 0 | 0 | 0 |
+| [`tests`](#tests) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -427,6 +427,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
 | [build-protocol-lib](build-protocol-lib) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol harness stages and patches its own copy of the INET support sources. |
 | [check-examples.py](check-examples.py) | Baseline | Regression | 0 | 2 | 0 | The selected example runs produce the expected application and link counts in the chosen build. |
+| [check-iot-profiles.py](check-iot-profiles.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In seed 0 Hopping and Adaptive both deliver 40 readings. One and 40 respectively meet the 250 ms deadline under the illustrative two-radio profile. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
 | [integration-tests.txt](integration-tests.txt) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The integration list selects 36 native fixture paths including seven protocol subdirectories. |
 | [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Each fixture is generated and run in a separate temporary directory. |

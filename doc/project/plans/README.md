@@ -6,6 +6,33 @@ example guides describe the implemented profiles, measured runs and limits.
 The milestone IDs identify design steps. Some acceptance cases remain
 outside the checked examples.
 
+## First runnable milestones
+
+Each example runs independently on stock INET 4.8.0. The plans cover
+more behavior than these first experiments.
+
+| Plan | Runnable example | Next milestone |
+| --- | --- | --- |
+| [Energy consumption](energy.md) | [E1](../../../examples/energy/README.md) reconciles radio loads and measures energy per timely reading on a 6TiSCH link. | Add sourced device power profiles. |
+| [SCHC over LoRaWAN](schc.md) | [Fixed uplink rule](../../../examples/schc/README.md) carries a serialized IPv6/UDP datagram and checks reconstruction at the sink. | Connect live IPv6 endpoints and support more rules. |
+| [Thread](thread.md) | [Parent discovery](../../../examples/thread/README.md) exchanges a request and response over managed IEEE 802.15.4 and 6LoWPAN. | Complete TH1 and attach a child at TH2. |
+
+The [Thread readiness review](thread-review.md) records the gaps found
+before implementation. The example now joins the router multicast group
+and learns the return mapping. Address installation, forwarding, error
+handling and sleepy-child queues remain open.
+
+Run the [ten regression cases](../../../tests/check-iot-profiles.py)
+from the repository root after building the corresponding mode.
+
+```bash
+source setenv
+python3 tests/check-iot-profiles.py --mode debug
+python3 tests/check-iot-profiles.py --mode release
+```
+
+## Implemented profiles
+
 | Plan | Runnable profile | Selected run 0 observation |
 | --- | --- | --- |
 | [LoRaWAN](lorawan.md) | [Class A timing, retries and activation](../../../examples/lorawan/README.md) | Two reports deliver one reading. The reply reaches RX1 at 2.102912 s or RX2 at 4.216768 s. With 2.2 s return delay it stays queued. |
