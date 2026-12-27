@@ -99,5 +99,6 @@ jobs:
           source ./setenv
           if [[ "$MODE" == release ]]; then
             python3 tests/runner/check_controls.py "$RUNNER_TEMP/gallery" "$RUNNER_TEMP/dtls"
+            python3 tests/runner/check_mutations.py
           fi
           python3 examples/dtls/verify.py --mode "$MODE" --serialize-records --output "$RUNNER_TEMP/serialized"

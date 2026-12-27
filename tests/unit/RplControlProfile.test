@@ -1,0 +1,166 @@
+%description:
+RFC 6550 unsecured RPL control-message format, bounded lollipop counters, and
+the RFC 9009 cleanup and RFC 9010 address ownership wire extensions.
+
+%includes:
+#include <sstream>
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "miot/routing/rpl/RplMessage.h"
+#include "miot/linklayer/lowpan/LowpanRplCodec.h"
+
+using namespace inet;
+using namespace inet::rpl;
+using Bytes = std::vector<uint8_t>;
+
+%global:
+#define CHECK_RPL(condition) do { if (!(condition)) throw cRuntimeError("RPL check failed at line %d: %s", __LINE__, #condition); } while (false)
+
+static Bytes octets(const char *hex)
+{
+    std::istringstream input(hex);
+    Bytes bytes;
+    for (unsigned byte; input >> std::hex >> byte;)
+        bytes.push_back(byte);
+    return bytes;
+}
+
+static bool decode(const Bytes& bytes, RplMessage& message)
+{
+    Packet packet("peer ICMPv6", makeShared<BytesChunk>(bytes));
+    const auto header = packet.peekAtFront<RplHeader>();
+    CHECK_RPL(header->getType() == ICMPv6_RPL && header->getCode() == bytes.at(1));
+    CHECK_RPL(header->getChksum() == (bytes.at(2) << 8 | bytes.at(3)));
+    return message.decode(*header);
+}
+
+static void checkEncoding(const RplMessage& message, Bytes expected)
+{
+    // This API serializes the supplied checksum. IPv6 pseudo-header processing
+    // belongs to the routing endpoint and is outside this test.
+    const auto header = message.encode();
+    header->setChksum((expected.at(2) << 8) | expected.at(3));
+    Packet packet("generated ICMPv6", header);
+    CHECK_RPL(packet.peekDataAsBytes()->getBytes() == expected);
+}
+
+%activity:
+// Hand-built RFC vectors independently dissected with TShark 4.6.4.
+// The fixture checks the ICMPv6 portion, including the correct code and options.
+const Bytes dio = octets("9b 01 56 cb 2a f0 01 23 88 71 00 00 "
+                         "20 01 0d b8 00 00 00 00 00 00 00 00 00 00 00 01 "
+                         "04 0e 00 08 0c 0a 00 00 01 00 00 01 00 1e 01 2c");
+const Ipv6Address root("2001:db8::1");
+RplMessage dag(DIO);
+CHECK_RPL(decode(dio, dag));
+CHECK_RPL(dag.code == DIO && dag.instance == 42 && dag.version == 240 && dag.rank == 291);
+CHECK_RPL(dag.mode == 1 && dag.dtsn == 113 && dag.dodag == root);
+CHECK_RPL(dag.doublings == 8 && dag.intervalMin == 12 && dag.redundancy == 10);
+CHECK_RPL(dag.minHop == 256 && dag.ocp == 1 && dag.lifetime == 30 && dag.lifetimeUnit == 300);
+checkEncoding(dag, dio);
+
+// The three later specifications allocate separate configuration bits.
+// Check recognizing and emitting each advertised flag in isolation.
+for (uint8_t flag : {0x10, 0x20, 0x40}) {
+    auto flaggedDio = dio;
+    flaggedDio.at(30) = flag;
+    RplMessage received(DIO);
+    CHECK_RPL(decode(flaggedDio, received) && received.configurationFlags == flag);
+    dag.configurationFlags = flag;
+    checkEncoding(dag, flaggedDio);
+}
+
+auto unknownDio = dio;
+const Bytes unknownOption = octets("fe 02 04 0e");
+unknownDio.insert(unknownDio.begin() + 28, unknownOption.begin(), unknownOption.end());
+unknownDio.insert(unknownDio.begin() + 32, 0); // Pad1 is a single octet, without a length field.
+RplMessage extendedDio(DIO);
+CHECK_RPL(decode(unknownDio, extendedDio));
+CHECK_RPL(extendedDio.dodag == root && extendedDio.minHop == 256 && extendedDio.lifetimeUnit == 300);
+unknownDio.at(29) = 255;
+CHECK_RPL(!decode(unknownDio, extendedDio));
+
+const Bytes dis = octets("9b 00 fb d8 00 00 07 13 2a e0 "
+                         "20 01 0d b8 00 00 00 00 00 00 00 00 00 00 00 01 f0");
+RplMessage solicitation(DIS);
+CHECK_RPL(decode(dis, solicitation));
+CHECK_RPL(solicitation.code == DIS && solicitation.instance == 42 && solicitation.predicates == 0xe0);
+CHECK_RPL(solicitation.dodag == root && solicitation.version == 240);
+checkEncoding(RplMessage(DIS), octets("9b 00 00 00 00 00"));
+
+const Ipv6Address leaf("2001:db8::abcd");
+const Bytes dao = octets("9b 02 13 6e 2a 80 00 be 05 12 00 80 "
+                         "20 01 0d b8 00 00 00 00 00 00 00 00 00 00 ab cd "
+                         "06 14 00 80 f9 5a 20 01 0d b8 00 00 00 00 00 00 00 00 00 00 00 01");
+RplMessage advertisement(DAO);
+CHECK_RPL(decode(dao, advertisement));
+CHECK_RPL(advertisement.code == DAO && advertisement.instance == 42 && advertisement.ack);
+CHECK_RPL(advertisement.sequence == 190 && advertisement.target == leaf && advertisement.parent == root);
+CHECK_RPL(!advertisement.external && advertisement.pathSequence == 249 && advertisement.lifetime == 90);
+checkEncoding(advertisement, dao);
+auto truncatedDao = dao;
+truncatedDao.pop_back();
+CHECK_RPL(!decode(truncatedDao, advertisement));
+
+const Bytes daoAck = octets("9b 03 63 96 2a 00 be 00");
+RplMessage acknowledgement(DAO_ACK);
+CHECK_RPL(decode(daoAck, acknowledgement));
+CHECK_RPL(acknowledgement.code == DAO_ACK && acknowledgement.instance == 42);
+CHECK_RPL(acknowledgement.sequence == 190 && acknowledgement.status == 0);
+checkEncoding(acknowledgement, daoAck);
+
+const Bytes dco = octets("9b 07 41 aa 2a 80 00 b1 05 12 00 80 "
+                         "20 01 0d b8 00 00 00 00 00 00 00 00 00 00 ab cd 06 04 00 80 f9 00");
+RplMessage cleanup(DCO);
+CHECK_RPL(decode(dco, cleanup));
+CHECK_RPL(cleanup.code == DCO && cleanup.instance == 42 && cleanup.ack && cleanup.sequence == 177);
+CHECK_RPL(cleanup.status == 0 && cleanup.target == leaf && cleanup.pathSequence == 249 && cleanup.lifetime == 0);
+checkEncoding(cleanup, dco);
+const Bytes dcoAck = octets("9b 08 70 10 2a 00 b1 81");
+RplMessage cleanupAcknowledgement(DCO_ACK);
+CHECK_RPL(decode(dcoAck, cleanupAcknowledgement));
+CHECK_RPL(cleanupAcknowledgement.code == DCO_ACK && cleanupAcknowledgement.instance == 42);
+CHECK_RPL(cleanupAcknowledgement.sequence == 177 && cleanupAcknowledgement.status == 129);
+checkEncoding(cleanupAcknowledgement, dcoAck);
+
+// RFC 9010 extended /128 Target with a 64-bit Registration Ownership Verifier.
+const Bytes proxyDao = octets("9b 02 d5 0f 2a 80 00 bf 05 1a 41 80 "
+                              "20 01 0d b8 00 00 00 00 00 00 00 00 00 00 ab cd "
+                              "dc 71 30 9d ca 00 a5 5a 06 14 80 80 fa 3c "
+                              "20 01 0d b8 00 00 00 00 00 00 00 00 00 00 00 01");
+RplMessage proxy(DAO);
+CHECK_RPL(decode(proxyDao, proxy));
+CHECK_RPL(proxy.proxy && proxy.target == leaf && proxy.rovr == octets("dc 71 30 9d ca 00 a5 5a"));
+CHECK_RPL(proxy.external && proxy.parent == root && proxy.pathSequence == 250 && proxy.lifetime == 60);
+checkEncoding(proxy, proxyDao);
+auto badRovrWidth = proxyDao;
+badRovrWidth.at(10) = 0x42;
+CHECK_RPL(!decode(badRovrWidth, proxy));
+
+// RFC 6550 §7.2, both wrap boundaries and the mixed-region window edges.
+CHECK_RPL(advance(126) == 127 && advance(127) == 0 && advance(128) == 129);
+CHECK_RPL(advance(254) == 255 && advance(255) == 0);
+CHECK_RPL(newer(0, 255) && !newer(255, 0));
+CHECK_RPL(newer(5, 245) && !newer(245, 5)); // Mixed-region distance 16.
+CHECK_RPL(!newer(5, 244) && newer(244, 5)); // Mixed-region distance 17.
+CHECK_RPL(newer(34, 18) && !newer(18, 34) && !newer(18, 18));
+
+// RFC 8138, two compressed one-octet hops before an RPI with elided
+// instance and low rank octet. The final octet starts LOWPAN_IPHC.
+const Bytes route = octets("81 00 6a 7b 83 05 12 60");
+lowpan::LowpanRplCodec::Prefix prefix;
+CHECK_RPL(lowpan::LowpanRplCodec::parse(route, prefix));
+const std::vector<std::pair<size_t, int>> entries = {{2, 1}, {3, 1}};
+CHECK_RPL(prefix.entries == entries && prefix.length == 7);
+CHECK_RPL(prefix.instance == 0 && prefix.high == 0x12 && prefix.low == 0);
+lowpan::LowpanRplCodec::Prefix explicitRank;
+CHECK_RPL(lowpan::LowpanRplCodec::parse(octets("80 05 2a 12 34 60"), explicitRank));
+CHECK_RPL(explicitRank.entries.empty() && explicitRank.length == 5);
+CHECK_RPL(explicitRank.instance == 42 && explicitRank.high == 0x12 && explicitRank.low == 0x34);
+lowpan::LowpanRplCodec::Prefix shortRpi;
+CHECK_RPL(!lowpan::LowpanRplCodec::parse(octets("80 05 2a 12"), shortRpi));
+
+EV << "RPL control, counter and compression profile verified\n";
+
+%contains: stdout
+RPL control, counter and compression profile verified

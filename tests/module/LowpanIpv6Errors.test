@@ -1,0 +1,168 @@
+%description:
+RFC 8200 sections 4, 4.5 and 8.1 on a local UDP receiver. Compare the
+accepted IPv6 packets, exact error pointers, delivery positions and the
+time of the reassembly timeout, including 61 seconds of input silence.
+
+%file: HeaderInput.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+
+namespace LowpanIpv6Errors {
+using namespace inet;
+using Bytes = std::vector<uint8_t>;
+
+class HeaderInput : public cSimpleModule, public cListener
+{
+    cModule *link = nullptr, *sink = nullptr;
+    std::vector<Bytes> inputs, received, errors;
+    std::vector<int> deliveries;
+    std::vector<simtime_t> times;
+    int position = -1;
+    void append(uint8_t nextHeader, Bytes payload) {
+        Bytes ip{0x60,0,0,0,0,uint8_t(payload.size()),nextHeader,64,
+                 0xfe,0x80,0,0,0,0,0,0,3,0x23,0x45,0x67,0x89,0xab,0xcd,0xef,
+                 0xfe,0x80,0,0,0,0,0,0,0xa3,0x23,0x45,0x67,0x89,0xab,0xcd,0xef};
+        ip.insert(ip.end(), payload.begin(), payload.end());
+        inputs.push_back(ip);
+    }
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage != INITSTAGE_LAST)
+            return;
+        link = getModuleByPath("^.node[1].wlan[0].lowpan");
+        link->subscribe("datagramCompleted", this);
+        link->subscribe("datagramAccepted", this);
+
+        sink = getModuleByPath("^.node[1].app[0]");
+        sink->subscribe("packetReceived", this);
+        Bytes udp{0xf0,0xb0,0xf0,0xbf,0,16,0x30,0xfc,1,2,3,4,5,6,7,8};
+        append(17, udp);
+        udp[6] = udp[7] = 0;
+        append(17, udp);
+        append(253, {1,2,3,4,5,6,7,8});  // unknown Next Header
+        append(44, {17,0,0,1,0,0,0,1, 0xf0,0xb0,0xf0,0xbf,0,16,1,2,3});
+        append(44, {17,0,0xff,0xf8,0,0,0,2, 1,2,3,4,5,6,7,8});
+        // Overlap on [8,16). Replacing those eight bytes with identical
+        // bytes would leave a complete, checksum-valid UDP datagram.
+        append(44, {17,0,0,1,0,0,0,3, 0xf0,0xb0,0xf0,0xbf,0,16,0x30,0xfc,1,2,3,4,5,6,7,8});
+        append(44, {17,0,0,8,0,0,0,3, 1,2,3,4,5,6,7,8});
+        // Positive control, then a different ID with the same tail late.
+        for (uint8_t id : {4,5}) {
+            append(44, {17,0,0,1,0,0,0,id, 0xf0,0xb0,0xf0,0xbf,0,16,0x30,0xfc});
+            append(44, {17,0,0,8,0,0,0,id, 1,2,3,4,5,6,7,8});
+        }
+        // The entire first range is a Destination Options header.
+        append(44, {60,0,0,1,0,0,0,6, 17,0,0,0,0,0,0,0});
+        append(17, inputsPayload());
+        // Destination Options belongs to the fragmentable part. The
+        // second range starts at byte 16, after that header and UDP.
+        append(44, {60,0,0,1,0,0,0,7, 17,0,0,0,0,0,0,0, 0xf0,0xb0,0xf0,0xbf,0,16,0x30,0xfc});
+        // An atomic fragment with the same ID must leave the range intact.
+        append(44, {17,0,0,0,0,0,0,7, 0xf0,0xb0,0xf0,0xbf,0,16,0x2f,0xfc,2,2,3,4,5,6,7,8});
+        append(44, {60,0,0,16,0,0,0,7, 1,2,3,4,5,6,7,8});
+        scheduleAt(SimTime(.02), new cMessage("inject"));
+    }
+
+    Bytes inputsPayload() const { return Bytes(inputs[0].begin() + 40, inputs[0].end()); }
+
+    void handleMessage(cMessage *event) override {
+        auto bytes = inputs.at(++position);
+        bytes.insert(bytes.begin(), 0x41);
+        auto packet = new Packet("literal", makeShared<BytesChunk>(bytes));
+        auto peer = packet->addTag<LowpanAddressInd>();
+        peer->setSrcAddress(LowpanAddress("0123456789abcdef"));
+        peer->setDestAddress(LowpanAddress("a123456789abcdef"));
+        peer->setSrcPanId(4660);
+        peer->setDestPanId(4660);
+        sendDirect(packet, link->gate("lowerLayerIn")->getPathStartGate());
+
+        if (position < 15)
+            scheduleAfter(position == 9 ? SimTime(61) : SimTime(.3), event);
+        else
+            delete event;
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t id, cObject *object, cObject *) override {
+        auto bytes = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
+        if (source == sink) {
+            ASSERT(bytes == Bytes({uint8_t(position == 14 ? 2 : 1),2,3,4,5,6,7,8}));
+            deliveries.push_back(position);
+        }
+        else if (id == registerSignal("datagramCompleted"))
+            received.push_back(bytes);
+        else {
+            errors.push_back(bytes);
+            times.push_back(simTime());
+        }
+    }
+
+    void finish() override {
+        ASSERT(received == inputs);
+        ASSERT(deliveries == std::vector<int>({0,8,12,14,15}));
+        ASSERT(errors.size() == 5);
+        // RFC 4443 sections 3.3 and 3.4. The Pointer is measured
+        // from the first octet of the invoking IPv6 packet.
+        const int quoted[] = {2,3,4,9,11};
+        const int codes[] = {1,0,0,1,3};
+        const int pointers[] = {6,4,42,0,0};
+        for (size_t i = 0; i < errors.size(); i++) {
+            const auto& e = errors[i];
+            const auto& original = inputs[quoted[i]];
+            ASSERT(e.size() == original.size() + 48 && e[6] == 58);
+            ASSERT(e[40] == (i == 3 ? 3 : 4) && e[41] == codes[i]);
+            ASSERT(e[44] == 0 && e[45] == 0 && e[46] == 0 && e[47] == pointers[i]);
+            ASSERT(Bytes(e.begin() + 24, e.begin() + 40) == Bytes(original.begin() + 8, original.begin() + 24));
+            ASSERT(Bytes(e.begin() + 48, e.end()) == original);
+        }
+        ASSERT(times[3] == SimTime(2720, SIMTIME_MS) + SimTime(60));
+        std::cout << "Native UDP delivery and IPv6 errors verified\n";
+    }
+};
+Define_Module(HeaderInput);
+}
+%file: test.ned
+import inet.node.inet.StandardHost;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple HeaderInput
+{
+    parameters:
+        @display("i=block/app");
+}
+network HeaderNetwork
+{
+    submodules:
+        radioMedium: Ieee802154NarrowbandScalarRadioMedium;
+        domain: LowpanNativeLinkDomain;
+        node[2]: StandardHost;
+        check: HeaderInput;
+}
+
+%inifile: omnetpp.ini
+[General]
+**.lowpan.headerCompression = "iphc"
+network = HeaderNetwork
+sim-time-limit = 66s
+*.node[*].hasIpv4 = false
+*.node[*].hasIpv6 = true
+*.node[*].ipv6.typename = "LowpanIpv6NetworkLayer"
+*.node[*].numWlanInterfaces = 1
+*.node[*].wlan[0].typename = "Ieee802154NativeLowpanInterface"
+*.node[*].wlan[0].linkDomainModule = "^.^.domain"
+*.node[1].numApps = 1
+*.node[1].app[0].typename = "UdpSink"
+*.node[1].app[0].localPort = 61631
+*.node[*].udp.checksumMode = "computed"
+*.domain.panId = 4660
+*.domain.config = xml("<domain><peer interface='node[0].wlan[0]' native='0123456789abcdef'/><peer interface='node[1].wlan[0]' native='a123456789abcdef'/><neighbor interface='node[0].wlan[0]' ipv6='fe80::a323:4567:89ab:cdef' native='a123456789abcdef'/><neighbor interface='node[1].wlan[0]' ipv6='fe80::323:4567:89ab:cdef' native='0123456789abcdef'/></domain>")
+**.radio.antenna.mobilityModule = "^.^.^.mobility"
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+**.mobility.updateFromDisplayString = false
+
+%contains: stdout
+Native UDP delivery and IPv6 errors verified

@@ -95,13 +95,8 @@ Define_ProtocolTest(lwm2m_raw_peers)
             manager.sendRawNow("hostB", 17612, encodeRawCoap(created));
         }))
         .act(action().at(0.9).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& manager) {
-            RawCoapMessage read;
-            read.type = 0;
-            read.code = 1;
-            read.messageId = 0x1183;
-            read.token = {0, 0x24};
-            read.options = {{11, asciiBytes("3")}, {11, asciiBytes("0")}, {11, asciiBytes("0")}};
-            manager.sendRawNow("hostB", 17612, encodeRawCoap(read));
+            // aiocoap 0.4.18, CON GET /3/0/0, MID 0x1183, Token 0024.
+            manager.sendRawNow("hostB", 17612, {0x42,1,0x11,0x83,0,0x24,0xb1,0x33,1,0x30,1,0x30});
         }))
         .act(action().at(1.0).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& manager) {
             auto content = received(manager, 2, 1, 17612, 5684);
@@ -110,9 +105,21 @@ Define_ProtocolTest(lwm2m_raw_peers)
                     getRawOptionValues(content, 12) != std::vector<std::vector<uint8_t>>{{}} ||
                     rawPayloadString(content) != "Field Devices")
                 throw cRuntimeError("Expected matching Content ACK with the configured Manufacturer");
+            const std::vector<uint8_t> expected = {
+                0x62,0x45,0x11,0x83,0,0x24,0xc0,0xff,'F','i','e','l','d',' ','D','e','v','i','c','e','s'};
+            if (manager.getReceivedDatagrams().at(1).bytes != expected)
+                throw cRuntimeError("Content differs from aiocoap 0.4.18 encoding");
+            // Another aiocoap request, this time for an absent resource.
+            manager.sendRawNow("hostB", 17612, {0x42,1,0x11,0x84,0,0x25,0xb1,0x33,1,0x30,5,'6','5','5','3','4'});
+        }))
+        .act(action().at(1.2).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& manager) {
+            auto missing = received(manager, 3, 2, 17612, 5684);
+            if (missing.type != 2 || missing.code != 132 || missing.messageId != 0x1184 ||
+                    missing.token != std::vector<uint8_t>{0, 0x25})
+                throw cRuntimeError("Expected matching Not Found for absent resource");
         }))
         .act(action().at(3.0).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& manager) {
-            auto update = received(manager, 3, 2, 17612, 5684);
+            auto update = received(manager, 4, 3, 17612, 5684);
             if (update.type != 0 || update.code != 2 || !update.payload.empty() || update.options.size() != 2 ||
                     getRawOptionStrings(update, 11) != Segments{"rd", "opaque-A7"})
                 throw cRuntimeError("Expected empty confirmable Update at the assigned location");

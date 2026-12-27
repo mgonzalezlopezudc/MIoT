@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**478 of 507 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**571 of 596 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -16,16 +16,17 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 
 | Catalog | Example | Implemented | Partial | Unsupported | Outside | Unverified | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [ble54](#ble54) | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
+| [ble54](#ble54) | 14 | 0 | 0 | 0 | 0 | 0 | 14 |
 | [ieee802154](#ieee802154) | 96 | 0 | 0 | 1 | 0 | 0 | 97 |
-| [lorawan104](#lorawan104) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
+| [lorawan104](#lorawan104) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
+| [lwm2m122](#lwm2m122) | 6 | 0 | 0 | 0 | 0 | 0 | 6 |
 | [mqtt-sn-v1.2](#mqtt-sn-v12) | 21 | 0 | 0 | 0 | 0 | 0 | 21 |
 | [mqtt311](#mqtt311) | 129 | 0 | 0 | 3 | 7 | 0 | 139 |
-| [mqtt5](#mqtt5) | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
+| [mqtt5](#mqtt5) | 32 | 0 | 0 | 0 | 0 | 0 | 32 |
 | [rfc4944](#rfc4944) | 19 | 0 | 0 | 1 | 0 | 0 | 20 |
 | [rfc5246](#rfc5246) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc6282](#rfc6282) | 25 | 0 | 0 | 1 | 0 | 0 | 26 |
-| [rfc6347](#rfc6347) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| [rfc6347](#rfc6347) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | [rfc6520](#rfc6520) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc6690](#rfc6690) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | [rfc6775](#rfc6775) | 21 | 0 | 0 | 0 | 1 | 0 | 22 |
@@ -34,7 +35,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc7959](#rfc7959) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc8025](#rfc8025) | 6 | 0 | 0 | 0 | 0 | 1 | 7 |
 | [rfc8066](#rfc8066) | 4 | 0 | 0 | 1 | 2 | 0 | 7 |
-| [rfc8200](#rfc8200) | 27 | 0 | 3 | 2 | 0 | 0 | 32 |
+| [rfc8200](#rfc8200) | 32 | 0 | 0 | 1 | 0 | 0 | 33 |
 | [rfc8446](#rfc8446) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
 | [rfc8505](#rfc8505) | 17 | 1 | 0 | 1 | 0 | 0 | 19 |
 | [rfc8899](#rfc8899) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
@@ -42,7 +43,10 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc8931](#rfc8931) | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | [rfc9147](#rfc9147) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [rfc9175](#rfc9175) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
-| All | 478 | 2 | 3 | 11 | 12 | 1 | 507 |
+| [rpl](#rpl) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
+| [sixtisch](#sixtisch) | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
+| [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
+| All | 571 | 2 | 0 | 10 | 12 | 1 | 596 |
 
 ## Change since each review
 
@@ -67,7 +71,8 @@ The running total uses the last available row for each requirement through that 
 | [19](reports/black-box/19/requirements.csv) | 187 | 494 |
 | [20](reports/black-box/20/requirements.csv) | 189 | 494 |
 | [33](reports/black-box/33/requirements.csv) | 478 | 507 |
-| Current | 478 | 507 |
+| [34](reports/black-box/34/requirements.csv) | 571 | 596 |
+| Current | 571 | 596 |
 
 **Gained since the last snapshot** — none.
 
@@ -85,6 +90,16 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | BLE54-CHANNELS | Vol 6 Part B Table 1.3 | Map physical indices to channel centers | [ble-map](../tests/unit/BleChannelMap.test) |
 | BLE54-CSA1 | Vol 6 Part B 4.5.8.2 | Channel Selection Algorithm #1 with remapping | [ble-map](../tests/unit/BleChannelMap.test) |
 | BLE54-CSA2 | Vol 6 Part B 4.5.8.3 | Event channel calculation for Channel Selection Algorithm #2 | [gk-K-csa2](../tests/unit/BlePacket.test) |
+| BLE54-SCAN-REQUEST-LAYOUT | Vol 6 Part B §2.3.2.1 and Figure 2.10 | Legacy SCAN_REQ payload format | [lr-radio-ble-scan-request-layout](../tests/unit/BlePeerPackets.test) |
+| BLE54-SCAN-RESPONSE-LAYOUT | Vol 6 Part B §2.3.2.2 and Figure 2.11 | Legacy SCAN_RSP payload format | [lr-radio-ble-scan-response-layout](../tests/unit/BlePeerPackets.test) |
+| BLE54-CONNECT-LAYOUT | Vol 6 Part B §2.3.3.1 and Figures 2.12 and 2.13 | CONNECT_IND legacy addresses and LLData layout | [lr-radio-ble-connect-layout](../tests/unit/BlePeerPackets.test) |
+| BLE54-CONN-INTERVAL-RANGE | Vol 6 Part B §4.5.1 | BLE ACL connection interval range | [lr-radio-ble-conn-interval-range](../tests/unit/BlePeerPackets.test) |
+| BLE54-CONN-TIMEOUT-RANGE | Vol 6 Part B §4.5.2 | BLE ACL supervision timeout range | [lr-radio-ble-conn-timeout-range](../tests/unit/BlePeerPackets.test) |
+| BLE54-CONN-TIMEOUT-RATIO | Vol 6 Part B §4.5.2 | BLE ACL supervision timeout strict inequality | [lr-radio-ble-conn-timeout-ratio](../tests/unit/BlePeerPackets.test) |
+| BLE54-CONN-HOP-RANGE | Vol 6 Part B §2.3.3.1 | CONNECT_IND hop increment range | [lr-radio-ble-conn-hop-range](../tests/unit/BlePeerPackets.test) |
+| BLE54-CONN-MAP-MINIMUM | Vol 6 Part B §§2.3.3.1 and 4.5.8.1 | Minimum used channels in the ACL map | [lr-radio-ble-conn-map-minimum](../tests/unit/BlePeerPackets.test) |
+| BLE54-PACKET-CRC | Vol 6 Part B §3.1.1 | 24-bit BLE CRC initialization and validation | [lr-radio-ble-packet-crc](../tests/unit/BlePeerPackets.test) |
+| BLE54-ACL-DATA-HEADER | Vol 6 Part B §§2.4 and 2.4.1 | ACL empty and continuation PDU header | [lr-radio-ble-acl-data-header](../tests/unit/BlePeerPackets.test) |
 
 ### ieee802154
 
@@ -175,13 +190,13 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | IEEE802154-WIRE-11 | table 7-3 | Legacy destination omission implies a present source | [gk-I-addresses](../tests/protocol/ieee802154/Ieee802154Admission.test) |
 | IEEE802154-WIRE-12 | 7.2.2.3 | Security control and auxiliary-header presence are related | [radio-unsecured](../tests/unit/Ieee802154UnsecuredData.test) |
 | IEEE802154-WIRE-13 | 7.2.11 | FCS covers MAC header and payload | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
-| IEEE802154-WIRE-14 | 7.2.11 | Two-octet FCS uses the specified polynomial division | [lowpan-092](../tests/module/LowpanNativeRetry.test), [lowpan-094](../tests/module/LowpanNativeRetryExhaustion.test), [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test), [radio-145](../tests/validation/ieee802154/check_captures.py), [radio-ack-fcs](../tests/unit/Ieee802154Fcs_1.test) |
+| IEEE802154-WIRE-14 | 7.2.11 | Two-octet FCS uses the specified polynomial division | [lowpan-092](../tests/module/LowpanNativeRetry.test), [lowpan-094](../tests/module/LowpanNativeRetryExhaustion.test), [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test), [radio-145](../tests/validation/ieee802154/check_captures.py), [radio-ack-fcs](../tests/unit/Ieee802154Fcs_1.test), [lr-wire-ack](../tests/unit/PeerHeaders.test) |
 | IEEE802154-WIRE-15 | 7.3.3, figure 7-15 | Immediate ACK FCF contains only its permitted fields | [gk-I-immediate](../tests/protocol/ieee802154/Ieee802154DataAck.test) |
 | IEEE802154-WIRE-16 | 7.2.2.4 | Frame Pending is clear outside its specified mechanisms | [gk-I-immediate](../tests/protocol/ieee802154/Ieee802154DataAck.test) |
 | IEEE802154-WIRE-17 | 4.6 | Reserved fields are zero on transmission and ignored on reception | [gk-I-reserved-bit](../tests/protocol/ieee802154/Ieee802154ReceiveSecurity.test) |
 | IEEE802154-WIRE-2 | 7.2.2.6 | Legacy different-PAN dual addressing includes both PAN IDs | [radio-legacy-pan](../tests/unit/Ieee802154FrameWire_1.test) |
 | IEEE802154-WIRE-3 | 7.2.2.6 | Legacy single addressing includes its PAN without compression | [radio-legacy-pan](../tests/unit/Ieee802154FrameWire_1.test) |
-| IEEE802154-WIRE-4 | 7.3.3 | Immediate ACKs have the Figure 7-15 layout | [lowpan-043](../tests/unit/LowpanNativeFrame.test), [radio-145](../tests/validation/ieee802154/check_captures.py) |
+| IEEE802154-WIRE-4 | 7.3.3 | Immediate ACKs have the Figure 7-15 layout | [lowpan-043](../tests/unit/LowpanNativeFrame.test), [radio-145](../tests/validation/ieee802154/check_captures.py), [lr-wire-ack](../tests/unit/PeerHeaders.test) |
 | IEEE802154-WIRE-5 | 7.3.2.3 | A data payload preserves the supplied octets | [radio-014](../tests/protocol/ieee802154/Ieee802154EnhancedData.test), [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test), [radio-130](../tests/module/Ieee802154NativeGate_1.test) |
 | IEEE802154-WIRE-6 | table 8-30 | LegacyTx selects version 1 data | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
 | IEEE802154-WIRE-7 | 7.2.2.7 | Legacy frames cannot suppress their sequence number | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
@@ -197,6 +212,23 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | LORA104-COUNTER | 4.3.1.5 | Frame counter fields and continuity | [gk-K-counter](../tests/validation/lorawan/check_uplinks.py) |
 | LORA104-FOPTS | 4.3.1.6 | Frame options length and position | [lora-fopts](../tests/unit/LoRaWanFrameOptions.test) |
 | LORA104-PORT | 4.3.2 | Port field for a nonempty application payload | [lora-fopts](../tests/unit/LoRaWanFrameOptions.test) |
+| LORA104-JOIN-REQUEST-LAYOUT | §§1.1, 4.2.1 and 6.2.5 | Join-Request header and little-endian payload | [lr-radio-lora-join-request-layout](../tests/unit/LoRaWanPeerPackets.test) |
+| LORA104-DATA-FTYPE | §§4.2, 4.2.1 and 4.2.2 | LoRaWAN R1 data frame type and direction | [lr-radio-lora-data-ftype](../tests/unit/LoRaWanPeerPackets.test) |
+| LORA104-FHDR-ONLY | §§4.3 and 4.3.1 | Data frame with only FHDR | [lr-radio-lora-fhdr-only](../tests/unit/LoRaWanPeerPackets.test) |
+| LORA104-FCTRL-LAYOUT | §4.3.1 Tables 7 and 8 | Direction-specific FCtrl bit layout | [lr-radio-lora-fctrl-layout](../tests/unit/LoRaWanPeerPackets.test) |
+| LORA104-COMMAND-LOCATION | §§4.3.1.6 and 4.3.2 | Exclusion of simultaneous downlink command locations | [lr-radio-lora-command-location](../tests/unit/LoRaWanPeerPackets.test) |
+| LORA104-RXTIMING-COMMAND | §5.7 Tables 43–45 | RXTimingSetupReq interpretation and answer body | [lr-radio-lora-rxtiming-command](../tests/unit/LoRaWanPeerPackets.test) |
+
+### lwm2m122
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| LWM2M122-REGISTER | Core §6.2.1 and Transport §6.4.3 | The UDP client registers by POST to /rd with version 1.2, lifetime, binding and object links. | [lr-lwm-register](../tests/protocol/coap/Lwm2mPeers.test) |
+| LWM2M122-CREATED | Transport §§6.4.3 and 6.7 | The server acknowledges registration with Created and returns a location. | [lr-lwm-created](../tests/protocol/coap/Lwm2mPeers.test) |
+| LWM2M122-UPDATE | Core §6.2.2 and Transport §6.4.3 | The client posts a registration update to the location assigned by the manager. | [lr-lwm-update](../tests/protocol/coap/Lwm2mPeers.test) |
+| LWM2M122-READ | Core §6.3.1 and Transport §§6.4.4 and 6.8.1 | The server issues GET for two individually addressed Device resources. | [lr-lwm-read](../tests/protocol/coap/Lwm2mPeers.test) |
+| LWM2M122-CONTENT | Transport §§6.4.4 and 6.7 and RFC 7252 §§4.2 and 5.3.1 | A Read of an available resource returns matching Content. | [lr-lwm-content](../tests/protocol/coap/Lwm2mPeers.test) |
+| LWM2M122-ABSENT | Transport §§6.4.4 and 6.7 and RFC 7252 §§4.2 and 5.3.1 | A Read of an absent resource returns matching Not Found. | [lr-lwm-absent](../tests/protocol/coap/Lwm2mPeers.test) |
 
 ### mqtt-sn-v1.2
 
@@ -376,6 +408,34 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTT5-RECEIVE-MAX | 3.2.2.3.3 | Receive Maximum in CONNACK cannot be zero or duplicated | [gk-K-maximum](../tests/module/mqtt5_framing.test) |
 | MQTT5-TOPIC-ALIAS | 3.3.2.3.4 | Topic Alias validity in PUBLISH | [gk-K-alias](../tests/module/mqtt5_framing.test) |
 | MQTT5-VBI | 1.5.5, 2.1.4 | Minimum encoding length of Remaining Length | [mqtt5-minimum](../tests/unit/Mqtt5RemainingLength.test) |
+| MQTT5-CONNECTION-PROPERTIES | 3.1.2.11.3–7 | CONNECT connection limit and information property wire fields | [lr-mqtt-connection-properties](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-CONNECT-EXPIRY | 3.1.2.11.2 | CONNECT Session Expiry Interval wire field | [lr-mqtt-connect-expiry](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-CONNECT-USER-PROPERTY | 3.1.2.11.8 | Repeated CONNECT User Property | [lr-mqtt-connect-user-property](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-CONNECT-AUTH-FIELDS | 3.1.2.11.9–10 | CONNECT Authentication Method and Authentication Data wire fields | [lr-mqtt-connect-auth-fields](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-WILL-PROPERTIES | 3.1.3.2.1–8 | CONNECT Will Properties wire fields | [lr-mqtt-will-properties](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-CONNACK-SESSION-EXPIRY | 3.2.2.3.2 | CONNACK Session Expiry Interval wire field | [lr-mqtt-connack-session-expiry](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-CONNACK-MAX-QOS | 3.2.2.3.4 | CONNACK Maximum QoS range and multiplicity | [lr-mqtt-connack-max-qos](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-CONNACK-RETAIN | 3.2.2.3.5 | CONNACK Retain Available wire field and multiplicity | [lr-mqtt-connack-retain](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-CONNACK-MAX-PACKET | 3.2.2.3.6 | CONNACK Maximum Packet Size wire field and zero exclusion | [lr-mqtt-connack-max-packet](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-CONNACK-SERVER-FIELDS | 3.2.2.3.7–9, 3.2.2.3.11–15 | CONNACK server-assigned identifiers and capabilities | [lr-mqtt-connack-server-fields](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-PROPERTY-SCOPE | 2.2.2.2 | Property identifier validity by packet type | [lr-mqtt-property-scope](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-PROPERTY-LENGTH | 1.5.5, 2.2.2.1 | Property Length encoding and bounds | [lr-mqtt-property-length](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-PUBLISH-PAYLOAD-FORMAT | 3.3.2.3.2 | PUBLISH Payload Format Indicator wire field | [lr-mqtt-publish-payload-format](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-PUBLISH-METADATA | 3.3.2.3.3, 3.3.2.3.7, 3.3.2.3.9 | PUBLISH expiry, User Property and Content Type wire fields | [lr-mqtt-publish-metadata](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-RESPONSE-TOPIC | 3.3.2.3.5 | PUBLISH Response Topic wire field and wildcard prohibition | [lr-mqtt-response-topic](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-CORRELATION-DATA | 3.3.2.3.6 | PUBLISH Correlation Data wire field and multiplicity | [lr-mqtt-correlation-data](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-ALIAS-ONLY | 3.3.2.1 | Topic Name omission with Topic Alias | [lr-mqtt-alias-only](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-PUBLISH-SUB-ID | 1.5.5, 3.3.2.3.8 | PUBLISH Subscription Identifier range and repetition | [lr-mqtt-publish-sub-id](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-SUBSCRIBE-SUB-ID | 3.8.2.1.2 | SUBSCRIBE Subscription Identifier range and multiplicity | [lr-mqtt-subscribe-sub-id](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-SUBSCRIBE-OPTIONS | 3.8.3.1 | SUBSCRIBE option octets and invalid combinations | [lr-mqtt-subscribe-options](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-UNSUBSCRIBE | 3.10.2.1.2, 3.10.3 | UNSUBSCRIBE filter list and User Property wire fields | [lr-mqtt-unsubscribe](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-SUBACK-REASONS | 2.4, 3.9.3 | SUBACK reason list wire fields | [lr-mqtt-suback-reasons](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-UNSUBACK-REASONS | 2.4, 3.11.3 | UNSUBACK reason list wire fields | [lr-mqtt-unsuback-reasons](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-ACK-DEFAULTS | 3.4.2.1, 3.5.2.1, 3.6.2.1, 3.7.2.1 | Implicit Success in compact acknowledgment packets | [lr-mqtt-ack-defaults](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-PUBREC-REASON | 2.4, 3.5.2.1, 3.5.2.2.1 | PUBREC nondefault reason with no property block | [lr-mqtt-pubrec-reason](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-PUBREL-REASON | 2.4, 3.6.2.1, 3.6.2.2.2 | PUBREL nondefault reason and Reason String | [lr-mqtt-pubrel-reason](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-DISCONNECT-EXPIRY | 3.14.2.1, 3.14.2.2.2, 3.14.2.2.4 | DISCONNECT reason and session properties wire fields | [lr-mqtt-disconnect-expiry](../tests/unit/MqttPeerPackets.test) |
+| MQTT5-AUTH | 3.15.2.1, 3.15.2.2.2–3 | AUTH reason, method and binary data wire fields | [lr-mqtt-auth](../tests/unit/MqttPeerPackets.test) |
 
 ### rfc4944
 
@@ -433,10 +493,10 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC6282-UDP-1 | 4.3.2 | Checksum elision requires upper-layer authorization under an allowed integrity case | [gk-J-udp-length](../tests/module/LowpanNativeUdpFragments.test) |
 | RFC6282-UDP-2 | 4.3.2 | The compressor verifies the UDP checksum with additional integrity protection in place and drops failures | **unsupported** — LowpanUdpNhcCodec.cc copies the checksum into NHC. There is no elision path with additional integrity protection and pre-elision verification. |
 | RFC6282-UDP-3 | 4.3.2 | The decompressor restores an elided checksum and rejects missing or failed additional integrity protection | [gk-J-no-integrity](../tests/module/LowpanHeaderInput.test) |
-| RFC6282-UDP-4 | 4.3.3 | UDP port mode zero carries both ports in full | [lowpan-nhc-vectors](../tests/unit/LowpanUdpNhc.test) |
-| RFC6282-UDP-5 | 4.3.3 | UDP port mode one elides the destination port high byte 0xf0 | [lowpan-nhc-vectors](../tests/unit/LowpanUdpNhc.test) |
-| RFC6282-UDP-6 | 4.3.3 | UDP port mode two elides the source port high byte 0xf0 | [lowpan-nhc-vectors](../tests/unit/LowpanUdpNhc.test) |
-| RFC6282-UDP-7 | 4.3.3 | UDP port mode three elides the common 0xf0b prefix of both ports | [lowpan-044](../tests/unit/LowpanNhcChains.test), [lowpan-nhc-compatibility](../tests/module/LowpanUdpNhc.test), [lowpan-nhc-native](../tests/module/LowpanNativeUdp.test), [lowpan-nhc-vectors](../tests/unit/LowpanUdpNhc.test) |
+| RFC6282-UDP-4 | 4.3.3 | UDP port mode zero carries both ports in full | [lowpan-nhc-vectors](../tests/unit/LowpanUdpNhc.test), [lr-wire-nhc](../tests/unit/PeerHeaders.test) |
+| RFC6282-UDP-5 | 4.3.3 | UDP port mode one elides the destination port high byte 0xf0 | [lowpan-nhc-vectors](../tests/unit/LowpanUdpNhc.test), [lr-wire-nhc](../tests/unit/PeerHeaders.test) |
+| RFC6282-UDP-6 | 4.3.3 | UDP port mode two elides the source port high byte 0xf0 | [lowpan-nhc-vectors](../tests/unit/LowpanUdpNhc.test), [lr-wire-nhc](../tests/unit/PeerHeaders.test) |
+| RFC6282-UDP-7 | 4.3.3 | UDP port mode three elides the common 0xf0b prefix of both ports | [lowpan-044](../tests/unit/LowpanNhcChains.test), [lowpan-nhc-compatibility](../tests/module/LowpanUdpNhc.test), [lowpan-nhc-native](../tests/module/LowpanNativeUdp.test), [lowpan-nhc-vectors](../tests/unit/LowpanUdpNhc.test), [lr-wire-nhc](../tests/unit/PeerHeaders.test) |
 | RFC6282-UDP-8 | 4.3.3 | UDP Length is elided and inferred from lower layers | [gk-J-udp-length](../tests/module/LowpanNativeUdpFragments.test) |
 
 ### rfc6347
@@ -444,6 +504,8 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | ID | Clause | Topic | Direct examples or gap |
 | --- | --- | --- | --- |
 | RFC6347-RETRY-SEQUENCE | 4.2.2 | Same message sequence in a fresh record on retransmission | [dtls-057](../tests/protocol/dtls/Rfc6347ResumptionLoss.test) |
+| RFC6347-INITIAL-RECORD | RFC 6347 §4.1 | A first OpenSSL handshake record yields the expected content type, wire version, zero epoch and sequence, and 119-byte length. | [lr-wire-record](../tests/unit/PeerHeaders.test) |
+| RFC6347-HANDSHAKE-RANGE | RFC 6347 §4.2.2 | A first unfragmented ClientHello header carries message sequence zero and a full range. | [lr-wire-handshake](../tests/unit/PeerHeaders.test) |
 
 ### rfc6520
 
@@ -569,12 +631,12 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 
 | ID | Clause | Topic | Direct examples or gap |
 | --- | --- | --- | --- |
-| RFC8200-CKSUM-1 | 8.1 | The UDP checksum is mandatory over IPv6. A zero checksum is discarded | **partial** — In a native receiver probe, ordinary UDP with a zero checksum reached the sink. INET 4.8 UdpHeaderSerializer.cc marks zero as disabled and Udp.cc verifyChecksum accepts that mode. |
+| RFC8200-CKSUM-1 | 8.1 | The UDP checksum is mandatory over IPv6. A zero checksum is discarded | [lr-ipv6-rfc8200-cksum-1](../tests/module/LowpanIpv6Errors.test) |
 | RFC8200-CKSUM-2 | 8.1 | The ICMPv6 checksum covers a pseudo-header | [gk-J-icmp](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
 | RFC8200-DLV-1 | 4 | The destination demultiplexes on the next header field to the upper-layer header | [gk-J-mtu](../tests/module/LowpanNativeUdpFragments.test) |
 | RFC8200-EXT-1 | 4 | Nodes en route do not process, insert, or delete extension headers | [gk-J-options](../tests/protocol/6lowpan/LowpanTransitFragments.test) |
 | RFC8200-EXT-2 | 4 | The destination processes extension headers strictly in order | [gk-J-options-order](../tests/module/LowpanHeaderInput.test) |
-| RFC8200-EXT-3 | 4 | An unrecognized next header should discard the packet with Parameter Problem code 1 | [gk-J-unknown-next](../tests/module/LowpanHeaderInput.test) |
+| RFC8200-EXT-3 | 4 | An unrecognized next header should discard the packet with Parameter Problem code 1 | [gk-J-unknown-next](../tests/module/LowpanHeaderInput.test), [lr-ipv6-rfc8200-ext-3](../tests/module/LowpanIpv6Errors.test) |
 | RFC8200-FRAG-1 | 4.5 | Only source nodes fragment. Routers do not | [gk-J-ip-frag](../tests/module/LowpanNativeUdpFragments.test) |
 | RFC8200-FRAG-2 | 4.5 | The identification differs from any recent fragmented packet of the same source and destination | [gk-J-ip-frag](../tests/module/LowpanNativeUdpFragments.test) |
 | RFC8200-FRAG-3 | 4.5 | Fragments fit the path MTU. Each but the last is a multiple of 8 octets | [lowpan-088](../tests/module/LowpanNativeIpv6Fragment.test) |
@@ -595,12 +657,13 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8200-MTU-5 | 5 | Fragmented packets above 1500 octets should not be sent without assurance | **unsupported** — The recommendation applies to an upper layer relying on IPv6 fragmentation. INET 4.8 UdpBasicApp exposes messageLength and dontFragment but has no check for destination reassembly capacity. LowpanNativeUdpFragments.test stops at 1452 UDP payload octets, or 1500 with headers. It does not exercise a larger send. |
 | RFC8200-REASM-1 | 4.5 | A packet is reassembled only from fragments with the same source, destination, and identification | [gk-J-keys](../tests/module/LowpanNativeFragmentInput.test) |
 | RFC8200-REASM-2 | 4.5 | Reassembly order, Fragment header removal and final payload length | [gk-J-ip-frag](../tests/module/LowpanNativeUdpFragments.test) |
-| RFC8200-REASM-3 | 4.5 | Reassembly is abandoned after 60 seconds. Time Exceeded code 1 if the first fragment arrived | **partial** — INET 4.8 Ipv6FragBuf.cc purgeStaleFragments sent Time Exceeded code 0 when a tail arrived 61 seconds after the head. RFC 8200 specifies abandonment after 60 seconds and recommends code 1. |
-| RFC8200-REASM-4 | 4.5 | A non-final fragment whose length is not a multiple of 8 is discarded, with Parameter Problem code 0 | [gk-J-bad-fragments](../tests/module/LowpanHeaderInput.test) |
-| RFC8200-REASM-5 | 4.5 | Overlapping fragments abandon the reassembly | **partial** — A native receiver delivered UDP after overlapping IPv6 fragments covered octets 0–31 and 24–47. INET 4.8 Ipv6FragBuf.cc addFragment replaces buffered bytes without abandoning the datagram. |
+| RFC8200-REASM-3 | 4.5 | Reassembly is abandoned after 60 seconds. Time Exceeded code 1 if the first fragment arrived | [lr-ipv6-rfc8200-reasm-3](../tests/module/LowpanIpv6Errors.test) |
+| RFC8200-REASM-4 | 4.5 | A non-final fragment whose length is not a multiple of 8 is discarded, with Parameter Problem code 0 | [gk-J-bad-fragments](../tests/module/LowpanHeaderInput.test), [lr-ipv6-rfc8200-reasm-4](../tests/module/LowpanIpv6Errors.test) |
+| RFC8200-REASM-5 | 4.5 | Overlapping fragments abandon the reassembly | [lr-ipv6-rfc8200-reasm-5](../tests/module/LowpanIpv6Errors.test) |
 | RFC8200-REASM-6 | 4.5 | A fragment with offset 0 and M = 0 is processed as a whole packet | [gk-J-atomic](../tests/module/LowpanNativeFragmentInput.test) |
-| RFC8200-REASM-7 | 4.5 | A first fragment without the upper-layer header should be discarded with Parameter Problem code 3 | **unsupported** — A first fragment ending after Destination Options with no UDP header stopped the simulation with an empty-chunk error. INET 4.8 Ipv6FragBuf.cc addFragment lacks the recommended code 3 response. |
-| RFC8200-REASM-8 | 4.5 | A fragment that would push the reassembled length past 65,535 is discarded, with Parameter Problem code 0 | [gk-J-bad-fragments](../tests/module/LowpanHeaderInput.test) |
+| RFC8200-REASM-7 | 4.5 | A first fragment without the upper-layer header should be discarded with Parameter Problem code 3 | [lr-ipv6-rfc8200-reasm-7](../tests/module/LowpanIpv6Errors.test) |
+| RFC8200-REASM-8 | 4.5 | A fragment that would push the reassembled length past 65,535 is discarded, with Parameter Problem code 0 | [gk-J-bad-fragments](../tests/module/LowpanHeaderInput.test), [lr-ipv6-rfc8200-reasm-8](../tests/module/LowpanIpv6Errors.test) |
+| RFC8200-ATOMIC-ISOLATION | §4.5 | An atomic fragment with a matching key leaves an unfinished datagram independently deliverable. | [lr-ipv6-rfc8200-atomic-isolation](../tests/module/LowpanIpv6Errors.test) |
 
 ### rfc8446
 
@@ -713,3 +776,54 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | --- | --- | --- | --- |
 | RFC9175-RTAG-1 | 3 | Request-Tag 292 and separation of concurrent bodies | [coap-overlong-tag](../tests/protocol/coap/CoapBlock1ElectiveOptions.test), [radio-083](../tests/protocol/coap/Rfc9175RequestTag.test), [radio-084](../tests/protocol/coap/Rfc9175RequestTag.test), [radio-098](../tests/protocol/coapdtls/Rfc7959DtlsBlockwise.test) |
 | RFC9175-TOKEN-1 | 4 | Token reuse across secure exchanges | [gk-G-tokens](../tests/protocol/coapdtls/Rfc7252DtlsReliabilityAndRekey.test) |
+
+### rpl
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| RPL-DIO-BASE | RFC 6550 (March 2012) §§6, 6.3.1 | An unsecured DIO carries its instance, version, rank, mode, DTSN and DODAGID in the base format. | [lr-mesh-rpl-dio](../tests/unit/RplControlProfile.test) |
+| RPL-DIO-CONFIG | RFC 6550 (March 2012) §6.7.6 | The DODAG Configuration option carries the selected interval, rank, objective function and lifetime fields. | [lr-mesh-rpl-config](../tests/unit/RplControlProfile.test) |
+| RPL-UNKNOWN-OPTION | RFC 6550 (March 2012) §§6.7.1–6.7.2 | The RPL message decoder steps over an unknown option and accepts a single-octet Pad1. | [lr-mesh-rpl-unknown-option](../tests/unit/RplControlProfile.test) |
+| RPL-DIS-SOLICITED | RFC 6550 (March 2012) §§6.2.1, 6.7.9 | The unsecured DIS codec handles the base object and decodes the Solicited Information fields. | [lr-mesh-rpl-dis](../tests/unit/RplControlProfile.test) |
+| RPL-DAO-TARGET-TRANSIT | RFC 6550 (March 2012) §§6.4.1, 6.7.7–6.7.8 | The unsecured non-storing DAO encodes the acknowledgement request, sequence number, /128 Target and Transit fields. | [lr-mesh-rpl-dao](../tests/unit/RplControlProfile.test) |
+| RPL-DAO-ACK-BASE | RFC 6550 (March 2012) §6.5.1 | The unsecured DAO-ACK codec carries the instance, sequence and status fields. | [lr-mesh-rpl-dao-ack](../tests/unit/RplControlProfile.test) |
+| RPL-DCO-BASE | RFC 9009 (April 2021) §§4.3, 4.3.2, 5 | The unsecured DCO codec recognizes the assigned code and carries the selected base and option fields. | [lr-mesh-rpl-dco](../tests/unit/RplControlProfile.test) |
+| RPL-DCO-ACK-BASE | RFC 9009 (April 2021) §§4.3.4, 5 | The DCO-ACK codec carries the supplied instance, sequence and status under the assigned code. | [lr-mesh-rpl-dco-ack](../tests/unit/RplControlProfile.test) |
+| RPL-TARGET-ROVR | RFC 9010 (April 2021) §6.1 | The RPL Target codec handles the X flag and size-one ownership verifier on a /128 target. | [lr-mesh-rpl-rovr](../tests/unit/RplControlProfile.test) |
+| RPL-DIO-RPI-ENABLE | RFC 9008 (April 2021) §4.1.3, Table 1 | The MOP 1 DODAG Configuration codec preserves the RPI 0x23 enable bit. | [lr-mesh-rpl-rpi-flag](../tests/unit/RplControlProfile.test) |
+| RPL-DIO-COMPRESSION-ENABLE | RFC 9035 (April 2021) §3, Figure 1 | The MOP 1 DODAG Configuration codec preserves the T bit. | [lr-mesh-rpl-compression-flag](../tests/unit/RplControlProfile.test) |
+| RPL-DIO-PROXY-ENABLE | RFC 9010 (April 2021) §6.2, Figure 5 | The MOP 1 DODAG Configuration codec preserves the Root Proxies EDAR/EDAC bit. | [lr-mesh-rpl-proxy-flag](../tests/unit/RplControlProfile.test) |
+| RPL-COUNTER-WRAP | RFC 6550 (March 2012) §7.2 rule 2 | RPL increments wrap at both the linear and circular maxima. | [lr-mesh-rpl-counter-wrap](../tests/unit/RplControlProfile.test) |
+| RPL-COUNTER-WINDOW | RFC 6550 (March 2012) §7.2 rule 3 | RPL counter ordering changes at the 16-step boundary across regions. | [lr-mesh-rpl-counter-window](../tests/unit/RplControlProfile.test) |
+| RPL-SRH-6LORH | RFC 8138 (April 2017) §§3.2.2, 5.1 | The 6LoRH parser locates both ordered compressed hops in a two-entry type-0 source route. | [lr-mesh-rpl-srh-6lorh](../tests/unit/RplControlProfile.test) |
+| RPL-RPI-6LORH | RFC 8138 (April 2017) §§6.1–6.3 | The RPI-6LoRH parser reads explicit instance and rank and reconstructs the zero components when elided. | [lr-mesh-rpl-rpi-6lorh](../tests/unit/RplControlProfile.test) |
+
+### sixtisch
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| SIXTISCH-6P-ERR-VERSION | RFC 8480 (November 2018) §3.4.1 | A 6P responder returns a version-zero error Response to an unsupported version Request. | [lr-mesh-6p-version](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-6P-ERR-SFID | RFC 8480 (November 2018) §3.4.2 | A 6P responder returns RC_ERR_SFID echoing an unsupported SFID. | [lr-mesh-6p-sfid](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-6P-ADD | RFC 8137 (May 2017) §5; RFC 8480 (November 2018) §§3.1.1, 3.2.1–3.2.4, 3.3.1 | A two-step 6P ADD responder reports a usable candidate and installs the complementary receive cell after the Response ACK. | [lr-mesh-6p-add](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-6P-COUNT | RFC 8480 (November 2018) §§3.2.3, 3.3.4 | A 6P COUNT response gives the number of cells matching the initiator's options and neighbor identity. | [lr-mesh-6p-count](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-6P-LIST-EOL | RFC 8480 (November 2018) §3.3.5 | A 6P LIST reply identifies the matching cell and uses RC_EOL when it returns the last cell. | [lr-mesh-6p-list](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-6P-RELOCATE | RFC 8480 (November 2018) §3.3.3 | Two-step 6P RELOCATE changes the selected slot after the Response ACK. | [lr-mesh-6p-relocate](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-6P-DELETE | RFC 8480 (November 2018) §3.3.2 | A two-step 6P DELETE reports a peer's matching cell and removes it on success. | [lr-mesh-6p-delete](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-6P-CLEAR | RFC 8480 (November 2018) §3.3.6; RFC 9033 (May 2021) §3 | A 6P CLEAR ignores SeqNum mismatch, resets the neighbor counter and preserves the autonomous receive cell. | [lr-mesh-6p-clear](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-6P-SEQNUM | RFC 8480 (November 2018) §3.4.6 | A 6P responder keeps separate neighbor SeqNum values and wraps from 255 to 1. | [lr-mesh-6p-seqnum](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-MSF-AUTONOMOUS | RFC 9033 (May 2021) §3 and Appendix A | MSF derives autonomous RX and TX coordinates from the appropriate EUI-64 with the reference SAX parameters. | [lr-mesh-msf-autonomous](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-MSF-FIRST-ADD | RFC 9033 (May 2021) §4.6 | MSF requests one TX-only cell from its selected parent and offers at least five candidates. | [lr-mesh-msf-first-add](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-JOIN-INFORMATION | RFC 8137 (May 2017) §5; RFC 9032 (May 2021) §2 | The Join Information codec handles an optional proxy IID, network IDs through 16 octets and reserved receive bits. | [lr-mesh-join-information](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-6P-CONCURRENT-RESET | RFC 8480 (November 2018) §§3.4.3, 3.4.7, 6.2.4 Figure 38 | A second same-direction Request before the first Response receives RC_RESET and has no scheduling effect. | [lr-mesh-6p-concurrent-reset](../tests/unit/SixTischConcurrentRequest.test) |
+
+### tsch
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| TSCH-SLOTFRAME-REPETITION | IEEE 802.15.4-2024 §§10.3.2.3.1–10.3.2.3.3 | The three-slot transmit link recurs at ASNs 4 and 7 when the five-slot link is inactive. | [lr-mesh-tsch-repetition](../tests/unit/TschProfile.test) |
+| TSCH-HOPPING-FORMULA | IEEE 802.15.4-2024 §10.3.2.3.3 | The selected TSCH link uses the channel indexed by ASN plus channel offset modulo sequence length. | [lr-mesh-tsch-hopping](../tests/unit/TschProfile.test) |
+| TSCH-SLOTFRAME-PRECEDENCE | IEEE 802.15.4-2024 §10.3.2.3.4 | For overlapping TSCH slotframes, a ready TX takes priority over RX, then the lower eligible handle takes priority. | [lr-mesh-tsch-precedence](../tests/unit/TschProfile.test) |
+| TSCH-SYNC-IE-FORMAT | IEEE 802.15.4-2024 §10.3.9.1 | An enhanced beacon's nested Synchronization IE exposes the five ASN octets and one Join Metric octet. | [lr-mesh-tsch-synchronization-ie](../tests/unit/TschProfile.test) |
+| TSCH-SLOTFRAME-LINK-IE-FORMAT | IEEE 802.15.4-2024 §10.3.9.2 | The nested Slotframe and Link IE exposes the descriptor in the TSCH beacon format. | [lr-mesh-tsch-slotframe-ie](../tests/unit/TschProfile.test) |
+| TSCH-TEMPLATE-HOPPING-IE-FORMAT | IEEE 802.15.4-2024 §§10.3.9.3, 10.16.2.1 | The enhanced beacon decoder exposes nested Timeslot and Channel Hopping IEs in their defined wire forms. | [lr-mesh-tsch-template-hopping-ie](../tests/unit/TschProfile.test) |
+| TSCH-TIME-CORRECTION-FORMAT | IEEE 802.15.4-2024 §10.3.8.1, Table 10-6 | The Time Correction IE carries a signed 12-bit correction and independent NACK flag. | [lr-mesh-tsch-time-correction](../tests/unit/TschProfile.test) |

@@ -1,6 +1,6 @@
 %description:
-A delivery callback closes the legacy handle synchronously while later input is queued.
-No later delivery or callback may access released association state.
+A delivery callback closes the legacy handle after two sends. Check both
+records reach the receiving endpoint but only the first marker is delivered.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
@@ -9,13 +9,19 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static int arrivals = 0;
 return ProtocolTest("callback_close12")
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        if (applicationRecord(c))
+            ++arrivals;
+        return false;
+    }).within(4)))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1)})
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.closeOnData=true; }))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(151); app.sendMarker(152); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
-    .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers==std::vector<int>{151} && app.errorCount==0 && app.closedCount==1 && app.maximumDatagramSize()==0, "callback close cancels later input and closes once"); }));
+    .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(arrivals == 2 && app.receivedMarkers==std::vector<int>{151} && app.errorCount==0 && app.closedCount==1 && app.maximumDatagramSize()==0, "callback close cancels later input and closes once"); }));
 }
 %activity:
 EV << "callback close compiled\n";

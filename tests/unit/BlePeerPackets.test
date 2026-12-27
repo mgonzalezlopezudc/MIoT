@@ -1,0 +1,137 @@
+%description:
+Offline LE 1M packet interoperation with Scapy 2.6.1 and boundaries of the modeled legacy profile.
+Bluetooth Core 5.4 amended 2024-06-11, Vol 6 Part B §§2.3.2, 2.3.3.1, 2.4, 3.1.1 and 4.5.
+Scapy supplies Access Address through CRC. The fixture includes the one-octet LE 1M preamble.
+
+%includes:
+#include "miot/linklayer/ble/BlePacket.h"
+
+%activity:
+using namespace inet::ble;
+auto require = [](bool condition, const char *check) {
+    if (!condition)
+        throw omnetpp::cRuntimeError("BLE peer packet mismatch: %s", check);
+};
+struct PacketCase {
+    const char *name;
+    const char *wire;
+    const char *error;
+};
+const PacketCase advertising[] = {
+    {"scan-request", "aad6be898ec30cab89674523c1bc9a785634d2cde108", nullptr},
+    {"scan-request-11", "aad6be898ec30bab89674523c1bc9a785634dd578d", "length"},
+    {"scan-request-13", "aad6be898ec30dab89674523c1bc9a785634d200e0a974", "length"},
+    {"scan-response-data-0", "aad6be898e4406bc9a785634d2d40a00", nullptr},
+    {"scan-response-data-31", "aad6be898e4425bc9a785634d21eff3412000102030405060708090a0b0c0d0e0f"
+        "101112131415161718191a58e8d5", nullptr},
+    {"scan-response-data-32", "aad6be898e4426bc9a785634d21fff3412000102030405060708090a0b0c0d0e0f"
+        "101112131415161718191a1b11a774", "address-length"},
+    {"scan-response-short", "aad6be898e4405bc9a785634dfb268", "address-length"},
+    {"scan-response-length-mismatch", "aad6be898e4407bc9a785634d249d495", "length"},
+};
+for (const auto& test : advertising) {
+    Bytes wire = parseHex(test.wire);
+    const char *error = validate(wire, ADV_ACCESS, ADV_INIT, false);
+    require(test.error ? error && std::string(error) == test.error : !error, test.name);
+}
+// Random scanner and advertiser addresses in human-readable order.
+Bytes scanAddresses;
+append(scanAddresses, 0xc123456789ab, 6);
+append(scanAddresses, 0xd23456789abc, 6);
+require(encode(0xc3, scanAddresses) == parseHex(advertising[0].wire), "SCAN_REQ wire fields");
+Bytes scanResponse(scanAddresses.begin() + 6, scanAddresses.end());
+require(encode(0x44, scanResponse) == parseHex(advertising[3].wire), "empty SCAN_RSP wire fields");
+scanResponse.insert(scanResponse.end(), {30, 0xff, 0x34, 0x12});
+for (int i = 0; i < 27; ++i)
+    scanResponse.push_back(i);
+require(encode(0x44, scanResponse) == parseHex(advertising[4].wire), "full SCAN_RSP wire fields");
+
+// All CONNECT_IND variants have valid framing and CRC. Each rejection is
+// then tested through the connection parameter parser.
+struct ConnectionCase {
+    const char *name;
+    const char *wire;
+    bool accepted;
+    int interval;
+    int timeout;
+    int hop;
+};
+const ConnectionCase connections[] = {
+    {"connect", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000028000000"
+        "0b00100000001005a202f0", true, 40, 11, 5},
+    {"interval-minimum", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000006000000"
+        "0a00100000001005b00ef4", true, 6, 10, 5},
+    {"interval-below", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000005000000"
+        "0a00100000001005b0ac36", false, 0, 0, 0},
+    {"interval-maximum", "aad6be898ee522ab89674523c1bc9a785634d27183329a563412020000800c0000"
+        "800c100000001005dcf99f", true, 3200, 3200, 5},
+    {"interval-above", "aad6be898ee522ab89674523c1bc9a785634d27183329a563412020000810c0000"
+        "800c100000001005dc67de", false, 0, 0, 0},
+    {"timeout-equal", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000028000000"
+        "0a00100000001005bc7a3b", false, 0, 0, 0},
+    {"timeout-below", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000006000000"
+        "090010000000100593461d", false, 0, 0, 0},
+    {"timeout-above", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000028000000"
+        "810c100000001005bdf3e0", false, 0, 0, 0},
+    {"hop-below", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000028000000"
+        "0b0010000000100462b6f1", false, 0, 0, 0},
+    {"hop-maximum", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000028000000"
+        "0b001000000010106229ec", true, 40, 11, 16},
+    {"hop-above", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000028000000"
+        "0b00100000001011a29ded", false, 0, 0, 0},
+    {"map-one", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000028000000"
+        "0b00000000001005119d30", false, 0, 0, 0},
+    {"map-reserved-bit", "aad6be898ee522ab89674523c1bc9a785634d27183329a56341202000028000000"
+        "0b001000000030053a34f0", false, 0, 0, 0},
+};
+for (const auto& test : connections) {
+    const Bytes wire = parseHex(test.wire);
+    const Bytes payload(wire.begin() + 7, wire.end() - 3);
+    require(validate(wire, ADV_ACCESS, ADV_INIT, false) == nullptr, test.name);
+    Connection received;
+    require(received.accept(payload) == test.accepted, test.name);
+    if (!test.accepted)
+        continue;
+    require(received.access == 0x9a328371 && received.init == 0x123456 &&
+            received.interval == test.interval && received.latency == 0 &&
+            received.timeout == test.timeout && received.map == 0x1000000010 &&
+            received.hop == test.hop, test.name);
+
+    Connection outgoing;
+    outgoing.access = 0x9a328371;
+    outgoing.init = 0x123456;
+    outgoing.interval = test.interval;
+    outgoing.timeout = test.timeout;
+    outgoing.map = 0x1000000010;
+    outgoing.hop = test.hop;
+    require(encode(0xe5, outgoing.request(0xc123456789ab, 0xd23456789abc)) == wire, test.name);
+}
+
+const Bytes emptyData = parseHex("557183329a05009bda8a");
+const Bytes fullData = parseHex("557183329a151b000102030405060708090a0b0c0d0e0f101112131415161718191af15ab5");
+const Bytes oversizedData = parseHex("557183329a151c000102030405060708090a0b0c0d0e0f10111213141516171819"
+    "1a1be77b80");
+const Bytes reservedLlid = parseHex("557183329a141b000102030405060708090a0b0c0d0e0f101112131415161718191a9582e6");
+auto dataError = [](const Bytes& wire, uint32_t init = 0x123456, uint32_t access = 0x9a328371) {
+    const char *error = validate(wire, access, init, false);
+    return error ? std::string(error) : std::string();
+};
+Bytes fragment;
+for (int i = 0; i < 27; ++i)
+    fragment.push_back(i);
+require(encode(0x05, {}, 0x9a328371, 0x123456) == emptyData && dataError(emptyData).empty(),
+        "empty ACL PDU with connection CRCInit");
+require(encode(0x15, fragment, 0x9a328371, 0x123456) == fullData && dataError(fullData).empty(),
+        "27-octet ACL fragment");
+require(dataError(oversizedData) == "data-header", "28-octet ACL fragment");
+require(dataError(reservedLlid) == "data-header", "reserved LLID");
+require(dataError(fullData, 0x555555) == "crc", "advertising CRCInit on an ACL connection");
+Bytes corruptData = fullData;
+corruptData[7] ^= 0x80;
+require(dataError(corruptData) == "crc", "one changed ACL payload bit");
+require(dataError(fullData, 0x123456, 0x9a328373) == "access", "different connection Access Address");
+
+std::cout << "BLE peer packet checks passed" << std::endl;
+
+%contains: stdout
+BLE peer packet checks passed

@@ -9,6 +9,12 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 return ProtocolTest("legacy_heartbeat_permissions")
+    .meanwhile(never(on("host1.app[0].dtls").signal("probeResult").filterValue(1).within(3)))
+    .meanwhile(never(on("host1.app[1].dtls").signal("probeResult").filterValue(1).within(3)))
+    .meanwhile(never(on("host1.app[2].dtls").signal("probeResult").filterValue(1).within(3)))
+    .meanwhile(never(on("host2.app[0].dtls").signal("probeResult").filterValue(1).within(3)))
+    .meanwhile(never(on("host2.app[2].dtls").signal("probeResult").filterValue(1).within(3)))
+    .meanwhile(never(on("host2.app[3].dtls").signal("probeResult").filterValue(1).within(3)))
     .act(action().after(1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1, "permission profile establishes"); }))
     .act(action().run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1, "permission profile establishes"); }))
     .act(action().run<DtlsTestDriver>("host1.app[2].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1, "permission profile establishes"); }))

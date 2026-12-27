@@ -1,0 +1,119 @@
+%description:
+LoRaWAN L2 TS001-1.0.4 §§1.1, 4.2, 4.3, 5.7 and 6.2.5. Vectors use Scapy 2.6.1
+field serialization and TShark 4.6.4 dissection for the depicted LoRaWAN fields.
+App payloads remain visible and the final four octets are MIoT simulation markers.
+
+%includes:
+#include "miot/linklayer/lorawan/LoRaWan.h"
+
+%activity:
+using namespace inet::lorawan;
+auto require = [](bool condition, const char *check) {
+    if (!condition)
+        throw omnetpp::cRuntimeError("LoRaWAN peer packet mismatch: %s", check);
+};
+constexpr uint32_t root = 0x10203040;
+constexpr Keys keys{0x31415926, 0x53589793};
+constexpr uint64_t joinEui = 0x0102ab04cd060708;
+constexpr uint64_t deviceEui = 0x80607050e0302010;
+constexpr uint32_t address = 0x26758411;
+constexpr int dataRate = 5;
+
+struct JoinCase {
+    const char *wire;
+    uint16_t nonce;
+};
+const JoinCase joins[] = {
+    {"00080706cd04ab0201102030e0507060800000dfff4262", 0},
+    {"00080706cd04ab0201102030e05070608034124126b0fc", 0x1234},
+    {"00080706cd04ab0201102030e050706080ffffb5869859", 65535},
+};
+for (const auto& test : joins) {
+    const Bytes wire = fromHex(test.wire);
+    const auto request = JoinRequest::decode(wire, root);
+    require(request && request->joinEui == joinEui && request->deviceEui == deviceEui &&
+            request->nonce == test.nonce, "Join-Request receive fields");
+    require(JoinRequest{joinEui, deviceEui, test.nonce}.encode(root) == wire, "Join-Request wire fields");
+}
+require(!JoinRequest::decode(fromHex("00080706cd04ab0201102030e0507060800005286c61"), root), "short Join-Request");
+require(!JoinRequest::decode(fromHex("00080706cd04ab0201102030e0507060800000000dcc788e"), root), "long Join-Request");
+require(!JoinRequest::decode(fromHex("20080706cd04ab0201102030e05070608000007f98d32b"), root), "Join-Accept FType at Join-Request decoder");
+
+struct DataCase {
+    const char *name;
+    const char *wire;
+    uint32_t counter;
+    bool down;
+    bool confirmed;
+    bool adr;
+    bool ack;
+    bool adrAckReq;
+    bool pending;
+    int port;
+    Bytes options;
+    Bytes payload;
+};
+const DataCase dataCases[] = {
+    {"unconfirmed uplink with FHDR only", "401184752600561230ab74c8",
+        0x1256, false, false, false, false, false, false, -1, {}, {}},
+    {"confirmed uplink with application bytes", "8011847526e0ad59070091ff06d1232d",
+        0x59ad, false, true, true, true, true, false, 7, {}, {0x00, 0x91, 0xff}},
+    {"unconfirmed downlink with FPending and FOpts", "601184752612452308003e83ba81",
+        0x2345, true, false, false, false, false, true, -1, {0x08, 0x00}, {}},
+    {"confirmed downlink with ACK, FOpts and application bytes", "a011847526a29a78080fdfb30030bc25ed",
+        0x789a, true, true, true, true, false, false, 223, {0x08, 0x0f}, {0xb3, 0x00}},
+    {"unconfirmed downlink with a command on FPort zero", "6011847526104523000800ec06fcfe",
+        0x2345, true, false, false, false, false, true, 0, {}, {0x08, 0x00}},
+};
+for (const auto& test : dataCases) {
+    const Bytes wire = fromHex(test.wire);
+    const auto frame = Frame::decode(wire, keys, dataRate, test.down, test.counter);
+    require(frame && frame->address == address && frame->counter == test.counter &&
+            frame->down == test.down && frame->confirmed == test.confirmed &&
+            frame->adr == test.adr && frame->ack == test.ack && frame->adrAckReq == test.adrAckReq &&
+            frame->pending == test.pending && frame->port == test.port &&
+            frame->options == test.options && frame->payload == test.payload, test.name);
+
+    const Frame outgoing{address, test.counter, test.down, test.confirmed, test.adr,
+                         test.ack, test.adrAckReq, test.pending, test.port, test.options, test.payload};
+    require(outgoing.encode(keys, dataRate) == wire, test.name);
+    require(!Frame::decode(wire, keys, dataRate, !test.down, test.counter), "FType against opposite direction");
+}
+
+// These invalid bodies have their own markers so a stale trailer cannot explain rejection.
+require(!Frame::decode(fromHex("60118475261245230800000800e2f90829"), keys, dataRate, true, 0x2345),
+        "commands in FOpts and port zero together");
+require(!Frame::decode(fromHex("601184752613452308006d0511c7"), keys, dataRate, true, 0x2345),
+        "FOptsLen exceeds remaining MAC payload");
+require(!Frame::decode(fromHex("601184752600452305197e832e"), keys, dataRate, true, 0x2345),
+        "application port without payload in the modeled profile");
+require(!Frame::decode(fromHex("41118475260056121d6465e2"), keys, dataRate, false, 0x1256),
+        "reserved Major in the R1 decoder");
+
+// Pass the peer's command octets to the command processor, after verifying
+// the enclosing model frame decoded. Check both legal command locations.
+Settings settings;
+Bytes persistent;
+for (const auto& test : dataCases) {
+    if (!test.down)
+        continue;
+    const auto frame = Frame::decode(fromHex(test.wire), keys, dataRate, test.down, test.counter);
+    require(frame.has_value(), "downlink passed to command processing");
+    const Bytes& command = frame->port == 0 ? frame->payload : frame->options;
+    const int expectedDelay = test.confirmed ? 15 : 1;
+    settings.delay = 7; // Distinguish Del=0 mapping from an ignored request.
+    const auto immediate = settings.commands(command, true, persistent);
+    require(settings.delay == expectedDelay && immediate.empty() && persistent == Bytes{0x08},
+            "RXTimingSetupReq delay and payload-free RXTimingSetupAns");
+}
+const auto truncated = Frame::decode(fromHex("60118475260145230849c68cb6"),
+                                     keys, dataRate, true, 0x2345);
+require(truncated && truncated->options == Bytes{0x08}, "valid outer frame with incomplete command");
+settings.delay = 7;
+const auto immediate = settings.commands(truncated->options, true, persistent);
+require(settings.delay == 7 && immediate.empty() && persistent.empty(), "incomplete command has no effect");
+
+std::cout << "LoRaWAN peer packet checks passed" << std::endl;
+
+%contains: stdout
+LoRaWAN peer packet checks passed

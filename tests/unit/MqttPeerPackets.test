@@ -1,0 +1,382 @@
+%description:
+Compare the MQTT codec with offline Eclipse Paho MQTT Python 2.1.0 client
+packets and separate OASIS MQTT 5.0 vectors. Encode named fields into fixed
+octets, decode those octets into named fields, and reject isolated field
+violations. These are control packet checks with no live network or session.
+
+%includes:
+#include <sstream>
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
+
+%global:
+using namespace inet;
+using namespace inet::mqtt;
+using Bytes = std::vector<uint8_t>;
+using Codec = MqttPacketSerializer;
+
+static Bytes octets(const char *hex)
+{
+    std::istringstream input(hex);
+    Bytes bytes;
+    unsigned byte;
+    while (input >> std::hex >> byte) {
+        if (byte > 255)
+            throw cRuntimeError("Bad fixture octet: %x", byte);
+        bytes.push_back(byte);
+    }
+    if (!input.eof())
+        throw cRuntimeError("Bad fixture vector: %s", hex);
+    return bytes;
+}
+
+static void check(bool result, const char *label, const char *field)
+{
+    if (!result)
+        throw cRuntimeError("%s: wrong %s", label, field);
+}
+
+static Ptr<MqttPacket> packet(int type, int level, int id = 0)
+{
+    auto value = makeShared<MqttPacket>();
+    value->setType(type);
+    value->setProtocolLevel(level);
+    value->setPacketIdentifier(id);
+    return value;
+}
+
+static void property(MqttPacket& packet, int id, uint32_t number,
+                     const char *value = "", const char *name = "",
+                     const Bytes& bytes = {}, bool will = false)
+{
+    MqttProperty field;
+    field.setId(id);
+    field.setWill(will);
+    field.setNumber(number);
+    field.setName(name);
+    field.setValue(value);
+    for (auto byte : bytes)
+        field.appendBytes(byte);
+    packet.appendProperties(field);
+}
+
+static void userProperties(MqttPacket& packet, bool will = false)
+{
+    property(packet, 0x26, 0, will ? "east" : "west", "site", {}, will);
+    property(packet, 0x26, 0, will ? "west" : "east", "site", {}, will);
+}
+
+static void exact(const char *label, const char *hex, const MqttPacket& model)
+{
+    auto wire = octets(hex);
+    check(Codec::encode(model) == wire, label, "encoding");
+    auto decoded = Codec::decode(wire, model.getProtocolLevel());
+    check(decoded && decoded->getChunkLength() == B(wire.size()), label, "decoded length");
+#define FIELD(name) check(decoded->get##name() == model.get##name(), label, #name)
+#define STRING(name) check(std::string(decoded->get##name()) == model.get##name(), label, #name)
+#define ARRAY(name) \
+    check(decoded->get##name##ArraySize() == model.get##name##ArraySize(), label, #name " count"); \
+    for (size_t i = 0; i < model.get##name##ArraySize(); ++i) \
+        check(decoded->get##name(i) == model.get##name(i), label, #name " value")
+    FIELD(Type);
+    FIELD(ProtocolLevel);
+    FIELD(PacketIdentifier);
+    FIELD(SessionPresent);
+    FIELD(ReturnCode);
+    FIELD(Qos);
+    FIELD(Retain);
+    FIELD(Duplicate);
+    FIELD(CleanSession);
+    FIELD(KeepAlive);
+    FIELD(Will);
+    FIELD(WillQos);
+    FIELD(WillRetain);
+    FIELD(UserNamePresent);
+    FIELD(PasswordPresent);
+    STRING(ProtocolName);
+    STRING(ClientIdentifier);
+    STRING(WillTopic);
+    STRING(UserName);
+    STRING(Topic);
+    ARRAY(WillPayload);
+    ARRAY(Password);
+    ARRAY(Payload);
+    ARRAY(Results);
+    check(decoded->getFiltersArraySize() == model.getFiltersArraySize(), label, "filter count");
+    for (size_t i = 0; i < model.getFiltersArraySize(); ++i)
+        check(std::string(decoded->getFilters(i)) == model.getFilters(i), label, "filter value");
+#undef ARRAY
+#undef STRING
+#undef FIELD
+    check(decoded->getPropertiesArraySize() == model.getPropertiesArraySize(), label, "property count");
+    for (size_t i = 0; i < model.getPropertiesArraySize(); ++i) {
+        const auto& actual = decoded->getProperties(i);
+        const auto& expected = model.getProperties(i);
+        check(actual.getId() == expected.getId() && actual.getWill() == expected.getWill() &&
+              actual.getNumber() == expected.getNumber() && std::string(actual.getName()) == expected.getName() &&
+              std::string(actual.getValue()) == expected.getValue() &&
+              actual.getBytesArraySize() == expected.getBytesArraySize(), label, "property fields or order");
+        for (size_t j = 0; j < expected.getBytesArraySize(); ++j)
+            check(actual.getBytes(j) == expected.getBytes(j), label, "binary property data");
+    }
+}
+
+static void reject(const char *label, const char *hex, const char *diagnostic)
+{
+    auto wire = octets(hex);
+    try {
+        Codec::decode(wire, 5);
+    }
+    catch (const cRuntimeError& error) {
+        check(std::string(error.what()).find(diagnostic) != std::string::npos, label, error.what());
+        return;
+    }
+    throw cRuntimeError("Decoder accepted %s", label);
+}
+
+%activity:
+// Copies of the bytes captured at Paho 2.1.0 Client._packet_queue. The
+// configured values below are independent inputs to MIoT's encoder.
+const char *connect5 =
+    "10 ac 01 00 04 4d 51 54 54 05 f4 02 03 3b 11 01 02 03 04 15 00 05 "
+    "74 6f 6b 65 6e 16 00 02 00 e7 17 00 19 01 21 ff ff 22 00 00 26 00 "
+    "04 73 69 74 65 00 04 77 65 73 74 26 00 04 73 69 74 65 00 04 65 61 "
+    "73 74 27 01 00 ff ff 00 04 70 65 65 72 47 01 00 02 00 01 02 03 03 "
+    "00 10 61 70 70 6c 69 63 61 74 69 6f 6e 2f 64 61 74 61 08 00 05 72 "
+    "65 70 6c 79 09 00 03 01 00 ff 18 00 00 01 02 26 00 04 73 69 74 65 "
+    "00 04 65 61 73 74 26 00 04 73 69 74 65 00 04 77 65 73 74 00 07 6c "
+    "61 73 74 2f c3 a9 00 02 00 ff 00 05 66 69 65 6c 64 00 02 00 ff";
+const char *publish5 =
+    "33 47 00 04 61 2f c3 a9 00 01 3c 01 00 02 00 00 00 00 03 00 06 62 "
+    "69 6e 61 72 79 08 00 07 72 65 73 70 2f c3 a9 09 00 02 00 fe 23 ff "
+    "ff 26 00 04 73 69 74 65 00 04 77 65 73 74 26 00 04 73 69 74 65 00 "
+    "04 65 61 73 74 00 ff";
+const char *alias5 =
+    "30 07 00 00 03 23 ff ff aa";
+const char *large_properties5 =
+    "30 86 01 00 01 76 80 01 26 00 01 6e 00 7a 7a 7a 7a 7a 7a 7a 7a 7a "
+    "7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a "
+    "7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a "
+    "7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a "
+    "7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a "
+    "7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a 7a "
+    "7a 7a 7a 7a 7e";
+const char *subscribe5 =
+    "82 2e 00 04 1f 0b ff ff ff 7f 26 00 04 73 69 74 65 00 04 77 65 73 "
+    "74 26 00 04 73 69 74 65 00 04 65 61 73 74 00 03 61 2f 2b 2d 00 03 "
+    "62 2f 23 12";
+const char *unsubscribe5 =
+    "a2 27 00 05 1a 26 00 04 73 69 74 65 00 04 77 65 73 74 26 00 04 73 "
+    "69 74 65 00 04 65 61 73 74 00 03 62 2f 23 00 03 61 2f 2b";
+const char *puback5 =
+    "40 02 ab cd";
+const char *pubrec5 =
+    "50 02 ab cd";
+const char *pubrel5 =
+    "62 02 ab cd";
+const char *pubcomp5 =
+    "70 02 ab cd";
+const char *ping5 =
+    "c0 00";
+const char *disconnect5 =
+    "e0 21 04 1f 11 00 00 00 00 26 00 04 73 69 74 65 00 04 77 65 73 74 "
+    "26 00 04 73 69 74 65 00 04 65 61 73 74";
+const char *connect4 =
+    "10 28 00 04 4d 51 54 54 04 f6 02 03 00 04 70 65 65 72 00 07 6c 61 "
+    "73 74 2f c3 a9 00 02 00 ff 00 05 66 69 65 6c 64 00 02 00 ff";
+const char *publish4 =
+    "33 0a 00 04 61 2f c3 a9 00 01 00 ff";
+const char *subscribe4 =
+    "82 0e 00 02 00 03 61 2f 2b 01 00 03 62 2f 23 02";
+const char *unsubscribe4 =
+    "a2 0c 00 03 00 03 62 2f 23 00 03 61 2f 2b";
+const char *puback4 =
+    "40 02 ab cd";
+const char *pubrec4 =
+    "50 02 ab cd";
+const char *pubrel4 =
+    "62 02 ab cd";
+const char *pubcomp4 =
+    "70 02 ab cd";
+const char *ping4 =
+    "c0 00";
+const char *disconnect4 =
+    "e0 00";
+
+for (int level : {5, 4}) {
+    bool v5 = level == 5;
+    auto hello = packet(CONNECT, level);
+    hello->setClientIdentifier("peer");
+    hello->setCleanSession(!v5);
+    hello->setKeepAlive(0x0203);
+    hello->setWill(true);
+    hello->setWillTopic("last/\xc3\xa9");
+    hello->setWillQos(2);
+    hello->setWillRetain(true);
+    hello->appendWillPayload(0);
+    hello->appendWillPayload(0xff);
+    hello->setUserNamePresent(true);
+    hello->setUserName("field");
+    hello->setPasswordPresent(true);
+    hello->appendPassword(0);
+    hello->appendPassword(0xff);
+    if (v5) {
+        property(*hello, 0x11, 0x01020304);
+        property(*hello, 0x15, 0, "token");
+        property(*hello, 0x16, 0, "", "", {0, 0xe7});
+        property(*hello, 0x17, 0);
+        property(*hello, 0x19, 1);
+        property(*hello, 0x21, 65535);
+        property(*hello, 0x22, 0);
+        userProperties(*hello);
+        property(*hello, 0x27, 0x0100ffff);
+        property(*hello, 0x01, 0, "", "", {}, true);
+        property(*hello, 0x02, 0x00010203, "", "", {}, true);
+        property(*hello, 0x03, 0, "application/data", "", {}, true);
+        property(*hello, 0x08, 0, "reply", "", {}, true);
+        property(*hello, 0x09, 0, "", "", {1, 0, 0xff}, true);
+        property(*hello, 0x18, 0x0102, "", "", {}, true);
+        userProperties(*hello, true);
+    }
+    exact(v5 ? "Paho CONNECT 5" : "Paho CONNECT 3.1.1", v5 ? connect5 : connect4, *hello);
+
+    auto publication = packet(PUBLISH, level, 1);
+    publication->setTopic("a/\xc3\xa9");
+    publication->setQos(1);
+    publication->setRetain(true);
+    publication->appendPayload(0);
+    publication->appendPayload(0xff);
+    if (v5) {
+        property(*publication, 0x01, 0);
+        property(*publication, 0x02, 0);
+        property(*publication, 0x03, 0, "binary");
+        property(*publication, 0x08, 0, "resp/\xc3\xa9");
+        property(*publication, 0x09, 0, "", "", {0, 0xfe});
+        property(*publication, 0x23, 65535);
+        userProperties(*publication);
+        auto alias = packet(PUBLISH, level);
+        property(*alias, 0x23, 65535);
+        alias->appendPayload(0xaa);
+        exact("Paho alias-only PUBLISH", alias5, *alias);
+
+        auto large = packet(PUBLISH, level);
+        large->setTopic("v");
+        large->appendPayload(0x7e);
+        auto value = std::string(122, 'z');
+        property(*large, 0x26, 0, value.c_str(), "n");
+        exact("Paho PUBLISH with 128 property octets", large_properties5, *large);
+    }
+    exact(v5 ? "Paho PUBLISH 5" : "Paho PUBLISH 3.1.1", v5 ? publish5 : publish4, *publication);
+
+    auto sub = packet(SUBSCRIBE, level, v5 ? 4 : 2);
+    sub->appendFilters("a/+");
+    sub->appendFilters("b/#");
+    sub->appendResults(v5 ? 0x2d : 1);
+    sub->appendResults(v5 ? 0x12 : 2);
+    if (v5) {
+        property(*sub, 0x0b, 268435455);
+        userProperties(*sub);
+    }
+    exact(v5 ? "Paho SUBSCRIBE 5" : "Paho SUBSCRIBE 3.1.1", v5 ? subscribe5 : subscribe4, *sub);
+
+    auto unsub = packet(UNSUBSCRIBE, level, v5 ? 5 : 3);
+    unsub->appendFilters("b/#");
+    unsub->appendFilters("a/+");
+    if (v5)
+        userProperties(*unsub);
+    exact(v5 ? "Paho UNSUBSCRIBE 5" : "Paho UNSUBSCRIBE 3.1.1", v5 ? unsubscribe5 : unsubscribe4, *unsub);
+
+    exact("Paho PUBACK", v5 ? puback5 : puback4, *packet(PUBACK, level, 0xabcd));
+    exact("Paho PUBREC", v5 ? pubrec5 : pubrec4, *packet(PUBREC, level, 0xabcd));
+    exact("Paho PUBREL", v5 ? pubrel5 : pubrel4, *packet(PUBREL, level, 0xabcd));
+    exact("Paho PUBCOMP", v5 ? pubcomp5 : pubcomp4, *packet(PUBCOMP, level, 0xabcd));
+    exact("Paho PINGREQ", v5 ? ping5 : ping4, *packet(PINGREQ, level));
+
+    auto bye = packet(DISCONNECT, level);
+    if (v5) {
+        bye->setReturnCode(4);
+        property(*bye, 0x11, 0);
+        userProperties(*bye);
+    }
+    exact(v5 ? "Paho DISCONNECT 5" : "Paho DISCONNECT 3.1.1", v5 ? disconnect5 : disconnect4, *bye);
+}
+
+// Wire examples from the OASIS MQTT 5.0 field definitions. These packet
+// forms are not attributed to the Paho client transmit path.
+auto connack = packet(CONNACK, 5);
+property(*connack, 0x11, 0xffffffff);
+property(*connack, 0x24, 1);
+property(*connack, 0x25, 0);
+property(*connack, 0x27, 0x01000000);
+property(*connack, 0x12, 0, "peer");
+property(*connack, 0x22, 0);
+property(*connack, 0x1f, 0, "ok");
+property(*connack, 0x28, 1);
+property(*connack, 0x29, 0);
+property(*connack, 0x2a, 1);
+property(*connack, 0x13, 65535);
+property(*connack, 0x1a, 0, "resp");
+exact("CONNACK properties", "20 30 00 00 2d 11 ff ff ff ff 24 01 25 00 27 01 00 00 00 "
+     "12 00 04 70 65 65 72 22 00 00 1f 00 02 6f 6b 28 01 29 00 2a 01 13 ff ff 1a 00 04 72 65 73 70",
+     *connack);
+
+auto delivery = packet(PUBLISH, 5);
+delivery->setTopic("d");
+property(*delivery, 0x0b, 1);
+property(*delivery, 0x0b, 128);
+exact("PUBLISH with two Subscription Identifiers", "30 09 00 01 64 05 0b 01 0b 80 01", *delivery);
+
+auto suback = packet(SUBACK, 5, 0x1020);
+suback->appendResults(2);
+suback->appendResults(0x87);
+exact("SUBACK reason list", "90 05 10 20 00 02 87", *suback);
+auto unsuback = packet(UNSUBACK, 5, 0x1021);
+unsuback->appendResults(0x11);
+unsuback->appendResults(0);
+exact("UNSUBACK reason list", "b0 05 10 21 00 11 00", *unsuback);
+
+auto auth = packet(AUTH, 5);
+auth->setReturnCode(0x18);
+property(*auth, 0x15, 0, "token");
+property(*auth, 0x16, 0, "", "", {0, 0xe7});
+exact("AUTH Continue Authentication", "f0 0f 18 0d 15 00 05 74 6f 6b 65 6e 16 00 02 00 e7", *auth);
+
+auto rec = packet(PUBREC, 5, 0xabcd);
+rec->setReturnCode(0x10);
+exact("PUBREC reason without properties", "50 03 ab cd 10", *rec);
+auto rel = packet(PUBREL, 5, 0xabcd);
+rel->setReturnCode(0x92);
+property(*rel, 0x1f, 0, "gone");
+exact("PUBREL reason and Reason String", "62 0b ab cd 92 07 1f 00 04 67 6f 6e 65", *rel);
+
+// Each negative has consistent enclosing lengths except where the property
+// length itself is the fault. The variant names identify the altered field.
+reject("CONNECT duplicate Session Expiry", "10 18 00 04 4d 51 54 54 05 02 00 00 0a 11 00 00 00 01 11 00 00 00 02 00 01 63", "duplicate property");
+reject("CONNECT Authentication Data alone", "10 12 00 04 4d 51 54 54 05 02 00 00 04 16 00 01 aa 00 01 63", "Authentication Data without method");
+reject("CONNACK Max QoS 2", "20 05 00 00 02 24 02", "boolean property");
+reject("CONNACK duplicate Max QoS", "20 07 00 00 04 24 00 24 01", "duplicate property");
+reject("CONNACK zero Max Packet Size", "20 08 00 00 05 27 00 00 00 00", "zero property");
+reject("CONNACK duplicate Retain Available", "20 07 00 00 04 25 00 25 01", "duplicate property");
+reject("CONNACK Assigned Client Identifier crosses Property Length", "20 06 00 00 02 12 00 00", "property exceeds length");
+reject("CONNACK unrecognized property", "20 04 00 00 01 2b", "Unknown MQTT property");
+reject("PUBLISH non-minimal Property Length", "30 05 00 01 74 80 00", "non-minimal Variable Byte Integer");
+reject("PUBLISH misplaced Session Expiry", "30 09 00 01 74 05 11 00 00 00 01", "session expiry");
+reject("PUBLISH invalid Payload Format Indicator", "30 06 00 01 74 02 01 02", "boolean property");
+reject("PUBLISH wildcard Response Topic", "30 08 00 01 74 04 08 00 01 23", "Response Topic");
+reject("PUBLISH duplicate Correlation Data", "30 0c 00 01 74 08 09 00 01 01 09 00 01 02", "duplicate property");
+reject("PUBLISH missing topic and alias", "30 03 00 00 00", "Topic Name");
+reject("PUBLISH zero Subscription Identifier", "30 06 00 01 74 02 0b 00", "zero property");
+reject("PUBLISH non-minimal Subscription Identifier", "30 07 00 01 74 03 0b 81 00", "non-minimal Variable Byte Integer");
+reject("SUBSCRIBE zero Subscription Identifier", "82 09 00 03 02 0b 00 00 01 74 00", "zero property");
+reject("SUBSCRIBE duplicate Subscription Identifier", "82 0b 00 03 04 0b 01 0b 02 00 01 74 00", "duplicate property");
+reject("SUBSCRIBE invalid QoS 3", "82 07 00 03 00 00 01 74 03", "subscription options");
+reject("SUBSCRIBE invalid Retain Handling 3", "82 07 00 03 00 00 01 74 30", "subscription options");
+reject("SUBSCRIBE reserved option bit", "82 07 00 03 00 00 01 74 40", "subscription options");
+reject("SUBACK second reason only valid on UNSUBACK", "90 05 10 20 00 02 11", "subscription result");
+reject("UNSUBACK second reason only valid on SUBACK", "b0 05 10 21 00 11 02", "subscription result");
+reject("PUBREC reason only valid on PUBREL", "50 03 ab cd 92", "invalid Reason Code");
+reject("PUBREL reason only valid on PUBREC", "62 03 ab cd 10", "invalid Reason Code");
+reject("AUTH duplicate Authentication Method", "f0 0a 18 08 15 00 01 61 15 00 01 62", "duplicate property");
+std::cout << "MQTT peer packet checks passed\n";
+
+%contains: stdout
+MQTT peer packet checks passed

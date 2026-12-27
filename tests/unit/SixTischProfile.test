@@ -1,0 +1,198 @@
+%description:
+A scripted 6P peer drives a responder through schedule allocation, queries,
+relocation, deletion and reset. Also check the MSF autonomous cell and first
+ADD, and the Join Information payload with and without a proxy IID.
+
+%includes:
+#include <algorithm>
+#include <sstream>
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/sixtisch/JoinInformation.h"
+#include "miot/linklayer/sixtisch/SixTop.h"
+
+using namespace inet;
+using namespace inet::sixtisch;
+using Address = Ieee802154Address;
+using Bytes = std::vector<uint8_t>;
+using Ies = Ieee802154InformationElements;
+using Schedule = Ieee802154TschSchedule;
+
+%global:
+#define CHECK_6P(condition) do { if (!(condition)) throw cRuntimeError("6TiSCH check failed at line %d: %s", __LINE__, #condition); } while (false)
+
+static Bytes octets(const char *hex)
+{
+    std::istringstream input(hex);
+    Bytes bytes;
+    for (unsigned byte; input >> std::hex >> byte;)
+        bytes.push_back(byte);
+    return bytes;
+}
+
+static Schedule baseline()
+{
+    Schedule schedule;
+    schedule.setChannels({11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26});
+    schedule.setSlotframe(0, 301);
+    schedule.addLink({0, 0, 0, true, true, true, {}});
+    return schedule;
+}
+
+static size_t negotiated(const Schedule& schedule)
+{
+    const auto& links = schedule.getLinks();
+    return std::count_if(links.begin(), links.end(), [](const auto& link) { return link.negotiated; });
+}
+
+static void receiveResponse(SixTop& receiver, const Address& peer, const Bytes& response, bool ack = true)
+{
+    CHECK_6P(receiver.nextDestination() == peer);
+    CHECK_6P(receiver.takeMessage() == response);
+    receiver.sent(ack);
+    CHECK_6P(receiver.nextDestination().isNone());
+}
+
+%activity:
+const auto local = Address::fromExtended(0x0201020304050607ULL);
+const auto peer = Address::fromExtended(0x0201020304050608ULL);
+const auto secondPeer = Address::fromExtended(0x0201020304050609ULL);
+
+auto schedule = baseline();
+SixTop receiver(schedule, local, 100, 256, SimTime(1), 3, "");
+// RFC 9033 Appendix A reference parameters give (99,11) for the local
+// EUI-64 and (100,12) for the destination with the configured dimensions.
+const auto autoRx = schedule.getLinks().at(1);
+CHECK_6P(autoRx.handle == 1 && autoRx.offset == 99 && autoRx.channel == 11);
+CHECK_6P(!autoRx.tx && autoRx.rx && !autoRx.shared);
+
+receiver.receive(peer, octets("01 01 04 00 00 00 00 01"), true);
+receiveResponse(receiver, peer, octets("01 10 04 00 00"));
+receiver.receive(peer, octets("01 00 04 49 00 00 00 01"), true);
+receiveResponse(receiver, peer, octets("01 10 05 49 00"));
+CHECK_6P(negotiated(schedule) == 0);
+
+// Independently dissected with TShark 4.6.4. The clear IEEE 802.15.4
+// frame carries an IETF Payload IE, subtype 1. The first proposed slot
+// is occupied by the receiver's AutoRxCell. Four candidates remain.
+const auto frame = Ieee802154FrameCodec::decode(octets(
+    "61 eb 34 12 78 56 08 06 05 04 03 02 01 02 00 3f 1d a8 "
+    "01 00 01 00 00 00 00 01 01 63 00 0b 00 02 01 02 00 "
+    "03 01 03 00 04 01 04 00 05 01 05 00"), false);
+CHECK_6P(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getSourceAddress() == peer);
+const auto parsed = Ies::inspect(*frame);
+const auto view = std::get_if<Ies::View>(&parsed);
+CHECK_6P(view && view->payloads.size() == 1 && view->payloads.front().group == 5);
+receiver.receive(frame->getSourceAddress(), view->payloads.front().content, true);
+CHECK_6P(receiver.nextDestination() == peer);
+CHECK_6P(receiver.takeMessage() == octets("01 10 00 00 00 02 01 02 00"));
+CHECK_6P(negotiated(schedule) == 0);
+receiver.sent(true);
+CHECK_6P(negotiated(schedule) == 1);
+bool backoff = false;
+const auto cell = schedule.select(258, {}, backoff);
+CHECK_6P(cell && cell->link.peer == peer && cell->link.handle == 2);
+CHECK_6P(cell->link.offset == 258 && cell->link.channel == 2 && !cell->transmit && cell->link.rx && !cell->link.tx);
+
+// A reset sequence from the original peer is rejected. Another peer's
+// first COUNT independently succeeds and sees no cells.
+receiver.receive(peer, octets("01 00 04 00 00 00 00 01"), true);
+receiveResponse(receiver, peer, octets("01 10 06 00 00"));
+receiver.receive(secondPeer, octets("01 00 04 00 00 00 00 01"), true);
+receiveResponse(receiver, secondPeer, octets("01 10 00 00 00 00 00"));
+receiver.receive(peer, octets("01 00 04 00 01 00 00 01"), true);
+receiveResponse(receiver, peer, octets("01 10 00 00 01 01 00"));
+receiver.receive(peer, octets("01 00 04 00 02 00 00 02"), true);
+receiveResponse(receiver, peer, octets("01 10 00 00 02 00 00"));
+receiver.receive(peer, octets("01 00 05 00 03 00 00 01 00 00 00 01 00"), true);
+receiveResponse(receiver, peer, octets("01 10 01 00 03 02 01 02 00"));
+
+// RELOCATE first rejects an absent old cell. The next request at the
+// same sequence supplies the existing old cell and a free candidate.
+receiver.receive(peer, octets("01 00 03 00 04 00 00 01 01 03 01 02 00 04 01 04 00"), true);
+receiveResponse(receiver, peer, octets("01 10 07 00 04"), false);
+receiver.receive(peer, octets("01 00 03 00 04 00 00 01 01 02 01 02 00 04 01 04 00"), true);
+CHECK_6P(receiver.nextDestination() == peer);
+CHECK_6P(receiver.takeMessage() == octets("01 10 00 00 04 04 01 04 00"));
+CHECK_6P(schedule.select(258, {}, backoff) && !schedule.select(260, {}, backoff));
+receiver.sent(true);
+CHECK_6P(!schedule.select(258, {}, backoff) && schedule.select(260, {}, backoff));
+CHECK_6P(negotiated(schedule) == 1);
+
+receiver.receive(peer, octets("01 00 02 00 05 00 00 01 01 04 01 04 00"), true);
+receiveResponse(receiver, peer, octets("01 10 00 00 05 04 01 04 00"));
+CHECK_6P(negotiated(schedule) == 0 && !schedule.select(260, {}, backoff));
+
+receiver.receive(peer, octets("01 00 01 00 06 00 00 01 01 02 01 02 00"), true);
+receiveResponse(receiver, peer, octets("01 10 00 00 06 02 01 02 00"));
+CHECK_6P(negotiated(schedule) == 1);
+receiver.receive(peer, octets("01 00 07 00 71 00 00"), true);
+receiveResponse(receiver, peer, octets("01 10 00 00 71"));
+CHECK_6P(negotiated(schedule) == 0 && schedule.getLinks().size() == 2);
+const auto retained = schedule.select(99, {}, backoff);
+CHECK_6P(retained && retained->link.handle == 1 && retained->link.channel == 11 && retained->link.rx);
+receiver.receive(peer, octets("01 00 04 00 00 00 00 01"), true);
+receiveResponse(receiver, peer, octets("01 10 00 00 00 00 00"));
+receiver.receive(secondPeer, octets("01 00 04 00 01 00 00 01"), true);
+receiveResponse(receiver, secondPeer, octets("01 10 00 00 01 00 00"));
+
+// The responder is now expecting 1 from peer. Drive the remaining
+// sequence space with acknowledged COUNT transactions.
+for (unsigned sequence = 1; sequence <= 255; ++sequence) {
+    const auto value = static_cast<uint8_t>(sequence);
+    receiver.receive(peer, {1, 0, 4, 0, value, 0, 0, 1}, true);
+    receiveResponse(receiver, peer, {1, 0x10, 0, 0, value, 0, 0});
+}
+receiver.receive(peer, octets("01 00 04 00 00 00 00 01"), true);
+receiveResponse(receiver, peer, octets("01 10 06 00 00"));
+receiver.receive(peer, octets("01 00 04 00 01 00 00 01"), true);
+receiveResponse(receiver, peer, octets("01 10 00 00 01 00 00"));
+
+// The MSF initiator selects a routing parent in a separate clean schedule.
+auto child = baseline();
+SixTop initiator(child, local, 100, 256, SimTime(1), 3, "");
+initiator.update(peer, {});
+CHECK_6P(initiator.nextDestination() == peer);
+const auto pendingCell = child.select(100, peer, backoff);
+CHECK_6P(pendingCell && pendingCell->link.handle == 1 && pendingCell->link.channel == 12);
+CHECK_6P(pendingCell->transmit && !pendingCell->link.rx && pendingCell->link.shared);
+const auto request = initiator.takeMessage();
+const Bytes firstAdd = octets("01 00 01 00 00 00 00 01 01");
+CHECK_6P(request.size() >= firstAdd.size() + 5 * 4 && (request.size() - firstAdd.size()) % 4 == 0);
+CHECK_6P(std::equal(firstAdd.begin(), firstAdd.end(), request.begin()));
+initiator.sent(true);
+initiator.receive(peer, octets("01 10 00 00 00 ff ff 01 00"), true);
+CHECK_6P(negotiated(child) == 0);
+auto selected = octets("01 10 00 00 00");
+selected.insert(selected.end(), request.begin() + 9, request.begin() + 13);
+initiator.receive(peer, selected, true);
+CHECK_6P(negotiated(child) == 1);
+initiator.update(peer, {});
+CHECK_6P(initiator.nextDestination().isNone());
+CHECK_6P(!child.select(100, peer, backoff)); // No outstanding AutoTxCell.
+
+const std::string network = "sixteen-byte-net";
+JoinInformation join;
+join.router = true;
+join.priority = 126;
+join.rankPriority = 0xabc;
+join.panPriority = 0x39;
+join.interfaceId = 0x02123456789abcdeULL;
+join.network = network;
+const Bytes joinBytes = octets("02 c7 ea bc 39 02 12 34 56 78 9a bc de "
+                              "73 69 78 74 65 65 6e 2d 62 79 74 65 2d 6e 65 74");
+CHECK_6P(join.encode() == (Ies::Payload{5, joinBytes}));
+auto peerJoinBytes = joinBytes;
+peerJoinBytes.at(1) |= 0x38; // Ignore all three receive-side reserved bits.
+const auto joined = JoinInformation::decode({5, peerJoinBytes});
+CHECK_6P(joined && joined->router && joined->priority == 126 && joined->rankPriority == 0xabc);
+CHECK_6P(joined->panPriority == 0x39 && joined->interfaceId == 0x02123456789abcdeULL && joined->network == network);
+peerJoinBytes.push_back(0);
+CHECK_6P(!JoinInformation::decode({5, peerJoinBytes}));
+CHECK_6P(!JoinInformation::decode({5, octets("02 c7 ea bc 39 02 12 34 56 78 9a bc")}));
+const auto noProxyIid = JoinInformation::decode({5, octets("02 07 f0 00 00")});
+CHECK_6P(noProxyIid && !noProxyIid->interfaceId && noProxyIid->network.empty() && noProxyIid->priority == 127);
+
+EV << "6TiSCH transactions, autonomous cells and join information verified\n";
+
+%contains: stdout
+6TiSCH transactions, autonomous cells and join information verified

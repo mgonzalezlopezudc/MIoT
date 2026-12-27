@@ -9,17 +9,22 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static std::set<uint16_t> numbers;
-static int replies = 0;
+static int requests = 0, replies = 0;
 return establish12("legacy_heartbeat_timeout")
     .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHeartbeat(p, 2); }).drop())
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-        if (heartbeat(c, 1)) numbers.insert(findChunk<inet::dtls::Dtls12CidHeader>(c.event.packet)->getSequenceNumber());
+        if (heartbeat(c, 1)) {
+            ++requests;
+            auto header = findChunk<inet::dtls::Dtls12CidHeader>(c.event.packet);
+            if (header)
+                numbers.insert(header->getSequenceNumber());
+        }
         return false;
     }).within(6)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (heartbeat(c, 2)) ++replies; return false; }).within(6)))
     .act(action().after(0.1).run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { dtls.probePeer(); }))
     .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_TIMED_OUT).within(5))
-    .act(action().run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { require(numbers.size() == 3 && replies == 3 && dtls.probeAdmissions == std::vector<bool>{true}, "initial request and 1/2 second retry intervals precede deadline"); })
+    .act(action().run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { require(requests == 3 && numbers.size() == 3 && replies == 3 && dtls.probeAdmissions == std::vector<bool>{true}, "three distinct requests precede the deadline"); })
         .run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount == 0, "probe expiry preserves association"); app.sendMarker(26); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { dtls.probePeer(); require(dtls.probeAdmissions == std::vector<bool>({true,true}), "expiry releases the single probe slot"); })

@@ -1,0 +1,370 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
+"""Generate a locator index from local reference texts. No normative text is redistributed."""
+
+import argparse
+import collections
+import csv
+import hashlib
+import re
+from pathlib import Path
+from itertools import islice
+from bs4 import BeautifulSoup
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "corpus", type=Path, help="Local reference files listed in sources.csv"
+)
+parser.add_argument(
+    "--register", type=Path, default=Path("tests/quality/requirements.csv")
+)
+parser.add_argument("output", type=Path, help="Directory for regenerated CSVs")
+args = parser.parse_args()
+root = args.output
+root.mkdir(parents=True, exist_ok=True)
+corpus = args.corpus
+srcs = []
+
+
+def load(path, edition):
+    data = path.read_bytes()
+    srcs.append((edition, path.name, hashlib.sha256(data).hexdigest()))
+    return data.decode("cp1252" if path.name == "mqtt5.html" else "utf-8-sig")
+
+
+def normalize(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def rfc(text):
+    n = ""
+    for i, line in enumerate(text.split("\n"), 1):
+        if re.match(r"^([0-9]+(?:\.[0-9]+)*)\.\s+\S+", line) and "...." not in line:
+            n = line.split()[0].rstrip(".")
+        if line.startswith("Appendix "):
+            break
+        if not n or not line.startswith(" ") or "...." in line or "[Page " in line:
+            continue
+        yield n, i, line
+
+
+def ieee(text):
+    n = ""
+    for i, line in enumerate(text.split("\n"), 1):
+        if i < 2100:
+            continue
+        if line.startswith("          Annex "):
+            break
+        m = re.match(r"^ {10}([1-9]\d?(?:\.\d+)*)\.? [A-Z0-9a-z]", line)
+        if m and int(m[1].split(".")[0]) <= 32:
+            n = m[1]
+        if n and int(n.split(".")[0]) >= 4:
+            yield n, i, line
+
+
+def lora(text):
+    n = "1.1"
+    for i, line in enumerate(text.split("\n"), 1):
+        m = re.match(r"^(\d+)\s+(.*)", line)
+        if not m or int(m[1]) < 322:
+            continue
+        h = re.match(r"((?:1\.1|[2-9]|1\d)(?:\.\d+)*) [A-Z]", m[2])
+        if h:
+            n = h[1]
+        if n and int(n.split(".")[0]) < 16:
+            yield n, i, m[2]
+
+
+def sn(text):
+    n = ""
+    for i, line in enumerate(text.split("\n"), 1):
+        if i < 270:
+            continue
+        m = re.match(r"^\s*([4-7](?:\.\d+)*)\s{2,}[A-Za-z]", line)
+        if m:
+            n = m[1]
+        if n:
+            yield n, i, line
+
+
+def html(text):
+    soup = BeautifulSoup(text, "lxml")
+    n = ""
+    for element in soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "tr"]):
+        if element.name.startswith("h"):
+            m = re.match(r"^(\d+(?:\.\d+)*)\.\s+", normalize(element.get_text()))
+            n = m[1] if m else ""
+        elif (
+            n
+            and int(n.split(".")[0]) >= 4
+            and not element.find_parent(["p", "li", "tr"])
+        ):
+            yield n, element.sourceline or 0, normalize(element.get_text(" "))
+
+
+def bluetooth(text):
+    soup = BeautifulSoup(text, "lxml")
+    for item in soup.select("p, tr, li"):
+        if item.find_parent(["p", "li", "tr"]):
+            continue
+        section = item.find_parent("section")
+        if section is None:
+            continue
+        n = re.match(
+            r"(\d+(?:\.\d+)*)\s*\.",
+            normalize(" ".join(islice(section.stripped_strings, 5))[:60]),
+        )
+        if n:
+            yield n[1], 0, normalize(item.get_text(" "))
+
+
+def owner(profile, n):
+    path = {
+        "CoAP": "applications/coap",
+        "MQTT-SN": "applications/mqttsn",
+        "DTLS": "transportlayer/dtls",
+        "TLS": "transportlayer/tls",
+        "6LoWPAN": "linklayer/lowpan",
+        "IPv6": "linklayer/lowpan/LowpanIpv6",
+        "RPL": "routing/rpl",
+        "TSCH": "linklayer/ieee802154/Ieee802154Tsch",
+        "6TiSCH": "linklayer/sixtisch",
+        "CoJP": "applications/cojp",
+        "IEEE 802.15.4": "linklayer/ieee802154",
+        "LoRaWAN": "linklayer/lorawan",
+        "BLE LL": "linklayer/ble",
+        "BLE host": "applications/ble",
+        "LwM2M": "applications/lwm2m",
+    }[profile]
+    if profile == "IEEE 802.15.4" and int(n.split(".")[0]) >= 11:
+        path = "physicallayer/wireless/ieee802154"
+    return path
+
+
+def classify(profile, ed, n, line):
+    major = int(n.split(".")[0])
+    starts = lambda *s: any(n == a or n.startswith(a + ".") for a in s)
+    if profile == "IEEE 802.15.4":
+        if major >= 14:
+            return "outside", "PHY other than the selected O-QPSK PHY"
+        if major == 10 and not starts(
+            "10.1",
+            "10.2",
+            "10.3",
+            "10.11",
+            "10.16",
+            "10.17",
+            "10.18",
+            "10.19",
+            "10.20",
+            "10.21",
+            "10.22",
+            "10.23",
+            "10.25",
+        ):
+            return (
+                "conditional",
+                "Check optional MAC mechanism against selected capabilities",
+            )
+        if major == 9:
+            return (
+                "partial",
+                "Security service abstraction. No production cryptographic claim",
+            )
+    if profile == "LoRaWAN":
+        if major >= 8 or starts("4.3.1.7"):
+            return "outside", "Class A device only"
+        if starts("4.3.3", "4.4"):
+            return "partial", "Simulated payload and integrity processing"
+    if profile == "BLE LL":
+        if starts("2.2", "2.5", "2.6", "3.3", "4.7", "5.6", "6", "7"):
+            return "outside", "LE 1M advertising and ACL with public addresses"
+        if starts("5"):
+            return "conditional", "Selected link control procedures only"
+    if profile == "BLE host":
+        return (
+            "conditional",
+            "Fixed ATT bearer and selected GATT client and server procedures",
+        )
+    if ed == "OMA Transport 1.2.2":
+        if major in (7, 8) or starts(
+            "5.3", "5.4", "6.6", "6.8.2", "6.8.3", "6.8.4", "6.8.5", "6.8.6"
+        ):
+            return "outside", "LwM2M uses CoAP over UDP with optional simulated DTLS"
+    if profile == "MQTT-SN" and starts("7.4"):
+        return "outside", "No ZigBee binding"
+
+    if profile in ("TLS", "DTLS", "CoJP") and re.search(
+        r"key derivation|cipher|encrypt|signature|secret|certificate|AEAD|integrity|decrypt|HMAC|OSCORE",
+        line,
+        re.I,
+    ):
+        return (
+            "partial",
+            "Simulated security state and sizes. No real cryptographic interoperability",
+        )
+    if profile == "IPv6":
+        return "conditional", "Native MIoT IPv6 binding and inherited INET behavior"
+    if profile == "TLS":
+        return (
+            "conditional",
+            "Only TLS structures and handshake behavior reused by DTLS",
+        )
+    if profile == "RPL" and ed == "RFC 6550" and starts("10"):
+        return "outside", "Unsecured RPL profile"
+    if profile == "CoAP" and ed == "RFC 7252" and starts("5.7"):
+        return (
+            "conditional",
+            "Forwarding proxies excluded. Check endpoint rejection separately",
+        )
+    if profile == "6TiSCH":
+        return "conditional", "Selected 6P and MSF scheduling functions"
+    if profile == "CoJP":
+        return "partial", "Enrollment messages with simulated security"
+    return "candidate", "Confirm role, trigger and negotiated options"
+
+
+groups = {
+    "CoAP": "6690 7252 7641 7959 9175",
+    "DTLS": "6347 6520 8899 9146 9147 9853",
+    "TLS": "4279 5077 5246 5288 5487 5705 5746 6066 7250 7301 7366 7627 7685 7925 8422 8446 8449 9846",
+    "IPv6": "4443 4861 4862 8200 8201",
+    "6LoWPAN": "4944 6282 6775 8025 8066 8505 8930 8931",
+    "RPL": "6206 6550 6551 6552 6553 6554 6719 8138 9008 9009 9010 9035",
+    "6TiSCH": "8137 8180 8480 9033",
+    "CoJP": "9031 9032",
+    "LwM2M": "8428 8949",
+}
+refs = []
+for prof, ids in groups.items():
+    for id in ids.split():
+        f = "rfc" + id + ".txt"
+        refs.append((prof, "RFC " + id, corpus / f, rfc))
+refs += [
+    ("MQTT-SN", "MQTT-SN 1.2", corpus / "sn.txt", sn),
+    ("IEEE 802.15.4", "IEEE 802.15.4-2024", corpus / "ieee.txt", ieee),
+    ("LoRaWAN", "TS001-1.0.4", corpus / "lora.txt", lora),
+    ("LwM2M", "OMA Core 1.2.2", corpus / "core.html", html),
+    ("LwM2M", "OMA Transport 1.2.2", corpus / "transport.html", html),
+    ("BLE LL", "Core 5.4 Vol 6 B", corpus / "ble.html", bluetooth),
+]
+for part, fn in [
+    ("A", "logical-link-control-and-adaptation-protocol-specification"),
+    ("C", "generic-access-profile"),
+    ("F", "attribute-protocol--att-"),
+    ("G", "generic-attribute-profile--gatt-"),
+]:
+    refs.append(
+        ("BLE host", "Core 5.4 Vol 3 " + part, corpus / (fn + ".html"), bluetooth)
+    )
+
+
+# Only exact printed clause numbers are leads. A common prefix or a table
+# number does not demonstrate that a test exercises a particular obligation.
+def locators(row):
+    catalog, locator = row["catalog"], row["catalog_locator"]
+    edition = {
+        "ble54": "Core 5.4 Vol 6 B",
+        "lorawan104": "TS001-1.0.4",
+        "ieee802154": "IEEE 802.15.4-2024",
+        "tsch": "IEEE 802.15.4-2024",
+        "mqtt-sn-v1.2": "MQTT-SN 1.2",
+    }.get(catalog)
+    if catalog.startswith("rfc"):
+        edition = "RFC " + catalog[3:]
+    if catalog in ("mqtt311", "mqtt5"):
+        return
+    locator = re.sub(
+        r"IEEE (?:Std )?802\.15\.4-2024|Vol 6 Part B|\(\w+ 20\d\d\)", "", locator
+    )
+    locator = re.sub(r"(?i)\b(?:figure|table)s?\s+[\d.–-]+", "", locator)
+    for token in re.findall(r"RFC \d+|Core|Transport|\d+(?:\.\d+)*", locator):
+        if token.startswith("RFC"):
+            edition = token
+        elif token in ("Core", "Transport"):
+            edition = "OMA " + token + " 1.2.2"
+        elif edition:
+            yield edition, token
+
+
+with args.register.open() as stream:
+    register = list(csv.DictReader(stream))
+leads = collections.defaultdict(set)
+for row in register:
+    for key in locators(row):
+        leads[key].add(row["requirement"])
+
+# OASIS publishes its own statement identifiers. Keep those stable keys
+# instead of numbering modal verbs, which can occur in compound rules.
+mqtt = load(corpus / "mqtt.txt", "OASIS MQTT 3.1.1")
+ids = set(re.findall(r"MQTT-[0-9.]+-\d+(?=\])", mqtt.replace("3.3.1.-1]", "3.3.1-1]")))
+assert ids == {r["requirement"] for r in register if r["catalog"] == "mqtt311"}
+mqtt5 = BeautifulSoup(load(corpus / "mqtt5.html", "OASIS MQTT 5.0"), "lxml")
+ids = set(re.findall(r"MQTT-\d+(?:\.\d+)+-\d+", mqtt5.get_text()))
+with Path(__file__).with_name("mqtt5.csv").open() as stream:
+    statements = list(csv.DictReader(stream))
+assert ids == {r["statement"] for r in statements}, ids ^ {
+    r["statement"] for r in statements
+}
+assert {k for r in statements for k in r["evidence"].split()} <= {
+    r["requirement"] for r in register
+}
+dest = root / "locations.csv"
+with dest.open("w") as stream:
+    w = csv.writer(stream, lineterminator="\n")
+    w.writerow(
+        "profile edition clause ordinal force owner scope boundary line block_sha256 clause_leads work".split()
+    )
+    for prof, ed, path, reader in refs:
+        doc = load(path, ed)
+        counter = collections.Counter()
+        words = r"MUST NOT|MUST|SHALL NOT|SHALL|SHOULD NOT|SHOULD|NOT RECOMMENDED|RECOMMENDED|REQUIRED|OPTIONAL|MAY"
+        if reader in [ieee, bluetooth]:
+            words = "SHALL NOT|SHALL|SHOULD NOT|SHOULD|MAY"
+        sensitive = (
+            reader in [html, lora]
+            or reader == rfc
+            and ed not in ("RFC 8200", "RFC 8201")
+        )
+        pattern = re.compile(r"\b(" + words + r")\b", 0 if sensitive else re.I)
+        for n, line, text in reader(doc):
+            if reader == rfc and (
+                "key words" in text.lower()
+                or re.search(
+                    r'[“"](?:MUST|SHOULD|REQUIRED|OPTIONAL|MAY|SHALL|NOT RECOMMENDED|RECOMMENDED)(?: NOT)?[”"]',
+                    text,
+                )
+            ):
+                continue
+            for match in pattern.finditer(text):
+                profile = (
+                    "TSCH"
+                    if reader == ieee and (n == "10.3" or n.startswith("10.3."))
+                    else prof
+                )
+                scope, boundary = classify(profile, ed, n, text)
+                counter[n] += 1
+                w.writerow(
+                    (
+                        profile,
+                        ed,
+                        n,
+                        counter[n],
+                        match[0].upper(),
+                        owner(profile, n),
+                        scope,
+                        boundary,
+                        line or "",
+                        hashlib.sha256(normalize(text).encode()).hexdigest(),
+                        " ".join(sorted(leads[ed, n])),
+                        "verify exclusion"
+                        if scope == "outside"
+                        else "check exact trigger against leads"
+                        if leads[ed, n]
+                        else "check applicability and find or add evidence",
+                    )
+                )
+        print(ed, sum(counter.values()), len(counter))
+with (root / "sources.csv").open("w") as f:
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(["edition", "input", "sha256"])
+    w.writerows(srcs)

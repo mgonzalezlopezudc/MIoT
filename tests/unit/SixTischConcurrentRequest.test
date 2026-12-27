@@ -1,0 +1,80 @@
+%description:
+A 6P responder receives a second Request from the same neighbor before its
+first Response is sent. RFC 8480 §3.4.3 requires RC_RESET for the second
+transaction, with the original transaction and its sequence intact.
+
+%includes:
+#include <algorithm>
+#include "miot/linklayer/sixtisch/SixTop.h"
+
+using namespace inet;
+using namespace inet::sixtisch;
+using Bytes = std::vector<uint8_t>;
+
+%global:
+#define CHECK_6P(condition) do { if (!(condition)) throw cRuntimeError("6P concurrency check failed at line %d: %s", __LINE__, #condition); } while (false)
+
+%activity:
+const auto local = Ieee802154Address::fromExtended(0x0201020304050607ULL);
+const auto peer = Ieee802154Address::fromExtended(0x0201020304050608ULL);
+Ieee802154TschSchedule schedule;
+schedule.setChannels({11, 12, 13, 14});
+schedule.setSlotframe(0, 301);
+schedule.addLink({0, 0, 0, true, true, true, {}});
+SixTop receiver(schedule, local, 100, 256, SimTime(1), 3, "");
+
+const auto initial = schedule.getLinks();
+// A version-zero COUNT requesting TX cells. No message is dequeued or
+// reported sent before the peer delivers the second Request.
+receiver.receive(peer, {1, 0, 4, 0, 0, 0, 0, 1}, true);
+CHECK_6P(receiver.nextDestination() == peer);
+// A same-direction ADD offers five candidates for one TX cell.
+// Use SeqNum 2 to distinguish it from both COUNTs.
+receiver.receive(peer, {1, 0, 1, 0, 2, 0, 0, 1, 1,
+                        0x02, 0x01, 2, 0, 0x03, 0x01, 3, 0,
+                        0x04, 0x01, 1, 0, 0x05, 0x01, 2, 0,
+                        0x06, 0x01, 3, 0}, true);
+
+bool completedFirst = false;
+bool rejectedSecond = false;
+for (int response = 0; response < 2; ++response) {
+    CHECK_6P(receiver.nextDestination() == peer);
+    const auto reply = receiver.takeMessage();
+    CHECK_6P(reply.size() >= 5);
+    if (reply.at(4) == 0) {
+        CHECK_6P(!completedFirst && reply == Bytes({1, 0x10, 0, 0, 0, 0, 0}));
+        completedFirst = true;
+    }
+    else {
+        if (reply != Bytes({1, 0x10, 3, 0, 2}))
+            throw cRuntimeError("RFC 8480 3.4.3 expected RC_RESET (3), got return code %u, SeqNum %u",
+                    unsigned(reply.at(2)), unsigned(reply.at(4)));
+        CHECK_6P(!rejectedSecond);
+        rejectedSecond = true;
+    }
+    receiver.sent(true);
+}
+CHECK_6P(completedFirst && rejectedSecond);
+CHECK_6P(receiver.nextDestination().isNone());
+// RFC 8480 §3.4.7. Compare every link field independently of link order.
+const auto& links = schedule.getLinks();
+bool unchanged = std::is_permutation(initial.begin(), initial.end(), links.begin(), links.end(),
+    [](const auto& a, const auto& b) {
+        return a.handle == b.handle && a.offset == b.offset && a.channel == b.channel &&
+            a.tx == b.tx && a.rx == b.rx && a.shared == b.shared &&
+            a.peer == b.peer && a.negotiated == b.negotiated;
+    });
+CHECK_6P(unchanged);
+
+// Only the first COUNT completed. The neighbor can still use SeqNum one,
+// and no candidate from the rejected ADD must appear in this reply.
+receiver.receive(peer, {1, 0, 4, 0, 1, 0, 0, 1}, true);
+CHECK_6P(receiver.nextDestination() == peer);
+CHECK_6P(receiver.takeMessage() == Bytes({1, 0x10, 0, 0, 1, 0, 0}));
+receiver.sent(true);
+CHECK_6P(receiver.nextDestination().isNone());
+
+EV << "6P same-direction concurrency verified\n";
+
+%contains: stdout
+6P same-direction concurrency verified

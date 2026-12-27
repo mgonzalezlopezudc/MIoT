@@ -1,6 +1,11 @@
 # MIoT test status
 
-**478 of 507 standards entries have a directly reviewed example.**
+**571 of 596 standards entries have a directly reviewed example.**
+[Review 34](reports/black-box/34/README.md) covers the packet comparisons,
+IPv6 and 6P corrections, and release mutations. All 792 native fixtures
+passed both builds. The [standards index](../doc/project/evidence/conformance/README.md)
+lists additional clauses to investigate.
+
 [Review 33](reports/black-box/33/README.md) records three model corrections
 and five outstanding IPv6 findings. All [783 native fixtures](reports/black-box/33/native.csv)
 passed in debug and release.
@@ -185,16 +190,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **527**. Files matching the [initial batch audit](quality/baseline.sha256) · **366**.
+Files with a [per-file review](quality/reviews.csv) · **546**. Files matching the [initial batch audit](quality/baseline.sha256) · **363**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 270 | 512 |
-| Regression | 541 | 693 |
-| Mixed | 82 | — |
+| Supported | 277 | 611 |
+| Regression | 547 | 706 |
+| Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **893** | **1205** |
+| **Total** | **909** | **1317** |
 
 ## Open claims
 
@@ -226,14 +231,15 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests`](#tests) | 6 | 0 | 6 | 0 | 0 | 0 |
-| [`tests/module`](#testsmodule) | 134 | 25 | 100 | 9 | 0 | 0 |
+| [`tests/interop`](#testsinterop) | 6 | 0 | 6 | 0 | 0 | 0 |
+| [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/networks/lowpan`](#testsnetworkslowpan) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/networks/mqtt`](#testsnetworksmqtt) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol`](#testsprotocol) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 37 | 18 | 18 | 1 | 0 | 0 |
-| [`tests/protocol/coap`](#testsprotocolcoap) | 33 | 18 | 10 | 5 | 0 | 0 |
+| [`tests/protocol/coap`](#testsprotocolcoap) | 33 | 18 | 9 | 6 | 0 | 0 |
 | [`tests/protocol/coap/ned`](#testsprotocolcoapned) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 12 | 2 | 7 | 3 | 0 | 0 |
 | [`tests/protocol/dtls`](#testsprotocoldtls) | 376 | 104 | 242 | 30 | 0 | 0 |
@@ -242,12 +248,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 36 | 20 | 15 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
-| [`tests/runner`](#testsrunner) | 9 | 0 | 9 | 0 | 0 | 0 |
+| [`tests/runner`](#testsrunner) | 10 | 0 | 10 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer/tools`](#testsserializertools) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 64 | 34 | 26 | 4 | 0 | 0 |
+| [`tests/unit`](#testsunit) | 72 | 40 | 26 | 6 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 | [`tests/validation/lorawan`](#testsvalidationlorawan) | 1 | 1 | 0 | 0 | 0 | 0 |
 
@@ -381,6 +387,17 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [integration-tests.txt](integration-tests.txt) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The integration list selects 36 native fixture paths including seven protocol subdirectories. |
 | [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Each fixture is generated and run in a separate temporary directory. |
 
+### `tests/interop`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [ble_packets.py](interop/ble_packets.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The Scapy generator prints unwhitened advertising and data vectors including intentionally malformed fields. |
+| [coap_packets.py](interop/coap_packets.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The generator prints aiocoap encodings for two GET messages and a Content ACK. |
+| [lorawan_packets.py](interop/lorawan_packets.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The generator prints join and data frames after comparing selected fields of eight positive vectors with TShark. |
+| [mesh_packets.py](interop/mesh_packets.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The generator writes offline RPL, TSCH and 6TiSCH captures and requests verbose TShark dissection. |
+| [paho_packets.py](interop/paho_packets.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An offline Paho client emits twelve level 5 and ten level 4 control packets. |
+| [peer_headers.py](interop/peer_headers.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The generator prints three Scapy ACK frames, four compressed UDP headers, the size of the first local OpenSSL datagram and its first 25 octets. |
+
 ### `tests/module`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
@@ -458,6 +475,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanHeaderInput.test](module/LowpanHeaderInput.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | With no additional integrity check, the native receiver drops the C=1 UDP NHC datagram. The C=0 counterpart reaches the UDP sink. |
 | [LowpanIphc1280.test](module/LowpanIphc1280.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | In the configured echo exchange, each radio transmits a first fragment whose IPHC header carries Hop Limit 30 inline. |
 | [LowpanIphcReceiveMatrix.test](module/LowpanIphcReceiveMatrix.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The 1,280 literal IPHC inputs deliver the expected IPv6 bytes on the tested native MAC receive path. |
+| [LowpanIpv6Errors.test](module/LowpanIpv6Errors.test) | gpt-6.2-sol | Supported | 8 | 0 | 0 | A zero UDP checksum prevents delivery to the native IPv6 sink. |
 | [LowpanLinkDomain.test](module/LowpanLinkDomain.test) | Baseline | Regression | 0 | 1 | 0 | Shared aliases preserve interface-specific routing. |
 | [LowpanLowerLifetime.test](module/LowpanLowerLifetime.test) | Baseline | Regression | 0 | 1 | 0 | Expiring before access suppresses the compatibility frame. |
 | [LowpanMalformedReceive.test](module/LowpanMalformedReceive.test) | Baseline | Regression | 0 | 1 | 0 | The receiver rejects invalid inputs and recovers for a valid packet. |
@@ -608,7 +626,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [CoapStatistics.test](protocol/coap/CoapStatistics.test) | Baseline | Regression | 0 | 1 | 0 | Multiblock transfers, cache hits, retries and stop produce balanced logical request statistics. |
 | [CoapTestPeer.cc](protocol/coap/CoapTestPeer.cc) | Baseline | Regression | 0 | 1 | 0 | The peer records received application bytes separately from outbound send signals. |
 | [CoapTestPeer.h](protocol/coap/CoapTestPeer.h) | Baseline | Regression | 0 | 1 | 0 | Fixtures can compare source, port, time and raw body or schedule malformed traffic. |
-| [Lwm2mPeers.test](protocol/coap/Lwm2mPeers.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | A scripted device registers and receives two reverse Reads over UDP. |
+| [Lwm2mPeers.test](protocol/coap/Lwm2mPeers.test) | gpt-6.2-sol | Mixed | 6 | 2 | 0 | The UDP client registers by POST to /rd with version 1.2, lifetime, binding and object links. |
 | [Rfc6690ObservableLinks.test](protocol/coap/Rfc6690ObservableLinks.test) | gpt-6.2-sol | Supported | 7 | 0 | 0 | The discovery GET returns the two configured links as CoRE Link Format. |
 | [Rfc6690ResourceDiscovery.test](protocol/coap/Rfc6690ResourceDiscovery.test) | Baseline | Regression | 0 | 1 | 0 | The discovery listing and selected resource filters return the expected links and errors. |
 | [Rfc7252ConfirmableRetry.test](protocol/coap/Rfc7252ConfirmableRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested IPv4 confirmable requests, the client retains the Message ID on retries and doubles the retransmission interval under sustained loss. |
@@ -691,7 +709,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsUpdateFragment.h](protocol/dtls/DtlsUpdateFragment.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The tap substitutes the first two KeyUpdate fragments and leaves the next retry intact. The guard checks server ACKs before and after the valid arrival. |
 | [Rfc6347ApiBounds.test](protocol/dtls/Rfc6347ApiBounds.test) | Baseline | Regression | 0 | 1 | 0 | Legacy API refuses modern operations and stops at the record limit. |
 | [Rfc6347AssociationLimit.test](protocol/dtls/Rfc6347AssociationLimit.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The DTLS 1.2 server with a one-association limit keeps the first connection usable after the second client reports an error. |
-| [Rfc6347CallbackClose.test](protocol/dtls/Rfc6347CallbackClose.test) | Baseline | Regression | 0 | 1 | 0 | Closing from the first receive callback blocks queued delivery. |
+| [Rfc6347CallbackClose.test](protocol/dtls/Rfc6347CallbackClose.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With close on the first receive callback, only the first of two sends reaches the application. |
 | [Rfc6347Close.test](protocol/dtls/Rfc6347Close.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the DTLS 1.2 PSK case, the server reports closure after the client's close_notify and reports a send error when asked to send on that association. |
 | [Rfc6347Coalesced.test](protocol/dtls/Rfc6347Coalesced.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured DTLS 1.2 PSK handshake, the client establishes when ServerHello and ServerHelloDone from the same server flight are carried in one record. |
 | [Rfc6347Datagrams.test](protocol/dtls/Rfc6347Datagrams.test) | Baseline | Regression | 0 | 1 | 0 | Loss and size boundaries preserve datagram delivery semantics. |
@@ -704,8 +722,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6347Heartbeat.test](protocol/dtls/Rfc6347Heartbeat.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the established DTLS 1.2 association, the client rejects an immediate second probe while the first is outstanding, and the server response copies the first request payload byte for byte. |
 | [Rfc6347HeartbeatCid.test](protocol/dtls/Rfc6347HeartbeatCid.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested DTLS 1.2 association, a second immediate probe is refused while the first is pending, and the peer copies the first request payload byte for byte into its HeartbeatResponse. |
 | [Rfc6347HeartbeatMalformedLength.test](protocol/dtls/Rfc6347HeartbeatMalformedLength.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The server emits no response or alert for a HeartbeatRequest that declares a 65535-byte payload in a 27-byte body. It echoes the valid retry payload. |
-| [Rfc6347HeartbeatPermissions.test](protocol/dtls/Rfc6347HeartbeatPermissions.test) | Baseline | Regression | 0 | 1 | 0 | Directional permissions gate probe admission. |
-| [Rfc6347HeartbeatTimeout.test](protocol/dtls/Rfc6347HeartbeatTimeout.test) | Baseline | Regression | 0 | 1 | 0 | Lost replies cause bounded retries without closing data service. |
+| [Rfc6347HeartbeatPermissions.test](protocol/dtls/Rfc6347HeartbeatPermissions.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Directional permissions gate probe admission. |
+| [Rfc6347HeartbeatTimeout.test](protocol/dtls/Rfc6347HeartbeatTimeout.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Lost replies cause bounded retries without closing data service. |
 | [Rfc6347HeartbeatWrongResponse.test](protocol/dtls/Rfc6347HeartbeatWrongResponse.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | One admitted DTLS 1.2 heartbeat probe sends a second request by the time it succeeds in the first-response payload-mutation scenario. |
 | [Rfc6347Lifecycle.test](protocol/dtls/Rfc6347Lifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Stop and crash allow later service across retention expiry. |
 | [Rfc6347MalformedCcs.test](protocol/dtls/Rfc6347MalformedCcs.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The configured DTLS 1.2 PSK server emits decode_error and reports an error without establishment during the check after the tap changes the first client ChangeCipherSpec value to zero. |
@@ -1243,6 +1261,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [ProbeAssertions.h](runner/ProbeAssertions.h) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A release probe assertion evaluates its condition and throws on failure. |
 | [check_controls.py](runner/check_controls.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The application controls require rejection of five altered showcase measurements and two DTLS callback transcripts. |
+| [check_mutations.py](runner/check_mutations.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release mutation job requires passing originals and targeted failures of seven temporary probe variants. |
 | [check_probe.py](runner/check_probe.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release control requires two assertion side effects and rejects a deliberately false assertion. |
 | [check_runs.py](runner/check_runs.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Explicit ranges and protocol verdicts require ordered, contiguous run starts and the expected completion count in each successful run. |
 | [check_selection.py](runner/check_selection.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Given two comparable Git trees the selector adds changed surviving native fixtures and fixture claims to the integration list. Recognized shared inputs select all native fixtures. |
@@ -1287,6 +1306,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [BleChannelMap.test](unit/BleChannelMap.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The LE channel centers match the physical index table and CSA #1 retains the unmapped sequence across a change of map. |
 | [BlePacket.test](unit/BlePacket.test) | gpt-6.1-terra | Mixed | 2 | 3 | 0 | An LE 1M advertising packet has a one-octet preamble followed by the advertising Access Address and the supplied PDU fields. |
+| [BlePeerPackets.test](unit/BlePeerPackets.test) | gpt-6.1-terra | Mixed | 10 | 3 | 0 | A modeled legacy SCAN_REQ represents random scanner and advertiser addresses in scanner-first order. |
 | [Dtls12CidSerializer_1.test](unit/Dtls12CidSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested CID sizes, serialization places the 48-bit sequence number before the CID and the CID before the length; parsing recovers the sequence number, CID size and length. |
 | [Dtls12HandshakeSerializer_1.test](unit/Dtls12HandshakeSerializer_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In PSK ClientKeyExchange, an empty identity vector is encoded as 00 00. The body 00 01 is truncated because its length declares one identity byte. |
 | [Dtls12RecordSerializer_1.test](unit/Dtls12RecordSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy record and nonce encodings preserve wide fields. |
@@ -1320,6 +1340,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ipv6NdRegistrationWire.test](unit/Ipv6NdRegistrationWire.test) | Baseline | Regression | 0 | 1 | 0 | DAR and DAC vectors retain ownership fields. Raw ND options survive rewriting. |
 | [LoRaWan.test](unit/LoRaWan.test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Selected DR5 symbol steps and DR5/DR0 downlink durations match the explicit-header LoRa calculation. |
 | [LoRaWanFrameOptions.test](unit/LoRaWanFrameOptions.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | FOptsLen counts the options before application port 223, through the fifteen-octet limit. |
+| [LoRaWanPeerPackets.test](unit/LoRaWanPeerPackets.test) | gpt-6.1-terra | Mixed | 6 | 3 | 0 | The Join-Request codec writes and reads FType 000, distinct 64-bit JoinEUI and DevEUI and a two-octet DevNonce in wire order. |
 | [LowpanDatagramTags.test](unit/LowpanDatagramTags.test) | Baseline | Regression | 0 | 1 | 0 | The tag allocator blocks reuse until the guard expires even across wrap. |
 | [LowpanDispatchAndIid.test](unit/LowpanDispatchAndIid.test) | gpt-6.1-terra | Supported | 4 | 0 | 0 | The prefix parser preserves page one across a second dispatch, restores page zero on F0, starts a new packet on zero and distinguishes IPHC 7F from ESC 40. |
 | [LowpanExtensionNhcWire.test](unit/LowpanExtensionNhcWire.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | With assertions enabled, selected extension NHC encodings preserve their EID and body bytes, and the tested length boundary accepts 255 and rejects 256 body octets. |
@@ -1344,11 +1365,17 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Mqtt311Fields.test](unit/Mqtt311Fields.test) | gpt-6.1-terra | Supported | 10 | 0 | 0 | The level 4 encoder uses fixed flags 0010 on PUBREL, SUBSCRIBE and UNSUBSCRIBE, and 0000 on CONNECT, SUBACK and DISCONNECT. |
 | [Mqtt311TopicBytes.test](unit/Mqtt311TopicBytes.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | A QoS 0 PUBLISH retains the UTF-8 bytes for U+FEFF in its leading length-prefixed Topic Name. |
 | [Mqtt5RemainingLength.test](unit/Mqtt5RemainingLength.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The MQTT 5 codec emits the shortest Remaining Length encoding on either side of 128 and 16384. |
+| [MqttPeerPackets.test](unit/MqttPeerPackets.test) | gpt-6.1-terra | Supported | 29 | 0 | 0 | The CONNECT codec preserves Receive Maximum, Maximum Packet Size, Topic Alias Maximum and both information-request flags. |
+| [PeerHeaders.test](unit/PeerHeaders.test) | gpt-6.1-terra | Supported | 4 | 0 | 0 | A first OpenSSL handshake record yields the expected content type, wire version, zero epoch and sequence, and 119-byte length. |
 | [Rfc6282MulticastHeader.test](unit/Rfc6282MulticastHeader.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | Stateless eight-bit multicast IPHC expands to ff02::00XX. |
 | [Rfc9147InnerContent.test](unit/Rfc9147InnerContent.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The modeled DTLS receiver removes trailing zero padding and returns application type 23 while preserving zero-valued content bytes. |
+| [RplControlProfile.test](unit/RplControlProfile.test) | gpt-6.2-sol | Supported | 16 | 0 | 0 | An unsecured DIO carries its instance, version, rank, mode, DTSN and DODAGID in the base format. |
+| [SixTischConcurrentRequest.test](unit/SixTischConcurrentRequest.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A second same-direction Request before the first Response receives RC_RESET and has no scheduling effect. |
+| [SixTischProfile.test](unit/SixTischProfile.test) | gpt-6.2-sol | Supported | 12 | 0 | 0 | A 6P responder returns a version-zero error Response to an unsupported version Request. |
 | [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Certificate selection honors local preference order among compatible offered choices. |
 | [TlsHandshakeSerializer_1.test](unit/TlsHandshakeSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | TLS and DTLS bodies preserve different cookie framing and selected lengths. |
 | [TlsNewSessionTicket_1.test](unit/TlsNewSessionTicket_1.test) | Baseline | Regression | 0 | 1 | 0 | Session ticket serialization preserves fields and rejects truncation. |
+| [TschProfile.test](unit/TschProfile.test) | gpt-6.2-sol | Supported | 7 | 0 | 0 | The three-slot transmit link recurs at ASNs 4 and 7 when the five-slot link is inactive. |
 
 ### `tests/validation/ieee802154`
 

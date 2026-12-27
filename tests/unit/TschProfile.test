@@ -1,0 +1,100 @@
+%description:
+Check TSCH channel hopping and overlapping-slotframe priority, then decode
+an independent enhanced beacon and exercise the signed Time Correction IE.
+
+%includes:
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154Tsch.h"
+
+using namespace inet;
+using Bytes = std::vector<uint8_t>;
+using Ies = Ieee802154InformationElements;
+
+%global:
+#define CHECK_TSCH(condition) do { if (!(condition)) throw cRuntimeError("TSCH check failed at line %d: %s", __LINE__, #condition); } while (false)
+
+%activity:
+using Address = Ieee802154Address;
+const auto peer = Address::fromExtended(0x0201020304050607ULL);
+const auto other = Address::fromExtended(0x0201020304050608ULL);
+
+Ieee802154TschSchedule schedule;
+schedule.setChannels({25, 11, 20, 15});
+schedule.setSlotframe(1, 3);
+schedule.setSlotframe(5, 5);
+schedule.setSlotframe(9, 3);
+schedule.addLink({9, 1, 2, true, false, false, peer});
+schedule.addLink({5, 1, 0, true, false, false, peer});
+schedule.addLink({1, 1, 1, false, true, false, {}});
+bool backoff = false;
+CHECK_TSCH(!schedule.select(0, peer, backoff));
+CHECK_TSCH(!schedule.select(2, peer, backoff));
+
+// ASN 1 is active in all three slotframes. An eligible TX beats RX,
+// then the lower-numbered of the two TX slotframes wins.
+auto cell = schedule.select(1, peer, backoff);
+CHECK_TSCH(cell && cell->transmit && cell->link.handle == 5 && cell->channel == 11);
+cell = schedule.select(1, other, backoff);
+CHECK_TSCH(cell && !cell->transmit && cell->link.handle == 1 && cell->channel == 20);
+
+// Frame 5 does not repeat at ASN 4. Frame 9 does, and its channel
+// changes between adjacent repeats of the same cell.
+cell = schedule.select(4, peer, backoff);
+CHECK_TSCH(cell && cell->transmit && cell->link.handle == 9 && cell->channel == 20);
+cell = schedule.select(7, peer, backoff);
+CHECK_TSCH(cell && cell->transmit && cell->link.handle == 9 && cell->channel == 11);
+
+// IEEE 802.15.4-2024 TSCH EB fields, hand-built and independently dissected
+// with TShark. No FCS is present in the capture or in the fixture input.
+const Bytes eb = {
+    0x40, 0xeb, 0x34, 0x12, 0xff, 0xff, 7, 6, 5, 4, 3, 2, 1, 2,
+    0x00, 0x3f, 0x1a, 0x88,
+    0x06, 0x1a, 0x9a, 0x78, 0x56, 0x34, 0x12, 9,
+    0x01, 0x1c, 0,
+    0x01, 0xc8, 1,
+    0x0a, 0x1b, 1, 0, 0x23, 0x01, 1, 0, 0, 0, 0, 0x0f
+};
+const auto beacon = Ieee802154FrameCodec::decode(eb, false);
+CHECK_TSCH(beacon->getDecodeStatus() == Ieee802154FrameCodec::OK && beacon->getFrameType() == 0);
+CHECK_TSCH(beacon->getFrameVersion() == 2 && beacon->getSequenceSuppressed());
+CHECK_TSCH(beacon->getSourceAddress() == peer && beacon->getDestinationAddress() == Address::SHORT_BROADCAST_ADDRESS);
+const auto beaconIes = Ies::inspect(*beacon);
+const auto beaconView = std::get_if<Ies::View>(&beaconIes);
+CHECK_TSCH(beaconView && beaconView->payloads.size() == 1 && beaconView->payloads.front().group == 1);
+const auto nested = Ies::inspectNested(beaconView->payloads.front());
+const auto elements = std::get_if<std::vector<Ies::Nested>>(&nested);
+CHECK_TSCH(elements && elements->size() == 4);
+CHECK_TSCH(elements->at(0).id == 0x1a && !elements->at(0).longForm &&
+           elements->at(0).content == Bytes({0x9a, 0x78, 0x56, 0x34, 0x12, 9}));
+CHECK_TSCH(elements->at(1).id == 0x1c && !elements->at(1).longForm && elements->at(1).content == Bytes({0}));
+CHECK_TSCH(elements->at(2).id == 9 && elements->at(2).longForm && elements->at(2).content == Bytes({1}));
+CHECK_TSCH(elements->at(3).id == 0x1b && !elements->at(3).longForm &&
+           elements->at(3).content == Bytes({1, 0, 0x23, 0x01, 1, 0, 0, 0, 0, 0x0f}));
+
+// Exercise both signs crossed with both ACK states, including the endpoints
+// of the signed 12-bit range. Values between endpoints catch bit shifts.
+struct Correction {
+    int microseconds;
+    bool nack;
+    Bytes wire;
+};
+for (const auto& test : std::vector<Correction>{
+        {2047, false, {0xff, 0x07}}, {-2048, false, {0x00, 0x08}},
+        {291, true, {0x23, 0x81}}, {-19, true, {0xed, 0x8f}}}) {
+    const auto encoded = Ies::timeCorrection(test.microseconds, test.nack);
+    CHECK_TSCH(encoded.id == 0x1e && encoded.content == test.wire);
+    const auto decoded = Ies::readTimeCorrection({{0x1e, test.wire}});
+    CHECK_TSCH(decoded && decoded->microseconds == test.microseconds && decoded->negativeAck == test.nack);
+
+    Bytes ackBytes = {0x02, 0x22, 0x7d, 0x02, 0x0f};
+    ackBytes.insert(ackBytes.end(), test.wire.begin(), test.wire.end());
+    const auto ack = Ieee802154FrameCodec::decode(ackBytes, false);
+    CHECK_TSCH(ack->getDecodeStatus() == Ieee802154FrameCodec::OK);
+    CHECK_TSCH(Ieee802154Tsch::validAck(*ack, SimTime(1000, SIMTIME_US)) == !test.nack);
+}
+CHECK_TSCH(!Ies::readTimeCorrection({{0x1e, {0x00}}}));
+
+EV << "TSCH hopping, precedence, beacon and correction profile verified\n";
+
+%contains: stdout
+TSCH hopping, precedence, beacon and correction profile verified

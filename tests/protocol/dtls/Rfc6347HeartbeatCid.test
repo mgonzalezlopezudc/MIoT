@@ -12,10 +12,12 @@ Define_ProtocolTestProgram()
 {
 static simtime_t started;
 static std::vector<uint8_t> token;
+static int requests = 0, responses = 0;
 static bool requestSeen = false, responseSeen = false;
 return establish12("legacy_heartbeatcid")
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         if (heartbeat(c, 1)) {
+            ++requests;
             auto h = findChunk<inet::dtls::DtlsHeartbeat>(c.event.packet);
             require(c.event.packet->getByteLength() == 1200 && h->getPaddingArraySize() == 1143 && c.event.time == started + SimTime(0.005), "probe occupies its chosen UDP size after output cost");
             for (size_t i = 0; i < h->getPayloadArraySize(); ++i) token.push_back(h->getPayload(i));
@@ -25,6 +27,7 @@ return establish12("legacy_heartbeatcid")
     }).within(1)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         if (heartbeat(c, 2)) {
+            ++responses;
             auto h = findChunk<inet::dtls::DtlsHeartbeat>(c.event.packet);
             require(c.event.packet->getByteLength() == 73 && h->getPaddingArraySize() == 16 && h->getPayloadArraySize() == token.size(), "response echoes payload with minimum padding");
             for (size_t i = 0; i < token.size(); ++i) require(h->getPayload(i) == token[i], "response matches the actual probe token");
@@ -38,7 +41,7 @@ return establish12("legacy_heartbeatcid")
         auto expected = 0.016 + 0.004 + 2.0 * (1200 + 73 + 2 * 54) * 8 / 100000000;
         return std::abs((c.event.time - started).dbl() - expected) < 1e-9;
     }).within(0.1))
-    .act(action().run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { require(dtls.probeAdmissions == std::vector<bool>({true,false}) && requestSeen && responseSeen, "one shared slot and one correlated completion"); })
+    .act(action().run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { require(dtls.probeAdmissions == std::vector<bool>({true,false}) && requests == 1 && responses == 1 && requestSeen && responseSeen, "one shared slot and one correlated completion"); })
         .run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(24); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{24} && app.errorCount == 0, "heartbeat frames do not become application data"); }));
