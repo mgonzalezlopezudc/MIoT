@@ -1,0 +1,135 @@
+%description:
+Encode the client side of a QoS 1 publication and a confirmable CoAP GET.
+Send a DTLS 1.2 ClientHello and read the cookie challenge.
+The normal suite checks fixed reply vectors. The optional loopback harness
+returns actual Mosquitto, aiocoap and OpenSSL replies for the same codec checks.
+
+%includes:
+#include <fstream>
+#include <cstdlib>
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
+#include "miot/applications/coap/CoapHeaderSerializer.h"
+
+%activity:
+using namespace inet;
+using Bytes = std::vector<uint8_t>;
+const char *dir = std::getenv("MIOT_PEER_EXCHANGE");
+auto exchange = [dir](const std::string& name, const Bytes& request, const Bytes& expected, const Bytes& reply) {
+    if (request != expected)
+        throw cRuntimeError("Unexpected client encoding for %s", name.c_str());
+    if (!dir)
+        return reply;
+    auto base = std::string(dir) + "/" + name;
+    if (std::getenv("MIOT_PEER_REPLAY")) {
+        std::ifstream sent(base + ".out", std::ios::binary);
+        std::ifstream input(base + ".in", std::ios::binary);
+        if (!input || !sent || Bytes(std::istreambuf_iterator<char>(sent), {}) != request)
+            throw cRuntimeError("Missing or stale exchange for %s", name.c_str());
+        return Bytes(std::istreambuf_iterator<char>(input), {});
+    }
+    std::ofstream out(base + ".out", std::ios::binary);
+    out.write(reinterpret_cast<const char *>(request.data()), request.size());
+    out.close();
+    if (!out)
+        throw cRuntimeError("Could not export %s", name.c_str());
+    return reply;
+};
+for (int version : {4, 5}) {
+    using namespace inet::mqtt;
+    bool modern = version == 5;
+    MqttPacket connect;
+    connect.setType(CONNECT);
+    connect.setClientIdentifier("miot");
+    connect.setCleanSession(true);
+    connect.setProtocolLevel(version);
+    Bytes hello{0x10, uint8_t(modern ? 17 : 16), 0, 4, 'M','Q','T','T', uint8_t(version), 2, 0, 0};
+    if (modern) hello.push_back(0);
+    hello.insert(hello.end(), {0, 4, 'm','i','o','t'});
+    auto response = exchange("connect" + std::to_string(version), MqttPacketSerializer::encode(connect), hello,
+            modern ? Bytes{0x20,3,0,0,0} : Bytes{0x20,2,0,0});
+    auto accepted = MqttPacketSerializer::decode(response, version);
+    if (!accepted || accepted->getType() != CONNACK || accepted->getReturnCode() || accepted->getSessionPresent())
+        throw cRuntimeError("Expected accepted fresh session");
+    MqttPacket publish;
+    publish.setType(PUBLISH);
+    publish.setProtocolLevel(version);
+    publish.setQos(1);
+    publish.setTopic("lab");
+    publish.setPacketIdentifier(42);
+    publish.appendPayload(0);
+    publish.appendPayload(255);
+    publish.appendPayload(version);
+    Bytes data{0x32, uint8_t(modern ? 11 : 10), 0, 3, 'l','a','b', 0, 42};
+    if (modern) data.push_back(0);
+    data.insert(data.end(), {0,255,uint8_t(version)});
+    response = exchange("publish" + std::to_string(version), MqttPacketSerializer::encode(publish), data, {0x40,2,0,42});
+    auto ack = MqttPacketSerializer::decode(response, version);
+    if (!ack || ack->getType() != PUBACK || ack->getPacketIdentifier() != 42 || ack->getReturnCode())
+        throw cRuntimeError("Expected successful acknowledgement for packet 42");
+}
+using namespace inet::coap;
+auto get = makeShared<CoapHeader>();
+get->setMessageType(COAP_TYPE_CON);
+get->setCode(COAP_CODE_GET);
+get->setMessageId(0x1234);
+get->setTokenArraySize(1);
+get->setToken(0, 0xa5);
+addCoapOptionString(get, COAP_OPT_URI_PATH, "lab");
+finalizeCoapHeader(get, false);
+MemoryOutputStream stream;
+Chunk::serialize(stream, get);
+auto reply = exchange("get", stream.getData(), {0x41,1,0x12,0x34,0xa5,0xb3,'l','a','b'},
+        {0x61,0x45,0x12,0x34,0xa5,0xff,0,255,42});
+Ptr<CoapHeader> header;
+Bytes payload;
+if (!parseCoapDatagramBytes(reply, header, payload) || header->getMessageType() != COAP_TYPE_ACK ||
+        header->getMessageId() != 0x1234 || header->getTokenArraySize() != 1 || header->getToken(0) != 0xa5 ||
+        header->getCode() != COAP_CODE_CONTENT || payload != Bytes{0,255,42})
+    throw cRuntimeError("Expected a matching piggybacked 2.05 reply with binary content");
+// Only the initial cookie challenge. The fixture never establishes keys.
+{
+    using namespace inet::dtls;
+    auto record = makeShared<DtlsPlaintextHeader>();
+    record->setLegacyVersion(0xfeff);
+    record->setLength(54);
+    auto handshake = makeShared<DtlsHandshakeHeader>();
+    handshake->setMessageType(1);
+    handshake->setMessageLength(42);
+    handshake->setFragmentLength(42);
+    auto body = makeShared<DtlsClientHello>();
+    body->setCipherSuitesArraySize(1);
+    body->setCipherSuites(0, 0x00a8);
+    body->setCompressionMethodsArraySize(1);
+    body->setCompressionMethods(0, 0);
+    body->setExtensionsPresent(false);
+    body->setChunkLength(B(42));
+    Packet packet("initial", record);
+    packet.insertAtBack(handshake);
+    packet.insertAtBack(body);
+    Bytes expected{22,0xfe,0xff,0,0,0,0,0,0,0,0,0,54,1,0,0,42,0,0,0,0,0,0,0,42,0xfe,0xfd};
+    expected.resize(59, 0);
+    expected.insert(expected.end(), {0,0,0,2,0,0xa8,1,0});
+    auto data = exchange("hello", packet.peekDataAsBytes()->getBytes(), expected,
+            {22,0xfe,0xff,0,0,0,0,0,0,0,0,0,18,3,0,0,6,0,0,0,0,0,0,0,6,0xfe,0xff,3,0,255,42});
+    Packet response("challenge", makeShared<BytesChunk>(data));
+    auto envelope = response.popAtFront<DtlsPlaintextHeader>(B(13));
+    auto message = response.popAtFront<DtlsHandshakeHeader>(B(12));
+    auto verify = response.popAtFront<Dtls12HelloVerifyRequest>(B(data.size() - 25));
+    if (envelope->getContentType() != 22 || envelope->getLegacyVersion() != 0xfeff || envelope->getEpoch() ||
+            envelope->getSequenceNumber() || envelope->getLength() != data.size() - 13 ||
+            message->getMessageType() != 3 || message->getMessageSequence() || message->getFragmentOffset() ||
+            message->getMessageLength() != data.size() - 25 || message->getFragmentLength() != data.size() - 25 ||
+            verify->getServerVersion() != 0xfeff || !verify->getCookieArraySize() ||
+            verify->getCookieArraySize() != data.size() - 28)
+        throw cRuntimeError("Expected complete initial HelloVerifyRequest");
+    for (size_t i = 0; i < verify->getCookieArraySize(); ++i)
+        if (verify->getCookie(i) != data[28+i])
+            throw cRuntimeError("Changed cookie octet");
+}
+EV << "Peer codecs checked\n";
+%contains: stdout
+Peer codecs checked

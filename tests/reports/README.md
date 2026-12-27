@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [46 · Live codec exchanges](black-box/46/README.md) | Five MQTT and CoAP requests and a DTLS ClientHello | MIoT decoded the loopback replies in debug and release. |
 | [45 · Standards boundaries](black-box/45/README.md) | Ten native fixtures and seven additional register entries | Both builds passed. A first-octet discard check also supplies a direct example for a previously open decision. |
 | [44 · Remaining regression findings](black-box/44/README.md) | 19 MQTT, MQTT-SN, CoAP and IEEE 802.15.4 fixtures | Both builds passed. All 165 challenges from review 36 now have individual dispositions. |
 | [43 · DTLS regression evidence](black-box/43/README.md) | 45 DTLS fixtures and one shared helper | Both builds passed. Ticket, path and record checks now compare actual inputs and outcomes. |

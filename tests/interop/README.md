@@ -44,3 +44,37 @@ sourcing `setenv` and building the release libraries.
   dissector exit can include undecoded or malformed fields. In particular,
   the extended RPL Target and the Join Information contents lack independent
   field-level confirmation. The captures use explicit script inputs.
+
+## Exchange packets with local peers
+
+After building both modes, run the following from the repository root with
+Mosquitto 2.0.22 and OpenSSL 3.5.5 on the path. The Python harness starts and
+stops its own loopback listeners. It uses a fresh temporary directory under
+`out/` for each run.
+
+```bash
+source setenv
+for mode in debug release; do
+    uv run --no-project --with paho-mqtt==2.1.0 --with aiocoap==0.4.18 \
+        python tests/interop/exchange.py --mode "$mode" || break
+done
+```
+
+[PeerExchange.test](../unit/PeerExchange.test) first checks literal request
+and response vectors. The harness sends the encoded requests and saves the
+actual responses. On the second run, the fixture verifies that it encoded
+the same requests again and checks the replies using the MIoT decoders.
+
+* Mosquitto accepts a fresh session and a QoS 1 publication at each MQTT
+  protocol level. A separate Paho subscriber checks the first delivery on
+  `lab`, including a zero byte, a byte with all bits set and the level.
+* aiocoap serves a confirmable GET on `/lab`. The client checks the message
+  ID, token, piggybacked 2.05 response and three content octets.
+* OpenSSL receives a DTLS 1.2 ClientHello. The decoder compares the
+  HelloVerifyRequest lengths and cookie bytes with the received datagram.
+  The exchange stops before cookie echo or key establishment. The fixed
+  ClientHello is a serializer input only.
+
+Python owns the sockets, timing and message order. These results concern
+packet handling. They do not measure simulated connection state, timeout
+behavior or cryptographic interoperability.

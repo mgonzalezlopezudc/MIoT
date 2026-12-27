@@ -1,5 +1,8 @@
 # MIoT test status
 
+[Review 46](reports/black-box/46/README.md) records loopback exchanges with
+Mosquitto, Paho, aiocoap and OpenSSL in both builds.
+
 [Review 45](reports/black-box/45/README.md) adds boundary tests across ten
 fixtures. The register now has 604 decisions, 580 with at least one direct example.
 
@@ -231,16 +234,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **671**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
+Files with a [per-file review](quality/reviews.csv) · **673**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 286 | 625 |
-| Regression | 550 | 711 |
+| Regression | 552 | 713 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **921** | **1336** |
+| **Total** | **923** | **1338** |
 
 ## Open claims
 
@@ -272,7 +275,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests`](#tests) | 6 | 0 | 6 | 0 | 0 | 0 |
-| [`tests/interop`](#testsinterop) | 6 | 0 | 6 | 0 | 0 | 0 |
+| [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/networks/lowpan`](#testsnetworkslowpan) | 3 | 0 | 3 | 0 | 0 | 0 |
@@ -294,7 +297,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer/tools`](#testsserializertools) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 81 | 49 | 26 | 6 | 0 | 0 |
+| [`tests/unit`](#testsunit) | 82 | 49 | 27 | 6 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 | [`tests/validation/lorawan`](#testsvalidationlorawan) | 1 | 1 | 0 | 0 | 0 | 0 |
 
@@ -434,6 +437,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [ble_packets.py](interop/ble_packets.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The Scapy generator prints unwhitened advertising and data vectors including intentionally malformed fields. |
 | [coap_packets.py](interop/coap_packets.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The generator prints aiocoap encodings for two GET messages and a Content ACK. |
+| [exchange.py](interop/exchange.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | MIoT codec outputs cross loopback to Mosquitto, aiocoap and OpenSSL and their replies return to the codec. |
 | [lorawan_packets.py](interop/lorawan_packets.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The generator prints join and data frames after comparing selected fields of eight positive vectors with TShark. |
 | [mesh_packets.py](interop/mesh_packets.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The generator writes offline RPL, TSCH and 6TiSCH captures and requests verbose TShark dissection. |
 | [paho_packets.py](interop/paho_packets.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An offline Paho client emits twelve level 5 and ten level 4 control packets. |
@@ -1418,6 +1422,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Mqtt5RemainingLength.test](unit/Mqtt5RemainingLength.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The MQTT 5 codec emits the shortest Remaining Length encoding on either side of 128 and 16384. |
 | [MqttPeerPackets.test](unit/MqttPeerPackets.test) | gpt-6.1-terra | Supported | 29 | 0 | 0 | The CONNECT codec preserves Receive Maximum, Maximum Packet Size, Topic Alias Maximum and both information-request flags. |
 | [MqttSnExtendedLength.test](unit/MqttSnExtendedLength.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The three-octet Length includes the whole WILLMSG, supports short messages and represents at most 65535 octets. |
+| [PeerExchange.test](unit/PeerExchange.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | MIoT serializes MQTT CONNECT and QoS 1 PUBLISH at levels 4 and 5 and a CoAP GET and a DTLS 1.2 ClientHello, and parses the paired response vectors. |
 | [PeerHeaders.test](unit/PeerHeaders.test) | gpt-6.1-terra | Supported | 4 | 0 | 0 | A first OpenSSL handshake record yields the expected content type, wire version, zero epoch and sequence, and 119-byte length. |
 | [Rfc6282MulticastHeader.test](unit/Rfc6282MulticastHeader.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | Stateless eight-bit multicast IPHC expands to ff02::00XX. |
 | [Rfc9147InnerContent.test](unit/Rfc9147InnerContent.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The modeled DTLS receiver removes trailing zero padding and returns application type 23 while preserving zero-valued content bytes. |
