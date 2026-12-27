@@ -35,7 +35,8 @@ for file in "$@"; do (
             cd "$work"
             opp_makemake --deep --make-so -o probe "${includes[@]}" -DINET_IMPORT \
                 -DINET_WITH_MQTT -DINET_WITH_MQTTSN -DINET_WITH_COAP -DINET_WITH_COAPDTLS -DINET_WITH_DTLS
-            make MODE="$MODE" -j"${JOBS:-2}" O=.build
+            make MODE="$MODE" -j"${JOBS:-2}" O=.build \
+                CFLAGS_EXTRA="${CFLAGS_EXTRA:-} -include $root/tests/runner/ProbeAssertions.h"
         )
         args+=(-l "$PWD/$work/probe")
     fi

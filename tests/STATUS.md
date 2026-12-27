@@ -1,5 +1,8 @@
 # MIoT test status
 
+[Review 30](reports/black-box/30/README.md) records the release probe controls
+and verification of the consolidated standards register.
+
 See the [live standards table](STANDARDS.md) for reviewed examples,
 remaining gaps and changes since the historical reviews.
 
@@ -170,16 +173,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **465**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
+Files with a [per-file review](quality/reviews.csv) · **469**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 254 | 354 |
-| Regression | 514 | 650 |
+| Regression | 518 | 655 |
 | Mixed | 71 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **839** | **1004** |
+| **Total** | **843** | **1009** |
 
 ## Open claims
 
@@ -221,7 +224,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 29 | 15 | 13 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
-| [`tests/runner`](#testsrunner) | 5 | 0 | 5 | 0 | 0 | 0 |
+| [`tests/runner`](#testsrunner) | 9 | 0 | 9 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/unit`](#testsunit) | 62 | 32 | 27 | 3 | 0 | 0 |
@@ -347,7 +350,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
 | [check-examples.py](check-examples.py) | Baseline | Regression | 0 | 2 | 0 | The selected example runs produce the expected application and link counts in the chosen build. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
-| [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 4 | 0 | Each fixture is generated and run in a separate temporary directory. |
+| [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Each fixture is generated and run in a separate temporary directory. |
 
 ### `tests/module`
 
@@ -1146,10 +1149,14 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [ProbeAssertions.h](runner/ProbeAssertions.h) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A release probe assertion evaluates its condition and throws on failure. |
 | [check_controls.py](runner/check_controls.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The application controls require rejection of five altered showcase measurements and two DTLS callback transcripts. |
+| [check_probe.py](runner/check_probe.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release control requires two assertion side effects and rejects a deliberately false assertion. |
 | [check_runs.py](runner/check_runs.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Explicit ranges and protocol verdicts require ordered, contiguous run starts and the expected completion count in each successful run. |
+| [check_selection.py](runner/check_selection.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Given two comparable Git trees the selector adds changed surviving native fixtures and fixture claims to the integration list. Recognized shared inputs select all native fixtures. |
 | [test_quality.py](runner/test_quality.py) | gpt-6.2-sol | Regression | 0 | 8 | 0 | Discovery includes tracked and untracked tests and C++ helpers. |
 | [test_runs.py](runner/test_runs.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Synthetic protocol transcripts distinguish missing, repeated, out-of-order and conflicting results from complete runs. |
+| [test_selection.py](runner/test_selection.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The CI selection controls exercise a rename, deletion, additions, a claim edit and shared-input changes against temporary Git commits. |
 | [test_standards.py](runner/test_standards.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Synthetic mutations exercise the standards gate and distinguish a related claim from a direct example. |
 
 ### `tests/serializer`

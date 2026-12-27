@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [30 · Release probes and continuous verification, 27 December 2026](black-box/30/README.md) | 12 claims in 8 files | The runner enables assertions inside temporary release probes while retaining the release libraries. |
 | [29 · Standards examples and DTLS correction, 27 December 2026](black-box/29/README.md) | 11 claims in 9 files | The reviewed examples below cover individual decisions in specified profiles. |
 | [28 · Application delivery and endpoint identity, 27 December 2026](black-box/28/README.md) | 25 claims in 15 files | The DTLS demonstrations require callbacks from both endpoints. |
 | [27 · DTLS lifecycle and selection, 27 December 2026](black-box/27/README.md) | 4 claims in 4 files | Each restarted client offered the external identity. |

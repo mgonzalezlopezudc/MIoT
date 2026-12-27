@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
+"""Exercise native CI selection with real Git trees and no simulator."""
+import runpy
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+select = runpy.run_path(str(Path(__file__).with_name("check_selection.py")))["select"]
+
+
+class SelectionTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.git("init", "-q")
+        self.tests = self.root / "tests"
+        (self.tests / "quality").mkdir(parents=True)
+        for name in ("Smoke", "Changed", "Removed", "Previous", "Claim", "Untouched"):
+            (self.tests / f"{name}.test").write_text("before")
+        (self.tests / "integration-tests.txt").write_text("tests/Smoke.test\n")
+        self.register = self.tests / "quality/claims.csv"
+        self.register.write_text("id,file,claim\nx,tests/Claim.test,before\n")
+        self.commit()
+
+    def git(self, *args):
+        subprocess.run(["git", "-c", "user.name=Tester", "-c", "user.email=test@example.org",
+                        *args], cwd=self.root, check=True)
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-qm", "snapshot")
+
+    def test_committed_sources_and_claims(self):
+        (self.tests / "Added.test").touch()
+        (self.tests / "Changed.test").write_text("after")
+        (self.tests / "Previous.test").rename(self.tests / "New name.test")
+        (self.tests / "Removed.test").unlink()
+        self.register.write_text("id,file,claim\nx,tests/Claim.test,after\n")
+        self.commit()
+        (self.tests / "Untouched.test").write_text("uncommitted")
+        self.assertEqual(select(self.root, None, False), {"tests/Smoke.test"})
+        self.assertEqual(select(self.root, "HEAD^", False),
+                         {f"tests/{name}.test" for name in ("Smoke", "Added", "Changed", "New name", "Claim")})
+
+    def test_shared_inputs_and_full_selection(self):
+        all_files = {f"tests/{path.name}" for path in self.tests.glob("*.test")}
+        self.assertEqual(select(self.root, None, True), all_files)
+        for path in ("helper.h", "peer.cc", "Network.ned", "run-test", "profile.ini"):
+            with self.subTest(path=path):
+                (self.tests / path).touch()
+                self.commit()
+                self.assertEqual(select(self.root, "HEAD^", False), all_files)
+                (self.tests / path).unlink()
+                self.commit()
+                self.assertEqual(select(self.root, "HEAD^", False), all_files)
