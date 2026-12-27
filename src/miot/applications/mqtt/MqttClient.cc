@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/applications/mqtt/MqttClient.h"
+#include "miot/applications/DeliveredPayload.h"
 
 #include "miot/applications/mqtt/MqttProtocol.h"
 #include "miot/applications/mqtt/MqttProperties.h"
@@ -509,6 +510,7 @@ void MqttClient::deliverPublication(const Ptr<const MqttPacket>& packet)
             if (!responseTimer->isScheduled()) scheduleAt(responses.begin()->first, responseTimer);
         }
     }
+    emitDeliveredPayload(*this, bytes);
     Packet delivered("publication", makeShared<BytesChunk>(bytes));
     emit(registerSignal("packetSentToUpper"), &delivered);
 }

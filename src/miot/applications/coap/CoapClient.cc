@@ -5,6 +5,7 @@
 //
 
 #include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/DeliveredPayload.h"
 
 #include <cctype>
 #include <cstdlib>
@@ -1291,6 +1292,7 @@ void CoapClient::handleObserveBlock2Response(uint64_t subRequestId, const CoapPe
     notif.payload = obs.payload;
     notif.receivedAt = simTime();
     receivedNotifications.push_back(notif);
+    emitDeliveredPayload(*this, notif.payload);
     emit(notificationReceivedSignal, 1L);
     onObserveNotification(notif);
 
@@ -1388,6 +1390,7 @@ void CoapClient::acceptObserveUpdate(CoapClientObservation& obs, const Ptr<const
     notif.payload = obs.payload;
     notif.receivedAt = obs.lastReceivedTime;
     receivedNotifications.push_back(notif);
+    emitDeliveredPayload(*this, notif.payload);
     emit(notificationReceivedSignal, 1L);
     onObserveNotification(notif);
 }
@@ -1841,6 +1844,7 @@ void CoapClient::onRequestCompleted(uint64_t requestId, const CoapPeerEndpoint& 
         }
     }
 
+    emitDeliveredPayload(*this, record.payload);
     completedResponses.push_back(std::move(record));
     emit(requestCompletedSignal, 1L);
     if (localCacheHitRequests.erase(requestId) == 0)

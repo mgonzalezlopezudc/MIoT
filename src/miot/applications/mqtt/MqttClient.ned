@@ -46,6 +46,8 @@ simple MqttClient extends SimpleModule like IApp
         double pingResponseTimeout @unit(s) = default(5s); // Positive bound after PINGREQ.
         double stopOperationTimeout @unit(s) = default(5s);
         @lifecycleSupport;
+        @signal[deliveredOctet](type=long);
+        @statistic[deliveredOctet](title="Application payload bytes following a -1 separator"; source=deliveredOctet; record=vector?; interpolationmode=none);
         @signal[packetSentToLower](type=inet::Packet);
         @signal[packetReceivedFromLower](type=inet::Packet);
         @signal[packetSentToUpper](type=inet::Packet);

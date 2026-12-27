@@ -30,6 +30,8 @@ simple CoapClient extends CoapEndpointBase
         volatile double sendInterval @unit(s) = default(0s);
         int numRequests = default(1);
 
+        @signal[deliveredOctet](type=long);
+        @statistic[deliveredOctet](title="Application payload bytes following a -1 separator"; source=deliveredOctet; record=vector?; interpolationmode=none);
         @signal[requestStarted](type=long);
         @signal[requestCompleted](type=long);
         @signal[requestFailed](type=long);
