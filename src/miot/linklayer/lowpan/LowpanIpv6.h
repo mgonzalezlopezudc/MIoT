@@ -2,6 +2,11 @@
 #ifndef __INET_LOWPANIPV6_H
 #define __INET_LOWPANIPV6_H
 
+#include <map>
+#include <memory>
+#include <tuple>
+
+#include "inet/common/packet/ReassemblyBuffer.h"
 #include "inet/networklayer/ipv6/Ipv6.h"
 
 namespace inet { namespace lowpan {
@@ -10,9 +15,23 @@ namespace inet { namespace lowpan {
 class INET_API LowpanIpv6 : public Ipv6
 {
   public:
+    ~LowpanIpv6() override;
     bool isNativeSourceUsable(NetworkInterface *interface, const Ipv6Address& source) const;
     bool hasPolicyHooks() const { return !hooks.empty(); }
   protected:
+    struct Assembly {
+        ReassemblyBuffer data;
+        std::unique_ptr<Packet> first;
+        simtime_t deadline;
+    };
+    using FragmentKey = std::tuple<Ipv6Address, Ipv6Address, uint32_t>;
+    std::map<FragmentKey, Assembly> assemblies;
+    cMessage *expiry = nullptr;
+    void clearAssemblies();
+    void flush() override;
+    void handleMessageWhenUp(cMessage *msg) override;
+    Packet *reassemble(Packet *packet, b offset, const Ipv6FragmentHeader& fragment);
+
     Ipv6Address fragmentNextHop;
     bool isNativeNdControl(const Packet *packet) const;
     virtual void resolveMACAddressAndSendPacket(Packet *packet, int interfaceId, Ipv6Address nextHop, bool fromHL) override;

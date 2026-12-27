@@ -4,6 +4,8 @@
 #include "inet/networklayer/contract/ipv6/Ipv6Consts.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include "inet/networklayer/ipv6/Ipv6ExtensionHeaders.h"
+#include "inet/networklayer/ipv6/Ipv6Header.h"
 
 namespace inet { namespace lowpan {
 
@@ -35,8 +37,37 @@ class LowpanIcmpv6 : public Icmpv6
             delete packet;
     }
 
+    // INET 4.8 constructs Parameter Problem messages with Pointer zero.
+    // Recover the offending field from the quote before checksum completion.
+    void setProblemPointer(Packet *packet) {
+        auto error = packet->removeAtFront<Icmpv6ParamProblemMsg>();
+        auto ip = packet->peekAtFront<Ipv6Header>();
+        auto next = ip->getProtocolId();
+        b offset = ip->getChunkLength();
+        uint32_t selector = 6;
+        while (isIpv6ExtensionHeader(next) && offset + B(8) <= packet->getDataLength()) {
+            auto extension = peekIpv6ExtensionHeaderAt(packet, offset, next);
+            if (next == IP_PROT_IPv6EXT_FRAGMENT && error->getCode() == ERROREOUS_HDR_FIELD) {
+                auto fragment = staticPtrCast<const Ipv6FragmentHeader>(extension);
+                auto size = ip->getPayloadLength() - B(offset + extension->getChunkLength() - ip->getChunkLength());
+                // RFC 8200 §4.5 points to Payload Length for bad alignment
+                // and to Fragment Offset for a reassembly exceeding 65535.
+                error->setPointer(fragment->getMoreFragments() && size.get() % 8 ? 4 : B(offset).get() + 2);
+                break;
+            }
+            selector = B(offset).get();
+            next = extension->getNextHeaderProtocol();
+            offset += extension->getChunkLength();
+        }
+        if (error->getCode() == UNRECOGNIZED_NEXT_HDR_TYPE)
+            error->setPointer(selector);
+        packet->insertAtFront(error);
+    }
+
     using Icmpv6::sendToIP;
     virtual void sendToIP(Packet *packet) override {
+        if (packet->peekAtFront<Icmpv6Header>()->getType() == ICMPv6_PARAMETER_PROBLEM)
+            setProblemPointer(packet);
         // INET 4.8 budgets the whole minimum MTU for an ICMPv6 error.
         // Leave space for IPv6 before it computes the final checksum.
         const auto limit = B(IPv6_MIN_MTU) - IPv6_HEADER_BYTES;

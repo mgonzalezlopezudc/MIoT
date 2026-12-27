@@ -5,6 +5,7 @@
 #include "miot/routing/rpl/Rpl.h"
 
 #include "inet/common/ProtocolTag_m.h"
+#include "inet/transportlayer/udp/UdpHeader_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
 #include "miot/linklayer/lowpan/LowpanProtocol.h"
@@ -94,18 +95,160 @@ void LowpanIpv6::resolveMACAddressAndSendPacket(Packet *packet, int interfaceId,
     fragmentPostRouting(packet, interface, MacAddress::UNSPECIFIED_ADDRESS, fromHL);
 }
 
+LowpanIpv6::~LowpanIpv6()
+{
+    clearAssemblies();
+}
+
+void LowpanIpv6::clearAssemblies()
+{
+    cancelAndDelete(expiry);
+    expiry = nullptr;
+    assemblies.clear();
+}
+
+void LowpanIpv6::flush()
+{
+    clearAssemblies();
+    Ipv6::flush();
+}
+
+void LowpanIpv6::handleMessageWhenUp(cMessage *msg)
+{
+    if (msg != expiry) {
+        Ipv6::handleMessageWhenUp(msg);
+        return;
+    }
+    auto next = SIMTIME_MAX;
+    for (auto it = assemblies.begin(); it != assemblies.end(); ) {
+        auto& assembly = it->second;
+        if (assembly.deadline <= simTime()) {
+            if (assembly.first)
+                sendIcmpError(assembly.first.release(), ICMPv6_TIME_EXCEEDED, ND_FRAGMENT_REASSEMBLY_TIME);
+            it = assemblies.erase(it);
+        }
+        else {
+            next = std::min(next, assembly.deadline);
+            ++it;
+        }
+    }
+    if (next != SIMTIME_MAX)
+        scheduleAt(next, expiry);
+}
+
+// RFC 8200 §4.5 counts everything after the Fragment header, including
+// Destination Options. INET 4.8 instead excludes every extension header
+// from the range and replaces overlapping bytes in its fragment buffer.
+Packet *LowpanIpv6::reassemble(Packet *packet, b offset, const Ipv6FragmentHeader& fragment)
+{
+    auto ip = packet->peekAtFront<Ipv6Header>();
+    auto start = B(fragment.getFragmentOffset());
+    auto payload = offset + fragment.getChunkLength();
+    auto length = B(packet->getDataLength() - payload);
+    auto end = start + length;
+    bool more = fragment.getMoreFragments();
+    if ((more && length.get() % 8) || offset - ip->getChunkLength() + end > B(65535)) {
+        sendIcmpError(packet, ICMPv6_PARAMETER_PROBLEM, ERROREOUS_HDR_FIELD);
+        return nullptr;
+    }
+    if (start == B(0)) {
+        auto next = fragment.getNextHeaderProtocol();
+        b cursor = payload;
+        while (isIpv6ExtensionHeader(next) && next != IP_PROT_IPv6EXT_FRAGMENT && cursor + B(8) <= packet->getDataLength()) {
+            auto extension = peekIpv6ExtensionHeaderAt(packet, cursor, next);
+            cursor += extension->getChunkLength();
+            next = extension->getNextHeaderProtocol();
+        }
+        const int minimum = next == IP_PROT_UDP ? 8 : next == IP_PROT_TCP ? 20 : next == IP_PROT_IPv6_ICMP ? 4 : 0;
+        if (isIpv6ExtensionHeader(next) || cursor + B(minimum) > packet->getDataLength()) {
+            // Code 3 (incomplete first fragment) is absent from INET's enum.
+            sendIcmpError(packet, ICMPv6_PARAMETER_PROBLEM, 3);
+            return nullptr;
+        }
+    }
+    if (length == B(0)) {
+        delete packet;
+        return nullptr;
+    }
+
+    // Atomic fragments never consult or disturb an in-progress assembly.
+    auto data = packet->peekDataAt(payload, length);
+    if (more || start != B(0)) {
+        FragmentKey key{ip->getSrcAddress(), ip->getDestAddress(), fragment.getIdentification()};
+        auto [it, inserted] = assemblies.try_emplace(key);
+        auto& assembly = it->second;
+        if (inserted) {
+            assembly.deadline = simTime() + SimTime(60);
+            if (!expiry)
+                expiry = new cMessage("IPv6 fragment expiry");
+            if (!expiry->isScheduled())
+                scheduleAt(assembly.deadline, expiry);
+        }
+        auto& buffer = assembly.data;
+        for (int i = 0; i < buffer.getNumRegions(); i++) {
+            if (start < buffer.getRegionEndOffset(i) && end > buffer.getRegionStartOffset(i)) {
+                assemblies.erase(it);
+                if (assemblies.empty())
+                    cancelEvent(expiry);
+                delete packet;
+                return nullptr;
+            }
+        }
+        buffer.replace(start, data);
+        if (!more)
+            buffer.setExpectedLength(end);
+        if (start == B(0))
+            assembly.first.reset(packet);
+        else
+            delete packet;
+        if (!buffer.isComplete())
+            return nullptr;
+        packet = assembly.first.release();
+        data = buffer.getReassembledData();
+        assemblies.erase(it);
+        if (assemblies.empty())
+            cancelEvent(expiry);
+    }
+
+    // The offset-zero fragment supplies the headers, even if it arrived last.
+    auto header = Ptr<Ipv6Header>(packet->peekAtFront<Ipv6Header>()->dup());
+    b cursor = header->getChunkLength();
+    auto next = header->getProtocolId();
+    std::vector<Ptr<Ipv6ExtensionHeader>> prefix;
+    while (next != IP_PROT_IPv6EXT_FRAGMENT) {
+        auto extension = peekIpv6ExtensionHeaderAt(packet, cursor, next);
+        prefix.emplace_back(extension->dup());
+        cursor += extension->getChunkLength();
+        next = extension->getNextHeaderProtocol();
+    }
+    auto upper = packet->peekDataAt<Ipv6FragmentHeader>(cursor)->getNextHeaderProtocol();
+    if (prefix.empty())
+        header->setProtocolId(upper);
+    else
+        prefix.back()->setNextHeaderProtocol(upper);
+    auto original = packet;
+    packet = new Packet(original->getName());
+    packet->copyTags(*original);
+    delete original;
+    for (auto& extension : prefix)
+        packet->insertAtBack(extension);
+    packet->insertAtBack(data);
+    header->setPayloadLength(B(packet->getDataLength()));
+    packet->insertAtFront(header);
+    return packet;
+}
+
 void LowpanIpv6::localDeliver(Packet *packet)
 {
-    // INET 4.8 retains a raw pointer after peeking at a Fragment header. A
-    // decoded byte slice is temporary, so let the packet own the typed header
-    // until the stock reassembly buffer has consumed it.
     auto header = packet->peekAtFront<Ipv6Header>();
     auto next = header->getProtocolId();
     b offset = header->getChunkLength();
     while (isIpv6ExtensionHeader(next)) {
         auto extension = peekIpv6ExtensionHeaderAt(packet, offset, next);
         if (next == IP_PROT_IPv6EXT_FRAGMENT) {
-            packet->replaceDataAt(extension, offset, extension->getChunkLength());
+            packet = reassemble(packet, offset, *staticPtrCast<const Ipv6FragmentHeader>(extension));
+            if (!packet)
+                return;
             break;
         }
         next = extension->getNextHeaderProtocol();
@@ -136,6 +279,28 @@ void LowpanIpv6::localDeliverFinish(Packet *packet)
         if (nativeInterface && !usable) {
             PacketDropDetails details;
             details.setReason(ADDRESS_RESOLUTION_FAILED);
+            emit(packetDroppedSignal, packet, &details);
+            numDropped++;
+            delete packet;
+            return;
+        }
+    }
+    // RFC 8200 §8.1. No zero-checksum UDP tunnel is configured on this
+    // binding. Keep synthetic declared-correct chunks distinct from wire zero.
+    auto header = packet->peekAtFront<Ipv6Header>();
+    auto next = header->getProtocolId();
+    b offset = header->getChunkLength();
+    while (isIpv6ExtensionHeader(next)) {
+        auto extension = peekIpv6ExtensionHeaderAt(packet, offset, next);
+        next = extension->getNextHeaderProtocol();
+        offset += extension->getChunkLength();
+    }
+    if (next == IP_PROT_UDP && offset + B(8) <= packet->getDataLength()) {
+        auto udp = packet->peekDataAt<UdpHeader>(offset, B(8));
+        if (udp->getChecksumMode() == CHECKSUM_DISABLED ||
+                (udp->getChecksumMode() == CHECKSUM_COMPUTED && udp->getChecksum() == 0)) {
+            PacketDropDetails details;
+            details.setReason(INCORRECTLY_RECEIVED);
             emit(packetDroppedSignal, packet, &details);
             numDropped++;
             delete packet;
