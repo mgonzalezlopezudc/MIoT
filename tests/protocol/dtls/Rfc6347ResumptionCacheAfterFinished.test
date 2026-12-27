@@ -3,7 +3,7 @@ A plaintext ticket is unusable until peer Finished verification completes.
 A timed-out first attempt therefore reconnects with a full legacy handshake.
 %includes:
 #include <set>
-#include "DtlsTestUtils.h"
+#include "DtlsOfferChecks.h"
 #include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
 %global:
 using namespace inet;
@@ -13,16 +13,23 @@ Define_ProtocolTestProgram()
 {
 static int done=0,exchanges=0,certificates=0,ccs=0;
 static std::set<std::vector<uint8_t>> tickets;
+// Filters observe traffic without consuming the event. Latch malformed
+// records for the final action because a filter exception is only a miss.
+static bool malformed = false;
 auto wire=[](const MatchContext& c) {
     auto header=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-    require(header && !findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet),"resumption uses legacy records");
+    if (!header || findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)) {
+        malformed = true;
+        return false;
+    }
     if (header->getContentType()==20) ++ccs;
     if (handshake(c,14)) ++done;
     if (handshake(c,16)) ++exchanges;
     if (handshake(c,11)) ++certificates;
     if (auto h=findChunk<inet::dtls::Dtls12NewSessionTicket>(c.event.packet)) {
         std::vector<uint8_t> bytes; for (size_t i=0;i<h->getTicketArraySize();++i) bytes.push_back(h->getTicket(i));
-        require(bytes.size()==16 && header->getEpoch()==0,"legacy ticket precedes cipher change"); tickets.insert(bytes);
+        malformed |= bytes.size() != 16 || header->getEpoch() != 0;
+        tickets.insert(bytes);
     }
     return false;
 };
@@ -31,16 +38,27 @@ return ProtocolTest("resumption_cache_finished12")
     .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return !retry && packetHandshake(p,20); }).drop())
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); })
+        .assertEvent([](const MatchContext& c) {
+            auto ticket = findChunk<inet::dtls::Dtls12NewSessionTicket>(c.event.packet);
+            return ticket && ticket->getTicketArraySize() == 16;
+        }).within(1))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(2))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==0 && app.errorCount==1 && tickets.size()==1,"ticket arrived but peer Finished did not complete"); retry=true; app.resumePeer(); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return hello && offeredExtension(*hello, 35).empty();
+        }).within(1))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount==1 && app.errorCount==1 && !app.isResumed() && app.maximumDatagramSize()==1163,"client has a resumed legacy handle");
-        require(done==2 && exchanges==2 && certificates==0 && ccs==4 && tickets.size()==2,"abbreviated exchange omits full-handshake messages and renews tickets");
+        require(app.establishedCount==1 && app.errorCount==1 && !app.isResumed() && app.maximumDatagramSize()==1163,"client reports the expected non-resumed legacy handle");
+        require(!malformed, "legacy records with 16-byte tickets in epoch zero");
+        require(done==2 && exchanges==2 && certificates==0 && ccs==4 && tickets.size()==2,"legacy handshake and ticket totals match the expected openings");
         require(app.peerAuthentication().certificateAuthenticated==false,"saved server authentication is restored"); app.sendMarker(160,16);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==2 && app.errorCount==0 && !app.isResumed() && app.receivedMarkers==std::vector<int>{160} && app.peerAuthentication().certificateAuthenticated==false,"server resumes with saved client authentication"); app.sendMarker(161,16); }))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==2 && app.errorCount==0 && !app.isResumed() && app.receivedMarkers==std::vector<int>{160} && app.peerAuthentication().certificateAuthenticated==false,"server accepts application data without resumption"); app.sendMarker(161,16); }))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1));
 }
 %activity:

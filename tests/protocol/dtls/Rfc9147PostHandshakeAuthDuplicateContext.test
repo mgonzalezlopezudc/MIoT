@@ -1,5 +1,5 @@
 %description:
-A new request cannot reuse a context whose response is still retained for ACK recovery.
+The second authentication fails with a repeated context and server ACK loss.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
@@ -9,19 +9,38 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static std::vector<uint8_t> firstContext;
+static int firstSequence = -1;
+static bool changed = false, dropped = false;
+auto incomingRequest = [](const MatchContext& c) { return handshake(c, 13); };
+auto sameContext = [](const MatchContext& c) {
+    auto request = findChunk<inet::tls::TlsCertificateRequest>(c.event.packet);
+    if (!request || firstContext.empty() || request->getRequestContextArraySize() != firstContext.size()) return false;
+    for (size_t i = 0; i < firstContext.size(); ++i)
+        if (request->getRequestContext(i) != firstContext[i]) return false;
+    return true;
+};
 return establish("pha_duplicatecontext")
-    .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetAckForEpoch(p, 3); }).drop())
+    .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { if (!packetAckForEpoch(p, 3)) return false; dropped = true; return true; }).drop())
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         auto request = findChunk<inet::tls::TlsCertificateRequest>(c.event.packet);
         if (request && firstContext.empty()) for (size_t i = 0; i < request->getRequestContextArraySize(); ++i) firstContext.push_back(request->getRequestContext(i));
         return false;
     }).within(5)))
     .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHandshake(p, 13); }).nth(2).mutate([](Packet *p) {
-        mutateNestedHeader<inet::tls::TlsCertificateRequest>(p, [](auto& request) { for (size_t i = 0; i < firstContext.size(); ++i) request.setRequestContext(i, firstContext[i]); });
+        mutateNestedHeader<inet::tls::TlsCertificateRequest>(p, [](auto& request) { for (size_t i = 0; i < firstContext.size(); ++i) request.setRequestContext(i, firstContext[i]); changed = true; });
     }))
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.requestAuthentication(); }))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent(incomingRequest)
+        .assertEvent([sameContext](const MatchContext& c) {
+            firstSequence = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence();
+            return sameContext(c);
+        }).within(1))
     .once(on("host2.app[0].driver").signal("authenticationResult").filterValue(1).within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.requestAuthentication(); }))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent(incomingRequest)
+        .assertEvent([sameContext](const MatchContext& c) {
+            return dropped && changed && sameContext(c) && firstSequence != findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence();
+        }).within(1))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(2), on("host2.app[0].driver").signal("authenticationResult").filterValue(0).within(2)})
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.authenticationResults == std::vector<bool>({true,false}), "context reuse cannot create a second success"); }));
 }

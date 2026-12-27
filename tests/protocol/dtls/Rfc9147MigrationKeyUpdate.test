@@ -9,17 +9,39 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static std::set<uint64_t> updates;
+static bool dropped = false, acknowledged = false;
+auto answersUpdate = [](const Packet *packet) {
+    auto ack = findChunk<inet::dtls::DtlsAck>(packet);
+    if (!ack || ack->getEpochsArraySize() != ack->getSequenceNumbersArraySize()) return false;
+    for (size_t i = 0; i < ack->getEpochsArraySize(); ++i)
+        if (ack->getEpochs(i) == 3 && updates.count(ack->getSequenceNumbers(i))) return true;
+    return false;
+};
 return establish("rfc9147_migration_key_update")
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.requestCids(2); }))
     .once(on("host1.app[0].dtls").signal("connectionIdsReceived").filterValue(2).within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.update(); }))
-    .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetAckForEpoch(p, 3); }).nth(1).drop())
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        auto record = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+        if (handshake(c, 24) && record && record->getEpochBits() == 3) updates.insert(record->getSequenceNumber());
+        return false;
+    }).within(3)))
+    .meanwhile(tap("tap").from("host2").filterPacket([answersUpdate](const Packet *p) {
+        if (dropped || !answersUpdate(p)) return false;
+        dropped = true;
+        return true;
+    }).drop())
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([answersUpdate](const MatchContext& c) {
+        if (updates.size() >= 2 && answersUpdate(c.event.packet)) acknowledged = true;
+        return false;
+    }).within(3)))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 24); }).within(0.1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.rebindPort(4438); app.sendMarker(33); }))
     .unordered({on("host1.app[0].driver").signal("pathChanged").within(1), on("host2.app[0].driver").signal("pathChanged").within(1)})
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord).assertEvent([](const MatchContext& c) { return protectedRecord(c, 0); }).within(1))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.updateResults == std::vector<bool>{true} && app.migrationResults == std::vector<bool>{true} && app.establishedCount == 1 && app.errorCount == 0, "local rebind and KeyUpdate recover without replacing the association"); })
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(dropped && acknowledged, "an update ACK is lost and another arrives after retransmission"); require(app.updateResults == std::vector<bool>{true} && app.migrationResults == std::vector<bool>{true} && app.establishedCount == 1 && app.errorCount == 0, "local rebind and KeyUpdate recover without replacing the association"); })
         .run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{33} && app.confirmedPaths.size() == 1 && app.confirmedPaths[0].peerPort == 4438 && app.errorCount == 0, "retained-key validation precedes new-epoch ordinary data"); }));
 }
 %activity:

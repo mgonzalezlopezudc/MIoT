@@ -1,6 +1,6 @@
 %description:
 
-DTLS production-path variant AckQueuedReceive: explicit timing/reconstruction requirement.
+Observe a Certificate arrival and ACK output after a server retry signal.
 
 %includes:
 #include "DtlsTestUtils.h"

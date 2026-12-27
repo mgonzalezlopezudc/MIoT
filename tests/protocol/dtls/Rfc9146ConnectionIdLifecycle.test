@@ -9,16 +9,39 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static std::set<std::vector<uint8_t>> ids;
+auto newIdentifier = [](const MatchContext& c) {
+    auto h = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+    if (!h) return false;
+    for (size_t pos = 0; pos + 4 <= h->getExtensionsArraySize();) {
+        unsigned type = (h->getExtensions(pos) << 8) | h->getExtensions(pos + 1);
+        unsigned size = (h->getExtensions(pos + 2) << 8) | h->getExtensions(pos + 3);
+        pos += 4;
+        if (pos + size > h->getExtensionsArraySize()) return false;
+        if (type == 54) {
+            if (size < 2 || h->getExtensions(pos) + 1U != size) return false;
+            std::vector<uint8_t> cid;
+            for (size_t i = 1; i < size; ++i) cid.push_back(h->getExtensions(pos + i));
+            return ids.insert(cid).second;
+        }
+        pos += size;
+    }
+    return false;
+};
 return ProtocolTest("cid_lifecycle12")
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (auto h=findChunk<inet::tls::TlsServerHello>(c.event.packet)) { for (size_t pos=0;pos<h->getExtensionsArraySize();) { unsigned type=(h->getExtensions(pos)<<8)|h->getExtensions(pos+1); unsigned size=(h->getExtensions(pos+2)<<8)|h->getExtensions(pos+3); if (type==54) { std::vector<uint8_t> cid; for (size_t i=1;i<size;++i) cid.push_back(h->getExtensions(pos+4+i)); ids.insert(cid); } pos+=4+size; } } return false; }).within(8)))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); })
+        .assertEvent(newIdentifier).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
     .act(action().after(1.2).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==1 && app.closedCount==1 && app.errorCount==0, "shutdown closes retained association once"); app.listenPeer(); }))
     .act(action().after(0.05).run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { app.openPeer("host2"); }))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); })
+        .assertEvent(newIdentifier).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(2))
     .act(action().after(1.2).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==2 && app.closedCount==2 && app.errorCount==1 && app.lastError=="node crashed", "crash reports and clears second retained association once"); app.listenPeer(); }))
     .act(action().after(0.05).run<DtlsTestDriver>("host1.app[2].driver", [](DtlsTestDriver& app) { app.openPeer("host2"); }))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); })
+        .assertEvent(newIdentifier).within(1))
     .once(on("host1.app[2].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
     .act(action().after(241).run<DtlsTestDriver>("host1.app[2].driver", [](DtlsTestDriver& app) { app.sendMarker(141); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))

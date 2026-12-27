@@ -10,7 +10,12 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static int tickets = 0, replacements = 0;
+static int receivedTickets = 0;
 return ProtocolTest("rfc9147_cid_overlap")
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        if (handshake(c, 4)) ++receivedTickets;
+        return false;
+    }).within(8)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         if (handshake(c, 4)) ++tickets;
         if (handshake(c, 10)) ++replacements;
@@ -22,9 +27,11 @@ return ProtocolTest("rfc9147_cid_overlap")
     .act(action().after(0.01).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.update(); app.provideCids(1, true); }))
     .once(on("host1.app[0].dtls").signal("connectionIdChanged").within(4))
     .act(action().after(1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.updateResults == std::vector<bool>{true} && app.cidResults == std::vector<bool>{true} && app.errorCount == 0 && tickets >= 2 && replacements >= 2, "ticket and CID retry survive a concurrent KeyUpdate and selective ACKs");
+        require(app.updateResults == std::vector<bool>{true} && app.cidResults == std::vector<bool>{true} && app.errorCount == 0 && tickets >= 2 && receivedTickets >= 2 && replacements >= 2, "ticket and CID retry survive a concurrent KeyUpdate and selective ACKs");
         app.sendMarker(12);
     }))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord)
+        .assertEvent([](const MatchContext& c) { return protectedRecord(c, 0); }).within(1))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{12} && app.errorCount == 0, "new-epoch application delivery survives independent old-epoch recovery"); }));
 }

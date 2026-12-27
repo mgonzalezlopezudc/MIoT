@@ -2,6 +2,7 @@
 An unseen older record from the old path delivers without reverting the confirmed path.
 %includes:
 #include "DtlsHeartbeatTestUtils.h"
+#include "inet/transportlayer/common/L4PortTag_m.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -9,16 +10,33 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static bool active = false;
-static int probes = 0;
+static int probes = 0, replies = 0;
 return establish12("legacy_migration_old_record")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetApplication(p) && findChunk<BytesChunk>(p)->getByte(0) == 0; }).nth(1).delay(0.5))
     .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return active && (!packetApplication(p) || findChunk<BytesChunk>(p)->getByte(0) != 0); }).mutate([](Packet *p) { mutateHeader<UdpHeader>(p, [](auto& h) { h.setSrcPort(5534); }); }))
-    .meanwhile(tap("tap").from("host2").filterPacket("udp.destPort == 5534").mutate([](Packet *p) { if (packetHeartbeat(p, 1)) ++probes; mutateHeader<UdpHeader>(p, [](auto& h) { h.setDestPort(4434); }); }))
+    .meanwhile(tap("tap").from("host2").filterPacket("udp.destPort == 5534").mutate([](Packet *p) { if (packetHeartbeat(p, 1)) ++probes; if (packetApplication(p)) ++replies; mutateHeader<UdpHeader>(p, [](auto& h) { h.setDestPort(4434); }); }))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(0); }))
     .act(action().after(0.02).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { active = true; app.sendMarker(1); }))
     .once(on("host2.app[0].driver").signal("pathChanged").within(1))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.confirmedPaths.size() == 1 && app.confirmedPaths[0].peerPort == 5534
+                && app.receivedMarkers == std::vector<int>{1}, "port change before the delayed packet");
+    }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return packetApplication(c.event.packet);
+    }).assertEvent([](const MatchContext& c) {
+        auto ports = c.event.packet->findTag<L4PortInd>();
+        auto bytes = findChunk<BytesChunk>(c.event.packet);
+        return ports && ports->getSrcPort() == 4434 && bytes && bytes->getByte(0) == 0;
+    }).within(0.6))
     .never(on("host2.app[0].driver").signal("pathChanged").within(0.6))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(probes == 1 && app.receivedMarkers == std::vector<int>({1,0}) && app.confirmedPaths.size() == 1 && app.confirmedPaths[0].peerPort == 5534 && app.errorCount == 0, "unseen old-path data may deliver within replay window but cannot revert the confirmed address"); }));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(probes == 1 && app.receivedMarkers == std::vector<int>({1,0}) && app.confirmedPaths.size() == 1 && app.confirmedPaths[0].peerPort == 5534 && app.errorCount == 0, "unseen old-path data may deliver within replay window but cannot revert the confirmed address");
+        app.sendMarker(2);
+    }))
+    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(replies == 1 && app.receivedMarkers == std::vector<int>{2}, "the reply after late data still uses UDP port 5534");
+    }));
 }
 %activity:
 EV << "migration freshness compiled\n";

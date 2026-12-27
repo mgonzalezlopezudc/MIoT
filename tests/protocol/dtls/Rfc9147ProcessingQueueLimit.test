@@ -22,7 +22,7 @@ return establish("rfc9147_processing_queue_limit")
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(2, 1178); app.sendMarker(3, 1178); }))
     .unordered({
         on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(0.01),
-        on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord).assertEvent([](const MatchContext& c) { firstAdmittedRecord = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)->getSequenceNumber(); return c.event.packet->getByteLength() == 1200; }).within(0.05)
+        on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord).assertEvent([](const MatchContext& c) { firstAdmittedRecord = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)->getSequenceNumber(); return firstAdmittedRecord == 0 && c.event.packet->getByteLength() == 1200; }).within(0.05)
     })
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(0.05))
     .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {

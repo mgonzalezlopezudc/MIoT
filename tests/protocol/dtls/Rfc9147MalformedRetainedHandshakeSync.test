@@ -52,7 +52,7 @@ return establish("rfc9147_malformed_retained_handshake_sync")
     .once(on("host2.app[0].dtls").signal("recordDropped").assertValue(1).assertEvent([](const MatchContext&) {
         malformedDropped = true;
         require(malformedReceived && inputSamples == 0, "malformed record receives exactly the configured input service");
-        require(simTime() - malformedReceivedAt >= SimTime(0), "malformed disposition follows paid input service");
+        require(simTime() == malformedReceivedAt, "synchronous disposition occurs at the malformed arrival timestamp");
         return true;
     }).within(0.05))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {

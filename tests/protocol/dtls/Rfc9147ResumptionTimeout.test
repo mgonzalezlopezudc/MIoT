@@ -1,7 +1,6 @@
 %description:
-Lose every ticket for one peer of a shared server. Expiry of that ticket's
-recovery deadline fails only its owning association; another peer still delivers
-an application datagram. See resumption.md for the finite failure policy.
+Drop tickets to one peer of a shared server. Check the timeout diagnostic,
+a send error after targeting its handle and delivery from the other peer.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
@@ -10,12 +9,20 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static uint64_t failed = 0;
+static bool dropped = false;
 return ProtocolTest("rfc9147_resumption_timeout")
-    .meanwhile(tap("tap").from("host2").filterPacket("udp.destPort == 4434").filterPacket([](const Packet *p) { return findChunk<inet::tls::TlsNewSessionTicket>(p) != nullptr; }).drop())
+    .meanwhile(tap("tap").from("host2").filterPacket("udp.destPort == 4434").filterPacket([](const Packet *p) { if (!findChunk<inet::tls::TlsNewSessionTicket>(p)) return false; dropped = true; return true; }).drop())
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(2))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.errorCount == 1 && app.lastError == "DTLS session ticket timeout", "unacknowledged ticket fails its association without a handshake sequence hole");
-    }).run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { app.sendMarker(45); }))
+        require(dropped, "ticket drop before timeout");
+        for (auto& peer : app.acceptedEndpoints) if (peer.peerPort == 4434) { failed = peer.id; break; }
+        require(failed && app.sendErrorCount == 0, "identify the affected handle");
+        app.sendMarker(44, 32, failed);
+        require(app.errorCount == 1 && app.lastError == "DTLS session ticket timeout", "session ticket timeout diagnostic");
+    }))
+    .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(0.1))
+    .act(action().run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { app.sendMarker(45); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
         require(app.receivedMarkers == std::vector<int>{45} && app.errorCount == 1, "ticket deadline preserves unrelated association and processor progress");

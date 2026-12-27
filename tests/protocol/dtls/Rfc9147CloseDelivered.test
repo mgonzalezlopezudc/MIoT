@@ -19,6 +19,7 @@ return establish("rfc9147_close_delivered")
         auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return alert && alert->getDescription() == 0;
     }).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
+    .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord).within(1.4)))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
         require(app.receivedMarkers.empty(), "close_notify is control, not application data");
         app.sendMarker(9);

@@ -29,7 +29,7 @@ return ProtocolTest("rfc9147_handshake")
     .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount == 1 && app.sendErrorCount == 0, "PSK client establishes once and admits queued send");
     }).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 1, "PSK server establishes once");
+        require(app.establishedCount == 1 && app.receivedMarkers == std::vector<int>{99}, "PSK server establishes once and receives queued marker 99");
     }).run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount == 1, "certificate client establishes once");
     }));

@@ -1,5 +1,5 @@
 %description:
-A retry already in service finishes its cost after expiry but cannot affect a new probe.
+After timeout the next request must use a distinct payload and receive its echo before success.
 %includes:
 #include <cmath>
 #include "DtlsHeartbeatTestUtils.h"
@@ -10,19 +10,40 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static std::vector<simtime_t> sends;
+static std::vector<std::vector<uint8_t>> tokens;
 static int chargedLongServices = 0;
 return establish("rfc9147_heartbeat_queued_expiry")
     .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHeartbeat(p, 2); }).nth(1).drop())
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (heartbeat(c, 1)) sends.push_back(c.event.time); return false; }).within(8)))
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        if (heartbeat(c, 1)) {
+            sends.push_back(c.event.time);
+            auto request = findChunk<inet::dtls::DtlsHeartbeat>(c.event.packet);
+            tokens.emplace_back();
+            for (size_t i = 0; i < request->getPayloadArraySize(); ++i)
+                tokens.back().push_back(request->getPayload(i));
+        }
+        return false;
+     }).within(8)))
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("processingDelay").filterEvent([](const MatchContext& c) { if (std::abs(c.event.value - 3) < 1e-9) ++chargedLongServices; return false; }).within(8)))
     .act(action().after(0.1).run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { dtls.probePeer(); }))
     .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_TIMED_OUT).within(2.1))
     .act(action().run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { dtls.probePeer(); }))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return heartbeat(c, 2); })
+        .assertEvent([](const MatchContext& c) {
+            auto reply = findChunk<inet::dtls::DtlsHeartbeat>(c.event.packet);
+            if (tokens.size() != 2 || tokens.front().empty() || tokens.back().empty() || tokens.front() == tokens.back()
+                    || reply->getPayloadArraySize() != tokens.back().size())
+                return false;
+            for (size_t i = 0; i < tokens.back().size(); ++i)
+                if (reply->getPayload(i) != tokens.back()[i]) return false;
+            return true;
+        }).within(6))
     .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_SUCCEEDED).within(6))
     .act(action().run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) {
-        require(dtls.probeAdmissions == std::vector<bool>({true,true}) && sends.size() == 2 && chargedLongServices == 2, "expired active work emits no request and does not retire the new probe");
-        require(std::abs((sends[1] - sends[0]).dbl() - 7) < 1e-9, "old retry and new request each finish their three-second service");
-    }));
+        require(dtls.probeAdmissions == std::vector<bool>({true,true}) && sends.size() == 2 && chargedLongServices == 2, "two admissions, requests and long processing delays");
+        require(std::abs((sends[1] - sends[0]).dbl() - 7) < 1e-9, "requests must be seven seconds apart");
+    }))
+    .never(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return heartbeat(c, 1); }).within(3.1));
 }
 %activity:
 EV << "queued heartbeat expiry compiled\n";
@@ -30,7 +51,7 @@ EV << "queued heartbeat expiry compiled\n";
 [General]
 network = inet.protocoltest.TapPairNetwork
 ned-package-exclusions = inet.protocoltest.dtls.work
-sim-time-limit = 8s
+sim-time-limit = 12s
 seed-set = 0
 **.checksumMode = "declared"
 **.fcsMode = "declared"

@@ -1,5 +1,8 @@
 # MIoT test status
 
+[Review 43](reports/black-box/43/README.md) covers 45 DTLS findings.
+All 45 fixtures passed both builds, leaving 19 priority-four findings.
+
 [Review 42](reports/black-box/42/README.md) corrects 28 findings about
 release checks. All passed both builds, leaving 64 priority-four findings.
 
@@ -221,16 +224,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **602**. Files matching the [initial batch audit](quality/baseline.sha256) · **309**.
+Files with a [per-file review](quality/reviews.csv) · **648**. Files matching the [initial batch audit](quality/baseline.sha256) · **264**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 277 | 611 |
-| Regression | 549 | 710 |
+| Regression | 550 | 711 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **911** | **1321** |
+| **Total** | **912** | **1322** |
 
 ## Open claims
 
@@ -273,7 +276,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/coap`](#testsprotocolcoap) | 33 | 18 | 9 | 6 | 0 | 0 |
 | [`tests/protocol/coap/ned`](#testsprotocolcoapned) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 12 | 2 | 7 | 3 | 0 | 0 |
-| [`tests/protocol/dtls`](#testsprotocoldtls) | 376 | 104 | 242 | 30 | 0 | 0 |
+| [`tests/protocol/dtls`](#testsprotocoldtls) | 377 | 104 | 243 | 30 | 0 | 0 |
 | [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 19 | 19 | 6 | 0 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 37 | 21 | 15 | 1 | 0 | 0 |
@@ -729,6 +732,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsMigrationNetwork.ned](protocol/dtls/DtlsMigrationNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsMigrationNetwork declares two hosts and an Ethernet switch. |
 | [DtlsMigrationRoutedNetwork.ned](protocol/dtls/DtlsMigrationRoutedNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsMigrationRoutedNetwork declares two hosts and a router. |
 | [DtlsMultihomedNetwork.ned](protocol/dtls/DtlsMultihomedNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsMultihomedNetwork declares three hosts and two packet taps. |
+| [DtlsOfferChecks.h](protocol/dtls/DtlsOfferChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The test helper extracts one requested extension and compares a supplied ticket with the first PSK identity. |
 | [DtlsPathMtuChecks.h](protocol/dtls/DtlsPathMtuChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The path MTU helpers compare DTLS send sizes with unfragmented IPv4 UDP sizes and check both endpoints’ budget histories across migration. |
 | [DtlsPathMtuNetwork.ned](protocol/dtls/DtlsPathMtuNetwork.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsPathMtuNetwork declares two hosts, an intervening router and two packet taps. |
 | [DtlsProbeQuote.h](protocol/dtls/DtlsProbeQuote.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The quote observer relates ICMP feedback to oversized client attempts by IPv4 identification and, for the longer quotes, DTLS record number. |
@@ -765,7 +769,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6347PathMtuIpv4Hint.test](protocol/dtls/Rfc6347PathMtuIpv4Hint.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After an IPv4 Packet Too Big message, DTLS 1.2 probes the suggested size and waits for the matching response before raising the application budget. |
 | [Rfc6347PathMtuIpv6.test](protocol/dtls/Rfc6347PathMtuIpv6.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured routed IPv6 case, the forward application datagram limit remains unchanged at the reported Packet Too Big result and later rises to a size consistent with the forward MTU and protocol overhead. The reverse endpoint reports a higher limit. |
 | [Rfc6347PathMtuIsolation.test](protocol/dtls/Rfc6347PathMtuIsolation.test) | Baseline | Regression | 0 | 1 | 0 | Probe loss affects only the targeted association. |
-| [Rfc6347PathMtuLifecycle.test](protocol/dtls/Rfc6347PathMtuLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Lifecycle changes cancel pending discovery. |
+| [Rfc6347PathMtuLifecycle.test](protocol/dtls/Rfc6347PathMtuLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Lifecycle changes cancel pending discovery. |
 | [Rfc6347PathMtuMigration.test](protocol/dtls/Rfc6347PathMtuMigration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Both DTLS 1.2 endpoints restart their application budgets at base after the IPv4 move and confirm a lower maximum on the original handles. |
 | [Rfc6347PathMtuMigrationIpv6.test](protocol/dtls/Rfc6347PathMtuMigrationIpv6.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Both DTLS 1.2 endpoints restart their application budgets at base after the IPv6 move and confirm a lower maximum on the original handles. |
 | [Rfc6347PathMtuMinimumBase.test](protocol/dtls/Rfc6347PathMtuMinimumBase.test) | Baseline | Regression | 0 | 1 | 0 | Six minimum probe configurations leave 27 application bytes. |
@@ -781,7 +785,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6347Renegotiation.test](protocol/dtls/Rfc6347Renegotiation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested DTLS 1.2 PSK association, the server declines a modeled post-handshake ClientHello by sending a warning-level no_renegotiation alert. |
 | [Rfc6347Replay.test](protocol/dtls/Rfc6347Replay.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The receiver delivers marker 1 once by the checkpoint in a DTLS 1.2 run configured with a prompt copy and a delayed copy of its application record. |
 | [Rfc6347Resumption.test](protocol/dtls/Rfc6347Resumption.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the DTLS 1.2 PSK case configured for session tickets, both peers report the reopened association as resumed. The aggregate record counts match the sampled message types in one full and one abbreviated exchange with ticket renewal. |
-| [Rfc6347ResumptionCacheAfterFinished.test](protocol/dtls/Rfc6347ResumptionCacheAfterFinished.test) | Baseline | Regression | 0 | 1 | 0 | An incomplete first handshake cannot seed client resumption. |
+| [Rfc6347ResumptionCacheAfterFinished.test](protocol/dtls/Rfc6347ResumptionCacheAfterFinished.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The retry after an incomplete handshake offers an empty ticket extension. |
 | [Rfc6347ResumptionCertificate.test](protocol/dtls/Rfc6347ResumptionCertificate.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the ticket-enabled DTLS 1.2 certificate scenario, the peers report a resumed second association, and the observed packets containing NewSessionTicket have an epoch-zero legacy record header. |
 | [Rfc6347ResumptionCertificateSessionId.test](protocol/dtls/Rfc6347ResumptionCertificateSessionId.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured DTLS 1.2 mutual-certificate reconnect with tickets disabled, both peers report resumption and the two exchanges have the sampled message counts expected for an abbreviated second handshake. |
 | [Rfc6347ResumptionClientCrash.test](protocol/dtls/Rfc6347ResumptionClientCrash.test) | Baseline | Regression | 0 | 1 | 0 | Client crash clears resumption after a lost final flight. |
@@ -789,16 +793,16 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6347ResumptionCrossVersionLegacyTicket.test](protocol/dtls/Rfc6347ResumptionCrossVersionLegacyTicket.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The dual-version server receives the DTLS 1.2 ticket in the 1.3 retry’s first PSK identity. The retry client sees a Certificate and both peers report full setup. |
 | [Rfc6347ResumptionCrossVersionModernTicket.test](protocol/dtls/Rfc6347ResumptionCrossVersionModernTicket.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The dual-version server receives the DTLS 1.3 ticket in the 1.2 retry’s session ticket extension. The retry client sees a Certificate and both peers report full setup. |
 | [Rfc6347ResumptionEarlyRefused.test](protocol/dtls/Rfc6347ResumptionEarlyRefused.test) | Baseline | Regression | 0 | 1 | 0 | Early data is refused while legacy resumption succeeds. |
-| [Rfc6347ResumptionEviction.test](protocol/dtls/Rfc6347ResumptionEviction.test) | Baseline | Regression | 0 | 1 | 0 | Reusing the first ticket after renewal requires full setup. |
+| [Rfc6347ResumptionEviction.test](protocol/dtls/Rfc6347ResumptionEviction.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Reusing the first ticket after renewal requires full setup. |
 | [Rfc6347ResumptionExpiry.test](protocol/dtls/Rfc6347ResumptionExpiry.test) | Baseline | Regression | 0 | 1 | 0 | A ticket retry after 1.1 s uses a full handshake. |
 | [Rfc6347ResumptionFinalRetention.test](protocol/dtls/Rfc6347ResumptionFinalRetention.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The tested DTLS 1.2 PSK resumption recovers from prolonged loss of the client Finished. |
-| [Rfc6347ResumptionIncompatibleOffer.test](protocol/dtls/Rfc6347ResumptionIncompatibleOffer.test) | Baseline | Regression | 0 | 1 | 0 | Changing the resumed offer to suite 0x00a8 prevents establishment. |
-| [Rfc6347ResumptionInvalidTicketWithSessionId.test](protocol/dtls/Rfc6347ResumptionInvalidTicketWithSessionId.test) | Baseline | Regression | 0 | 1 | 0 | A one-byte invalid ticket alongside a session ID forces full setup. |
+| [Rfc6347ResumptionIncompatibleOffer.test](protocol/dtls/Rfc6347ResumptionIncompatibleOffer.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Changing the resumed offer to suite 0x00a8 prevents establishment. |
+| [Rfc6347ResumptionInvalidTicketWithSessionId.test](protocol/dtls/Rfc6347ResumptionInvalidTicketWithSessionId.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A session ID resumes with an empty ticket and yields full setup alongside a one-byte invalid ticket. |
 | [Rfc6347ResumptionLoss.test](protocol/dtls/Rfc6347ResumptionLoss.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The repeated DTLS 1.2 renewal keeps the handshake message sequence and ticket bytes but changes the epoch-zero record number. |
 | [Rfc6347ResumptionMalformedTicket.test](protocol/dtls/Rfc6347ResumptionMalformedTicket.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A client error follows receipt of a ticket with an extra array byte. Injecting those same 17 bytes into the retry leads to a full handshake. |
-| [Rfc6347ResumptionServerLifecycle.test](protocol/dtls/Rfc6347ResumptionServerLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Server lifecycle changes prevent reuse of earlier sessions. |
+| [Rfc6347ResumptionServerLifecycle.test](protocol/dtls/Rfc6347ResumptionServerLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After each scripted server restart the client offers the preceding ticket and establishes without resuming. |
 | [Rfc6347ResumptionSessionId.test](protocol/dtls/Rfc6347ResumptionSessionId.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The server echoes the original session ID offered on reconnect. After the resumed ServerHello, server then client each send ChangeCipherSpec followed by Finished. |
-| [Rfc6347ResumptionSessionIdExpiry.test](protocol/dtls/Rfc6347ResumptionSessionIdExpiry.test) | Baseline | Regression | 0 | 1 | 0 | A 1.1 s session-ID retry performs a full exchange. |
+| [Rfc6347ResumptionSessionIdExpiry.test](protocol/dtls/Rfc6347ResumptionSessionIdExpiry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A 1.1 s session-ID retry performs a full exchange. |
 | [Rfc6347ResumptionSharedVersions.test](protocol/dtls/Rfc6347ResumptionSharedVersions.test) | Baseline | Regression | 0 | 1 | 0 | Resuming the legacy peer preserves a second association. |
 | [Rfc6347ResumptionUnknownTicket.test](protocol/dtls/Rfc6347ResumptionUnknownTicket.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The original ticket resumes the DTLS 1.2 session. Changing the first byte’s high bit leads to a full handshake instead. |
 | [Rfc6347ResumptionUnsupportedExtension.test](protocol/dtls/Rfc6347ResumptionUnsupportedExtension.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The DTLS 1.2 PSK client reports alert description 110 and an error without establishing after extension 0x1234 is appended to the first ServerHello. |
@@ -813,11 +817,11 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9146ConnectionIdFatal.test](protocol/dtls/Rfc9146ConnectionIdFatal.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the established CID-enabled DTLS 1.2 case exercised, the server's outbound packet containing the modeled fatal alert also contains an epoch-one CID record header. |
 | [Rfc9146ConnectionIdInnerLimit.test](protocol/dtls/Rfc9146ConnectionIdInnerLimit.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured DTLS 1.2 CID case, the 16384-byte inner plaintext limit leaves 16383 application bytes when the inner content type is the only overhead inside that plaintext. |
 | [Rfc9146ConnectionIdInnerType.test](protocol/dtls/Rfc9146ConnectionIdInnerType.test) | Baseline | Regression | 0 | 1 | 0 | Unsupported inner type 26 is dropped. |
-| [Rfc9146ConnectionIdLifecycle.test](protocol/dtls/Rfc9146ConnectionIdLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | New server openings after stop and crash use distinct identifiers. |
+| [Rfc9146ConnectionIdLifecycle.test](protocol/dtls/Rfc9146ConnectionIdLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | New server openings after stop and crash use distinct identifiers. |
 | [Rfc9146ConnectionIdMissing.test](protocol/dtls/Rfc9146ConnectionIdMissing.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested DTLS 1.2 PSK association, the server discards a legacy application record received when it expects a nonzero CID. |
 | [Rfc9146ConnectionIdPeerLength.test](protocol/dtls/Rfc9146ConnectionIdPeerLength.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Client Finished uses the peer-selected three-byte ID. |
 | [Rfc9146ConnectionIdRenegotiation.test](protocol/dtls/Rfc9146ConnectionIdRenegotiation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The DTLS 1.2 server sends warning no_renegotiation when it receives the post-handshake ClientHello in this CID scenario. |
-| [Rfc9146ConnectionIdResumption.test](protocol/dtls/Rfc9146ConnectionIdResumption.test) | Baseline | Regression | 0 | 1 | 0 | Resumption replaces identifiers in both directions. |
+| [Rfc9146ConnectionIdResumption.test](protocol/dtls/Rfc9146ConnectionIdResumption.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Resumption replaces identifiers in both directions. |
 | [Rfc9146ConnectionIdTags.test](protocol/dtls/Rfc9146ConnectionIdTags.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Creation-time metadata moves with the protected payload. |
 | [Rfc9146ConnectionIdUnknown.test](protocol/dtls/Rfc9146ConnectionIdUnknown.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this established DTLS 1.2 exchange, the receiver discards the application record with the altered CID and delivers the following valid record. |
 | [Rfc9146ConnectionIdWrongVersion.test](protocol/dtls/Rfc9146ConnectionIdWrongVersion.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In the mixed-version PSK run, replacing the CID in the first DTLS 1.2 application record with the captured DTLS 1.3 CID results in a server drop signal and no delivery of that marker. Later markers from both clients are delivered on distinct handles. |
@@ -826,19 +830,19 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9146MigrationFreshResponse.test](protocol/dtls/Rfc9146MigrationFreshResponse.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested DTLS 1.2 CID port migration, the server does not report a peer update during the observation window for the delayed first heartbeat reply. |
 | [Rfc9146MigrationIpv6.test](protocol/dtls/Rfc9146MigrationIpv6.test) | Baseline | Regression | 0 | 1 | 0 | The existing handle migrates to 2001:db8:2::1 after rejecting an invalid address. |
 | [Rfc9146MigrationNoPermission.test](protocol/dtls/Rfc9146MigrationNoPermission.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested DTLS 1.2 exchange, the server must pass the valid CID application record from the changed UDP source port to its application even when the record does not trigger a peer address update. |
-| [Rfc9146MigrationOldRecord.test](protocol/dtls/Rfc9146MigrationOldRecord.test) | Baseline | Regression | 0 | 1 | 0 | Late data cannot move traffic back to the old path. |
+| [Rfc9146MigrationOldRecord.test](protocol/dtls/Rfc9146MigrationOldRecord.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After a confirmed port change the server keeps the new destination for its reply despite delayed old-path data. |
 | [Rfc9146MigrationRebind.test](protocol/dtls/Rfc9146MigrationRebind.test) | Baseline | Regression | 0 | 1 | 0 | Rebinding preserves pending sends and ignores stale socket closure. |
-| [Rfc9146MigrationRebindTimeout.test](protocol/dtls/Rfc9146MigrationRebindTimeout.test) | Baseline | Regression | 0 | 1 | 0 | A rebind with all replies dropped leaves a failed handle. |
+| [Rfc9146MigrationRebindTimeout.test](protocol/dtls/Rfc9146MigrationRebindTimeout.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A rebind with all replies dropped leaves a failed handle. |
 | [Rfc9146MigrationRouted.test](protocol/dtls/Rfc9146MigrationRouted.test) | Baseline | Regression | 0 | 1 | 0 | The existing handle migrates to 10.0.2.1 after rejecting an invalid address. |
-| [Rfc9147AckQueuedReceive.test](protocol/dtls/Rfc9147AckQueuedReceive.test) | Baseline | Regression | 0 | 1 | 0 | Queued ACK output permits recovery during certificate retransmission. |
+| [Rfc9147AckQueuedReceive.test](protocol/dtls/Rfc9147AckQueuedReceive.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A Certificate arrives and an ACK leaves after a retry signal in the slow-output scenario. |
 | [Rfc9147AggregateReassembly.test](protocol/dtls/Rfc9147AggregateReassembly.test) | Baseline | Regression | 0 | 1 | 0 | Two incomplete hellos reserve independent reassembly space. |
 | [Rfc9147AlertDisposition.test](protocol/dtls/Rfc9147AlertDisposition.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The receiving DTLS 1.3 client treats handshake_failure as fatal despite the legacy warning level and rejects the next local application send on that association. |
 | [Rfc9147AlgorithmFragmentation.test](protocol/dtls/Rfc9147AlgorithmFragmentation.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | Each server Finished carries verify_data of the length selected by the observed suite hash. |
 | [Rfc9147AlgorithmProfileCosts.test](protocol/dtls/Rfc9147AlgorithmProfileCosts.test) | Baseline | Regression | 0 | 1 | 0 | AES-256 profile costs serialize each direction independently. |
 | [Rfc9147AlgorithmProfiles.test](protocol/dtls/Rfc9147AlgorithmProfiles.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | Each server Finished carries verify_data of the length selected by the observed suite hash. |
-| [Rfc9147AlgorithmRetrySelection.test](protocol/dtls/Rfc9147AlgorithmRetrySelection.test) | Baseline | Regression | 0 | 1 | 0 | Changing a retry offer from selected 0x1301 to 0x1303 prevents opening. |
+| [Rfc9147AlgorithmRetrySelection.test](protocol/dtls/Rfc9147AlgorithmRetrySelection.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Changing a retry offer from selected 0x1301 to 0x1303 prevents opening. |
 | [Rfc9147AlgorithmUpdateCosts.test](protocol/dtls/Rfc9147AlgorithmUpdateCosts.test) | Baseline | Regression | 0 | 1 | 0 | Renumbered profile key update copies receive acknowledgements without repeated service. |
-| [Rfc9147AmplificationIsolation.test](protocol/dtls/Rfc9147AmplificationIsolation.test) | Baseline | Regression | 0 | 1 | 0 | A starved peer does not block the padded offer. |
+| [Rfc9147AmplificationIsolation.test](protocol/dtls/Rfc9147AmplificationIsolation.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The second peer establishes while the first peer is prevented from progressing. |
 | [Rfc9147AmplificationLimit.test](protocol/dtls/Rfc9147AmplificationLimit.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the cookie-disabled certificate case, cumulative observed server DTLS output stays at or below three times the initial ClientHello packet length over the two-second observation window. |
 | [Rfc9147ApplicationDatagrams.test](protocol/dtls/Rfc9147ApplicationDatagrams.test) | Baseline | Regression | 0 | 1 | 0 | Application loss and invalid sends preserve subsequent delivery. |
 | [Rfc9147ApplicationReordering.test](protocol/dtls/Rfc9147ApplicationReordering.test) | Baseline | Regression | 0 | 1 | 0 | Application delivery follows arrival order. |
@@ -850,15 +854,15 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147Close.test](protocol/dtls/Rfc9147Close.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | An established client emits close_notify and reports local closure when the link tap is configured to drop its first alert. |
 | [Rfc9147CloseBoundary.test](protocol/dtls/Rfc9147CloseBoundary.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Neither delayed copy adds an application delivery after the receiver reports closure in this run. |
 | [Rfc9147CloseDeadline.test](protocol/dtls/Rfc9147CloseDeadline.test) | Baseline | Regression | 0 | 1 | 0 | Delayed close service expires once. |
-| [Rfc9147CloseDelivered.test](protocol/dtls/Rfc9147CloseDelivered.test) | Baseline | Regression | 0 | 1 | 0 | Close notification ends remote sends. |
+| [Rfc9147CloseDelivered.test](protocol/dtls/Rfc9147CloseDelivered.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Close notification ends remote sends. |
 | [Rfc9147CoalescedAmplification.test](protocol/dtls/Rfc9147CoalescedAmplification.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With cookies disabled, cumulative server DTLS output stays at or below three times the bytes of the single datagram carrying two identical ClientHello records in this certificate-handshake case. |
 | [Rfc9147ConnectionId.test](protocol/dtls/Rfc9147ConnectionId.test) | Baseline | Regression | 0 | 1 | 0 | Five CID configurations enforce directional capacity. |
-| [Rfc9147ConnectionIdEarlyBudget.test](protocol/dtls/Rfc9147ConnectionIdEarlyBudget.test) | Baseline | Regression | 0 | 1 | 0 | Changing early header capacity cancels queued output. |
+| [Rfc9147ConnectionIdEarlyBudget.test](protocol/dtls/Rfc9147ConnectionIdEarlyBudget.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An accepted early send reports a header budget error and no epoch-1 application handoff is observed. |
 | [Rfc9147ConnectionIdEarlyData.test](protocol/dtls/Rfc9147ConnectionIdEarlyData.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | After resumption each of two ordinary application records carries the receive CID advertised by its destination. |
 | [Rfc9147ConnectionIdInvalid.test](protocol/dtls/Rfc9147ConnectionIdInvalid.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For four modeled CID faults, the server drops the altered application records and subsequently delivers application records with their original CIDs carrying the same sequence-number fields across the two client associations. |
 | [Rfc9147ConnectionIdLifecycle.test](protocol/dtls/Rfc9147ConnectionIdLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Server restart replaces both tickets and identifiers. |
 | [Rfc9147ConnectionIdMalformedOffer.test](protocol/dtls/Rfc9147ConnectionIdMalformedOffer.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The server emits decode_error (50) for the tested ClientHello with a truncated connection_id vector. |
-| [Rfc9147ConnectionIdReuse.test](protocol/dtls/Rfc9147ConnectionIdReuse.test) | Baseline | Regression | 0 | 1 | 0 | An old Finished copy is dropped after tuple reuse. |
+| [Rfc9147ConnectionIdReuse.test](protocol/dtls/Rfc9147ConnectionIdReuse.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An old Finished copy is dropped after tuple reuse. |
 | [Rfc9147ConnectionIdUnsolicited.test](protocol/dtls/Rfc9147ConnectionIdUnsolicited.test) | Baseline | Regression | 0 | 1 | 0 | An unsolicited CID selection prevents setup. |
 | [Rfc9147ConnectionIdUpdate.test](protocol/dtls/Rfc9147ConnectionIdUpdate.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the scripted CID exchange, the client uses the advertised immediate CID on its next application record. |
 | [Rfc9147ConnectionIdUpdateConflict.test](protocol/dtls/Rfc9147ConnectionIdUpdateConflict.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The application record following a one-ID cid_immediate update carries the supplied ID. |
@@ -868,7 +872,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147ConnectionIdUpdateInvalidUsage.test](protocol/dtls/Rfc9147ConnectionIdUpdateInvalidUsage.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After receiving a NewConnectionId with usage 2 with an eight-byte CID, the client emits a fatal illegal_parameter alert. |
 | [Rfc9147ConnectionIdUpdateLateFulfillment.test](protocol/dtls/Rfc9147ConnectionIdUpdateLateFulfillment.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | An ACK for the first RequestConnectionId does not permit a second request while fulfillment is outstanding. |
 | [Rfc9147ConnectionIdUpdateMalformedVector.test](protocol/dtls/Rfc9147ConnectionIdUpdateMalformedVector.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After receiving a NewConnectionId with a length of 200 for a CID with only eight bytes available, the client emits a fatal decode_error alert. |
-| [Rfc9147ConnectionIdUpdateOverlap.test](protocol/dtls/Rfc9147ConnectionIdUpdateOverlap.test) | Baseline | Regression | 0 | 1 | 0 | Overlapping updates survive ticket delay and ACK loss. |
+| [Rfc9147ConnectionIdUpdateOverlap.test](protocol/dtls/Rfc9147ConnectionIdUpdateOverlap.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Ticket arrivals and a CID change accompany an admitted KeyUpdate and new-epoch data. |
 | [Rfc9147ConnectionIdUpdateRequestTimeout.test](protocol/dtls/Rfc9147ConnectionIdUpdateRequestTimeout.test) | Baseline | Regression | 0 | 1 | 0 | Losing CID requests causes a nonfatal timeout. |
 | [Rfc9147ConnectionIdUpdateTimeout.test](protocol/dtls/Rfc9147ConnectionIdUpdateTimeout.test) | Baseline | Regression | 0 | 1 | 0 | Missing replacement ACKs terminate further CID operations. |
 | [Rfc9147ConnectionIdUpdateUnfulfilled.test](protocol/dtls/Rfc9147ConnectionIdUpdateUnfulfilled.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | An ACK for the first RequestConnectionId does not permit a second request while fulfillment is outstanding. |
@@ -881,7 +885,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147CookieWrongRandom.test](protocol/dtls/Rfc9147CookieWrongRandom.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured exchange, the server rejects the second ClientHello after one bit of its random field is flipped. |
 | [Rfc9147CookieWrongSource.test](protocol/dtls/Rfc9147CookieWrongSource.test) | Baseline | Regression | 0 | 1 | 0 | Retry with source port 4499 fails. |
 | [Rfc9147DeadlineBeforeHandoff.test](protocol/dtls/Rfc9147DeadlineBeforeHandoff.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The DTLS 1.3 client times out before its delayed first send. No client lower send or handshake retry signal appears in the monitored interval. |
-| [Rfc9147DuplicatePlaintextCost.test](protocol/dtls/Rfc9147DuplicatePlaintextCost.test) | Baseline | Regression | 0 | 1 | 0 | Plaintext duplicates avoid repeated processing. |
+| [Rfc9147DuplicatePlaintextCost.test](protocol/dtls/Rfc9147DuplicatePlaintextCost.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With duplicate plaintext messages the input service totals remain three server samples and four client samples. |
 | [Rfc9147EarlyData.test](protocol/dtls/Rfc9147EarlyData.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested resumption, the first client application record has epoch bits 1 and the server delivers the early marker once with duplication configured. |
 | [Rfc9147EarlyDataBeforeHello.test](protocol/dtls/Rfc9147EarlyDataBeforeHello.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The client reports early admission but the server shows no early marker for the record before the next ClientHello at server input. |
 | [Rfc9147EarlyDataChangedSuite.test](protocol/dtls/Rfc9147EarlyDataChangedSuite.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | For the issued 0x1301 ticket, selecting 0x1303 on resumption excludes early_data from EncryptedExtensions. No early marker reaches the server driver by the delivery checkpoint. |
@@ -892,7 +896,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147EarlyDataLoss.test](protocol/dtls/Rfc9147EarlyDataLoss.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The client reports early admission but the server shows no early marker for the record with a drop at the tap. |
 | [Rfc9147EarlyDataNoAllowance.test](protocol/dtls/Rfc9147EarlyDataNoAllowance.test) | Baseline | Regression | 0 | 1 | 0 | Zero allowance suppresses early output delivery. |
 | [Rfc9147EarlyDataPeerLimit.test](protocol/dtls/Rfc9147EarlyDataPeerLimit.test) | Baseline | Regression | 0 | 1 | 0 | An oversized early record affects only its connection. |
-| [Rfc9147EarlyDataQueuedBoundary.test](protocol/dtls/Rfc9147EarlyDataQueuedBoundary.test) | Baseline | Regression | 0 | 1 | 0 | Early sending ends before queued output handoff. |
+| [Rfc9147EarlyDataQueuedBoundary.test](protocol/dtls/Rfc9147EarlyDataQueuedBoundary.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The second early attempt precedes Finished output and the send error follows that output. |
 | [Rfc9147EarlyDataReplay.test](protocol/dtls/Rfc9147EarlyDataReplay.test) | Baseline | Regression | 0 | 1 | 0 | Reusing the first ticket after an successful attempt prevents repeated early delivery. |
 | [Rfc9147EarlyPeerFinished.test](protocol/dtls/Rfc9147EarlyPeerFinished.test) | Baseline | Regression | 0 | 1 | 0 | An injected peer Finished cannot establish before local handoff. |
 | [Rfc9147EmptyCookieExtension.test](protocol/dtls/Rfc9147EmptyCookieExtension.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A present Cookie vector of length zero is malformed and the tested server rejects that retry before reporting acceptance or establishment. |
@@ -912,8 +916,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147FullDuplexCosts.test](protocol/dtls/Rfc9147FullDuplexCosts.test) | Baseline | Regression | 0 | 1 | 0 | Configured protection costs serialize each direction independently. |
 | [Rfc9147HalfOpenFragmentConflict.test](protocol/dtls/Rfc9147HalfOpenFragmentConflict.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this cookie-disabled same-quartet restart with conflicting ClientHello copies, the server’s original handle still delivers application data after an illegal_parameter alert. |
 | [Rfc9147HalfOpenFragmentNumbers.test](protocol/dtls/Rfc9147HalfOpenFragmentNumbers.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Server plaintext records inspected during the duplicate ClientHello fragment scenario use distinct sequence numbers. |
-| [Rfc9147HalfOpenLimit.test](protocol/dtls/Rfc9147HalfOpenLimit.test) | Baseline | Regression | 0 | 1 | 0 | The half-open limit permits later reuse. |
-| [Rfc9147Handshake.test](protocol/dtls/Rfc9147Handshake.test) | Baseline | Regression | 0 | 1 | 0 | PSK and certificate handshakes coexist. |
+| [Rfc9147HalfOpenLimit.test](protocol/dtls/Rfc9147HalfOpenLimit.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With a one-candidate limit a later client establishes after the second client fails. |
+| [Rfc9147Handshake.test](protocol/dtls/Rfc9147Handshake.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | PSK and certificate handshakes coexist. |
 | [Rfc9147HandshakeBackoff.test](protocol/dtls/Rfc9147HandshakeBackoff.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The DTLS 1.3 client follows the recommended exponential backoff in the configured loss case, with a 60-second cap. |
 | [Rfc9147HandshakeDeadline.test](protocol/dtls/Rfc9147HandshakeDeadline.test) | Baseline | Regression | 0 | 1 | 0 | Blocking the hello causes deadline expiry. |
 | [Rfc9147HandshakeLoss.test](protocol/dtls/Rfc9147HandshakeLoss.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With the first client UDP frame on ports 4434 to 4433 selected for loss, the next observed ClientHello has a different plaintext record sequence number, epoch 0 and handshake message_seq 0. |
@@ -924,8 +928,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147HeartbeatIsolation.test](protocol/dtls/Rfc9147HeartbeatIsolation.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A second association exchanges markers through the shared server both before and after the first client reports heartbeat timeout. |
 | [Rfc9147HeartbeatLifecycle.test](protocol/dtls/Rfc9147HeartbeatLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Closure cancels a pending heartbeat. |
 | [Rfc9147HeartbeatMalformedLength.test](protocol/dtls/Rfc9147HeartbeatMalformedLength.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested probe, the first HeartbeatRequest declares 65,535 payload bytes and there is no additional typed HeartbeatResponse across the two observed requests. |
-| [Rfc9147HeartbeatPermissions.test](protocol/dtls/Rfc9147HeartbeatPermissions.test) | Baseline | Regression | 0 | 1 | 0 | Directional permissions gate probe admission. |
-| [Rfc9147HeartbeatQueuedExpiry.test](protocol/dtls/Rfc9147HeartbeatQueuedExpiry.test) | Baseline | Regression | 0 | 1 | 0 | A queued expired probe cannot send a stale retry. |
+| [Rfc9147HeartbeatPermissions.test](protocol/dtls/Rfc9147HeartbeatPermissions.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Directional permissions gate probe admission. |
+| [Rfc9147HeartbeatQueuedExpiry.test](protocol/dtls/Rfc9147HeartbeatQueuedExpiry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After timeout the second request carries a distinct payload and its echo precedes success. |
 | [Rfc9147HeartbeatResumption.test](protocol/dtls/Rfc9147HeartbeatResumption.test) | Baseline | Regression | 0 | 1 | 0 | Probing remains usable after early-data resumption. |
 | [Rfc9147HeartbeatTimeout.test](protocol/dtls/Rfc9147HeartbeatTimeout.test) | Baseline | Regression | 0 | 1 | 0 | Lost replies cause bounded retries without closing data service. |
 | [Rfc9147HeartbeatUnsolicited.test](protocol/dtls/Rfc9147HeartbeatUnsolicited.test) | Baseline | Regression | 0 | 1 | 0 | An extra heartbeat reply has no second result. |
@@ -942,7 +946,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147KeyUpdate.test](protocol/dtls/Rfc9147KeyUpdate.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Under the configured ACK-drop rule, the client repeats KeyUpdate with unchanged epoch bits before an observed server ACK and an application record with the next epoch's bit pattern. |
 | [Rfc9147KeyUpdateAutomatic.test](protocol/dtls/Rfc9147KeyUpdateAutomatic.test) | Baseline | Regression | 0 | 1 | 0 | Automatic updates occur after setup. |
 | [Rfc9147KeyUpdateBusy.test](protocol/dtls/Rfc9147KeyUpdateBusy.test) | Baseline | Regression | 0 | 1 | 0 | Busy update rejection preserves backoff. |
-| [Rfc9147KeyUpdateEmptyFragment.test](protocol/dtls/Rfc9147KeyUpdateEmptyFragment.test) | Baseline | Regression | 0 | 1 | 0 | An empty update fragment waits for retransmission. |
+| [Rfc9147KeyUpdateEmptyFragment.test](protocol/dtls/Rfc9147KeyUpdateEmptyFragment.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The server skips the damaged record in its ACKs and acknowledges a distinct KeyUpdate retry. |
 | [Rfc9147KeyUpdateImpossibleLength.test](protocol/dtls/Rfc9147KeyUpdateImpossibleLength.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The server acknowledges the complete KeyUpdate retry with the matching epoch and record number. |
 | [Rfc9147KeyUpdateImpossibleOffset.test](protocol/dtls/Rfc9147KeyUpdateImpossibleOffset.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The server acknowledges the complete KeyUpdate retry with the matching epoch and record number. |
 | [Rfc9147KeyUpdateInputCost.test](protocol/dtls/Rfc9147KeyUpdateInputCost.test) | Baseline | Regression | 0 | 1 | 0 | Renumbered key update copies receive acknowledgements without repeated service. |
@@ -954,27 +958,27 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147LegacyCookie.test](protocol/dtls/Rfc9147LegacyCookie.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The modeled DTLS 1.3 server emits illegal_parameter for the tested initial ClientHello with a one-byte legacy_cookie. |
 | [Rfc9147MalformedCurrentHandshakeQueued.test](protocol/dtls/Rfc9147MalformedCurrentHandshakeQueued.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The server rejects a repeated application record number after delivering the first valid use once. |
 | [Rfc9147MalformedCurrentHandshakeSync.test](protocol/dtls/Rfc9147MalformedCurrentHandshakeSync.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The server rejects a repeated application record number after delivering the first valid use once. |
-| [Rfc9147MalformedInner.test](protocol/dtls/Rfc9147MalformedInner.test) | Baseline | Regression | 0 | 1 | 0 | Invalid inner type cannot consume a future number. |
+| [Rfc9147MalformedInner.test](protocol/dtls/Rfc9147MalformedInner.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Invalid inner type cannot consume a future number. |
 | [Rfc9147MalformedRetainedHandshakeQueued.test](protocol/dtls/Rfc9147MalformedRetainedHandshakeQueued.test) | Baseline | Regression | 0 | 1 | 0 | Malformed retained handshake bytes permit recovery with queued service. |
-| [Rfc9147MalformedRetainedHandshakeSync.test](protocol/dtls/Rfc9147MalformedRetainedHandshakeSync.test) | Baseline | Regression | 0 | 1 | 0 | Malformed retained handshake bytes permit recovery with zero-delay service. |
+| [Rfc9147MalformedRetainedHandshakeSync.test](protocol/dtls/Rfc9147MalformedRetainedHandshakeSync.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Malformed retained handshake bytes permit recovery with zero-delay service. |
 | [Rfc9147MalformedRetryShare.test](protocol/dtls/Rfc9147MalformedRetryShare.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The client emits decode_error for the tested HelloRetryRequest with a key_share length of one byte. |
-| [Rfc9147Migration.test](protocol/dtls/Rfc9147Migration.test) | Baseline | Regression | 0 | 1 | 0 | Port translation changes the return destination only after validation. |
+| [Rfc9147Migration.test](protocol/dtls/Rfc9147Migration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The server changes its ordinary return port after receiving the matching heartbeat response in one modeled rebinding. |
 | [Rfc9147MigrationCompeting.test](protocol/dtls/Rfc9147MigrationCompeting.test) | Baseline | Regression | 0 | 1 | 0 | The first candidate retains priority over a competing source. |
-| [Rfc9147MigrationFreshResponse.test](protocol/dtls/Rfc9147MigrationFreshResponse.test) | Baseline | Regression | 0 | 1 | 0 | An overtaken heartbeat response cannot immediately confirm migration. |
+| [Rfc9147MigrationFreshResponse.test](protocol/dtls/Rfc9147MigrationFreshResponse.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An overtaken heartbeat response cannot immediately confirm migration. |
 | [Rfc9147MigrationIpv6.test](protocol/dtls/Rfc9147MigrationIpv6.test) | Baseline | Regression | 0 | 1 | 0 | The existing handle migrates to 2001:db8:2::1 after rejecting an invalid address. |
-| [Rfc9147MigrationKeyUpdate.test](protocol/dtls/Rfc9147MigrationKeyUpdate.test) | Baseline | Regression | 0 | 1 | 0 | An update and port move coexist under ACK loss. |
+| [Rfc9147MigrationKeyUpdate.test](protocol/dtls/Rfc9147MigrationKeyUpdate.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An update and port move coexist under ACK loss. |
 | [Rfc9147MigrationMalformedRecord.test](protocol/dtls/Rfc9147MigrationMalformedRecord.test) | Baseline | Regression | 0 | 1 | 0 | Malformed translated input cannot establish a path. |
 | [Rfc9147MigrationMultihomed.test](protocol/dtls/Rfc9147MigrationMultihomed.test) | Baseline | Regression | 0 | 1 | 0 | Migration moves traffic to the second local interface. |
 | [Rfc9147MigrationNoPermission.test](protocol/dtls/Rfc9147MigrationNoPermission.test) | Baseline | Regression | 0 | 1 | 0 | A denied path cannot consume a record number. |
 | [Rfc9147MigrationOccupiedPort.test](protocol/dtls/Rfc9147MigrationOccupiedPort.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Rebinding the established client to its driver port 14434 ends the run with a UDP bind conflict on host1. |
-| [Rfc9147MigrationOldRecord.test](protocol/dtls/Rfc9147MigrationOldRecord.test) | Baseline | Regression | 0 | 1 | 0 | Late data cannot move traffic back to the old path. |
+| [Rfc9147MigrationOldRecord.test](protocol/dtls/Rfc9147MigrationOldRecord.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After a confirmed port change the server keeps the new destination for its reply despite delayed old-path data. |
 | [Rfc9147MigrationRebind.test](protocol/dtls/Rfc9147MigrationRebind.test) | Baseline | Regression | 0 | 1 | 0 | Rebinding preserves pending sends and ignores stale socket closure. |
 | [Rfc9147MigrationRebindMultiple.test](protocol/dtls/Rfc9147MigrationRebindMultiple.test) | Baseline | Regression | 0 | 1 | 0 | A shared client socket rejects rebinding. |
 | [Rfc9147MigrationRebindProbe.test](protocol/dtls/Rfc9147MigrationRebindProbe.test) | Baseline | Regression | 0 | 1 | 0 | Rebinding replaces a pending probe. |
 | [Rfc9147MigrationRebindTimeout.test](protocol/dtls/Rfc9147MigrationRebindTimeout.test) | Baseline | Regression | 0 | 1 | 0 | A rebind with all replies dropped leaves a failed handle. |
 | [Rfc9147MigrationRouted.test](protocol/dtls/Rfc9147MigrationRouted.test) | Baseline | Regression | 0 | 1 | 0 | The existing handle migrates to 10.0.2.1 after rejecting an invalid address. |
 | [Rfc9147MigrationTimeout.test](protocol/dtls/Rfc9147MigrationTimeout.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The drivers can exchange application data in both directions after a port-change probe times out, with no server path-change callback in the run. |
-| [Rfc9147MigrationUnidirectional.test](protocol/dtls/Rfc9147MigrationUnidirectional.test) | Baseline | Regression | 0 | 1 | 0 | Port translation changes the return destination only after validation. |
+| [Rfc9147MigrationUnidirectional.test](protocol/dtls/Rfc9147MigrationUnidirectional.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The server changes its ordinary return port after receiving the matching heartbeat response in one modeled rebinding. |
 | [Rfc9147MinimumBudgetHandshake.test](protocol/dtls/Rfc9147MinimumBudgetHandshake.test) | Baseline | Regression | 0 | 1 | 0 | A 40-byte UDP budget supports a fragmented handshake. |
 | [Rfc9147MissingCertificateExtensions.test](protocol/dtls/Rfc9147MissingCertificateExtensions.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the certificate-profile case, the server sends missing_extension (109) after receiving the first ClientHello with signature_algorithms removed. At the final check the server driver has observed neither acceptance nor establishment. |
 | [Rfc9147MissingKeyShareExtension.test](protocol/dtls/Rfc9147MissingKeyShareExtension.test) | Baseline | Regression | 0 | 1 | 0 | Removing extension 51 prevents acceptance. |
@@ -995,10 +999,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147PathMtuIpv4HintOptions.test](protocol/dtls/Rfc9147PathMtuIpv4HintOptions.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The option-bearing IPv4 probe case leaves the forward application budget at 738 bytes at the Packet Too Big check and subsequently reaches 766 bytes. |
 | [Rfc9147PathMtuIpv6.test](protocol/dtls/Rfc9147PathMtuIpv6.test) | Baseline | Regression | 0 | 1 | 0 | IPv6 discovery distinguishes the two path directions. |
 | [Rfc9147PathMtuIsolation.test](protocol/dtls/Rfc9147PathMtuIsolation.test) | Baseline | Regression | 0 | 1 | 0 | Probe loss affects only the targeted association. |
-| [Rfc9147PathMtuLateAck.test](protocol/dtls/Rfc9147PathMtuLateAck.test) | Baseline | Regression | 0 | 1 | 0 | A late ACK during resized response processing preserves authentication. |
-| [Rfc9147PathMtuLifecycle.test](protocol/dtls/Rfc9147PathMtuLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Lifecycle changes cancel pending discovery. |
+| [Rfc9147PathMtuLateAck.test](protocol/dtls/Rfc9147PathMtuLateAck.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Authentication succeeds with a delayed ACK after resizing. |
+| [Rfc9147PathMtuLifecycle.test](protocol/dtls/Rfc9147PathMtuLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Lifecycle changes cancel pending discovery. |
 | [Rfc9147PathMtuMigration.test](protocol/dtls/Rfc9147PathMtuMigration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Both DTLS 1.3 endpoints restart their application budgets at base after the IPv4 move and confirm a lower maximum on the original handles. |
-| [Rfc9147PathMtuOrdinaryQuote.test](protocol/dtls/Rfc9147PathMtuOrdinaryQuote.test) | Baseline | Regression | 0 | 1 | 0 | An ordinary data quote leaves discovery unchanged. |
+| [Rfc9147PathMtuOrdinaryQuote.test](protocol/dtls/Rfc9147PathMtuOrdinaryQuote.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The tap sees router feedback after an oversized send with no client size callback for 300 ms. |
 | [Rfc9147PathMtuRaise.test](protocol/dtls/Rfc9147PathMtuRaise.test) | Baseline | Regression | 0 | 1 | 0 | Raising the routed limit permits later growth. |
 | [Rfc9147PathMtuRouted.test](protocol/dtls/Rfc9147PathMtuRouted.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The routed fixture with ICMP fragmentation-needed filtering reports a forward probe timeout and usable asymmetric DTLS datagram budgets. |
 | [Rfc9147PathMtuSearchLoss.test](protocol/dtls/Rfc9147PathMtuSearchLoss.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured search, losing the larger probes exhausts the default three-attempt budget and leaves the previous datagram budget in effect at the timeout result. |
@@ -1007,7 +1011,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147PathMtuUnsupported.test](protocol/dtls/Rfc9147PathMtuUnsupported.test) | Baseline | Regression | 0 | 1 | 0 | Unsupported discovery leaves only base capacity. |
 | [Rfc9147PeerRequestActiveProtection.test](protocol/dtls/Rfc9147PeerRequestActiveProtection.test) | Baseline | Regression | 0 | 1 | 0 | A peer update interrupts pending output without repeated service. |
 | [Rfc9147PeerRequestedUpdate.test](protocol/dtls/Rfc9147PeerRequestedUpdate.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this overlap scenario, the observed client KeyUpdate response has a different handshake sequence and uses update_not_requested before the observed application-data send and marker delivery. |
-| [Rfc9147PendingQueueLimit.test](protocol/dtls/Rfc9147PendingQueueLimit.test) | Baseline | Regression | 0 | 1 | 0 | Pending capacity rejects later sends even when empty. |
+| [Rfc9147PendingQueueLimit.test](protocol/dtls/Rfc9147PendingQueueLimit.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A full pending queue produces separate error events after one-byte and empty sends. |
 | [Rfc9147PlainAlertLocalIdentity.test](protocol/dtls/Rfc9147PlainAlertLocalIdentity.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested pre-ServerHello case, the client completes the handshake after receiving an epoch-zero fatal alert without a CID addressed to a different local IP with the same peer and UDP ports. |
 | [Rfc9147PostHandshakeAuth.test](protocol/dtls/Rfc9147PostHandshakeAuth.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Successive post-handshake requests use distinct contexts. |
 | [Rfc9147PostHandshakeAuthAbsentCapability.test](protocol/dtls/Rfc9147PostHandshakeAuthAbsentCapability.test) | Baseline | Regression | 0 | 1 | 0 | Authentication is unavailable with missing peer capability. |
@@ -1015,7 +1019,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147PostHandshakeAuthClose.test](protocol/dtls/Rfc9147PostHandshakeAuthClose.test) | Baseline | Regression | 0 | 1 | 0 | Closing during a lost response ends the pending request. |
 | [Rfc9147PostHandshakeAuthDeadline.test](protocol/dtls/Rfc9147PostHandshakeAuthDeadline.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With client Certificate responses dropped, both the negative authentication result and the server error occur exactly two seconds after the request action. |
 | [Rfc9147PostHandshakeAuthDisabledServer.test](protocol/dtls/Rfc9147PostHandshakeAuthDisabledServer.test) | Baseline | Regression | 0 | 1 | 0 | Authentication is unavailable with disabled server authentication. |
-| [Rfc9147PostHandshakeAuthDuplicateContext.test](protocol/dtls/Rfc9147PostHandshakeAuthDuplicateContext.test) | Baseline | Regression | 0 | 1 | 0 | Reusing the first request context fails the second exchange. |
+| [Rfc9147PostHandshakeAuthDuplicateContext.test](protocol/dtls/Rfc9147PostHandshakeAuthDuplicateContext.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With a repeated request context the client reports an error and the second authentication fails. |
 | [Rfc9147PostHandshakeAuthEmptyCertificate.test](protocol/dtls/Rfc9147PostHandshakeAuthEmptyCertificate.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | A client without a post-handshake certificate returns an empty certificate list and echoes the request context. |
 | [Rfc9147PostHandshakeAuthEpochSix.test](protocol/dtls/Rfc9147PostHandshakeAuthEpochSix.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | In each direction the three KeyUpdate records receive matching ACKs in epochs 3, 4 and 5 before observed protected sends use the next epoch bits. The authentication exchange uses the bits for epoch 6. |
 | [Rfc9147PostHandshakeAuthExternalPsk.test](protocol/dtls/Rfc9147PostHandshakeAuthExternalPsk.test) | Baseline | Regression | 0 | 1 | 0 | Authentication is unavailable with an external PSK. |
@@ -1028,17 +1032,17 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147PostHandshakeAuthPskTicket.test](protocol/dtls/Rfc9147PostHandshakeAuthPskTicket.test) | Baseline | Regression | 0 | 1 | 0 | A PSK ticket permits later authentication. |
 | [Rfc9147PostHandshakeAuthRequestBudget.test](protocol/dtls/Rfc9147PostHandshakeAuthRequestBudget.test) | Baseline | Regression | 0 | 1 | 0 | Tight retention capacity refuses new control exchanges. |
 | [Rfc9147PostHandshakeAuthResponseBudget.test](protocol/dtls/Rfc9147PostHandshakeAuthResponseBudget.test) | Baseline | Regression | 0 | 1 | 0 | Insufficient response capacity fails mandatory authentication. |
-| [Rfc9147PostHandshakeAuthTicketSnapshot.test](protocol/dtls/Rfc9147PostHandshakeAuthTicketSnapshot.test) | Baseline | Regression | 0 | 1 | 0 | Later authentication cannot rewrite an earlier ticket snapshot. |
+| [Rfc9147PostHandshakeAuthTicketSnapshot.test](protocol/dtls/Rfc9147PostHandshakeAuthTicketSnapshot.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The client offers the pre-authentication ticket first and the resumed server still sees an anonymous peer. |
 | [Rfc9147PostHandshakeAuthWrongContext.test](protocol/dtls/Rfc9147PostHandshakeAuthWrongContext.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The client echoes the nonempty post-handshake CertificateRequest context in its Certificate before the tap edits the response. |
 | [Rfc9147PostHandshakeAuthWrongIdentity.test](protocol/dtls/Rfc9147PostHandshakeAuthWrongIdentity.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The client echoes the nonempty post-handshake CertificateRequest context in its Certificate before the tap edits the response. |
 | [Rfc9147PrevalidationProcessingExpiry.test](protocol/dtls/Rfc9147PrevalidationProcessingExpiry.test) | Baseline | Regression | 0 | 1 | 0 | An expired partial offer frees input service. |
-| [Rfc9147ProcessingQueueLimit.test](protocol/dtls/Rfc9147ProcessingQueueLimit.test) | Baseline | Regression | 0 | 1 | 0 | Output refusal preserves record numbering. |
+| [Rfc9147ProcessingQueueLimit.test](protocol/dtls/Rfc9147ProcessingQueueLimit.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Output refusal preserves record numbering. |
 | [Rfc9147ProtectedAlertBeforeHello.test](protocol/dtls/Rfc9147ProtectedAlertBeforeHello.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The opening client discards the represented epoch-2 fatal alert received before ServerHello and subsequently establishes the association. |
 | [Rfc9147ProtectedBeforeHello.test](protocol/dtls/Rfc9147ProtectedBeforeHello.test) | Baseline | Regression | 0 | 1 | 0 | Protected extensions arriving before ServerHello delay feedback. |
 | [Rfc9147ProtectionBeforeRetry.test](protocol/dtls/Rfc9147ProtectionBeforeRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the delayed-output case, the client emits a Finished retry one sampled timeout after the observed Finished handoff. |
 | [Rfc9147PskHandshake.test](protocol/dtls/Rfc9147PskHandshake.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The PSK scenario sends ServerHello in epoch zero and both Finished messages with epoch bits 2. The server receives the client Finished before delivering the application packet submitted during setup. |
 | [Rfc9147PskResumption.test](protocol/dtls/Rfc9147PskResumption.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured PSK scenario, both peers report resumption after two NewSessionTicket sends with different header sequence values, and the server receives the application marker. |
-| [Rfc9147QueuedApplication.test](protocol/dtls/Rfc9147QueuedApplication.test) | Baseline | Regression | 0 | 1 | 0 | An early ordinary send waits for establishment. |
+| [Rfc9147QueuedApplication.test](protocol/dtls/Rfc9147QueuedApplication.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An early ordinary send waits for establishment. |
 | [Rfc9147QueuedEpochTransition.test](protocol/dtls/Rfc9147QueuedEpochTransition.test) | Baseline | Regression | 0 | 1 | 0 | Queued input follows the pending epoch transition. |
 | [Rfc9147QueuedFlightBudget.test](protocol/dtls/Rfc9147QueuedFlightBudget.test) | Baseline | Regression | 0 | 1 | 0 | ACK arrival replenishes the queued flight budget. |
 | [Rfc9147QueuedRetryDeadline.test](protocol/dtls/Rfc9147QueuedRetryDeadline.test) | Baseline | Regression | 0 | 1 | 0 | Queued retry service cannot extend the initial deadline. |
@@ -1053,11 +1057,11 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147ResumptionExpired.test](protocol/dtls/Rfc9147ResumptionExpired.test) | Baseline | Regression | 0 | 1 | 0 | Expired sessions reopen fully. |
 | [Rfc9147ResumptionIssuerIsolation.test](protocol/dtls/Rfc9147ResumptionIssuerIsolation.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The server receives the other server’s distinct 16-byte ticket on reconnection. A Certificate reaches the client and both peers report a second, non-resumed setup. |
 | [Rfc9147ResumptionReceiveDeadline.test](protocol/dtls/Rfc9147ResumptionReceiveDeadline.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A 100 ms ticket processing sample accompanies a matching offer and resumption. With 1 s processing the retry has no detected PSK extension and both peers report full setup. |
-| [Rfc9147ResumptionServerLifecycle.test](protocol/dtls/Rfc9147ResumptionServerLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Server lifecycle changes prevent reuse of earlier sessions. |
-| [Rfc9147ResumptionTimeout.test](protocol/dtls/Rfc9147ResumptionTimeout.test) | Baseline | Regression | 0 | 1 | 0 | Lost ticket output fails only the targeted peer. |
+| [Rfc9147ResumptionServerLifecycle.test](protocol/dtls/Rfc9147ResumptionServerLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After each scripted server restart the client offers the preceding ticket and establishes without resuming. |
+| [Rfc9147ResumptionTimeout.test](protocol/dtls/Rfc9147ResumptionTimeout.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After a ticket drop and timeout the server reports a send error following a send to the targeted handle while the second peer delivers data. |
 | [Rfc9147ResumptionUnknown.test](protocol/dtls/Rfc9147ResumptionUnknown.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The server receives the issued ticket with the high bit of its first byte flipped on reconnection. A Certificate reaches the client and both peers report a second, non-resumed setup. |
 | [Rfc9147RttTimeout.test](protocol/dtls/Rfc9147RttTimeout.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested certificate handshake, the server's retransmission signal follows the last observed first handoff of an epoch-2 fragment range by 1.5 times the measured EncryptedExtensions RTT, within 1 ms. |
-| [Rfc9147SameTupleReplacement.test](protocol/dtls/Rfc9147SameTupleReplacement.test) | Baseline | Regression | 0 | 1 | 0 | A failed same-tuple replacement preserves the previous association. |
+| [Rfc9147SameTupleReplacement.test](protocol/dtls/Rfc9147SameTupleReplacement.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A rejected retry produces no server closure callback before the next open. A successful replacement closes the old handle and leaves the other peer able to send. |
 | [Rfc9147SecondRetrySequence.test](protocol/dtls/Rfc9147SecondRetrySequence.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The client aborts with unexpected_message when the first retry body is delivered again as the next logical handshake message. |
 | [Rfc9147SelectiveAck.test](protocol/dtls/Rfc9147SelectiveAck.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | A partial ACK reaches the server for at least one surviving Certificate fragment. The server repeats the missing first range with its original message sequence and a new record number, avoiding acknowledged ranges. |
 | [Rfc9147Sha384EarlyData.test](protocol/dtls/Rfc9147Sha384EarlyData.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The first early application record has epoch bits 1, and its marker is delivered once despite tap duplication in the resumed exchange. |
@@ -1073,7 +1077,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147UnsentAck.test](protocol/dtls/Rfc9147UnsentAck.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After an ACK naming only sequence 65535 reaches the server, the server retries its offset-zero Certificate fragment with a different record sequence and eventually establishes. |
 | [Rfc9147UnsupportedSuite.test](protocol/dtls/Rfc9147UnsupportedSuite.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The configured server rejects the ClientHello offering only the unsupported suite 0xffff, using handshake_failure in this scenario. |
 | [Rfc9147UnsupportedVersion.test](protocol/dtls/Rfc9147UnsupportedVersion.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The configured server does not establish a DTLS 1.3 association from a ClientHello whose supported_versions extension offers only DTLS 1.2. |
-| [Rfc9147UpdateDeadline.test](protocol/dtls/Rfc9147UpdateDeadline.test) | Baseline | Regression | 0 | 1 | 0 | A lost update ACK expires queued data. |
+| [Rfc9147UpdateDeadline.test](protocol/dtls/Rfc9147UpdateDeadline.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With update ACK loss configured the client reports an error without handing off queued data. |
 | [Rfc9147UpdatePeerIsolation.test](protocol/dtls/Rfc9147UpdatePeerIsolation.test) | Baseline | Regression | 0 | 1 | 0 | A stalled update permits progress on another handle. |
 | [Rfc9147UpdateRequestGuard.test](protocol/dtls/Rfc9147UpdateRequestGuard.test) | Baseline | Regression | 0 | 1 | 0 | An older update copy cannot release a pending request. |
 | [Rfc9147VersionNegotiation.test](protocol/dtls/Rfc9147VersionNegotiation.test) | Baseline | Regression | 0 | 1 | 0 | Reversed version preferences select modern framing. |
@@ -1083,7 +1087,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147VersionNegotiationFragmented.test](protocol/dtls/Rfc9147VersionNegotiationFragmented.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | The 57-byte profile sends the initial ClientHello in contiguous, nonoverlapping fragments with a common message sequence and total length. |
 | [Rfc9147VersionNegotiationLargeHello.test](protocol/dtls/Rfc9147VersionNegotiationLargeHello.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | Run 1 at 82 bytes sends the initial ClientHello in contiguous, nonoverlapping fragments with a common message sequence and total length. |
 | [Rfc9147VersionNegotiationLegacyClient.test](protocol/dtls/Rfc9147VersionNegotiationLegacyClient.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A DTLS 1.3-capable server negotiating DTLS 1.2 with a DTLS 1.2-only client sends the DTLS 1.2 downgrade sentinel in ServerHello.random. |
-| [Rfc9147VersionNegotiationNoCookie.test](protocol/dtls/Rfc9147VersionNegotiationNoCookie.test) | Baseline | Regression | 0 | 1 | 0 | Cookie-free negotiation permits legacy framing. |
+| [Rfc9147VersionNegotiationNoCookie.test](protocol/dtls/Rfc9147VersionNegotiationNoCookie.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With cookies disabled, the observed legacy negotiation proceeds without a detected HelloVerifyRequest. |
 | [Rfc9147VersionNegotiationOnly13.test](protocol/dtls/Rfc9147VersionNegotiationOnly13.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the DTLS 1.3-only client case, the initial ClientHello carries supported_versions and the observed handshake includes a unified record header and no plaintext ChangeCipherSpec. |
 | [Rfc9147VersionNegotiationReject12.test](protocol/dtls/Rfc9147VersionNegotiationReject12.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A DTLS 1.3-only server rejects the configured DTLS 1.2-only client with a protocol_version alert. |
 | [Rfc9147VersionNegotiationReject13.test](protocol/dtls/Rfc9147VersionNegotiationReject13.test) | Baseline | Regression | 0 | 1 | 0 | A 1.3-only client cannot establish without version overlap. |

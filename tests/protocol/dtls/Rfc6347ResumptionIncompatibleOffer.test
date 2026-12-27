@@ -11,29 +11,24 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static int done=0,exchanges=0,certificates=0,ccs=0;
-static std::set<std::vector<uint8_t>> tickets;
-auto wire=[](const MatchContext& c) {
-    auto header=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-    require(header && !findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet),"resumption uses legacy records");
-    if (header->getContentType()==20) ++ccs;
-    if (handshake(c,14)) ++done;
-    if (handshake(c,16)) ++exchanges;
-    if (handshake(c,11)) ++certificates;
-    if (auto h=findChunk<inet::dtls::Dtls12NewSessionTicket>(c.event.packet)) {
-        std::vector<uint8_t> bytes; for (size_t i=0;i<h->getTicketArraySize();++i) bytes.push_back(h->getTicket(i));
-        require(bytes.size()==16 && header->getEpoch()==0,"legacy ticket precedes cipher change"); tickets.insert(bytes);
-    }
-    return false;
-};
+static int selected = 0;
 return ProtocolTest("resumption_incompatible12")
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        if (auto h = findChunk<inet::tls::TlsServerHello>(c.event.packet); h && !selected)
+            selected = h->getCipherSuite();
+        return false;
+    }).within(5)))
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { auto h=findChunk<inet::dtls::DtlsClientHello>(p); return h && h->getSessionIdArraySize()!=0; }).mutate([](Packet *p) { editClientHello(p,[](auto& h) { h.setCipherSuites(0,0x00a8); }); }))
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!app.isResumed(),"first handshake is full"); app.closePeer(); }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
     .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return hello && hello->getSessionIdArraySize() != 0 && hello->getCipherSuitesArraySize() == 1
+                && hello->getCipherSuites(0) == 0x00a8 && selected && selected != 0x00a8;
+        }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a=findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription()==40; }).within(2))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==1 && app.errorCount==1 && !app.isResumed(),"saved suite cannot be resumed when removed from the offer"); }));

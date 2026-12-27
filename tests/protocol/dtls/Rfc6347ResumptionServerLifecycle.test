@@ -1,21 +1,22 @@
 %description:
-The client retains tickets while the issuing server stops and crashes. Both
-reconnects must fall back to full authentication. Ticket serials do not reset
-across server restart. See resumption.md for the production fixture and limits.
+The client offers the previously observed ticket after server stop and
+crash. Check the client resumption flag and three sampled ticket values.
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsOfferChecks.h"
 #include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 static std::set<std::vector<uint8_t>> issuedTickets;
+static std::vector<uint8_t> lastTicket;
 static bool newTicket(const MatchContext& c)
 {
     auto ticket = findChunk<inet::dtls::Dtls12NewSessionTicket>(c.event.packet);
     std::vector<uint8_t> bytes;
     for (size_t i = 0; i < ticket->getTicketArraySize(); ++i) bytes.push_back(ticket->getTicket(i));
-    return issuedTickets.insert(bytes).second;
+    lastTicket = bytes;
+    return !bytes.empty() && issuedTickets.insert(bytes).second;
 }
 Define_ProtocolTestProgram()
 {
@@ -24,15 +25,25 @@ return ProtocolTest("resumption_lifecycle12")
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.closePeer(); }))
     .act(action().after(2.4).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.listenPeer(); }))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return hello && offeredExtension(*hello, 35) == lastTicket;
+        }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); }).assertEvent(newTicket).within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 2 && !app.isResumed(), "server stop erased its table while client offered a cached ticket"); app.closePeer();
+        require(app.establishedCount == 2 && !app.isResumed(), "client establishes without resuming after server stop"); app.closePeer();
     }))
     .act(action().after(2.4).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.listenPeer(); }))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return hello && offeredExtension(*hello, 35) == lastTicket;
+        }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); }).assertEvent(newTicket).within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 3 && !app.isResumed() && issuedTickets.size() == 3, "crash erases server state and preserves ticket serial non-reuse");
+        require(app.establishedCount == 3 && !app.isResumed() && issuedTickets.size() == 3, "client establishes without resuming after crash with three distinct ticket samples");
     }));
 }
 %activity:

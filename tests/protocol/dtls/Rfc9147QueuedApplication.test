@@ -13,12 +13,21 @@ using namespace inet::protocoltest::dtls;
 
 Define_ProtocolTestProgram()
 {
+static bool ready = false, premature = false;
+static int sends = 0;
 return ProtocolTest("rfc9147_queued_application")
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED)
+        .assertEvent([](const MatchContext&) { ready = true; return true; }).within(6)))
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        if (applicationRecord(c)) { ++sends; premature |= !ready; }
+        return false;
+    }).within(6)))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
     .act(action().after(0.001).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(42); }))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(!premature && sends == 1, "one application handoff after client establishment");
         require(app.receivedMarkers == std::vector<int>{42}, "pre-establishment send is delivered once after setup");
     }));
 }

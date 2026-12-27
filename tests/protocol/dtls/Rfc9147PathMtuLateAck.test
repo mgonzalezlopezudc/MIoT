@@ -1,7 +1,7 @@
 %description:
-A genuine routed PTB shrinks a retained PHA response. A delayed ACK for an old
-large fragment covers queued replacements; active obsolete work pays its full
-service while unstarted work skips freely. CID work survives the resize.
+After a routed MTU reduction, an ACK for the old Certificate arrives in
+the first observed 100 ms service interval after resizing. Charges are
+aggregate samples and do not identify which protection job was active.
 %includes:
 #include "DtlsHeartbeatTestUtils.h"
 #include "inet/networklayer/common/NetworkInterface.h"
@@ -22,6 +22,7 @@ auto oldAck = [](const Packet *p) {
         if (a->getEpochs(i) == 3 && a->getSequenceNumbers(i) == oldNumber) return true;
     return false;
 };
+static bool unrelated = false;
 return ProtocolTest("pmtu_late_ack")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { auto u = findChunk<UdpHeader>(p); return packetHeartbeat(p, 1) && u && u->getTotalLengthField() == B(1208); }).nth(2).delay(0.5))
     .meanwhile(tap("tap").from("router").filterPacket(oldAck).nth(1).delay(0.4))
@@ -34,7 +35,10 @@ return ProtocolTest("pmtu_late_ack")
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         if (generation && !finished) {
             auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
-            require(h && (h->getMessageType() == 11 || h->getMessageType() == 15 || h->getMessageType() == 20), "response fence excludes unrelated output");
+            if (!h || (h->getMessageType() != 11 && h->getMessageType() != 15 && h->getMessageType() != 20)) {
+                unrelated = true;
+                return false;
+            }
             ++wire;
             if (oldNumber == UINT64_MAX && h->getMessageType() == 11) oldNumber = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)->getSequenceNumber();
             if (h->getMessageType() == 20) finished = true;
@@ -51,9 +55,9 @@ return ProtocolTest("pmtu_late_ack")
     .unordered({on("host2.app[0].driver").signal("authenticationResult").filterValue(1).within(7), on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(562).within(7), on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(7), on("host2.app[0].driver").signal("packetSentToUpper").within(7)})
     .act(action().after(0.3).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.errorCount == 0 && app.cidResults == std::vector<bool>{true} && finished, "resized authentication and retained CID exchange complete");
-        require(generations == 4, "three authentication bodies and one CID body pay logical service exactly once");
-        require(charges == wire + 2, "active superseded parent and ACKed replacement pay service but emit no record");
-        require(replacementStart >= SIMTIME_ZERO && oldAckAt > replacementStart && oldAckAt < replacementStart + SimTime(0.1), "old range ACK arrives during active replacement service");
+        require(!unrelated && generations == 4, "only authentication output through Finished and four generation charges");
+        require(charges == wire + 2, "two more service samples than observed response sends");
+        require(replacementStart >= SIMTIME_ZERO && oldAckAt > replacementStart && oldAckAt < replacementStart + SimTime(0.1), "old range ACK arrives within the first observed post-resize service interval");
         app.sendMarker(250, 550);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))

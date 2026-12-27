@@ -15,9 +15,25 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static uint16_t ticketRecord;
+static std::vector<uint8_t> original;
+static uint64_t number;
+static simtime_t duplicateAt;
+auto readCid = [](const auto& h) {
+    std::vector<uint8_t> result;
+    for (size_t i = 0; i < h.getConnectionIdArraySize(); ++i) result.push_back(h.getConnectionId(i));
+    return result;
+};
 return ProtocolTest("rfc9147_connection_id_reuse")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetHandshake(p, 20); }).nth(1).duplicate(4))
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetAckForEpoch(p, 3); }).nth(1).drop().describe("lose first ticket ACK"))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 20); })
+        .assertEvent([readCid](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            if (!h) return false;
+            original = readCid(*h);
+            number = h->getSequenceNumber();
+            return !original.empty();
+        }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); })
         .assertEvent([](const MatchContext& c) { ticketRecord = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)->getSequenceNumber(); return true; }).within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.update(); }))
@@ -35,7 +51,14 @@ return ProtocolTest("rfc9147_connection_id_reuse")
         require(app.establishedCount == 2 && app.isResumed(), "server recognizes its ticket");
         require(app.receivedMarkers == std::vector<int>{42}, "resumed application delivery is exactly once");
     }))
-    .once(on("host2.app[0].dtls").signal("recordDropped").filterValue(6).within(2))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 20); })
+        .assertEvent([readCid](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            duplicateAt = c.event.time;
+            return h && readCid(*h) == original && h->getSequenceNumber() == number;
+        }).within(2))
+    .once(on("host2.app[0].dtls").signal("recordDropped").filterValue(6)
+        .assertEvent([](const MatchContext& c) { return c.event.time == duplicateAt; }).within(0.1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
         require(app.receivedMarkers == std::vector<int>{42} && app.establishedCount == 2, "old-CID Finished cannot reach the replacement association");
     }));

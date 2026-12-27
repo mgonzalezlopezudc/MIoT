@@ -1,6 +1,6 @@
 %description:
-An early operation admitted behind the client's queued Finished must be skipped
-at handoff with one send error; ordinary data is unaffected. See early-data.md.
+Submit a second early operation before the resumed Finished. The error
+must follow the Finished output and ordinary data must still arrive.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
@@ -9,18 +9,29 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static int earlySends = 0;
+static bool finished = false, late = false;
 return establish("rfc9147_early_data_queued_boundary")
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        if (handshake(c, 20)) finished = true;
+        if (applicationRecord(c) && protectedRecord(c, 1)) {
+            ++earlySends;
+            late |= finished;
+        }
+        return false;
+    }).within(8)))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.closePeer(); }))
     .act(action().after(2.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumeEarly(); }))
     .once(on("host1.app[0].driver").signal("earlyDataStatus").filterValue(1).within(1))
-    .act(action().after(0.01).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendEarlyMarker(48); }))
-    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(1))
+    .act(action().after(0.01).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!finished, "submit before Finished output"); app.sendEarlyMarker(48); }))
+    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).assertEvent([](const MatchContext&) { return finished; }).within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.isResumed() && app.earlyResults == std::vector<bool>{true} && app.sendErrorCount == 1 && app.lastError == "DTLS early sending ended before output handoff", "Finished handoff closes early sending and skips later queued work once");
         app.sendMarker(47);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(finished && !late && earlySends == 1, "only one early record before the resumed Finished");
         require(app.earlyMarkers == std::vector<int>{46} && app.receivedMarkers == std::vector<int>{47}, "queued early payload is neither delivered nor retried");
     }));
 }

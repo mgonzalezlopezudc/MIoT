@@ -1,6 +1,6 @@
 %description:
-A genuine router PTB quoting ordinary application output is ignored. Discovery
-correlation is limited to the latest outstanding size probe, not sent history.
+Check the client size callback while the router emits fragmentation-needed
+feedback after an oversized ordinary send. The quote is not decoded.
 %includes:
 #include "DtlsHeartbeatTestUtils.h"
 #include "inet/networklayer/common/NetworkInterface.h"
@@ -14,9 +14,9 @@ static int errors = 0;
 return ProtocolTest("pmtu_ordinary_quote")
     .meanwhile(tap("tap").from("router").filterPacket("icmpv4.type == 3 && icmpv4.code == 4").mutate([](Packet *) { ++errors; }))
     .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1170).within(2))
-    .act(action().after(0.1).run<NetworkInterface>("router.eth[2]", [](NetworkInterface& nic) { nic.setMtu(828); }).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(170, 1100); }))
+    .act(action().after(0.1).run<NetworkInterface>("router.eth[2]", [](NetworkInterface& nic) { nic.setMtu(828); }).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { errors = 0; app.sendMarker(170, 1100); }))
     .never(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").within(0.3))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.maximumDatagramSize() == 1170 && app.errorCount == 0 && errors > 0, "actual application PTB does not confirm or shrink a discovery budget"); app.sendMarker(171, 100); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.maximumDatagramSize() == 1170 && app.errorCount == 0 && errors > 0, "the reported budget stays fixed while router feedback is observed"); app.sendMarker(171, 100); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{171}, "only the fitting unfragmented datagram arrives"); }));
 }

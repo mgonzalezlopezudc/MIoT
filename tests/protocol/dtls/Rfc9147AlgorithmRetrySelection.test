@@ -16,6 +16,12 @@ return ProtocolTest("rfc9147_algorithm_retry_selection")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(p); return h && h->getMessageType() == 1 && h->getMessageSequence() == 1; }).mutate([](Packet *p) {
         editClientHello(p, [](auto& hello) { hello.setCipherSuitesArraySize(1); hello.setCipherSuites(0, 0x1303); });
     }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return hello && findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence() == 1
+                && hello->getCipherSuitesArraySize() == 1 && hello->getCipherSuites(0) == 0x1303;
+        }).within(1))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount == 0 && app.errorCount == 1, "retry cannot change the negotiated cipher suite");

@@ -23,13 +23,19 @@ return establish("rfc9147_same_tuple_replacement")
         editClientHello(p, [](auto& h) { h.setRandom(0, h.getRandom(0) ^ 1); });
     }))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 47; }).within(1))
-    .act(action().after(0.01).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 2 && app.closedCount == 0, "rejected retry preserves established same-quartet state"); })
+    .act(action().after(0.01).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 2 && app.closedCount == 0, "rejected retry does not produce a closure callback"); })
         .run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.reopenPeer(); }))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount == 3, "validated replacement establishes exactly once");
         require(std::find(app.closedHandles.begin(), app.closedHandles.end(), original) != app.closedHandles.end(), "successful replacement releases and reports old local handle");
-    }).run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.errorCount == 0 && app.closedCount == 0, "replacement leaves unrelated peer intact"); }));
+    }).run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.errorCount == 0 && app.closedCount == 0, "unrelated peer has not reported closure");
+        app.sendMarker(35);
+    }))
+    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.receivedMarkers == std::vector<int>{35}, "the second peer still delivers after replacement");
+    }));
 }
 %activity:
 EV << "rfc9147_same_tuple_replacement compiled\n";

@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [43 · DTLS regression evidence](black-box/43/README.md) | 45 DTLS fixtures and one shared helper | Both builds passed. Ticket, path and record checks now compare actual inputs and outcomes. |
 | [42 · Probe assertions in both builds](black-box/42/README.md) | 28 6LoWPAN and MQTT family fixtures | All passed debug and release, including stricter tag reuse timing. |
 | [41 · Unit test boundaries](black-box/41/README.md) | Six regression findings and one updated register fingerprint | All six fixtures passed both builds. |
 | [40 · Regression checks across events and restarts](black-box/40/README.md) | 20 findings, 17 native fixtures, two scenario checkers and runner controls | All native fixtures, five protocol groups and 55 LoRaWAN cases passed both builds. |

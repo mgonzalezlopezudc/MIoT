@@ -12,34 +12,69 @@ Define_ProtocolTestProgram()
 {
 static int done=0,exchanges=0,certificates=0,ccs=0;
 static std::set<std::vector<uint8_t>> tickets;
+// Filters observe traffic without consuming the event. Latch malformed
+// records for the final action because a filter exception is only a miss.
+static bool malformed = false;
 auto wire=[](const MatchContext& c) {
     auto header=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-    require(header && !findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet),"resumption uses legacy records");
+    if (!header || findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)) {
+        malformed = true;
+        return false;
+    }
     if (header->getContentType()==20) ++ccs;
     if (handshake(c,14)) ++done;
     if (handshake(c,16)) ++exchanges;
     if (handshake(c,11)) ++certificates;
     if (auto h=findChunk<inet::dtls::Dtls12NewSessionTicket>(c.event.packet)) {
         std::vector<uint8_t> bytes; for (size_t i=0;i<h->getTicketArraySize();++i) bytes.push_back(h->getTicket(i));
-        require(bytes.size()==16 && header->getEpoch()==0,"legacy ticket precedes cipher change"); tickets.insert(bytes);
+        malformed |= bytes.size() != 16 || header->getEpoch() != 0;
+        tickets.insert(bytes);
     }
     return false;
 };
+static std::vector<uint8_t> original;
 return ProtocolTest("resumption_sessionidexpiry12")
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+        if (hello && original.empty())
+            for (size_t i = 0; i < hello->getSessionIdArraySize(); ++i) original.push_back(hello->getSessionId(i));
+        return false;
+    }).within(5)))
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!app.isResumed(),"first handshake is full"); app.closePeer(); }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
-    .act(action().after(1.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            if (!hello || original.empty() || hello->getSessionIdArraySize() != original.size()) return false;
+            for (size_t i = 0; i < original.size(); ++i)
+                if (hello->getSessionId(i) != original[i]) return false;
+            return true;
+        }).within(1))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount==2 && app.errorCount==0 && !app.isResumed() && app.maximumDatagramSize()==1163,"client has a resumed legacy handle");
-        require(done==2 && exchanges==2 && certificates==0 && ccs==4 && tickets.size()==0,"abbreviated exchange omits full-handshake messages and renews tickets");
+        require(app.isResumed(), "live session ID supports an abbreviated exchange");
+        app.closePeer();
+    }))
+    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
+    .act(action().after(1.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return hello && hello->getSessionIdArraySize() == 0;
+        }).within(1))
+    .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.establishedCount==3 && app.errorCount==0 && !app.isResumed() && app.maximumDatagramSize()==1163,"client reports the expected non-resumed legacy handle");
+        require(!malformed, "legacy records with 16-byte tickets in epoch zero");
+        require(done==2 && exchanges==2 && certificates==0 && ccs==6 && tickets.size()==0,"legacy handshake and ticket totals match the expected openings");
         require(app.peerAuthentication().certificateAuthenticated==false,"saved server authentication is restored"); app.sendMarker(160,16);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==2 && app.errorCount==0 && !app.isResumed() && app.receivedMarkers==std::vector<int>{160} && app.peerAuthentication().certificateAuthenticated==false,"server resumes with saved client authentication"); app.sendMarker(161,16); }))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==3 && app.errorCount==0 && !app.isResumed() && app.receivedMarkers==std::vector<int>{160} && app.peerAuthentication().certificateAuthenticated==false,"server accepts application data without resumption"); app.sendMarker(161,16); }))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1));
 }
 %activity:

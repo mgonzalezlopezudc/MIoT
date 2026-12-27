@@ -18,12 +18,12 @@ return ProtocolTest("rfc9147_half_open_limit")
     .once(on("host1.app[1].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
     .once(on("host1.app[1].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1.1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 0 && app.acceptedEndpoints.size() <= 1, "half-open limit does not allocate a second full candidate");
+        require(app.establishedCount == 0 && app.acceptedEndpoints.size() <= 1, "at most one accepted endpoint before the third client");
     }))
     .once(on("host1.app[2].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(2))
     .once(on("host1.app[2].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1, "expired candidate releases capacity for a later peer"); }));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1, "a later peer establishes once"); }));
 }
 %activity:
 EV << "rfc9147_half_open_limit compiled\n";

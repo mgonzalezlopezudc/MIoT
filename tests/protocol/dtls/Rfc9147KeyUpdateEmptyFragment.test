@@ -1,9 +1,9 @@
 %description:
 
-DTLS production-path variant KeyUpdateEmptyFragment: explicit post-handshake malformed-input/closure requirement.
+Recover from an empty KeyUpdate fragment without acknowledging the damaged record.
 
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsFragmentTestUtils.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -11,18 +11,42 @@ using namespace inet::protocoltest::dtls;
 
 Define_ProtocolTestProgram()
 {
+static bool intact = false;
+static uint64_t damagedNumber, retryNumber;
 return establish("rfc9147_key_update_empty_fragment")
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.update(); }))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 24); }).within(1))
     .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return packetHandshake(p, 24); }).nth(1).mutate([](Packet *p) { replaceProtectedFragment(p, 1, 0, {}); }))
     .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return packetHandshake(p, 24); }).delay(0.4))
-    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h && h->getMessageType() == 24 && h->getFragmentLength() == 0; }).within(1))
-    .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return packetAckForEpoch(c.event.packet, 3); }).within(0.3)))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h && h->getMessageType() == 24 && h->getFragmentLength() == 0; }).assertEvent([](const MatchContext& c) {
+        auto record = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+        if (!record || record->getEpochBits() != 3) return false;
+        damagedNumber = record->getSequenceNumber();
+        return true;
+    }).within(1))
+    .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        return (!intact && packetAckForEpoch(c.event.packet, 3)) || acknowledgesRecord(c.event.packet->peekData(), 3, damagedNumber);
+    }).within(5)))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h && h->getMessageType() == 24 && h->getFragmentLength() == 1; }).within(2))
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(acknowledgement).within(1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 24); })
+        .assertEvent([](const MatchContext& c) {
+            auto record = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            if (!record || record->getEpochBits() != 3) return false;
+            retryNumber = record->getSequenceNumber();
+            intact = retryNumber != damagedNumber && findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getFragmentLength() == 1;
+            return intact;
+        }).within(1))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(acknowledgement)
+        .assertEvent([](const MatchContext& c) {
+            auto ack = findChunk<inet::dtls::DtlsAck>(c.event.packet);
+            if (!ack || ack->getEpochsArraySize() != ack->getSequenceNumbersArraySize()) return false;
+            for (size_t i = 0; i < ack->getEpochsArraySize(); ++i)
+                if (ack->getEpochs(i) == 3 && ack->getSequenceNumbers(i) == retryNumber) return true;
+            return false;
+        }).within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(90); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{90}, "empty update fragment does not transition epoch; complete retransmission progresses"); }));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{90}, "marker delivered after complete retransmission"); }));
 }
 %activity:
 EV << "rfc9147_key_update_empty_fragment compiled\n";

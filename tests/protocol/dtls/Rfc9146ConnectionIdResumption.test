@@ -28,19 +28,53 @@ auto wire=[](const MatchContext& c) {
     }
     return false;
 };
-auto clientWire=[wire](const MatchContext& c) { if (auto h=findChunk<inet::dtls::Dtls12CidHeader>(c.event.packet)) { std::vector<uint8_t> bytes; for (size_t i=0;i<h->getConnectionIdArraySize();++i) bytes.push_back(h->getConnectionId(i)); clientCids.insert(bytes); } return wire(c); };
-auto serverWire=[wire](const MatchContext& c) { if (auto h=findChunk<inet::dtls::Dtls12CidHeader>(c.event.packet)) { std::vector<uint8_t> bytes; for (size_t i=0;i<h->getConnectionIdArraySize();++i) bytes.push_back(h->getConnectionId(i)); serverCids.insert(bytes); } return wire(c); };
+static std::vector<uint8_t> clientId, serverId;
+static bool matched = true;
+
+auto identifier = [](const auto& hello) {
+    std::vector<uint8_t> cid;
+    for (size_t i = 0; i + 4 <= hello.getExtensionsArraySize();) {
+        unsigned type = (hello.getExtensions(i) << 8) | hello.getExtensions(i + 1);
+        unsigned length = (hello.getExtensions(i + 2) << 8) | hello.getExtensions(i + 3);
+        i += 4;
+        if (i + length > hello.getExtensionsArraySize()) break;
+        if (type == 54 && length > 1 && hello.getExtensions(i) + 1U == length) {
+            for (size_t j = 1; j < length; ++j) cid.push_back(hello.getExtensions(i + j));
+            break;
+        }
+        i += length;
+    }
+    return cid;
+};
+auto check = [](const MatchContext& c, auto& observed, const auto& expected) {
+    if (auto h = findChunk<inet::dtls::Dtls12CidHeader>(c.event.packet)) {
+        std::vector<uint8_t> bytes;
+        for (size_t i = 0; i < h->getConnectionIdArraySize(); ++i) bytes.push_back(h->getConnectionId(i));
+        matched &= !bytes.empty() && bytes == expected;
+        if (handshake(c, 20)) observed.insert(bytes);
+    }
+};
+auto clientWire = [=](const MatchContext& c) {
+    if (auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet)) clientId = identifier(*hello);
+    check(c, clientCids, serverId);
+    return wire(c);
+};
+auto serverWire = [=](const MatchContext& c) {
+    if (auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet)) serverId = identifier(*hello);
+    check(c, serverCids, clientId);
+    return wire(c);
+};
 return ProtocolTest("legacy_cid_resumption")
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(clientWire).within(5)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(serverWire).within(5)))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!app.isResumed(),"first handshake is full"); app.closePeer(); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!app.isResumed() && matched && clientCids.size() == 1 && serverCids.size() == 1,"first handshake uses both negotiated CIDs on Finished"); app.closePeer(); }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
-    .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { clientId.clear(); serverId.clear(); app.resumePeer(); }))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount==2 && app.errorCount==0 && app.isResumed() && app.maximumDatagramSize()==1154,"client has a resumed legacy handle");
-        require(clientCids.size()==2 && serverCids.size()==2,"both directions negotiate fresh static IDs on resumption");
+        require(matched && clientCids.size()==2 && serverCids.size()==2,"both directions negotiate fresh static IDs on resumption");
         require(done==1 && exchanges==1 && certificates==0 && ccs==4 && tickets.size()==2,"abbreviated exchange omits full-handshake messages and renews tickets");
         require(app.peerAuthentication().certificateAuthenticated==false,"saved server authentication is restored"); app.sendMarker(160,16);
     }))

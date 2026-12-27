@@ -17,12 +17,20 @@ return ProtocolTest("rfc9147_pending_queue_limit")
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
     .act(action().after(0.001).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         app.sendMarker(42, 32);
+    }))
+    .act(action().after(0.0001).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.sendErrorCount == 0, "the admitted send has no error");
         app.sendMarker(43, 1);
+    }))
+    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(0.001))
+    .act(action().after(0.0001).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.sendErrorCount == 1, "the one-byte overflow produced one error before the empty send");
         app.sendMarker(44, 0);
     }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(0.1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
+    .never(on("host2.app[0].driver").signal("packetSentToUpper").within(0.5))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
         require(app.receivedMarkers == std::vector<int>{42}, "exact pending-byte capacity admits the first send only");
     }).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.sendErrorCount == 2, "one-byte and empty sends each consume budget and report overflow"); }));

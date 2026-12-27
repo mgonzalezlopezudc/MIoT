@@ -8,12 +8,19 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static int dropped = 0;
 return establish12("legacy_migration_rebind_timeout")
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {  }))
-    .meanwhile(tap("tap").filterPacket([](const Packet *p) { return packetHeartbeat(p, 2); }).drop())
+    .meanwhile(tap("tap").filterPacket([](const Packet *p) {
+        if (!packetHeartbeat(p, 2)) return false;
+        auto udp = findChunk<UdpHeader>(p);
+        if (udp && (udp->getSrcPort() == 4438 || udp->getDestPort() == 4438)) ++dropped;
+        return true;
+    }).drop())
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.rebindPort(4438); app.sendMarker(28); }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1.2))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(dropped > 0, "a validation reply involving port 4438 reached the drop rule");
         require(app.migrationResults == std::vector<bool>{true} && app.errorCount == 1 && app.sendErrorCount == 1 && app.lastError == "DTLS path validation failed after local socket rebind" && app.confirmedPaths.empty(), "lost local socket cannot be restored after failed validation; held data is rejected once");
         app.rebindPort(4440); app.sendMarker(29);
     }))
