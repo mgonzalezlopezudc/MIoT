@@ -44,6 +44,23 @@ class SelectionTest(unittest.TestCase):
         self.assertEqual(select(self.root, "HEAD^", False),
                          {f"tests/{name}.test" for name in ("Smoke", "Added", "Changed", "New name", "Claim")})
 
+    def test_production_and_runtime_inputs(self):
+        all_files = {f"tests/{path.name}" for path in self.tests.glob("*.test")}
+        for name in ("src/miot/model.cc", "bin/miot", "Makefile", "setenv", ".nedfolders",
+                     "examples/topology.ned", "showcases/run.ini", "examples/resources.xml"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with self.subTest(name=name):
+                path.touch()
+                self.commit()
+                self.assertEqual(select(self.root, "HEAD^", False), all_files)
+                path.unlink()
+                self.commit()
+                self.assertEqual(select(self.root, "HEAD^", False), all_files)
+        (self.root / "examples/README.md").touch()
+        self.commit()
+        self.assertEqual(select(self.root, "HEAD^", False), {"tests/Smoke.test"})
+
     def test_shared_inputs_and_full_selection(self):
         all_files = {f"tests/{path.name}" for path in self.tests.glob("*.test")}
         self.assertEqual(select(self.root, None, True), all_files)

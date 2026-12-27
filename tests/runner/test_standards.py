@@ -43,8 +43,19 @@ class StandardsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not a supported"):
             self.validate([self.row])
 
+    def test_removing_one_of_two_direct_claims(self):
+        self.old = {"REQ-1": self.row | {"examples": "observed earlier"}}
+        for basis in ("No reason", "Retired observed because another test covers it.",
+                      "Retired earlier because "):
+            with self.subTest(basis=basis), self.assertRaisesRegex(ValueError, "lost direct example earlier"):
+                self.validate([self.row | {"basis": basis}])
+        self.validate([self.row | {"basis": "Still observed. Retired earlier because its input was invalid."}])
+
     def test_related_claim_remains_a_gap(self):
         gap = self.row | {"scope": "partial", "examples": " ", "evidence_sha256": ""}
+        with self.assertRaisesRegex(ValueError, "lost direct example observed"):
+            self.validate([gap])
+        gap["basis"] = "Retired observed because the probe checks only local state."
         self.validate([gap])
         text = matrix["render"]([gap], self.claims, self.old, [("01", 1, 1)])
         self.assertIn("0 of 1 catalog entries", text)

@@ -34,7 +34,8 @@ def select(root, base, full):
     try:
         # Keep both paths of a rename and include the PR's tested merge tree.
         changed = set(git(root, "diff", "--no-renames", "--name-only", "-z", base, "HEAD", "--",
-                          "tests").decode().split("\0"))
+                          "tests", "src", "bin", "Makefile", "setenv", ".nedfolders",
+                          "examples", "showcases").decode().split("\0"))
         if REGISTER in changed:
             before, after = claims(root, base), claims(root, "HEAD")
             for key in before.keys() | after.keys():
@@ -47,6 +48,10 @@ def select(root, base, full):
     # Includes, NED imports and runtime paths can cross suite boundaries.
     # An entire run avoids relying on an incomplete static dependency graph.
     for path in changed:
+        if path.startswith(("src/", "bin/")) or path in {"Makefile", "setenv", ".nedfolders"}:
+            return native
+        if path.startswith(("examples/", "showcases/")) and Path(path).suffix in {".ned", ".ini", ".xml"}:
+            return native
         if path in {"tests/run-test", "tests/build-protocol-lib", "tests/runner/check_runs.py"}:
             return native
         if path.startswith(("tests/serializer/tools/", "tests/protocol/")) and path.endswith(".py"):

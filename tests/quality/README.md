@@ -121,7 +121,13 @@ A model document naming a test is a lead until the assertion is verified.
    of each affected link, including unchanged claims in a revised file.
 3. Edit the register. Use space-separated IDs. If direct evidence no longer
    holds, remove that link, record any remaining lead under `related` and
-   change the scope and basis when the last example is lost. For a reviewed
+   change the scope when the last example is lost. For each direct link
+   removed since the latest historical row, include a sentence in the
+   reviewed `basis` of the form `Retired claim-id because reason.` Replace
+   the ID and reason with the specific evidence. For example, a probe
+   that measures only local time cannot prove alignment with a peer clock.
+   The reviewer checks the reason. The gate checks the ID and presence of
+   an explanation. Run it before archiving the new snapshot. For a reviewed
    direct link, record the digest printed by the checker. A gap uses an
    empty digest. The checker never writes approvals or evidence digests.
 4. Obtain an independent review of the final register and its claim. Run

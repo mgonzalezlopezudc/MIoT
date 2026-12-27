@@ -1,0 +1,8 @@
+fault,source,fixture,diagnostic,mode,original,mutant
+late IPv6 expiry,src/miot/linklayer/lowpan/LowpanIpv6.cc,tests/module/LowpanIpv6Errors.test,times[3] ==,release,pass,detected
+accept zero UDP checksum,src/miot/linklayer/lowpan/LowpanIpv6.cc,tests/module/LowpanIpv6Errors.test,deliveries ==,release,pass,detected
+duplicate local UDP delivery,src/miot/linklayer/lowpan/LowpanIpv6.cc,tests/module/LowpanIpv6Errors.test,deliveries ==,release,pass,detected
+wrong ICMPv6 pointer,src/miot/linklayer/lowpan/LowpanIcmpv6.cc,tests/module/LowpanIpv6Errors.test,e[47] == pointers[i],release,pass,detected
+wrong 6P conflict response,src/miot/linklayer/sixtisch/SixTop.cc,tests/unit/SixTischConcurrentRequest.test,"expected RC_RESET (3), got return code 8, SeqNum 2",release,pass,detected
+wrong MQTT 5 reason,src/miot/applications/mqtt/MqttPacketSerializer.cc,tests/protocol/mqtt/Mqtt5DisconnectFlags.test,"Unexpected stream at MqttTestNetwork.publisher.app[0], received 3 bytes, expected 3",release,pass,detected
+omit immediate ACK,src/miot/linklayer/ieee802154/Ieee802154StandardMac.cc,tests/protocol/ieee802154/Ieee802154ReceiveSecurity.test,indication.ackSent == expected.ack,release,pass,detected

@@ -60,6 +60,15 @@ def validate(register, claims, fingerprints, previous):
             raise ValueError(f"Duplicate or unknown claim in {key}: {linked}")
         if row["scope"] not in SCOPES or bool(direct) != (row["scope"] == "example"):
             raise ValueError(f"Inconsistent scope for {key}")
+        # A reviewed explanation must travel with the mapping. A valid
+        # digest for the remaining examples cannot explain a disappearing one.
+        if key in previous:
+            removed = set(previous[key]["examples"].split()) - set(direct)
+            for claim in sorted(removed):
+                marker = f"Retired {claim} because "
+                if not any(sentence.startswith(marker) and sentence[len(marker):].strip()
+                           for sentence in row["basis"].split(". ")):
+                    raise ValueError(f"{key} lost direct example {claim}. Explain with '{marker}...' in basis")
         digest = evidence(direct, claims, fingerprints)
         if row["evidence_sha256"] != digest:
             raise ValueError(f"Stale evidence for {key}. Review the links before recording {digest!r}")

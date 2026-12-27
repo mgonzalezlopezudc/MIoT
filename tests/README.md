@@ -52,7 +52,9 @@ examples and the [integration list](integration-tests.txt). On pull requests
 and pushes to main it adds new and changed native fixtures, including
 claim-only edits. A change to a recognized shared input, including a
 C++ helper, NED network or the runner, selects all native fixtures in
-both builds. A missing comparison revision also selects the full suite.
+both builds. The same applies to changes under `src/` or `bin/`, the
+root Makefile, `setenv`, `.nedfolders`, and NED, INI or XML files in
+examples and showcases. An invalid comparison revision selects the full suite.
 A manual run without a comparison uses the integration list by default.
 
 Every Monday at 03:37 UTC both builds run every tracked fixture.
@@ -60,7 +62,22 @@ Select **Run workflow** and enable **Run every native fixture in debug
 and release** to repeat this manually. The release job also checks that
 a deliberately false assertion fails, verifies the application gallery
 and runs the DTLS demonstrations. Full jobs add serialized DTLS records
-and challenge seven application measurements.
+and challenge seven application measurements. Full release jobs also
+alter probe expectations and rebuild seven production faults in a
+temporary copy. To run both sets of controls locally after sourcing
+`setenv` and building release, use
+
+```bash
+python3 tests/runner/check_mutations.py
+JOBS=4 python3 tests/runner/check_model_mutations.py
+```
+
+The production check first builds an unmodified library and runs every
+selected fixture. Each iteration edits one source, rebuilds and checks
+for a specific diagnostic before restoring the file. A passing mutant
+indicates a possible blind spot. A build failure or unrelated test
+error leaves the result inconclusive. The full log and the job summary
+identify the fault to investigate.
 
 To inspect the local selection for a proposed change, compare the
 committed tree against the relevant base revision.

@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [38 · Production faults and verification controls](black-box/38/README.md) | Four native fixtures, seven isolated faults and 25 Python tests | Each original passed and each fault triggered its expected diagnostic in release. |
 | [37 · Priority-one corrections](black-box/37/README.md) | 18 findings across 14 fixtures affecting 26 decisions | All passed in both builds and all 14 release controls rejected the altered expectation. |
 | [36 · Suite audit and qualification, 27 December 2026](black-box/36/README.md) | All 910 files and 1,319 claims, including the 374 files from the review 32 baseline | All 793 native fixtures passed both builds. [165 claims challenged](black-box/36/findings.csv). [546 of 597 decisions](black-box/36/coverage.csv) retain an unchallenged example. |
 | [35 · MQTT 5 malformed DISCONNECT, 27 December 2026](black-box/35/README.md) | 16 runs in each build | Both receiving roles now distinguish all 15 invalid flag values from the valid form. |

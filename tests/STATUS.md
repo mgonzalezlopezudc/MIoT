@@ -1,5 +1,8 @@
 # MIoT test status
 
+[Review 38](reports/black-box/38/README.md) records seven detected
+production faults and the controls for missing links and shared inputs.
+
 [Review 37](reports/black-box/37/README.md) resolves the 18 priority-one
 findings from qualification 36. All 14 revised fixtures passed in debug
 and release. The other 147 findings are tracked separately.
@@ -204,16 +207,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **547**. Files matching the [initial batch audit](quality/baseline.sha256) · **363**.
+Files with a [per-file review](quality/reviews.csv) · **548**. Files matching the [initial batch audit](quality/baseline.sha256) · **363**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 278 | 613 |
-| Regression | 547 | 706 |
+| Regression | 548 | 707 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **910** | **1319** |
+| **Total** | **911** | **1320** |
 
 ## Open claims
 
@@ -262,7 +265,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 37 | 21 | 15 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
-| [`tests/runner`](#testsrunner) | 10 | 0 | 10 | 0 | 0 | 0 |
+| [`tests/runner`](#testsrunner) | 11 | 0 | 11 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
@@ -1276,6 +1279,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [ProbeAssertions.h](runner/ProbeAssertions.h) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A release probe assertion evaluates its condition and throws on failure. |
 | [check_controls.py](runner/check_controls.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The application controls require rejection of five altered showcase measurements and two DTLS callback transcripts. |
+| [check_model_mutations.py](runner/check_model_mutations.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release mutation driver requires each selected original fixture to pass and each isolated source substitution to produce an expected fixture diagnostic. |
 | [check_mutations.py](runner/check_mutations.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release mutation job requires passing originals and targeted failures of seven temporary probe variants. |
 | [check_probe.py](runner/check_probe.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release control requires two assertion side effects and rejects a deliberately false assertion. |
 | [check_runs.py](runner/check_runs.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Explicit ranges and protocol verdicts require ordered, contiguous run starts and the expected completion count in each successful run. |
@@ -1283,7 +1287,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [test_quality.py](runner/test_quality.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | Discovery includes tracked and untracked tests and C++ helpers. |
 | [test_runs.py](runner/test_runs.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Synthetic protocol transcripts distinguish missing, repeated, out-of-order and conflicting results from complete runs. |
 | [test_selection.py](runner/test_selection.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The CI selection controls exercise a rename, deletion, additions, a claim edit and shared-input changes against temporary Git commits. |
-| [test_standards.py](runner/test_standards.py) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Synthetic mutations exercise the standards gate and distinguish a related claim from a direct example. |
+| [test_standards.py](runner/test_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Synthetic mutations exercise the standards gate and distinguish a related claim from a direct example. |
 
 ### `tests/serializer`
 
