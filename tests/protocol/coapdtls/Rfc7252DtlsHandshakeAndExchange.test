@@ -220,6 +220,13 @@ Define_ProtocolTestProgram()
             if (!threw)
                 throw cRuntimeError("Expected UDP client to reject coaps:// URI");
         }))
+        .once(on("host1.app[1].coap").signal("packetSentToLower").assertEvent([](const MatchContext& ctx) {
+            RawCoapMessage request;
+            return extractRawCoapFromAppEvent(ctx.event, request)
+                    && request.type == COAP_TYPE_NON && request.code == COAP_CODE_POST
+                    && getRawOptionStrings(request, COAP_OPT_URI_PATH) == std::vector<std::string>{"actuators", "led"}
+                    && request.payload == asciiBytes("on");
+        }).within(16.0))
         .once(on("host1.app[1].coap").signal("requestCompleted").within(16.0))
         .act(action().run<ExchangeTestCoapClient>("host1.app[1].coap", [](ExchangeTestCoapClient& cli) {
             if (cli.getCompletedResponses().size() != 1 || cli.getCompletedResponses()[0].code != COAP_CODE_CHANGED)

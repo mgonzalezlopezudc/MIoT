@@ -29,6 +29,8 @@ class CongestionTestClient : public CoapClient
     size_t failedBytes = 0;
     simtime_t expiry;
     int released = 0;
+    uint64_t q1 = 0, q2 = 0, fast = 0;
+    std::set<uint64_t> phaseOne;
     int queueSends = 0;
     uint16_t firstMid = 0;
     bool emptyAck = false;
@@ -87,6 +89,17 @@ class CongestionTestClient : public CoapClient
         CoapClient::sendCoapPacket(packet, destAddr, destPort);
     }
 
+    virtual void onRequestCompleted(uint64_t id, const CoapPeerEndpoint& peer,
+            const Ptr<const CoapHeader>& response, const std::vector<uint8_t>& payload) override {
+        if (fast != 0 && phaseOne.size() < 3) {
+            if (peer.address != L3AddressResolver().resolve("hostB") || !phaseOne.insert(id).second)
+                throw cRuntimeError("Unexpected peer or duplicate completion");
+            if (phaseOne.size() == 1 ? id != fast || peer.port != 5685 : (id != q1 && id != q2) || peer.port != 5684)
+                throw cRuntimeError("Expected fast before both queued-peer completions");
+        }
+        CoapClient::onRequestCompleted(id, peer, response, payload);
+    }
+
     virtual void onRequestFailed(uint64_t requestId, const char *reason, uint8_t coapCode) override {
         failureTime = simTime();
         CoapClient::onRequestFailed(requestId, reason, coapCode);
@@ -101,15 +114,19 @@ Define_ProtocolTest(coap_congestion_admission)
         // Phase 1 (t=1.0s): NSTART=1 to hostB:5684. Queue Req1(5684), Req2(5684), Req3(5685 responsive server).
         // Req1 sends immediately; Req2 stays at queue head; Req3 skips blocked queue head and completes immediately!
         .act(action().at(1.0).run<CongestionTestClient>("hostA.app[0]", [](CongestionTestClient& cli) {
-            if (cli.sendReq("hostB", 5684, true, "/q1") == 0)
+            if ((cli.q1 = cli.sendReq("hostB", 5684, true, "/q1")) == 0)
                 throw cRuntimeError("Req1 failed");
-            if (cli.sendReq("hostB", 5684, true, "/q2") == 0)
+            if ((cli.q2 = cli.sendReq("hostB", 5684, true, "/q2")) == 0)
                 throw cRuntimeError("Req2 failed");
-            if (cli.sendReq("hostB", 5685, true, "/fast") == 0)
+            if ((cli.fast = cli.sendReq("hostB", 5685, true, "/fast")) == 0)
                 throw cRuntimeError("Req3 failed");
         }))
         // Req3 completes cleanly from responsive server port 5685 WHILE Req2 stays queued behind Req1!
         .once(on("hostA.app[0]").signal("requestCompleted").within(1.0))
+        .act(action().run<CongestionTestClient>("hostA.app[0]", [](CongestionTestClient& cli) {
+            if (cli.phaseOne != std::set<uint64_t>{cli.fast})
+                throw cRuntimeError("Only /fast may complete before the Empty ACK");
+        }))
         // Now verify hostB.app[1] (5684) has received ONLY Req1 so far, and answer Req1 with Empty ACK only!
         .act(action().after(0.05).run<CoapTestPeer>("hostB.app[1]", [](CoapTestPeer& peer) {
             if (peer.getReceivedDatagrams().size() != 1)
@@ -148,6 +165,8 @@ Define_ProtocolTest(coap_congestion_admission)
         // Phase 2 (t=2.0s): Queue depth limit = 64 -> enqueue 1 in-flight + 64 queued + 1 overflow (capacityRejected).
         .meanwhile(exactlyTimes(1, on("hostA.app[0]").signal("capacityRejected").within(2.0)))
         .act(action().at(2.0).run<CongestionTestClient>("hostA.app[0]", [](CongestionTestClient& cli) {
+            if (cli.phaseOne.size() != 3 || cli.phaseOne != std::set<uint64_t>{cli.fast, cli.q1, cli.q2})
+                throw cRuntimeError("All three distinct requests must have completed");
             if (cli.sendReq("hostB", 5684, true, "/fill-0") == 0)
                 throw cRuntimeError("Expected active CON 0 to succeed");
             for (int i = 1; i <= 64; ++i) {

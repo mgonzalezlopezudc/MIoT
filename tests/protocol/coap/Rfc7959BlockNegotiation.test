@@ -58,6 +58,15 @@ Define_ProtocolTest(coap_block_negotiation)
                       return raw.code == 3 && raw.payload == std::vector<uint8_t>(64, 'N')
                               && b1v.size() == 1 && rawDecodeUint(b1v[0], b1) && b1 == 0x0AU; // NUM=0, M=1, SZX=2
                   }).within(0.5))
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+                  .assertEvent([](const MatchContext& ctx) {
+                      RawCoapMessage raw;
+                      if (!extractRawCoapFromAppEvent(ctx.event, raw) || raw.code != COAP_CODE_CONTINUE)
+                          return false;
+                      auto options = getRawOptionValues(raw, COAP_OPT_BLOCK1);
+                      uint32_t block = 0;
+                      return options.size() == 1 && rawDecodeUint(options.front(), block) && block == 0x09;
+                  }).within(0.5))
         .once(on("hostB.app[0]").signal("packetReceivedFromLower")
                   .assertEvent([](const MatchContext& ctx) {
                       RawCoapMessage raw;
@@ -95,7 +104,9 @@ Define_ProtocolTest(coap_block_negotiation)
                           return false;
                       uint32_t b2 = 0;
                       auto b2v = getRawOptionValues(raw, COAP_OPT_BLOCK2);
-                      return b2v.size() == 1 && rawDecodeUint(b2v[0], b2)
+                      auto paths = getRawOptionValues(raw, COAP_OPT_URI_PATH);
+                      return raw.code == COAP_CODE_GET && paths.size() == 1 && paths[0] == asciiBytes("negread")
+                              && b2v.size() == 1 && rawDecodeUint(b2v[0], b2)
                               && b2 == ((1U << 4U) | 0x01U); // Follow-up NUM=1, SZX=1
                   }).within(0.5))
         .once(on("hostA.app[0]").signal("requestCompleted").within(1.0))

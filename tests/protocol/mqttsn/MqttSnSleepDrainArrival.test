@@ -3,6 +3,11 @@ Distinct downlink messages queue asleep and during the awake drain; PINGRESP wai
 
 %includes:
 #include "ProtocolTest.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -12,6 +17,37 @@ using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnSleepDrainArrival");
+    auto publish = [](int byte) {
+        return [byte](const MatchContext& c) {
+            auto tag = c.event.packet->findTag<PacketProtocolTag>();
+            if (!tag || tag->getProtocol() != &mqtt::mqttProtocol) return false;
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            return p->getType() == mqtt::PUBLISH && p->getPayloadArraySize() == 1 && p->getPayload(0) == byte;
+        };
+    };
+    static bool finalAck = false;
+    auto pingResponse = [](const MatchContext& c) {
+        auto tag = c.event.packet->findTag<PacketProtocolTag>();
+        return tag && tag->getProtocol() == &mqttsn::mqttSnProtocol &&
+                c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == 23;
+    };
+    test.meanwhile(never(on("gateway.app[0]").signal("packetSentToLower").filterEvent([pingResponse](const MatchContext& c) {
+        return !finalAck && pingResponse(c);
+    }).within(3)));
+    test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent(publish(65)).within(1));
+    test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent(publish(66)).within(1));
+    test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        if (!c.event.packet->findTag<L3AddressInd>()) return false;
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return p->getType() == 22 && std::string(p->getClientIdentifier()) == "script";
+    }).within(1));
+    test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent(publish(67)).within(1));
+    test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        if (!c.event.packet->findTag<L3AddressInd>()) return false;
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return p->getType() == 13 && p->getMessageId() == 3 && p->getTopicId() == 29812;
+    }).assertEvent([](const MatchContext&) { finalAck = true; return true; }).within(1));
+    test.once(on("gateway.app[0]").signal("packetSentToLower").filterEvent(pingResponse).within(1));
     test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
     return test;
 }
@@ -26,7 +62,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='1' clientId='script'/><expect type='5'/><send type='18' flags='34' messageId='1' topicId='29812'/><expect type='19' messageId='1'/><send type='24' duration='3'/><expect type='24'/><wait timeout='800ms' forbidType='12'/><send type='22' clientId='script'/><expect type='12' topicId='29812' messageId='1' payload='41'/><send after='50ms' type='13' topicId='29812' messageId='1'/><expect type='12' messageId='2' payload='42'/><send after='50ms' type='13' topicId='29812' messageId='2'/><expect type='12' messageId='3' payload='43'/><send type='13' topicId='29812' messageId='3'/><expect type='23'/><send type='24'/><expect type='24'/></script>")
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='1' clientId='script'/><expect type='5'/><send type='18' flags='34' messageId='1' topicId='29812'/><expect type='19' messageId='1'/><send type='24' duration='3'/><expect type='24'/><wait timeout='800ms' forbidType='12'/><send type='22' clientId='script'/><expect type='12' topicId='29812' messageId='1' payload='41'/><send after='50ms' type='13' topicId='29812' messageId='1'/><expect type='12' messageId='2' payload='42'/><send after='50ms' type='13' topicId='29812' messageId='2'/><expect type='12' messageId='3' payload='43'/><send after='50ms' type='13' topicId='29812' messageId='3'/><expect type='23'/><send type='24'/><expect type='24'/></script>")
 *.sensor.app[0].remoteAddress = "gateway"
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"

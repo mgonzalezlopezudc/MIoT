@@ -1,6 +1,6 @@
 %description:
-A real received DATA frame and its ACK/IFS interrupt a pending slotted CCA.
-The provider must resume the same attempt on a later grid boundary.
+Check the first reported clear channel assessment after incoming DATA and
+ACK transmission. The probe observes the contention window and draw count.
 
 %extraargs: -r 0..1
 
@@ -47,7 +47,7 @@ class SlottedTooLongExercise : public cSimpleModule, public cListener, public II
     ModuleRefByPar<physicallayer::IIeee802154PhyServiceProvider> script;
     uint64_t nextId = 0, phyId = 0, dataId = 0, incomingId = 0;
     int syncs = 0, notices = 0, confirms = 0, dataStarts = 0, ackStarts = 0, incomingIndications = 0, draws = 0;
-    simtime_t anchor, firstClearAt;
+    simtime_t anchor, firstClearAt, ackEnd, indicatedAt;
     physicallayer::Ieee802154PhyChannel channel() const {
         return {physicallayer::Ieee802154PhyChannel::Phy::O_QPSK,physicallayer::Ieee802154PhyChannel::Band::MHZ_2450,20};
     }
@@ -114,6 +114,7 @@ class SlottedTooLongExercise : public cSimpleModule, public cListener, public II
         ASSERT(confirms == 1 && dataStarts == 1 && ackStarts == 1 && incomingIndications == 1 && draws == 1);
         ASSERT(firstClearAt > anchor + SimTime(3328,SIMTIME_US));
         auto firstCca = firstClearAt - SimTime(128,SIMTIME_US);
+        ASSERT(ackEnd <= firstCca && indicatedAt < firstClearAt);
         ASSERT((firstCca - anchor).raw() % SimTime(320,SIMTIME_US).raw() == 0);
         emit(registerSignal("verificationComplete"),1L);
     }
@@ -131,7 +132,7 @@ class SlottedTooLongExercise : public cSimpleModule, public cListener, public II
         }
         auto tx = check_and_cast<const physicallayer::ITransmission *>(object);
         auto frame = Ieee802154FrameCodec::decode(tx->getPacket()->peekDataAsBytes()->getBytes());
-        if (frame->getFrameType() == 2) ++ackStarts;
+        if (frame->getFrameType() == 2) { ++ackStarts; ackEnd = tx->getEndTime(); }
         else { ASSERT(frame->getFrameType() == 1); ++dataStarts; }
     }
     virtual void handleSetConfirm(uint64_t, const Ieee802154MacSetConfirm& c) override { Enter_Method("handleSetConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); }
@@ -143,7 +144,7 @@ class SlottedTooLongExercise : public cSimpleModule, public cListener, public II
     virtual void handleBeaconNotifyIndication(const Ieee802154PanDescriptor&) override { Enter_Method("handleBeaconNotifyIndication"); ++notices; }
     virtual void handleGetConfirm(uint64_t, const Ieee802154MacGetConfirm&) override { ASSERT(false); }
     virtual void handleResetConfirm(uint64_t, const Ieee802154MacResetConfirm&) override { ASSERT(false); }
-    virtual void handleDataIndication(Packet *packet, const Ieee802154MacDataIndication& indication) override { Enter_Method("handleDataIndication"); ASSERT(indication.ackSent); take(packet); delete packet; ++incomingIndications; }
+    virtual void handleDataIndication(Packet *packet, const Ieee802154MacDataIndication& indication) override { Enter_Method("handleDataIndication"); ASSERT(indication.ackSent); take(packet); delete packet; ++incomingIndications; indicatedAt = simTime(); }
     virtual void handlePromiscuousIndication(Packet *, const Ieee802154MacPromiscuousIndication&) override { ASSERT(false); }
     virtual void handleCommStatusIndication(Packet *, const Ieee802154MacCommStatusIndication&) override { ASSERT(false); }
     virtual void handlePollConfirm(uint64_t, const Ieee802154MacPollConfirm&) override { ASSERT(false); }

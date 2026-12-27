@@ -69,23 +69,32 @@ Define_ProtocolTestProgram()
             {0x10,0x0e,0,4,'M','Q','T','T',4,2,0,0,0,2,0xc0,0x80}}) {
         openTcp(test);
         test.meanwhile(never(on("publisher.app[0]").signal("packetReceivedFromLower").within(0.1)))
-            .act(action().run<MqttScriptedPeer>("publisher.app[0]",[bytes](auto& app) { app.sendBytes(app.socket(),bytes); }));
+            .act(action().run<MqttScriptedPeer>("publisher.app[0]",[bytes](auto& app) { app.received.clear(); app.sendBytes(app.socket(),bytes); }));
         finishConnection(test);
+        test.act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) {
+            if (!app.received.empty()) throw cRuntimeError("Unexpected decoded MQTT reply before closure");
+        }));
     }
     // A truncated CONNECT followed by EOF must not contaminate the next stream.
     openTcp(test);
     test.meanwhile(never(on("publisher.app[0]").signal("packetReceivedFromLower").within(0.1)))
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) { app.sendBytes(app.socket(),{0x10,0x0d,0,4}); app.socket().close(); }))
+        .act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) { app.received.clear(); app.sendBytes(app.socket(),{0x10,0x0d,0,4}); app.socket().close(); }))
         .once(on("publisher.app[0]").signal("socketClosed").within(1))
         .act(action().after(0.15).run<MqttScriptedPeer>("publisher.app[0]",[](auto&) {}));
+    test.act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) {
+            if (!app.received.empty()) throw cRuntimeError("Unexpected decoded MQTT reply before closure");
+        }));
     // These violations occur after an accepted connection.
     for (auto bytes : std::vector<std::vector<uint8_t>>{{0xc1,0},{0x36,0},{0x40,2,0,0},{0x82,2,0,1},
             {0x10,0x0d,0,4,'M','Q','T','T',4,2,0,0,0,1,'x'},
             {0x30,3,0,1,'+'},{0x82,8,0,1,0,3,'a','#','b',0}}) {
         openMqtt(test);
         test.meanwhile(never(on("publisher.app[0]").signal("packetReceivedFromLower").within(0.1)))
-            .act(action().run<MqttScriptedPeer>("publisher.app[0]",[bytes](auto& app) { app.sendBytes(app.socket(),bytes); }));
+            .act(action().run<MqttScriptedPeer>("publisher.app[0]",[bytes](auto& app) { app.received.clear(); app.sendBytes(app.socket(),bytes); }));
         finishConnection(test);
+        test.act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) {
+            if (!app.received.empty()) throw cRuntimeError("Unexpected decoded MQTT reply before closure");
+        }));
     }
     openMqtt(test);
     struct TopicCase { std::string filter; std::string topic; bool matches; };

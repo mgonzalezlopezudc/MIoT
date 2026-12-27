@@ -1,5 +1,9 @@
 # MIoT test status
 
+[Review 44](reports/black-box/44/README.md) records the final 19 corrections.
+The [resolution table](reports/black-box/44/resolution.csv) links all 165
+findings from qualification 36 to their follow-up reviews.
+
 [Review 43](reports/black-box/43/README.md) covers 45 DTLS findings.
 All 45 fixtures passed both builds, leaving 19 priority-four findings.
 
@@ -224,7 +228,7 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **648**. Files matching the [initial batch audit](quality/baseline.sha256) · **264**.
+Files with a [per-file review](quality/reviews.csv) · **662**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
@@ -657,7 +661,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [CoapBlock1ElectiveOptions.test](protocol/coap/CoapBlock1ElectiveOptions.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | In the tested two-block PUT, a Size1 estimate of 60 bytes on block zero does not prevent the server from accepting the final Block1 request and storing the actual 42-byte body. |
 | [CoapChecks.h](protocol/coap/CoapChecks.h) | Baseline | Regression | 0 | 1 | 0 | The scripted peer can encode option extensions independently and reject malformed wire envelopes. |
 | [CoapLifecycle.test](protocol/coap/CoapLifecycle.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Stopping records four aborts after four submissions, rejects a GET and an Observe subscription while down, and permits a fresh GET after restart. |
-| [CoapStatistics.test](protocol/coap/CoapStatistics.test) | Baseline | Regression | 0 | 1 | 0 | Multiblock transfers, cache hits, retries and stop produce balanced logical request statistics. |
+| [CoapStatistics.test](protocol/coap/CoapStatistics.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Multiblock transfers, cache hits, retries and stop produce balanced logical request statistics. |
 | [CoapTestPeer.cc](protocol/coap/CoapTestPeer.cc) | Baseline | Regression | 0 | 1 | 0 | The peer records received application bytes separately from outbound send signals. |
 | [CoapTestPeer.h](protocol/coap/CoapTestPeer.h) | Baseline | Regression | 0 | 1 | 0 | Fixtures can compare source, port, time and raw body or schedule malformed traffic. |
 | [Lwm2mPeers.test](protocol/coap/Lwm2mPeers.test) | gpt-6.2-sol | Mixed | 6 | 2 | 0 | The UDP client registers by POST to /rd with version 1.2, lifetime, binding and object links. |
@@ -678,14 +682,14 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc7641ObserveCancellation.test](protocol/coap/Rfc7641ObserveCancellation.test) | gpt-6.2-sol | Supported | 3 | 0 | 0 | The explicit deregistration example receives 2.05 without Observe and leaves the server observer list empty. The reset example also leaves the list empty. Deletion and an incompatible format change yield 4.04 and 4.06 without Observe, respectively. |
 | [Rfc7641ObserveFreshness.test](protocol/coap/Rfc7641ObserveFreshness.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In all three configured runs, the server receives a refresh GET with the registration token and identical non-ETag options. The next client send after the initial response falls in the configured post-expiry window. |
 | [Rfc7641ObserveNotifications.test](protocol/coap/Rfc7641ObserveNotifications.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The observed confirmable notification retry preserves the dropped notification’s message ID, token, body and ETag while advancing the Observe value in this non-wrapping example. |
-| [Rfc7641ObserveRegistration.test](protocol/coap/Rfc7641ObserveRegistration.test) | Baseline | Regression | 0 | 1 | 0 | Consumers share a server relation and fresh values are available synchronously. |
+| [Rfc7641ObserveRegistration.test](protocol/coap/Rfc7641ObserveRegistration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Consumers share a server relation and fresh values are available synchronously. |
 | [Rfc7641ObserveReordering.test](protocol/coap/Rfc7641ObserveReordering.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The client acknowledges the six confirmable notifications carrying the observation token and delivers only the scripted sequence that is fresh under the Observe ordering rule. |
 | [Rfc7959Block1Upload.test](protocol/coap/Rfc7959Block1Upload.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | In the 160-byte firmware PUT case, the first observed reply is a provisional Block1 response, a GET started after that reply reads the old firmware, and a GET started after both requests complete reads the full update. |
 | [Rfc7959Block2Download.test](protocol/coap/Rfc7959Block2Download.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | In the configured 64-byte Block2 GET for /large, three matched 2.05 Content responses carry 64, 64 and 32 bytes, with M set on the first two and clear on the last. The client exposes one completed 160-byte body at the checkpoint. |
 | [Rfc7959BlockErrorsAndGc.test](protocol/coap/Rfc7959BlockErrorsAndGc.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | For the configured 128-byte limit, two sequential Block1 PUTs without request Size1 exercise the permitted 4.13 rejection of an oversized transfer and the recommended response Size1 giving the maximum acceptable size. |
 | [Rfc7959BlockNegotiation.test](protocol/coap/Rfc7959BlockNegotiation.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | After a 64-byte first PUT block the client switches to 32 bytes and sends block number two. |
 | [Rfc7959ObserveBlock2.test](protocol/coap/Rfc7959ObserveBlock2.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured 64-byte Block2 observation, the client delivers the initial patterned 150-byte representation and omits the Observe option on its two Block2 continuation requests. |
-| [Rfc7959ObserveVersionChange.test](protocol/coap/Rfc7959ObserveVersionChange.test) | Baseline | Regression | 0 | 1 | 0 | New versions replace delayed or inconsistent partial representations. |
+| [Rfc7959ObserveVersionChange.test](protocol/coap/Rfc7959ObserveVersionChange.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | New versions replace delayed or inconsistent partial representations. |
 | [Rfc9175RequestTag.test](protocol/coap/Rfc9175RequestTag.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For two interleaved tagged Block1 PUTs to the same resource from one endpoint, the server stores both bodies separately and omits Request-Tag from the checked responses. |
 
 ### `tests/protocol/coap/ned`
@@ -702,7 +706,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [CoapDtlsLifecycle.test](protocol/coapdtls/CoapDtlsLifecycle.test) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Stopping during delayed setup and stopping after Observe registration produce different client callbacks and outbound signals. |
-| [CoapDtlsStatistics.test](protocol/coapdtls/CoapDtlsStatistics.test) | Baseline | Regression | 0 | 1 | 0 | The protected cache hit avoids transport traffic and termination balances the application counters. |
+| [CoapDtlsStatistics.test](protocol/coapdtls/CoapDtlsStatistics.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protected cache hit avoids transport traffic and termination balances the application counters. |
 | [CoapDtlsTestApp.ned](protocol/coapdtls/CoapDtlsTestApp.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | CoapDtlsTestApp declares a peer referencing the sibling DTLS submodule and external socket gates connected to DTLS. |
 | [CoapDtlsTestPeer.cc](protocol/coapdtls/CoapDtlsTestPeer.cc) | Baseline | Regression | 0 | 1 | 0 | The peer separates delivered application bytes by association and records establishment, closure and errors. |
 | [CoapDtlsTestPeer.h](protocol/coapdtls/CoapDtlsTestPeer.h) | Baseline | Regression | 0 | 1 | 0 | The peer exposes established-session data and callback histories to the fixtures. |
@@ -1114,13 +1118,13 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154EnhancedBeacon.test](protocol/ieee802154/Ieee802154EnhancedBeacon.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The response observed in the tested enhanced active scan is a version-2 Beacon addressed to the extended-address requester, with Destination PAN ID 0x1234 and no Source PAN ID. The tested on-demand Enhanced Beacons set the IE Present flag and follow the requested sequence suppression setting. |
 | [Ieee802154EnhancedData.test](protocol/ieee802154/Ieee802154EnhancedData.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the selected version-2 DATA exchanges, the receiver observes the requested sequence suppression and delivers the two requested 0x5A payload octets. The selected MLME payload IE decodes as one short and one long vendor-specific nested IE with their original content. |
 | [Ieee802154EnhancedFrameGate.test](protocol/ieee802154/Ieee802154EnhancedFrameGate.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The receiver observes mutated version 2 frames without transmitting or delivering DATA during the monitored interval. |
-| [Ieee802154EnhancedSuperframe.test](protocol/ieee802154/Ieee802154EnhancedSuperframe.test) | Baseline | Regression | 0 | 1 | 0 | Periodic operation supports a contention transfer and subsequent guaranteed transfers in both directions. |
+| [Ieee802154EnhancedSuperframe.test](protocol/ieee802154/Ieee802154EnhancedSuperframe.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Periodic operation supports a contention transfer and subsequent guaranteed transfers in both directions. |
 | [Ieee802154GtsAllocation.test](protocol/ieee802154/Ieee802154GtsAllocation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The device confirms NO_DATA at the four-beacon-interval deadline when its allocation descriptor is withheld after the request acknowledgment. |
 | [Ieee802154GtsData.test](protocol/ieee802154/Ieee802154GtsData.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested device transmit GTS, the enhanced acknowledged exchange is sent in the current grant at the tested fit boundary and one simulation tick earlier, and is deferred one tick past the boundary. In the tested direct GTS exchanges with ACK reception suppressed, retries keep the original DATA sequence number. |
 | [Ieee802154GtsDeallocation.test](protocol/ieee802154/Ieee802154GtsDeallocation.test) | gpt-6.2-sol | Mixed | 3 | 1 | 0 | After two devices associate and begin tracking, the PAN coordinator allocates their three two-slot GTSs and advertises contiguous grants at the end of the superframe. |
 | [Ieee802154GtsExpiry.test](protocol/ieee802154/Ieee802154GtsExpiry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the idle device-transmit GTS cases at beacon orders 0, 8 and 9, the coordinator reports removal at the end of the final GTS opportunity in the respective 512-, 2- and 2-superframe inactivity intervals. |
 | [Ieee802154Indirect.test](protocol/ieee802154/Ieee802154Indirect.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | After an indirect DATA acknowledgment is lost the coordinator waits for another Data Request from the same device before sending that DATA again with DSN 7. |
-| [Ieee802154InterframeSpacing.test](protocol/ieee802154/Ieee802154InterframeSpacing.test) | Baseline | Regression | 0 | 1 | 0 | The 18-to-19-byte transition changes the required spacing between consecutive deliveries. |
+| [Ieee802154InterframeSpacing.test](protocol/ieee802154/Ieee802154InterframeSpacing.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Sender MAC handoff intervals follow the short and long spacing expectations for 18- and 19-octet DATA frames. |
 | [Ieee802154Lifecycle.test](protocol/ieee802154/Ieee802154Lifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Cancellation, reset, stop or crash retire the first request before a successful replacement. |
 | [Ieee802154Orphan.test](protocol/ieee802154/Ieee802154Orphan.test) | Baseline | Regression | 0 | 1 | 0 | A recovered device adopts the replacement PAN and channel and exchanges DATA. |
 | [Ieee802154PanConflict.test](protocol/ieee802154/Ieee802154PanConflict.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After association, the foreign same-PAN coordinator beacon triggers one conflict command requesting acknowledgment and one conflict indication per role in the baseline. With matching ACK delivery suppressed, the device sends two retries with the original DSN and issues no conflict indication. |
@@ -1133,15 +1137,15 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154SlottedAccess.test](protocol/ieee802154/Ieee802154SlottedAccess.test) | Baseline | Regression | 0 | 1 | 0 | Two or five synchronized children settle their requests and transmit on the configured grid. |
 | [Ieee802154SlottedBusy.test](protocol/ieee802154/Ieee802154SlottedBusy.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the fixture’s first- and second-CCA busy scenarios, the reported backoff count advances from zero to one and the contention window is reported at two after the busy assessment. |
 | [Ieee802154SlottedClock.test](protocol/ieee802154/Ieee802154SlottedClock.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In the tested drifting-clock scenarios, each observed child DATA start falls on its beacon-reception-relative backoff grid, and its end leaves room for the fixture's interframe spacing before the projected CAP end. |
-| [Ieee802154SlottedFit.test](protocol/ieee802154/Ieee802154SlottedFit.test) | Baseline | Regression | 0 | 1 | 0 | Completion plus long interframe spacing fits exactly at the boundary but fails one tick later. |
-| [Ieee802154SlottedIfs.test](protocol/ieee802154/Ieee802154SlottedIfs.test) | Baseline | Regression | 0 | 1 | 0 | Receiving DATA and sending its ACK postpone the pending assessment without a new draw. |
+| [Ieee802154SlottedFit.test](protocol/ieee802154/Ieee802154SlottedFit.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An ACK completing exactly at the configured deadline succeeds and one completing a tick later does not. |
+| [Ieee802154SlottedIfs.test](protocol/ieee802154/Ieee802154SlottedIfs.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After DATA reception and an ACK, the first clear transition occurs on a later assessment grid without a second draw. |
 | [Ieee802154SlottedLateAck.test](protocol/ieee802154/Ieee802154SlottedLateAck.test) | Baseline | Regression | 0 | 1 | 0 | The sender accepts a later grid-aligned ACK and one ending at the guarded deadline, but rejects a one-tick overrun. |
 | [Ieee802154SlottedLifecycle.test](protocol/ieee802154/Ieee802154SlottedLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Reset or stop prevents the interrupted request from transmitting across later beacons. |
 | [Ieee802154SlottedManagement.test](protocol/ieee802154/Ieee802154SlottedManagement.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The ordinary run reaches two device cycles and the reserved run checks DATA inside the advertised slots. |
 | [Ieee802154SlottedManagementBoundary.test](protocol/ieee802154/Ieee802154SlottedManagementBoundary.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For the configured PAN coordinator, a single timed receive request produces a receiver-off indication at the predicted end in the clocked cases. A request ending exactly at the beacon interval returns ON_TIME_TOO_LONG, and a late request with deferral disabled returns PAST_TIME. |
 | [Ieee802154SlottedPriority.test](protocol/ieee802154/Ieee802154SlottedPriority.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The coordinator starts its next beacon on schedule in the tested late-DATA and missing-ACK cases. |
 | [Ieee802154SlottedRetry.test](protocol/ieee802154/Ieee802154SlottedRetry.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For the fixture’s direct acknowledgment-requested transfer with macMaxFrameRetries=2, dropping the first ACK causes one retry and SUCCESS, while dropping all ACKs causes two retries and NO_ACK. Each retry retains the initial DSN. |
-| [Ieee802154SlottedSearch.test](protocol/ieee802154/Ieee802154SlottedSearch.test) | Baseline | Regression | 0 | 1 | 0 | Unsent work can fall back to unslotted access after loss while a transmitted attempt waits for cancellation or resumed beacons. |
+| [Ieee802154SlottedSearch.test](protocol/ieee802154/Ieee802154SlottedSearch.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Unsent work can fall back to unslotted access after loss while a transmitted attempt waits for cancellation or resumed beacons. |
 | [Ieee802154SlottedTooLong.test](protocol/ieee802154/Ieee802154SlottedTooLong.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the final-slot-15 case, the late acknowledgment-requesting submission does not start transmission in the current CAP. |
 | [Ieee802154UnslottedAccess.test](protocol/ieee802154/Ieee802154UnslottedAccess.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For the direct request with macMinBe and macMaxCsmaBackoffs both zero, the idle setting yields a DATA send and SUCCESS, and the busy setting yields CHANNEL_ACCESS_FAILURE with no lower send in the monitored window. |
 
@@ -1163,7 +1167,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Mqtt5DisconnectFlags.test](protocol/mqtt/Mqtt5DisconnectFlags.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The active MQTT 5 broker distinguishes all fifteen nonzero DISCONNECT flag combinations from flags zero and for each invalid form the probe receives a Malformed Packet DISCONNECT and observes a peer TCP close without a socket failure. |
 | [Mqtt5Stream.test](protocol/mqtt/Mqtt5Stream.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The broker returns mixed per-filter results in request order for three level 5 packets in one scripted send. |
 | [MqttAuthentication.test](protocol/mqtt/MqttAuthentication.test) | Baseline | Regression | 0 | 1 | 0 | A present empty password admits alice while the wrong password is refused. |
-| [MqttBoundaryCases.test](protocol/mqtt/MqttBoundaryCases.test) | Baseline | Regression | 0 | 1 | 0 | The broker distinguishes admission failures, wildcard matches and overlapping filters. |
+| [MqttBoundaryCases.test](protocol/mqtt/MqttBoundaryCases.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The broker distinguishes admission failures, wildcard matches and overlapping filters. |
 | [MqttBrokerLiveness.test](protocol/mqtt/MqttBrokerLiveness.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured 2 s Keep Alive cases, one peer observes closure about 3 s after CONNACK despite sending an incomplete PUBLISH. The other observes closure about 3 s after the PINGRESP it receives in response to a complete PINGREQ. |
 | [MqttBrokerPersistence.test](protocol/mqtt/MqttBrokerPersistence.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Graceful shutdown produces one live Will during the initial window. After restart the same source ID reconnects without a prior session and the observer receives two retained copies each of the value and Will. |
 | [MqttBrokerRecovery.test](protocol/mqtt/MqttBrokerRecovery.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The broker resends an unacknowledged QoS 1 PUBLISH and, on a separate persistent reconnect, an unacknowledged QoS 2 PUBREL with their original subscriber-side identifiers. |
@@ -1223,9 +1227,9 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnGatewayQosZeroCongestion.test](protocol/mqttsn/MqttSnGatewayQosZeroCongestion.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The gateway uses message identifier zero for both QoS 0 publications to the subscribed client. |
 | [MqttSnGatewayQosZeroNamespace.test](protocol/mqttsn/MqttSnGatewayQosZeroNamespace.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After a QoS 0 invalid-topic PUBACK for predefined ID 1, the gateway forwards the next publication for registered normal ID 1 without a new REGISTER in this script. |
 | [MqttSnGatewayQosZeroRepair.test](protocol/mqttsn/MqttSnGatewayQosZeroRepair.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After the invalid-topic response the gateway registers the same normal topic with a different ID before the next QoS 0 downlink. |
-| [MqttSnGatewayRediscovery.test](protocol/mqttsn/MqttSnGatewayRediscovery.test) | Baseline | Regression | 0 | 1 | 0 | A previously exhausted gateway can be selected again. |
-| [MqttSnIpv6.test](protocol/mqttsn/MqttSnIpv6.test) | Baseline | Regression | 0 | 1 | 0 | The configured QoS 1 IPv6 sensor path carries both binary values. |
-| [MqttSnIpv6Qos0.test](protocol/mqttsn/MqttSnIpv6Qos0.test) | Baseline | Regression | 0 | 1 | 0 | The configured QoS 0 IPv6 sensor path carries both binary values. |
+| [MqttSnGatewayRediscovery.test](protocol/mqttsn/MqttSnGatewayRediscovery.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The same gateway accepts a later CONNECT after retry exhaustion and another after disconnect. |
+| [MqttSnIpv6.test](protocol/mqttsn/MqttSnIpv6.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The configured QoS 1 IPv6 sensor path carries both binary values. |
+| [MqttSnIpv6Qos0.test](protocol/mqttsn/MqttSnIpv6Qos0.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The configured QoS 0 IPv6 sensor path carries both binary values. |
 | [MqttSnKeepAlive.test](protocol/mqttsn/MqttSnKeepAlive.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | The client retries an unanswered PINGREQ after the configured 100 ms and stops those retries after receiving PINGRESP. |
 | [MqttSnKeepAlive60.test](protocol/mqttsn/MqttSnKeepAlive60.test) | Baseline | Regression | 0 | 1 | 0 | A silent 60-second session expires near 90 seconds. |
 | [MqttSnKeepAlive61.test](protocol/mqttsn/MqttSnKeepAlive61.test) | Baseline | Regression | 0 | 1 | 0 | A silent 61-second session expires near 67.1 seconds. |
@@ -1256,7 +1260,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnSleepAckRetry.test](protocol/mqttsn/MqttSnSleepAckRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A publication buffered during sleep survives a repeated sleep request and reaches the scripted client once before PINGRESP. |
 | [MqttSnSleepChangeDuration.test](protocol/mqttsn/MqttSnSleepChangeDuration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A client can extend its sleep, poll after the prior interval and then disconnect normally or expire after renewed supervision. |
 | [MqttSnSleepClientActive.test](protocol/mqttsn/MqttSnSleepClientActive.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The sleeping client uses CONNECT to return to active publishing before its original sleep duration elapses. |
-| [MqttSnSleepDrainArrival.test](protocol/mqttsn/MqttSnSleepDrainArrival.test) | Baseline | Regression | 0 | 1 | 0 | The gateway drains data arriving both before and during a poll. |
+| [MqttSnSleepDrainArrival.test](protocol/mqttsn/MqttSnSleepDrainArrival.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The gateway drains data arriving both before and during a poll. |
 | [MqttSnSleepLatePubrec.test](protocol/mqttsn/MqttSnSleepLatePubrec.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this exchange, the peer observes PUBREL only after polling the sleeping session with its ClientId. |
 | [MqttSnSleepPendingPubrel.test](protocol/mqttsn/MqttSnSleepPendingPubrel.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested QoS 2 exchange, the sleeping peer receives no PUBREL during the 400 ms after sleep acknowledgement and receives PUBREL with the original message ID after its poll, before PINGRESP. |
 | [MqttSnSleepWill.test](protocol/mqttsn/MqttSnSleepWill.test) | Baseline | Regression | 0 | 1 | 0 | Sleep defers the Will beyond active supervision. |

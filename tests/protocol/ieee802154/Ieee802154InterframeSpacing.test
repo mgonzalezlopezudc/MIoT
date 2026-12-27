@@ -1,7 +1,7 @@
 %description:
 Exercise the 18-octet SIFS/LIFS boundary on actual short-address frames, with
 unacknowledged/acknowledged requests and broadcast AR suppression. Two MSDUs are
-submitted through ordinary callback reentry. Verify readiness overlaps IFS.
+submitted through ordinary callback reentry. Measure aggregate sender MAC handoff timing.
 
 %extraargs: -r 0..15
 
@@ -19,10 +19,13 @@ Define_ProtocolTestProgram()
     double duration = (17 + payload) * 32e-6;
     double spacing = payload == 7 ? 192e-6 : 640e-6;
     double delta = duration + spacing + 320e-6 + (ack ? 544e-6 : 0);
+    auto checkLength = [payload](const MatchContext& c) { return c.event.packet->getByteLength() == 11 + payload; };
     return ProtocolTest("ieee802154_ifs")
-        .once(on("host[0].nic.mac").signal("packetSentToLower").filterPacket("Ieee802154Frame.frameType == 1 && Ieee802154Frame.dsn == 1").within(0.002))
-        .once(on("host[0].nic.mac").signal("packetSentToLower").filterPacket("Ieee802154Frame.frameType == 1 && Ieee802154Frame.dsn == 2")
-              .describe("second DATA starts after size-dependent IFS, CCA and TX readiness").notBefore(delta).within(delta + 0.000002))
+        .meanwhile(exactlyTimes(2, on("host[0].nic.mac").signal("packetSentToLower")
+              .filterPacket("Ieee802154Frame.frameType == 1").within(0.01)))
+        .once(on("host[0].nic.mac").signal("packetSentToLower").filterPacket("Ieee802154Frame.frameType == 1 && Ieee802154Frame.dsn == 1").assertEvent(checkLength).within(0.002))
+        .once(on("host[0].nic.mac").signal("packetSentToLower").filterPacket("Ieee802154Frame.frameType == 1 && Ieee802154Frame.dsn == 2").assertEvent(checkLength)
+              .describe("second DATA handoff meets the aggregate timing window").notBefore(delta).within(delta + 0.000002))
         .unordered({on("host[0].app").signal("allDone").filterValue(2).within(0.003),
                     on("host[1].app").signal("allReceived").filterValue(2).within(0.003)});
 }

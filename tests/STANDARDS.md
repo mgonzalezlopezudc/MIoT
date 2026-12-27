@@ -76,6 +76,7 @@ The running total uses the last available row for each requirement through that 
 | [37](reports/black-box/37/requirements.csv) | 572 | 597 |
 | [39](reports/black-box/39/requirements.csv) | 572 | 597 |
 | [41](reports/black-box/41/requirements.csv) | 572 | 597 |
+| [44](reports/black-box/44/requirements.csv) | 572 | 597 |
 | Current | 572 | 597 |
 
 **Gained since the last snapshot** — none.
@@ -604,7 +605,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC7959-B2-1 | 2.4, 4 | Sequential Block2 download | [radio-076](../tests/protocol/coap/Rfc7959Block2Download.test), [radio-077](../tests/protocol/coap/Rfc7959Block2Download.test) |
 | RFC7959-COMB-1 | 2.7, 3.3 | Block1 request with Block2 response | [gk-G-combined](../tests/protocol/coap/Rfc7959BlockNegotiation.test) |
 | RFC7959-ERR-1 | 2.4, 2.5, 2.9 | Incomplete and excessive uploads | [radio-079](../tests/protocol/coap/Rfc7959BlockErrorsAndGc.test) |
-| RFC7959-NEG-1 | 2.2, 2.5 | Block size reduction and byte offsets | [gk-G-offset](../tests/protocol/coap/Rfc7959BlockNegotiation.test) |
+| RFC7959-NEG-1 | 2.2, 2.3, 2.5 and 3.2 Figure 9 | Block size reduction and byte offsets | [gk-G-offset](../tests/protocol/coap/Rfc7959BlockNegotiation.test) |
 | RFC7959-OBS-1 | 2.6, 3.4 | Observation of a blockwise resource | [radio-081](../tests/protocol/coap/Rfc7959ObserveBlock2.test) |
 | RFC7959-OPT-1 | 2.2 | Encoding NUM, M and SZX | [radio-075](../tests/protocol/coap/Rfc7959Block1Upload.test), [radio-076](../tests/protocol/coap/Rfc7959Block2Download.test), [radio-077](../tests/protocol/coap/Rfc7959Block2Download.test) |
 

@@ -1,6 +1,7 @@
 %description:
 A scripted real PHY peer injects an ACK whose physical completion plus IFS is
-one tick before, exactly at, or one tick after the actual CAP end.
+one tick before, exactly at, or one tick after the actual CAP end. The ACK
+deadline is fixed relative to that end. This does not isolate CAP admission.
 
 %extraargs: -r 0..5
 

@@ -19,6 +19,20 @@ Define_ProtocolTestProgram() {
     test.meanwhile(exactlyTimes(5, on("sensor.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::CONNECT;
     }).within(2.5)));
+    auto sent = [](int type) {
+        return on("sensor.app[0]").signal("packetSentToLower").filterEvent([type](const MatchContext& c) {
+            return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == type;
+        }).within(1);
+    };
+    for (int i = 0; i < 3; ++i) test.once(sent(4));
+    for (int i = 0; i < 2; ++i) {
+        test.once(sent(1));
+        test.once(on("sensor.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            return p->getType() == 2 && p->getGatewayId() == 1;
+        }).within(1));
+        test.once(sent(4));
+    }
     test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(2.5));
     return test;
 }

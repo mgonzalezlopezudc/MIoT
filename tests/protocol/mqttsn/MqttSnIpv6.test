@@ -47,8 +47,30 @@ Define_ProtocolTestProgram() {
         .once(on("sensor.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
             return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::CONNACK;
         }).assertEvent([](const MatchContext& c) { return c.event.packet->getTag<L3AddressInd>()->getSrcAddress().getType() == L3Address::IPv6; }).within(1))
+        .once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            auto ip = c.event.packet->findTag<L3AddressInd>();
+            return ip &&
+                    c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::PUBLISH;
+        }).assertEvent([](const MatchContext& c) {
+            auto packet = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            auto ip = c.event.packet->getTag<L3AddressInd>();
+            return ip->getSrcAddress().getType() == L3Address::IPv6 && ip->getDestAddress().getType() == L3Address::IPv6
+                    && (packet->getFlags() & 0x60) == 32 && packet->getPayloadArraySize() == 3
+                    && packet->getPayload(0) == 0 && packet->getPayload(1) == 255 && packet->getPayload(2) == 65;
+        }).within(1))
         .once(on("observer.app[0]").signal("packetSentToUpper").assertEvent([](const MatchContext& c) {
             return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0,255,65});
+        }).within(1))
+        .once(on("sensor.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            auto ip = c.event.packet->findTag<L3AddressInd>();
+            return ip &&
+                    c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::PUBLISH;
+        }).assertEvent([](const MatchContext& c) {
+            auto packet = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            auto ip = c.event.packet->getTag<L3AddressInd>();
+            return ip->getSrcAddress().getType() == L3Address::IPv6 && ip->getDestAddress().getType() == L3Address::IPv6
+                    && (packet->getFlags() & 0x60) == 32 && packet->getPayloadArraySize() == 3
+                    && packet->getPayload(0) == 66 && packet->getPayload(1) == 0 && packet->getPayload(2) == 255;
         }).within(1))
         .once(on("sensor.app[0]").signal("packetSentToUpper").assertEvent([](const MatchContext& c) {
             return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({66,0,255});

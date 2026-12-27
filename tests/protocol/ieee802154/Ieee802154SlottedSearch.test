@@ -45,6 +45,8 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
     ModuleRefByPar<IIeee802154ManagementServiceProvider> coordinatorManagement;
     ModuleRefByPar<IIeee802154ManagementServiceProvider> childManagement;
     uint64_t nextId = 0, dataId = 0;
+    bool restarting = false;
+    std::optional<simtime_t> restartedBeaconEnd;
     int scenario = 0, starts = 0, syncs = 0, losses = 0, confirms = 0, indications = 0, slottedDraws = 0, unslottedDraws = 0, transmissions = 0;
     simtime_t txStart;
     simtime_t rxReady, unslottedActivation;
@@ -99,6 +101,7 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
             ASSERT(confirms == 1 && indications == 1 && transmissions == 1 && slottedDraws == 0 && unslottedDraws == 1);
             ASSERT(dataDsns.size() == 1 && dataDsns[0] == 7);
             ASSERT(unslottedActivation >= syncLossAt + SimTime(30720,SIMTIME_US));
+                ASSERT(txStart >= unslottedActivation);
             emit(registerSignal("verificationComplete"),1L);
             return;
         }
@@ -182,6 +185,7 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
             if (unsent) {
                 ASSERT(confirms == 1 && indications == 1 && transmissions == 1 && unslottedDraws == 1);
                 ASSERT(unslottedActivation >= syncLossAt + SimTime(30720,SIMTIME_US));
+                ASSERT(txStart >= unslottedActivation);
             }
             else if (scenario == 3) {
                 ASSERT(confirms == 0 && transmissions == 1 && unslottedDraws == 0);
@@ -191,6 +195,7 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
             else {
                 ASSERT(scenario == 5 && confirms == 0 && transmissions == 1 && unslottedDraws == 0);
                 ASSERT(childManagement->submitSync(++nextId,{channel(),true}) == Admission::BUSY);
+                restarting = true;
                 Ieee802154MacStartSuperframeRequest restart;
                 restart.panId = 0x1234; restart.channel = channel(); restart.beaconOrder = 0; restart.superframeOrder = 0;
                 ASSERT(coordinatorManagement->submitStartSuperframe(++nextId,restart) == Admission::ACCEPTED);
@@ -252,7 +257,15 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
         if (signal == receptionStartedSignal) {
             auto reception = check_and_cast<const physicallayer::IReception *>(object);
             if (reception->getTransmission()->getTransmitterRadio() == check_and_cast<physicallayer::IRadio *>(coordinatorRadio))
+            {
                 anchor = reception->getStartTime();
+                if (restarting && !restartedBeaconEnd) {
+                    auto packet = reception->getTransmission()->getPacket();
+                    auto beacon = Ieee802154FrameCodec::decode(packet->peekDataAsBytes()->getBytes());
+                    if (beacon->getFrameType() == 0 && beacon->getSourcePanId() == 0x1234 && beacon->getFcsValid())
+                        restartedBeaconEnd = reception->getEndTime();
+                }
+            }
             return;
         }
         auto tx = check_and_cast<const physicallayer::ITransmission *>(object);
@@ -261,6 +274,8 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
             if (frame->getFrameType() != 1) return;
         }
         txStart = tx->getStartTime(); ++transmissions;
+        if (scenario == 5 && transmissions == 2)
+            ASSERT(restartedBeaconEnd && txStart >= *restartedBeaconEnd);
         auto frame = Ieee802154FrameCodec::decode(tx->getPacket()->peekDataAsBytes()->getBytes());
         dataDsns.push_back(frame->getDsn());
     }

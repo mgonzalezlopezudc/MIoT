@@ -108,6 +108,9 @@ class EnhancedSuperframeExercise : public cSimpleModule, public cListener, publi
     std::optional<Ieee802154MacPibValue> getValue;
     std::optional<simtime_t> oldSnapshot;
     int lastLegacySize = 0;
+    int measuredGts = 0;
+    bool measureGts = false;
+    std::map<Ieee802154GtsDirection, std::pair<int,int>> advertisedSlots;
     std::optional<simtime_t> lastBeaconStart, badBeaconStart;
     physicallayer::Ieee802154PhyChannel channel() const { return {physicallayer::Ieee802154PhyChannel::Phy::O_QPSK,physicallayer::Ieee802154PhyChannel::Band::MHZ_2450,20}; }
     void set(IIeee802154MacServiceProvider *provider,const char *name,const Ieee802154MacPibValue& value) { ASSERT(provider->submitSet(++nextId,{name,value}) == Admission::ACCEPTED); }
@@ -124,7 +127,7 @@ class EnhancedSuperframeExercise : public cSimpleModule, public cListener, publi
         scenario = par("scenario"); getModuleByPath("^.host[0].nic.radio")->subscribe(transmissionStartedSignal,this);
         if (scenario == 11 || scenario == 12) getModuleByPath("^.host[0].nic.mac")->subscribe(packetSentToLowerSignal,this);
         if (scenario == 7) getModuleByPath("^.host[1].nic.mac")->subscribe("capWindowInstalled",this);
-        if (scenario == 5 || scenario == 6) getModuleByPath("^.host[1].nic.radio")->subscribe(transmissionStartedSignal,this);
+        if (scenario == 0 || scenario == 5 || scenario == 6) getModuleByPath("^.host[1].nic.radio")->subscribe(transmissionStartedSignal,this);
     }
     void activity() override {
         wait(SimTime(1,SIMTIME_MS)); set(root.get(),"macAssociationPermit",true); set(root.get(),"macMinBe",uint64_t(0));
@@ -222,9 +225,11 @@ class EnhancedSuperframeExercise : public cSimpleModule, public cListener, publi
             ASSERT(confirms == 2 && deliveries == 2); emit(registerSignal("verificationComplete"),1L); return;
         }
         if (scenario == 5) { emit(registerSignal("faultArmed"),1L); for (int i = 0; i < 65 && !badNotices; ++i) wait(SimTime(10,SIMTIME_MS)); ASSERT(badNotices == 1 && badBeaconStart); }
+        measureGts = scenario == 0;
         auto expectedFirst = scenario == 7 ? 3 : 2;
         submitData(child.get(),1,true); for (int i = 0; i < 65 && confirms < expectedFirst; ++i) wait(SimTime(10,SIMTIME_MS)); ASSERT(confirms == expectedFirst && deliveries == 2);
         submitData(root.get(),2,true); for (int i = 0; i < 65 && confirms < expectedFirst + 1; ++i) wait(SimTime(10,SIMTIME_MS)); ASSERT(confirms == expectedFirst + 1 && deliveries == 3);
+        if (measureGts) ASSERT(measuredGts == 2);
         if (scenario == 1) { auto before = legacyBeacons; set(root.get(),"macUseEnhancedBeacon",false); wait(SimTime(140,SIMTIME_MS)); ASSERT(legacyBeacons > before); }
         ASSERT(enhancedBeacons > 0 && advertised > 0 && (scenario != 3 || unknownNotices > 0));
         if (scenario == 4) { ASSERT(payloadBeacons > 0); ASSERT(payloadNotices > 0); }
@@ -233,7 +238,7 @@ class EnhancedSuperframeExercise : public cSimpleModule, public cListener, publi
   public:
     EnhancedSuperframeExercise() : cSimpleModule(65536) {}
     void receiveSignal(cComponent *,simsignal_t signal,long value,cObject *) override { if (signal == registerSignal("capWindowInstalled") && value == 1) ++capWindows; }
-    void receiveSignal(cComponent *,simsignal_t signal,cObject *object,cObject *) override {
+    void receiveSignal(cComponent *source,simsignal_t signal,cObject *object,cObject *) override {
         Enter_Method("receiveSignal");
         if (signal == packetSentToLowerSignal) {
             auto frame = check_and_cast<Packet *>(object)->peekAtFront<Ieee802154Frame>();
@@ -258,7 +263,19 @@ class EnhancedSuperframeExercise : public cSimpleModule, public cListener, publi
             ASSERT(tx->getStartTime() > *badBeaconStart + SimTime(122880,SIMTIME_US));
             return;
         }
+        if (measureGts && name == "IEEE802154-DATA") {
+            bool outgoing = source == getModuleByPath("^.host[1].nic.radio");
+            ASSERT(outgoing == (measuredGts == 0));
+            auto direction = outgoing ? Ieee802154GtsDirection::DEVICE_TRANSMIT : Ieee802154GtsDirection::DEVICE_RECEIVE;
+            ASSERT(lastBeaconStart && advertisedSlots.count(direction));
+            auto [slot, length] = advertisedSlots.at(direction);
+            // Scenario 0 uses superframe order one, or 120 symbols per slot.
+            auto start = *lastBeaconStart + SimTime(slot * 1920, SIMTIME_US);
+            ASSERT(length == 2 && tx->getStartTime() >= start && tx->getEndTime() <= start + SimTime(length * 1920, SIMTIME_US));
+            ++measuredGts;
+        }
         if (name != "IEEE802154-periodic-beacon") return;
+        advertisedSlots.clear();
         lastBeaconStart = tx->getStartTime();
         auto frame = Ieee802154FrameCodec::decode(tx->getPacket()->peekDataAsBytes()->getBytes());
         ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFcsValid());
@@ -268,7 +285,10 @@ class EnhancedSuperframeExercise : public cSimpleModule, public cListener, publi
         if (scenario == 4) { ASSERT(view.data.length == 1 && frame->getPayload(view.data.offset - view.fixedMhr.length) == 0x5a); ++payloadBeacons; }
         bool schedule = false, gtsIe = false; for (const auto& header : view.headers) {
             if (header.id == 0x23) { ASSERT(Ieee802154EnhancedSuperframeCodec::decodeSuperframe(header)); schedule = true; }
-            if (header.id == 0x24) { gtsIe = true; auto list = Ieee802154EnhancedSuperframeCodec::decodeGts(header); ASSERT(list); if (!list->empty()) ++advertised; if (scenario == 9 || scenario == 10 || scenario == 11) for (const auto& item : *list) if (item.shortAddress == 2 && item.direction == Ieee802154GtsDirection::DEVICE_RECEIVE && item.start == 0 && item.length == 2) capacityRemovalAdvertised = true; }
+            if (header.id == 0x24) { gtsIe = true; auto list = Ieee802154EnhancedSuperframeCodec::decodeGts(header); ASSERT(list); if (!list->empty()) ++advertised;
+                for (const auto& item : *list)
+                    if (item.shortAddress == 2 && item.start) advertisedSlots[item.direction] = {item.start, item.length};
+                if (scenario == 9 || scenario == 10 || scenario == 11) for (const auto& item : *list) if (item.shortAddress == 2 && item.direction == Ieee802154GtsDirection::DEVICE_RECEIVE && item.start == 0 && item.length == 2) capacityRemovalAdvertised = true; }
         }
         if (!gtsIe && ((scenario == 9 && view.data.length == 104) || ((scenario == 10 || scenario == 11) && view.data.length == 88))) { ASSERT(tx->getPacket()->getDataLength() == B(scenario == 9 ? 123 : 107)); capacityPayloadRestored = true; }
         ASSERT(schedule);

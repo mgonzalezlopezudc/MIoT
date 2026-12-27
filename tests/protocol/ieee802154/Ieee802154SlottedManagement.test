@@ -38,6 +38,7 @@ class GtsManagementObserver : public SimpleModule, public cListener
     std::map<int,std::pair<simtime_t,simtime_t>> rootCfp;
     int capWindows = 0, cfpWindows = 0;
     std::optional<uint8_t> transmitSlot, receiveSlot;
+    unsigned transmitLength = 0, receiveLength = 0;
     int data = 0, accesses = 0;
     bool measuring = false, complete = false;
   protected:
@@ -85,10 +86,18 @@ class GtsManagementObserver : public SimpleModule, public cListener
             auto decoded = Ieee802154BeaconCodec::decode(bytes);
             auto content = std::get_if<Ieee802154BeaconCodec::Content>(&decoded);
             ASSERT(content);
+            transmitSlot.reset(); receiveSlot.reset();
             for (const auto& descriptor : content->getGtsDescriptors())
                 if (descriptor.shortAddress == 0x40 && descriptor.start) {
-                    if (descriptor.direction == Ieee802154GtsDirection::DEVICE_TRANSMIT) transmitSlot = descriptor.start;
-                    else receiveSlot = descriptor.start;
+                    ASSERT(descriptor.length == 2);
+                    if (descriptor.direction == Ieee802154GtsDirection::DEVICE_TRANSMIT) {
+                        transmitSlot = descriptor.start;
+                        transmitLength = descriptor.length;
+                    }
+                    else {
+                        receiveSlot = descriptor.start;
+                        receiveLength = descriptor.length;
+                    }
                 }
             if (transmitSlot && receiveSlot) measuring = true;
             return;
@@ -108,7 +117,7 @@ class GtsManagementObserver : public SimpleModule, public cListener
             auto slot = fromRoot ? receiveSlot : transmitSlot;
             ASSERT(anchor && slot);
             auto start = *anchor + SimTime(*slot * 1920,SIMTIME_US);
-            ASSERT(transmission->getStartTime() >= start && transmission->getEndTime() <= start + SimTime(3840,SIMTIME_US));
+            ASSERT(transmission->getStartTime() >= start && transmission->getEndTime() <= start + SimTime((fromRoot ? receiveLength : transmitLength) * 1920,SIMTIME_US));
             auto direction = fromRoot ? Ieee802154GtsDirection::DEVICE_RECEIVE : Ieee802154GtsDirection::DEVICE_TRANSMIT;
             ASSERT(rootCfp.count(int(direction)));
             auto window = rootCfp.at(int(direction));

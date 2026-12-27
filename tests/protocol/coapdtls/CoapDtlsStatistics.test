@@ -146,6 +146,10 @@ Define_ProtocolTestProgram()
                     || cliTap.count("requestCompleted") != preCompleted + 1)
                 throw cRuntimeError("Cached Observe hit transmitted DTLS records or emitted latency unexpectedly");
 
+        }))
+        .act(action().after(0.1).run<StatDtlsClient>("host1.app[0].coap", [](StatDtlsClient& cli) {
+            if (dtlsTap.count("packetSentToLower") != preCacheDtlsTx || cliTap.latencies.size() != preCacheLatencies)
+                throw cRuntimeError("Queued output or latency after the cache hit");
             // 3. Dropped-ACK retry: retransmission=1, duplicateReceived=1, requestLatency+=1.
             dropNextAck = true;
             if (cli.putReq("host2", 5684, "coaps://host2:5684/items/stat", asciiBytes("v2")) == 0)

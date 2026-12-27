@@ -194,6 +194,8 @@ Define_ProtocolTest(coap_statistics)
                 throw cRuntimeError("Expected 2 notifications (initial + V2) and 1 activeObs, got %ld",
                         cli.tap.getCount("notificationReceived"));
 
+            if (cli.tap.getCount("requestStarted") != 5 || cli.tap.getCount("requestCompleted") != 5)
+                throw cRuntimeError("Observe must account for exactly one additional request before the cache hit");
             long txBefore = cli.tap.getCount("packetSentToLower");
             size_t latBefore = cli.tap.latencies.size();
             cli.sendReq(COAP_CODE_GET, "hostB", 5683, "/obs");
@@ -202,6 +204,7 @@ Define_ProtocolTest(coap_statistics)
                 throw cRuntimeError("Local cache-hit GET emitted packet or latency sample unexpectedly");
         }))
 
+        .never(on("hostA.app[0]").signal("packetSentToLower").within(0.1))
         // 4. Server malformed & duplicate signals + client capacity overflow (/tooBig > 128B)
         .act(action().at(4.0).run<CoapTestPeer>("hostC.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x00, 0x01}, "ShortMalformed");

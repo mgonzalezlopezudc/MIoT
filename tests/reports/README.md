@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [44 · Remaining regression findings](black-box/44/README.md) | 19 MQTT, MQTT-SN, CoAP and IEEE 802.15.4 fixtures | Both builds passed. All 165 challenges from review 36 now have individual dispositions. |
 | [43 · DTLS regression evidence](black-box/43/README.md) | 45 DTLS fixtures and one shared helper | Both builds passed. Ticket, path and record checks now compare actual inputs and outcomes. |
 | [42 · Probe assertions in both builds](black-box/42/README.md) | 28 6LoWPAN and MQTT family fixtures | All passed debug and release, including stricter tag reuse timing. |
 | [41 · Unit test boundaries](black-box/41/README.md) | Six regression findings and one updated register fingerprint | All six fixtures passed both builds. |

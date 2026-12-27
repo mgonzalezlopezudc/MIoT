@@ -1,10 +1,8 @@
 %description:
 
-RFC 7641 Sections 3.1, 4.1, 4.2 -- Observe registration (GET Observe=0),
-same-token re-registration with ETag 2.03 Valid without duplicate entries,
-non-observable and maxObservers fallback to normal GET, discovery ;obs marker,
-client local interest aggregation, and fresh observation reuse on normal GET
-without exposing Observe.
+Observe registration, same-token re-registration with a matching ETag,
+fallback responses and local consumer aggregation. Sample the observer
+count and check synchronous reuse of a fresh value.
 
 %includes:
 #include "miot/applications/coap/CoapClient.h"
@@ -24,6 +22,7 @@ using namespace inet::protocoltest;
 class RegTestClient : public CoapClient
 {
   public:
+    uint64_t firstConsumer = 0, secondConsumer = 0;
     std::vector<CoapClientObserveNotification> notes;
 
     uint64_t startObs(const std::string& host, int port, const std::string& uri, int accept = -1) {
@@ -49,11 +48,11 @@ Define_Module(RegTestClient);
 Define_ProtocolTest(coap_observe_registration)
 {
     return ProtocolTest("coap_observe_registration")
-        // 1. Client local interest aggregation: 2 consumers subscribe to /sensors/temp -> 1 wire GET, both get initial "20C",
-        //    normal GET reuses fresh representation with 0 wire packets!
+        // Remove the first interest and use the fresh representation with the second still registered.
         .act(action().at(1.0).run<RegTestClient>("hostA.app[0]", [](RegTestClient& cli) {
             uint64_t c1 = cli.startObs("hostB", 5683, "/sensors/temp", 0);
             uint64_t c2 = cli.startObs("hostB", 5683, "/sensors/temp", 0);
+            cli.firstConsumer = c1; cli.secondConsumer = c2;
             if (c1 == 0 || c2 == 0 || c1 == c2)
                 throw cRuntimeError("Expected distinct valid consumer IDs");
         }))
@@ -74,13 +73,17 @@ Define_ProtocolTest(coap_observe_registration)
             if (cli.notes.size() != 1)
                 throw cRuntimeError("Expected 1 initial notification delivered before 2nd consumer subscribed? Wait count=%zu",
                         cli.notes.size());
-            // Subscribe a 3rd consumer after established+fresh -> immediate local delivery without wire GET!
+            if (!cli.stopObs(cli.firstConsumer))
+                throw cRuntimeError("First subscription could not be removed");
+            // A third interest should immediately see the remaining relation.
             size_t beforeComp = cli.getCompletedResponses().size();
             cli.startObs("hostB", 5683, "/sensors/temp", 0);
+            if (!cli.stopObs(cli.secondConsumer))
+                throw cRuntimeError("Second subscription could not be removed");
             if (cli.notes.size() != 2 || std::string(cli.notes[1].payload.begin(), cli.notes[1].payload.end()) != "20C")
                 throw cRuntimeError("Expected 3rd consumer to receive fresh cached observation immediately");
 
-            // Normal GET to same key -> reuses fresh representation without exposing Observe, 0 wire packets!
+            // Check the synchronous result of a normal GET for the same key.
             cli.plainGet("hostB", 5683, "/sensors/temp", 0);
             if (cli.getCompletedResponses().size() != beforeComp + 1)
                 throw cRuntimeError("Expected plain GET to reuse fresh observation synchronously");
@@ -111,6 +114,9 @@ Define_ProtocolTest(coap_observe_registration)
                       RawCoapMessage raw;
                       return extractRawCoapFromAppEvent(ctx.event, raw)
                               && raw.code == COAP_CODE_CONTENT && raw.messageId == 0x4001
+                              && getRawOptionValues(raw, COAP_OPT_ETAG).size() == 1
+                              && !getRawOptionValues(raw, COAP_OPT_ETAG)[0].empty()
+                              && getRawOptionValues(raw, COAP_OPT_ETAG)[0].size() <= 8
                               && getRawOptionValues(raw, COAP_OPT_OBSERVE).size() == 1;
                   })
                   .within(0.5))
@@ -168,6 +174,8 @@ Define_ProtocolTest(coap_observe_registration)
                       RawCoapMessage raw;
                       return extractRawCoapFromAppEvent(ctx.event, raw)
                               && raw.code == COAP_CODE_VALID && raw.messageId == 0x4004
+                              && getRawOptionValues(raw, COAP_OPT_ETAG).size() == 1
+                              && bytesToHexString(getRawOptionValues(raw, COAP_OPT_ETAG)[0]) == ctx.get("obsEtag").stringValue()
                               && getRawOptionValues(raw, COAP_OPT_OBSERVE).size() == 1
                               && raw.payload.empty();
                   }).within(0.5))
