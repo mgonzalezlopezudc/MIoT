@@ -716,18 +716,29 @@ void LowpanHostRegistration::rejectAddress(const AddressKey& key)
 {
     if (owner.extendedRegistration) { removeExtendedAddress(key, true); return; }
     auto interface = owner.ift->getInterfaceById(key.first);
+    bool withdrawing = false;
     for (auto& entry : routers)
         if (entry.first.first == key.first) {
             auto registered = entry.second.registrations.find(key.second);
-            if (registered != entry.second.registrations.end() && registered->second.validUntil > simTime())
+            if (registered != entry.second.registrations.end() && registered->second.validUntil > simTime()) {
                 sendRegistration(entry.first, key.second, 0);
+                withdrawing = true;
+            }
             entry.second.registrations.erase(key.second);
             entry.second.pending = Ipv6Address::UNSPECIFIED_ADDRESS;
             entry.second.retryAt = SIMTIME_MAX;
             entry.second.blockedUntil = finiteDeadline(10);
         }
     auto existing = addresses.find(key);
-    if (existing != addresses.end()) existing->second.rejected = true;
+    if (existing != addresses.end()) {
+        existing->second.rejected = true;
+        // RFC 6775 §5.5.3. Block data immediately, but IPv6 must still
+        // find the source when it encapsulates the queued withdrawals.
+        if (withdrawing) {
+            existing->second.removalPending = true;
+            return;
+        }
+    }
     if (interface && interface->getProtocolData<Ipv6InterfaceData>()->hasAddress(key.second))
         interface->getProtocolDataForUpdate<Ipv6InterfaceData>()->removeAddress(key.second);
 }
@@ -1001,6 +1012,14 @@ void LowpanHostRegistration::expireAddresses()
 
 void LowpanHostRegistration::handleTimer()
 {
+    for (auto& [key, address] : addresses) {
+        if (!address.removalPending)
+            continue;
+        address.removalPending = false;
+        auto interface = owner.ift->getInterfaceById(key.first);
+        if (interface && interface->getProtocolData<Ipv6InterfaceData>()->hasAddress(key.second))
+            interface->getProtocolDataForUpdate<Ipv6InterfaceData>()->removeAddress(key.second);
+    }
     expireAddresses();
     if (owner.contextAdvertisements)
         for (int id : owner.contextAdvertisements->consumeHostRefresh())
@@ -1100,7 +1119,12 @@ void LowpanHostRegistration::scheduleTimer()
             if (owner.extendedRegistration && address.first.isLinkLocal()) include(address.second.refreshAt);
         }
     }
-    for (const auto& address : addresses) if (!address.second.rejected) include(address.second.validUntil);
+    for (const auto& [key, address] : addresses) {
+        if (address.removalPending)
+            next = simTime(); // Same time, after the queued requests to IPv6.
+        else if (!address.rejected)
+            include(address.validUntil);
+    }
     if (owner.extendedRegistration)
         for (const auto& history : histories) {
             include(history.second.blockedUntil);

@@ -60,6 +60,7 @@ class INET_API LowpanHostRegistration
         bool autonomous = false;
         bool rejected = false;
         simtime_t validUntil;
+        bool removalPending = false;
     };
     struct Accepted {
         simtime_t validUntil;
