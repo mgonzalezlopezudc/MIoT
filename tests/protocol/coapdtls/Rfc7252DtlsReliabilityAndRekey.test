@@ -2,7 +2,7 @@
 
 RFC 7252 Sections 4.2, 4.3, 4.8 and RFC 9175 Section 4.2 -- CoAP-over-DTLS
 confirmable retry and exponential backoff across dropped DTLS application
-records, duplicate suppression replaying cached ACK in a new DTLS record,
+records, duplicate suppression and completion after recovery,
 malformed CoAP CON/NON and Empty CON ping inside valid DTLS records,
 sendConfirmablePing() session resolution, and 5 sequential CON GETs across
 DTLS 1.3 KeyUpdate epoch transitions (rekeyAfterRecords = 2 -> epochBits 3,0,1)
@@ -87,7 +87,19 @@ Define_ProtocolTestProgram()
     rekeyTokens.clear();
     rekeyCompleted = 0;
 
+    struct AttemptTrace {
+        std::vector<std::vector<uint8_t>> requests;
+        std::vector<simtime_t> times;
+    };
+    auto trace = std::make_shared<AttemptTrace>();
     return ProtocolTest("coap_dtls_reliability_and_rekey")
+        .meanwhile(anyNumberOfTimes(
+            on("host1.app[0].coap").signal("packetSentToLower").filterEvent([trace](const MatchContext& ctx) {
+                // Capture every send. An assertEvent guard selects only its first hit.
+                trace->times.push_back(simTime());
+                trace->requests.push_back(extractAppCoapWireBytes(ctx.event.packet));
+                return true;
+            }).within(5.0)))
         .intercept(tap("tap").from("host1").filterPacket("udp.destPort == 5684")
             .filterPacket([](const Packet *p) {
                 return findChunk<inet::dtls::DtlsCiphertextHeader>(p) != nullptr
@@ -136,7 +148,18 @@ Define_ProtocolTestProgram()
 
         // Phase 1: CON PUT survives dropped 1st request + dropped 1st ACK, executes once on server, receives cached ACK.
         .once(on("host1.app[0].coap").signal("requestCompleted").within(5.0))
-        .act(action().run<CoapClient>("host1.app[0].coap", [](CoapClient& cli) {
+        .act(action().run<CoapClient>("host1.app[0].coap", [trace](CoapClient& cli) {
+            const auto& times = trace->times;
+            const auto& requests = trace->requests;
+            RawCoapMessage raw;
+            if (requests.size() != 3 || requests[0] != requests[1] || requests[1] != requests[2] ||
+                    !decodeRawCoap(requests[0], raw) || raw.type != COAP_TYPE_CON || raw.code != COAP_CODE_PUT ||
+                    rawPayloadString(raw) != "+1" || raw.token.empty() ||
+                    getRawOptionStrings(raw, COAP_OPT_URI_PATH) != std::vector<std::string>{"items", "log"})
+                throw cRuntimeError("Expected three identical CON PUT requests");
+            if (times.size() != 3 || times[1] - times[0] != SimTime(500, SIMTIME_MS) ||
+                    times[2] - times[1] != SimTime(1))
+                throw cRuntimeError("Expected identical PUT sends at offsets 0, 0.5 and 1.5 s");
             if (p1Retx != 2)
                 throw cRuntimeError("Expected 2 CoAP CON retransmissions (dropped request + dropped ACK), got %d", p1Retx);
             if (cli.getCompletedResponses().size() != 1 || cli.getCompletedResponses()[0].code != COAP_CODE_CHANGED)
@@ -178,7 +201,7 @@ Define_ProtocolTestProgram()
             std::set<uint16_t> rstMids;
             for (const auto& rec : recs) {
                 RawCoapMessage m;
-                if (!decodeRawCoap(rec.bytes, m) || m.type != COAP_TYPE_RST || m.code != COAP_CODE_EMPTY)
+                if (rec.bytes.size() != 4 || !decodeRawCoap(rec.bytes, m) || m.type != COAP_TYPE_RST || m.code != COAP_CODE_EMPTY)
                     throw cRuntimeError("Expected Empty RST inside DTLS");
                 rstMids.insert(m.messageId);
             }

@@ -20,8 +20,11 @@ struct RecoveryState {
     int connection=0;
     int qos1Identifier=0;
     int qos2Identifier=0;
-    int received17=0;
-    int completed17=0;
+    bool retried = false;
+    int incoming = 0;
+    int nextIdentifier = 0;
+    enum Phase { OUTBOUND, FIRST_REC, REPEAT_REC, FIRST_COMP, REPEAT_COMP, INTERRUPT, RECONNECT, LAST_REC, LAST_COMP, DONE };
+    Phase phase = OUTBOUND;
 };
 static void sendIncoming(MqttScriptedPeer& peer,TcpSocket& socket,int identifier,int value,bool duplicate=false) {
     auto p=makeShared<MqttPacket>(); p->setType(PUBLISH); p->setTopic("outside/subscription"); p->setQos(2);
@@ -33,17 +36,39 @@ static void reply(MqttScriptedPeer& peer,TcpSocket& socket,int type,int identifi
 Define_ProtocolTestProgram()
 {
     auto state=std::make_shared<RecoveryState>();
-    return ProtocolTest("mqtt_client_recovery")
+    ProtocolTest test("mqtt_client_recovery");
+    // This client hands data up on PUBLISH. The exchange for 68 ends at
+    // PUBREC, so waiting until PUBREL would lose that delivery here.
+    for (uint8_t payload : {67, 68, 69})
+        test.meanwhile(exactlyTimes(1, on("publisher.app[0]").signal("packetSentToUpper")
+            .filterEvent([state, payload](const MatchContext& c) {
+                return state->incoming == payload && state->connection == (payload == 69 ? 4 : 3) &&
+                       c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{payload};
+            }).within(8)));
+    test
         .meanwhile(exactlyTimes(3,on("publisher.app[0]").signal("packetSentToUpper").within(8)))
         .act(action().at(0).run<MqttScriptedPeer>("broker.app[0]",[state](auto& app) {
             app.socket().bind(1883); app.socket().listen();
             app.responder=[state](auto& peer,auto& socket,const auto& p) {
+                using S = RecoveryState;
+                int id = p->getPacketIdentifier();
+                if (p->getType() == PUBLISH &&
+                        (std::string(p->getTopic()) != "factory/value" || p->getPayloadArraySize() != 1 ||
+                         p->getPayload(0) != (p->getQos() == 1 ? 65 : 66)))
+                    throw cRuntimeError("Unexpected outgoing publication");
                 if (p->getType()==CONNECT) {
                     state->connection++;
-                    ASSERT(!p->getCleanSession());
+                    if (p->getCleanSession() || std::string(p->getClientIdentifier()) != "publisher")
+                        throw cRuntimeError("Expected persistent CONNECT from publisher");
                     auto answer=makeShared<MqttPacket>(); answer->setType(CONNACK);
                     answer->setSessionPresent(state->connection==2 || state->connection==3); peer.sendMqtt(socket,answer);
-                    if (state->connection==4) sendIncoming(peer,socket,18,69);
+                    if (state->connection == 4) {
+                        if (state->phase != RecoveryState::RECONNECT)
+                            throw cRuntimeError("Expected interruption after PUBREC");
+                        state->phase = RecoveryState::LAST_REC;
+                        state->incoming = 69;
+                        sendIncoming(peer, socket, state->nextIdentifier, 69);
+                    }
                 }
                 else if (p->getType()==SUBSCRIBE) {
                     auto answer=makeShared<MqttPacket>(); answer->setType(SUBACK); answer->setPacketIdentifier(p->getPacketIdentifier());
@@ -53,48 +78,75 @@ Define_ProtocolTestProgram()
                 }
                 else if (p->getType()==PUBLISH && p->getQos()==1) {
                     if (state->connection==1) {
-                        ASSERT(!p->getDuplicate()); state->qos1Identifier=p->getPacketIdentifier(); socket.close();
+                        if (p->getDuplicate() || p->getPacketIdentifier() == 0)
+                            throw cRuntimeError("Invalid initial QoS 1 publication");
+                        state->qos1Identifier = p->getPacketIdentifier();
+                        socket.close();
                     }
                     else {
-                        ASSERT(state->connection==2 && p->getDuplicate() && p->getPacketIdentifier()==state->qos1Identifier);
+                        if (state->connection != 2 || state->retried || !p->getDuplicate() || p->getPacketIdentifier() != state->qos1Identifier)
+                            throw cRuntimeError("Expected original QoS 1 identifier on retry");
+                        state->retried = true;
                         reply(peer,socket,PUBACK,p->getPacketIdentifier());
                     }
                 }
                 else if (p->getType()==PUBLISH && p->getQos()==2) {
-                    ASSERT(state->connection==2 && !p->getDuplicate()); state->qos2Identifier=p->getPacketIdentifier();
+                    if (!state->retried || state->connection != 2 || p->getDuplicate() || p->getPacketIdentifier() == 0)
+                        throw cRuntimeError("Expected QoS 2 after the QoS 1 retry");
+                    state->qos2Identifier = p->getPacketIdentifier();
                     reply(peer,socket,PUBREC,p->getPacketIdentifier());
                 }
                 else if (p->getType()==PUBREL) {
-                    ASSERT(p->getPacketIdentifier()==state->qos2Identifier);
+                    if (!state->qos2Identifier || p->getPacketIdentifier() != state->qos2Identifier)
+                        throw cRuntimeError("Wrong QoS 2 release identifier");
                     if (state->connection==2) socket.close();
                     else {
-                        ASSERT(state->connection==3);
-                        auto bytes=MqttPacketSerializer::encode(*p); ASSERT(bytes[0]==0x62);
+                        if (state->connection != 3 || state->phase != S::OUTBOUND || MqttPacketSerializer::encode(*p).at(0) != 0x62)
+                            throw cRuntimeError("Expected PUBREL on third connection");
                         // The inbound and outbound exchanges share a number, not state.
+                        state->phase = S::FIRST_REC;
+                        state->incoming = 67;
                         sendIncoming(peer,socket,state->qos2Identifier,67);
                         reply(peer,socket,PUBCOMP,p->getPacketIdentifier());
                     }
                 }
-                else if (p->getType()==PUBREC && p->getPacketIdentifier()==state->qos2Identifier) {
-                    if (++state->received17==1) sendIncoming(peer,socket,state->qos2Identifier,67,true);
-                    else { ASSERT(state->received17==2); reply(peer,socket,PUBREL,state->qos2Identifier); }
+                else if (p->getType() == PUBREC && id == state->qos2Identifier && state->phase == S::FIRST_REC) {
+                    state->phase = S::REPEAT_REC;
+                    sendIncoming(peer, socket, id, 67, true);
                 }
-                else if (p->getType()==PUBCOMP && p->getPacketIdentifier()==state->qos2Identifier) {
-                    if (++state->completed17==1) reply(peer,socket,PUBREL,state->qos2Identifier);
-                    else { ASSERT(state->completed17==2); sendIncoming(peer,socket,18,68); }
+                else if (p->getType() == PUBREC && id == state->qos2Identifier && state->phase == S::REPEAT_REC) {
+                    state->phase = S::FIRST_COMP;
+                    reply(peer, socket, PUBREL, id);
                 }
-                else if (p->getType()==PUBREC && p->getPacketIdentifier()==18) {
-                    if (state->connection==3) socket.close();
-                    else { ASSERT(state->connection==4); reply(peer,socket,PUBREL,18); }
+                else if (p->getType() == PUBCOMP && id == state->qos2Identifier && state->phase == S::FIRST_COMP) {
+                    state->phase = S::REPEAT_COMP;
+                    reply(peer, socket, PUBREL, id);
                 }
-                else if (p->getType()==PUBCOMP && p->getPacketIdentifier()==18) {
-                    ASSERT(state->connection==4); peer.emit(peer.registerSignal("scenarioComplete"),1L);
+                else if (p->getType() == PUBCOMP && id == state->qos2Identifier && state->phase == S::REPEAT_COMP) {
+                    state->phase = S::INTERRUPT;
+                    state->nextIdentifier = id == 18 ? 19 : 18;
+                    state->incoming = 68;
+                    sendIncoming(peer, socket, state->nextIdentifier, 68);
+                }
+                else if (p->getType() == PUBREC && id == state->nextIdentifier && state->phase == S::INTERRUPT) {
+                    state->phase = S::RECONNECT;
+                    state->incoming = 0;
+                    socket.close();
+                }
+                else if (p->getType() == PUBREC && id == state->nextIdentifier && state->phase == S::LAST_REC) {
+                    state->phase = S::LAST_COMP;
+                    reply(peer, socket, PUBREL, id);
+                }
+                else if (p->getType() == PUBCOMP && id == state->nextIdentifier && state->phase == S::LAST_COMP) {
+                    state->phase = S::DONE;
+                    peer.emit(peer.registerSignal("scenarioComplete"),1L);
                 }
                 else throw cRuntimeError("Unexpected packet in client recovery script");
             };
         }))
         .once(on("broker.app[0]").signal("scenarioComplete").filterValue(1).within(7))
         .never(on("publisher.app[0]").signal("packetSentToUpper").within(1));
+    return test;
 }
 
 %activity:

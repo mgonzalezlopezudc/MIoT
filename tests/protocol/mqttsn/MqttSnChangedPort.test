@@ -1,17 +1,55 @@
 %description:
-A ClientId reconnects from a new UDP port; the obsolete endpoint cannot mutate its topic table.
+The same client ID moves from UDP port 1884 to 1885 on another host
+(run 0) or the same host (run 1). After the stale port tries to register
+a topic, the current port checks its existing binding and the next free ID.
 
 %includes:
 #include "ProtocolTest.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
+#include "inet/transportlayer/common/L4PortTag_m.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
 %global:
+using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
+    bool sameHost = getEnvir()->getConfigEx()->getActiveRunNumber() == 1;
+    const char *owner = sameHost ? "sensor.app[1]" : "secondSensor.app[0]";
+    auto original = std::make_shared<L3Address>();
+    auto request = [=](int port, int id, std::string name) {
+        return on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            return c.event.packet->findTag<L4PortInd>() != nullptr;
+        }).assertEvent([=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            if (c.event.packet->getTag<L4PortInd>()->getSrcPort() != port)
+                return false;
+            auto address = c.event.packet->getTag<L3AddressInd>()->getSrcAddress();
+            if (id == 0 && port == 1884)
+                *original = address;
+            if ((address == *original) != (sameHost || port == 1884))
+                return false;
+            if (id == 0)
+                return p->getType() == 4 && p->getClientIdentifier() == name;
+            return p->getType() == 10 && p->getTopicId() == 0 && p->getMessageId() == id && p->getTopic() == name;
+        }).within(1);
+    };
     return ProtocolTest("MqttSnChangedPort")
-        .once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+        .meanwhile(exactlyTimes(7, on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            return c.event.packet->findTag<L4PortInd>() != nullptr;
+        }).within(2)))
+        .once(request(1884, 0, "same"))
+        .once(request(1885, 0, "same"))
+        .once(request(1885, 1, "current"))
+        .once(request(1884, 2, "obsolete"))
+        .once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(0.1))
+        .once(request(1885, 3, "current"))
+        .once(request(1885, 4, "next"))
+        .once(on(owner).signal("scenarioComplete").filterValue(1).assertEvent([](const MatchContext&) {
+            return simTime() < SimTime(2);
+        }).within(0.1));
 }
 
 %activity:
@@ -22,10 +60,10 @@ EV << "MQTT-SN session boundary fixture\n";
 network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
 sim-time-limit = 3s
-*.sensor.numApps = 1
-*.sensor.app[0].typename = "MqttSnScriptedPeer"
-*.sensor.app[0].remoteAddress = "gateway"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' duration='30' clientId='same'/><expect type='5'/><wait timeout='600ms'/><send type='10' messageId='1' topic='obsolete'/><expect type='24'/></script>")
+*.sensor.numApps = 1 + ${sameHost=0,1}
+*.secondSensor.numApps = 1 - ${sameHost}
+*.sensor.app[0].localPort = 1884
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' duration='30' clientId='same'/><expect type='5' code='0'/><send after='600ms' type='10' messageId='2' topic='obsolete'/><expect type='24'/></script>")
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
 *.gateway.numApps = 1
@@ -33,11 +71,16 @@ sim-time-limit = 3s
 *.gateway.app[0].brokerAddress = "broker"
 *.gateway.app[0].advertise = false
 *.gateway.app[0].retryInterval = 100ms
-*.secondSensor.numApps = 1
-*.secondSensor.app[0].typename = "MqttSnScriptedPeer"
+**.app[*].typename = "MqttSnScriptedPeer"
+*.sensor.app[1].localPort = 1885
 *.secondSensor.app[0].localPort = 1885
-*.secondSensor.app[0].remoteAddress = "gateway"
-*.secondSensor.app[0].script = xml("<script><send after='500ms' type='4' duration='30' clientId='same'/><expect type='5'/><send type='10' messageId='1' topic='current'/><expect type='11' topicId='1' messageId='1' code='0'/><send type='24'/><expect type='24'/></script>")
+**.app[*].remoteAddress = "gateway"
+**.app[*].script = xml("<script><send after='500ms' type='4' duration='30' clientId='same'/><expect type='5' code='0'/><send type='10' messageId='1' topic='current'/><expect type='11' topicId='1' messageId='1' code='0'/><send after='400ms' type='10' messageId='3' topic='current'/><expect type='11' topicId='1' messageId='3' code='0'/><send type='10' messageId='4' topic='next'/><expect type='11' topicId='2' messageId='4' code='0'/><send type='24'/><expect type='24'/></script>")
+
+%extraargs: -r 0..1
 
 %contains: stdout
 PROTOCOLTEST MqttSnChangedPort: PASS
+
+%not-contains: stdout
+FAIL

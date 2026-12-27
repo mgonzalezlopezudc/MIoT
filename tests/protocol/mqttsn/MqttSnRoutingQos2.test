@@ -2,20 +2,13 @@
 Production MQTT-SN/MQTT bidirectional binary payload routing at QoS 2.
 
 %includes:
-#include "ProtocolTest.h"
-#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "MqttSnRoutingChecks.h"
 
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
-    ProtocolTest test("MqttSnRoutingQos2");
-    test.meanwhile(exactlyTimes(1,on("observer.app[0]").signal("packetSentToUpper")
-        .filterEvent([](const MatchContext& c) { return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0,255,65}); }).within(2.5)));
-    test.meanwhile(exactlyTimes(1,on("sensor.app[0]").signal("packetSentToUpper")
-        .filterEvent([](const MatchContext& c) { return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({66,0,255}); }).within(2.5)));
-    test.once(on("sensor.app[0]").signal("sessionStateChanged").filterValue(2).within(1));
-    return test;
+    return mqttsntest::routing("MqttSnRoutingQos2", 2);
 }
 
 %activity:
@@ -53,3 +46,6 @@ sim-time-limit = 3s
 
 %contains: stdout
 PROTOCOLTEST MqttSnRoutingQos2: PASS
+
+%not-contains: stdout
+FAIL

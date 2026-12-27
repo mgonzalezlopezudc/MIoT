@@ -1,6 +1,6 @@
 %description:
-Production broker preserves inbound QoS 2 duplicate state across reconnect.
-A repeated PUBLISH must not route twice; a repeated PUBREL still gets PUBCOMP.
+A scripted sender repeats a QoS 2 PUBLISH across reconnect and repeats PUBREL.
+Check the broker responses and onward deliveries before and after identifier reuse.
 
 %includes:
 #include "ProtocolTest.h"
@@ -14,49 +14,97 @@ using namespace inet;
 using namespace inet::mqtt;
 using namespace inet::mqtttest;
 using namespace inet::protocoltest;
-static MatchPredicate typeIs(int type) {
-    return [type](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == type; };
+static auto response(int type, bool resumed = false) {
+    return on("publisher.app[0]").signal("packetReceivedFromLower")
+        .assertEvent([type, resumed](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<MqttPacket>();
+            if (p->getType() != type)
+                return false;
+            if (type == CONNACK)
+                return p->getReturnCode() == 0 && p->getSessionPresent() == resumed;
+            return p->getPacketIdentifier() == 17;
+        }).within(1);
 }
+
 static void connectMqtt(MqttScriptedPeer& app) {
-    auto p=makeShared<MqttPacket>(); p->setType(CONNECT); p->setClientIdentifier("sender"); p->setCleanSession(false);
-    app.sendMqtt(app.socket(),p);
+    auto p = makeShared<MqttPacket>();
+    p->setType(CONNECT);
+    p->setClientIdentifier("sender");
+    p->setCleanSession(false);
+    app.sendMqtt(app.socket(), p);
 }
-static void publish(MqttScriptedPeer& app, bool duplicate) {
-    auto p=makeShared<MqttPacket>(); p->setType(PUBLISH); p->setQos(2); p->setPacketIdentifier(17); p->setDuplicate(duplicate);
-    p->setTopic("factory/value"); p->setPayloadArraySize(1); p->setPayload(0,65); app.sendMqtt(app.socket(),p);
+
+static void publish(MqttScriptedPeer& app, bool duplicate, int payload) {
+    auto p = makeShared<MqttPacket>();
+    p->setType(PUBLISH);
+    p->setQos(2);
+    p->setPacketIdentifier(17);
+    p->setDuplicate(duplicate);
+    p->setTopic("factory/value");
+    p->setPayloadArraySize(1);
+    p->setPayload(0, payload);
+    app.sendMqtt(app.socket(), p);
 }
+
 static void release(MqttScriptedPeer& app) {
-    auto p=makeShared<MqttPacket>(); p->setType(PUBREL); p->setPacketIdentifier(17); app.sendMqtt(app.socket(),p);
+    auto p = makeShared<MqttPacket>();
+    p->setType(PUBREL);
+    p->setPacketIdentifier(17);
+    app.sendMqtt(app.socket(), p);
 }
+
 Define_ProtocolTestProgram()
 {
-    return ProtocolTest("mqtt_qos2_reconnect")
-        .meanwhile(exactlyTimes(2,on("subscriber.app[0]").signal("packetSentToUpper").within(4)))
-        .act(action().at(0.3).run<MqttScriptedPeer>("publisher.app[0]", [](auto& app) { app.socket().connect(app.addressOf("broker"),1883); }))
+    auto reused = std::make_shared<bool>(false);
+    auto forwarded = [](const MatchContext& c) {
+        return c.event.packet->peekAtFront<MqttPacket>()->getType() == PUBLISH;
+    };
+    ProtocolTest test("mqtt_qos2_reconnect");
+    // Count all sends as well as payload matches. Subscriber deduplication
+    // must not hide an extra PUBLISH sent by the broker.
+    test.meanwhile(exactlyTimes(2, on("broker.app[0]").signal("packetSentToLower").filterEvent(forwarded).within(4)))
+        .meanwhile(exactlyTimes(2, on("subscriber.app[0]").signal("packetSentToUpper").within(4)));
+    for (uint8_t payload : {65, 66}) {
+        test.meanwhile(exactlyTimes(1, on("broker.app[0]").signal("packetSentToLower")
+            .filterEvent([reused, payload](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return *reused == (payload == 66) && p->getType() == PUBLISH && p->getQos() == 2 &&
+                       std::string(p->getTopic()) == "factory/value" && p->getPayloadArraySize() == 1 &&
+                       p->getPayload(0) == payload;
+            }).within(4)))
+            .meanwhile(exactlyTimes(1, on("subscriber.app[0]").signal("packetSentToUpper")
+                .filterEvent([reused, payload](const MatchContext& c) {
+                    return *reused == (payload == 66) &&
+                           c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{payload};
+                }).within(4)));
+    }
+    test.act(action().at(0.3).run<MqttScriptedPeer>("publisher.app[0]", [](auto& app) { app.socket().connect(app.addressOf("broker"),1883); }))
         .once(on("publisher.app[0]").signal("socketEstablished").within(1))
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",connectMqtt))
-        .once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(CONNACK)).within(1))
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) { publish(app,false); }))
-        .once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBREC)).within(1))
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) { app.socket().close(); }))
+        .act(action().run<MqttScriptedPeer>("publisher.app[0]", connectMqtt))
+        .once(response(CONNACK))
+        .act(action().run<MqttScriptedPeer>("publisher.app[0]", [](auto& app) { publish(app, false, 65); }))
+        .once(response(PUBREC))
+        .act(action().run<MqttScriptedPeer>("publisher.app[0]", [](auto& app) { app.socket().close(); }))
         .once(on("publisher.app[0]").signal("socketClosed").within(1))
-        .act(action().after(0.1).run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) { app.renew(); app.socket().connect(app.addressOf("broker"),1883); }))
+        .act(action().after(0.1).run<MqttScriptedPeer>("publisher.app[0]", [](auto& app) { app.renew(); app.socket().connect(app.addressOf("broker"),1883); }))
         .once(on("publisher.app[0]").signal("socketEstablished").within(1))
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",connectMqtt))
-        .once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(CONNACK))
-            .assertEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getSessionPresent(); }).within(1))
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) { publish(app,true); }))
-        .once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBREC)).within(1))
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",release))
-        .once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBCOMP)).within(1))
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",release))
-        .once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBCOMP)).within(1))
-        // PUBCOMP completes ownership: the same identifier now denotes a new publication.
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) { publish(app,false); }))
-        .once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBREC)).within(1))
-        .act(action().run<MqttScriptedPeer>("publisher.app[0]",release))
-        .once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBCOMP)).within(1))
-        .never(on("subscriber.app[0]").signal("packetSentToUpper").within(1));
+        .act(action().run<MqttScriptedPeer>("publisher.app[0]", connectMqtt))
+        .once(response(CONNACK, true))
+        .act(action().run<MqttScriptedPeer>("publisher.app[0]", [](auto& app) { publish(app, true, 65); }))
+        .once(response(PUBREC))
+        .act(action().run<MqttScriptedPeer>("publisher.app[0]", release))
+        .once(response(PUBCOMP))
+        .act(action().run<MqttScriptedPeer>("publisher.app[0]", release))
+        .once(response(PUBCOMP))
+        // Leave time for the first subscriber exchange before reusing 17.
+        .act(action().after(0.1).run<MqttScriptedPeer>("publisher.app[0]", [reused](auto& app) {
+            *reused = true;
+            publish(app, false, 66);
+        }))
+        .once(response(PUBREC))
+        .act(action().run<MqttScriptedPeer>("publisher.app[0]", release))
+        .once(response(PUBCOMP));
+    return test;
 }
 
 %activity:

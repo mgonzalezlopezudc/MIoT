@@ -1,5 +1,5 @@
 %description:
-A lost heartbeat response on one association does not block a shared peer engine.
+Exchange markers on a second association before and after the first association reports probe timeout.
 %includes:
 #include "DtlsHeartbeatTestUtils.h"
 %global:
@@ -11,13 +11,29 @@ Define_ProtocolTestProgram()
 return establish("rfc9147_heartbeat_isolation")
     .meanwhile(tap("tap").from("host2").filterPacket("udp.destPort == 4434").filterPacket([](const Packet *p) { return packetHeartbeat(p, 2); }).drop())
     .act(action().after(0.2).run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { dtls.probePeer(); })
-        .run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1, "unrelated peer establishes"); app.sendMarker(44); }))
+        .run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { require(app.establishedHandles.size() == 1 && app.establishedHandles.front() != 0, "unrelated peer establishes"); app.sendMarker(44); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(0.1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{44} && app.establishedCount == 2, "shared engine input remains usable during probe service"); app.sendMarker(55, 32, app.receivedHandles.back()); }))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{44} && app.establishedCount == 2 && app.receivedHandles.front() != 0, "shared engine input remains usable during probe service"); app.sendMarker(55, 32, app.receivedHandles.back()); }))
     .once(on("host1.app[1].driver").signal("packetSentToUpper").within(0.1))
     .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_TIMED_OUT).within(1.1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount == 0, "probe timeout is local to probe state"); })
-        .run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{55} && app.errorCount == 0, "unrelated peer replies before expiry"); }));
+        .run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) {
+            require(app.receivedMarkers == std::vector<int>{55} && app.errorCount == 0
+                    && app.receivedHandles == app.establishedHandles, "reply on the second association before timeout");
+            app.sendMarker(66, 32, app.establishedHandles.front());
+        }))
+    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(0.1))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.receivedMarkers == std::vector<int>({44, 66}) && app.receivedHandles.size() == 2
+                && app.receivedHandles[0] == app.receivedHandles[1], "same server handle receives after timeout");
+        app.sendMarker(77, 32, app.receivedHandles.front());
+    }))
+    .once(on("host1.app[1].driver").signal("packetSentToUpper").within(0.1))
+    .act(action().run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) {
+        require(app.receivedMarkers == std::vector<int>({55, 77}) && app.receivedHandles.size() == 2
+                && app.receivedHandles[0] == app.receivedHandles[1] && app.establishedCount == 1
+                && app.errorCount == 0 && app.closedCount == 0, "same second client handle receives after timeout");
+    }));
 }
 %activity:
 EV << "heartbeat isolation compiled\n";

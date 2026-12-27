@@ -1,0 +1,56 @@
+catalog,requirement,catalog_locator,topic,status,examples,related
+rfc7252,RFC7252-CC-1,4.7,Outstanding exchanges per peer,related,,radio-054
+rfc7252,RFC7252-CON-1,4.2,Stable Message ID and exponential backoff,example,radio-053 radio-093,
+rfc7252,RFC7252-CON-2,4.2,ACK and RST identifiers,example,radio-058 radio-062,radio-057 radio-066
+rfc7252,RFC7252-COND-1,"5.10.6.2, 5.10.8, 5.10.4",Conditional requests,example,radio-061,
+rfc7252,RFC7252-DTLS-1,"6.2, 9.1, 12.6",Secure URI scheme and port,related,,radio-089 radio-090
+rfc7252,RFC7252-DTLS-2,9.1,Multicast limits over DTLS,unlinked,,
+rfc7252,RFC7252-DTLS-3,"9.1.1, 9.1.2",Interaction identity across DTLS sessions,example,radio-094,radio-092 radio-093
+rfc7252,RFC7252-DUP-1,4.5,Duplicate handling,example,radio-056 radio-060,
+rfc7252,RFC7252-ERR-1,"4.2, 4.3",Response to message format errors,example,radio-057,radio-058
+rfc7252,RFC7252-FMT-1,3,Fixed header layout,example,radio-059,
+rfc7252,RFC7252-FMT-2,3,Reserved token lengths,example,radio-057,
+rfc7252,RFC7252-FMT-3,3.1,Option order and extended delta and length fields,example,radio-059,
+rfc7252,RFC7252-FMT-4,3.1,Reserved option field values,example,radio-057,
+rfc7252,RFC7252-FMT-5,3,Payload marker placement,example,radio-057 radio-059,
+rfc7252,RFC7252-FMT-6,3,Short headers and unknown versions,example,radio-057,
+rfc7252,RFC7252-FMT-7,4.1,Empty message length,example,radio-058,
+rfc7252,RFC7252-FMT-8,3,Reserved code classes,example,radio-057,
+rfc7252,RFC7252-MATCH-1,"5.3.1, 5.3.2",Token and endpoint correlation,example,radio-064,radio-065
+rfc7252,RFC7252-METH-1,5.8,Method and response semantics,example,radio-091,radio-063
+rfc7252,RFC7252-NON-1,"4.3, 5.2.3",Non-confirmable delivery,related,,radio-060
+rfc7252,RFC7252-OPT-1,5.4.1,Critical and elective option handling,example,coap-overlong-tag radio-057 radio-061,
+rfc7252,RFC7252-PIGGY-1,5.2.1,Piggybacked reply,unlinked,,
+rfc7252,RFC7252-PING-1,4.2,Reset on empty confirmable message,unlinked,,
+rfc7252,RFC7252-PROXY-1,5.10.2,Proxy rejection,unlinked,,
+rfc7252,RFC7252-SEP-1,5.2.2,Separate reply after empty acknowledgement,example,radio-066,
+rfc7252,RFC7252-URI-1,"5.10.1, 5.10.7",URI component options,example,radio-059 radio-061,
+rfc7641,RFC7641-CANCEL-1,"3.6, 4.2, 4.3.1",Cancellation and termination,example,radio-067 radio-068 radio-069,
+rfc7641,RFC7641-FRESH-1,3.3.1,Freshness and recommended jitter before refreshing,example,radio-070,
+rfc7641,RFC7641-NOTIFY-1,"3.2, 4.2",Notification on change,example,radio-071,radio-095
+rfc7641,RFC7641-ORDER-1,3.4,Serial number comparison and time fallback,example,radio-073,
+rfc7641,RFC7641-REG-1,"3.1, 4.1",Observation registration,related,,radio-072
+rfc7641,RFC7641-REG-2,4.1,Repeated registration,unlinked,,
+rfc7641,RFC7641-SUPER-1,"4.5.2, 4.5",Superseding a pending notification,unlinked,,
+rfc7959,RFC7959-B1-1,"2.3, 2.5",Sequential Block1 upload,example,coap-size-estimate radio-074 radio-075 radio-079 radio-083 radio-098,radio-084 radio-097
+rfc7959,RFC7959-B2-1,"2.4, 4",Sequential Block2 download,example,radio-076 radio-077,radio-097
+rfc7959,RFC7959-COMB-1,"2.7, 3.3",Block1 request with Block2 response,unlinked,,
+rfc7959,RFC7959-ERR-1,"2.4, 2.5, 2.9",Incomplete and excessive uploads,example,radio-079,radio-078
+rfc7959,RFC7959-NEG-1,"2.2, 2.5",Block size reduction and byte offsets,related,,radio-080
+rfc7959,RFC7959-OBS-1,"2.6, 3.4",Observation of a blockwise resource,example,radio-081,radio-082
+rfc7959,RFC7959-OPT-1,2.2,"Encoding NUM, M and SZX",example,radio-075 radio-076 radio-077,
+rfc9147,RFC9147-ACK,7,ACK eligibility and flight completion,example,dtls-159 dtls-162 dtls-165 dtls-194 dtls-213 dtls-247 dtls-249 dtls-358,dtls-093 dtls-134 dtls-311 dtls-322 dtls-333
+rfc9147,RFC9147-CLOSE,5.10,Alerts and closure ordering,example,dtls-110,dtls-111 dtls-112 dtls-113 dtls-161 dtls-325
+rfc9147,RFC9147-COOKIE,5.1,Cookie validation and amplification control,example,dtls-102 dtls-114 dtls-138 dtls-158 radio-090,dtls-101 dtls-137 dtls-139 dtls-140 dtls-141 dtls-142 dtls-196
+rfc9147,RFC9147-DATA,10,Unreliable datagram application semantics,example,dtls-193,dtls-103 dtls-104 dtls-299
+rfc9147,RFC9147-FRAGMENT,5.5,Fragment ranges and immutable retransmitted bytes,example,dtls-168 dtls-169 dtls-171 dtls-194 dtls-212 dtls-245 dtls-248,dtls-094 dtls-096 dtls-126 dtls-170 dtls-246 dtls-305
+rfc9147,RFC9147-HELLO,5.3,DTLS-specific hello fields and retry constraints,example,dtls-214 dtls-335 dtls-340 dtls-345 dtls-347 dtls-351,dtls-108 dtls-138 dtls-330 dtls-339
+rfc9147,RFC9147-INVALID,4.5.2,Invalid records do not perturb handshake recovery,example,dtls-118 dtls-200 dtls-296 dtls-308,dtls-199 dtls-244
+rfc9147,RFC9147-NUMBER,4.2,Sequence and epoch identity,example,dtls-145 dtls-165 dtls-174 dtls-362 dtls-390,dtls-327
+rfc9147,RFC9147-RECORD,"4, 4.3",Record framing and datagram boundaries,example,dtls-307 dtls-361,dtls-195 dtls-245 dtls-247 dtls-248 dtls-249 dtls-271 dtls-308 dtls-325 dtls-326
+rfc9147,RFC9147-RECOVERY,5.8,Flight retention and timeout recovery,example,dtls-162 dtls-165 dtls-179 dtls-298 dtls-319,dtls-093 dtls-143 dtls-163 dtls-177 dtls-178 dtls-250 dtls-322 dtls-352
+rfc9147,RFC9147-REPLAY,4.5.1,Per-epoch duplicate filtering,example,dtls-309 dtls-310 dtls-323,
+rfc9147,RFC9147-RESTART,5.11,Same-quartet replacement preserves the old association until validation,example,dtls-173,dtls-320
+rfc9147,RFC9147-UPDATE,8,Reliable directional key updates,example,dtls-202 dtls-210 dtls-269,dtls-203 dtls-225 dtls-280 dtls-328 dtls-336 dtls-338
+rfc9175,RFC9175-RTAG-1,3,Request-Tag 292 and separation of concurrent bodies,example,coap-overlong-tag radio-083 radio-084 radio-098,
+rfc9175,RFC9175-TOKEN-1,4,Token reuse across secure exchanges,unlinked,,

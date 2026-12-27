@@ -1,0 +1,3 @@
+catalog,requirement,catalog_locator,topic,status,examples,related
+rfc8899,RFC8899-DF,3 item 2,IPv4 probe DF and absence of endpoint fragmentation,example,dtls-023 dtls-032 dtls-251,
+rfc8899,RFC8899-PTB,4.6.2,Confirm a converted PTB hint before raising the budget,example,dtls-025 dtls-254,

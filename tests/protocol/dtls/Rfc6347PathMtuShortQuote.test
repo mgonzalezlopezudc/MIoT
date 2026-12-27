@@ -1,7 +1,7 @@
 %description:
-A router quotes only eight UDP payload bytes; insufficient native probe metadata is ignored.
+The client receives IPv4 feedback quoting only the original IP and UDP headers.
 %includes:
-#include "DtlsHeartbeatTestUtils.h"
+#include "DtlsProbeQuote.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -9,12 +9,23 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static int discarded = 0;
+auto feedback = std::make_shared<DtlsProbeQuote>();
 return ProtocolTest("legacy_pmtu_shortquote")
+    .meanwhile(anyNumberOfTimes(on("host1.eth[0].mac").signal("packetSentToLower").filterEvent([feedback](const MatchContext& c) {
+        return feedback->sent(c);
+    }).within(12)))
+    .meanwhile(anyNumberOfTimes(on("host1.ipv4.ip").signal("packetReceivedFromLower").filterEvent([feedback](const MatchContext& c) {
+        return feedback->received(c, 8, false);
+    }).within(12)))
     .meanwhile(anyNumberOfTimes(on("router.ipv4.ip").signal("packetDropped").filterEvent([](const MatchContext& c) { if (heartbeat(c, 1)) ++discarded; return false; }).within(12)))
     .never(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_PACKET_TOO_BIG).within(6))
     .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_TIMED_OUT).within(3))
 
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [feedback](DtlsTestDriver& app) {
+        require(app.maximumDatagramSizes == std::vector<size_t>{466, 594, 722},
+                "budget callbacks stop at the last confirmed probe before the oversized attempt");
+        require(feedback->incomplete == 0 && feedback->matches == 3,
+                "expected correlated Packet Too Big feedback at client input");
         require(app.maximumDatagramSize() == 722 && app.errorCount == 0 && discarded > 0, "forward limit follows the actual routed bottleneck");
         app.sendMarker(220, 722 - 20);
     }))

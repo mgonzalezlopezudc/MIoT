@@ -1,18 +1,69 @@
 %description:
-QoS 0 error feedback at the gateway postpones queued downlink data without inventing an ACK transaction.
+The gateway receives B from the broker during a QoS 0 congestion pause.
+It sends B to the sensor exactly 500 or 750 ms after receiving the error
+PUBACK for A. This downlink policy is specific to MIoT.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
+%file: script.xml
+<script>
+    <send after="100ms" type="4" flags="4" duration="30" clientId="script"/>
+    <expect type="5" code="0"/>
+    <send type="18" messageId="1" flags="2" topicId="29812"/>
+    <expect type="19" messageId="1" qos="0" code="0"/>
+    <expect type="12" qos="0" messageId="0" topicId="29812" payload="41"/>
+    <send type="13" topicId="29812" messageId="0" code="1"/>
+    <expect type="12" qos="0" messageId="0" topicId="29812" payload="42"/>
+    <send type="24"/>
+    <expect type="24"/>
+</script>
+
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
+    const char *gateway = "gateway.app[0]";
+    auto wait = SimTime(getEnvir()->getConfigEx()->getActiveRunNumber() == 0 ? 500 : 750, SIMTIME_MS);
+    auto rejected = std::make_shared<simtime_t>();
+    auto brokerData = [](uint8_t byte) {
+        return [byte](const MatchContext& c) {
+            auto tag = c.event.packet->findTag<PacketProtocolTag>();
+            if (!tag || tag->getProtocol() != &mqtt::mqttProtocol)
+                return false;
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            return p->getType() == mqtt::PUBLISH && p->getQos() == 0 && std::string(p->getTopic()) == "tt" &&
+                   p->getPayloadArraySize() == 1 && p->getPayload(0) == byte;
+        };
+    };
     ProtocolTest test("MqttSnGatewayQosZeroCongestion");
-    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    test.meanwhile(exactlyTimes(2, on(gateway).signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        return c.event.packet->getTag<PacketProtocolTag>()->getProtocol() == &mqttsn::mqttSnProtocol &&
+               c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == 12;
+    }).within(2)));
+    test.once(on(gateway).signal("packetReceivedFromLower").filterEvent(brokerData('A')).within(1));
+    test.once(sentBy(gateway, {8, 12, 0x02, 't', 't', 0, 0, 'A'}).within(0.1));
+    test.once(receivedBy(gateway, {7, 13, 't', 't', 0, 0, 1}).assertEvent([=](const MatchContext& c) {
+        *rejected = c.event.time;
+        return true;
+    }).within(0.1));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+        return brokerData('B')(c) && c.event.time > *rejected && c.event.time < *rejected + wait;
+    }).within(0.5));
+    test.once(sentBy(gateway, {8, 12, 0x02, 't', 't', 0, 0, 'B'}).assertEvent([=](const MatchContext& c) {
+        return c.event.time - *rejected == wait;
+    }).within(1));
+    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).assertEvent([](const MatchContext& c) {
+        return c.event.time < SimTime(2);
+    }).within(0.1));
     return test;
 }
 
@@ -26,7 +77,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='30' clientId='script'/><expect type='5'/><send type='18' messageId='1' flags='2' topicId='29812'/><expect type='19' messageId='1' qos='0'/><expect type='12' messageId='0' topicId='29812' payload='41'/><send type='13' topicId='29812' messageId='0' code='1'/><wait timeout='450ms' forbidType='12'/><expect type='12' messageId='0' payload='42'/><send type='24'/><expect type='24'/></script>")
+*.sensor.app[0].script = xmldoc("script.xml")
 *.sensor.app[0].remoteAddress = "gateway"
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
@@ -40,8 +91,14 @@ sim-time-limit = 3s
 *.observer.app[0].typename = "MqttClient"
 *.observer.app[0].connectAddress = "broker"
 *.observer.app[0].clientIdentifier = "publisher"
-*.observer.app[0].workload = xml("<mqtt><publish at='500ms' topic='tt' payload='41'/><publish at='700ms' topic='tt' payload='42'/></mqtt>")
+*.observer.app[0].workload = xml("<mqtt><publish at='500ms' topic='tt' qos='0' payload='41'/><publish at='700ms' topic='tt' qos='0' payload='42'/></mqtt>")
 
-*.gateway.app[0].congestionWait = 500ms
+*.gateway.app[0].congestionWait = ${500ms,750ms}
+
+%extraargs: -r 0..1
+
 %contains: stdout
 PROTOCOLTEST MqttSnGatewayQosZeroCongestion: PASS
+
+%not-contains: stdout
+FAIL

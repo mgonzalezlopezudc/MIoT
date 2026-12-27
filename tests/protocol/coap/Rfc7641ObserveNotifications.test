@@ -22,6 +22,8 @@ class NotifyTestClient : public CoapClient
   public:
     std::vector<CoapClientObserveNotification> notes;
     int dropNextNotifs = 0;
+    std::vector<uint8_t> droppedToken;
+    std::vector<std::vector<uint8_t>> droppedEtag;
     uint16_t droppedMid = 0;
     uint32_t droppedObs = 0;
 
@@ -37,7 +39,13 @@ class NotifyTestClient : public CoapClient
                 --dropNextNotifs;
                 droppedMid = raw.messageId;
                 auto obs = getRawOptionValues(raw, COAP_OPT_OBSERVE);
-                droppedObs = obs.empty() ? 0 : coapDecodedUint(obs[0]);
+                droppedToken = raw.token;
+                droppedEtag = getRawOptionValues(raw, COAP_OPT_ETAG);
+                if (raw.code != COAP_CODE_CONTENT || rawPayloadString(raw) != "inf1" ||
+                        obs.size() != 1 || droppedToken.empty() || droppedEtag.size() != 1 ||
+                        droppedEtag.front().empty() || droppedEtag.front().size() > 8)
+                    throw cRuntimeError("Missing original inf1 notification identity");
+                droppedObs = coapDecodedUint(obs[0]);
                 delete packet;
                 return;
             }
@@ -65,7 +73,7 @@ Define_ProtocolTest(coap_observe_notifications)
         .once(on("hostA.app[0]").signal("packetReceivedFromLower").within(0.5))
         .once(on("host6A.app[0]").signal("packetReceivedFromLower").within(0.5))
 
-        // 2. Mutation -> both IPv4 and IPv6 receive CON 2.05 notification with strictly greater Observe ticks
+        // 2. Mutation -> both IPv4 and IPv6 receive CON 2.05 notification
         .act(action().at(3.2).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
             srv.updateResourceValue("/sensors/temp", {'2', '1', 'C'});
         }))
@@ -85,7 +93,7 @@ Define_ProtocolTest(coap_observe_notifications)
                               && raw.type == 0 && raw.code == COAP_CODE_CONTENT && rawPayloadString(raw) == "21C";
                   }).within(0.5))
 
-        // 3. Same-tick coalescing: prime tick 3500 with s0, then update twice within the same ms -> emitted once at tick 3501 with s2!
+        // 3. After s0 and two rapid updates, expect s2 no earlier than 3.501 s at the client.
         .act(action().at(3.5000).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
             srv.updateResourceValue("/sensors/temp", {'s', '0'});
         }))
@@ -106,10 +114,8 @@ Define_ProtocolTest(coap_observe_notifications)
                               && rawPayloadString(raw) == "s2";
                   }).within(0.5))
 
-        // 4. Retry header refresh & in-flight coalescing on drop:
-        //    Drop the initial CON notification "inf1", trigger "que2" then "que3" while retransmitting;
-        //    retry of "inf1" MUST keep same MID/token/body/ETag while incrementing COAP_OPT_OBSERVE,
-        //    and AFTER its ACK arrives, ONLY newest "que3" is transmitted!
+        // 4. Drop inf1. Queue two more updates and check retry identity
+        // and the subsequent delivery of que3 at the client.
         .act(action().at(3.95).run<NotifyTestClient>("hostA.app[0]", [](NotifyTestClient& cli) {
             cli.dropNextNotifs = 1;
         }))
@@ -120,7 +126,7 @@ Define_ProtocolTest(coap_observe_notifications)
             srv.updateResourceValue("/sensors/temp", {'q', 'u', 'e', '2'});
             srv.updateResourceValue("/sensors/temp", {'q', 'u', 'e', '3'});
         }))
-        // Expect retry of "inf1" with SAME MID and LARGER Observe value in [2s..3s] after t=4.0s
+        // Expect retry of "inf1" with SAME MID and LARGER Observe value
         .once(on("hostA.app[0]").signal("packetReceivedFromLower")
                   .assertEvent([](const MatchContext& ctx) {
                       RawCoapMessage raw;
@@ -130,10 +136,12 @@ Define_ProtocolTest(coap_observe_notifications)
                       auto obs = getRawOptionValues(raw, COAP_OPT_OBSERVE);
                       return raw.type == 0 && raw.code == COAP_CODE_CONTENT
                               && raw.messageId == cli->droppedMid
-                              && !obs.empty() && coapDecodedUint(obs[0]) > cli->droppedObs
+                              && cli->dropNextNotifs == 0 && raw.token == cli->droppedToken
+                              && getRawOptionValues(raw, COAP_OPT_ETAG) == cli->droppedEtag
+                              && obs.size() == 1 && coapDecodedUint(obs[0]) > cli->droppedObs
                               && rawPayloadString(raw) == "inf1";
                   }).within(4.0))
-        // Immediately followed by newest coalesced "que3" (never "que2")!
+        // The next matched notification must carry que3.
         .once(on("hostA.app[0]").signal("packetReceivedFromLower")
                   .assertEvent([](const MatchContext& ctx) {
                       RawCoapMessage raw;

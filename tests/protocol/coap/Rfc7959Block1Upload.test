@@ -1,8 +1,8 @@
 %description:
 
-RFC 7959 Section 2.1-2.5 -- Atomic Block1 PUT upload (2.31 Continue, Size1,
-atomic visibility against concurrent GET before final M=0 block) and
-8192-block 128 KiB Block1 upload at 16-byte blocks without MID history eviction.
+RFC 7959 Sections 2.2, 2.3 and 2.5. Compare the firmware returned by a GET
+submitted after the initial Continue and another after completion. Check 8192
+distinct 16-byte Block1 requests and duplicate detection for the first MID.
 
 %includes:
 #include "miot/applications/coap/CoapClient.h"
@@ -20,6 +20,41 @@ using namespace inet::protocoltest;
 class Block1Client : public CoapClient
 {
   public:
+    std::set<uint16_t> mids;
+    std::vector<uint8_t> firstBlock;
+
+    void replayFirstBlock() {
+        Enter_Method_Silent();
+        if (mids.size() != 8192 || firstBlock.empty())
+            throw cRuntimeError("Expected 8192 distinct Block1 requests, got %zu", mids.size());
+        auto packet = new Packet("ReplayBlockZero", makeShared<BytesChunk>(firstBlock));
+        CoapClient::sendCoapPacket(packet, L3AddressResolver().resolve("hostB"), 5684);
+    }
+
+    void sendCoapPacket(Packet *packet, const L3Address& addr, int port) override {
+        if (port == 5684) {
+            RawCoapMessage raw;
+            auto bytes = extractAppCoapWireBytes(packet);
+            if (!decodeRawCoap(bytes, raw) || raw.type != COAP_TYPE_CON || raw.code != COAP_CODE_PUT ||
+                    getRawOptionStrings(raw, COAP_OPT_URI_PATH) != std::vector<std::string>{"bigfw"})
+                throw cRuntimeError("Expected CON PUT /bigfw");
+            auto blocks = getRawOptionValues(raw, COAP_OPT_BLOCK1);
+            uint32_t value = 0;
+            size_t index = mids.size();
+            if (index >= 8192 || blocks.size() != 1 || !rawDecodeUint(blocks.front(), value) ||
+                    value != ((index << 4) | (index == 8191 ? 0 : 8)) || raw.payload.size() != 16)
+                throw cRuntimeError("Unexpected Block1 fields or length at %zu", index);
+            for (size_t j = 0; j < 16; ++j)
+                if (raw.payload[j] != uint8_t((index * 16 + j) * 13 + 7))
+                    throw cRuntimeError("Unexpected payload in block %zu", index);
+            if (index == 0)
+                firstBlock = bytes;
+            if (!mids.insert(raw.messageId).second)
+                throw cRuntimeError("Message ID reused at block %zu", index);
+        }
+        CoapClient::sendCoapPacket(packet, addr, port);
+    }
+
     uint64_t putData(const std::string& host, int port, const std::string& uri, const std::vector<uint8_t>& body) {
         return submitCoapRequest(L3AddressResolver().resolve(host.c_str()), port,
                 COAP_CODE_PUT, true, uri, body, 0);
@@ -36,7 +71,7 @@ Define_Module(Block1Client);
 Define_ProtocolTest(coap_block1_upload)
 {
     return ProtocolTest("coap_block1_upload")
-        // 1. Upload 160B in 3x 64B blocks -> verify 2.31 Continue and pre-M=0 GET sees initial value
+        // 1. Upload 160B in 3x 64B blocks -> verify 2.31 Continue and the old value returned by the first GET
         .act(action().at(1.0).run<Block1Client>("hostA.app[0]", [](Block1Client& cli) {
             cli.putData("hostB", 5683, "/firmware", std::vector<uint8_t>(160, 'F'));
         }))
@@ -50,7 +85,7 @@ Define_ProtocolTest(coap_block1_upload)
                       return raw.code == COAP_CODE_CONTINUE && b1v.size() == 1
                               && rawDecodeUint(b1v[0], b1) && b1 == 0x0AU; // NUM=0, M=1, SZX=2
                   }).within(0.5))
-        // Immediately trigger GET /firmware while NUM=1/2 upload proceeds -> MUST still return "init-fw"!
+        // Submit GET /firmware immediately after observing Continue.
         .act(action().after(0.0).run<Block1Client>("hostA.app[0]", [](Block1Client& cli) {
             cli.getData("hostB", 5683, "/firmware");
         }))
@@ -74,7 +109,7 @@ Define_ProtocolTest(coap_block1_upload)
             if (cli.getCompletedResponses().back().payload != std::vector<uint8_t>(160, 'F'))
                 throw cRuntimeError("Post-commit GET /firmware body mismatch");
         }))
-        // 2. 8192-block (128 KiB at 16B blocks, SZX=0) upload without MID history eviction
+        // 2. 8192-block (128 KiB at 16B blocks, SZX=0) upload followed by replay of block zero
         .act(action().at(2.0).run<Block1Client>("hostA.app[1]", [](Block1Client& cli) {
             std::vector<uint8_t> big(131072U);
             for (size_t i = 0; i < big.size(); ++i)
@@ -90,7 +125,11 @@ Define_ProtocolTest(coap_block1_upload)
                 if (res.payload[i] != static_cast<uint8_t>((i * 13U + 7U) & 0xFFU))
                     throw cRuntimeError("Payload corruption at offset %zu", i);
             }
-        }));
+        }))
+        .act(action().after(0.01).run<Block1Client>("hostA.app[1]", [](Block1Client& cli) {
+            cli.replayFirstBlock();
+        }))
+        .once(on("hostB.app[1]").signal("duplicateReceived").within(0.5));
 }
 
 %activity:

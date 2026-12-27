@@ -1,5 +1,5 @@
 %description:
-Explicit early-data boundary: early input arriving after client Finished is discarded. See early-data.md.
+Explicit early-data boundary: admission despite early arrival after client Finished. See early-data.md.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
@@ -8,18 +8,41 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static int earlyAtTap;
+static uint64_t number;
+earlyAtTap = 0;
+auto observeEarly = [](const Packet *packet) {
+    auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(packet);
+    if (!h || h->getEpochBits() != 1 || !packetApplication(packet))
+        return false;
+    number = h->getSequenceNumber();
+    ++earlyAtTap;
+    return true;
+};
 return establish("rfc9147_early_data_late")
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.closePeer(); }))
     .act(action().after(2.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumeEarly(); }))
-    .meanwhile(tap("tap").from("host1").filterPacket(packetApplication).nth(1).delay(0.05))
+    .meanwhile(tap("tap").from("host1").filterPacket(observeEarly).nth(1).delay(0.05))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return handshake(c, 1);
+    }).within(0.1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return handshake(c, 20);
+    }).within(0.1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.isResumed() && app.earlyResults == std::vector<bool>{true}, "early input arriving after client Finished is discarded");
+        require(app.isResumed() && app.earlyResults == std::vector<bool>{true}, "admission despite early arrival after client Finished");
         app.sendMarker(47);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return applicationRecord(c) && protectedRecord(c, 1);
+    }).assertEvent([](const MatchContext& c) {
+        return earlyAtTap == 1 && findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)->getSequenceNumber() == number;
+    }).within(0.1))
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.earlyMarkers.empty() && app.receivedMarkers == std::vector<int>{47}, "no buffering or automatic ordinary retry of unavailable early data");
+        require(earlyAtTap == 1 && app.establishedCount == 2 && app.isResumed(), "expected one early record at the tap and resumed server");
+        require(app.earlyMarkers.empty() && app.receivedMarkers == std::vector<int>{47}, "only ordinary marker 47 by the delivery checkpoint");
     }));
 }
 %activity:
@@ -38,6 +61,7 @@ seed-set = 0
 *.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host*.app[*].dtls.versions = "1.3"
 *.host*.app[*].dtls.resumptionEnabled = true
 *.host*.app[*].dtls.earlyDataEnabled = true
 *.host*.app[*].dtls.earlyDataBytes = 64B

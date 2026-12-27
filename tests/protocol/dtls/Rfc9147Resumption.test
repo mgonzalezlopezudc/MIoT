@@ -1,11 +1,10 @@
 %description:
 Certificate-origin DTLS 1.3 ticket resumption through the production UDP engine.
-The first ticket ACK is lost. A fresh record number carries the retransmission;
-the cached ticket subsequently selects PSK-DHE and delivers application data.
-See resumption.md for topology, observations and limitations.
+Require the tap to match an ACK for the first ticket before the server
+repeats its identity. Check the PSK-DHE offers, selection and delivery.
 
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsTicketChecks.h"
 
 %global:
 using namespace inet;
@@ -14,18 +13,63 @@ using namespace inet::protocoltest::dtls;
 
 Define_ProtocolTestProgram()
 {
-static uint16_t ticketRecord;
+static DtlsTicketChecks::Bytes ticket;
+static int ticketRecord;
+static bool matchedAck;
+matchedAck = false;
+ticketRecord = -1;
 return ProtocolTest("rfc9147_resumption")
-    .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetAckForEpoch(p, 3); }).nth(1).drop().describe("lose first ticket ACK"))
+    .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) {
+        auto ack = findChunk<inet::dtls::DtlsAck>(p);
+        if (ticketRecord >= 0 && ack && ack->getEpochsArraySize() == ack->getSequenceNumbersArraySize())
+            for (size_t i = 0; i < ack->getEpochsArraySize(); ++i)
+                if (ack->getEpochs(i) == 3 && ack->getSequenceNumbers(i) == static_cast<uint64_t>(ticketRecord)) {
+                    matchedAck = true;
+                    return true;
+                }
+        return false;
+    }).nth(1).drop().describe("lose first ticket ACK"))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); })
-        .assertEvent([](const MatchContext& c) { ticketRecord = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)->getSequenceNumber(); return true; }).within(1))
+        .assertEvent([](const MatchContext& c) {
+            ticket = DtlsTicketChecks::issued(c.event.packet);
+            auto header = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            if (!header || header->getEpochBits() != 3)
+                return false;
+            ticketRecord = header->getSequenceNumber();
+            return true;
+        }).within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.update(); }))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); })
-        .assertEvent([](const MatchContext& c) { return ticketRecord != findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)->getSequenceNumber(); }).within(3))
+        .assertEvent([](const MatchContext& c) {
+            auto header = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            return matchedAck && header && header->getEpochBits() == 3 && ticketRecord != header->getSequenceNumber()
+                    && DtlsTicketChecks::issued(c.event.packet) == ticket;
+        }).within(3))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!app.isResumed(), "initial association uses certificate authentication"); app.closePeer(); }))
     .act(action().after(2.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
     .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); }).within(2)))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            DtlsTicketChecks::checkClient(c.event.packet, ticket, 32, 29);
+            return true;
+        }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); })
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+            return hello && hasHelloExtension(*hello, 44) && !hasHelloExtension(*hello, 41);
+        }).within(1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            DtlsTicketChecks::checkClient(c.event.packet, ticket, 32, 29);
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return hasHelloExtension(*hello, 44);
+        }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); })
+        .assertEvent([](const MatchContext& c) {
+            DtlsTicketChecks::checkServer(c.event.packet, 0x1301, 29);
+            return true;
+        }).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount == 2 && app.isResumed(), "client establishes using the cached certificate-origin ticket");
@@ -34,7 +78,7 @@ return ProtocolTest("rfc9147_resumption")
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount == 2 && app.isResumed(), "server recognizes its ticket");
-        require(app.receivedMarkers == std::vector<int>{42}, "resumed application delivery is exactly once");
+        require(app.receivedMarkers == std::vector<int>{42}, "expected marker at the resumed delivery checkpoint");
     }));
 }
 
@@ -55,10 +99,14 @@ seed-set = 0
 *.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host2.app[*].dtls.cookieRequired = true
+*.host*.app[*].dtls.versions = "1.3"
 *.host*.app[*].dtls.profile = "certificate"
 *.host*.app[*].dtls.resumptionEnabled = true
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
 
+*.host*.app[*].dtls.cipherSuites = "TLS_AES_128_GCM_SHA256"
+*.host*.app[*].dtls.keyExchangeGroups = "x25519"
 %contains: stdout
 PROTOCOLTEST rfc9147_resumption: PASS

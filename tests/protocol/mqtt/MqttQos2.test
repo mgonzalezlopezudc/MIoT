@@ -4,6 +4,7 @@ The subscriber hands the payload onward exactly once before sending PUBREC.
 
 %includes:
 #include "ProtocolTest.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
 #include "miot/applications/mqtt/MqttPacket_m.h"
 
 %global:
@@ -13,18 +14,56 @@ using namespace inet::protocoltest;
 static MatchPredicate packetType(int type) {
     return [type](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == type; };
 }
+// Count all hits separately because an assertion selects just the first hit.
+static void expectPacket(ProtocolTest& test, const char *endpoint, const char *signal, int type,
+                         MatchPredicate check, const char *key) {
+    test.meanwhile(exactlyTimes(1, on(endpoint).signal(signal).filterEvent(packetType(type)).within(2)))
+        .meanwhile(exactlyTimes(1, on(endpoint).signal(signal).filterEvent(packetType(type))
+            .assertEvent(check)
+            .capture(key, [](const PacketEvent& e) { return cValue((intval_t)e.packet->peekAtFront<MqttPacket>()->getPacketIdentifier()); })
+            .within(2)));
+}
+
+static void expectPublish(ProtocolTest& test, const char *endpoint, const char *signal, int qos, const char *key) {
+    expectPacket(test, endpoint, signal, PUBLISH, [qos](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<MqttPacket>();
+        return p->getQos() == qos && !p->getDuplicate() && (!qos || p->getPacketIdentifier() != 0) &&
+               std::string(p->getTopic()) == "factory/value" && p->getPayloadArraySize() == 1 && p->getPayload(0) == 65;
+    }, key);
+}
+
+static void expectControl(ProtocolTest& test, const char *endpoint, const char *signal, int type,
+                          const char *previous, const char *key) {
+    expectPacket(test, endpoint, signal, type, [previous](const MatchContext& c) {
+        return c.event.packet->peekAtFront<MqttPacket>()->getPacketIdentifier() == c.get(previous).intValue();
+    }, key);
+}
+
 Define_ProtocolTestProgram()
 {
-    return ProtocolTest("mqtt_qos2")
-        .meanwhile(exactlyTimes(1,on("observer.app[0]").signal("packetReceivedFromLower").filterEvent(packetType(PUBLISH))
-            .assertEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getQos()==0; }).within(2)))
-        .meanwhile(exactlyTimes(1,on("publisher.app[1]").signal("packetReceivedFromLower").filterEvent(packetType(PUBLISH))
-            .assertEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getQos()==1; }).within(2)))
-        .once(on("subscriber.app[0]").signal("packetSentToUpper").within(2))
+    ProtocolTest test("mqtt_qos2");
+    const char *sent = "packetSentToLower";
+    const char *received = "packetReceivedFromLower";
+    // Each acknowledgement must find its predecessor on the same leg.
+    expectPublish(test, "publisher.app[0]", sent, 2, "upPublish");
+    expectControl(test, "publisher.app[0]", received, PUBREC, "upPublish", "upRec");
+    expectControl(test, "publisher.app[0]", sent, PUBREL, "upRec", "upRel");
+    expectControl(test, "publisher.app[0]", received, PUBCOMP, "upRel", "upComp");
+    expectPublish(test, "subscriber.app[0]", received, 2, "downPublish");
+    expectControl(test, "subscriber.app[0]", sent, PUBREC, "downPublish", "downRec");
+    expectControl(test, "subscriber.app[0]", received, PUBREL, "downRec", "downRel");
+    expectControl(test, "subscriber.app[0]", sent, PUBCOMP, "downRel", "downComp");
+    expectPublish(test, "observer.app[0]", received, 0, "qos0");
+    expectPublish(test, "publisher.app[1]", received, 1, "qos1");
+    test.meanwhile(exactlyTimes(1, on("subscriber.app[0]").signal("packetSentToUpper").within(2)))
+        .once(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(packetType(PUBLISH)).within(2))
+        .once(on("subscriber.app[0]").signal("packetSentToUpper")
+            .assertEvent([](const MatchContext& c) { return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{65}; }).within(2))
         .once(on("subscriber.app[0]").signal("packetSentToLower").filterEvent(packetType(PUBREC)).within(0.1))
         .once(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(packetType(PUBREL)).within(1))
         .once(on("subscriber.app[0]").signal("packetSentToLower").filterEvent(packetType(PUBCOMP)).within(0.1))
         .never(on("subscriber.app[0]").signal("packetSentToUpper").within(1));
+    return test;
 }
 
 %activity:

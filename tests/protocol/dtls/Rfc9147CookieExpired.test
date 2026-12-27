@@ -1,11 +1,7 @@
 %description:
-
-DTLS production-path variant CookieExpired: implements an explicit plan requirement.
-UDP-backed production engine; seed 0; positive stimulus and outcome assertions.
-
+Compare an unchanged cookie returned before and after the configured 10 ms lifetime.
 %includes:
-#include "DtlsTestUtils.h"
-
+#include "DtlsRetryChecks.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -13,13 +9,61 @@ using namespace inet::protocoltest::dtls;
 
 Define_ProtocolTestProgram()
 {
-return ProtocolTest("rfc9147_cookie_expired")
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1) && findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence() == 1; }).within(2))
-    .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").nth(1).delay(0.05))
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-        auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 47;
-    }).within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 0, "expired retry cannot establish"); }));
+    static DtlsHelloChecks::Bytes cookie;
+    static simtime_t issued, sent;
+    static uint64_t number;
+    bool late = getEnvir()->getConfigEx()->getActiveRunNumber() == 0;
+    auto retry = [](const Packet *p) {
+        auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(p);
+        return h && h->getMessageType() == 1 && h->getMessageSequence() == 1;
+    };
+    auto echo = [retry](const MatchContext& c) {
+        auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+        return retry(c.event.packet) && hello && DtlsHelloChecks::extension(*hello, 44) == cookie;
+    };
+    auto test = ProtocolTest("rfc9147_cookie_expired")
+        // Delay every sequence-one send so a repeat cannot overtake the first.
+        .intercept(tap("tap").from("host1").filterPacket(retry).delay(late ? 0.05 : 0.001))
+        .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return handshake(c, 1) && hello && !DtlsHelloChecks::extension(*hello, 44);
+        }).within(1))
+        .once(on("host2.app[0].dtls").signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+            cookie = retryCookie(c);
+            issued = c.event.time;
+            return true;
+        }).within(0.1))
+        .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+            return retryCookie(c) == cookie;
+        }).within(0.1))
+        .once(on("host1.app[0].dtls").signal("packetSentToLower").assertEvent([echo](const MatchContext& c) {
+            sent = c.event.time;
+            auto r = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+            if (!r || r->getEpoch() != 0)
+                return false;
+            number = r->getSequenceNumber();
+            return echo(c);
+        }).within(0.1))
+        .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            auto age = c.event.time - issued;
+            auto transit = c.event.time - sent;
+            auto r = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+            EV << "Cookie echo record " << number << ", age " << age << ", transit " << transit << endl;
+            return r && r->getEpoch() == 0 && r->getSequenceNumber() == number && echo(c) && (late ? age > SimTime(0.01) && transit >= SimTime(0.05) :
+                                     age < SimTime(0.01) && transit >= SimTime(0.001));
+        }).within(0.1));
+    if (!late)
+        return test.unordered({
+            on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(0.5),
+            on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(0.5)
+        });
+    return test.once(on("host2.app[0].dtls").signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+        auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+        return alert && alert->getLevel() == 2 && alert->getDescription() == 47;
+    }).within(0.1))
+        .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+            require(!app.establishedCount, "the late retry cannot establish");
+        }));
 }
 %activity:
 EV << "rfc9147_cookie_expired compiled\n";
@@ -29,6 +73,10 @@ network = inet.protocoltest.TapPairNetwork
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 10s
 seed-set = 0
+repeat = 2
+*.host*.app[0].dtls.versions = "1.3"
+*.host*.app[0].dtls.profile = "psk"
+*.host2.app[0].dtls.cookieRequired = true
 **.checksumMode = "declared"
 **.fcsMode = "declared"
 **.ipv4.arp.typename = "GlobalArp"
@@ -40,5 +88,6 @@ seed-set = 0
 *.host2.app[0].dtls.cookieLifetime = 0.01s
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
+%extraargs: -r 0..1
 %contains: stdout
 PROTOCOLTEST rfc9147_cookie_expired: PASS

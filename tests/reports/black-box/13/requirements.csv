@@ -1,0 +1,27 @@
+catalog,requirement,catalog_locator,topic,status,examples,related
+rfc9147,RFC9147-ACK,7,ACK eligibility and flight completion,example,dtls-159 dtls-162 dtls-165 dtls-194 dtls-213 dtls-247 dtls-249 dtls-322 dtls-358,dtls-093 dtls-134 dtls-311 dtls-333
+rfc9147,RFC9147-CLOSE,5.10,Alerts and closure ordering,example,dtls-110,dtls-111 dtls-112 dtls-113 dtls-161 dtls-325
+rfc9147,RFC9147-COOKIE,5.1,Cookie validation and amplification control,example,dtls-102 dtls-114 dtls-138 dtls-158 radio-090,dtls-101 dtls-137 dtls-139 dtls-140 dtls-141 dtls-142 dtls-196
+rfc9147,RFC9147-DATA,10,Unreliable datagram application semantics,example,dtls-193,dtls-103 dtls-104 dtls-299
+rfc9147,RFC9147-FRAGMENT,5.5,Fragment ranges and immutable retransmitted bytes,example,dtls-168 dtls-169 dtls-171 dtls-194 dtls-212 dtls-245 dtls-248,dtls-094 dtls-096 dtls-126 dtls-170 dtls-246 dtls-305
+rfc9147,RFC9147-HELLO,5.3,DTLS-specific hello fields and retry constraints,example,dtls-214 dtls-335 dtls-340 dtls-345 dtls-347 dtls-351,dtls-108 dtls-138 dtls-330 dtls-339
+rfc9147,RFC9147-INVALID,4.5.2,Invalid records do not perturb handshake recovery,example,dtls-118 dtls-200 dtls-296 dtls-308,dtls-199 dtls-244
+rfc9147,RFC9147-NUMBER,4.2,Sequence and epoch identity,example,dtls-145 dtls-165 dtls-174 dtls-299 dtls-327 dtls-362 dtls-390,
+rfc9147,RFC9147-RECORD,"4, 4.3",Record framing and datagram boundaries,example,dtls-195 dtls-307 dtls-326 dtls-327 dtls-361,dtls-245 dtls-247 dtls-248 dtls-249 dtls-271 dtls-308 dtls-325
+rfc9147,RFC9147-RECOVERY,5.8,Flight retention and timeout recovery,example,dtls-162 dtls-165 dtls-177 dtls-179 dtls-298 dtls-319,dtls-093 dtls-143 dtls-163 dtls-178 dtls-250 dtls-322 dtls-352
+rfc9147,RFC9147-REPLAY,4.5.1,Per-epoch duplicate filtering,example,dtls-309 dtls-310 dtls-323,
+rfc9147,RFC9147-RESTART,5.11,Same-quartet replacement preserves the old association until validation,example,dtls-173,dtls-320
+rfc9147,RFC9147-UPDATE,8,Reliable directional key updates,example,dtls-202 dtls-210 dtls-269 dtls-280,dtls-203 dtls-225 dtls-328 dtls-336 dtls-338
+rfc8446,RFC8446-ALERT,6,Closure and fatal error distinctions,example,dtls-095 dtls-110 dtls-120 dtls-128 dtls-130 dtls-164 dtls-220 dtls-330,dtls-161 dtls-169 dtls-244 dtls-271 dtls-296
+rfc8446,RFC8446-MESSAGES,4,"Handshake bodies, extension vectors and ordering",example,dtls-107 dtls-109 dtls-120 dtls-158 dtls-164 dtls-182 dtls-183 dtls-239 dtls-272 dtls-285 dtls-312 dtls-324,dtls-240 dtls-279 dtls-292
+rfc8446,RFC8446-NEGOTIATION,4.1,Offered parameters and compatible selections,example,dtls-334 dtls-335 dtls-348 dtls-351,dtls-147 dtls-239 dtls-240 dtls-243 dtls-300 dtls-312 dtls-323 dtls-324 dtls-332 dtls-339 dtls-340 dtls-341 dtls-342 dtls-345 dtls-347 dtls-349
+rfc8446,RFC8446-PROTECTION,5.2,"Inner type, padding, tag and usage limits",related,,dtls-197 dtls-217 dtls-308
+rfc8446,RFC8446-RETRY,4.1.4,One combined HelloRetryRequest,example,dtls-138 dtls-141 dtls-321,dtls-150 dtls-167 dtls-220
+rfc8446,RFC8446-UPDATE,4.6.3,KeyUpdate request/response flags,example,dtls-209 dtls-269 dtls-328,dtls-338
+rfc8446,RFC8446-EARLY,4.2.10,Omit early_data after retry or incompatible suite selection,example,dtls-147 dtls-150,
+rfc9147,RFC9147-CID-DIRECTION,9.1,Recipient-advertised CID on ordinary application records,example,dtls-117,
+rfc6347,RFC6347-RETRY-SEQUENCE,4.2.2,Same message sequence in a fresh record on retransmission,example,dtls-057,
+rfc5246,RFC5246-ABBREVIATED,7.3,Session ID echo and abbreviated cipher change sequence,example,dtls-060,
+rfc8446,RFC8446-CERTIFICATE,"4.4.2, 4.6.2",Post-handshake context echo and an empty certificate list,example,dtls-279 dtls-echo-292 dtls-echo-293,
+rfc9147,RFC9147-CID-REQUEST,"5.8.4, 9",Outstanding requests remain blocked until fulfilled,example,dtls-129 dtls-134,
+rfc9147,RFC9147-CID-IMMEDIATE,9,Use an immediate replacement CID on subsequent records,example,dtls-cid-immediate,

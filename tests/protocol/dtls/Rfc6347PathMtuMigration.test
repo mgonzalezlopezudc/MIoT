@@ -3,7 +3,7 @@ A validated routed interface move resets both confirmed budgets to base while
 preserving the handle. Oversized queued output is rejected on the new path,
 which discovers its lower bottleneck independently.
 %includes:
-#include "DtlsHeartbeatTestUtils.h"
+#include "DtlsPathMtuChecks.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/ipv4/IIpv4RoutingTable.h"
 #include "inet/networklayer/ipv4/Ipv4Route.h"
@@ -13,11 +13,16 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static uint64_t handle = 0;
+auto client = std::make_shared<MigrationBudget>();
+auto server = std::make_shared<MigrationBudget>();
 return ProtocolTest("legacy_pmtu_migration")
-    .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1154).within(4))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { handle = app.lastHandle();  }))
-    .act(action().run<NetworkInterface>("router.eth[2]", [](NetworkInterface& nic) { nic.setMtu(620); }).run<NetworkInterface>("router.eth[1]", [](NetworkInterface& nic) { nic.setMtu(620); }).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+    .unordered({on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1154).within(4),
+                on("host2.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1154).within(4)})
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [client](DtlsTestDriver& app) {
+        client->snapshot(app, 1154);
+    }).run<DtlsTestDriver>("host2.app[0].driver", [server](DtlsTestDriver& app) {
+        server->snapshot(app, 1154);
+    }).run<NetworkInterface>("router.eth[2]", [](NetworkInterface& nic) { nic.setMtu(620); }).run<NetworkInterface>("router.eth[1]", [](NetworkInterface& nic) { nic.setMtu(620); }).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         auto node = getContainingNode(&app);
         auto table = L3AddressResolver().getIpv4RoutingTableOf(node);
         auto interface = L3AddressResolver().interfaceTableOf(node)->findInterfaceByName("eth1");
@@ -26,12 +31,18 @@ return ProtocolTest("legacy_pmtu_migration")
         app.migrateAddress(L3AddressResolver().resolve("host1%eth1")); app.sendMarker(180, 800); app.sendMarker(181, 400);
     }))
     .unordered({on("host1.app[0].driver").signal("pathChanged").within(2), on("host2.app[0].driver").signal("pathChanged").within(2), on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(2), on("host2.app[0].driver").signal("packetSentToUpper").within(2), on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(546).within(2), on("host2.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(546).within(2)})
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.lastHandle() == handle && app.establishedCount == 1 && app.errorCount == 0 && app.sendErrorCount == 1 && app.migrationResults == std::vector<bool>{true}, "validated move preserves the handle and explicitly rejects the queued oversized datagram");
-        require(std::count(app.maximumDatagramSizes.begin(), app.maximumDatagramSizes.end(), 466) >= 2 && app.maximumDatagramSize() == 546, "new path resets to base before confirming a lower ceiling");
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [client](DtlsTestDriver& app) {
+        client->check(app, 466, 546);
+        require(app.establishedCount == 1 && app.errorCount == 0 && app.sendErrorCount == 1
+                && app.migrationResults == std::vector<bool>{true}, "one accepted migration and one send error");
+    }).run<DtlsTestDriver>("host2.app[0].driver", [server](DtlsTestDriver& app) {
+        server->check(app, 466, 546);
+        require(app.receivedMarkers == std::vector<int>{181}, "only fitting data delivers on the new routed path");
+        app.sendMarker(182, 530);
     }))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{181} && app.maximumDatagramSize() == 546, "only fitting data delivers on the new routed path"); app.sendMarker(182, 530); }))
-    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1));
+    .once(on("host1.app[0].driver").signal("packetSentToUpper").assertEvent([](const MatchContext& c) {
+        return c.event.packet && c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>(530, 182);
+    }).within(1));
 }
 %activity:
 EV << "migration discovery compiled\n";

@@ -1,6 +1,6 @@
 %description:
-Static LoWPAN IPv6 safely drops malformed ND wire input before generic ND
-peeking, leaves valid unsupported DAR to ordinary ND, and retains ordinary NS/NA.
+Static LoWPAN drops malformed ND input at IPv6, passes two unsupported requests
+to ND and retains ordinary NS/NA.
 All eight literal controls enter actual Ethernet transmission and IPv6 reception.
 
 %file: WireCheck.cc
@@ -17,6 +17,8 @@ All eight literal controls enter actual Ethernet transmission and IPv6 reception
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
+#define CHECK_LOWPAN(condition) do { if (!(condition)) throw cRuntimeError("Failed at line %d: %s", __LINE__, #condition); } while (false)
+
 namespace inet::protocoltest {
 class WireCheck : public cSimpleModule, public cListener
 {
@@ -54,19 +56,34 @@ class WireCheck : public cSimpleModule, public cListener
     void receiveSignal(cComponent *component,simsignal_t signal,cObject *object,cObject *details) override {
         Enter_Method_Silent();
         if (signal==registerSignal("packetDropped")) {
-            ASSERT(check_and_cast<PacketDropDetails *>(details)->getReason()==OTHER_PACKET_DROP);
-            if (component==receiverIp) {ASSERT(check_and_cast<lowpan::LowpanPacketDropDetails *>(details)->getLowpanReason()==lowpan::LOWPAN_MALFORMED);wireDrops++;}
-            else {ASSERT(component==receiverNd);unsupportedDrops++;}return;
+            CHECK_LOWPAN(received == injected && wireDrops + unsupportedDrops == injected - 1);
+            // Inputs 1–5 are malformed. Inputs 6–7 reach the unsupported ND path.
+            CHECK_LOWPAN(injected <= 7 && component == (injected <= 5 ? receiverIp : receiverNd));
+            CHECK_LOWPAN(check_and_cast<PacketDropDetails *>(details)->getReason()==OTHER_PACKET_DROP);
+            if (component==receiverIp) {CHECK_LOWPAN(check_and_cast<lowpan::LowpanPacketDropDetails *>(details)->getLowpanReason()==lowpan::LOWPAN_MALFORMED);wireDrops++;}
+            else {CHECK_LOWPAN(component==receiverNd);unsupportedDrops++;}return;
         }
         auto packet=check_and_cast<Packet *>(object);auto ip=packet->peekAtFront<Ipv6Header>();if (ip->getProtocolId()!=IP_PROT_IPv6_ICMP) return;
         auto type=packet->peekDataAt<BytesChunk>(B(40),B(1))->getBytes()[0];
-        if (component==receiverIp) {ASSERT(ip->getSrcAddress()==source && ip->getDestAddress()==destination);received++;return;}
+        if (component == receiverIp) {
+            CHECK_LOWPAN(received + 1 == injected);
+            CHECK_LOWPAN(ip->getSrcAddress() == source && ip->getDestAddress() == destination);
+            // Exclude Ethernet padding after the one-octet DAC input.
+            CHECK_LOWPAN(ip->getPayloadLength() == B(messages.at(received).size()));
+            auto payload = packet->peekDataAt<BytesChunk>(B(40), ip->getPayloadLength());
+            CHECK_LOWPAN(payload->getBytes() == messages.at(received));
+            received++;
+            return;
+        }
         if (type!=136) return;
-        ASSERT(ip->getSrcAddress()==destination && ip->getDestAddress()==source && ip->getHopLimit()==255);
+        CHECK_LOWPAN(injected == 8 && received == 8 && ordinaryReplies == 0);
+        CHECK_LOWPAN(ip->getSrcAddress()==destination && ip->getDestAddress()==source && ip->getHopLimit()==255);
         Packet copy(*packet);copy.popAtFront<Ipv6Header>();auto addresses=copy.addTagIfAbsent<L3AddressInd>();addresses->setSrcAddress(destination);addresses->setDestAddress(source);
-        ASSERT(Icmpv6::verifyChecksum(&copy));ordinaryReplies++;
+        CHECK_LOWPAN(Icmpv6::verifyChecksum(&copy));ordinaryReplies++;
     }
     void handleMessage(cMessage *event) override {
+        CHECK_LOWPAN(event->getKind() == injected && received == injected);
+        CHECK_LOWPAN(wireDrops + unsupportedDrops == injected);
         auto bytes=messages.at(event->getKind());delete event;
         std::vector<uint8_t> datagram{0x60,0,0,0,0,uint8_t(bytes.size()),58,255};MemoryOutputStream addresses;addresses.writeIpv6Address(source);addresses.writeIpv6Address(destination);
         datagram.insert(datagram.end(),addresses.getData().begin(),addresses.getData().end());datagram.insert(datagram.end(),bytes.begin(),bytes.end());
@@ -75,7 +92,7 @@ class WireCheck : public cSimpleModule, public cListener
         sendDirect(packet,getModuleByPath("^.node[0].ethernet")->gate("upperLayerIn")->getPathStartGate());injected++;
     }
     void finish() override {
-        ASSERT(injected==8 && received==8 && wireDrops==5 && unsupportedDrops==2 && ordinaryReplies==1);
+        CHECK_LOWPAN(injected==8 && received==8 && wireDrops==5 && unsupportedDrops==2 && ordinaryReplies==1);
         std::cout << "Static LoWPAN malformed ND wire drops, safe unsupported dispatch and ordinary NS reply verified\n";
     }
 };

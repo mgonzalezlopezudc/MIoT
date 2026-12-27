@@ -11,9 +11,28 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+enum ServerEvent { FINISHED_IN, ESTABLISHED, DELIVERY };
+auto order = std::make_shared<std::vector<ServerEvent>>();
 return ProtocolTest("rfc9147_psk_handshake")
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([order](const MatchContext& c) {
+        if (handshake(c, 20) && protectedRecord(c, 2))
+            order->push_back(FINISHED_IN);
+        return true;
+    }).within(3)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED)
+        .filterEvent([order](const MatchContext&) {
+            order->push_back(ESTABLISHED);
+            return true;
+        }).within(3)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].driver").signal("packetSentToUpper").filterEvent([order](const MatchContext&) {
+        order->push_back(DELIVERY);
+        return true;
+    }).within(3)))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
-    .act(action().after(0.001).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(42); }))
+    .act(action().after(0.001).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.establishedCount == 0, "submit before establishment");
+        app.sendMarker(42);
+    }))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); })
         .assertEvent([](const MatchContext& c) { return findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet)->getEpoch() == 0; }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 20); })
@@ -31,10 +50,18 @@ return ProtocolTest("rfc9147_psk_handshake")
             auto app = check_and_cast<DtlsTestDriver *>(network->getSubmodule("host1")->getSubmodule("app", 0)->getSubmodule("driver"));
             return protectedRecord(c, 3) && app->establishedCount == 1;
         }).within(1),
-        on("host2.app[0].driver").signal("packetSentToUpper").within(1)
+        on("host2.app[0].driver").signal("packetSentToUpper").assertEvent([](const MatchContext& c) {
+            return c.event.packet && c.event.packet->getDataLength() == B(32)
+                    && c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>(32, 42);
+        }).within(1)
     })
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.errorCount == 0, "client establishes once"); })
-        .run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.receivedMarkers == std::vector<int>{42}, "server establishes and receives one queued datagram"); }));
+        .run<DtlsTestDriver>("host2.app[0].driver", [order](DtlsTestDriver& app) {
+            require(*order == std::vector<ServerEvent>{FINISHED_IN, ESTABLISHED, DELIVERY},
+                    "server must receive Finished and establish before application delivery");
+            require(app.establishedCount == 1 && app.receivedMarkers == std::vector<int>{42},
+                    "server establishes and receives one queued datagram");
+        }));
 }
 %activity:
 EV << "rfc9147_psk_handshake compiled\n";
@@ -52,6 +79,8 @@ seed-set = 0
 *.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host*.app[0].dtls.versions = "1.3"
+*.host*.app[0].dtls.profile = "psk"
 *.host*.app[0].dtls.cookieRequired = false
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s

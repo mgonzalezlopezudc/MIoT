@@ -4,7 +4,7 @@ CoAP endpoint lifecycle recovery (C8): ModuleStopOperation and
 ModuleCrashOperation abort unfinished CON, Block1, Block2, and initial Observe
 registrations (one requestAborted each), terminate already established
 observations via onObserveTerminated without a second requestAborted, emit no
-packets while stopped, preserve timer/token/MID/ETag identity across restarts,
+packets while stopped, reuse the deadline timer across ordinary restart,
 reject injected stale pre-stop replies, retain server resources and duplicate
 tombstones across ordinary stop/start, and reset resources and receive
 duplicate history on crash.
@@ -96,6 +96,33 @@ class DelayNum1Server : public CoapServer
     bool delayBlock1Mid = false;
     bool delayBlock2Num1 = false;
     int rxCount = 0;
+    std::vector<uint8_t> heldReply;
+    RawCoapMessage pending;
+
+    void releaseReply() {
+        Enter_Method_Silent();
+        if (heldReply.empty())
+            throw cRuntimeError("No matching pre-stop Block2 response");
+        auto packet = new Packet("HeldBlock2", makeShared<BytesChunk>(heldReply));
+        CoapServer::sendCoapPacket(packet, L3AddressResolver().resolve("hostA"), 16000);
+    }
+
+    void sendCoapPacket(Packet *packet, const L3Address& addr, int port) override {
+        if (delayBlock2Num1 && !pending.token.empty()) {
+            auto bytes = extractAppCoapWireBytes(packet);
+            RawCoapMessage reply;
+            if (!heldReply.empty() || !decodeRawCoap(bytes, reply) || reply.type != COAP_TYPE_ACK ||
+                    reply.code != COAP_CODE_CONTENT || reply.messageId != pending.messageId ||
+                    reply.token != pending.token || port != 16000 ||
+                    getRawOptionValues(reply, COAP_OPT_BLOCK2) != std::vector<std::vector<uint8_t>>{{0x19}} ||
+                    reply.payload != std::vector<uint8_t>(32, 'A'))
+                throw cRuntimeError("Expected matching response for pre-stop Block2 NUM=1");
+            heldReply = bytes;
+            delete packet;
+            return;
+        }
+        CoapServer::sendCoapPacket(packet, addr, port);
+    }
 
   protected:
     virtual void handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsMulticast,
@@ -123,10 +150,10 @@ class DelayNum1Server : public CoapServer
                     for (size_t j = 0; j < opt.getValueArraySize(); ++j)
                         bv = (bv << 8) | opt.getValue(j);
                     if ((bv >> 4) == 1U) {
-                        simtime_t saved = responseDelay;
-                        responseDelay = 5.0;
+                        pending.messageId = header->getMessageId();
+                        for (size_t k = 0; k < header->getTokenArraySize(); ++k)
+                            pending.token.push_back(header->getToken(k));
                         CoapServer::handleInboundRequest(peer, destIsMulticast, header, payload);
-                        responseDelay = saved;
                         return;
                     }
                 }
@@ -195,18 +222,19 @@ Define_ProtocolTest(coap_lifecycle)
             startOp->initialize(cli, params);
             lc.initiateOperation(startOp);
         }))
-        // Inject stale pre-stop responses/notifications/blocks from peer hostC while client runs fresh GET
-        .act(action().at(2.05).run<CoapTestPeer>("hostC.app[0]", [](CoapTestPeer& peer) {
-            RawCoapMessage stale;
-            stale.type = 2; stale.code = COAP_CODE_CONTENT; stale.messageId = 0x9001;
-            stale.token = {0xAA, 0xBB, 0xCC, 0xDD};
-            stale.payload = asciiBytes("stale-reply");
-            peer.sendRawNow("hostA", 16000, encodeRawCoap(stale), "StaleReply");
+        // Release the actual outstanding reply from the original server socket.
+        .act(action().at(2.05).run<DelayNum1Server>("hostB.app[0]", [](DelayNum1Server& srv) {
+            srv.releaseReply();
         }))
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+                  .assertEvent([](const MatchContext& ctx) {
+                      auto server = check_and_cast<DelayNum1Server *>(getSimulation()->getModuleByPath("hostB.app[0]"));
+                      return extractAppCoapWireBytes(ctx.event.packet) == server->heldReply;
+                  }).within(0.025))
         .act(action().at(2.08).run<LifeClient>("hostA.app[0]", [](LifeClient& cli) {
             if (cli.initialTimerPtr == nullptr || cli.getDeadlinePtr() != cli.initialTimerPtr)
                 throw cRuntimeError("Expected deadlineTimer pointer reuse on ordinary restart");
-            if (!cli.getCompletedResponses().empty() || !cli.obsNotes.empty())
+            if (cli.txCount != 0 || !cli.getCompletedResponses().empty() || !cli.obsNotes.empty())
                 throw cRuntimeError("Stale pre-stop reply delivered after restart");
             cli.reqGet("hostB", 5683, "/sensors/temp", true);
         }))

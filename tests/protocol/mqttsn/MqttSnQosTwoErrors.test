@@ -1,18 +1,72 @@
 %description:
-QoS 2 accepts error PUBACK before PUBREC, repairs registration, ignores accepted PUBACK and a late old-phase error, and completes PUBREL.
+After invalid-topic feedback the client registers value again and retries A.
+A successful PUBACK cannot replace PUBREC. An error after PUBREL must
+not trigger registration or release queued B before PUBCOMP for A.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
+%file: script.xml
+<script>
+    <expect type="4"/>
+    <send type="5"/>
+    <expect type="10" messageId="1" topic="value"/>
+    <send type="11" messageId="1" topicId="5"/>
+    <expect type="12" messageId="2" topicId="5" qos="2" payload="41"/>
+    <send type="13" messageId="2" topicId="5" code="2"/>
+    <expect type="10" messageId="3" topic="value"/>
+    <send type="11" messageId="3" topicId="6"/>
+    <expect type="12" messageId="4" topicId="6" qos="2" payload="41"/>
+    <send type="13" messageId="4" topicId="6" code="0"/>
+    <send after="20ms" type="15" messageId="4"/>
+    <expect type="16" messageId="4"/>
+    <send type="13" messageId="4" topicId="6" code="2"/>
+    <send after="20ms" type="14" messageId="4"/>
+    <expect type="12" messageId="5" topicId="6" qos="2" payload="42"/>
+    <send type="15" messageId="5"/>
+    <expect type="16" messageId="5"/>
+    <send type="14" messageId="5"/>
+</script>
+
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
+    const char *sensor = "sensor.app[0]";
     ProtocolTest test("MqttSnQosTwoErrors");
-    test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    test.meanwhile(exactlyTimes(8, on(sensor).signal("packetSentToLower").within(1)));
+    test.meanwhile(exactlyTimes(10, on(sensor).signal("packetReceivedFromLower").within(1)));
+    test.once(on(sensor).signal("packetSentToLower").within(0.2));
+    test.once(receivedBy(sensor, {3, 5, 0}).within(0.1));
+
+    // Register value, publish A under topic 5, then repair the rejected binding.
+    test.once(sentBy(sensor, {11, 10, 0, 0, 0, 1, 'v', 'a', 'l', 'u', 'e'}).within(0.1));
+    test.once(receivedBy(sensor, {7, 11, 0, 5, 0, 1, 0}).within(0.1));
+    test.once(sentBy(sensor, {8, 12, 0x40, 0, 5, 0, 2, 'A'}).within(0.1));
+    test.once(receivedBy(sensor, {7, 13, 0, 5, 0, 2, 2}).within(0.1));
+    test.once(sentBy(sensor, {11, 10, 0, 0, 0, 3, 'v', 'a', 'l', 'u', 'e'}).within(0.1));
+    test.once(receivedBy(sensor, {7, 11, 0, 6, 0, 3, 0}).within(0.1));
+    test.once(sentBy(sensor, {8, 12, 0x40, 0, 6, 0, 4, 'A'}).within(0.1));
+
+    // The peer interleaves an accepted and a late invalid-topic PUBACK with QoS 2.
+    test.once(receivedBy(sensor, {7, 13, 0, 6, 0, 4, 0}).within(0.1));
+    test.once(receivedBy(sensor, {4, 15, 0, 4}).within(0.1));
+    test.once(sentBy(sensor, {4, 16, 0, 4}).within(0.1));
+    test.once(receivedBy(sensor, {7, 13, 0, 6, 0, 4, 2}).within(0.1));
+    test.once(receivedBy(sensor, {4, 14, 0, 4}).within(0.1));
+
+    // B was due alongside A. Only after completion may it use the repaired binding.
+    test.once(sentBy(sensor, {8, 12, 0x40, 0, 6, 0, 5, 'B'}).within(0.1));
+    test.once(receivedBy(sensor, {4, 15, 0, 5}).within(0.1));
+    test.once(sentBy(sensor, {4, 16, 0, 5}).within(0.1));
+    test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(0.1));
+    test.once(receivedBy(sensor, {4, 14, 0, 5}).assertEvent([](const MatchContext& c) {
+        return c.event.time < SimTime(1);
+    }).within(0.1));
     return test;
 }
 
@@ -26,7 +80,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnScriptedPeer"
-*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><expect type='10' messageId='1' topic='value'/><send type='11' messageId='1' topicId='5'/><expect type='12' messageId='2' topicId='5' qos='2'/><send type='13' messageId='2' topicId='5' code='2'/><expect type='10' messageId='3' topic='value'/><send type='11' messageId='3' topicId='6'/><expect type='12' messageId='4' topicId='6'/><send type='13' messageId='4' topicId='6' code='0'/><wait timeout='20ms' forbidType='16'/><send type='15' messageId='4'/><expect type='16' messageId='4'/><send type='13' messageId='4' topicId='6' code='2'/><wait timeout='20ms' forbidType='10'/><send type='14' messageId='4'/></script>")
+*.gateway.app[0].script = xmldoc("script.xml")
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].gatewayAddress = "gateway"
@@ -34,7 +88,10 @@ sim-time-limit = 3s
 *.sensor.app[0].keepAlive = 0s
 *.sensor.app[0].retryInterval = 100ms
 *.sensor.app[0].retryCount = 2
-*.sensor.app[0].workload = xml("<mqttsn><publish at='0s' topic='value' qos='2' payload='41'/></mqttsn>")
+*.sensor.app[0].workload = xml("<mqttsn><publish at='0s' topic='value' qos='2' payload='41'/><publish at='0s' topic='value' qos='2' payload='42'/></mqttsn>")
 
 %contains: stdout
 PROTOCOLTEST MqttSnQosTwoErrors: PASS
+
+%not-contains: stdout
+FAIL

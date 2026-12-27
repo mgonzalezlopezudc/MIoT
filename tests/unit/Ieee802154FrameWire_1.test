@@ -11,6 +11,7 @@ Exercise the registered serializer through real Packet chunk conversions.
 using namespace inet;
 
 %activity:
+#define CHECK_WIRE(condition) do { if (!(condition)) throw cRuntimeError("Failed at line %d: %s", __LINE__, #condition); } while (false)
 using Codec = Ieee802154FrameCodec;
 using Address = Ieee802154Address;
 auto frame = makeShared<Ieee802154Frame>();
@@ -31,24 +32,28 @@ const std::vector<uint8_t> golden = {
     0xbc, 0x9a, 0x78, 0x56, 0x34, 0x12, 0x01, 0x04,
     0xbc, 0x9a, 0x78, 0x56, 0x34, 0x12, 0x01, 0x02, 0xde, 0xad
 };
-ASSERT(Codec::encode(*frame) == golden);
+CHECK_WIRE(Codec::encode(*frame) == golden);
 auto decoded = Codec::decode(golden, false);
-ASSERT(decoded->getDecodeStatus() == Codec::OK);
-ASSERT(decoded->getDestinationAddress() == frame->getDestinationAddress());
-ASSERT(decoded->getSourceAddress() == frame->getSourceAddress());
-ASSERT(decoded->getSourcePanId() == 0x1234);
-ASSERT(Codec::encode(*decoded) == golden);
+CHECK_WIRE(decoded->getDecodeStatus() == Codec::OK);
+CHECK_WIRE(decoded->getDestinationAddress() == frame->getDestinationAddress());
+CHECK_WIRE(decoded->getSourceAddress() == frame->getSourceAddress());
+CHECK_WIRE(decoded->getSourcePanId() == 0x1234);
+CHECK_WIRE(Codec::encode(*decoded) == golden);
 
 // Independent short-address uncompressed form, unequal PANs.
 const std::vector<uint8_t> shortGolden = {0x01, 0x88, 0x07, 0x34, 0x12, 0x78, 0x56, 0xbc, 0x9a, 0xf0, 0xde};
 decoded = Codec::decode(shortGolden, false);
-ASSERT(decoded->getDecodeStatus() == Codec::OK);
-ASSERT(decoded->getDestinationAddress() == Address::fromShort(0x5678));
-ASSERT(decoded->getSourceAddress() == Address::fromShort(0xdef0));
-ASSERT(decoded->getSourcePanId() == 0x9abc && decoded->getDestinationPanId() == 0x1234);
-ASSERT(Codec::encode(*decoded) == shortGolden);
+CHECK_WIRE(decoded->getDecodeStatus() == Codec::OK);
+CHECK_WIRE(decoded->getDestinationAddress() == Address::fromShort(0x5678));
+CHECK_WIRE(decoded->getSourceAddress() == Address::fromShort(0xdef0));
+CHECK_WIRE(decoded->getSourcePanId() == 0x9abc && decoded->getDestinationPanId() == 0x1234);
+CHECK_WIRE(Codec::encode(*decoded) == shortGolden);
 
 const Address addresses[] = {Address(), Address::fromShort(0x5678), Address::fromExtended(0x0201123456789abcULL)};
+// IEEE 802.15.4-2024 §§4.5.1 and 7.2.2.6–9. Check the transmitted
+// header independently of decoding, including the single-address forms.
+const std::vector<uint8_t> addressBytes[] = {{}, {0x78, 0x56}, {0xbc, 0x9a, 0x78, 0x56, 0x34, 0x12, 0x01, 0x02}};
+const int addressMode[] = {0, 2, 3};
 for (int version : {0, 1}) {
     for (int d = 0; d < 3; ++d) {
         for (int s = 0; s < 3; ++s) {
@@ -66,21 +71,32 @@ for (int version : {0, 1}) {
                 for (int sequence : {254, 255, 0, 1}) {
                     value->setDsn(sequence);
                     Codec::finalize(*value);
-                    ASSERT(value->getChunkLength() == B(expectedLength));
+                    CHECK_WIRE(value->getChunkLength() == B(expectedLength));
                     Packet packet("typed");
                     packet.insertAtBack(value);
                     auto byteChunk = packet.peekDataAsBytes();
                     const auto& bytes = byteChunk->getBytes();
-                    ASSERT(bytes.size() == size_t(expectedLength));
-                    ASSERT(bytes[2] == sequence);
+                    CHECK_WIRE(bytes.size() == size_t(expectedLength));
+                    const int modes = (addressMode[s] << 6) | (version << 4) | (addressMode[d] << 2);
+                    std::vector<uint8_t> header{uint8_t(compressed ? 0x41 : 0x01), uint8_t(modes), uint8_t(sequence)};
+                    if (d) {
+                        header.insert(header.end(), {0x34, 0x12});
+                        header.insert(header.end(), addressBytes[d].begin(), addressBytes[d].end());
+                    }
+                    if (s) {
+                        if (!compressed)
+                            header.insert(header.end(), {0xcd, 0xab});
+                        header.insert(header.end(), addressBytes[s].begin(), addressBytes[s].end());
+                    }
+                    CHECK_WIRE(std::vector<uint8_t>(bytes.begin(), bytes.end() - 2) == header);
                     Packet raw("raw");
                     raw.insertAtBack(makeShared<BytesChunk>(bytes));
                     auto converted = raw.peekAtFront<Ieee802154Frame>(raw.getDataLength());
-                    ASSERT(converted->getDsn() == sequence);
-                    ASSERT(converted->getSourceAddress() == addresses[s]);
-                    ASSERT(converted->getDestinationAddress() == addresses[d]);
-                    ASSERT(converted->getFcsPresent() && converted->getFcsValid());
-                    ASSERT(Codec::encode(*converted) == bytes);
+                    CHECK_WIRE(converted->getDsn() == sequence);
+                    CHECK_WIRE(converted->getSourceAddress() == addresses[s]);
+                    CHECK_WIRE(converted->getDestinationAddress() == addresses[d]);
+                    CHECK_WIRE(converted->getFcsPresent() && converted->getFcsValid());
+                    CHECK_WIRE(Codec::encode(*converted) == bytes);
                     // Packet holds an immutable chunk; replace before the next sequence.
                     value = makeShared<Ieee802154Frame>(*value);
                 }
@@ -92,47 +108,47 @@ for (int version : {0, 1}) {
 // Prefixes inside a required header are safely rejected, not read out of bounds.
 for (size_t length = 0; length < 21; ++length) {
     auto prefix = std::vector<uint8_t>(golden.begin(), golden.begin() + length);
-    ASSERT(Codec::decode(prefix, false)->getDecodeStatus() == Codec::TRUNCATED);
+    CHECK_WIRE(Codec::decode(prefix, false)->getDecodeStatus() == Codec::TRUNCATED);
 }
 for (auto bytes : std::vector<std::vector<uint8_t>>{{0x01, 0x04, 0}, {0x01, 0x30, 0}, {0x01, 0x01, 0}, {0x01, 0x02, 0}, {0x41, 0, 0}, {0x04, 0, 0}, {0, 0, 0}}) {
     auto rejected = Codec::decode(bytes, false);
-    ASSERT(rejected->getDecodeStatus() == Codec::MALFORMED);
-    ASSERT(Codec::encode(*rejected) == bytes);
+    CHECK_WIRE(rejected->getDecodeStatus() == Codec::MALFORMED);
+    CHECK_WIRE(Codec::encode(*rejected) == bytes);
 }
-ASSERT(Codec::decode({0x03, 0, 0}, false)->getDecodeStatus() == Codec::TRUNCATED);
+CHECK_WIRE(Codec::decode({0x03, 0, 0}, false)->getDecodeStatus() == Codec::TRUNCATED);
 auto enhanced = Codec::decode({0x01, 0x20, 0}, false);
-ASSERT(enhanced->getDecodeStatus() == Codec::OK && enhanced->getFrameVersion() == 2);
-ASSERT(Codec::encode(*enhanced) == std::vector<uint8_t>({0x01, 0x20, 0}));
+CHECK_WIRE(enhanced->getDecodeStatus() == Codec::OK && enhanced->getFrameVersion() == 2);
+CHECK_WIRE(Codec::encode(*enhanced) == std::vector<uint8_t>({0x01, 0x20, 0}));
 auto ack = Codec::decode({0x12, 0, 0xff}, false);
-ASSERT(ack->getDecodeStatus() == Codec::OK && ack->getFrameType() == 2 && ack->getFramePending());
-ASSERT(ack->getDestinationAddress().isNone() && ack->getSourceAddress().isNone());
-ASSERT(Codec::decode({2, 0, 0, 0}, false)->getDecodeStatus() == Codec::MALFORMED);
+CHECK_WIRE(ack->getDecodeStatus() == Codec::OK && ack->getFrameType() == 2 && ack->getFramePending());
+CHECK_WIRE(ack->getDestinationAddress().isNone() && ack->getSourceAddress().isNone());
+CHECK_WIRE(Codec::decode({2, 0, 0, 0}, false)->getDecodeStatus() == Codec::MALFORMED);
 for (auto bytes : std::vector<std::vector<uint8_t>>{{0x01,0x04},{0x05,0x00}}) {
     for (bool fcsPresent : {false,true}) {
         auto input = bytes;
         if (fcsPresent) { input.push_back(0); input.push_back(0); }
         auto prefix = Codec::decode(input,fcsPresent);
-        ASSERT(prefix->getDecodeStatus() == Codec::TRUNCATED && !prefix->isComplete() && prefix->isProperlyRepresented());
-        ASSERT(Codec::encode(*prefix) == input);
+        CHECK_WIRE(prefix->getDecodeStatus() == Codec::TRUNCATED && !prefix->isComplete() && prefix->isProperlyRepresented());
+        CHECK_WIRE(Codec::encode(*prefix) == input);
     }
 }
 for (const auto& bytes : std::vector<std::vector<uint8_t>>{{0x02,0x08,0x00},{0x00,0x08,0x00}}) {
     auto malformed = Codec::decode(bytes,false);
-    ASSERT(malformed->getDecodeStatus() == Codec::MALFORMED && !malformed->isProperlyRepresented());
-    ASSERT(malformed->isComplete() && Codec::encode(*malformed) == bytes);
+    CHECK_WIRE(malformed->getDecodeStatus() == Codec::MALFORMED && !malformed->isProperlyRepresented());
+    CHECK_WIRE(malformed->isComplete() && Codec::encode(*malformed) == bytes);
 }
 auto ackPrefix = Codec::decode({0x02,0x00},false);
-ASSERT(ackPrefix->getDecodeStatus() == Codec::TRUNCATED && !ackPrefix->isComplete() && ackPrefix->isProperlyRepresented());
+CHECK_WIRE(ackPrefix->getDecodeStatus() == Codec::TRUNCATED && !ackPrefix->isComplete() && ackPrefix->isProperlyRepresented());
 auto reserved = shortGolden;
 reserved[0] |= 0x80;
 auto ignored = Codec::decode(reserved, false);
-ASSERT(ignored->getDecodeStatus() == Codec::OK && ignored->getReservedBit7());
-ASSERT(Codec::encode(*ignored) == reserved);
+CHECK_WIRE(ignored->getDecodeStatus() == Codec::OK && ignored->getReservedBit7());
+CHECK_WIRE(Codec::encode(*ignored) == reserved);
 auto secured = shortGolden;
 secured[0] |= 8;
 auto protectedFrame = Codec::decode(secured, false);
-ASSERT(protectedFrame->getDecodeStatus() == Codec::OK && protectedFrame->getSecurityEnabled());
-ASSERT(Codec::encode(*protectedFrame) == secured); // Common framing only; no plaintext claim.
+CHECK_WIRE(protectedFrame->getDecodeStatus() == Codec::OK && protectedFrame->getSecurityEnabled());
+CHECK_WIRE(Codec::encode(*protectedFrame) == secured); // Common framing only; no plaintext claim.
 std::cout << "Legacy frame fields, native identities, presence matrix and registered byte conversion verified.\n";
 
 %contains: stdout

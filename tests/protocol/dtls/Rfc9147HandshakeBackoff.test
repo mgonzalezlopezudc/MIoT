@@ -1,6 +1,7 @@
 %description:
 
-DTLS production-path variant HandshakeBackoff: explicit recovery/ACK-accounting requirement.
+Count all client Hello sends and retry signals under loss, including the
+interval after the handshake deadline. Check each consecutive spacing.
 
 %includes:
 #include "DtlsTestUtils.h"
@@ -10,19 +11,31 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+auto hellos = std::make_shared<std::vector<simtime_t>>();
+auto retries = std::make_shared<std::vector<simtime_t>>();
 return ProtocolTest("rfc9147_handshake_backoff")
     .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").drop())
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
-    .once(on("host1.app[0].dtls").signal("handshakeRetransmission").notBefore(0.99).within(1.01))
-    .once(on("host1.app[0].dtls").signal("handshakeRetransmission").notBefore(1.99).within(2.01))
-    .once(on("host1.app[0].dtls").signal("handshakeRetransmission").notBefore(3.99).within(4.01))
-    .once(on("host1.app[0].dtls").signal("handshakeRetransmission").notBefore(7.99).within(8.01))
-    .once(on("host1.app[0].dtls").signal("handshakeRetransmission").notBefore(15.99).within(16.01))
-    .once(on("host1.app[0].dtls").signal("handshakeRetransmission").notBefore(31.99).within(32.01))
-    .once(on("host1.app[0].dtls").signal("handshakeRetransmission").notBefore(59.99).within(60.01))
-    .once(on("host1.app[0].dtls").signal("handshakeRetransmission").notBefore(59.99).within(60.01))
-    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(7.1))
-    .never(on("host1.app[0].dtls").signal("handshakeRetransmission").within(61));
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([hellos](const MatchContext& c) {
+        if (handshake(c, 1))
+            hellos->push_back(c.event.time);
+        return true;
+    }).within(252)))
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("handshakeRetransmission").filterEvent([retries](const MatchContext& c) {
+        retries->push_back(c.event.time);
+        return true;
+    }).within(252)))
+    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR)
+        .assertEvent([](const MatchContext& c) { return c.event.time == SimTime(190200, SIMTIME_MS); }).within(191))
+    .act(action().at(251.2).run<DtlsTestDriver>("host1.app[0].driver", [hellos, retries](DtlsTestDriver& app) {
+        require(app.errorCount == 1 && app.lastError == "handshake timeout" && app.establishedCount == 0,
+                "one failed open at the handshake deadline");
+        require(hellos->size() == 9 && retries->size() == 8 && hellos->front() == SimTime(200, SIMTIME_MS),
+                "one initial ClientHello and exactly eight retries");
+        const int seconds[] = {1, 2, 4, 8, 16, 32, 60, 60};
+        for (size_t i = 0; i < retries->size(); ++i)
+            require(retries->at(i) == hellos->at(i + 1) && hellos->at(i + 1) - hellos->at(i) == SimTime(seconds[i]),
+                    "retry signal must coincide with the next ClientHello at the expected interval");
+    }));
 }
 %activity:
 EV << "rfc9147_handshake_backoff compiled\n";

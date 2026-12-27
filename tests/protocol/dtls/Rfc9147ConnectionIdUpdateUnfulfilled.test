@@ -1,24 +1,22 @@
 %description:
 ACK receipt does not fulfill a CID request. Ordinary data survives its deadline.
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsCidRequest.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static int requests = 0, timeouts = 0;
-return establish("rfc9147_cid_unfulfilled")
-    .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHandshake(p, 10); }).drop())
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (handshake(c, 9)) ++requests; return false; }).within(8)))
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("connectionIdRequestTimeout").filterEvent([](const MatchContext&) { ++timeouts; return false; }).within(8)))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.requestCids(2); }))
-    .act(action().after(3).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.requestCids(1); app.sendMarker(7); }))
-    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().after(1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.cidResults == std::vector<bool>({true,false}) && app.errorCount == 0 && requests == 1 && timeouts == 1, "ACK stops retry without fulfilling request; timeout and second refusal preserve data");
-    }).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{7}, "ordinary data survives request timeout"); }));
+auto trace = std::make_shared<DtlsCidRequest>();
+return unansweredRequest("rfc9147_cid_unfulfilled", trace, false)
+    .act(action().after(1.5).run<DtlsTestDriver>("host1.app[0].driver", [trace](DtlsTestDriver& app) {
+        trace->check(app, false);
+        require(app.cidResults == std::vector<bool>({true, false}), "unfulfilled request blocks the second attempt");
+    }).run<DtlsTestDriver>("host2.app[0].driver", [trace](DtlsTestDriver& app) {
+        require(app.lastHandle() == trace->server && app.establishedCount == 1 && !app.closedCount && !app.errorCount,
+                "original server association still open");
+    }));
 }
 %activity:
 EV << "CID request compiled\n";
@@ -38,6 +36,7 @@ seed-set = 0
 *.host1.app[*].dtls.handshakeTimeout = 2s
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host*.app[*].dtls.versions = "1.3"
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
 %contains: stdout

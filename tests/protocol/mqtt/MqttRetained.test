@@ -5,22 +5,52 @@ subscriber receives no stale value.
 
 %includes:
 #include "ProtocolTest.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
 #include "miot/applications/mqtt/MqttPacket_m.h"
 
 %global:
 using namespace inet;
 using namespace inet::mqtt;
 using namespace inet::protocoltest;
+static bool publication(const MatchContext& c) {
+    return c.event.packet->peekAtFront<MqttPacket>()->getType() == PUBLISH;
+}
+
+static auto expectPublication(const char *endpoint, bool retained, int payload) {
+    return on(endpoint).signal("packetReceivedFromLower").filterEvent(publication)
+        .assertEvent([retained, payload](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<MqttPacket>();
+            return std::string(p->getTopic()) == "factory/value" && p->getRetain() == retained &&
+                   (payload < 0 ? p->getPayloadArraySize() == 0 : p->getPayloadArraySize() == 1 && p->getPayload(0) == payload);
+        });
+}
+
 Define_ProtocolTestProgram()
 {
     return ProtocolTest("mqtt_retained")
-        .once(on("subscriber.app[0]").signal("packetReceivedFromLower")
-            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType()==PUBLISH; })
-            .assertEvent([](const MatchContext& c) { auto p=c.event.packet->peekAtFront<MqttPacket>(); return p->getRetain() && p->getPayloadArraySize()==1 && p->getPayload(0)==65; }).within(2))
-        .once(on("subscriber.app[0]").signal("packetReceivedFromLower")
-            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType()==PUBLISH; })
-            .assertEvent([](const MatchContext& c) { auto p=c.event.packet->peekAtFront<MqttPacket>(); return !p->getRetain() && p->getPayloadArraySize()==0; }).within(2))
-        .never(on("observer.app[0]").signal("packetSentToUpper").within(2));
+        .meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetReceivedFromLower").filterEvent(publication).within(4.8)))
+        .meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetSentToUpper").within(4.8)))
+        .once(expectPublication("broker.app[0]", true, 65).within(1))
+        .once(expectPublication("subscriber.app[0]", true, 65).within(2))
+        .once(expectPublication("broker.app[0]", true, -1).within(2))
+        .once(expectPublication("subscriber.app[0]", false, -1).within(1))
+        .once(on("observer.app[0]").signal("packetSentToLower")
+            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == SUBSCRIBE; })
+            .assertEvent([](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return p->getFiltersArraySize() == 1 && std::string(p->getFilters(0)) == "factory/#";
+            })
+            .capture("late", [](const PacketEvent& e) { return cValue((intval_t)e.packet->peekAtFront<MqttPacket>()->getPacketIdentifier()); }).within(1.5))
+        .once(on("observer.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return p->getType() == SUBACK && p->getPacketIdentifier() == c.get("late").intValue() &&
+                       p->getResultsArraySize() == 1 && p->getResults(0) == 0;
+            }).within(1))
+        .once(expectPublication("broker.app[0]", false, 66).within(1.5))
+        .once(expectPublication("observer.app[0]", false, 66).within(0.5))
+        .once(on("observer.app[0]").signal("packetSentToUpper")
+            .assertEvent([](const MatchContext& c) { return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{66}; }).within(0.1));
 }
 
 %activity:
@@ -38,7 +68,7 @@ sim-time-limit = 5s
 *.publisher.app[0].clientIdentifier = "publisher"
 *.publisher.app[0].connectAddress = "broker"
 *.publisher.app[0].startTime = 0.1s
-*.publisher.app[0].workload = xml("<mqtt><publish at='0.1s' topic='factory/value' retain='true' payload='41'/><publish at='2s' topic='factory/value' retain='true' payload=''/></mqtt>")
+*.publisher.app[0].workload = xml("<mqtt><publish at='0.1s' topic='factory/value' retain='true' payload='41'/><publish at='2s' topic='factory/value' retain='true' payload=''/><publish at='4.1s' topic='factory/value' payload='42'/></mqtt>")
 *.subscriber.numApps = 1
 *.subscriber.app[0].typename = "MqttClient"
 *.subscriber.app[0].clientIdentifier = "subscriber"

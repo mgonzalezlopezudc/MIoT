@@ -1,9 +1,9 @@
 %description:
 
 RFC 7252 Sections 4.2, 4.3, 4.8.2, 5.3.2, 5.4.1 -- CoAP client response matching:
-token mismatch -> RST, source IP/port mismatch -> RST, unrecognized critical
-option in NON/CON response, pending NON timeout at EXCHANGE_LIFETIME (247s),
-and token wrap/exhaustion & MID reservation exhaustion seams.
+token mismatch -> RST, source port mismatch -> RST, unrecognized critical
+option in a CON response, pending NON timeout at EXCHANGE_LIFETIME (247s),
+and token wrap/exhaustion & MID reservation exclusion seams.
 
 %includes:
 #include <limits>
@@ -73,7 +73,7 @@ Define_ProtocolTest(coap_response_matching)
 
                       RawCoapMessage wrongPortResp;
                       wrongPortResp.type = 1; wrongPortResp.code = COAP_CODE_CONTENT; wrongPortResp.messageId = 0x6002;
-                      wrongPortResp.token = last.bytes.size() >= 12 ? std::vector<uint8_t>(last.bytes.begin() + 4, last.bytes.begin() + 12) : std::vector<uint8_t>();
+                      wrongPortResp.token = raw.token;
                       wrongPortResp.payload = asciiBytes("wrong-port");
                       peerWrongPort->scheduleRawSend(simTime() + 0.05, "hostA", last.srcPort, encodeRawCoap(wrongPortResp), "WrongPortResp");
 
@@ -120,7 +120,10 @@ Define_ProtocolTest(coap_response_matching)
                       critResp.type = 0; // CON response
                       critResp.code = COAP_CODE_CONTENT;
                       critResp.messageId = 0x7001;
-                      critResp.token.assign(last.bytes.begin() + 4, last.bytes.begin() + 12);
+                      RawCoapMessage request;
+                      if (!decodeRawCoap(last.bytes, request) || request.code != COAP_CODE_GET)
+                          return false;
+                      critResp.token = request.token;
                       critResp.options.push_back({99, {0x01}}); // Unknown critical option
                       critResp.payload = asciiBytes("bad");
                       peer->sendRawNow(last.srcAddr, last.srcPort, encodeRawCoap(critResp), "CritConResp");
@@ -151,6 +154,9 @@ Define_ProtocolTest(coap_response_matching)
 
         // Scenario D: Token wrap (UINT64_MAX -> 0 -> exhausted) & MID reservation exclusion.
         .meanwhile(exactlyTimes(1, on("hostA.app[0]").signal("capacityRejected").within(7.0)))
+        .act(action().at(254.9).run<CoapTestPeer>("hostB.app[0]", [](CoapTestPeer& peer) {
+            peer.clearReceivedDatagrams();
+        }))
         .act(action().at(255.0).run<TestSeamCoapClient>("hostA.app[0]", [](TestSeamCoapClient& cli) {
             cli.setTokenTestParams(std::numeric_limits<uint64_t>::max(), 2);
             if (cli.sendManualGet("hostB", 5683, "/wrap1") == 0)
@@ -159,6 +165,18 @@ Define_ProtocolTest(coap_response_matching)
                 throw cRuntimeError("Expected wrap2 (wrapped to 0) allocation to succeed");
             if (cli.sendManualGet("hostB", 5683, "/exhaust") != 0)
                 throw cRuntimeError("Expected token exhaustion to return 0 cleanly");
+        }))
+        .act(action().at(255.9).run<CoapTestPeer>("hostB.app[0]", [](CoapTestPeer& peer) {
+            const auto& probes = peer.getReceivedDatagrams();
+            if (probes.size() != 2)
+                throw cRuntimeError("Expected exactly two wrap probes, got %zu", probes.size());
+            for (size_t i = 0; i < probes.size(); ++i) {
+                RawCoapMessage raw;
+                if (!decodeRawCoap(probes[i].bytes, raw) || raw.code != COAP_CODE_GET || raw.type != COAP_TYPE_NON ||
+                        getRawOptionStrings(raw, COAP_OPT_URI_PATH) != std::vector<std::string>{i ? "wrap2" : "wrap1"} ||
+                        raw.token != std::vector<uint8_t>(8, i ? 0x00 : 0xff))
+                    throw cRuntimeError("Unexpected path or token for wrap probe %zu", i + 1);
+            }
         }))
         .act(action().at(256.0).run<TestSeamCoapClient>("hostA.app[0]", [](TestSeamCoapClient& cli) {
             cli.setTokenTestParams(1000, 100);

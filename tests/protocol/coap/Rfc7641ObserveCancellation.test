@@ -25,6 +25,8 @@ class CancelTestClient : public CoapClient
     std::vector<CoapClientObserveNotification> notes;
     std::vector<std::pair<uint64_t, uint8_t>> terminations;
     int dropNextNotifs = 0;
+    RawCoapMessage firstLost;
+    simtime_t firstLoss;
 
     uint64_t startObs(const std::string& host, int port, const std::string& uri, int accept = -1) {
         return subscribeObserve(L3AddressResolver().resolve(host.c_str()), port, uri, true, accept);
@@ -39,6 +41,19 @@ class CancelTestClient : public CoapClient
         if (dropNextNotifs > 0) {
             RawCoapMessage raw;
             if (decodeRawCoap(extractAppCoapWireBytes(packet), raw) && raw.type == 0) {
+                int attempt = 5 - dropNextNotifs;
+                if (attempt == 0) {
+                    firstLost = raw;
+                    firstLoss = simTime();
+                }
+                if (raw.code != COAP_CODE_CONTENT || rawPayloadString(raw) != "lost" ||
+                        getRawOptionValues(raw, COAP_OPT_OBSERVE).size() != 1 ||
+                        raw.token.empty() || raw.token != firstLost.token || raw.messageId != firstLost.messageId)
+                    throw cRuntimeError("Unexpected notification at attempt %d", attempt);
+                // Receive times include link serialization as the Observe value grows.
+                auto expected = firstLoss + SimTime(2 * ((1 << attempt) - 1));
+                if (simTime() < expected - SimTime(1, SIMTIME_MS) || simTime() > expected + SimTime(1, SIMTIME_MS))
+                    throw cRuntimeError("Unexpected notification retry time");
                 --dropNextNotifs;
                 delete packet;
                 return;
@@ -60,24 +75,40 @@ Define_Module(CancelTestClient);
 
 Define_ProtocolTest(coap_observe_cancellation)
 {
+    auto registration = std::make_shared<RawCoapMessage>();
+    auto options = [](const RawCoapMessage& raw) {
+        std::vector<std::pair<uint16_t, std::vector<uint8_t>>> result;
+        for (const auto& opt : raw.options)
+            if (opt.number != COAP_OPT_OBSERVE && opt.number != COAP_OPT_ETAG)
+                result.emplace_back(opt.number, opt.value);
+        return result;
+    };
     return ProtocolTest("coap_observe_cancellation")
-        // 1. Explicit Observe=1 cancellation: copies Accept=0 and relation token, omits ETag; response omits Observe; update emits nothing.
+        // 1. Explicit Observe=1 cancellation: copies Accept=0 and relation token, omits ETag; response omits Observe.
         .act(action().at(1.0).run<CancelTestClient>("hostA.app[0]", [](CancelTestClient& cli) {
             cli.startObs("hostB", 5683, "/res1?k=1", 0);
         }))
+        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
+                  .assertEvent([registration](const MatchContext& ctx) {
+                      return extractRawCoapFromAppEvent(ctx.event, *registration)
+                              && registration->code == COAP_CODE_GET && !registration->token.empty()
+                              && getRawOptionValues(*registration, COAP_OPT_OBSERVE) == std::vector<std::vector<uint8_t>>{{}}
+                              && getRawOptionStrings(*registration, COAP_OPT_URI_PATH) == std::vector<std::string>{"res1"};
+                  }).within(0.5))
         .once(on("hostA.app[0]").signal("packetReceivedFromLower").within(0.5))
         .act(action().after(0.05).run<CancelTestClient>("hostA.app[0]", [](CancelTestClient& cli) {
             cli.cancel(1, true);
         }))
         .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
+                  .assertEvent([registration, options](const MatchContext& ctx) {
                       RawCoapMessage raw;
                       if (!extractRawCoapFromAppEvent(ctx.event, raw))
                           return false;
                       auto obs = getRawOptionValues(raw, COAP_OPT_OBSERVE);
                       auto acc = getRawOptionValues(raw, COAP_OPT_ACCEPT);
                       auto queries = getRawOptionStrings(raw, COAP_OPT_URI_QUERY);
-                      return raw.code == COAP_CODE_GET && obs.size() == 1 && coapDecodedUint(obs[0]) == 1
+                      return raw.code == COAP_CODE_GET && raw.token == registration->token
+                              && options(raw) == options(*registration) && obs.size() == 1 && coapDecodedUint(obs[0]) == 1
                               && acc.size() == 1 && coapDecodedUint(acc[0]) == 0
                               && queries.size() == 1 && queries[0] == "k=1"
                               && getRawOptionValues(raw, COAP_OPT_ETAG).empty();
@@ -159,7 +190,14 @@ Define_ProtocolTest(coap_observe_cancellation)
         .act(action().after(0.01).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
             srv.updateResourceValue("/res3", {'l', 'o', 's', 't'});
         }))
-        .act(action().after(96.0).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
+        // T = 2 s, retries at 2, 6, 14 and 30 s. Final timeout at 62 s.
+        .act(action().after(61.999999).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
+            auto cli = check_and_cast<CancelTestClient *>(getSimulation()->getModuleByPath("hostA.app[0]"));
+            if (cli->dropNextNotifs != 0 || srv.getObservers().size() != 1 ||
+                    srv.getObservers().begin()->first.token != cli->firstLost.token)
+                throw cRuntimeError("Expected five drops and the same observer before final timeout");
+        }))
+        .act(action().after(0.000002).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
             if (!srv.getObservers().empty())
                 throw cRuntimeError("Expected server observer removed after MAX_RETRANSMIT exhaustion");
         }))
@@ -198,6 +236,9 @@ seed-set = 0
 *.hostB.numApps = 1
 *.hostB.app[0].typename = "CoapServer"
 *.hostB.app[0].localPort = 5683
+*.hostB.app[0].ackTimeout = 2s
+*.hostB.app[0].ackRandomFactor = 1
+*.hostB.app[0].maxRetransmit = 4
 *.hostB.app[0].resources = xml("<resources><resource path='/res1' methods='GET,PUT' contentFormat='0' obs='true'>init1</resource><resource path='/res2' methods='GET,DELETE' contentFormat='0' obs='true'>init2</resource><resource path='/res3' methods='GET,PUT' contentFormat='0' obs='true'>init3</resource></resources>")
 
 %contains: stdout

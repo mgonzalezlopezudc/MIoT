@@ -1,8 +1,11 @@
 %description:
-Duplicate CONNECT while upstream setup is pending and after CONNACK replays acceptance without a second MQTT connection.
+A sensor repeats CONNECT before the per-sensor MQTT request in run 0 and
+while awaiting the broker reply in run 1. It repeats CONNECT again after
+acceptance. The gateway must accept twice with one upstream sensor setup.
 
 %includes:
 #include "ProtocolTest.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
 #include "miot/applications/mqtt/MqttProtocol.h"
 #include "miot/applications/mqtt/MqttPacket_m.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -14,12 +17,63 @@ Duplicate CONNECT while upstream setup is pending and after CONNACK replays acce
 using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnDuplicateConnect")
-        .meanwhile(exactlyTimes(1,on("gateway.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-            if (c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqtt::mqttProtocol) return false;
-            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>(); return p->getType() == mqtt::CONNECT && std::string(p->getClientIdentifier()) == "script";
-        }).within(1)))
-        .once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    const char *gateway = "gateway.app[0]";
+    auto request = [](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return p->getType() == 4 && p->getFlags() == 4 && p->getProtocolId() == 1 && p->getDuration() == 30 &&
+               std::string(p->getClientIdentifier()) == "script";
+    };
+    auto connect = [](std::string id) {
+        return [id](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            return p->getType() == mqtt::CONNECT && p->getClientIdentifier() == id;
+        };
+    };
+    auto accepted = [](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+        return c.event.packet->getTag<PacketProtocolTag>()->getProtocol() == &mqtt::mqttProtocol &&
+               p->getType() == mqtt::CONNACK && p->getReturnCode() == 0;
+    };
+    auto reply = [](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return c.event.packet->getTag<PacketProtocolTag>()->getProtocol() == &mqttsn::mqttSnProtocol &&
+               p->getType() == 5 && p->getReturnCode() == 0;
+    };
+
+    ProtocolTest test("MqttSnDuplicateConnect");
+    for (auto signal : {"packetSentToLower", "packetReceivedFromLower"})
+        test.meanwhile(exactlyTimes(6, on(gateway).signal(signal).within(2.5)));
+    test.meanwhile(exactlyTimes(2, on("broker.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return c.event.packet->peekAtFront<mqtt::MqttPacket>()->getType() == mqtt::CONNECT;
+    }).within(2.5)));
+    test.once(on(gateway).signal("packetSentToLower").assertEvent(connect("gateway")).within(1));
+    test.once(on("broker.app[0]").signal("packetReceivedFromLower").assertEvent(connect("gateway")).within(1));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(accepted).within(1));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(request).within(1));
+    bool pending = getEnvir()->getConfigEx()->getActiveRunNumber() == 1;
+    if (!pending)
+        test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(request).within(1));
+    test.once(on(gateway).signal("packetSentToLower").assertEvent(connect("script")).within(1));
+    test.once(on("broker.app[0]").signal("packetReceivedFromLower").assertEvent(connect("script")).within(1));
+    if (pending)
+        test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(request).within(1));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(accepted).within(1));
+    test.once(on(gateway).signal("packetSentToLower").assertEvent(reply).within(1));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(request).within(1));
+    test.once(on(gateway).signal("packetSentToLower").assertEvent(reply).within(1));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == 24;
+    }).within(1));
+    test.once(on(gateway).signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+        return c.event.packet->peekAtFront<mqtt::MqttPacket>()->getType() == mqtt::DISCONNECT;
+    }).within(1));
+    test.once(on(gateway).signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+        return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == 24;
+    }).within(1));
+    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).assertEvent([](const MatchContext&) {
+        return simTime() < SimTime(2500, SIMTIME_MS);
+    }).within(1));
+    return test;
 }
 
 %activity:
@@ -32,16 +86,22 @@ seed-set = 0
 sim-time-limit = 3s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='30' clientId='script'/><send type='4' flags='4' duration='30' clientId='script'/><expect type='5'/><send type='4' flags='4' duration='30' clientId='script'/><expect type='5'/><send type='24'/><expect type='24'/></script>")
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='30' clientId='script'/><send after='${0ms,7ms}' type='4' flags='4' duration='30' clientId='script'/><expect type='5' code='0'/><send type='4' flags='4' duration='30' clientId='script'/><expect type='5' code='0'/><send type='24'/><expect type='24'/></script>")
 *.sensor.app[0].remoteAddress = "gateway"
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnGateway"
 *.gateway.app[0].brokerAddress = "broker"
+*.gateway.app[0].gatewayClientIdentifier = "gateway"
 *.gateway.app[0].advertise = false
 *.gateway.app[0].retryInterval = 100ms
 *.gateway.app[0].retryCount = 2
 
+%extraargs: -r 0..1
+
 %contains: stdout
 PROTOCOLTEST MqttSnDuplicateConnect: PASS
+
+%not-contains: stdout
+FAIL

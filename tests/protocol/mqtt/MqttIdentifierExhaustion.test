@@ -15,7 +15,7 @@ One ACK frees an identifier; SUBACK must then unblock the queued publication.
 from pathlib import Path
 rows=["<mqtt><subscribe at='0s' filter='factory/#' qos='1'/>"]
 for i in range(65536):
-    rows.append("<publish at='" + str(i*100) + "us' topic='factory/value' qos='1' payload='" + ("42" if i==65535 else "41") + "'/>")
+    rows.append("<publish at='" + str(i*100) + "us' topic='factory/value' qos='1' payload='" + ("42" if i==65535 else f"{i:04x}") + "'/>")
 rows.append("</mqtt>")
 Path('workload.xml').write_text(''.join(rows))
 
@@ -26,6 +26,16 @@ using namespace inet;
 using namespace inet::mqtt;
 using namespace inet::mqtttest;
 using namespace inet::protocoltest;
+struct Window {
+    std::set<int> live;
+    std::vector<int> original;
+    size_t retries = 0;
+    int connections = 0;
+    bool subscribed = false;
+    bool freed = false;
+    bool restored = false;
+};
+
 static MatchPredicate publications(bool duplicate) {
     return [duplicate](const MatchContext& c) {
         auto p=c.event.packet->peekAtFront<MqttPacket>(); return p->getType()==PUBLISH && p->getDuplicate()==duplicate;
@@ -33,18 +43,61 @@ static MatchPredicate publications(bool duplicate) {
 }
 Define_ProtocolTestProgram()
 {
+    auto window = std::make_shared<Window>();
     return ProtocolTest("mqtt_identifier_exhaustion")
-        .act(action().at(0).run<MqttScriptedPeer>("broker.app[0]",[](auto& app) {
+        .act(action().at(0).run<MqttScriptedPeer>("broker.app[0]",[window](auto& app) {
             app.socket().bind(1883); app.socket().listen();
-            app.responder=[](auto& peer,auto& socket,const auto& p) {
+            app.responder=[window](auto& peer,auto& socket,const auto& p) {
                 if (p->getType()==CONNECT) {
-                    auto reply=makeShared<MqttPacket>(); reply->setType(CONNACK); peer.sendMqtt(socket,reply);
+                    ++window->connections;
+                    if (p->getCleanSession() || std::string(p->getClientIdentifier()) != "publisher" ||
+                            window->connections > 2 || (window->connections == 2 && window->original.size() != 65535))
+                        throw cRuntimeError("Expected persistent reconnect with a full identifier window");
+                    auto reply = makeShared<MqttPacket>();
+                    reply->setType(CONNACK);
+                    reply->setReturnCode(0);
+                    reply->setSessionPresent(false);
+                    peer.sendMqtt(socket, reply);
                 }
                 else if (p->getType()==SUBSCRIBE) {
+                    if (p->getPacketIdentifier() == 0 || p->getFiltersArraySize() != 1 ||
+                            std::string(p->getFilters(0)) != "factory/#" || p->getResultsArraySize() != 1 || p->getResults(0) != 1)
+                        throw cRuntimeError("Unexpected subscription");
+                    if (window->connections == 1 && !window->subscribed)
+                        window->subscribed = true;
+                    else if (window->connections == 2 && window->freed && !window->restored && p->getPacketIdentifier() == 2)
+                        return; // Hold SUBACK to expose premature reuse of identifier 2.
+                    else
+                        throw cRuntimeError("Unexpected subscription before identifier release or after restoration");
                     auto reply=makeShared<MqttPacket>(); reply->setType(SUBACK); reply->setPacketIdentifier(p->getPacketIdentifier());
                     reply->setResultsArraySize(p->getFiltersArraySize());
                     for (size_t i=0;i<p->getFiltersArraySize();i++) reply->setResults(i,p->getResults(i));
                     peer.sendMqtt(socket,reply);
+                }
+                else if (p->getType() == PUBLISH) {
+                    int id = p->getPacketIdentifier();
+                    if (!window->subscribed || id == 0 || p->getQos() != 1 || std::string(p->getTopic()) != "factory/value")
+                        throw cRuntimeError("Invalid QoS 1 publication");
+                    if (window->restored) {
+                        if (p->getDuplicate() || id != 2 || p->getPayloadArraySize() != 1 || p->getPayload(0) != 66)
+                            throw cRuntimeError("Expected queued publication after restoration");
+                        return;
+                    }
+                    // Distinct two-byte payloads bind the original order to the identifiers.
+                    size_t index = window->connections == 1 ? window->original.size() : window->retries;
+                    if (index >= 65535 || p->getPayloadArraySize() != 2 ||
+                            p->getPayload(0) != index / 256 || p->getPayload(1) != index % 256)
+                        throw cRuntimeError("Missing or reordered publication at index %zu", index);
+                    if (window->connections == 1) {
+                        if (p->getDuplicate() || !window->live.insert(id).second)
+                            throw cRuntimeError("Expected a new identifier at index %zu", index);
+                        window->original.push_back(id);
+                    }
+                    else {
+                        if (!p->getDuplicate() || id != window->original.at(index))
+                            throw cRuntimeError("Retry changed identifier or lost DUP at index %zu", index);
+                        ++window->retries;
+                    }
                 }
             };
         }))
@@ -52,16 +105,38 @@ Define_ProtocolTestProgram()
         .never(on("broker.app[0]").signal("packetReceivedFromLower").filterEvent(publications(false)).within(0.1))
         .act(action().run<MqttScriptedPeer>("broker.app[0]",[](auto& app) { app.accepted().close(); }))
         .exactlyTimes(65535,on("broker.app[0]").signal("packetReceivedFromLower").filterEvent(publications(true)).within(10))
-        .act(action().run<MqttScriptedPeer>("broker.app[0]",[](auto& app) {
-            std::set<int> identifiers;
-            for (auto& p:app.received) if (p->getType()==PUBLISH) identifiers.insert(p->getPacketIdentifier());
-            ASSERT(identifiers.size()==65535 && !identifiers.count(0));
+        .act(action().run<MqttScriptedPeer>("broker.app[0]",[window](auto& app) {
+            if (window->original.size() != 65535 || window->retries != 65535 || window->live.size() != 65535)
+                throw cRuntimeError("Incomplete original or retry sequence");
+            window->freed = true;
             auto p=makeShared<MqttPacket>(); p->setType(PUBACK); p->setPacketIdentifier(2);
             app.sendMqtt(app.accepted(app.getNumAccepted()-1),p);
         }))
         .once(on("broker.app[0]").signal("packetReceivedFromLower")
             .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType()==SUBSCRIBE; })
             .assertEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getPacketIdentifier()==2; }).within(1))
+        .meanwhile(never(on("publisher.app[0]").signal("packetSentToLower")
+            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == PUBLISH; }).within(0.1)))
+        .never(on("broker.app[0]").signal("packetReceivedFromLower").within(0.1))
+        .act(action().run<MqttScriptedPeer>("broker.app[0]", [window](auto& app) {
+            auto suback = makeShared<MqttPacket>();
+            suback->setType(SUBACK);
+            suback->setPacketIdentifier(2);
+            suback->setResultsArraySize(1);
+            suback->setResults(0, 1);
+            window->restored = true;
+            app.sendMqtt(app.accepted(app.getNumAccepted()-1), suback);
+        }))
+        .once(on("publisher.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return p->getType() == SUBACK && p->getPacketIdentifier() == 2;
+            }).within(1))
+        .once(on("publisher.app[0]").signal("packetSentToLower")
+            .assertEvent([](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return p->getType() == PUBLISH && p->getPacketIdentifier() == 2 && !p->getDuplicate();
+            }).within(1))
         .once(on("broker.app[0]").signal("packetReceivedFromLower").filterEvent(publications(false))
             .assertEvent([](const MatchContext& c) {
                 auto p=c.event.packet->peekAtFront<MqttPacket>(); return p->getPayloadArraySize()==1 && p->getPayload(0)==66 && p->getPacketIdentifier()==2;

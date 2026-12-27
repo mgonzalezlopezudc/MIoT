@@ -1,5 +1,5 @@
 %description:
-Production UDP delivery over the compatibility radio path, using unicast and
+Production UDP delivery over the native radio path, using unicast and
 IPv6 multicast mapped to native short broadcast in separate runs.
 
 %extraargs: -r 0..3
@@ -18,6 +18,8 @@ IPv6 multicast mapped to native short broadcast in separate runs.
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#define CHECK_UDP(condition) do { if (!(condition)) throw cRuntimeError("Failed at line %d: %s", __LINE__, #condition); } while (false)
+
 using namespace inet;
 using namespace inet::lowpan;
 namespace LowpanNativeUdp {
@@ -26,6 +28,7 @@ class ExchangeCheck : public cSimpleModule, public cListener
     int payloadSize = 0;
     bool multicast = false;
     int tx = 0;
+    int headers = 0;
     int completed = 0;
     int drops = 0;
     int replies = 0;
@@ -40,9 +43,9 @@ class ExchangeCheck : public cSimpleModule, public cListener
         for (int i = 0; i < 2; i++) {
             auto node = getParentModule()->getSubmodule("node", i);
             auto nic = check_and_cast<NetworkInterface *>(node->getSubmodule("wlan", 0));
-            ASSERT(nic->getMtu() == 1280);
-            ASSERT(nic->getProtocol() == &lowpanProtocol);
-            ASSERT(nic->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress() ==
+            CHECK_UDP(nic->getMtu() == 1280);
+            CHECK_UDP(nic->getProtocol() == &lowpanProtocol);
+            CHECK_UDP(nic->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress() ==
                 Ipv6Address(i == 0 ? "fe80::323:4567:89ab:cdef" : "fe80::a323:4567:89ab:cdef"));
             nic->getSubmodule("lowpan")->subscribe("datagramCompleted", this);
             if (i == 0) nic->getSubmodule("lowpan")->subscribe("datagramAccepted", this);
@@ -52,29 +55,30 @@ class ExchangeCheck : public cSimpleModule, public cListener
                 node->getSubmodule("app", 0)->subscribe("packetReceived", this);
         }
     }
-    virtual void receiveSignal(cComponent *, simsignal_t, intval_t, cObject *) override { replies++; }
     virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *details) override
     {
         if (signal == registerSignal("datagramAccepted")) {
             auto packet = check_and_cast<Packet *>(object);
-            ASSERT(packet->getTag<PacketProtocolTag>()->getProtocol() == &Protocol::ipv6);
-            ASSERT(packet->getDataLength() == B(payloadSize + 48));
+            CHECK_UDP(packet->getTag<PacketProtocolTag>()->getProtocol() == &Protocol::ipv6);
+            CHECK_UDP(packet->getDataLength() == B(payloadSize + 48));
             accepted++;
         }
         else if (signal == registerSignal("packetReceived")) {
-            ASSERT(check_and_cast<Packet *>(object)->getDataLength() == B(payloadSize));
+            CHECK_UDP(check_and_cast<Packet *>(object)->getDataLength() == B(payloadSize));
             replies++;
         }
         else if (signal == registerSignal("packetDropped")) {
             auto drop = check_and_cast<LowpanPacketDropDetails *>(details);
-            ASSERT(drop->getLowpanReason() == LOWPAN_FRAGMENTATION_UNAVAILABLE);
+            CHECK_UDP(drop->getLowpanReason() == LOWPAN_FRAGMENTATION_UNAVAILABLE);
             drops++;
         }
         else if (signal == registerSignal("datagramCompleted")) {
             auto packet = check_and_cast<Packet *>(object);
-            ASSERT(packet->getTag<PacketProtocolTag>()->getProtocol() == &Protocol::ipv6);
-            ASSERT(!packet->findTag<MacAddressReq>() && !packet->findTag<MacAddressInd>());
-            ASSERT(packet->peekAtFront<Ipv6Header>()->getProtocolId() == IP_PROT_UDP);
+            CHECK_UDP(packet->getTag<PacketProtocolTag>()->getProtocol() == &Protocol::ipv6);
+            CHECK_UDP(!packet->findTag<MacAddressReq>() && !packet->findTag<MacAddressInd>());
+            CHECK_UDP(packet->peekAtFront<Ipv6Header>()->getProtocolId() == IP_PROT_UDP);
+            CHECK_UDP(packet->peekAtFront<Ipv6Header>()->getDestAddress() ==
+                    Ipv6Address(multicast ? "ff02::1" : "fe80::a323:4567:89ab:cdef"));
             completed++;
         }
         else {
@@ -82,24 +86,33 @@ class ExchangeCheck : public cSimpleModule, public cListener
             auto mac = packet->peekAtFront<Ieee802154FrameHeader>();
             if (mac->getFrameControl() == 2)
                 return;
-            ASSERT(packet->getDataLength() <= B(127));
+            // RFC 4944 §3 requires a PAN-specific short broadcast for IPv6 multicast.
+            CHECK_UDP(mac->getPanId() == 0x1234);
+            CHECK_UDP(mac->getDestinationAddress() == LowpanAddress(multicast ? "ffff" : "a123456789abcdef"));
+            CHECK_UDP(((mac->getFrameControl() >> 10) & 3) == (multicast ? 2 : 3));
+            CHECK_UDP(!multicast || !(mac->getFrameControl() & 0x20));
+            CHECK_UDP(packet->getDataLength() <= B(127));
             auto dispatch = packet->peekDataAt<BytesChunk>(mac->getChunkLength(), B(1))->getBytes()[0];
             if ((dispatch & 0xf8) != 0xe0) {
                 B offset = B(mac->getChunkLength()) + B((dispatch & 0xf8) == 0xc0 ? 4 : 0);
                 auto iphc = packet->peekDataAt<LowpanIphcHeader>(offset);
-                ASSERT(iphc->getNh());
+                CHECK_UDP(iphc->getNh());
+                // RFC 6282 §4.3. Carried checksum and ports f0b0 -> f0bf.
+                auto prefix = packet->peekDataAt<BytesChunk>(offset + iphc->getChunkLength(), B(2));
+                CHECK_UDP(prefix->getBytes() == std::vector<uint8_t>({0xf3, 0x0f}));
+                headers++;
                 auto nhc = packet->peekDataAt<LowpanUdpNhcHeader>(offset + iphc->getChunkLength());
-                ASSERT(nhc->getPortMode() == 3 && !nhc->getChecksumElided() && nhc->getChecksum() != 0);
+                CHECK_UDP(nhc->getPortMode() == 3 && !nhc->getChecksumElided() && nhc->getChecksum() != 0);
             }
             tx++;
         }
     }
     virtual void finish() override
     {
-        ASSERT(replies == 1 && accepted == 1);
-        ASSERT(completed == 1);
-        ASSERT(tx == (payloadSize == 16 ? 1 : multicast ? 12 : 13));
-        ASSERT(drops == 0);
+        CHECK_UDP(replies == 1 && accepted == 1);
+        CHECK_UDP(headers == 1 && completed == 1);
+        CHECK_UDP(tx == (payloadSize == 16 ? 1 : multicast ? 12 : 13));
+        CHECK_UDP(drops == 0);
         std::cout << "UDP NHC delivery verified\n";
     }
 };

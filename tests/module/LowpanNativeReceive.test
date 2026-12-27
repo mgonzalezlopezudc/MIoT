@@ -4,18 +4,23 @@ broadcast, repeated DSNs and large sequence gaps. Valid retries are delivered.
 
 %file: ExchangeCheck.cc
 #include "inet/common/InitStages.h"
+#include "inet/common/Simsignals_m.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/checksum/Checksum.h"
 #include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
+#define CHECK_NATIVE(condition) do { if (!(condition)) throw cRuntimeError("Failed at line %d: %s", __LINE__, #condition); } while (false)
+
 using namespace inet;
 using namespace inet::lowpan;
 namespace LowpanNativeReceive {
 class ExchangeCheck : public cSimpleModule, public cListener
 {
     cModule *receiver = nullptr;
+    // A negative entry requires delivery. Every other entry names the MAC drop reason.
+    std::vector<int> expected;
     int sent = 0, delivered = 0, dropped = 0;
     std::vector<std::vector<uint8_t>> frames;
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
@@ -25,7 +30,8 @@ class ExchangeCheck : public cSimpleModule, public cListener
         receiver->subscribe("packetSentToUpper", this);
         receiver->subscribe("packetDropped", this);
         const std::vector<uint8_t> valid{0x41,0xdc,0x01,0x34,0x12,0xef,0xcd,0xab,0x89,0x67,0x45,0x23,0x01,0xef,0xcd,0xab,0x89,0x67,0x45,0x23,0xa1,0x42};
-        auto frame = [&](std::vector<uint8_t> bytes) {
+        auto frame = [&](std::vector<uint8_t> bytes, int reason = -1) {
+            expected.push_back(reason);
             auto checksum = crc16_ccitt(bytes);
             bytes.push_back(checksum); bytes.push_back(checksum >> 8);
             frames.push_back(bytes);
@@ -33,12 +39,12 @@ class ExchangeCheck : public cSimpleModule, public cListener
         frame(valid); // No sender-side tags are supplied.
         auto bytes = valid; bytes[2] = 200; frame(bytes);
         bytes[2] = 201; frame(bytes); frame(bytes); // A repeated DSN is not proof of duplicate identity.
-        bytes = valid; bytes[3] ^= 1; frame(bytes); // PAN mismatch.
-        bytes = valid; bytes[5] ^= 1; frame(bytes); // Native destination mismatch.
-        bytes = valid; bytes[13] ^= 1; frame(bytes); // Unknown source in static profile.
-        bytes = valid; bytes[0] |= 8; frame(bytes); // Unsupported security.
-        frame({0x41,0xdc,0}); // Truncated native header.
-        frame(valid); frames.back().back() ^= 1; // Bad FCS.
+        bytes = valid; bytes[3] ^= 1; frame(bytes, NOT_ADDRESSED_TO_US); // PAN mismatch.
+        bytes = valid; bytes[5] ^= 1; frame(bytes, NOT_ADDRESSED_TO_US); // Native destination mismatch.
+        bytes = valid; bytes[13] ^= 1; frame(bytes, NOT_ADDRESSED_TO_US); // Unknown source in static profile.
+        bytes = valid; bytes[0] |= 8; frame(bytes, INCORRECTLY_RECEIVED); // Unsupported security.
+        frame({0x41,0xdc,0}, INCORRECTLY_RECEIVED); // Truncated native header.
+        frame(valid, INCORRECTLY_RECEIVED); frames.back().back() ^= 1; // Bad FCS.
         bytes = {0x41,0xd8,0x7f,0x34,0x12,0xff,0xff,0xef,0xcd,0xab,0x89,0x67,0x45,0x23,0xa1,0x42};
         frame(bytes);
         for (int sequence = 250; sequence < 260; sequence++) {
@@ -47,24 +53,34 @@ class ExchangeCheck : public cSimpleModule, public cListener
         scheduleAt(SimTime(1, SIMTIME_MS), new cMessage("inject"));
     }
     virtual void handleMessage(cMessage *timer) override {
+        CHECK_NATIVE(sent == delivered + dropped);
         auto packet = new Packet("native-byte-input", makeShared<BytesChunk>(frames[sent++]));
         sendDirect(packet, receiver->gate("lowerLayerIn")->getPathStartGate());
         if (sent < (int)frames.size()) scheduleAfter(SimTime(2, SIMTIME_MS), timer);
         else delete timer;
     }
-    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override {
-        if (signal == registerSignal("packetDropped")) { dropped++; return; }
+    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *details) override {
+        CHECK_NATIVE(sent == delivered + dropped + 1);
+        int reason = expected.at(sent - 1);
+        if (signal == registerSignal("packetDropped")) {
+            CHECK_NATIVE(reason >= 0 && check_and_cast<PacketDropDetails *>(details)->getReason() == reason);
+            dropped++;
+            return;
+        }
+        CHECK_NATIVE(reason == -1);
         auto packet = check_and_cast<Packet *>(object);
-        ASSERT(packet->getDataLength() == B(1));
-        ASSERT(packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0x42}));
+        CHECK_NATIVE(packet->getDataLength() == B(1));
+        CHECK_NATIVE(packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0x42}));
         auto indication = packet->getTag<LowpanAddressInd>();
-        ASSERT(indication->getSrcAddress() == LowpanAddress("a123456789abcdef"));
-        ASSERT(indication->getSrcPanId() == 0x1234 && indication->getDestPanId() == 0x1234);
-        ASSERT(!packet->findTag<LowpanTransmissionReq>());
+        bool broadcast = frames.at(sent - 1)[1] == 0xd8;
+        CHECK_NATIVE(indication->getDestAddress() == LowpanAddress(broadcast ? "ffff" : "0123456789abcdef"));
+        CHECK_NATIVE(indication->getSrcAddress() == LowpanAddress("a123456789abcdef"));
+        CHECK_NATIVE(indication->getSrcPanId() == 0x1234 && indication->getDestPanId() == 0x1234);
+        CHECK_NATIVE(!packet->findTag<LowpanTransmissionReq>());
         delivered++;
     }
     virtual void finish() override {
-        ASSERT(delivered == 15 && dropped == 6);
+        CHECK_NATIVE(delivered == 15 && dropped == 6);
         std::cout << "Native byte filtering and DSN wrap/gaps verified\n";
     }
 };

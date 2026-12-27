@@ -1,8 +1,8 @@
 %description:
 
 RFC 7959 Section 2.1-2.5 -- Server/Client Block2 download, Size2 reporting,
-ETag consistency, single restart on mid-transfer ETag change, early negotiation,
-missing ETag failure on multi-block response, and concurrent GET serialization.
+ETag consistency, new representation after a mid-transfer update, early negotiation,
+and missing ETag failure on a multi-block response.
 
 %includes:
 #include "miot/applications/coap/CoapClient.h"
@@ -22,6 +22,52 @@ using namespace inet::protocoltest;
 class Block2Client : public CoapClient
 {
   public:
+    bool checking = false;
+    int requests = 0, responses = 0;
+    RawCoapMessage current;
+    std::vector<uint8_t> etag;
+
+    void sendCoapPacket(Packet *packet, const L3Address& addr, int port) override {
+        if (checking) {
+            if (requests != responses || requests >= 5 ||
+                    !decodeRawCoap(extractAppCoapWireBytes(packet), current) ||
+                    current.type != COAP_TYPE_CON || current.code != COAP_CODE_GET ||
+                    getRawOptionStrings(current, COAP_OPT_URI_PATH) != std::vector<std::string>{"large"})
+                throw cRuntimeError("Unexpected negotiated GET at block %d", requests);
+            auto blocks = getRawOptionValues(current, COAP_OPT_BLOCK2);
+            uint32_t value = 0;
+            if (blocks.size() != 1 || !rawDecodeUint(blocks.front(), value) || value != unsigned(16 * requests + 1))
+                throw cRuntimeError("Unexpected Block2 request at %d", requests);
+            if (requests == 0 && getRawOptionValues(current, COAP_OPT_SIZE2) != std::vector<std::vector<uint8_t>>{{}})
+                throw cRuntimeError("Initial GET must request Size2");
+            requests++;
+        }
+        CoapClient::sendCoapPacket(packet, addr, port);
+    }
+
+    void socketDataArrived(UdpSocket *socket, Packet *packet) override {
+        if (checking) {
+            RawCoapMessage raw;
+            if (requests != responses + 1 || !decodeRawCoap(extractAppCoapWireBytes(packet), raw) ||
+                    raw.type != COAP_TYPE_ACK || raw.code != COAP_CODE_CONTENT ||
+                    raw.messageId != current.messageId || raw.token != current.token)
+                throw cRuntimeError("Unmatched Block2 response");
+            auto blocks = getRawOptionValues(raw, COAP_OPT_BLOCK2);
+            auto tags = getRawOptionValues(raw, COAP_OPT_ETAG);
+            uint32_t value = 0;
+            if (blocks.size() != 1 || !rawDecodeUint(blocks.front(), value) ||
+                    value != unsigned(16 * responses + (responses == 4 ? 1 : 9)) ||
+                    raw.payload != std::vector<uint8_t>(32, 'L') || tags.size() != 1 || tags.front().empty())
+                throw cRuntimeError("Unexpected negotiated Block2 response at %d", responses);
+            if (responses == 0)
+                etag = tags.front();
+            else if (etag != tags.front())
+                throw cRuntimeError("Representation changed during negotiated download");
+            responses++;
+        }
+        CoapClient::socketDataArrived(socket, packet);
+    }
+
     uint64_t getLarge(const std::string& host, int port, const std::string& uri,
             const std::vector<CoapOption>& extra = {}) {
         return submitCoapRequest(L3AddressResolver().resolve(host.c_str()), port,
@@ -48,7 +94,7 @@ Define_ProtocolTest(coap_block2_download)
                       auto s2v = getRawOptionValues(raw, COAP_OPT_SIZE2);
                       auto etv = getRawOptionValues(raw, COAP_OPT_ETAG);
                       return raw.code == COAP_CODE_CONTENT && raw.payload.size() == 64
-                              && b2v.size() == 1 && rawDecodeUint(b2v[0], b2) && (b2 & 0xFU) == 0xAU // NUM=0, M=1, SZX=2
+                              && b2v.size() == 1 && rawDecodeUint(b2v[0], b2) && b2 == 0xAU // NUM=0, M=1, SZX=2
                               && s2v.size() == 1 && rawDecodeUint(s2v[0], s2) && s2 == 160U
                               && etv.size() == 1;
                   }).within(0.5))
@@ -81,6 +127,7 @@ Define_ProtocolTest(coap_block2_download)
         }))
         // 2. Early-negotiated Block2(NUM=0, M=0, SZX=1 -> 32B) with Size2=0 -> 5 blocks
         .act(action().at(2.0).run<Block2Client>("hostA.app[0]", [](Block2Client& cli) {
+            cli.checking = true;
             CoapOption b2Opt;
             b2Opt.setNumber(COAP_OPT_BLOCK2);
             auto bv = coapUintBytes(1U); // NUM=0, M=0, SZX=1
@@ -94,12 +141,15 @@ Define_ProtocolTest(coap_block2_download)
         }))
         .once(on("hostA.app[0]").signal("requestCompleted").within(1.0))
         .act(action().after(0.02).run<Block2Client>("hostA.app[0]", [](Block2Client& cli) {
+            cli.checking = false;
+            if (cli.requests != 5 || cli.responses != 5)
+                throw cRuntimeError("Expected five negotiated Block2 exchanges");
             if (cli.getCompletedResponses().size() != 2)
                 throw cRuntimeError("Expected 2 completed responses after early-negotiated Block2");
             if (cli.getCompletedResponses().back().payload != std::vector<uint8_t>(160, 'L'))
                 throw cRuntimeError("Early-negotiated Block2 payload mismatch");
         }))
-        // 3. ETag change mid-download: mutate /dynamic after NUM=0 arrives -> single restart from NUM=0
+        // 3. ETag change mid-download: mutate /dynamic after NUM=0 arrives -> expect the new representation
         .act(action().at(3.0).run<Block2Client>("hostA.app[0]", [](Block2Client& cli) {
             cli.getLarge("hostB", 5683, "/dynamic");
         }))

@@ -1,9 +1,9 @@
 %description:
 
-RFC 7252 Sections 3 and 6.4 -- wire message encoding, option delta/length
-13/14 extensions, percent-decoding after splitting Uri-Path/Uri-Query,
-0xFF payload marker omission on empty body, and UDP port 5683 vs non-default
-port dissection boundaries.
+RFC 7252 Sections 3 and 6.4 -- wire message encoding, option length
+13 and delta/length 14 extensions, percent-decoding after splitting Uri-Path/Uri-Query,
+0xFF payload marker omission on empty body, and application tags for default and non-default
+UDP ports.
 
 %includes:
 #include "miot/applications/coap/CoapClient.h"
@@ -20,9 +20,6 @@ using namespace inet::protocoltest;
 
 Define_ProtocolTest(coap_message_encoding)
 {
-    std::string longQueryVal(280, 'q');
-    std::string uri1 = "/path%2Fseg/items?k1=a%26b&long=" + longQueryVal;
-
     return ProtocolTest("coap_message_encoding")
         // Verify option delta=14 and length=14 roundtrip independently via raw decoder.
         .act(action().at(0.1).run<CoapClient>("hostA.app[0]", [](CoapClient& client) {
@@ -39,7 +36,7 @@ Define_ProtocolTest(coap_message_encoding)
             addCoapOptionUint(h, COAP_OPT_MAX_AGE, 0);
             addCoapOptionUint(h, COAP_OPT_URI_PORT, 300);
             addCoapOptionString(h, COAP_OPT_URI_PATH, std::string(20, 'p')); // length 13
-            addCoapOptionString(h, COAP_OPT_REQUEST_TAG, std::string(300, 'r')); // delta 14, length 14
+            addCoapOptionString(h, 300, std::string(300, 'r')); // delta 14, length 14
             finalizeCoapHeader(h, true);
 
             MemoryOutputStream out;
@@ -48,6 +45,17 @@ Define_ProtocolTest(coap_message_encoding)
             bytes.push_back('x');
             bytes.push_back('y');
 
+            // RFC 7252 §3.1. Use a synthetic option for the long value.
+            // Delta 300 - 14 = 286 and length 300 use extensions 17 and 31.
+            std::vector<uint8_t> expected{0x44, 0x02, 0xbe, 0xef, 0xaa, 0xbb, 0xcc, 0xdd,
+                    0x72, 0x01, 0x2c, 0x4d, 0x07};
+            expected.insert(expected.end(), 20, 'p');
+            expected.insert(expected.end(), {0x30, 0xee, 0x00, 0x11, 0x00, 0x1f});
+            expected.insert(expected.end(), 300, 'r');
+            expected.insert(expected.end(), {0xff, 'x', 'y'});
+            if (bytes != expected)
+                throw cRuntimeError("CoAP extended option wire bytes mismatch");
+
             RawCoapMessage raw;
             if (!decodeRawCoap(bytes, raw))
                 throw cRuntimeError("Independent raw CoAP decoder failed on delta/length 14 header");
@@ -55,19 +63,19 @@ Define_ProtocolTest(coap_message_encoding)
                 throw cRuntimeError("Fixed header fields mismatch");
             if (raw.token != std::vector<uint8_t>({0xAA, 0xBB, 0xCC, 0xDD}))
                 throw cRuntimeError("Token mismatch");
-            auto reqTag = getRawOptionStrings(raw, COAP_OPT_REQUEST_TAG);
-            if (reqTag.size() != 1 || reqTag[0].size() != 300)
-                throw cRuntimeError("Option 292 extended delta/length mismatch");
+            auto synthetic = getRawOptionStrings(raw, 300);
+            if (synthetic != std::vector<std::string>{std::string(300, 'r')})
+                throw cRuntimeError("Synthetic option 300 contents mismatch");
             auto maxAge = getRawOptionValues(raw, COAP_OPT_MAX_AGE);
             if (maxAge.size() != 1 || !maxAge[0].empty())
                 throw cRuntimeError("Minimal uint 0 encoding must be 0 bytes");
             if (!raw.hasPayloadMarker || rawPayloadString(raw) != "xy")
                 throw cRuntimeError("Payload marker / body mismatch");
         }))
-        // Client app[0] sends NON POST on default port 5683 with percent-encoded '/' and '&' and 280B query, empty body.
+        // Client app[0] sends NON POST on default port 5683 with percent-encoded '/' and '&' and 255-byte query option, empty body.
         .once(on("hostA.app[0]").signal("packetSentToLower")
                   .protocol("coap")
-                  .assertEvent([uri1](const MatchContext& ctx) {
+                  .assertEvent([](const MatchContext& ctx) {
                       RawCoapMessage raw;
                       if (!extractRawCoapFromAppEvent(ctx.event, raw))
                           throw cRuntimeError("Failed to decode outbound CoAP request bytes");
@@ -81,7 +89,7 @@ Define_ProtocolTest(coap_message_encoding)
                       if (paths.size() != 2 || paths[0] != "path/seg" || paths[1] != "items")
                           throw cRuntimeError("Uri-Path percent split/decode incorrect");
                       auto queries = getRawOptionStrings(raw, COAP_OPT_URI_QUERY);
-                      if (queries.size() != 2 || queries[0] != "k1=a&b" || queries[1].rfind("long=", 0) != 0 || queries[1].size() < 275)
+                      if (queries.size() != 2 || queries[0] != "k1=a&b" || queries[1] != "long=" + std::string(250, 'q'))
                           throw cRuntimeError("Uri-Query percent split/decode or length incorrect");
                       return true;
                   })
@@ -91,7 +99,7 @@ Define_ProtocolTest(coap_message_encoding)
                   .protocol("coap")
                   .within(1.0))
         // Second client app[1] targets non-default port 15683 with coap://hostB:5683/items:
-        // App emits "coap" protocol tag and Uri-Port=5683, while UDP does not auto-dissect port 15683 as CoAP.
+        // App emits "coap" protocol tag and Uri-Port=5683.
         .once(on("hostA.app[1]").signal("packetSentToLower")
                   .protocol("coap")
                   .assertEvent([](const MatchContext& ctx) {
@@ -128,7 +136,7 @@ seed-set = 0
 *.hostA.app[0].peerPort = 5683
 *.hostA.app[0].requestMethod = "POST"
 *.hostA.app[0].confirmable = false
-*.hostA.app[0].requestUri = "/path%2Fseg/items?k1=a%26b&long=qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+*.hostA.app[0].requestUri = "/path%2Fseg/items?k1=a%26b&long=qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
 *.hostA.app[0].startTime = 1.0s
 
 *.hostA.app[1].typename = "CoapClient"

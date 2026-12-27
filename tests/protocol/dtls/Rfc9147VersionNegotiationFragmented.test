@@ -1,42 +1,12 @@
 %description:
-Real endpoint version negotiation preserves 1.3 preference, explicit legacy
-fallback and downgrade representation; both application directions deliver.
+Trace the fragmented initial ClientHello through legacy selection and two-way delivery.
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsFragmentedOffer.h"
 %global:
-using namespace inet;
-using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static int ccs=0, unified=0;
-static bool initial=false, marker=false;
-auto wire=[](const MatchContext& c) { if (findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)) ++unified; auto p=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); if (p && p->getContentType()==20) ++ccs; return false; };
-return ProtocolTest("version_fragmented12")
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([wire](const MatchContext& c) {
-        wire(c);
-        initial=true;
-        return false;
-    }).within(5)))
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([wire](const MatchContext& c) {
-        wire(c);
-        if (auto hello=findChunk<inet::tls::TlsServerHello>(c.event.packet)) {
-            static const uint8_t value[]={'D','O','W','N','G','R','D',1};
-            bool match=true; for (size_t i=0; i<8; ++i) match &= hello->getRandom(24+i)==value[i];
-            marker |= match;
-        }
-        return false;
-    }).within(5)))
-    .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3)})
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedAt<SimTime(1), "a lossless direct legacy selection must not need a one-second flight retry");
-        require(initial && marker==false && ccs==2 && (unified>0)==false, "fragmented legacy selection emits no unified records");
-        require(app.maximumDatagramSize()==20 && app.establishedCount==1 && app.errorCount==0, "selected-version overhead and one establishment");
-        app.sendMarker(111,16);
-    }))
-    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers==std::vector<int>{111} && app.errorCount==0, "selected version delivers forward"); app.sendMarker(112,16); }))
-    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1));
+    return fragmentedOffer("version_fragmented12", "inet", false);
 }
 %activity:
 EV << "version negotiation compiled\n";

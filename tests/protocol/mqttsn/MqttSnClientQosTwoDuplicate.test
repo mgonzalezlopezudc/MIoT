@@ -1,17 +1,58 @@
 %description:
-Duplicate QoS 2 PUBLISH hands off once, duplicate PUBREL is answered, and completed identifier reuse succeeds.
+The client receives two copies of a QoS 2 publication, two PUBRELs, and
+a new publication under the completed identifier. It hands off A and B
+once each and acknowledges all six inputs.
 
 %includes:
 #include "ProtocolTest.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
 %global:
+using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnClientQosTwoDuplicate").meanwhile(exactlyTimes(2, on("sensor.app[0]").signal("packetSentToUpper").within(2.5)))
-        .once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    auto publish = [](int flags, int byte) {
+        return [=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            return p->getType() == 12 && p->getFlags() == flags && p->getTopicId() == 29812 &&
+                   p->getMessageId() == 42 && p->getPayloadArraySize() == 1 && p->getPayload(0) == byte;
+        };
+    };
+    auto release = [](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return p->getType() == 16 && p->getMessageId() == 42;
+    };
+    auto delivery = [](uint8_t byte) {
+        return [byte](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{byte};
+        };
+    };
+    ProtocolTest test("MqttSnClientQosTwoDuplicate");
+    auto input = [](auto check) {
+        return on("sensor.app[0]").signal("packetReceivedFromLower").assertEvent(check).within(1);
+    };
+    test.meanwhile(exactlyTimes(7, on("sensor.app[0]").signal("packetReceivedFromLower").within(2.5)));
+    test.meanwhile(exactlyTimes(2, on("sensor.app[0]").signal("packetSentToUpper").within(2.5)));
+    test.once(input([](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return p->getType() == 5 && p->getReturnCode() == 0;
+    }));
+    test.once(input(publish(0x42, 0x41)));
+    test.once(on("sensor.app[0]").signal("packetSentToUpper").assertEvent(delivery(0x41)).within(1));
+    test.once(input(publish(0xc2, 0x41)));
+    test.once(input(release));
+    test.once(input(release));
+    test.once(input(publish(0x42, 0x42)));
+    test.once(on("sensor.app[0]").signal("packetSentToUpper").assertEvent(delivery(0x42)).within(1));
+    test.once(input(release));
+    test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).assertEvent([](const MatchContext&) {
+        return simTime() < SimTime(2500, SIMTIME_MS);
+    }).within(1));
+    return test;
 }
 
 %activity:

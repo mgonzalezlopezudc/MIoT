@@ -1,6 +1,6 @@
 %description:
 Interrupt both production sender roles before PUBREC. Persistent reconnect must
-retry PUBLISH with DUP and its old identifier, then complete the QoS 2 exchange.
+retry PUBLISH with DUP and its old identifier, then send PUBREL after the scripted PUBREC.
 The scripted receiver supplies no routing or sender implementation.
 
 %includes:
@@ -15,43 +15,91 @@ using namespace inet;
 using namespace inet::mqtt;
 using namespace inet::mqtttest;
 using namespace inet::protocoltest;
-struct RetryState { int connection=0; int identifier=0; };
-static void answer(MqttScriptedPeer& peer,TcpSocket& socket,int type,int id=0) {
-    auto p=makeShared<MqttPacket>(); p->setType(type); p->setPacketIdentifier(id); peer.sendMqtt(socket,p);
+struct RetryState {
+    enum Phase { FIRST, SUBSCRIBING, ORIGINAL, RESUME, RETRY, RELEASE, DONE };
+    Phase phase = FIRST;
+    int identifier = 0;
+    int socketId = -1;
+};
+
+static void answer(MqttScriptedPeer& peer, TcpSocket& socket, int type, int id) {
+    auto packet = makeShared<MqttPacket>();
+    packet->setType(type);
+    packet->setPacketIdentifier(id);
+    peer.sendMqtt(socket, packet);
 }
-static void installReceiver(MqttScriptedPeer& app,bool server) {
-    auto state=std::make_shared<RetryState>();
-    app.responder=[state,server](auto& peer,auto& socket,const auto& p) {
-        if (p->getType()==CONNECT || p->getType()==CONNACK) {
-            state->connection++;
+
+static void installReceiver(MqttScriptedPeer& app, bool server) {
+    auto state = std::make_shared<RetryState>();
+    app.responder = [state, server](auto& peer, auto& socket, const auto& p) {
+        using S = RetryState;
+        if (state->phase == S::FIRST || state->phase == S::RESUME) {
+            bool resumed = state->phase == S::RESUME;
+            if (resumed && socket.getSocketId() == state->socketId)
+                throw cRuntimeError("Expected a new TCP connection for retry");
+            state->socketId = socket.getSocketId();
             if (server) {
-                ASSERT(p->getType()==CONNECT && !p->getCleanSession());
-                auto response=makeShared<MqttPacket>(); response->setType(CONNACK); response->setSessionPresent(state->connection==2); peer.sendMqtt(socket,response);
+                if (p->getType() != CONNECT || p->getCleanSession() || std::string(p->getClientIdentifier()) != "sender")
+                    throw cRuntimeError("Expected persistent CONNECT from sender");
+                auto response = makeShared<MqttPacket>();
+                response->setType(CONNACK);
+                response->setSessionPresent(resumed);
+                peer.sendMqtt(socket, response);
             }
             else {
-                ASSERT(p->getType()==CONNACK && p->getSessionPresent()==(state->connection==2));
-                if (state->connection==1) {
-                    auto subscription=makeShared<MqttPacket>(); subscription->setType(SUBSCRIBE); subscription->setPacketIdentifier(1);
-                    subscription->setFiltersArraySize(1); subscription->setFilters(0,"factory/#"); subscription->setResultsArraySize(1); subscription->setResults(0,2); peer.sendMqtt(socket,subscription);
+                if (p->getType() != CONNACK || p->getReturnCode() != 0 || p->getSessionPresent() != resumed)
+                    throw cRuntimeError("Expected accepted CONNACK with matching Session Present");
+                if (!resumed) {
+                    auto subscription = makeShared<MqttPacket>();
+                    subscription->setType(SUBSCRIBE);
+                    subscription->setPacketIdentifier(1);
+                    subscription->setFiltersArraySize(1);
+                    subscription->setFilters(0, "factory/#");
+                    subscription->setResultsArraySize(1);
+                    subscription->setResults(0, 2);
+                    peer.sendMqtt(socket, subscription);
+                    state->phase = S::SUBSCRIBING;
+                    return;
                 }
             }
+            state->phase = resumed ? S::RETRY : S::ORIGINAL;
+            return;
         }
-        else if (p->getType()==SUBACK) {}
-        else if (p->getType()==PUBLISH) {
-            ASSERT(p->getQos()==2 && p->getPayloadArraySize()==1 && p->getPayload(0)==65);
-            if (state->connection==1) { ASSERT(!p->getDuplicate()); state->identifier=p->getPacketIdentifier(); socket.close(); }
+
+        if (socket.getSocketId() != state->socketId)
+            throw cRuntimeError("Unexpected socket in QoS 2 exchange");
+        int id = p->getPacketIdentifier();
+        if (state->phase == S::SUBSCRIBING) {
+            if (p->getType() != SUBACK || id != 1 || p->getResultsArraySize() != 1 || p->getResults(0) != 2)
+                throw cRuntimeError("Expected subscription at QoS 2");
+            state->phase = S::ORIGINAL;
+        }
+        else if (state->phase == S::ORIGINAL || state->phase == S::RETRY) {
+            bool retry = state->phase == S::RETRY;
+            if (p->getType() != PUBLISH || p->getQos() != 2 || id == 0 || p->getDuplicate() != retry ||
+                    (retry && id != state->identifier) || std::string(p->getTopic()) != "factory/value" ||
+                    p->getPayloadArraySize() != 1 || p->getPayload(0) != 65)
+                throw cRuntimeError("Expected QoS 2 %s from %s", retry ? "retry" : "original", server ? "client" : "broker");
+            if (!retry) {
+                state->identifier = id;
+                state->phase = S::RESUME;
+                socket.close(); // Interrupt this sender before PUBREC.
+            }
             else {
-                ASSERT(state->connection==2 && p->getDuplicate() && p->getPacketIdentifier()==state->identifier);
-                answer(peer,socket,PUBREC,state->identifier);
+                answer(peer, socket, PUBREC, id);
+                state->phase = S::RELEASE;
             }
         }
-        else if (p->getType()==PUBREL) {
-            ASSERT(state->connection==2 && p->getPacketIdentifier()==state->identifier);
-            answer(peer,socket,PUBCOMP,state->identifier); peer.emit(peer.registerSignal("scenarioComplete"),1L);
+        else if (state->phase == S::RELEASE && p->getType() == PUBREL && id == state->identifier) {
+            state->phase = S::DONE;
+            answer(peer, socket, PUBCOMP, id);
+            peer.emit(peer.registerSignal("scenarioComplete"), 1L);
         }
-        else throw cRuntimeError("Unexpected control in QoS 2 retry fixture");
+        else
+            throw cRuntimeError("Unexpected control in QoS 2 retry fixture");
     };
 }
+
 Define_ProtocolTestProgram()
 {
     ProtocolTest test("mqtt_qos2_publish_retry");

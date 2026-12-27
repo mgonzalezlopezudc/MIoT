@@ -1,7 +1,7 @@
 %description:
-A real IPv4 PTB quotes enough native probe prefix; the consumed 20-byte IP header plus UDP header determines the candidate hint, which still requires a successful probe.
+Check that the 828-byte MTU hint leads to a confirmed 800-byte UDP probe.
 %includes:
-#include "DtlsHeartbeatTestUtils.h"
+#include "DtlsProbeQuote.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -9,13 +9,44 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static int discarded = 0;
+auto feedback = std::make_shared<DtlsProbeQuote>();
+auto probes = std::make_shared<std::vector<int>>();
+auto token = std::make_shared<std::vector<uint8_t>>();
 return ProtocolTest("legacy_pmtu_ipv4hint")
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([probes](const MatchContext& c) {
+        if (heartbeat(c, 1))
+            probes->push_back(c.event.packet->getByteLength());
+        return true;
+    }).within(12)))
+    .meanwhile(anyNumberOfTimes(on("host1.eth[0].mac").signal("packetSentToLower").filterEvent([feedback](const MatchContext& c) {
+        return feedback->sent(c);
+    }).within(12)))
+    .meanwhile(anyNumberOfTimes(on("host1.ipv4.ip").signal("packetReceivedFromLower").filterEvent([feedback](const MatchContext& c) {
+        return feedback->received(c, 96, false);
+    }).within(12)))
     .meanwhile(anyNumberOfTimes(on("router.ipv4.ip").signal("packetDropped").filterEvent([](const MatchContext& c) { if (heartbeat(c, 1)) ++discarded; return false; }).within(12)))
 
     .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_PACKET_TOO_BIG).within(9))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.maximumDatagramSize() == 722, "ICMP cannot increase a confirmed budget"); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [feedback](DtlsTestDriver& app) {
+        require(feedback->matches == 1 && feedback->incomplete == 0 && app.maximumDatagramSize() == 722,
+                "ICMP feedback alone cannot raise the confirmed budget");
+    }))
+    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return heartbeat(c, 1); })
+        .assertEvent([token](const MatchContext& c) {
+            *token = heartbeatPayload(c);
+            return token->size() == 8 && c.event.packet->getByteLength() == 800;
+        }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return heartbeat(c, 2); })
+        .assertEvent([token](const MatchContext& c) {
+            auto driver = check_and_cast<DtlsTestDriver *>(c.event.module->getParentModule()->getSubmodule("driver"));
+            return driver->maximumDatagramSizes == std::vector<size_t>{466, 594, 722}
+                    && heartbeatPayload(c) == *token && driver->maximumDatagramSize() == 722;
+        }).within(1))
     .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(754).within(1))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+    .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_SUCCEEDED).within(1))
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [probes](DtlsTestDriver& app) {
+        require(*probes == std::vector<int>{512, 640, 768, 896, 800}, "the next probe uses MTU minus IPv4 and UDP headers");
+        require(app.maximumDatagramSizes == std::vector<size_t>{466, 594, 722, 754}, "raise the budget once after confirmation");
         require(app.maximumDatagramSize() == 754 && app.errorCount == 0 && discarded > 0, "forward limit follows the actual routed bottleneck");
         app.sendMarker(220, 754 - 20);
     }))

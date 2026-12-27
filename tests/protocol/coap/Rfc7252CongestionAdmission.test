@@ -26,6 +26,8 @@ class CongestionTestClient : public CoapClient
     simtime_t failureTime = SIMTIME_ZERO;
     simtime_t postFailureSendTime = SIMTIME_ZERO;
     size_t failedBytes = 0;
+    simtime_t expiry;
+    int released = 0;
 
     uint64_t sendReq(const std::string& host, int port, bool confirmable, const std::string& uri) {
         return submitCoapRequest(L3AddressResolver().resolve(host.c_str()), port,
@@ -33,6 +35,7 @@ class CongestionTestClient : public CoapClient
     }
 
     void reserveAllMids(simtime_t duration) {
+        expiry = simTime() + duration;
         configureMidGeneratorForTest(0x3000, true, duration);
     }
 
@@ -43,6 +46,11 @@ class CongestionTestClient : public CoapClient
 
   protected:
     virtual void sendCoapPacket(Packet *packet, const L3Address& destAddr, int destPort) override {
+        if (expiry != SIMTIME_ZERO) {
+            if (simTime() < expiry || (released == 0 && simTime() != expiry))
+                throw cRuntimeError("MID reservation boundary violated at %s", simTime().str().c_str());
+            released++;
+        }
         if (failureTime == SIMTIME_ZERO)
             failedBytes = packet->peekDataAsBytes()->getBytes().size();
         else if (postFailureSendTime == SIMTIME_ZERO)
@@ -149,9 +157,18 @@ Define_ProtocolTest(coap_congestion_admission)
             if (cli.sendReq("hostB", 5685, true, "/fast") == 0)
                 throw cRuntimeError("Expected request with exhausted MID pool to enqueue & defer, not reject");
         }))
-        .never(on("hostA.app[2]").signal("packetSentToLower").within(9.8))
+        .act(action().at(159.999999999999).run<CongestionTestClient>("hostA.app[2]", [](CongestionTestClient& cli) {
+            if (simTime() + SimTime::fromRaw(1) != cli.expiry || cli.released != 0 ||
+                    cli.sendReq("hostB", 5685, true, "/fast") == 0 || cli.released != 0)
+                throw cRuntimeError("One tick before expiry both requests must still be queued");
+        }))
         .once(on("hostA.app[2]").signal("packetSentToLower").within(1.0))
-        .once(on("hostA.app[2]").signal("requestCompleted").within(1.0));
+        .once(on("hostA.app[2]").signal("requestCompleted").within(1.0))
+        .once(on("hostA.app[2]").signal("requestCompleted").within(1.0))
+        .act(action().after(0.01).run<CongestionTestClient>("hostA.app[2]", [](CongestionTestClient& cli) {
+            if (cli.expiry != SimTime(160) || cli.released != 2 || cli.getCompletedResponses().size() != 2)
+                throw cRuntimeError("Expected both deferred requests to complete");
+        }));
 }
 
 %activity:
@@ -169,6 +186,7 @@ simple CongestionTestClient extends CoapClient
 %inifile: omnetpp.ini
 
 [General]
+simtime-resolution = ps
 network = inet.protocoltest.coap.CoapPairNetwork
 sim-time-limit = 175s
 seed-set = 0

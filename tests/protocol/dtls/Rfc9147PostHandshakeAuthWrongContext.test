@@ -1,7 +1,7 @@
 %description:
-A certificate must echo the active request context.
+Flip the first request context byte. Check the received Certificate and fatal illegal_parameter alert.
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsAuthResponse.h"
 
 %global:
 using namespace inet;
@@ -9,20 +9,44 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+auto response = std::make_shared<DtlsAuthResponse>();
 return establish("pha_wrongcontext")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { auto c = findChunk<inet::tls::TlsCertificate>(p); return c && c->getRequestContextArraySize() != 0; }).mutate([](Packet *p) {
         mutateNestedHeader<inet::tls::TlsCertificate>(p, [](auto& c) { c.setRequestContext(0, c.getRequestContext(0) ^ 1); });
     }))
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.requestAuthentication(); }))
-    .unordered({on("host2.app[0].driver").signal("authenticationResult").filterValue(0).within(3), on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(3)})
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 13); })
+        .assertEvent([response](const MatchContext& c) { return response->request(c.event.packet); }).within(0.1))
+    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); })
+        .assertEvent([response](const MatchContext& c) {
+            if (!response->capture(c.event.packet))
+                return false;
+            response->context[0] ^= 1;
+            return true;
+        }).within(0.1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); })
+        .assertEvent([response](const MatchContext& c) { return response->matches(c.event.packet); }).within(0.1))
+    .unordered({
+        on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+            return findChunk<inet::dtls::DtlsAlert>(c.event.packet) != nullptr;
+        }).assertEvent([](const MatchContext& c) {
+            auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+            return alert->getLevel() == 2 && alert->getDescription() == 47;
+        }).within(0.1),
+        on("host2.app[0].driver").signal("authenticationResult").filterValue(0).within(0.1),
+        on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(0.1)
+    })
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.authenticationAdmissions == std::vector<bool>{true} && app.authenticationResults == std::vector<bool>{false} && app.errorCount == 1, "one negative result and one handle invalidation");
+        require(app.authenticationAdmissions == std::vector<bool>{true} && app.authenticationResults == std::vector<bool>{false},
+                "one accepted request and one negative result");
+        require(app.errorCount == 1 && app.lastError == "invalid post-handshake client certificate", "certificate rejection");
     }));
 }
 %activity:
 EV << "PHA check compiled\n";
 %inifile: omnetpp.ini
 [General]
+*.host2.app[*].dtls.handshakeTimeout = 2s
 network = inet.protocoltest.TapPairNetwork
 ned-package-exclusions = inet.protocoltest.dtls.work
 sim-time-limit = 10s
@@ -39,6 +63,7 @@ seed-set = 0
 *.host*.app[*].dtls.protectInDelay = 3ms
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host*.app[*].dtls.versions = "1.3"
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
 

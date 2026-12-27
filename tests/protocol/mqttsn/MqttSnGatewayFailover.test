@@ -1,12 +1,16 @@
 %description:
-Partition only the original gateway's UDP traffic through a real packet tap.
-Its TCP broker connection remains alive. The production sensor selects a second
-gateway, resets the old session, restores subscriptions and receives later data.
-The old gateway must not fight the new gateway through autonomous MQTT reconnect.
+Run 0 cuts UDP traffic to port 1884 at gateway 1. After unanswered pings
+the sensor changes gateways, requests a clean session and subscribes again.
+Run 1 keeps the original path. Both deliver A and B via the selected gateway.
 
 %includes:
 #include "ProtocolTest.h"
-#include "miot/applications/mqttsn/MqttSnGateway.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
+#include "inet/networklayer/common/L3AddressResolver.h"
+#include "inet/transportlayer/udp/UdpHeader_m.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 #include "miot/applications/mqtt/MqttProtocol.h"
 #include "inet/common/ProtocolTag_m.h"
 
@@ -14,25 +18,130 @@ The old gateway must not fight the new gateway through autonomous MQTT reconnect
 using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("mqttsn_failover")
-        .once(on("peer[0].app[0]").signal("sessionStateChanged").filterValue(2).within(1))
-        .act(action().at(1).run<mqttsn::MqttSnGateway>("host1.app[0]", [](auto&) {}))
-        .meanwhile(tap("tap").filterPacket("udp.destPort == 1884").drop().within(4.5))
-        .meanwhile(never(on("host1.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-            if (c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqtt::mqttProtocol) return false;
+    const char *sensor = "peer[0].app[0]";
+    const char *first = "host1.app[0]";
+    const char *second = "peer[1].app[0]";
+    bool partition = getEnvir()->getConfigEx()->getActiveRunNumber() == 0;
+    auto sensorPacket = [](int type) {
+        return [type](const MatchContext& c) {
+            return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == type;
+        };
+    };
+    auto brokerPacket = [](int type) {
+        return [type](const MatchContext& c) {
+            auto tag = c.event.packet->findTag<PacketProtocolTag>();
+            return tag && tag->getProtocol() == &mqtt::mqttProtocol &&
+                   c.event.packet->peekAtFront<mqtt::MqttPacket>()->getType() == type;
+        };
+    };
+    auto sensorSetup = [=](const MatchContext& c) {
+        return brokerPacket(mqtt::CONNECT)(c) &&
+               std::string(c.event.packet->peekAtFront<mqtt::MqttPacket>()->getClientIdentifier()) == "sensor";
+    };
+    ProtocolTest test("mqttsn_failover");
+    int sessions = partition ? 2 : 1;
+    test.meanwhile(exactlyTimes(1, on(first).signal("packetSentToLower").filterEvent(sensorSetup).within(5.5)));
+    test.meanwhile(exactlyTimes(sessions - 1, on(second).signal("packetSentToLower").filterEvent(sensorSetup).within(5.5)));
+    test.meanwhile(exactlyTimes(sessions, on(sensor).signal("packetSentToLower").filterEvent(sensorPacket(4)).within(5.5)));
+    for (int type : {5, 19})
+        test.meanwhile(exactlyTimes(sessions, on(sensor).signal("packetReceivedFromLower").filterEvent(sensorPacket(type)).within(5.5)));
+    test.meanwhile(exactlyTimes(2, on(sensor).signal("packetSentToUpper").within(5.5)));
+
+    auto ping = std::make_shared<simtime_t>();
+    // Match subscriptions separately on the two protocols. Their identifiers need not coincide.
+    auto topic = std::make_shared<int>();
+    auto establish = [&](const char *gateway, const char *host, bool clean) {
+        auto sensorId = std::make_shared<int>();
+        auto brokerId = std::make_shared<int>();
+        auto connect = [=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            return p->getType() == 4 && p->getFlags() == (clean ? 4 : 0) && std::string(p->getClientIdentifier()) == "sensor" &&
+                   (!clean || (c.event.time >= *ping + SimTime(300, SIMTIME_MS) && c.event.time < SimTime(2)));
+        };
+        test.once(on(sensor).signal("packetSentToLower").assertEvent(connect).within(1));
+        test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(connect).within(0.1));
+        test.once(on(gateway).signal("packetSentToLower").assertEvent([=](const MatchContext& c) {
+            return sensorSetup(c) && c.event.packet->peekAtFront<mqtt::MqttPacket>()->getCleanSession() == clean;
+        }).within(0.1));
+        test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
             auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
-            return p->getType() == mqtt::CONNECT && std::string(p->getClientIdentifier()) == "sensor";
-        }).within(4)))
-        .once(on("peer[1].app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-            return c.event.packet->getTag<PacketProtocolTag>()->getProtocol() == &mqttsn::mqttSnProtocol &&
-                c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::CONNACK;
-        }).within(2))
-        .once(on("peer[0].app[0]").signal("packetSentToUpper").assertEvent([](const MatchContext& c) {
-            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({65});
-        }).within(1.5))
-        .once(on("peer[0].app[0]").signal("packetSentToUpper").assertEvent([](const MatchContext& c) {
-            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({66});
+            return brokerPacket(mqtt::CONNACK)(c) && p->getReturnCode() == 0 && !p->getSessionPresent();
+        }).within(0.1));
+        test.once(on(gateway).signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            return p->getType() == 5 && p->getReturnCode() == 0;
+        }).within(0.1));
+        test.once(on(sensor).signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            return p->getType() == 5 && p->getReturnCode() == 0 &&
+                   c.event.packet->getTag<L3AddressInd>()->getSrcAddress() == L3AddressResolver().resolve(host);
+        }).within(0.1));
+        test.once(on(sensor).signal("sessionStateChanged").filterValue(2).within(0.1));
+        test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            *sensorId = p->getMessageId();
+            return c.event.packet->getTag<L3AddressInd>()->getSrcAddress() == L3AddressResolver().resolve("peer[0]") &&
+                   p->getType() == 18 && p->getFlags() == 0x20 && std::string(p->getTopic()) == "data" && *sensorId != 0;
+        }).within(0.1));
+        test.once(on(gateway).signal("packetSentToLower").assertEvent([=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            *brokerId = p->getPacketIdentifier();
+            return brokerPacket(mqtt::SUBSCRIBE)(c) && *brokerId != 0 && p->getFiltersArraySize() == 1 &&
+                   std::string(p->getFilters(0)) == "data" && p->getResultsArraySize() == 1 && p->getResults(0) == 1;
+        }).within(0.1));
+        test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            return brokerPacket(mqtt::SUBACK)(c) && p->getPacketIdentifier() == *brokerId &&
+                   p->getResultsArraySize() == 1 && p->getResults(0) == 1;
+        }).within(0.1));
+        test.once(on(sensor).signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            *topic = p->getTopicId();
+            return c.event.time < SimTime(clean ? 2 : 1) && p->getType() == 19 && p->getMessageId() == *sensorId && p->getReturnCode() == 0 &&
+                   p->getFlags() == 0x20 && *topic > 0 && *topic < 65535 &&
+                   c.event.packet->getTag<L3AddressInd>()->getSrcAddress() == L3AddressResolver().resolve(host);
+        }).within(0.1));
+    };
+    establish(first, "host1", false);
+    test.act(action().at(1));
+    auto toFirst = [](const MatchContext& c) {
+        auto udp = c.event.packet->peekAtFront<UdpHeader>();
+        return udp->getDestinationPort() == 1884 &&
+               c.event.packet->getTag<L3AddressReq>()->getDestAddress() == L3AddressResolver().resolve("host1") &&
+               c.event.packet->peekDataAt<mqttsn::MqttSnPacket>(udp->getChunkLength())->getType() == 22;
+    };
+    if (partition) {
+        test.meanwhile(tap("tap").filterPacket("udp.destPort == 1884").drop().within(4.5));
+        test.meanwhile(exactlyTimes(3, on("peer[0].udp").signal("packetSentToLower").filterEvent(toFirst).within(1)));
+        test.meanwhile(never(on(sensor).signal("packetReceivedFromLower").filterEvent(sensorPacket(23)).within(1)));
+        for (int i = 0; i < 3; ++i) {
+            test.once(on("peer[0].udp").signal("packetSentToLower").assertEvent([=](const MatchContext& c) {
+                if (i == 0)
+                    *ping = c.event.time;
+                return toFirst(c) && c.event.time == *ping + SimTime(i * 100, SIMTIME_MS);
+            }).within(0.5));
+        }
+        establish(second, "peer[1]", true);
+    }
+    else {
+        test.once(on("peer[0].udp").signal("packetSentToLower").assertEvent(toFirst).within(0.5));
+        test.once(on(sensor).signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            return sensorPacket(23)(c) &&
+                   c.event.packet->getTag<L3AddressInd>()->getSrcAddress() == L3AddressResolver().resolve("host1");
+        }).within(0.1));
+    }
+
+    for (uint8_t byte : {0x41, 0x42}) {
+        test.once(on(sensor).signal("packetReceivedFromLower").filterEvent(sensorPacket(12)).assertEvent([=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            return c.event.packet->getTag<L3AddressInd>()->getSrcAddress() == L3AddressResolver().resolve(partition ? "peer[1]" : "host1") &&
+                   p->getTopicId() == *topic && p->getFlags() == 0x20 && p->getPayloadArraySize() == 1 && p->getPayload(0) == byte;
         }).within(1.5));
+        test.once(on(sensor).signal("packetSentToUpper").assertEvent([=](const MatchContext& c) {
+            return c.event.time < SimTime(5500, SIMTIME_MS) && c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{byte};
+        }).within(0.1));
+    }
+    return test;
 }
 
 %activity:
@@ -42,6 +151,7 @@ EV << "MQTT-SN live gateway partition fixture\n";
 [General]
 network = inet.protocoltest.TapSwitchNetwork
 seed-set = 0
+repeat = 2
 sim-time-limit = 6s
 *.numPeers = 4
 *.linkDelay = 1ms
@@ -66,6 +176,7 @@ sim-time-limit = 6s
 *.peer[0].numApps = 1
 *.peer[0].app[0].typename = "MqttSnClient"
 *.peer[0].app[0].clientIdentifier = "sensor"
+*.peer[0].app[0].gatewayAddress = ""
 *.peer[0].app[0].cleanSession = false
 *.peer[0].app[0].startTime = 0.2s
 *.peer[0].app[0].keepAlive = 1s
@@ -79,5 +190,10 @@ sim-time-limit = 6s
 *.peer[3].app[0].clientIdentifier = "publisher"
 *.peer[3].app[0].workload = xml("<mqtt><publish at='2s' topic='data' qos='1' payload='41'/><publish at='3s' topic='data' qos='1' payload='42'/></mqtt>")
 
+%extraargs: -r 0..1
+
 %contains: stdout
 PROTOCOLTEST mqttsn_failover: PASS
+
+%not-contains: stdout
+FAIL

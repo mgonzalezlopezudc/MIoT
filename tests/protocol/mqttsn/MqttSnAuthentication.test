@@ -16,17 +16,80 @@ using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnAuthentication");
-    test.meanwhile(exactlyTimes(2, on("gateway.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-        if (c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqtt::mqttProtocol) return false;
-        auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
-        return p->getType() == mqtt::CONNECT && p->getUserNamePresent() && p->getPasswordPresent() &&
-            std::string(p->getUserName()) == "alice" && p->getPasswordArraySize() == 0;
+    auto connect = [](std::string id, std::string password) {
+        return [=](const MatchContext& c) {
+            if (c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqtt::mqttProtocol)
+                return false;
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            if (p->getType() != mqtt::CONNECT || p->getProtocolLevel() != 4 || p->getClientIdentifier() != id ||
+                !p->getUserNamePresent() || std::string(p->getUserName()) != "alice" ||
+                !p->getPasswordPresent() || p->getPasswordArraySize() != password.size())
+                return false;
+            for (size_t i = 0; i < password.size(); ++i)
+                if (p->getPassword(i) != password[i])
+                    return false;
+            return true;
+        };
+    };
+    auto brokerReply = [](int code) {
+        return [code](const MatchContext& c) {
+            if (c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqtt::mqttProtocol)
+                return false;
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            return p->getType() == mqtt::CONNACK && p->getReturnCode() == code;
+        };
+    };
+    // This gateway starts concurrently. Require its own bad credentials and broker refusal.
+    test.meanwhile(exactlyTimes(1, on("alternative.app[0]").signal("packetSentToLower")
+        .filterEvent(connect("rejectedgateway", "wrong")).captureCount("badPassword").within(2.5)));
+    test.meanwhile(exactlyTimes(3, on("alternative.app[0]").signal("packetReceivedFromLower").within(2.5)));
+    test.meanwhile(exactlyTimes(2, on("alternative.app[0]").signal("packetReceivedFromLower")
+        .filterEvent([=](const MatchContext& c) {
+            return c.get("badPassword").intValue() == 1 && brokerReply(4)(c);
+        }).captureCount("brokerRefused").within(2.5)));
+    test.meanwhile(exactlyTimes(1, on("alternative.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        auto tag = c.event.packet->findTag<PacketProtocolTag>();
+        if (tag && tag->getProtocol() == &mqtt::mqttProtocol)
+            return false;
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return c.get("brokerRefused").intValue() == 1 && p->getType() == mqttsn::CONNECT &&
+               std::string(p->getClientIdentifier()) == "rejected";
+    }).captureCount("secondRequest").within(2.5)));
+    test.meanwhile(exactlyTimes(1, on("alternative.app[0]").signal("packetSentToLower").filterEvent([=](const MatchContext& c) {
+        return c.get("secondRequest").intValue() == 1 && c.get("brokerRefused").intValue() == 1 && connect("rejected", "wrong")(c);
     }).within(2.5)));
     test.meanwhile(never(on("secondSensor.app[0]").signal("sessionStateChanged").filterValue(2).within(2.5)));
+    test.meanwhile(exactlyTimes(1, on("secondSensor.app[0]").signal("packetReceivedFromLower").within(2.5)));
     test.meanwhile(exactlyTimes(1, on("secondSensor.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
         auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
-        return p->getType() == mqttsn::CONNACK && p->getReturnCode() == mqttsn::NOT_SUPPORTED;
+        return c.get("brokerRefused").intValue() == 2 && p->getType() == mqttsn::CONNACK && p->getReturnCode() == 3;
     }).within(2.5)));
+
+    for (auto app : {"gateway.app[0]", "alternative.app[0]"})
+        test.meanwhile(exactlyTimes(2, on(app).signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+            return c.event.packet->getTag<PacketProtocolTag>()->getProtocol() == &mqtt::mqttProtocol &&
+                   c.event.packet->peekAtFront<mqtt::MqttPacket>()->getType() == mqtt::CONNECT;
+        }).within(2.5)));
+    test.meanwhile(exactlyTimes(1, on("sensor.app[0]").signal("sessionStateChanged").filterValue(2).within(1)));
+    test.meanwhile(exactlyTimes(1, on("sensor.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::CONNACK;
+    }).within(2.5)));
+    test.once(on("gateway.app[0]").signal("packetSentToLower").assertEvent(connect("gateway", "")).within(1));
+    test.once(on("gateway.app[0]").signal("packetReceivedFromLower").assertEvent(brokerReply(0)).within(1));
+    test.once(on("gateway.app[0]").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return p->getType() == mqttsn::CONNECT && std::string(p->getClientIdentifier()) == "sensor";
+    }).within(1));
+    test.once(on("gateway.app[0]").signal("packetSentToLower").assertEvent(connect("sensor", "")).within(1));
+    test.once(on("gateway.app[0]").signal("packetReceivedFromLower").assertEvent(brokerReply(0)).within(1));
+    test.once(on("gateway.app[0]").signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return p->getType() == mqttsn::CONNACK && p->getReturnCode() == 0;
+    }).within(1));
+    test.once(on("sensor.app[0]").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return p->getType() == mqttsn::CONNACK && p->getReturnCode() == 0;
+    }).within(1));
     test.once(on("sensor.app[0]").signal("sessionStateChanged").filterValue(2).within(1));
     test.once(on("observer.app[0]").signal("packetSentToUpper").assertEvent([](const MatchContext& c) {
         return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0,255,65});
@@ -47,6 +110,7 @@ sim-time-limit = 3s
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnGateway"
 *.gateway.app[0].brokerAddress = "broker"
+*.gateway.app[0].gatewayClientIdentifier = "gateway"
 *.gateway.app[0].advertise = false
 *.alternative.numApps = 1
 *.alternative.app[0].typename = "MqttSnGateway"

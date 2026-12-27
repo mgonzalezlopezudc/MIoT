@@ -1,10 +1,12 @@
 %description:
 A scripted broker interrupts a QoS 2 exchange after PUBREC. On resubscription
-it sends a different payload under the same packet identifier. The test counts
-sensor deliveries and observes PUBCOMP at the broker.
+it sends a different payload under the same packet identifier. The sensor must
+deliver A then B and the second sensor socket must return PUBCOMP for ID 7.
 
 %includes:
 #include "ProtocolTest.h"
+#include "miot/applications/mqtt/MqttProtocol.h"
+#include "inet/common/ProtocolTag_m.h"
 #include "../../../mqtt/MqttScriptedPeer.h"
 
 %file: peer.cc
@@ -22,34 +24,115 @@ simple MqttScriptedPeer extends TcpTestApp {
 using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
-    auto connections = std::make_shared<int>(0);
-    auto sent = std::make_shared<std::set<int>>();
-    return ProtocolTest("MqttSnBrokerSessionLoss")
-        .act(action().at(0).run<mqtttest::MqttScriptedPeer>("broker.app[0]", [connections,sent](auto& app) {
-            app.socket().bind(1883); app.socket().listen(); app.closeOnPeerClose = true;
-            app.responder = [connections,sent](auto& peer, auto& socket, const auto& p) {
-                if (p->getType() == mqtt::CONNECT) {
-                    if (std::string(p->getClientIdentifier()) == "sensor") { ASSERT(!p->getCleanSession()); ++*connections; }
-                    auto reply = makeShared<mqtt::MqttPacket>(); reply->setType(mqtt::CONNACK); peer.sendMqtt(socket,reply);
+    enum Phase { SHARED, FIRST, SUBSCRIBE, PUBREC, RECONNECT, PUBCOMP, COMPLETE };
+    struct Exchange {
+        Phase phase = SHARED;
+        int shared = -1;
+        int sensor = -1;
+        int connections = 0;
+    };
+    auto exchange = std::make_shared<Exchange>();
+    auto publication = [](uint8_t byte) {
+        return [byte](const MatchContext& c) {
+            if (c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqtt::mqttProtocol)
+                return false;
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            return p->getType() == mqtt::PUBLISH && p->getQos() == 2 && p->getPacketIdentifier() == 7 &&
+                   std::string(p->getTopic()) == "tt" && p->getPayloadArraySize() == 1 && p->getPayload(0) == byte;
+        };
+    };
+    auto delivery = [](uint8_t byte) {
+        return [byte](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{byte} &&
+                   simTime() < SimTime(2500, SIMTIME_MS);
+        };
+    };
+    ProtocolTest test("MqttSnBrokerSessionLoss");
+    test.act(action().at(0).run<mqtttest::MqttScriptedPeer>("broker.app[0]", [exchange](auto& app) {
+        app.socket().bind(1883);
+        app.socket().listen();
+        app.closeOnPeerClose = true;
+        app.responder = [exchange](auto& peer, auto& socket, const auto& p) {
+            auto& state = *exchange;
+            int id = socket.getSocketId();
+            if (p->getType() == mqtt::CONNECT) {
+                std::string client = p->getClientIdentifier();
+                if (state.phase == SHARED && client == "gateway") {
+                    state.shared = id;
+                    state.phase = FIRST;
                 }
-                else if (p->getType() == mqtt::SUBSCRIBE) {
-                    auto ack = makeShared<mqtt::MqttPacket>(); ack->setType(mqtt::SUBACK); ack->setPacketIdentifier(p->getPacketIdentifier());
-                    ack->setResultsArraySize(1); ack->setResults(0,2); peer.sendMqtt(socket,ack);
-                    if (sent->insert(*connections).second) {
-                        auto incoming = makeShared<mqtt::MqttPacket>(); incoming->setType(mqtt::PUBLISH); incoming->setTopic("tt");
-                        incoming->setQos(2); incoming->setPacketIdentifier(7); incoming->setPayloadArraySize(1);
-                        incoming->setPayload(0,*connections == 1 ? 65 : 66); peer.sendMqtt(socket,incoming);
-                    }
+                else {
+                    if ((state.phase != FIRST && state.phase != RECONNECT) || client != "sensor" ||
+                        id == state.shared || id == state.sensor || p->getCleanSession())
+                        throw cRuntimeError("Expected persistent sensor CONNECT on a new socket");
+                    ASSERT(!p->getCleanSession());
+                    state.sensor = id;
+                    ++state.connections;
+                    state.phase = SUBSCRIBE;
                 }
-                else if (p->getType() == mqtt::PUBREC) {
-                    if (*connections == 1) socket.close();
-                    else { auto rel = makeShared<mqtt::MqttPacket>(); rel->setType(mqtt::PUBREL); rel->setPacketIdentifier(7); peer.sendMqtt(socket,rel); }
+                auto reply = makeShared<mqtt::MqttPacket>();
+                reply->setType(mqtt::CONNACK);
+                reply->setSessionPresent(false);
+                peer.sendMqtt(socket, reply);
+                return;
+            }
+            if (state.sensor < 0 || id != state.sensor)
+                throw cRuntimeError("Unexpected broker request outside the current sensor connection");
+            if (p->getType() == mqtt::SUBSCRIBE) {
+                if (state.phase == RECONNECT || p->getFiltersArraySize() != 1 || std::string(p->getFilters(0)) != "tt" ||
+                    p->getResultsArraySize() != 1 || p->getResults(0) != 2 || !p->getPacketIdentifier())
+                    throw cRuntimeError("Expected QoS 2 subscription to tt");
+                auto ack = makeShared<mqtt::MqttPacket>();
+                ack->setType(mqtt::SUBACK);
+                ack->setPacketIdentifier(p->getPacketIdentifier());
+                ack->setResultsArraySize(1);
+                ack->setResults(0, 2);
+                peer.sendMqtt(socket, ack);
+                // Both subscription restoration and a fresh client request can reach the broker.
+                if (state.phase == SUBSCRIBE) {
+                    auto incoming = makeShared<mqtt::MqttPacket>();
+                    incoming->setType(mqtt::PUBLISH);
+                    incoming->setTopic("tt");
+                    incoming->setQos(2);
+                    incoming->setPacketIdentifier(7);
+                    incoming->setPayloadArraySize(1);
+                    incoming->setPayload(0, state.connections == 1 ? 0x41 : 0x42);
+                    peer.sendMqtt(socket, incoming);
+                    state.phase = PUBREC;
                 }
-                else if (p->getType() == mqtt::PUBCOMP) { ASSERT(*connections == 2); peer.emit(peer.registerSignal("scenarioComplete"),1L); }
-            };
-        }))
-        .meanwhile(exactlyTimes(2,on("sensor.app[0]").signal("packetSentToUpper").within(2.5)))
-        .once(on("broker.app[0]").signal("scenarioComplete").filterValue(1).within(2.5));
+                return;
+            }
+            if (p->getPacketIdentifier() != 7)
+                throw cRuntimeError("Expected packet identifier 7");
+            if (state.phase == PUBREC && p->getType() == mqtt::PUBREC) {
+                if (state.connections == 1) {
+                    state.phase = RECONNECT;
+                    socket.close();
+                }
+                else {
+                    auto rel = makeShared<mqtt::MqttPacket>();
+                    rel->setType(mqtt::PUBREL);
+                    rel->setPacketIdentifier(7);
+                    peer.sendMqtt(socket, rel);
+                    state.phase = PUBCOMP;
+                }
+            }
+            else if (state.phase == PUBCOMP && p->getType() == mqtt::PUBCOMP && state.connections == 2) {
+                ASSERT(state.connections == 2);
+                state.phase = COMPLETE;
+                peer.emit(peer.registerSignal("scenarioComplete"), 1L);
+            }
+            else
+                throw cRuntimeError("Unexpected broker response in QoS 2 exchange");
+        };
+    }));
+    test.meanwhile(exactlyTimes(1, on("broker.app[0]").signal("scenarioComplete").filterValue(1).within(2.5)));
+    test.meanwhile(exactlyTimes(2, on("sensor.app[0]").signal("packetSentToUpper").within(2.5)));
+    for (uint8_t byte : {0x41, 0x42}) {
+        test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent(publication(byte)).within(2.5));
+        test.once(on("sensor.app[0]").signal("packetSentToUpper").assertEvent(delivery(byte)).within(2.5));
+    }
+    return test;
 }
 
 %activity:
@@ -65,6 +148,7 @@ sim-time-limit = 3s
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnGateway"
 *.gateway.app[0].brokerAddress = "broker"
+*.gateway.app[0].gatewayClientIdentifier = "gateway"
 *.gateway.app[0].advertise = false
 *.gateway.app[0].retryInterval = 100ms
 *.sensor.numApps = 1

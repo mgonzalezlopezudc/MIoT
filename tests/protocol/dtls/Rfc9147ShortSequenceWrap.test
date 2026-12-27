@@ -1,6 +1,7 @@
 %description:
 
-DTLS production-path variant ShortSequenceWrap: explicit timing/reconstruction requirement.
+Check the shortened sequence field at server input and all 260 one-byte
+deliveries across the low-byte wrap in this ordered run.
 
 %includes:
 #include "DtlsTestUtils.h"
@@ -10,12 +11,34 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+auto numbers = std::make_shared<std::vector<int>>();
+auto deliveries = std::make_shared<std::vector<int>>();
 return establish("rfc9147_short_sequence_wrap")
     .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket(packetApplication).mutate([](Packet *p) { changeUnifiedHeader(p, 1, true); }))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower")
+        .filterEvent([numbers](const MatchContext& c) {
+            if (!applicationRecord(c))
+                return false;
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            bool shortHeader = h && h->getSequenceNumberLength() == 1 && h->getLengthPresent()
+                    && h->getEpochBits() == 3 && h->getChunkLength() == B(4);
+            numbers->push_back(shortHeader ? h->getSequenceNumber() : -1);
+            return true;
+        }).within(1)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].driver").signal("packetSentToUpper")
+        .filterEvent([deliveries](const MatchContext& c) {
+            auto p = c.event.packet;
+            deliveries->push_back(p && p->getDataLength() == B(1) ? p->peekDataAsBytes()->getBytes().at(0) : -1);
+            return true;
+        }).within(1)))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { for (int i = 0; i < 260; i++) app.sendMarker(i % 251, 1); }))
-    .act(action().after(0.2).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.receivedMarkers.size() == 260, "one 8-bit low-field wrap preserves every distinct sequential record");
-        for (int i = 0; i < 260; i++) require(app.receivedMarkers[i] == i % 251, "markers retain boundaries across reconstruction wrap");
+    .act(action().after(0.2).run<DtlsTestDriver>("host2.app[0].driver", [numbers, deliveries](DtlsTestDriver& app) {
+        require(numbers->size() == 260 && deliveries->size() == 260 && app.receivedMarkers == *deliveries,
+                "one server input and one exact one-byte delivery per send");
+        for (int i = 0; i < 260; ++i) {
+            require(numbers->at(i) == i % 256, "eight-bit sequence progression across wrap");
+            require(deliveries->at(i) == i % 251, "ordered markers across wrap");
+        }
     }));
 }
 %activity:

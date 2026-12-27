@@ -1,31 +1,64 @@
 %description:
-
-DTLS production-path variant ForbiddenRetryPsk: a represented malformed handshake reaches
-the real receiver before the test requires its standard-defined fatal alert.
-
+Compare an offered PSK in the wrong message with an unsolicited private extension.
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsRetryChecks.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
+
 Define_ProtocolTestProgram()
 {
-return ProtocolTest("rfc9147_forbidden_retry_psk")
-    .intercept(tap("tap").from("host2").filterPacket("udp.srcPort == 4433").filterPacket([](const Packet *p) { return packetHandshake(p, 2); }).nth(1).mutate([](Packet *p) { mutateNestedHeader<inet::tls::TlsServerHello>(p, [](auto& h) {
-            bool found = false;
-            for (size_t i = 0; i + 4 <= h.getExtensionsArraySize();) {
-                int type = (h.getExtensions(i) << 8) | h.getExtensions(i + 1);
-                size_t length = (h.getExtensions(i + 2) << 8) | h.getExtensions(i + 3);
-                if (type == 51) { h.setExtensions(i + 1, 41); found = true; break; }
-                i += 4 + length;
-            }
-            require(found, "retry key_share is replaced by forbidden pre_shared_key");
-        }); }))
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); }).within(2))
-    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); }).within(1))
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 110; }).within(1))
-    .act(action().after(0.01).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 0 && app.receivedMarkers.empty(), "malformed handshake cannot establish or deliver application data"); }));
+    static DtlsHelloChecks::Bytes cookie;
+    bool offered = getEnvir()->getConfigEx()->getActiveRunNumber() == 0;
+    int extension = offered ? 41 : 0xff02;
+    return ProtocolTest("rfc9147_forbidden_retry_psk")
+        .intercept(tap("tap").from("host2").filterPacket([](const Packet *p) {
+            return packetHandshake(p, 2);
+        }).nth(1).mutate([extension](Packet *p) {
+            mutateNestedHeader<inet::tls::TlsServerHello>(p, [extension](auto& h) {
+                for (size_t i = 0; i + 4 <= h.getExtensionsArraySize();) {
+                    int type = 256 * h.getExtensions(i) + h.getExtensions(i + 1);
+                    size_t length = 256 * h.getExtensions(i + 2) + h.getExtensions(i + 3);
+                    require(i + 4 + length <= h.getExtensionsArraySize(), "complete retry extension");
+                    if (type == 51) {
+                        require(length == 2, "expected a retry group");
+                        h.setExtensions(i, extension >> 8);
+                        h.setExtensions(i + 1, extension & 255);
+                        h.setExtensions(i + 4, 0);
+                        h.setExtensions(i + 5, 0);
+                        return;
+                    }
+                    i += 4 + length;
+                }
+                require(false, "expected key_share in retry");
+            });
+        }))
+        .once(on("host1.app[0].dtls").signal("packetSentToLower").assertEvent([=](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return handshake(c, 1) && hello && DtlsHelloChecks::firstIdentity(*hello) == DtlsHelloChecks::Bytes{'i','n','e','t'} &&
+                   DtlsHelloChecks::extension(*hello, extension).has_value() == offered;
+        }).within(1))
+        .once(on("host2.app[0].dtls").signal("packetSentToLower").assertEvent([extension](const MatchContext& c) {
+            cookie = retryCookie(c);
+            auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+            return DtlsHelloChecks::extension(*hello, 51).has_value() && !DtlsHelloChecks::extension(*hello, extension);
+        }).within(0.1))
+        .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").assertEvent([extension](const MatchContext& c) {
+            auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+            return retryCookie(c) == cookie && !DtlsHelloChecks::extension(*hello, 51) &&
+                   DtlsHelloChecks::extension(*hello, extension) == DtlsHelloChecks::Bytes{0, 0};
+        }).within(0.1))
+        .once(on("host1.app[0].dtls").signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+            auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+            // Known discrepancy in run 0. RFC 8446 section 4.2 requires
+            // illegal_parameter (47) for a recognized, misplaced extension.
+            return alert && alert->getLevel() == 2 && alert->getDescription() == 110;
+        }).within(0.1))
+        .act(action().after(0.01).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+            require(app.errorCount == 1 && !app.establishedCount && app.receivedMarkers.empty(),
+                    "malformed retry fails before establishment or delivery");
+        }));
 }
 %activity:
 EV << "rfc9147_forbidden_retry_psk compiled\n";
@@ -34,6 +67,10 @@ EV << "rfc9147_forbidden_retry_psk compiled\n";
 network = inet.protocoltest.TapPairNetwork
 sim-time-limit = 10s
 seed-set = 0
+repeat = 2
+*.host*.app[0].dtls.versions = "1.3"
+*.host*.app[0].dtls.profile = "psk"
+*.host2.app[0].dtls.cookieRequired = true
 **.checksumMode = "declared"
 **.fcsMode = "declared"
 **.ipv4.arp.typename = "GlobalArp"
@@ -46,5 +83,6 @@ seed-set = 0
 *.host2.app[*].driver.startTime = 0.1s
 ned-package-exclusions = inet.protocoltest.dtls.work
 *.host1.app[0].dtls.offerInitialKeyShare = false
+%extraargs: -r 0..1
 %contains: stdout
 PROTOCOLTEST rfc9147_forbidden_retry_psk: PASS

@@ -1,14 +1,15 @@
 # Reviewing a MIoT test
 
-The broker receives a CONNECT for the sensor. The sensor then receives
-an accepted CONNACK and becomes active.
-[MqttSnConnect](../protocol/mqttsn/MqttSnConnect.test) checks that
-sequence. Can you tell whether the gateway waited for the broker's
-reply before accepting the sensor?
+Suppose a test observes the broker receiving CONNECT and then the sensor
+receiving a successful CONNACK. Could the gateway have accepted the
+sensor before the broker replied?
 
-A gateway that replied early could still pass. To check the order,
-you'd need to observe the broker's successful reply for this connection
-before the gateway accepts the sensor.
+Yes. The missing observation is the broker's successful reply arriving
+at the gateway. [MqttSnConnect](../protocol/mqttsn/MqttSnConnect.test)
+checks that event before the gateway sends acceptance. Its second run
+delays broker traffic by 50 ms, and packet counts rule out an extra
+early reply. The test associates replies by order. It leaves TCP socket
+identity unchecked.
 
 In a black-box review, work out what a passing test establishes from
 the fixture, its inputs, test helpers and the applicable specification.

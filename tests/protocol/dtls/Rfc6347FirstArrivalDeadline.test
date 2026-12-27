@@ -1,26 +1,15 @@
 %description:
-
-A full ClientHello starts two seconds of input service. Its server attempt must
-expire one second after first UDP arrival, releasing service for another peer.
-The expired input must never later emit a retry or accepted association.
-
+A competing ClientHello arrives one nanosecond before or after the original
+one-second deadline. Check the first server response time and recipient.
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsArrivalDeadline.h"
 %global:
 using namespace inet;
-using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-return ProtocolTest("legacy12_first_arrival_deadline")
-    .meanwhile(never(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); }).within(2.5)))
-    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
-    .once(on("host2.app[0].dtls").signal("processingDelay").filterValue(2).within(0.1))
-    .once(on("host1.app[1].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1.2))
-    .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(0.1))
-    .act(action().after(1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 1 && app.acceptedEndpoints.size() == 1 && app.acceptedEndpoints.front().peerPort == 4436, "first-arrival deadline cancels input service and prevents late promotion of the expired peer");
-    }));
+    int skewNs = getEnvir()->getConfigEx()->getActiveRunNumber() == 0 ? -1 : 1;
+    return arrivalDeadline("legacy12_first_arrival_deadline", 3, skewNs);
 }
 %activity:
 EV << "legacy12_first_arrival_deadline compiled\n";
@@ -43,10 +32,11 @@ seed-set = 0
 *.host2.app[*].server = true
 *.host1.app[0].dtls.handshakeTimeout = 0.8s
 *.host1.app[1].localPort = 4436
-*.host1.app[1].driver.startTime = 1.3s
+*.host1.app[1].driver.startTime = ${1.199999999s,1.200000001s}
 *.host2.app[0].dtls.handshakeInDelay = simTime() < 0.5s ? 2s : 0s
 *.host2.app[0].dtls.handshakeTimeout = 1s
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
+%extraargs: -r 0..1
 %contains: stdout
 PROTOCOLTEST legacy12_first_arrival_deadline: PASS

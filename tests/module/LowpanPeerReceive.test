@@ -1,7 +1,7 @@
 %description:
 Pinned ns-3 5e35cfbc28bd43aa9ceb0d1edea44078d6e76830 IPHC+UDP carried-checksum
-fragments enter production adaptation as bytes. Reversed, interleaved tags deliver
-exactly two original IPv6 datagrams; no peer link-layer wire behavior is claimed.
+fragments and a checksum-preserving local variant enter adaptation as bytes.
+Reverse and interleave two tags. Check each reconstructed datagram separately.
 
 %file: DomainCheck.cc
 #include <fstream>
@@ -9,11 +9,13 @@ exactly two original IPv6 datagrams; no peer link-layer wire behavior is claimed
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+#define CHECK_LOWPAN(condition) do { if (!(condition)) throw cRuntimeError("Failed at line %d: %s", __LINE__, #condition); } while (false)
+
 using namespace inet;
 namespace LowpanPeerReceive {
 class DomainCheck : public cSimpleModule {
     int delivered = 0;
-    std::vector<uint8_t> expected;
+    std::vector<uint8_t> expected[2];
     std::vector<std::vector<uint8_t>> fragments;
     std::vector<uint8_t> parse(const std::string& text) {
         std::vector<uint8_t> result;
@@ -24,9 +26,18 @@ class DomainCheck : public cSimpleModule {
     virtual void initialize(int stage) override {
         if (stage != INITSTAGE_LAST) return;
         std::string line;
-        std::ifstream original("original.hex"); original >> line; expected = parse(line);
+        std::ifstream original("original.hex"); original >> line; expected[0] = parse(line);
         std::ifstream input("peer.hex"); while (input >> line) fragments.push_back(parse(line));
-        ASSERT(fragments.size() > 1 && expected.size() == 1280);
+        CHECK_LOWPAN(fragments.size() > 1 && expected[0].size() == 1280);
+        // Change two aligned UDP payload words by +1 and -1 in the last
+        // FRAGN, preserving their one's-complement sum and the carried checksum.
+        const std::vector<uint8_t> tail{0x3f, 0x3f, 0x3f, 0x3f};
+        CHECK_LOWPAN(fragments.back().size() == 29 && fragments.back()[4] == 157);
+        CHECK_LOWPAN(std::vector<uint8_t>(fragments.back().end() - 4, fragments.back().end()) == tail);
+        CHECK_LOWPAN(std::vector<uint8_t>(expected[0].end() - 4, expected[0].end()) == tail);
+        expected[1] = expected[0];
+        expected[1][1277] = 0x40;
+        expected[1][1279] = 0x3e;
         // Two distinct tags, reverse order and interleaving: FRAGN precedes FRAG1.
         for (int i = 0; i < 2 * int(fragments.size()); i++)
             scheduleAt(SimTime(i+1, SIMTIME_MS), new cMessage("fragment", i));
@@ -34,11 +45,22 @@ class DomainCheck : public cSimpleModule {
     virtual void handleMessage(cMessage *message) override {
         if (!message->isSelfMessage()) {
             auto packet = check_and_cast<Packet *>(message);
-            ASSERT(packet->peekDataAsBytes()->getBytes() == expected);
+            CHECK_LOWPAN(delivered < 2 && packet->peekDataAsBytes()->getBytes() == expected[delivered]);
             delivered++; delete packet; return;
         }
         auto bytes = fragments[fragments.size() - 1 - message->getKind()/2];
-        if (message->getKind()%2) bytes[3] ^= 1; // Independent reassembly key.
+        if (message->getKind() % 2) {
+            bytes[3] ^= 1; // Same addresses and size, different datagram tag.
+            if (message->getKind() == 1) {
+                bytes[bytes.size() - 3]++;
+                bytes.back()--;
+            }
+        }
+        // Each FRAG1 completes its own tag before the next FRAG1 arrives.
+        if (message->getKind() == 2 * int(fragments.size()) - 1)
+            CHECK_LOWPAN(delivered == 1);
+        else
+            CHECK_LOWPAN(delivered == 0);
         auto packet = new Packet("ns3-fragment", makeShared<BytesChunk>(bytes));
         auto ind = packet->addTag<LowpanAddressInd>();
         ind->setSrcAddress(LowpanAddress("0011223344556601"));
@@ -47,8 +69,8 @@ class DomainCheck : public cSimpleModule {
         send(packet, "out"); delete message;
     }
     virtual void finish() override {
-        ASSERT(delivered == 2);
-        std::cout << "Independent ns-3 fragmented UDP vectors reconstructed exactly\n";
+        CHECK_LOWPAN(delivered == 2);
+        std::cout << "ns-3 datagram and local variant reconstructed exactly\n";
     }
 };
 Define_Module(DomainCheck);
@@ -169,4 +191,4 @@ e500ddb3913f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f
 e500ddb39d3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f
 
 %contains: stdout
-Independent ns-3 fragmented UDP vectors reconstructed exactly
+ns-3 datagram and local variant reconstructed exactly

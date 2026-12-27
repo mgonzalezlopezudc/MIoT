@@ -1,47 +1,97 @@
 %description:
-Real full and abbreviated DTLS 1.2 exchanges preserve saved authentication and
-renew version-specific session state without repeating a full handshake.
+Check the echoed session ID and abbreviated DTLS 1.2 handshake sequence.
 %includes:
-#include <set>
-#include "DtlsTestUtils.h"
-#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "Dtls12Resumption.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
+
 Define_ProtocolTestProgram()
 {
-static int done=0,exchanges=0,certificates=0,ccs=0;
-static std::set<std::vector<uint8_t>> tickets;
-auto wire=[](const MatchContext& c) {
-    auto header=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-    require(header && !findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet),"resumption uses legacy records");
-    if (header->getContentType()==20) ++ccs;
-    if (handshake(c,14)) ++done;
-    if (handshake(c,16)) ++exchanges;
-    if (handshake(c,11)) ++certificates;
-    if (auto h=findChunk<inet::dtls::Dtls12NewSessionTicket>(c.event.packet)) {
-        std::vector<uint8_t> bytes; for (size_t i=0;i<h->getTicketArraySize();++i) bytes.push_back(h->getTicket(i));
-        require(bytes.size()==16 && header->getEpoch()==0,"legacy ticket precedes cipher change"); tickets.insert(bytes);
-    }
-    return false;
-};
+auto trace = std::make_shared<Dtls12Resumption>();
+static Dtls12Resumption::Bytes session;
+session.clear();
 return ProtocolTest("resumption12sessionid")
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
-    .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!app.isResumed(),"first handshake is full"); app.closePeer(); }))
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([trace](const MatchContext& c) {
+        return trace->observe(c, false);
+    }).within(5)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([trace](const MatchContext& c) {
+        return trace->observe(c, true);
+    }).within(5)))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); })
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+            if (!hello)
+                return false;
+            for (size_t i = 0; i < hello->getSessionIdArraySize(); ++i)
+                session.push_back(hello->getSessionId(i));
+            return !session.empty() && session.size() <= 32;
+        }).within(1))
+    .unordered({
+        on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),
+        on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)
+    })
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [trace](DtlsTestDriver& app) {
+        require(!app.isResumed(), "initial setup is full");
+        trace->check(1, 2, 0);
+        app.closePeer();
+    }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
     .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
-    .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount==2 && app.errorCount==0 && app.isResumed() && app.maximumDatagramSize()==1163,"client has a resumed legacy handle");
-        require(done==1 && exchanges==1 && certificates==0 && ccs==4 && tickets.size()==0,"abbreviated exchange omits full-handshake messages and renews tickets");
-        require(app.peerAuthentication().certificateAuthenticated==false,"saved server authentication is restored"); app.sendMarker(160,16);
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            if (!h || h->getSessionIdArraySize() != session.size() || hasHelloExtension(*h, 35))
+                return false;
+            for (size_t i = 0; i < session.size(); ++i)
+                if (h->getSessionId(i) != session[i])
+                    return false;
+            return true;
+        }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); })
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+            if (!h || h->getSessionIdArraySize() != session.size() || hasHelloExtension(*h, 35))
+                return false;
+            for (size_t i = 0; i < session.size(); ++i)
+                if (h->getSessionId(i) != session[i])
+                    return false;
+            return true;
+        }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto h = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+        return h && h->getEpoch() == 0 && h->getContentType() == 20;
+    }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto h = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+        return h && h->getEpoch() == 1 && h->getContentType() == 22 && handshake(c, 20);
+    }).within(1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto h = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+        return h && h->getEpoch() == 0 && h->getContentType() == 20;
+    }).within(1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto h = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+        return h && h->getEpoch() == 1 && h->getContentType() == 22 && handshake(c, 20);
+    }).within(1))
+    .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [trace](DtlsTestDriver& app) {
+        trace->check(1, 4, 0);
+        require(app.establishedCount == 2 && app.errorCount == 0 && app.isResumed() == true, "client setup outcome");
+        require(!app.peerAuthentication().certificateAuthenticated && app.maximumDatagramSize() == 1163, "client PSK profile");
+        app.sendMarker(160, 16);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==2 && app.errorCount==0 && app.isResumed() && app.receivedMarkers==std::vector<int>{160} && app.peerAuthentication().certificateAuthenticated==false,"server resumes with saved client authentication"); app.sendMarker(161,16); }))
-    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.establishedCount == 2 && app.errorCount == 0 && app.isResumed() == true, "server setup outcome");
+        require(!app.peerAuthentication().certificateAuthenticated && app.receivedMarkers == std::vector<int>{160}, "server PSK delivery");
+        app.sendMarker(161, 16);
+    }))
+    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.receivedMarkers == std::vector<int>{161}, "client reply marker");
+    }));
 }
 %activity:
 EV << "legacy resumption compiled\n";

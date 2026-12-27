@@ -1,6 +1,7 @@
 %description:
 
-DTLS production-path variant AssociationLimit: explicit association-isolation requirement.
+After a second client fails at a one-slot server, exchange distinct markers
+in both directions on the original pair of established handles.
 
 %includes:
 #include "DtlsTestUtils.h"
@@ -11,12 +12,42 @@ using namespace inet::protocoltest::dtls;
 
 Define_ProtocolTestProgram()
 {
+using Handle = DtlsTestDriver::AssociationId;
+auto original = std::make_shared<std::pair<Handle, Handle>>();
 return establish("rfc9147_association_limit")
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [original](DtlsTestDriver& app) {
+        require(app.establishedHandles.size() == 1, "one established client association");
+        original->first = app.establishedHandles.front();
+    }).run<DtlsTestDriver>("host2.app[0].driver", [original](DtlsTestDriver& app) {
+        require(app.establishedHandles.size() == 1, "one established server association");
+        original->second = app.establishedHandles.front();
+        require(original->first != 0 && original->second != 0, "explicit nonzero handles");
+    }))
     .once(on("host1.app[1].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
+    .once(on("host1.app[1].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+        return alert && alert->getLevel() == 2 && alert->getDescription() == 40;
+    }).within(1))
     .once(on("host1.app[1].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1.1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 1 && app.closedCount == 0, "full server rejects promotion without evicting its established peer");
-    }).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount == 0 && app.closedCount == 0, "unrelated established client remains open"); }));
+    .act(action().run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) {
+        require(app.errorCount == 1, "second client reports failure");
+    }).run<DtlsTestDriver>("host1.app[0].driver", [original](DtlsTestDriver& app) {
+        app.sendMarker(71, 32, original->first);
+    }))
+    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(0.1))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [original](DtlsTestDriver& app) {
+        require(app.errorCount == 1 && app.lastError == "DTLS association limit reached"
+                && app.establishedCount == 1 && app.closedCount == 0
+                && app.receivedMarkers == std::vector<int>{71}
+                && app.receivedHandles == std::vector<Handle>{original->second}, "original server handle receives after rejection");
+        app.sendMarker(72, 32, original->second);
+    }))
+    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(0.1))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [original](DtlsTestDriver& app) {
+        require(app.establishedCount == 1 && app.errorCount == 0 && app.closedCount == 0
+                && app.receivedMarkers == std::vector<int>{72}
+                && app.receivedHandles == std::vector<Handle>{original->first}, "original client handle receives reply");
+    }));
 }
 %activity:
 EV << "rfc9147_association_limit compiled\n";

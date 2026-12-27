@@ -38,6 +38,9 @@ EV << "ieee802154_slotted_retry compiled\n";
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 
+// Admission calls and callback checks must also run in release builds.
+#define CHECK_RETRY(condition) do { if (!(condition)) throw cRuntimeError("Failed at line %d: %s", __LINE__, #condition); } while (false)
+
 namespace inet {
 class SlottedSearchExercise : public cSimpleModule, public cListener, public IIeee802154MacServiceClient, public IIeee802154ManagementServiceClient
 {
@@ -52,11 +55,16 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
     std::vector<simtime_t> dataStarts;
     std::vector<uint8_t> dsns;
     simtime_t anchor;
-    simtime_t initialAnchor;
+    struct Cap { simtime_t beaconStart, start, end; };
+    std::vector<Cap> caps;
+    std::vector<size_t> attemptCaps;
+    std::vector<simtime_t> dataEnds;
+    std::vector<simtime_t> ackEnds;
+    size_t initialCap = 0;
     cComponent *coordinatorRadio = nullptr;
     cComponent *slotted = nullptr;
     void set(IIeee802154MacServiceProvider *provider, const char *name, const Ieee802154MacPibValue& value) {
-        ASSERT(provider->submitSet(++nextId,{name,value}) == Admission::ACCEPTED);
+        CHECK_RETRY(provider->submitSet(++nextId,{name,value}) == Admission::ACCEPTED);
     }
     physicallayer::Ieee802154PhyChannel channel() const {
         return {physicallayer::Ieee802154PhyChannel::Phy::O_QPSK,physicallayer::Ieee802154PhyChannel::Band::MHZ_2450,20};
@@ -72,6 +80,7 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
         slotted->subscribe("backoffSlots",this);
         slotted->subscribe("contentionWindow",this);
         coordinatorRadio = getModuleByPath("^.host[0].nic.radio");
+        coordinatorRadio->subscribe(transmissionStartedSignal, this);
         auto radio = getModuleByPath("^.host[1].nic.radio");
         radio->subscribe(transmissionStartedSignal,this);
         radio->subscribe(receptionStartedSignal,this);
@@ -85,12 +94,13 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
         set(child.get(),"macMaxFrameRetries",uint64_t(2));
         Ieee802154MacStartSuperframeRequest start;
         start.panId = 0x1234; start.channel = channel(); start.beaconOrder = 0; start.superframeOrder = 0;
-        ASSERT(coordinatorManagement->submitStartSuperframe(++nextId,start) == Admission::ACCEPTED);
+        CHECK_RETRY(coordinatorManagement->submitStartSuperframe(++nextId,start) == Admission::ACCEPTED);
         wait(SimTime(700,SIMTIME_US));
-        ASSERT(childManagement->submitSync(++nextId,{channel(),true}) == Admission::ACCEPTED);
+        CHECK_RETRY(childManagement->submitSync(++nextId,{channel(),true}) == Admission::ACCEPTED);
         wait(SimTime(19,SIMTIME_MS));
-        ASSERT(starts == 1 && syncs == 1 && anchor > SIMTIME_ZERO);
-        initialAnchor = anchor;
+        CHECK_RETRY(starts == 1 && syncs == 1 && anchor > SIMTIME_ZERO);
+        CHECK_RETRY(!caps.empty());
+        initialCap = caps.size() - 1;
         wait(anchor + SimTime(11200,SIMTIME_US) - simTime());
         auto packet = new Packet("slotted-retry-data");
         packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(8,0x5a)));
@@ -99,22 +109,36 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
         data.destinationAddress = Ieee802154Address::fromShort(1);
         data.destinationPanId = 0x1234;
         data.ackTx = true;
-        ASSERT(child->submitData(++nextId,packet,data) == Admission::ACCEPTED);
+        CHECK_RETRY(child->submitData(++nextId,packet,data) == Admission::ACCEPTED);
         wait(SimTime(90,SIMTIME_MS));
-        ASSERT(confirms == 1 && transmissions == (scenario == 0 ? 1 : scenario == 1 ? 2 : 3));
-        ASSERT(indications >= 1 && dsns.size() == dataStarts.size());
-        for (auto dsn : dsns) ASSERT(dsn == dsns.front());
-        if (scenario != 0) ASSERT(dataStarts[1] >= initialAnchor + SimTime(15360,SIMTIME_US));
+        CHECK_RETRY(confirms == 1 && transmissions == (scenario == 0 ? 1 : scenario == 1 ? 2 : 3));
+        CHECK_RETRY(indications >= 1 && dsns.size() == dataStarts.size());
+        for (auto dsn : dsns) CHECK_RETRY(dsn == dsns.front());
+        CHECK_RETRY(attemptCaps.size() == dsns.size() && attemptCaps.front() == initialCap);
+        CHECK_RETRY(ackEnds.size() == attemptCaps.size());
+        for (size_t i = 0; i < attemptCaps.size(); ++i) {
+            const auto& cap = caps.at(attemptCaps[i]);
+            // 19-byte DATA requires a 40-symbol LIFS at 16 us per symbol.
+            // Check the transmitted ACK even when the tap drops it at the child.
+            CHECK_RETRY(dataStarts[i] >= cap.start && dataEnds[i] < ackEnds[i]);
+            CHECK_RETRY(ackEnds[i] + SimTime(640, SIMTIME_US) <= cap.end);
+            if (i > 0)
+                CHECK_RETRY(attemptCaps[i] == attemptCaps[i-1] || attemptCaps[i] == attemptCaps[i-1] + 1);
+        }
+        if (scenario != 0) {
+            CHECK_RETRY(attemptCaps[1] == initialCap + 1);
+            CHECK_RETRY(caps.at(initialCap + 1).beaconStart == caps.at(initialCap).end);
+        }
         emit(registerSignal("verificationComplete"),1L);
     }
   public:
     SlottedSearchExercise() : cSimpleModule(65536) {}
     virtual void receiveSignal(cComponent *source, simsignal_t signal, long value, cObject *) override {
-        ASSERT(source == slotted);
+        CHECK_RETRY(source == slotted);
         if (signal == registerSignal("backoffSlots")) ++slottedDraws;
         else cw.push_back(value);
     }
-    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override {
+    virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *) override {
         if (signal == receptionStartedSignal) {
             auto reception = check_and_cast<const physicallayer::IReception *>(object);
             if (reception->getTransmission()->getTransmitterRadio() == check_and_cast<physicallayer::IRadio *>(coordinatorRadio))
@@ -122,39 +146,57 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
             return;
         }
         auto tx = check_and_cast<const physicallayer::ITransmission *>(object);
-        ASSERT(tx->getStartTime() == simTime()); ++transmissions;
+        CHECK_RETRY(tx->getStartTime() == simTime());
         auto frame = Ieee802154FrameCodec::decode(tx->getPacket()->peekDataAsBytes()->getBytes());
-        ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getAckRequest());
+        CHECK_RETRY(frame->getDecodeStatus() == Ieee802154FrameCodec::OK);
+        if (source == coordinatorRadio) {
+            if (frame->getFrameType() == 0) {
+                // BO = SO = 0 and final CAP slot 15. No contention-free period.
+                CHECK_RETRY(frame->getPayloadArraySize() >= 2 && frame->getPayload(0) == 0 && (frame->getPayload(1) & 15) == 15);
+                caps.push_back({tx->getStartTime(), tx->getEndTime(), tx->getStartTime() + SimTime(15360, SIMTIME_US)});
+            }
+            else {
+                CHECK_RETRY(frame->getFrameType() == 2 && ackEnds.size() + 1 == dsns.size());
+                CHECK_RETRY(frame->getDsn() == dsns.back() && tx->getStartTime() >= dataEnds.back());
+                ackEnds.push_back(tx->getEndTime());
+            }
+            return;
+        }
+        CHECK_RETRY(frame->getFrameType() == 1 && frame->getAckRequest());
+        CHECK_RETRY(tx->getPacket()->peekDataAsBytes()->getBytes().size() == 19 && !caps.empty());
+        ++transmissions;
+        attemptCaps.push_back(caps.size() - 1);
+        dataEnds.push_back(tx->getEndTime());
         dataStarts.push_back(simTime()); dsns.push_back(frame->getDsn());
     }
-    virtual void handleSetConfirm(uint64_t, const Ieee802154MacSetConfirm& c) override { Enter_Method("handleSetConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); }
-    virtual void handleDataConfirm(uint64_t, const Ieee802154MacDataConfirm& c) override { Enter_Method("handleDataConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(scenario == 2 ? Status::NO_ACK : Status::SUCCESS)); ++confirms; }
+    virtual void handleSetConfirm(uint64_t, const Ieee802154MacSetConfirm& c) override { Enter_Method("handleSetConfirm"); CHECK_RETRY(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); }
+    virtual void handleDataConfirm(uint64_t, const Ieee802154MacDataConfirm& c) override { Enter_Method("handleDataConfirm"); CHECK_RETRY(c.result == Ieee802154MacServiceResult(scenario == 2 ? Status::NO_ACK : Status::SUCCESS)); ++confirms; }
     virtual void handleDataIndication(Packet *packet, const Ieee802154MacDataIndication&) override { Enter_Method("handleDataIndication"); take(packet); delete packet; ++indications; }
-    virtual void handleStartSuperframeConfirm(uint64_t, const Ieee802154MacStartSuperframeConfirm& c) override { Enter_Method("handleStartSuperframeConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++starts; }
+    virtual void handleStartSuperframeConfirm(uint64_t, const Ieee802154MacStartSuperframeConfirm& c) override { Enter_Method("handleStartSuperframeConfirm"); CHECK_RETRY(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++starts; }
     virtual void handleBeaconNotifyIndication(const Ieee802154PanDescriptor&) override { Enter_Method("handleBeaconNotifyIndication"); }
-    virtual void handleGetConfirm(uint64_t, const Ieee802154MacGetConfirm&) override { ASSERT(false); }
-    virtual void handleResetConfirm(uint64_t, const Ieee802154MacResetConfirm&) override { ASSERT(false); }
-    virtual void handlePromiscuousIndication(Packet *, const Ieee802154MacPromiscuousIndication&) override { ASSERT(false); }
-    virtual void handleCommStatusIndication(Packet *, const Ieee802154MacCommStatusIndication&) override { ASSERT(false); }
-    virtual void handlePollConfirm(uint64_t, const Ieee802154MacPollConfirm&) override { ASSERT(false); }
-    virtual void handlePurgeConfirm(uint64_t, const Ieee802154MacPurgeConfirm&) override { ASSERT(false); }
-    virtual void handleStartConfirm(uint64_t, const Ieee802154MacStartConfirm&) override { ASSERT(false); }
-    virtual void handleScanConfirm(uint64_t, const Ieee802154MacScanConfirm&) override { ASSERT(false); }
-    virtual void handleBeaconConfirm(uint64_t, const Ieee802154MacBeaconConfirm&) override { ASSERT(false); }
-    virtual void handleBeaconRequestIndication(const Ieee802154MacBeaconRequestIndication&) override { ASSERT(false); }
-    virtual void handleSyncConfirm(uint64_t, const Ieee802154MacSyncConfirm& c) override { Enter_Method("handleSyncConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++syncs; }
-    virtual void handleSyncLossIndication(const Ieee802154MacSyncLossIndication&) override { ASSERT(false); }
-    virtual void handleAssociateResponseStatus(uint64_t, const Ieee802154MacAssociateResponseStatus&) override { ASSERT(false); }
-    virtual void handleAssociateConfirm(uint64_t, const Ieee802154MacAssociateConfirm&) override { ASSERT(false); }
-    virtual void handleAssociateIndication(const Ieee802154MacAssociateIndication&) override { ASSERT(false); }
-    virtual void handleDisassociateConfirm(uint64_t, const Ieee802154MacDisassociateConfirm&) override { ASSERT(false); }
-    virtual void handleDisassociateIndication(const Ieee802154MacDisassociateIndication&) override { ASSERT(false); }
-    virtual void handleOrphanIndication(const Ieee802154MacOrphanIndication&) override { ASSERT(false); }
-    virtual void handleOrphanResponseStatus(uint64_t, const Ieee802154MacOrphanResponseStatus&) override { ASSERT(false); }
-    virtual void handleRxEnableConfirm(uint64_t, const Ieee802154MacRxEnableConfirm&) override { ASSERT(false); }
-    virtual void handleRxEnableIndication(const Ieee802154MacRxEnableIndication&) override { ASSERT(false); }
-    virtual void handleGtsConfirm(uint64_t, const Ieee802154MacGtsConfirm&) override { ASSERT(false); }
-    virtual void handleGtsIndication(const Ieee802154MacGtsIndication&) override { ASSERT(false); }
+    virtual void handleGetConfirm(uint64_t, const Ieee802154MacGetConfirm&) override { CHECK_RETRY(false); }
+    virtual void handleResetConfirm(uint64_t, const Ieee802154MacResetConfirm&) override { CHECK_RETRY(false); }
+    virtual void handlePromiscuousIndication(Packet *, const Ieee802154MacPromiscuousIndication&) override { CHECK_RETRY(false); }
+    virtual void handleCommStatusIndication(Packet *, const Ieee802154MacCommStatusIndication&) override { CHECK_RETRY(false); }
+    virtual void handlePollConfirm(uint64_t, const Ieee802154MacPollConfirm&) override { CHECK_RETRY(false); }
+    virtual void handlePurgeConfirm(uint64_t, const Ieee802154MacPurgeConfirm&) override { CHECK_RETRY(false); }
+    virtual void handleStartConfirm(uint64_t, const Ieee802154MacStartConfirm&) override { CHECK_RETRY(false); }
+    virtual void handleScanConfirm(uint64_t, const Ieee802154MacScanConfirm&) override { CHECK_RETRY(false); }
+    virtual void handleBeaconConfirm(uint64_t, const Ieee802154MacBeaconConfirm&) override { CHECK_RETRY(false); }
+    virtual void handleBeaconRequestIndication(const Ieee802154MacBeaconRequestIndication&) override { CHECK_RETRY(false); }
+    virtual void handleSyncConfirm(uint64_t, const Ieee802154MacSyncConfirm& c) override { Enter_Method("handleSyncConfirm"); CHECK_RETRY(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++syncs; }
+    virtual void handleSyncLossIndication(const Ieee802154MacSyncLossIndication&) override { CHECK_RETRY(false); }
+    virtual void handleAssociateResponseStatus(uint64_t, const Ieee802154MacAssociateResponseStatus&) override { CHECK_RETRY(false); }
+    virtual void handleAssociateConfirm(uint64_t, const Ieee802154MacAssociateConfirm&) override { CHECK_RETRY(false); }
+    virtual void handleAssociateIndication(const Ieee802154MacAssociateIndication&) override { CHECK_RETRY(false); }
+    virtual void handleDisassociateConfirm(uint64_t, const Ieee802154MacDisassociateConfirm&) override { CHECK_RETRY(false); }
+    virtual void handleDisassociateIndication(const Ieee802154MacDisassociateIndication&) override { CHECK_RETRY(false); }
+    virtual void handleOrphanIndication(const Ieee802154MacOrphanIndication&) override { CHECK_RETRY(false); }
+    virtual void handleOrphanResponseStatus(uint64_t, const Ieee802154MacOrphanResponseStatus&) override { CHECK_RETRY(false); }
+    virtual void handleRxEnableConfirm(uint64_t, const Ieee802154MacRxEnableConfirm&) override { CHECK_RETRY(false); }
+    virtual void handleRxEnableIndication(const Ieee802154MacRxEnableIndication&) override { CHECK_RETRY(false); }
+    virtual void handleGtsConfirm(uint64_t, const Ieee802154MacGtsConfirm&) override { CHECK_RETRY(false); }
+    virtual void handleGtsIndication(const Ieee802154MacGtsIndication&) override { CHECK_RETRY(false); }
 };
 Define_Module(SlottedSearchExercise);
 }

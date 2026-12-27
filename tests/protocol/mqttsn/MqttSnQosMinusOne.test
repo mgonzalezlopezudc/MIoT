@@ -1,25 +1,58 @@
 %description:
-Production MQTT-SN/MQTT bidirectional binary payload routing at QoS -1.
+A connectionless sensor sends two QoS -1 publications to a known gateway.
+Check both allowed topic forms and the QoS 0 MQTT uplink to a subscriber.
 
 %includes:
-#include "ProtocolTest.h"
-#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "MqttSnPacketChecks.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
+    const char *sensor = "sensor.app[0]";
+    const char *gateway = "gateway.app[0]";
+    const char *broker = "broker.app[0]";
+    const char *observer = "observer.app[0]";
     ProtocolTest test("MqttSnQosMinusOne");
-    test.meanwhile(exactlyTimes(1,on("observer.app[0]").signal("packetSentToUpper")
-        .filterEvent([](const MatchContext& c) { return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0,255,65}); }).within(2.5)));
-    test.never(on("sensor.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-        return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::CONNECT;
-    }).within(2.5));
+    test.meanwhile(exactlyTimes(2, on(sensor).signal("packetSentToLower").within(2.5)));
+    test.meanwhile(never(on(sensor).signal("packetReceivedFromLower").within(2.5)));
+    test.meanwhile(exactlyTimes(2, on(observer).signal("packetSentToUpper").within(2.5)));
+    // One shared MQTT CONNECT and two PUBLISH packets. No per-sensor setup.
+    test.meanwhile(exactlyTimes(3, on(gateway).signal("packetSentToLower").within(2.5)));
+    test.once(on(gateway).signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+        return p->getType() == mqtt::CONNECT && std::string(p->getClientIdentifier()) == "gateway";
+    }).within(0.1));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+        return p->getType() == mqtt::CONNACK && p->getReturnCode() == 0;
+    }).within(0.1));
+
+    auto uplink = [&](std::vector<uint8_t> bytes, std::string topic, std::vector<uint8_t> payload) {
+        auto forwarded = [=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            return p->getType() == mqtt::PUBLISH && p->getQos() == 0 && p->getTopic() == topic &&
+                   p->getPayloadArraySize() == 3 && p->getPayload(0) == payload[0] &&
+                   p->getPayload(1) == payload[1] && p->getPayload(2) == payload[2];
+        };
+        test.once(sentBy(sensor, bytes).within(0.8));
+        test.once(receivedBy(gateway, bytes).within(0.05));
+        test.once(on(gateway).signal("packetSentToLower").assertEvent(forwarded).within(0.05));
+        test.once(on(broker).signal("packetReceivedFromLower").assertEvent(forwarded).within(0.05));
+        test.once(on(broker).signal("packetSentToLower").assertEvent(forwarded).within(0.05));
+        test.once(on(observer).signal("packetReceivedFromLower").assertEvent(forwarded).within(0.05));
+        test.once(on(observer).signal("packetSentToUpper").assertEvent(datagram(payload)).within(0.05));
+    };
+    // MQTT-SN v1.2 §§5.4.12 and 6.8. QoS bits 11, topic types 01 and 10.
+    uplink({10, 12, 0x61, 0, 5, 0, 0, 0, 255, 65}, "to/broker", {0, 255, 65});
+    uplink({10, 12, 0x62, 't', 't', 0, 0, 66, 0, 255}, "tt", {66, 0, 255});
     return test;
 }
 
 %activity:
-EV << "Production MQTT-SN routing fixture\n";
+EV << "Connectionless uplink fixture\n";
 
 %inifile: omnetpp.ini
 [General]
@@ -39,7 +72,7 @@ sim-time-limit = 3s
 *.observer.app[0].typename = "MqttClient"
 *.observer.app[0].clientIdentifier = "observer"
 *.observer.app[0].connectAddress = "broker"
-*.observer.app[0].workload = xml("<mqtt><subscribe at='0s' filter='to/#' qos='2'/></mqtt>")
+*.observer.app[0].workload = xml("<mqtt><subscribe at='0s' filter='#' qos='2'/></mqtt>")
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].gatewayAddress = "gateway"
@@ -49,7 +82,10 @@ sim-time-limit = 3s
 *.sensor.app[0].retryCount = 2
 *.sensor.app[0].searchDelay = 50ms
 *.sensor.app[0].predefinedTopics = xml("<topics><topic id='5' name='to/broker'/></topics>")
-*.sensor.app[0].workload = xml("<mqttsn><publish at='500ms' topicKind='1' topicId='5' qos='-1' payload='00ff41'/></mqttsn>")
+*.sensor.app[0].workload = xml("<mqttsn><publish at='500ms' topicKind='1' topicId='5' qos='-1' payload='00ff41'/><publish at='1s' topicKind='2' topic='tt' qos='-1' payload='4200ff'/></mqttsn>")
 
 %contains: stdout
 PROTOCOLTEST MqttSnQosMinusOne: PASS
+
+%not-contains: stdout
+FAIL

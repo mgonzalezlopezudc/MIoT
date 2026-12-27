@@ -1,6 +1,6 @@
 %description:
 
-DTLS production-path variant ReassemblyLimit: explicit C4 requirement.
+Compare DTLS 1.2 certificate reassembly with 1000, 4005 and 4006 bytes available.
 
 %includes:
 #include "DtlsTestUtils.h"
@@ -10,10 +10,35 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-return ProtocolTest("reassembly_limit12")
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); }).within(1))
-    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 0, "bounded reassembly cannot promote oversized incomplete handshake state"); }));
+bool fits = getEnvir()->getConfigEx()->getActiveRunNumber() == 2;
+auto test = ProtocolTest("reassembly_limit12")
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return handshake(c, 11);
+    }).assertEvent([](const MatchContext& c) {
+        auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+        auto part = findChunk<BytesChunk>(c.event.packet);
+        return h->getMessageLength() == 4006 && h->getFragmentOffset() == 0 &&
+               h->getFragmentLength() == 1175 && part && part->getBytes().size() == 1175;
+    }).within(1));
+if (fits)
+    return test.unordered({
+        on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(0.5),
+        on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(0.5)
+    }).act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.errorCount == 0 && app.establishedCount == 1, "the exact reassembly budget suffices");
+    }));
+return test.unordered({
+    on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        return findChunk<inet::dtls::DtlsAlert>(c.event.packet) != nullptr;
+    }).assertEvent([](const MatchContext& c) {
+        auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+        return alert->getLevel() == 2 && alert->getDescription() == 50;
+    }).within(0.1),
+    on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(0.1)
+}).act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+    require(app.establishedCount == 0 && app.errorCount == 1 &&
+            app.lastError == "Invalid or excessive DTLS 1.2 handshake reassembly", "reassembly failure before timeout");
+}));
 }
 %activity:
 EV << "reassembly_limit12 compiled\n";
@@ -36,7 +61,8 @@ ned-package-exclusions = inet.protocoltest.dtls.work
 *.host*.app[0].dtls.profile = "certificate"
 *.host*.app[*].dtls.versions = "1.2"
 *.host2.app[0].dtls.certificateBytes = 4000B
-*.host1.app[0].dtls.maxReassemblyBytes = 1000B
+*.host1.app[0].dtls.maxReassemblyBytes = ${1000B,4005B,4006B}
 *.host1.app[0].dtls.handshakeTimeout = 1s
+%extraargs: -r 0..2
 %contains: stdout
 PROTOCOLTEST reassembly_limit12: PASS

@@ -11,14 +11,42 @@ The subscriber receives one exact binary payload in this fault-free case.
 using namespace inet;
 using namespace inet::mqtt;
 using namespace inet::protocoltest;
+static MatchPredicate packetType(int type) {
+    return [type](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == type; };
+}
+
+static void checkLeg(ProtocolTest& test, const char *endpoint, const char *publishSignal, const char *ackSignal, const char *key) {
+    // A guard with an assertion selects only the first hit. Count all hits separately.
+    test.meanwhile(exactlyTimes(1, on(endpoint).signal(publishSignal).filterEvent(packetType(PUBLISH)).within(2)))
+        .meanwhile(exactlyTimes(1, on(endpoint).signal(ackSignal).filterEvent(packetType(PUBACK)).within(2)))
+        .meanwhile(exactlyTimes(1, on(endpoint).signal(publishSignal).filterEvent(packetType(PUBLISH))
+            .assertEvent([](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return p->getQos() == 1 && !p->getDuplicate() && p->getPacketIdentifier() != 0 &&
+                       std::string(p->getTopic()) == "factory/line1/temperature" && p->getPayloadArraySize() == 3 &&
+                       p->getPayload(0) == 0 && p->getPayload(1) == 255 && p->getPayload(2) == 65;
+            })
+            .capture(key, [](const PacketEvent& e) { return cValue((intval_t)e.packet->peekAtFront<MqttPacket>()->getPacketIdentifier()); })
+            .within(2)))
+        .meanwhile(exactlyTimes(1, on(endpoint).signal(ackSignal).filterEvent(packetType(PUBACK))
+            .assertEvent([key](const MatchContext& c) {
+                return c.event.packet->peekAtFront<MqttPacket>()->getPacketIdentifier() == c.get(key).intValue();
+            }).within(2)));
+}
+
 Define_ProtocolTestProgram()
 {
-    return ProtocolTest("mqtt_qos1")
+    ProtocolTest test("mqtt_qos1");
+    checkLeg(test, "publisher.app[0]", "packetSentToLower", "packetReceivedFromLower", "upstream");
+    checkLeg(test, "subscriber.app[0]", "packetReceivedFromLower", "packetSentToLower", "downstream");
+    test.meanwhile(exactlyTimes(1, on("subscriber.app[0]").signal("packetSentToUpper").within(2)))
+        .once(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(packetType(PUBLISH)).within(2))
         .once(on("subscriber.app[0]").signal("packetSentToUpper")
             .assertEvent([](const MatchContext& c) { return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0,255,65}); }).within(2))
         .once(on("subscriber.app[0]").signal("packetSentToLower")
             .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == PUBACK; }).within(0.1))
         .never(on("subscriber.app[0]").signal("packetSentToUpper").within(1));
+    return test;
 }
 
 %activity:

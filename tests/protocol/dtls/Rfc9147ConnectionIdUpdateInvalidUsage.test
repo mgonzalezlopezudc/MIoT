@@ -1,5 +1,6 @@
 %description:
-Malformed CID update body produces the specified fatal alert.
+Check usage 2 on the received CID update,
+then check the modeled fatal alert and the receiver error.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
@@ -13,8 +14,25 @@ return establish("rfc9147_cid_invalid_usage")
         mutateNestedHeader<inet::dtls::DtlsNewConnectionId>(p, [](auto& body) { body.setUsage(2); });
     }))
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.provideCids(1, true); }))
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 47; }).within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount == 1 && app.receivedMarkers.empty(), "malformed update fails exactly once without data delivery"); }));
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) { return handshake(c, 10); })
+        .assertEvent([](const MatchContext& c) {
+            auto body = findChunk<inet::dtls::DtlsNewConnectionId>(c.event.packet);
+            return protectedRecord(c, 3) && body && body->getConnectionIdsArraySize() == 9
+                    && body->getUsage() == 2 && body->getConnectionIds(0) == 8;
+        }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetSentToLower")
+        .filterEvent([](const MatchContext& c) { return findChunk<inet::dtls::DtlsAlert>(c.event.packet) != nullptr; })
+        .assertEvent([](const MatchContext& c) {
+            auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+            auto type = findChunk<inet::dtls::DtlsInnerContentType>(c.event.packet);
+            return protectedRecord(c, 3) && type && type->getContentType() == 21
+                    && alert && alert->getLevel() == 2 && alert->getDescription() == 47;
+        }).within(1))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.errorCount == 1 && app.lastError == "invalid DTLS connection ID usage" && app.receivedMarkers.empty(),
+                "one CID update error and no application delivery at the checkpoint");
+    }));
 }
 %activity:
 EV << "CID malformed input compiled\n";

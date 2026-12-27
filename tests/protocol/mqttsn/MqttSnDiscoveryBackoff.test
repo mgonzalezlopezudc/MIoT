@@ -1,23 +1,32 @@
 %description:
-Without a gateway, production discovery observes response windows and exponential
-wait capped at searchRetryMax. Five searches occur at exact deterministic times.
+With no gateway, each unanswered search incurs a 100 ms response window
+then a doubling wait capped at 200 ms or 800 ms. The two exact schedules
+are MIoT choices. MQTT-SN 1.2 §6.1 recommends increasing search intervals.
 
 %includes:
 #include "ProtocolTest.h"
+#include "inet/networklayer/common/HopLimitTag_m.h"
 #include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnDiscoveryBackoff")
-        .meanwhile(exactlyTimes(5, on("sensor.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-            return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::SEARCHGW;
-        }).within(1.29)))
-        .meanwhile(exactlyTimes(5, on("sensor.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-            return c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::SEARCHGW &&
-                std::set<simtime_t>({SimTime(.1),SimTime(.3),SimTime(.6),SimTime(.9),SimTime(1.2)}).count(c.event.time) == 1;
-        }).within(1.29)));
+    bool shortCap = getEnvir()->getConfigEx()->getActiveRunNumber() == 0;
+    const std::vector<int> timesMs = shortCap ? std::vector<int>{100, 300, 600, 900, 1200}
+                                              : std::vector<int>{100, 300, 600, 1100, 2000, 2900};
+    double horizon = shortCap ? 1.29 : 2.99;
+    ProtocolTest test("MqttSnDiscoveryBackoff");
+    test.meanwhile(exactlyTimes(timesMs.size(), on("sensor.app[0]").signal("packetSentToLower").within(horizon)));
+    test.meanwhile(never(on("sensor.app[0]").signal("packetReceivedFromLower").within(horizon)));
+    for (int timeMs : timesMs) {
+        test.once(on("sensor.app[0]").signal("packetSentToLower").assertEvent([timeMs](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            return c.event.time == SimTime(timeMs, SIMTIME_MS) && p->getType() == 1 && p->getRadius() == 1 &&
+                   c.event.packet->getTag<HopLimitReq>()->getHopLimit() == 1;
+        }).within(1));
+    }
+    return test;
 }
 
 %activity:
@@ -27,15 +36,20 @@ EV << "Discovery backoff fixture\n";
 [General]
 network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
-sim-time-limit = 1.3s
+sim-time-limit = 3s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].gatewayAddress = ""
 *.sensor.app[0].startTime = 0.1s
 *.sensor.app[0].searchDelay = 0s
 *.sensor.app[0].searchResponseTimeout = 100ms
-*.sensor.app[0].searchRetryMax = 200ms
+*.sensor.app[0].searchRetryMax = ${200ms,800ms}
 *.sensor.app[0].keepAlive = 0s
+
+%extraargs: -r 0..1
 
 %contains: stdout
 PROTOCOLTEST MqttSnDiscoveryBackoff: PASS
+
+%not-contains: stdout
+FAIL

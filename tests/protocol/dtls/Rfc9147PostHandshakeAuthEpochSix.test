@@ -6,17 +6,101 @@ PHA remains application-epoch traffic when epoch six aliases the initial handsha
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
+// A protected header carries only two epoch bits. Match the complete
+// epoch and sequence in the ACK reaching the sender of each KeyUpdate.
+struct UpdateTrace {
+    int epoch = 3;
+    int pending = -1;
+    int unchecked = 0;
+    std::vector<int> authentication;
+
+    void sent(const MatchContext& c, bool client)
+    {
+        ++unchecked;
+        auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+        if (h) {
+            require(h->getEpochBits() == (epoch & 3), "unexpected sending epoch bits");
+            if (handshake(c, 24)) {
+                auto update = findChunk<inet::tls::TlsKeyUpdate>(c.event.packet);
+                require(update && update->getRequestUpdate() == (client ? 1 : 0), "unexpected update role");
+                require(pending < 0 && epoch < 6, "unexpected additional update");
+                pending = h->getSequenceNumber();
+            }
+            else if (auto hs = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)) {
+                require(epoch == 6, "authentication before three acknowledged updates");
+                authentication.push_back(hs->getMessageType());
+            }
+        }
+        --unchecked;
+    }
+
+    void received(const Packet *packet)
+    {
+        auto ack = findChunk<inet::dtls::DtlsAck>(packet);
+        if (!ack || pending < 0)
+            return;
+        ++unchecked;
+        require(ack->getEpochsArraySize() == ack->getSequenceNumbersArraySize(), "unequal ACK arrays");
+        for (size_t i = 0; i < ack->getEpochsArraySize(); ++i)
+            if (ack->getEpochs(i) == static_cast<uint64_t>(epoch) && ack->getSequenceNumbers(i) == static_cast<uint64_t>(pending)) {
+                ++epoch;
+                pending = -1;
+                break;
+            }
+        --unchecked;
+    }
+
+    void check(const std::vector<int>& expected) const
+    {
+        require(!unchecked && epoch == 6 && pending == -1 && authentication == expected, "epoch-six authentication sequence");
+    }
+};
+
 Define_ProtocolTestProgram()
 {
+auto client = std::make_shared<UpdateTrace>();
+auto server = std::make_shared<UpdateTrace>();
 return establish("pha_epochsix")
+    // Initial Finished retransmissions can still be queued at establishment.
+    // Start the trace when the first update is requested, before its handoff.
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.update(true); }))
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([client](const MatchContext& c) {
+        client->sent(c, true);
+        return false;
+    }).within(3)))
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([client](const MatchContext& c) {
+        client->received(c.event.packet);
+        return false;
+    }).within(3)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([server](const MatchContext& c) {
+        server->sent(c, false);
+        return false;
+    }).within(3)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([server](const MatchContext& c) {
+        server->received(c.event.packet);
+        return false;
+    }).within(3)))
     .act(action().after(0.2).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.update(true); }))
     .act(action().after(0.2).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.update(true); }))
-    .act(action().after(0.2).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.requestAuthentication(); }))
+    .act(action().after(0.2).run<DtlsTestDriver>("host2.app[0].driver", [client, server](DtlsTestDriver& app) {
+        client->check({});
+        server->check({});
+        app.requestAuthentication();
+    }))
     .once(on("host2.app[0].driver").signal("authenticationResult").filterValue(1).within(2))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.updateResults == std::vector<bool>({true,true,true}), "three completed requested updates"); app.sendMarker(77); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [client, server](DtlsTestDriver& app) {
+        client->check({11, 15, 20});
+        server->check({13});
+        require(app.updateResults == std::vector<bool>({true, true, true}), "three admitted updates");
+        app.sendMarker(77);
+    }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount == 0 && app.authenticationResults == std::vector<bool>{true} && app.receivedMarkers == std::vector<int>{77}, "PHA epoch-six headers sharing epoch-two bits do not enter the initial handshake"); }));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [client, server](DtlsTestDriver& app) {
+        client->check({11, 15, 20});
+        server->check({13});
+        require(app.errorCount == 0 && app.authenticationResults == std::vector<bool>{true} && app.receivedMarkers == std::vector<int>{77},
+                "authentication and delivery following three updates");
+    }));
 }
 %activity:
 EV << "PHA check compiled\n";
@@ -39,6 +123,7 @@ seed-set = 0
 *.host*.app[*].dtls.protectInDelay = 3ms
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host*.app[*].dtls.versions = "1.3"
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
 

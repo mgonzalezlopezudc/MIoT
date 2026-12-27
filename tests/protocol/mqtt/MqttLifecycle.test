@@ -1,25 +1,57 @@
 %description:
-Production subscriber stop/start retains its persistent session, while a broker
-crash/start loses broker state and clients must establish fresh connections.
-Pending work does not fire in the down interval.
+Check Session Present and the four distinct subscriber deliveries across a
+subscriber stop/start, then a broker crash/start. The broker receives the
+second publication while the subscriber is down.
 
 %includes:
 #include "ProtocolTest.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
 
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqtt;
+
+static auto accepted(bool resumed) {
+    return on("subscriber.app[0]").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == CONNACK; })
+        .assertEvent([resumed](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<MqttPacket>();
+            return p->getReturnCode() == 0 && p->getSessionPresent() == resumed;
+        });
+}
+
+static auto delivered(uint8_t payload) {
+    return on("subscriber.app[0]").signal("packetSentToUpper")
+        .assertEvent([payload](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{payload};
+        });
+}
+
 Define_ProtocolTestProgram()
 {
     return ProtocolTest("mqtt_lifecycle")
-        .once(on("subscriber.app[0]").signal("packetSentToUpper").within(1))
+        .meanwhile(exactlyTimes(4, on("subscriber.app[0]").signal("packetSentToUpper").within(7.5)))
+        .meanwhile(exactlyTimes(3, on("subscriber.app[0]").signal("packetReceivedFromLower")
+            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == CONNACK; }).within(7.5)))
+        .meanwhile(exactlyTimes(1, on("broker.app[0]").signal("packetReceivedFromLower")
+            .filterEvent([](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return simTime() > 1 && simTime() < 2 && p->getType() == PUBLISH && p->getQos() == 1 &&
+                       std::string(p->getTopic()) == "factory/value" && p->getPayloadArraySize() == 1 && p->getPayload(0) == 66;
+            }).within(2)))
+        .once(accepted(false).within(1))
+        .once(delivered(65).within(1))
         .once(on("subscriber.app[0]").signal("connectionChanged").filterValue(0).within(1))
         .never(on("subscriber.app[0]").signal("packetSentToUpper").within(0.7))
-        .once(on("subscriber.app[0]").signal("packetSentToUpper").within(1.5))
-        .once(on("subscriber.app[0]").signal("packetSentToUpper").within(1))
+        .once(accepted(true).within(1.5))
+        .once(delivered(66).within(1))
+        .once(delivered(67).within(1))
         .once(on("subscriber.app[0]").signal("connectionChanged").filterValue(0).within(2.5))
-        .once(on("subscriber.app[0]").signal("connectionChanged").filterValue(1).within(3))
-        .once(on("subscriber.app[0]").signal("packetSentToUpper").within(4));
+        .once(accepted(false).within(3))
+        .once(on("subscriber.app[0]").signal("connectionChanged").filterValue(1).within(0.1))
+        .once(delivered(68).within(4));
 }
 
 %activity:

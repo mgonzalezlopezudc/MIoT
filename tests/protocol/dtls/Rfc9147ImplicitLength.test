@@ -1,6 +1,6 @@
 %description:
 
-A legal received unified header uses 2 sequence bytes and no length.
+A legal received unified header uses two sequence bytes and no explicit length.
 The production receiver must deliver the unchanged application datagram.
 
 %includes:
@@ -12,11 +12,37 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+auto bodyLength = std::make_shared<int>(0);
 return establish("rfc9147_implicit_length")
+    .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket(packetApplication)
+        .nth(1).mutate([](Packet *p) {
+            changeUnifiedHeader(p, 2, false);
+            // The absent length has no wire value. Clear the model field so
+            // consulting it cannot give the correct remaining datagram size.
+            require(mutateHeader<inet::dtls::DtlsCiphertextHeader>(p, [](auto& h) { h.setLength(0); }),
+                    "expected an implicit-length header");
+        }))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(37); }))
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord).within(1))
-    .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return packetApplication(p); }).nth(1).mutate([](Packet *p) { changeUnifiedHeader(p, 2, false); }))
-    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
+    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord)
+        .assertEvent([bodyLength](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            if (!h || h->getSequenceNumberLength() != 2 || !h->getLengthPresent() || h->getChunkLength() != B(5))
+                return false;
+            *bodyLength = h->getLength();
+            return *bodyLength > 0 && c.event.packet->getDataLength() == B(5 + *bodyLength);
+        }).within(1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent(applicationRecord)
+        .assertEvent([bodyLength](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            return h && h->getConnectionIdArraySize() == 0 && h->getEpochBits() == 3
+                    && h->getSequenceNumberLength() == 2 && !h->getLengthPresent()
+                    && h->getLength() == 0 && h->getChunkLength() == B(3)
+                    && c.event.packet->getDataLength() == B(3 + *bodyLength);
+        }).within(1))
+    .once(on("host2.app[0].driver").signal("packetSentToUpper").assertEvent([](const MatchContext& c) {
+        return c.event.packet && c.event.packet->getDataLength() == B(32)
+                && c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>(32, 37);
+    }).within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{37}, "legal alternate record layout delivers once"); }));
 }
 %activity:

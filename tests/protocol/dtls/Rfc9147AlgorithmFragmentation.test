@@ -1,49 +1,13 @@
 %description:
-Three simultaneous production certificate profiles cover the additional suites,
-secp256r1 and RSA-PSS. Observe selected wire fields, actual signature and Finished
-lengths, then deliver one application datagram on each association.
+Match the suite, group, signature and Finished length on each of three connections.
+Check each server Certificate fragment train under a 512-byte UDP cap.
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsCertificateProfile.h"
 %global:
-using namespace inet;
-using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static unsigned suites = 0, signatures = 0, hashes = 0, groups = 0;
-return ProtocolTest("rfc9147_algorithm_fragmentation")
-    .meanwhile(anyNumberOfTimes(on("host2").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-        if (auto h = findChunk<inet::tls::TlsServerHello>(c.event.packet)) {
-            if (h->getCipherSuite() >= 0x1301 && h->getCipherSuite() <= 0x1303) suites |= 1 << (h->getCipherSuite() - 0x1301);
-            for (size_t i = 0; i + 4 <= h->getExtensionsArraySize();) {
-                unsigned type = (h->getExtensions(i) << 8) | h->getExtensions(i + 1);
-                unsigned length = (h->getExtensions(i + 2) << 8) | h->getExtensions(i + 3);
-                if (type == 51 && length >= 4) {
-                    unsigned group = (h->getExtensions(i + 4) << 8) | h->getExtensions(i + 5);
-                    if (group == 23 && length == 69 && h->getExtensions(i + 8) == 4) groups |= 1;
-                    if (group == 29 && length == 36) groups |= 2;
-                }
-                i += 4 + length;
-            }
-        }
-        if (auto h = findChunk<inet::tls::TlsCertificateVerify>(c.event.packet)) {
-            if (h->getSignatureScheme() == 0x0804 && h->getSignatureArraySize() == 256) signatures |= 1;
-            if (h->getSignatureScheme() == 0x0403 && h->getSignatureArraySize() == 64) signatures |= 2;
-        }
-        if (auto h = findChunk<inet::tls::TlsFinished>(c.event.packet)) {
-            if (h->getVerifyDataArraySize() == 48) hashes |= 1;
-            if (h->getVerifyDataArraySize() == 32) hashes |= 2;
-        }
-        return false;
-    }).within(2)))
-    .act(action().after(1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 1 && suites == 7 && signatures == 3 && hashes == 3 && groups == 3, "all selected suites, groups, RSA/ECDSA and hash lengths appear on the wire"); app.sendMarker(51);
-    }).run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1, "ChaCha profile establishes"); app.sendMarker(52); })
-      .run<DtlsTestDriver>("host1.app[2].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1, "AES128 alternate group/signature establishes"); app.sendMarker(53); }))
-    .unordered({on("host2.app[0].driver").signal("packetSentToUpper").within(1), on("host2.app[1].driver").signal("packetSentToUpper").within(1), on("host2.app[2].driver").signal("packetSentToUpper").within(1)})
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{51}, "SHA-384 datagram delivered"); })
-        .run<DtlsTestDriver>("host2.app[1].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{52}, "ChaCha datagram delivered"); })
-        .run<DtlsTestDriver>("host2.app[2].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{53}, "alternate profile datagram delivered"); }));
+    return certificateProfiles("rfc9147_algorithm_fragmentation", true);
 }
 %activity:
 EV << "algorithm profiles compiled\n";

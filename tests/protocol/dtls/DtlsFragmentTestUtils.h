@@ -2,8 +2,45 @@
 #ifndef __INET_PROTOCOLTEST_DTLS_DTLSFRAGMENTTESTUTILS_H
 #define __INET_PROTOCOLTEST_DTLS_DTLSFRAGMENTTESTUTILS_H
 #include "DtlsTestUtils.h"
+#include "inet/linklayer/ethernet/common/EthernetMacHeader_m.h"
 
 namespace inet::protocoltest::dtls {
+
+inline void resizeFragmentEnvelope(Packet *packet, int delta)
+{
+    require(mutateHeader<UdpHeader>(packet, [=](auto& h) { h.setTotalLengthField(h.getTotalLengthField() + B(delta)); }), "fragment edit requires UDP");
+    require(mutateHeader<Ipv4Header>(packet, [=](auto& h) { h.setTotalLengthField(h.getTotalLengthField() + B(delta)); }), "fragment edit requires IPv4");
+    resizeTapEnvelope(packet, delta);
+    // These taps carry one DTLS record in an unpadded Ethernet frame.
+    // Count the rebuilt chunks back from the FCS, independently of delta.
+    auto data = dynamicPtrCast<const SequenceChunk>(packet->peekData());
+    require(data && !data->getChunks().empty(), "fragment edit requires a frame");
+    const auto& chunks = data->getChunks();
+    require(dynamicPtrCast<const EthernetFcs>(chunks.back()) != nullptr, "expected Ethernet trailer");
+    b length(0);
+    bool record = false, udp = false;
+    for (auto it = std::next(chunks.rbegin()); it != chunks.rend(); ++it) {
+        const auto& chunk = *it;
+        if (auto h = dynamicPtrCast<const inet::dtls::DtlsPlaintextHeader>(chunk)) {
+            require(!record && length == B(h->getLength()), "plaintext record length matches rebuilt body");
+            record = true;
+        }
+        else if (auto h = dynamicPtrCast<const inet::dtls::DtlsCiphertextHeader>(chunk)) {
+            require(!record && length == B(h->getLength()), "protected record length matches rebuilt body");
+            record = true;
+        }
+        length += chunk->getChunkLength();
+        if (auto h = dynamicPtrCast<const UdpHeader>(chunk)) {
+            require(record && !udp && length == h->getTotalLengthField(), "UDP length matches rebuilt datagram");
+            udp = true;
+        }
+        if (auto h = dynamicPtrCast<const Ipv4Header>(chunk)) {
+            require(udp && length == h->getTotalLengthField(), "IPv4 length matches rebuilt datagram");
+            return;
+        }
+    }
+    require(false, "missing IPv4 envelope");
+}
 
 inline void replaceProtectedInner(Packet *packet, const Ptr<Chunk>& inner)
 {
@@ -12,10 +49,8 @@ inline void replaceProtectedInner(Packet *packet, const Ptr<Chunk>& inner)
     int length = B(inner->getChunkLength()).get() + 16;
     int delta = length - oldRecord->getLength();
     mutateNestedHeader<EncryptedChunk>(packet, [&](auto& h) { h.setChunk(inner); h.setLength(inner->getChunkLength()); });
-    mutateHeader<inet::dtls::DtlsCiphertextHeader>(packet, [=](auto& h) { h.setLength(length); });
-    mutateHeader<UdpHeader>(packet, [=](auto& h) { h.setTotalLengthField(h.getTotalLengthField() + B(delta)); });
-    mutateHeader<Ipv4Header>(packet, [=](auto& h) { h.setTotalLengthField(h.getTotalLengthField() + B(delta)); });
-    resizeTapEnvelope(packet, delta);
+    require(mutateHeader<inet::dtls::DtlsCiphertextHeader>(packet, [=](auto& h) { h.setLength(length); }), "fragment edit requires DtlsCiphertextHeader");
+    resizeFragmentEnvelope(packet, delta);
 }
 
 inline void appendFinishedEnvelope(Packet *packet, bool malformed)
@@ -65,11 +100,9 @@ inline void sliceClientHello(Packet *packet, bool secondHalf, uint64_t recordNum
     require(replaced, "fragment replaces the complete body before the link trailer");
     int delta = (int)part.size() - (int)bytes.size();
     packet->removeData(); packet->insertAtBack(replacement);
-    mutateHeader<inet::dtls::DtlsHandshakeHeader>(packet, [=](auto& h) { h.setFragmentOffset(offset); h.setFragmentLength(part.size()); });
-    mutateHeader<inet::dtls::DtlsPlaintextHeader>(packet, [=](auto& h) { h.setSequenceNumber(recordNumber); h.setLength(h.getLength() + delta); });
-    mutateHeader<UdpHeader>(packet, [=](auto& h) { h.setTotalLengthField(h.getTotalLengthField() + B(delta)); });
-    mutateHeader<Ipv4Header>(packet, [=](auto& h) { h.setTotalLengthField(h.getTotalLengthField() + B(delta)); });
-    resizeTapEnvelope(packet, delta);
+    require(mutateHeader<inet::dtls::DtlsHandshakeHeader>(packet, [=](auto& h) { h.setFragmentOffset(offset); h.setFragmentLength(part.size()); }), "fragment edit requires DtlsHandshakeHeader");
+    require(mutateHeader<inet::dtls::DtlsPlaintextHeader>(packet, [=](auto& h) { h.setSequenceNumber(recordNumber); h.setLength(h.getLength() + delta); }), "fragment edit requires DtlsPlaintextHeader");
+    resizeFragmentEnvelope(packet, delta);
 }
 
 // Two envelopes in ONE plaintext record, distinct from two coalesced records.
@@ -81,11 +114,14 @@ inline void packClientHello(Packet *packet, bool conflict = false, bool truncate
     require(hello && oldHeader && sequence, "packing targets the real ClientHello");
     Packet body("hello-body", hello);
     auto bytes = body.peekDataAsBytes()->getBytes();
+    require(bytes.size() >= 2, "two nonempty ClientHello fragments");
     size_t half = bytes.size() / 2;
+    bool removedHeader = false, packed = false;
     auto replacement = makeShared<SequenceChunk>();
     for (const auto& child : sequence->getChunks()) {
-        if (child == oldHeader) continue;
+        if (child == oldHeader) { removedHeader = true; continue; }
         if (child != hello) { replacement->insertAtBack(child); continue; }
+        packed = true;
         for (int part = 0; part < 2; ++part) {
             size_t offset = part == 0 || conflict ? 0 : half;
             size_t count = part == 0 || conflict ? half : bytes.size() - half;
@@ -98,12 +134,11 @@ inline void packClientHello(Packet *packet, bool conflict = false, bool truncate
             auto fragment = makeShared<BytesChunk>(data); fragment->markImmutable(); replacement->insertAtBack(fragment);
         }
     }
+    require(removedHeader && packed, "packing replaces both the handshake header and the ClientHello body");
     int delta = B(replacement->getChunkLength() - packet->peekData()->getChunkLength()).get();
     packet->removeData(); packet->insertAtBack(replacement);
-    mutateHeader<inet::dtls::DtlsPlaintextHeader>(packet, [=](auto& h) { h.setLength(h.getLength() + delta); });
-    mutateHeader<UdpHeader>(packet, [=](auto& h) { h.setTotalLengthField(h.getTotalLengthField() + B(delta)); });
-    mutateHeader<Ipv4Header>(packet, [=](auto& h) { h.setTotalLengthField(h.getTotalLengthField() + B(delta)); });
-    resizeTapEnvelope(packet, delta);
+    require(mutateHeader<inet::dtls::DtlsPlaintextHeader>(packet, [=](auto& h) { h.setLength(h.getLength() + delta); }), "fragment edit requires DtlsPlaintextHeader");
+    resizeFragmentEnvelope(packet, delta);
 }
 
 }

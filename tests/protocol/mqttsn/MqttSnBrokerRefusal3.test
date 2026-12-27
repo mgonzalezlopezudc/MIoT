@@ -1,11 +1,10 @@
 %description:
-The gateway maps MQTT broker admission refusal to MQTT-SN refusal without reporting
-acceptance. The shared gateway connection remains independently admitted.
+Run 0 checks MIoT's mapping of MQTT refusal 3 to MQTT-SN reason 1.
+Run 1 accepts the sensor. Both require shared admission first and a direct
+CONNACK to the no-Will CONNECT (MQTT-SN 1.2 §§5.3.10, 5.4.4–5.4.5, 6.2).
 
 %includes:
-#include "ProtocolTest.h"
-#include "../../../mqtt/MqttScriptedPeer.h"
-#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "MqttSnAdmission.h"
 
 %file: peer.cc
 #include "../../../mqtt/MqttScriptedPeer.cc"
@@ -16,26 +15,8 @@ simple MqttScriptedPeer extends TcpTestApp { parameters: @class(::inet::mqtttest
 
 %global:
 using namespace inet;
-using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("mqttsn_broker_refusal3")
-        .act(action().at(0).run<mqtttest::MqttScriptedPeer>("broker.app[0]", [](auto& app) {
-            app.socket().bind(1883); app.socket().listen();
-            app.responder = [](auto& peer, auto& socket, const auto& request) {
-                if (request->getType() != mqtt::CONNECT) return;
-                auto reply = makeShared<mqtt::MqttPacket>(); reply->setType(mqtt::CONNACK);
-                reply->setReturnCode(std::string(request->getClientIdentifier()) == "sensor" ? 3 : 0);
-                peer.sendMqtt(socket, reply);
-            };
-        }))
-        .meanwhile(never(on("sensor.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
-            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
-            return p->getType() == mqttsn::CONNACK && p->getReturnCode() == mqttsn::ACCEPTED;
-        }).within(0.5)))
-        .once(on("sensor.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
-            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
-            return p->getType() == mqttsn::CONNACK && p->getReturnCode() == mqttsn::CONGESTION;
-        }).within(1));
+    return mqttsntest::admission("mqttsn_broker_refusal3", 3, 1);
 }
 
 %activity:
@@ -45,19 +26,26 @@ EV << "Broker refusal fixture compiled\n";
 [General]
 network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
+repeat = 2
 sim-time-limit = 2s
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttScriptedPeer"
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnGateway"
 *.gateway.app[0].brokerAddress = "broker"
+*.gateway.app[0].gatewayClientIdentifier = "gateway"
 *.gateway.app[0].advertise = false
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].clientIdentifier = "sensor"
 *.sensor.app[0].gatewayAddress = "gateway"
 *.sensor.app[0].startTime = 0.1s
-*.sensor.app[0].retryInterval = 100ms
+*.sensor.app[0].retryInterval = 2s
+
+%extraargs: -r 0..1
 
 %contains: stdout
 PROTOCOLTEST mqttsn_broker_refusal3: PASS
+
+%not-contains: stdout
+FAIL

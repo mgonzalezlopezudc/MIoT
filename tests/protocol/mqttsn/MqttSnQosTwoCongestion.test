@@ -1,8 +1,10 @@
 %description:
-A QoS 2 congestion PUBACK suspends publishing for TWAIT and cancels the former retry deadline before a new bounded attempt.
+Congestion after QoS 2 PUBLISH 1 postpones a fresh transaction for A
+under identifier 2. Require the complete PUBREC, PUBREL, PUBCOMP exchange.
+Run 0 uses 500 ms. Run 1 uses 301 s, within the MQTT-SN 1.2 §7.2 recommendation.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -10,9 +12,35 @@ A QoS 2 congestion PUBACK suspends publishing for TWAIT and cancels the former r
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
+    const char *sensor = "sensor.app[0]";
+    bool longWait = getEnvir()->getConfigEx()->getActiveRunNumber() == 1;
+    auto wait = longWait ? SimTime(301) : SimTime(500, SIMTIME_MS);
+    double horizon = longWait ? 302 : 1;
+    auto rejected = std::make_shared<simtime_t>();
     ProtocolTest test("MqttSnQosTwoCongestion");
-    test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    test.meanwhile(exactlyTimes(4, on(sensor).signal("packetSentToLower").within(horizon)));
+    test.meanwhile(exactlyTimes(4, on(sensor).signal("packetReceivedFromLower").within(horizon)));
+    test.once(on(sensor).signal("packetSentToLower").within(0.2));
+    test.once(receivedBy(sensor, {3, 5, 0}).within(0.1));
+    // Short topic tt. Measure TWAIT at the sensor, from PUBACK receipt to next send.
+    test.once(sentBy(sensor, {8, 12, 0x42, 't', 't', 0, 1, 'A'}).within(0.1));
+    test.once(receivedBy(sensor, {7, 13, 't', 't', 0, 1, 1}).assertEvent([=](const MatchContext& c) {
+        *rejected = c.event.time;
+        return true;
+    }).within(0.1));
+    test.once(sentBy(sensor, {8, 12, 0x42, 't', 't', 0, 2, 'A'}).assertEvent([=](const MatchContext& c) {
+        return c.event.time - *rejected == wait;
+    }).within(horizon));
+    test.once(receivedBy(sensor, {4, 15, 0, 2}).within(0.1));
+    test.once(sentBy(sensor, {4, 16, 0, 2}).within(0.1));
+    test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).assertEvent([=](const MatchContext& c) {
+        return c.event.time < horizon;
+    }).within(0.1));
+    test.once(receivedBy(sensor, {4, 14, 0, 2}).assertEvent([=](const MatchContext& c) {
+        return c.event.time < horizon;
+    }).within(0.1));
     return test;
 }
 
@@ -23,10 +51,10 @@ EV << "MQTT-SN deterministic fault fixture\n";
 [General]
 network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
-sim-time-limit = 3s
+sim-time-limit = 303s
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnScriptedPeer"
-*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><expect type='12' messageId='1' qos='2'/><send type='13' messageId='1' topicId='29812' code='1'/><wait timeout='450ms' forbidType='12'/><expect type='12' messageId='2' payload='41'/><send type='15' messageId='2'/><expect type='16' messageId='2'/><send type='14' messageId='2'/></script>")
+*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><expect type='12' messageId='1' qos='2'/><send type='13' messageId='1' topicId='29812' code='1'/><expect timeout='302s' type='12' topicId='29812' qos='2' messageId='2' payload='41'/><send type='15' messageId='2'/><expect type='16' messageId='2'/><send type='14' messageId='2'/></script>")
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].gatewayAddress = "gateway"
@@ -35,7 +63,12 @@ sim-time-limit = 3s
 *.sensor.app[0].retryInterval = 100ms
 *.sensor.app[0].retryCount = 2
 *.sensor.app[0].workload = xml("<mqttsn><publish at='0s' topic='tt' topicKind='2' qos='2' payload='41'/></mqttsn>")
-*.sensor.app[0].congestionWait = 500ms
+*.sensor.app[0].congestionWait = ${500ms,301s}
+
+%extraargs: -r 0..1
 
 %contains: stdout
 PROTOCOLTEST MqttSnQosTwoCongestion: PASS
+
+%not-contains: stdout
+FAIL

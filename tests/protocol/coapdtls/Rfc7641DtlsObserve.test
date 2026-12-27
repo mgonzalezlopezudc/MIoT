@@ -81,7 +81,35 @@ Define_ProtocolTestProgram()
     serverNotifSent = 0;
     dropAckPhase = 0;
 
+    struct UpdateTrace {
+        int associations = 0;
+        int originalEpoch = -1;
+        bool updateSent = false;
+        bool advanced = false;
+    };
+    auto trace = std::make_shared<UpdateTrace>();
     return ProtocolTest("coap_dtls_observe")
+        .meanwhile(anyNumberOfTimes(
+            on("host2.app[0].dtls").signal("associationEstablished").filterEvent([trace](const MatchContext&) {
+                trace->associations++;
+                return true;
+            }).within(15.0)))
+        .meanwhile(anyNumberOfTimes(
+            on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([trace](const MatchContext& ctx) {
+                auto record = findChunk<inet::dtls::DtlsCiphertextHeader>(ctx.event.packet);
+                if (!record)
+                    return false;
+                auto epoch = record->getEpochBits();
+                if (findChunk<inet::tls::TlsKeyUpdate>(ctx.event.packet) && trace->originalEpoch == epoch)
+                    trace->updateSent = true;
+                if (std::string(ctx.event.packet->getName()) == "CoapNotification") {
+                    if (trace->originalEpoch < 0)
+                        trace->originalEpoch = epoch;
+                    if (trace->updateSent && epoch == (trace->originalEpoch + 1) % 4)
+                        trace->advanced = true;
+                }
+                return true;
+            }).within(15.0)))
         // Drop the Empty ACK (CoapAck) for the notification triggered while dropAckPhase == 1.
         .intercept(tap("tap").from("host1").filterPacket([](const Packet *p) {
             return dropAckPhase == 1
@@ -135,13 +163,18 @@ Define_ProtocolTestProgram()
             srv.setTemp("25C");
         }))
         .once(on("host1.app[0].coap").signal("notificationReceived").within(2.0))
-        .act(action().after(0.8).run<ObsDtlsClient>("host1.app[0].coap", [](ObsDtlsClient& cli) {
-            if (cli.notifications.size() < 6)
-                throw cRuntimeError("Expected >= 6 Observe notifications, got %zu", cli.notifications.size());
-            const auto& last = cli.notifications.back().payload;
-            if (std::string(last.begin(), last.end()) != "25C")
-                throw cRuntimeError("Expected superseded latest notification '25C', got '%s'",
-                        std::string(last.begin(), last.end()).c_str());
+        .act(action().after(0.8).run<ObsDtlsClient>("host1.app[0].coap", [trace](ObsDtlsClient& cli) {
+            if (trace->associations != 1 || !trace->advanced)
+                throw cRuntimeError("Expected notification epoch change after KeyUpdate on one association (count=%d epoch=%d update=%d)",
+                        trace->associations, trace->originalEpoch, trace->updateSent);
+            if (cli.notifications.size() != 6 || clientNotifSignals != 6)
+                throw cRuntimeError("Expected six notifications, got %zu with %d signals", cli.notifications.size(), clientNotifSignals);
+            for (size_t i = 0; i < cli.notifications.size(); ++i) {
+                const auto& note = cli.notifications[i];
+                if (note.relationId != cli.notifications.front().relationId || note.code != COAP_CODE_CONTENT ||
+                        note.payload != asciiBytes(std::to_string(20 + i) + "C"))
+                    throw cRuntimeError("Unexpected Observe delivery at index %zu", i);
+            }
         }))
 
         // Step 4: Close DTLS association -> both client and server tear down Observe state cleanly!

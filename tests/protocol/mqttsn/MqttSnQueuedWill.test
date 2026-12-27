@@ -1,45 +1,124 @@
 %description:
-Only the shared gateway MQTT connection is interrupted. A clean-session sensor
-is then lost. Its queued Will survives sensor cleanup and is published once the
-shared connection recovers. The per-sensor broker connection stays established
-until sensor supervision expires.
+A second MQTT client takes over the gateway identifier while the sensor
+is connected. The silent sensor expires during the outage. Follow its
+Will on the restored shared TCP connection through to subscriber delivery.
 
 %includes:
-#include "ProtocolTest.h"
-#include "gateway.h"
+#include "MqttSnPacketChecks.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
+#include "inet/transportlayer/tcp_common/TcpHeader.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
-%file: gateway.h
-#include "miot/applications/mqttsn/MqttSnGateway.h"
-namespace inet::mqttsntest {
-class PausedGateway : public mqttsn::MqttSnGateway {
-  public:
-    void pauseShared() {
-        Enter_Method("pauseShared"); closeBroker(shared); sharedReconnectAt = simTime() + SimTime(2); scheduleTimer();
-    }
-};
-}
-
-%file: gateway.cc
-#include "gateway.h"
-namespace inet::mqttsntest { Define_Module(PausedGateway); }
-
-%file: test.ned
-import miot.applications.mqttsn.MqttSnGateway;
-module PausedGateway extends MqttSnGateway { parameters: @class(::inet::mqttsntest::PausedGateway); }
-
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnQueuedWill")
-        .meanwhile(never(on("observer.app[0]").signal("packetSentToUpper").within(2.4)))
-        .meanwhile(exactlyTimes(1,on("observer.app[0]").signal("packetSentToUpper").filterEvent([](const MatchContext& c) {
-            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({65});
-        }).within(3.4)))
-        .act(action().at(.5).run<mqttsntest::PausedGateway>("gateway.app[0]",[](auto& app) { app.pauseShared(); }));
+    const char *gateway = "gateway.app[0]";
+    const char *observer = "observer.app[0]";
+    auto original = std::make_shared<int>();
+    auto sensor = std::make_shared<int>();
+    auto restored = std::make_shared<int>();
+    auto active = std::make_shared<simtime_t>();
+    auto closed = std::make_shared<simtime_t>();
+    auto reconnect = SimTime(getEnvir()->getConfigEx()->getActiveRunNumber() == 0 ? 2000 : 2500, SIMTIME_MS);
+
+    // In this small wired exchange each gateway MQTT packet fits in one segment.
+    auto data = on("gateway.tcp").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        auto p = c.event.packet;
+        auto h = p->peekAtFront<tcp::TcpHeader>();
+        return h->getDestPort() == 1883 && p->getDataLength() > h->getHeaderLength();
+    });
+    auto segment = [=](std::vector<uint8_t> bytes, std::shared_ptr<int> port, bool opening = false) {
+        auto pattern = data;
+        return pattern.assertEvent([=](const MatchContext& c) {
+            auto p = c.event.packet;
+            auto h = p->peekAtFront<tcp::TcpHeader>();
+            if (opening)
+                *port = h->getSrcPort();
+            return h->getSrcPort() == *port && p->peekDataAt<BytesChunk>(h->getHeaderLength())->getBytes() == bytes;
+        });
+    };
+    auto connect = [=](std::string id, std::shared_ptr<int> port, bool clean) {
+        std::vector<uint8_t> bytes{16, uint8_t(12 + id.size()), 0, 4, 'M', 'Q', 'T', 'T',
+                                   4, uint8_t(clean ? 2 : 0), 0, 30, 0, uint8_t(id.size())};
+        bytes.insert(bytes.end(), id.begin(), id.end());
+        return segment(bytes, port, true);
+    };
+    auto accepted = [](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+        return p->getType() == mqtt::CONNACK && p->getReturnCode() == 0;
+    };
+    auto fin = on("gateway.tcp").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        return c.event.packet->peekAtFront<tcp::TcpHeader>()->getFinBit();
+    });
+    auto will = [](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+        return p->getType() == mqtt::PUBLISH && p->getQos() == 1 && std::string(p->getTopic()) == "status" &&
+               p->getPayloadArraySize() == 1 && p->getPayload(0) == 'A';
+    };
+
+    ProtocolTest test("MqttSnQueuedWill");
+    test.meanwhile(exactlyTimes(5, data.within(3.4)));
+    test.meanwhile(exactlyTimes(2, fin.within(3.4)));
+    test.meanwhile(exactlyTimes(7, on(gateway).signal("packetReceivedFromLower").within(3.4)));
+    test.meanwhile(exactlyTimes(2, on(gateway).signal("sessionStateChanged").within(3.4)));
+    test.meanwhile(exactlyTimes(1, on(observer).signal("packetSentToUpper").within(3.4)));
+    test.meanwhile(exactlyTimes(1, on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(3.4)));
+    test.once(connect("gateway", original, false).within(0.1));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(accepted).within(0.05));
+    test.once(receivedBy(gateway, {12, 4, 12, 1, 0, 1, 's', 'c', 'r', 'i', 'p', 't'}).within(0.2));
+    test.once(sentBy(gateway, {2, 6}).within(0.05));
+    test.once(receivedBy(gateway, {9, 7, 32, 's', 't', 'a', 't', 'u', 's'}).within(0.05));
+    test.once(sentBy(gateway, {2, 8}).within(0.05));
+    test.once(receivedBy(gateway, {3, 9, 'A'}).within(0.05));
+    test.once(connect("script", sensor, true).assertEvent([=](const MatchContext&) {
+        return *sensor != *original;
+    }).within(0.05));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(accepted).within(0.05));
+    test.once(sentBy(gateway, {3, 5, 0}).within(0.05));
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(4).assertEvent([=](const MatchContext& c) {
+        *active = c.event.time;
+        return true;
+    }).within(0.05));
+
+    test.once(on("broker.app[0]").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+        return p->getType() == mqtt::CONNECT && std::string(p->getClientIdentifier()) == "gateway" &&
+               c.event.time >= SimTime(500, SIMTIME_MS);
+    }).within(0.5));
+    auto sharedFin = fin;
+    test.once(sharedFin.assertEvent([=](const MatchContext& c) {
+        *closed = c.event.time;
+        return c.event.packet->peekAtFront<tcp::TcpHeader>()->getSrcPort() == *original;
+    }).within(0.05));
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(7).assertEvent([=](const MatchContext& c) {
+        return c.event.time == *active + SimTime(1500, SIMTIME_MS);
+    }).within(1.5));
+    test.once(segment({224, 0}, sensor).within(0.05));
+    test.once(fin.assertEvent([=](const MatchContext& c) {
+        return c.event.packet->peekAtFront<tcp::TcpHeader>()->getSrcPort() == *sensor;
+    }).within(0.05));
+
+    test.once(connect("gateway", restored, false).assertEvent([=](const MatchContext& c) {
+        auto elapsed = c.event.time - *closed;
+        return *restored != *original && *restored != *sensor &&
+               elapsed >= reconnect && elapsed < reconnect + SimTime(50, SIMTIME_MS);
+    }).within(1.6));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(accepted).within(0.05));
+    test.once(segment({0x32, 11, 0, 6, 's', 't', 'a', 't', 'u', 's', 0, 1, 'A'}, restored).within(0.05));
+    test.once(on("broker.app[0]").signal("packetReceivedFromLower").assertEvent(will).within(0.05));
+    test.once(on(observer).signal("packetReceivedFromLower").assertEvent(will).within(0.05));
+    test.once(on(observer).signal("packetSentToUpper").assertEvent(datagram({'A'})).assertEvent([](const MatchContext& c) {
+        return c.event.time < SimTime(3400, SIMTIME_MS);
+    }).within(0.05));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+        return p->getType() == mqtt::PUBACK && p->getPacketIdentifier() == 1 && c.event.time < SimTime(3400, SIMTIME_MS);
+    }).within(0.05));
+    return test;
 }
 
 %activity:
@@ -53,18 +132,31 @@ sim-time-limit = 4s
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
 *.gateway.numApps = 1
-*.gateway.app[0].typename = "PausedGateway"
+*.gateway.app[0].typename = "MqttSnGateway"
+*.gateway.app[0].reconnectInterval = ${2s,2500ms}
+# Duplicate MQTT ClientId forces the broker to close the original shared connection.
+*.secondSensor.numApps = 1
+*.secondSensor.app[0].typename = "MqttClient"
+*.secondSensor.app[0].clientIdentifier = "gateway"
+*.secondSensor.app[0].connectAddress = "broker"
+*.secondSensor.app[0].startTime = 500ms
+*.secondSensor.app[0].reconnectInterval = 10s
 *.gateway.app[0].brokerAddress = "broker"
 *.gateway.app[0].advertise = false
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
 *.sensor.app[0].remoteAddress = "gateway"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='12' duration='1' clientId='script'/><expect type='6'/><send type='7' flags='32' topic='status'/><expect type='8'/><send type='9' payload='41'/><expect type='5'/><wait timeout='3s' forbidType='12'/></script>")
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='12' duration='1' clientId='script'/><expect type='6'/><send type='7' flags='32' topic='status'/><expect type='8'/><send type='9' payload='41'/><expect type='5' code='0'/><wait timeout='3s' forbidType='12'/></script>")
 *.observer.numApps = 1
 *.observer.app[0].typename = "MqttClient"
 *.observer.app[0].clientIdentifier = "observer"
 *.observer.app[0].connectAddress = "broker"
 *.observer.app[0].workload = xml("<mqtt><subscribe at='0s' filter='status' qos='1'/></mqtt>")
 
+%extraargs: -r 0..1
+
 %contains: stdout
 PROTOCOLTEST MqttSnQueuedWill: PASS
+
+%not-contains: stdout
+FAIL

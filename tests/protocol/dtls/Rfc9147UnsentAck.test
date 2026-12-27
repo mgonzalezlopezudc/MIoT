@@ -1,6 +1,7 @@
 %description:
-
-DTLS production-path variant UnsentAck: explicit recovery/ACK-accounting requirement.
+Check a nonempty ACK containing only sequence 65535 at server input.
+Match the first Certificate fragment to its retry and drop the client's
+first Finished before establishment.
 
 %includes:
 #include "DtlsTestUtils.h"
@@ -10,15 +11,60 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static uint16_t number, message;
+static uint32_t length;
+static bool dropped;
+dropped = false;
 return ProtocolTest("rfc9147_unsent_ack")
     .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket(packetAck).nth(1).mutate([](Packet *p) {
         mutateNestedHeader<inet::dtls::DtlsAck>(p, [](auto& ack) { for (size_t i = 0; i < ack.getSequenceNumbersArraySize(); i++) ack.setSequenceNumbers(i, 65535); });
     }))
-    .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return packetHandshake(p, 20); }).nth(1).drop())
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); }).within(1))
-    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent(acknowledgement).within(1))
+    .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) {
+        if (!packetHandshake(p, 20))
+            return false;
+        dropped = true;
+        return true;
+    }).nth(1).drop())
+    .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        auto p = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+        auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+        return (p && p->getSequenceNumber() == 65535) || (h && h->getSequenceNumber() == 65535);
+    }).within(3)))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); })
+        .assertEvent([](const MatchContext& c) {
+            auto hs = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            if (!h || h->getEpochBits() != 2 || hs->getFragmentOffset() != 0)
+                return false;
+            number = h->getSequenceNumber();
+            message = hs->getMessageSequence();
+            length = hs->getFragmentLength();
+            return length > 0;
+        }).within(1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent(acknowledgement)
+        .assertEvent([](const MatchContext& c) {
+            auto ack = findChunk<inet::dtls::DtlsAck>(c.event.packet);
+            if (!ack->getEpochsArraySize() || ack->getEpochsArraySize() != ack->getSequenceNumbersArraySize())
+                return false;
+            bool epochTwo = false;
+            for (size_t i = 0; i < ack->getEpochsArraySize(); ++i) {
+                if (ack->getSequenceNumbers(i) != 65535)
+                    return false;
+                epochTwo |= ack->getEpochs(i) == 2;
+            }
+            return epochTwo;
+        }).within(1))
     .once(on("host2.app[0].dtls").signal("handshakeRetransmission").within(2))
-    .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3));
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        return handshake(c, 11) && findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getFragmentOffset() == 0;
+    }).assertEvent([](const MatchContext& c) {
+        auto hs = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+        auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+        return h && h->getEpochBits() == 2 && h->getSequenceNumber() != number &&
+                hs->getMessageSequence() == message && hs->getFragmentLength() == length;
+    }).within(1))
+    .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED)
+        .assertEvent([](const MatchContext&) { return dropped; }).within(3));
 }
 %activity:
 EV << "rfc9147_unsent_ack compiled\n";
@@ -35,6 +81,7 @@ seed-set = 0
 *.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host*.app[*].dtls.versions = "1.3"
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
 ned-package-exclusions = inet.protocoltest.dtls.work

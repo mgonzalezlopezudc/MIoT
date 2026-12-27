@@ -1,49 +1,77 @@
 %description:
-Malformed actual ticket metadata fails before trust.
-The fatal alert invalidates the server identity before a fresh explicit offer.
+Present the same malformed 17-byte ticket on retry after the client error.
 %includes:
-#include <set>
-#include "DtlsTestUtils.h"
-#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+#include "Dtls12Resumption.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
+
 Define_ProtocolTestProgram()
 {
-static bool retry=false, malformed=false, injected=false;
-static std::vector<uint8_t> original;
-static int done=0,exchanges=0,certificates=0,ccs=0;
-static std::set<std::vector<uint8_t>> tickets;
-auto wire=[](const MatchContext& c) {
-    auto header=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-    require(header && !findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet),"resumption uses legacy records");
-    if (header->getContentType()==20) ++ccs;
-    if (handshake(c,14)) ++done;
-    if (handshake(c,16)) ++exchanges;
-    if (handshake(c,11)) ++certificates;
-    if (auto h=findChunk<inet::dtls::Dtls12NewSessionTicket>(c.event.packet)) {
-        std::vector<uint8_t> bytes; for (size_t i=0;i<h->getTicketArraySize();++i) bytes.push_back(h->getTicket(i));
-        require(bytes.size()==16 && header->getEpoch()==0,"legacy ticket precedes cipher change"); tickets.insert(bytes); if (original.empty()) original=bytes;
-    }
-    return false;
-};
+auto trace = std::make_shared<Dtls12Resumption>();
+static Dtls12Resumption::Bytes malformed;
+malformed.clear();
 return ProtocolTest("resumption_malformed12")
-    .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHandshake(p,4); }).nth(1).mutate([](Packet *p) { require(mutateHeader<inet::dtls::Dtls12NewSessionTicket>(p,[](auto& h) { h.setTicketArraySize(17); }),"malform actual ticket length"); malformed=true; }))
-    .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return retry && findChunk<inet::dtls::DtlsClientHello>(p)!=nullptr; }).mutate([](Packet *p) { editClientHello(p,[](auto& h) { editHelloExtension(h,35,original); h.setSessionIdArraySize(16); for (size_t i=0;i<16;++i) h.setSessionId(i,7); }); injected=true; }))
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([trace](const MatchContext& c) {
+        return trace->observe(c, false);
+    }).within(5)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([trace](const MatchContext& c) {
+        return trace->observe(c, true);
+    }).within(5)))
+    .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHandshake(p, 4); }).nth(1).mutate([](Packet *p) {
+        require(mutateHeader<inet::dtls::Dtls12NewSessionTicket>(p, [](auto& h) {
+            h.setTicketArraySize(17);
+            h.setTicket(16, 0x7f);
+        }), "extend the ticket array without changing the declared chunk length");
+    }))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); })
+        .assertEvent([trace](const MatchContext& c) {
+            malformed = Dtls12Resumption::readTicket(c.event.packet).bytes;
+            if (trace->tickets.size() != 1)
+                return false;
+            auto expected = trace->tickets.front().bytes;
+            expected.push_back(0x7f);
+            return malformed == expected;
+        }).within(1))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(2))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(malformed && app.establishedCount==0 && app.errorCount==1,"malformed ticket fails before trust"); retry=true; app.resumePeer(); }))
-    .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount==1 && app.errorCount==1 && !app.isResumed() && app.maximumDatagramSize()==1163,"client has a resumed legacy handle");
-        require(injected && done==2 && exchanges==2 && certificates==0 && ccs==4 && tickets.size()==2,"abbreviated exchange omits full-handshake messages and renews tickets");
-        require(app.peerAuthentication().certificateAuthenticated==false,"saved server authentication is restored"); app.sendMarker(160,16);
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.establishedCount == 0 && app.errorCount == 1, "one error before setup");
+        app.resumePeer();
+    }))
+    .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetHandshake(p, 1); }).mutate([](Packet *p) {
+        editClientHello(p, [](auto& h) {
+            editHelloExtension(h, 35, malformed);
+            h.setSessionIdArraySize(16);
+            for (size_t i = 0; i < 16; ++i)
+                h.setSessionId(i, 7);
+        });
+    }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return h && DtlsHelloChecks::extension(*h, 35) == malformed;
+        }).within(1))
+    .unordered({
+        on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),
+        on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)
+    })
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [trace](DtlsTestDriver& app) {
+        trace->check(2, 4, 2);
+        require(app.establishedCount == 1 && app.errorCount == 1 && app.isResumed() == false, "client setup outcome");
+        require(!app.peerAuthentication().certificateAuthenticated && app.maximumDatagramSize() == 1163, "client PSK profile");
+        app.sendMarker(160, 16);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==2 && app.errorCount==1 && !app.isResumed() && app.receivedMarkers==std::vector<int>{160} && app.peerAuthentication().certificateAuthenticated==false,"server resumes with saved client authentication"); app.sendMarker(161,16); }))
-    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.establishedCount == 2 && app.errorCount == 1 && app.isResumed() == false, "server setup outcome");
+        require(!app.peerAuthentication().certificateAuthenticated && app.receivedMarkers == std::vector<int>{160}, "server PSK delivery");
+        app.sendMarker(161, 16);
+    }))
+    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.receivedMarkers == std::vector<int>{161}, "client reply marker");
+    }));
 }
 %activity:
 EV << "legacy resumption compiled\n";

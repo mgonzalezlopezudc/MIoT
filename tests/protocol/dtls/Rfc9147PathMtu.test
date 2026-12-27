@@ -1,9 +1,9 @@
 %description:
 Discovery starts at 512 UDP bytes, grows by 128 to the configured ceiling, and
-uses small replies despite the reverse sender's 512-byte ceiling. All DTLS output
-is nonfragmenting, including the initial handshake. Handles stay established.
+uses small replies despite the reverse sender's 512-byte ceiling. Compare DTLS send sizes with
+nonfragmented UDP datagrams at both MACs through the application reply.
 %includes:
-#include "DtlsHeartbeatTestUtils.h"
+#include "DtlsPathMtuChecks.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -11,24 +11,35 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static std::vector<int> probes, responses;
-static int nonfragmenting = 0;
+auto forward = std::make_shared<Ipv4Datagrams>();
+auto reverse = std::make_shared<Ipv4Datagrams>();
 return ProtocolTest("rfc9147_path_mtu")
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (heartbeat(c, 1)) probes.push_back(c.event.packet->getByteLength()); return false; }).within(5)))
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (heartbeat(c, 2)) responses.push_back(c.event.packet->getByteLength()); return false; }).within(5)))
-    .meanwhile(anyNumberOfTimes(on("host1.eth[0].mac").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-        if (auto udp = findChunk<UdpHeader>(c.event.packet); udp && udp->getSourcePort() == 4434) {
-            auto ip = findChunk<Ipv4Header>(c.event.packet);
-            require(ip && ip->getDontFragment() && ip->getFragmentOffset() == 0 && !ip->getMoreFragments(), "every real IPv4 DTLS output requests no fragmentation");
-            ++nonfragmenting;
-        }
-        return false;
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([forward](const MatchContext& c) {
+        forward->sent.push_back(c.event.packet->getByteLength());
+        if (heartbeat(c, 1))
+            probes.push_back(c.event.packet->getByteLength());
+        return true;
+    }).within(5)))
+    .meanwhile(anyNumberOfTimes(on("host1.eth[0].mac").signal("packetSentToLower").filterEvent([forward](const MatchContext& c) {
+        forward->recordFrame(c.event.packet, 4434);
+        return true;
+    }).within(5)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([reverse](const MatchContext& c) {
+        reverse->sent.push_back(c.event.packet->getByteLength());
+        if (heartbeat(c, 2))
+            responses.push_back(c.event.packet->getByteLength());
+        return true;
+    }).within(5)))
+    .meanwhile(anyNumberOfTimes(on("host2.eth[0].mac").signal("packetSentToLower").filterEvent([reverse](const MatchContext& c) {
+        reverse->recordFrame(c.event.packet, 4433);
+        return true;
     }).within(5)))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
     .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1170).within(1))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [forward](DtlsTestDriver& app) {
         require(app.maximumDatagramSize() == 1170 && app.maximumDatagramSizes == std::vector<size_t>({482,610,738,866,994,1122,1170}), "confirmed maxima include actual CID and record overhead");
         require(probes == std::vector<int>({512,640,768,896,1024,1152,1200}) && responses == std::vector<int>(7,57), "monotone sized requests and minimum replies test the forward direction");
-        require(nonfragmenting >= 9 && app.establishedCount == 1 && app.errorCount == 0, "initial handshake and discovery share real nonfragmenting output");
+        require(forward->sent.size() >= 9 && app.establishedCount == 1 && app.errorCount == 0, "initial handshake and discovery share real nonfragmenting output");
         app.sendMarker(200, 1100);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
@@ -37,7 +48,10 @@ return ProtocolTest("rfc9147_path_mtu")
         app.sendMarker(201);
     }))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{201}, "ordinary reverse data stays usable"); }));
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [forward, reverse](DtlsTestDriver& app) {
+        require(app.receivedMarkers == std::vector<int>{201}, "ordinary reverse data stays usable");
+        require(forward->matches() && reverse->matches(), "unfragmented IPv4 UDP sizes must match every DTLS send in both directions");
+    }));
 }
 %activity:
 EV << "path MTU compiled\n";
@@ -54,6 +68,7 @@ seed-set = 0
 *.host2.app[*].dtls.udpPayloadLimit = 512B
 *.host*.numApps = 1
 *.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
+*.host*.app[*].dtls.versions = "1.3"
 *.host*.app[*].dtls.connectionIdEnabled = true
 *.host*.app[*].dtls.heartbeatEnabled = true
 *.host*.app[*].dtls.pathMtuDiscoveryEnabled = true

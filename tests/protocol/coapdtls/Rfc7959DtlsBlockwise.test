@@ -3,10 +3,11 @@
 RFC 7959 and RFC 9175 Section 3 over DTLS 1.3 -- Block1 PUT (3 KiB,
 preferredBlockSize = 1024B within udpPayloadLimit = 1200B), Block2 GET (3 KiB),
 two concurrent Request-Tag Block1 uploads over one DTLS association,
-Observe + Block2 notification retrieval, and incomplete Block1 context cleanup
-when a DTLS session closes (orphan NUM=1 on session 2 returns 4.08).
+Observe + Block2 notification retrieval, and rejection of a continuation
+on a new DTLS session (orphan NUM=1 on session 2 returns 4.08).
 
 %includes:
+#include <map>
 #include <string>
 #include <vector>
 #include "miot/applications/coap/CoapBlockwiseTransfer.h"
@@ -52,7 +53,65 @@ Define_Module(BlockDtlsClient);
 
 class BlockDtlsServer : public CoapServer
 {
+    struct Upload {
+        std::vector<uint8_t> tag;
+        uint32_t count = 0;
+    };
+    std::map<uint8_t, Upload> uploads;
+    uint64_t association = 0;
+
+  protected:
+    virtual void handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsMulticast,
+            const Ptr<const CoapHeader>& header, const std::vector<uint8_t>& payload) override {
+        RawCoapMessage request;
+        for (size_t i = 0; i < header->getOptionsArraySize(); ++i) {
+            const auto& option = header->getOptions(i);
+            std::vector<uint8_t> value;
+            for (size_t j = 0; j < option.getValueArraySize(); ++j)
+                value.push_back(option.getValue(j));
+            request.options.push_back({option.getNumber(), value});
+        }
+        if (getRawOptionStrings(request, COAP_OPT_URI_PATH) != std::vector<std::string>{"upload", "concurrent"}) {
+            CoapServer::handleInboundRequest(peer, destIsMulticast, header, payload);
+            return;
+        }
+
+        if (peer.sessionId == 0 || (association != 0 && peer.sessionId != association))
+            throw cRuntimeError("Concurrent uploads require one nonzero DTLS association");
+        association = peer.sessionId;
+        if (header->getCode() != COAP_CODE_PUT || payload.size() != 256
+                || (payload.front() != 'A' && payload.front() != 'C')
+                || payload != std::vector<uint8_t>(256, payload.front()))
+            throw cRuntimeError("Expected a complete A or C request block");
+
+        auto tags = getRawOptionValues(request, COAP_OPT_REQUEST_TAG);
+        auto blocks = getRawOptionValues(request, COAP_OPT_BLOCK1);
+        auto& upload = uploads[payload.front()];
+        if (tags.size() != 1 || tags.front().size() > 8 || (upload.count && tags.front() != upload.tag))
+            throw cRuntimeError("Expected one stable Request-Tag per upload");
+        upload.tag = tags.front();
+        if (uploads.size() == 2 && uploads.at('A').tag == uploads.at('C').tag)
+            throw cRuntimeError("Concurrent Request-Tags must differ");
+
+        uint32_t block = 0;
+        bool last = upload.count == 3;
+        // Four 256-byte blocks, SZX=4. Both transfers must start before either ends.
+        if (upload.count >= 4 || blocks.size() != 1 || !rawDecodeUint(blocks.front(), block, 3)
+                || block != ((upload.count << 4) | (last ? 0 : 8) | 4) || (last && uploads.size() != 2))
+            throw cRuntimeError("Expected overlapping Block1 transfers with consecutive NUM and correct M and SZX");
+
+        auto before = getResourceBytes("upload/concurrent");
+        CoapServer::handleInboundRequest(peer, destIsMulticast, header, payload);
+        auto expected = last ? std::vector<uint8_t>(1024, payload.front()) : before;
+        if (getResourceBytes("upload/concurrent") != expected)
+            throw cRuntimeError("Unexpected resource bytes after block %u of upload %c", upload.count, payload.front());
+        ++upload.count;
+    }
+
   public:
+    bool bothCommitted() const {
+        return uploads.size() == 2 && uploads.at('A').count == 4 && uploads.at('C').count == 4;
+    }
     bool setBlob(const std::vector<uint8_t>& body) {
         return updateResourceValue("/files/blob", body, 0);
     }
@@ -127,8 +186,16 @@ Define_ProtocolTestProgram()
             if (cli.getCompletedResponses().size() != 2)
                 throw cRuntimeError("Expected 2 completed responses on app[0]");
             const auto& got = cli.getCompletedResponses()[1].payload;
-            if (std::string(got.begin(), got.end()) != blob3k)
+            if (cli.getCompletedResponses()[1].code != COAP_CODE_CONTENT || std::string(got.begin(), got.end()) != blob3k)
                 throw cRuntimeError("Block2 GET reassembled payload mismatch (size=%zu)", got.size());
+            if (cli.getReq("host2", 5684, "coaps://host2:5684/upload/single") == 0)
+                throw cRuntimeError("Failed to start uploaded body readback");
+        }))
+        .once(on("host1.app[0].coap").signal("requestCompleted").within(4.0))
+        .act(action().run<BlockDtlsClient>("host1.app[0].coap", [upload3k](BlockDtlsClient& cli) {
+            const auto& replies = cli.getCompletedResponses();
+            if (replies.size() != 3 || replies[2].code != COAP_CODE_CONTENT || replies[2].payload != asciiBytes(upload3k))
+                throw cRuntimeError("GET /upload/single did not return the full 3 KiB upload");
         }))
 
         // Phase 2: Two concurrent Request-Tag Block1 uploads over one DTLS association (app[1]).
@@ -142,17 +209,14 @@ Define_ProtocolTestProgram()
         }))
         .once(on("host1.app[1].coap").signal("requestCompleted").filterEvent([](const MatchContext&) { return app1Done >= 2; }).within(5.0))
         .act(action().run<BlockDtlsClient>("host1.app[1].coap", [](BlockDtlsClient& cli) {
-            if (cli.getCompletedResponses().size() != 2 || cli.getFailedCount() != 0)
+            if (cli.getCompletedResponses().size() != 2 || cli.getFailedCount() != 0
+                    || cli.getCompletedResponses()[0].code != COAP_CODE_CHANGED
+                    || cli.getCompletedResponses()[1].code != COAP_CODE_CHANGED)
                 throw cRuntimeError("Expected 2 concurrent Request-Tag completions, got %zu / fail=%d",
                         cli.getCompletedResponses().size(), cli.getFailedCount());
         }).run<BlockDtlsServer>("host2.app[0].coap", [](BlockDtlsServer& srv) {
-            auto stored = srv.getResourceBytes("upload/concurrent");
-            if (stored.size() != 1024)
-                throw cRuntimeError("Concurrent Request-Tag uploads corrupted size=%zu", stored.size());
-            bool allA = (stored == std::vector<uint8_t>(1024, 'A'));
-            bool allC = (stored == std::vector<uint8_t>(1024, 'C'));
-            if (!allA && !allC)
-                throw cRuntimeError("Concurrent Request-Tag uploads spliced A and C blocks");
+            if (!srv.bothCommitted())
+                throw cRuntimeError("Expected both tagged uploads to commit");
         }))
 
         // Phase 3: Observe + Block2 large notification retrieval over DTLS (app[2], preferredBlockSize = 256B).
@@ -173,7 +237,7 @@ Define_ProtocolTestProgram()
                 throw cRuntimeError("Observe+Block2 reassembled notification payload mismatch");
         }))
 
-        // Phase 4: Incomplete Block1 cleanup on DTLS session close -> orphan NUM=1 on session 2 returns 4.08!
+        // Phase 4: Close a session with an unfinished Block1 upload -> orphan NUM=1 on session 2 returns 4.08!
         .act(action().run<CoapDtlsTestPeer>("host1.app[3].peer", [](CoapDtlsTestPeer& peer) {
             b1Sid1 = peer.openSession("host2", 5684);
             if (b1Sid1 == 0)
@@ -197,7 +261,10 @@ Define_ProtocolTestProgram()
         .once(on("host1.app[3].peer").signal("packetReceivedFromLower").within(2.0))
         .act(action().run<CoapDtlsTestPeer>("host1.app[3].peer", [](CoapDtlsTestPeer& peer) {
             RawCoapMessage ack;
-            if (!decodeRawCoap(peer.getReceived().back().bytes, ack) || ack.code != COAP_CODE_CONTINUE)
+            if (peer.getReceived().size() != 1 || peer.getReceived().front().sessionId != b1Sid1
+                    || !decodeRawCoap(peer.getReceived().front().bytes, ack) || ack.type != COAP_TYPE_ACK
+                    || ack.messageId != 0x5100 || ack.token != std::vector<uint8_t>{0xAA}
+                    || ack.code != COAP_CODE_CONTINUE)
                 throw cRuntimeError("Expected 2.31 Continue for session 1 Block1 NUM=0");
             peer.clearReceived();
             peer.closeSession(b1Sid1);
@@ -206,7 +273,7 @@ Define_ProtocolTestProgram()
         }))
         .act(action().after(0.05).run<CoapDtlsTestPeer>("host1.app[3].peer", [](CoapDtlsTestPeer& peer) {
             b1Sid2 = peer.openSession("host2", 5684);
-            if (b1Sid2 == 0)
+            if (b1Sid2 == 0 || b1Sid2 == b1Sid1)
                 throw cRuntimeError("Failed to open Block1 test session 2");
         }))
         .once(on("host1.app[3].peer").signal("controlStateChanged").filterValue(CoapDtlsTestPeer::ESTABLISHED).within(2.0))
@@ -227,7 +294,10 @@ Define_ProtocolTestProgram()
         .once(on("host1.app[3].peer").signal("packetReceivedFromLower").within(2.0))
         .act(action().run<CoapDtlsTestPeer>("host1.app[3].peer", [](CoapDtlsTestPeer& peer) {
             RawCoapMessage rsp;
-            if (!decodeRawCoap(peer.getReceived().back().bytes, rsp) || rsp.code != COAP_CODE_REQUEST_ENTITY_INCOMPLETE)
+            if (peer.getReceived().size() != 1 || peer.getReceived().front().sessionId != b1Sid2
+                    || !decodeRawCoap(peer.getReceived().front().bytes, rsp) || rsp.type != COAP_TYPE_ACK
+                    || rsp.messageId != 0x5101 || rsp.token != std::vector<uint8_t>{0xBB}
+                    || rsp.code != COAP_CODE_REQUEST_ENTITY_INCOMPLETE)
                 throw cRuntimeError("Expected 4.08 Request Entity Incomplete for orphaned Block1 NUM=1 after DTLS session close, got code=%u", rsp.code);
         }));
 }

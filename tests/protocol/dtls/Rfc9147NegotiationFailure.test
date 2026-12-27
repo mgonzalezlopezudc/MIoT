@@ -1,12 +1,7 @@
 %description:
-
-DTLS 1.3 production-path check: Rfc9147NegotiationFailure. See the owning reviewer document in this suite
-and plan/done/dtls.md for requirements, setup, expected result and limitations.
-The test uses the real UDP-backed Dtls engine, seed 0 and explicit packet faults.
-
+Compare the server reaction to a mismatched and matching external PSK identity.
 %includes:
-#include "DtlsTestUtils.h"
-
+#include "DtlsHelloChecks.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -14,17 +9,34 @@ using namespace inet::protocoltest::dtls;
 
 Define_ProtocolTestProgram()
 {
-return ProtocolTest("rfc9147_negotiation_failure")
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
-    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(3))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 0, "incompatible peer identity cannot establish");
-        require(app.errorCount == 1, "identity failure is reported once");
-    }).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 0, "server does not establish rejected identity");
-    }));
+    bool match = getEnvir()->getConfigEx()->getActiveRunNumber() == 1;
+    auto test = ProtocolTest("rfc9147_negotiation_failure")
+        .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            return handshake(c, 1);
+        }).assertEvent([match](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            std::string expected = match ? "inet" : "wrong-peer";
+            return hello && DtlsHelloChecks::firstIdentity(*hello) == std::vector<uint8_t>(expected.begin(), expected.end());
+        }).within(1));
+    if (match)
+        return test.unordered({
+            on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(0.5),
+            on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(0.5)
+        });
+    auto fatal = [](const MatchContext& c) {
+        auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+        return alert && alert->getLevel() == 2 && alert->getDescription() == 40;
+    };
+    return test.once(on("host2.app[0].dtls").signal("packetSentToLower").assertEvent(fatal).within(0.1))
+        .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").assertEvent(fatal).within(0.1))
+        .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(0.1))
+        .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+            require(!app.establishedCount && app.errorCount == 1 && app.lastError == "peer sent a fatal DTLS alert",
+                    "the peer rejected the identity before timeout");
+        }).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+            require(!app.establishedCount, "server did not establish with the wrong identity");
+        }));
 }
-
 %activity:
 EV << "rfc9147_negotiation_failure compiled\n";
 
@@ -43,9 +55,13 @@ seed-set = 0
 *.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
 *.host1.app[*].server = false
 *.host2.app[*].server = true
-*.host1.app[0].dtls.identity = "wrong-peer"
+*.host1.app[0].dtls.identity = ${"wrong-peer","inet"}
+*.host2.app[0].dtls.identity = "inet"
+*.host*.app[0].dtls.versions = "1.3"
+*.host*.app[0].dtls.profile = "psk"
 
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
+%extraargs: -r 0..1
 %contains: stdout
 PROTOCOLTEST rfc9147_negotiation_failure: PASS

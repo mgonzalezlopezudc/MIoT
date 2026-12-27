@@ -1,5 +1,5 @@
 %description:
-An occupied target port remains a UDP configuration error, not a recoverable callback.
+After establishment and a spare CID, request the driver-bound UDP port and require the specific bind error.
 %includes:
 #include "DtlsHeartbeatTestUtils.h"
 %global:
@@ -11,7 +11,13 @@ Define_ProtocolTestProgram()
 return establish("rfc9147_migration_occupied_port")
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.requestCids(1); }))
     .once(on("host1.app[0].dtls").signal("connectionIdsReceived").filterValue(1).within(1))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.rebindPort(14434); }))
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        int port = app.par("rawPort").intValue();
+        require(port == 14434 && app.establishedCount == 1 && app.errorCount == 0 &&
+                app.cidResults == std::vector<bool>{true}, "expected active client and spare CID before rebinding");
+        EV << "REBIND host1 client to driver port " << port << endl;
+        app.rebindPort(port);
+    }))
     .never(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1));
 }
 %activity:
@@ -37,9 +43,10 @@ seed-set = 0
 *.host2.app[*].server = true
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
+%extraargs: -r 0..0
 %exitcode: 1
-%postrun-command: rg '<!>' test.out test.err > rebind-error.out || true
-%contains: rebind-error.out
-bind: local address/port
-%contains: rebind-error.out
-already taken
+%postrun-command: rg "^REBIND " test.out > rebind-start.out
+%contains: rebind-start.out
+REBIND host1 client to driver port 14434
+%contains: stderr
+<!> Error: bind: local address/port <none>:14434 already taken -- in module (inet::Udp) TapPairNetwork.host1.udp

@@ -1,6 +1,7 @@
 %description:
 
-DTLS production-path variant DeadlineBeforeHandoff: explicit timing/reconstruction requirement.
+Start monitoring before open. The handshake timeout must precede the
+first scheduled output and neither a send nor a retry may be observed.
 
 %includes:
 #include "DtlsTestUtils.h"
@@ -11,10 +12,14 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 return ProtocolTest("rfc9147_deadline_before_handoff")
-    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).notBefore(0.69).within(0.71))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.handles.size() == 1 && app.errorCount == 1 && app.establishedCount == 0, "real open attempt expires while its first output remains queued"); }))
-    .meanwhile(never(on("host1.app[0].dtls").signal("handshakeRetransmission").within(1.5)))
-    .never(on("host1.app[0].dtls").signal("packetSentToLower").within(1.5));
+    .meanwhile(never(on("host1.app[0].dtls").signal("handshakeRetransmission").within(2.3)))
+    .meanwhile(never(on("host1.app[0].dtls").signal("packetSentToLower").within(2.3)))
+    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR)
+        .assertEvent([](const MatchContext& c) { return c.event.time == SimTime(700, SIMTIME_MS); }).within(0.71))
+    .act(action().at(2.2).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.handles.size() == 1 && app.errorCount == 1 && app.establishedCount == 0
+                && app.lastError == "handshake timeout", "one handshake timeout without establishment");
+    }));
 }
 %activity:
 EV << "rfc9147_deadline_before_handoff compiled\n";

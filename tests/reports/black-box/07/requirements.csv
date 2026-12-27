@@ -1,0 +1,176 @@
+catalog,requirement,catalog_locator,topic,status,examples,related
+ieee802154,IEEE802154-ACCESS-1,6.3.2.1,Initialize attempt-local backoff state,related,,radio-033 radio-136 radio-142
+ieee802154,IEEE802154-ACCESS-2,6.6.1,Nonperiodic-beacon transmission follows successful unslotted access,related,,radio-047
+ieee802154,IEEE802154-ACCESS-3,6.3.1,Interframe spacing depends on the preceding MPDU length,example,radio-105,radio-022 radio-036
+ieee802154,IEEE802154-ACK-1,6.6.3.1,Broadcast and group-addressed frames do not request ACK,example,radio-007,radio-029
+ieee802154,IEEE802154-ACK-2,6.6.3.2,AR-clear frames receive no ACK,example,radio-048,radio-029
+ieee802154,IEEE802154-ACK-3,6.6.3.3,Outside-CAP ACK start is measured from the received last symbol,related,,radio-010
+ieee802154,IEEE802154-ACK-4,6.6.3.4,Direct retransmissions retain the DSN,example,lowpan-092 lowpan-094 radio-010 radio-018 radio-025 radio-031 radio-043 radio-147,radio-019
+ieee802154,IEEE802154-ACK-5,6.6.3.4,Failed indirect transmission waits for a new poll,related,,radio-021
+ieee802154,IEEE802154-ADDRESS-1,7.1,Device extended identity uses EUI-64,related,,radio-099 radio-112 radio-117 radio-130 radio-145
+ieee802154,IEEE802154-ADDRESS-2,4.5.1,Address octets are transmitted from rightmost to leftmost,example,radio-048 radio-legacy-pan,radio-145
+ieee802154,IEEE802154-GTS-1,"10.25.1, 10.25.2, 10.25.3",Allocation is coordinator-owned and advertised in beacons,related,,radio-017 radio-109 radio-110
+ieee802154,IEEE802154-GTS-2,10.25.4,GTS DATA and ACK/IFS fit in the matching reserved interval,example,radio-018,radio-016 radio-039 radio-105
+ieee802154,IEEE802154-GTS-3,"10.25.5, 10.25.6, figure 10-167","Removal, relocation and descriptor persistence follow the initiating party",related,,radio-019
+ieee802154,IEEE802154-GTS-4,"10.25.7, table 10-121",Inactivity expiry uses the BO-dependent bound and observable evidence,example,radio-020,
+ieee802154,IEEE802154-GTS-5,table 8-31,An entire CAP/GTS cannot fit the requested transaction reports FRAME_TOO_LONG,related,,radio-046 radio-137
+ieee802154,IEEE802154-PHY-1,11.2.8,CCA Mode 1 detects energy above its threshold,related,,radio-129 radio-134
+ieee802154,IEEE802154-PHY-10,11.2.3,RX-to-TX turnaround is bounded,related,,radio-027 radio-047
+ieee802154,IEEE802154-PHY-11,11.2.6,ED zero identifies sufficiently low power,unlinked,,
+ieee802154,IEEE802154-PHY-12,11.2.6,ED spans at least 40 dB with linear decibel mapping,unlinked,,
+ieee802154,IEEE802154-PHY-13,11.2.7,LQI is measured for every received packet,related,,radio-129
+ieee802154,IEEE802154-PHY-14,11.1.3.3,2450 MHz channels use the specified center frequencies,unlinked,,
+ieee802154,IEEE802154-PHY-15,11.1.3.1,Supported PHY channels include those allowed in the operating region,unlinked,,
+ieee802154,IEEE802154-PHY-2,11.2.8,A CCA request during PPDU reception reports busy,unlinked,,
+ieee802154,IEEE802154-PHY-3,11.2.8,CCA observes for phyCcaDuration,related,,radio-027 radio-129
+ieee802154,IEEE802154-PHY-4,11.2.6,ED averages over the selected measurement interval,related,,radio-119 radio-129
+ieee802154,IEEE802154-PHY-5,11.2.7,LQI uses at least eight values,related,,radio-129
+ieee802154,IEEE802154-PHY-6,13.1.2.2,O-QPSK preamble is eight zero symbols,example,phy-airtime,
+ieee802154,IEEE802154-PHY-7,13.1.3.2,PHR length counts the complete PSDU,example,phy-airtime,
+ieee802154,IEEE802154-PHY-8,13.2.2,2450 MHz O-QPSK operates at 250 kbit/s,example,phy-airtime,radio-134
+ieee802154,IEEE802154-PHY-9,11.2.2,TX-to-RX readiness is bounded by turnaround,unlinked,,
+ieee802154,IEEE802154-PIB-1,8.4.3.1,Dagger-marked MAC attributes are read-only to the upper layer,related,,radio-112
+ieee802154,IEEE802154-PIB-2,table 8-9,Unknown PIB reads return unsupported attribute,unlinked,,
+ieee802154,IEEE802154-PIB-3,table 8-12,Reset can preserve or restore MAC PIB values,example,radio-112,radio-140
+ieee802154,IEEE802154-PIB-4,12.3.1,PHY PIB read-only markers restrict upper writes,unlinked,,
+ieee802154,IEEE802154-PIB-5,table 8-11,Read-only writes report READ_ONLY,related,,radio-112
+ieee802154,IEEE802154-PIB-6,table 8-11,Unknown writes report UNSUPPORTED_ATTRIBUTE,unlinked,,
+ieee802154,IEEE802154-PIB-7,table 8-11,Out-of-range writes report INVALID_PARAMETER,example,radio-112,
+ieee802154,IEEE802154-PIB-8,table 8-11,Invalid hierarchical indices have a distinct status,unlinked,,
+ieee802154,IEEE802154-PIB-9,table 8-13,Reset success is reported on completion,related,,radio-140
+ieee802154,IEEE802154-RECEIVE-1,6.6.2,An incorrect FCS causes discard,example,lowpan-filter,radio-029
+ieee802154,IEEE802154-RECEIVE-10,6.6.2,PAN coordinators accept matching source-only data,unlinked,,
+ieee802154,IEEE802154-RECEIVE-11,6.6.2,An omitted source PAN can be inferred from destination PAN,unlinked,,
+ieee802154,IEEE802154-RECEIVE-12,6.6.2,Idle receiver control is restored after a transceiver task,unlinked,,
+ieee802154,IEEE802154-RECEIVE-13,10.23.1,Promiscuous entry enables reception,unlinked,,
+ieee802154,IEEE802154-RECEIVE-14,10.23.1,Promiscuous indications contain MAC header plus payload,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-15,10.23.1,Promiscuous exit restores the idle receiver policy,unlinked,,
+ieee802154,IEEE802154-RECEIVE-16,table 10-114,Promiscuous mode accepts received frames for monitor delivery,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-2,6.6.2,A present destination PAN must match or be broadcast,example,lowpan-filter,radio-029
+ieee802154,IEEE802154-RECEIVE-3,6.6.2,Valid legacy unicast AR frames require immediate ACK,related,,radio-010 radio-029 radio-043 radio-130
+ieee802154,IEEE802154-RECEIVE-4,6.6.2,Data delivery requires successful incoming security processing,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-5,6.6.2,Reserved frame types fail filtering,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-6,6.6.2,Reserved frame versions fail filtering,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-7,6.6.2,Short destination acceptance includes local and broadcast addresses,related,,radio-029
+ieee802154,IEEE802154-RECEIVE-8,6.6.2,Extended destination acceptance includes enabled group addresses,related,,radio-029 radio-130
+ieee802154,IEEE802154-RECEIVE-9,6.6.2,Implicit broadcast is an explicit receive predicate,unlinked,,
+ieee802154,IEEE802154-SCAN-1,6.4.1.1,All devices support passive scan,example,radio-041,radio-132
+ieee802154,IEEE802154-SCAN-2,6.4.1.1,Scan visits channels in ascending order,related,,radio-132
+ieee802154,IEEE802154-SECURITY-1,9.2.2,Security level zero returns the outgoing frame unchanged,unlinked,,
+ieee802154,IEEE802154-SECURITY-2,9.2.2,A nonzero outgoing security request fails when security is disabled,unlinked,,
+ieee802154,IEEE802154-SECURITY-3,9.2.4,Incoming secured version zero reports unsupported legacy security,related,,radio-029
+ieee802154,IEEE802154-SECURITY-4,9.2.4,Incoming nonlegacy secured frames fail when security is disabled,related,,radio-029
+ieee802154,IEEE802154-SECURITY-5,9.2.5,Unsecured input succeeds when security is disabled,related,,radio-029
+ieee802154,IEEE802154-SEQUENCE-1,6.6.1,Sequence allocation is device-wide,example,radio-031,
+ieee802154,IEEE802154-SEQUENCE-2,6.6.1,Sequence counters wrap at their representable maximum,example,radio-031,
+ieee802154,IEEE802154-SERVICE-1,table 8-31,Oversize MPDUs fail before transmission,related,,radio-001
+ieee802154,IEEE802154-SERVICE-2,table 8-31,Legacy data cannot omit both addresses,unlinked,,
+ieee802154,IEEE802154-SERVICE-3,table 8-31,Direct retry exhaustion reports NO_ACK,example,radio-010 radio-043,
+ieee802154,IEEE802154-SERVICE-4,table 8-31,Direct access exhaustion reports CHANNEL_ACCESS_FAILURE,example,radio-047,radio-033 radio-142
+ieee802154,IEEE802154-SERVICE-5,table 8-32,Indications expose received DSN when present,related,,radio-010
+ieee802154,IEEE802154-SERVICE-6,table 8-32,AckSent indicates an ACK actually sent,related,,radio-004 radio-130
+ieee802154,IEEE802154-SERVICE-7,table 8-29,O-QPSK service DataRate uses the default selector,unlinked,,
+ieee802154,IEEE802154-SERVICE-8,table 8-5,Incoming security errors generate a communication-status indication,related,,radio-029
+ieee802154,IEEE802154-SERVICE-9,8.2.2,Unsupported or out-of-range MLME request parameters report INVALID_PARAMETER,related,,radio-140
+ieee802154,IEEE802154-SUPERFRAME-1,"10.2.1, 10.2.2.1",BO and SO define the beacon interval and active duration,example,radio-005 radio-042 radio-044 radio-115,
+ieee802154,IEEE802154-SUPERFRAME-2,"10.2.2.5, 10.2.2.6, table 10-1",START updates the configuration and observes the special BO/SO cases,related,,radio-004 radio-140
+ieee802154,IEEE802154-SUPERFRAME-3,"10.2.3.2, figure 10-3",Coordinator realignment uses an old-configuration beacon and broadcast command before activation,unlinked,,
+ieee802154,IEEE802154-SUPERFRAME-4,"10.2.4, 10.2.6, 10.2.7",Beacon tracking uses the local clock and reports synchronization loss,related,,radio-006 radio-034 radio-045
+ieee802154,IEEE802154-SUPERFRAME-5,"6.5.3, table 8-36, 10.2.4, 10.2.6",Beacon timestamps use the specified common symbol boundary,example,radio-003,radio-141
+ieee802154,IEEE802154-SUPERFRAME-6,"10.11, figure 10-127",Slotted access uses a beacon-aligned grid and two-clear-CCA contention window,example,radio-033 radio-034 radio-136,radio-032 radio-036 radio-039 slotted-time
+ieee802154,IEEE802154-SUPERFRAME-7,"10.2.2.2, 10.11",CAP-fit deferral distinguishes remaining backoff from an exchange that cannot fit,example,radio-046 slotted-draw slotted-time,radio-035 radio-042 radio-137
+ieee802154,IEEE802154-WIRE-1,7.2.2.6,Legacy same-PAN dual addressing omits the source PAN,example,radio-048 radio-legacy-pan,radio-147
+ieee802154,IEEE802154-WIRE-10,7.2.2.11,Legacy source omission implies a present destination,unlinked,,
+ieee802154,IEEE802154-WIRE-11,table 7-3,Legacy destination omission implies a present source,unlinked,,
+ieee802154,IEEE802154-WIRE-12,7.2.2.3,Security control and auxiliary-header presence are related,unlinked,,
+ieee802154,IEEE802154-WIRE-13,7.2.11,FCS covers MAC header and payload,example,radio-048,radio-106 radio-145 radio-147 radio-ack-fcs
+ieee802154,IEEE802154-WIRE-14,7.2.11,Two-octet FCS uses the specified polynomial division,example,lowpan-092 lowpan-094 radio-048 radio-145 radio-ack-fcs,radio-106 radio-147
+ieee802154,IEEE802154-WIRE-15,figure 7-16,Immediate ACK FCF contains only its permitted fields,related,,radio-108 radio-145
+ieee802154,IEEE802154-WIRE-16,7.2.2.4,Frame Pending is clear outside its specified mechanisms,unlinked,,
+ieee802154,IEEE802154-WIRE-17,4.6,Reserved fields are zero on transmission and ignored on reception,related,,radio-110
+ieee802154,IEEE802154-WIRE-2,7.2.2.6,Legacy different-PAN dual addressing includes both PAN IDs,example,radio-legacy-pan,
+ieee802154,IEEE802154-WIRE-3,7.2.2.6,Legacy single addressing includes its PAN without compression,example,radio-legacy-pan,
+ieee802154,IEEE802154-WIRE-4,7.3.3,Immediate ACKs have the Figure 7-15 layout,example,lowpan-043 radio-145,radio-108 radio-ack-fcs
+ieee802154,IEEE802154-WIRE-5,7.3.2.3,A data payload preserves the supplied octets,example,radio-014 radio-048 radio-130,radio-010 radio-108 radio-145 radio-147
+ieee802154,IEEE802154-WIRE-6,table 8-30,LegacyTx selects version 1 data,example,radio-048,
+ieee802154,IEEE802154-WIRE-7,7.2.2.7,Legacy frames cannot suppress their sequence number,example,radio-048,
+ieee802154,IEEE802154-WIRE-8,7.2.2.8,Legacy frames cannot advertise IEs,example,radio-048,
+ieee802154,IEEE802154-WIRE-9,7.2.2.9,Destination addressing mode must not be reserved,example,radio-048,
+rfc4944,RFC4944-ADDR-1,6,Stateless autoconfiguration uses a 64-bit prefix,unlinked,,
+rfc4944,RFC4944-DISPATCH-1,5,"Stacked headers follow the prescribed mesh, broadcast, fragmentation order",unlinked,,
+rfc4944,RFC4944-DISPATCH-2,5,Encapsulation header and dispatch for protocol datagrams,example,lowpan-053 lowpan-100 lowpan-113 lowpan-dispatch-plain,lowpan-074
+rfc4944,RFC4944-FRAG-1,5.3,"Oversized datagrams use fragmentation, with eight-octet alignment except for the last fragment",example,lowpan-017 lowpan-037,lowpan-068 lowpan-070 lowpan-076 lowpan-088 lowpan-100 lowpan-111 lowpan-113
+rfc4944,RFC4944-FRAG-2,5.3,Subsequent fragments carry the subsequent-fragment header,related,,lowpan-017 lowpan-068 lowpan-070 lowpan-108
+rfc4944,RFC4944-FRAG-3,5.3,The fragment datagram size describes the uncompressed IP packet,example,lowpan-017,lowpan-037
+rfc4944,RFC4944-FRAG-4,5.3,"All fragments share a tag, incremented for successive datagrams with wrap at 65535",related,,lowpan-017 lowpan-021 lowpan-035
+rfc4944,RFC4944-FRAG-5,5.3,Subsequent-fragment offsets count eight-octet units from the start of the datagram,example,lowpan-017,lowpan-037
+rfc4944,RFC4944-LEGACY-1,10.3.1,Legacy HC1 carries Hop Limit after the encoding fields,unlinked,,
+rfc4944,RFC4944-LINK-1,2,IPv6 packets use IEEE 802.15.4 data frames,related,,lowpan-017 lowpan-068 lowpan-076 lowpan-100 lowpan-113
+rfc4944,RFC4944-LINK-2,3,Multicast broadcast frames carry the destination PAN identifier,example,lowpan-017 lowpan-099,
+rfc4944,RFC4944-LINK-3,3,Multicast broadcast frames use short destination address 0xffff,example,lowpan-017 lowpan-099,lowpan-112 lowpan-115
+rfc4944,RFC4944-MESH-1,5.2,The V bit identifies the originator address width,example,lowpan-041,
+rfc4944,RFC4944-MESH-2,5.2,The F bit identifies the final destination address width,example,lowpan-041,
+rfc4944,RFC4944-MESH-3,5.2,Each forwarder decrements Hops Left and stops forwarding at zero,example,lowpan-015,
+rfc4944,RFC4944-MESH-4,11,Transmission through a mesh forwarder includes originator and ultimate destination addresses,example,lowpan-015,lowpan-041
+rfc4944,RFC4944-MTU-1,4,The IPv6 link MTU is 1280 octets,example,lowpan-066 lowpan-068 lowpan-070 lowpan-076 lowpan-087,lowpan-088 lowpan-111
+rfc4944,RFC4944-REASM-1,5.3,"Reassembly identifies a datagram by source, destination, size and tag",example,lowpan-018 lowpan-105,
+rfc4944,RFC4944-REASM-2,5.3,An overlapping fragment with a different size or offset discards accumulated fragments,related,,lowpan-019 lowpan-046
+rfc4944,RFC4944-REASM-3,5.3,"Incomplete reassembly is discarded on timeout, with a maximum timeout of 60 seconds",example,lowpan-108,lowpan-019 lowpan-046
+rfc6282,RFC6282-ADDR-1,3.2.2,IID bits that do not match the link-layer mapping cannot be elided,unlinked,,
+rfc6282,RFC6282-ADDR-2,3.1.1,"Stateless unicast SAM/DAM selects 128, 64, 16 or zero inline address bits",example,lowpan-039 lowpan-071,
+rfc6282,RFC6282-ADDR-3,3.1.1,Stateful destination address combinations include reserved selectors,unlinked,,
+rfc6282,RFC6282-DISPATCH-1,5,LOWPAN_IPHC preempts the old ESC value and reserves 0x40 as its replacement,unlinked,,
+rfc6282,RFC6282-FRAG-1,2,A header that does not fit in the first RFC 4944 fragment is not compressed,example,lowpan-009,
+rfc6282,RFC6282-IPHC-1,3.1.1,"HLIM selects an inline value or the constants 1, 64 and 255",example,iphc-inline lowpan-071 lowpan-076,lowpan-038
+rfc6282,RFC6282-IPHC-2,3.1.1,CID zero omits the extension and uses context zero for context-based compression,example,lowpan-051,lowpan-039
+rfc6282,RFC6282-IPHC-3,3.1.1,CID one places an extension octet immediately after DAM,example,lowpan-039 lowpan-051 lowpan-071,
+rfc6282,RFC6282-IPHC-4,3.1.1,SAC one and SAM zero encode the unspecified source address,example,lowpan-071,
+rfc6282,RFC6282-IPHC-5,3.2,IPv6 Payload Length is elided and reconstructed from lower-layer information,example,lowpan-071,lowpan-038
+rfc6282,RFC6282-LEGACY-1,2,New implementations should not transmit RFC 4944 HC1-compressed packets,unlinked,,
+rfc6282,RFC6282-MCAST-1,3.1.1,Stateless eight-bit multicast compression reconstructs ff02::00XX,related,,lowpan-071
+rfc6282,RFC6282-MCAST-2,3.1.1,"Stateless multicast DAM selects literal, 48-bit, 32-bit or 8-bit forms",example,lowpan-071,
+rfc6282,RFC6282-NH-1,3.1.1,NH selects inline Next Header or a LOWPAN_NHC encoding,example,lowpan-071,lowpan-009 lowpan-044
+rfc6282,RFC6282-NHC-1,4.2,Decompressed extension headers are padded to a multiple of eight octets,example,lowpan-044,
+rfc6282,RFC6282-NHC-2,4.2,Extension headers exceeding 255 octets after the compressed Length field cannot use LOWPAN_NHC,example,lowpan-036,lowpan-044
+rfc6282,RFC6282-NHC-3,4.2,"An encapsulated IPv6 header uses EID seven, NH zero and LOWPAN_IPHC",example,lowpan-009 lowpan-044,lowpan-036
+rfc6282,RFC6282-TF-1,3.1.1,"TF selects four, three, one or zero inline octets for ECN/DSCP and Flow Label",example,lowpan-038 lowpan-071,
+rfc6282,RFC6282-UDP-1,4.3.2,Checksum elision requires upper-layer authorization under an allowed integrity case,unlinked,,
+rfc6282,RFC6282-UDP-2,4.3.2,The compressor verifies the UDP checksum with additional integrity protection in place and drops failures,unlinked,,
+rfc6282,RFC6282-UDP-3,4.3.2,The decompressor restores an elided checksum and rejects missing or failed additional integrity protection,unlinked,,
+rfc6282,RFC6282-UDP-4,4.3.3,UDP port mode zero carries both ports in full,example,lowpan-nhc-vectors,
+rfc6282,RFC6282-UDP-5,4.3.3,UDP port mode one elides the destination port high byte 0xf0,example,lowpan-nhc-vectors,
+rfc6282,RFC6282-UDP-6,4.3.3,UDP port mode two elides the source port high byte 0xf0,example,lowpan-nhc-vectors,
+rfc6282,RFC6282-UDP-7,4.3.3,UDP port mode three elides the common 0xf0b prefix of both ports,example,lowpan-044 lowpan-nhc-compatibility lowpan-nhc-native lowpan-nhc-vectors,
+rfc6282,RFC6282-UDP-8,4.3.3,UDP Length is elided and inferred from lower layers,related,,lowpan-nhc-vectors
+rfc8200,RFC8200-CKSUM-1,8.1,The UDP checksum is mandatory over IPv6. A zero checksum is discarded,unlinked,,
+rfc8200,RFC8200-CKSUM-2,8.1,The ICMPv6 checksum covers a pseudo-header,related,,lowpan-004 lowpan-034
+rfc8200,RFC8200-DLV-1,4,The destination demultiplexes on the next header field to the upper-layer header,unlinked,,
+rfc8200,RFC8200-EXT-1,4,"Nodes en route do not process, insert, or delete extension headers",unlinked,,
+rfc8200,RFC8200-EXT-2,4,The destination processes extension headers strictly in order,unlinked,,
+rfc8200,RFC8200-EXT-3,4,An unrecognized next header should discard the packet with Parameter Problem code 1,unlinked,,
+rfc8200,RFC8200-FRAG-1,4.5,Only source nodes fragment. Routers do not,unlinked,,
+rfc8200,RFC8200-FRAG-2,4.5,The identification differs from any recent fragmented packet of the same source and destination,unlinked,,
+rfc8200,RFC8200-FRAG-3,4.5,Fragments fit the path MTU. Each but the last is a multiple of 8 octets,example,lowpan-088,lowpan-111
+rfc8200,RFC8200-FRAG-4,4.5,"First fragment with offset zero, M set and the upper-layer header",unlinked,,
+rfc8200,RFC8200-FRAG-5,4.5,"Subsequent fragment offsets, identification and final M bit",unlinked,,
+rfc8200,RFC8200-FRAG-6,4.5,Fragments of one packet do not overlap,unlinked,,
+rfc8200,RFC8200-HDR-1,3,The version field is 6,related,,lowpan-074
+rfc8200,RFC8200-HDR-2,3,"The payload length counts everything after the IPv6 header, extension headers included",related,,lowpan-074
+rfc8200,RFC8200-HDR-3,3,The next header field names the header that follows,unlinked,,
+rfc8200,RFC8200-HDR-4,3,The source and destination fields carry the originator and the intended recipient,related,,lowpan-095
+rfc8200,RFC8200-HL-1,3,Each forwarding node decrements the hop limit by 1,example,lowpan-095 lowpan-111 lowpan-flows-hop,lowpan-107
+rfc8200,RFC8200-HL-2,3,A forwarding node discards a packet whose hop limit was zero or reaches zero,unlinked,,
+rfc8200,RFC8200-HL-3,3,The destination should not discard a packet for a hop limit of zero,unlinked,,
+rfc8200,RFC8200-MTU-1,5,Every link has an MTU of at least 1280 octets,related,,lowpan-066 lowpan-068 lowpan-070 lowpan-088 lowpan-111
+rfc8200,RFC8200-MTU-2,5,A node accepts packets as large as the MTU of each attached link,related,,lowpan-068 lowpan-070 lowpan-088 lowpan-111
+rfc8200,RFC8200-MTU-3,5,"A node should discover the path MTU, or send no more than 1280 octets",unlinked,,
+rfc8200,RFC8200-MTU-4,5,A node accepts a fragmented packet that reassembles to 1500 octets,unlinked,,
+rfc8200,RFC8200-MTU-5,5,Fragmented packets above 1500 octets should not be sent without assurance,unlinked,,
+rfc8200,RFC8200-REASM-1,4.5,"A packet is reassembled only from fragments with the same source, destination, and identification",unlinked,,
+rfc8200,RFC8200-REASM-2,4.5,"Reassembly order, Fragment header removal and final payload length",unlinked,,
+rfc8200,RFC8200-REASM-3,4.5,Reassembly is abandoned after 60 seconds. Time Exceeded code 1 if the first fragment arrived,unlinked,,
+rfc8200,RFC8200-REASM-4,4.5,"A non-final fragment whose length is not a multiple of 8 is discarded, with Parameter Problem code 0",unlinked,,
+rfc8200,RFC8200-REASM-5,4.5,Overlapping fragments abandon the reassembly,unlinked,,
+rfc8200,RFC8200-REASM-6,4.5,A fragment with offset 0 and M = 0 is processed as a whole packet,unlinked,,
+rfc8200,RFC8200-REASM-7,4.5,A first fragment without the upper-layer header should be discarded with Parameter Problem code 3,unlinked,,
+rfc8200,RFC8200-REASM-8,4.5,"A fragment that would push the reassembled length past 65,535 is discarded, with Parameter Problem code 0",unlinked,,

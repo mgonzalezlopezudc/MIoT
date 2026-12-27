@@ -11,16 +11,53 @@ Unsubscribe prevents a second matching publication within the stated window.
 using namespace inet;
 using namespace inet::mqtt;
 using namespace inet::protocoltest;
+static auto change(int type, const char *key) {
+    return on("subscriber.app[0]").signal("packetSentToLower")
+        .filterEvent([type](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == type; })
+        .assertEvent([](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<MqttPacket>();
+            return p->getPacketIdentifier() != 0 && p->getFiltersArraySize() == 1 &&
+                   std::string(p->getFilters(0)) == "factory/+/temperature";
+        })
+        .capture(key, [](const PacketEvent& e) { return cValue((intval_t)e.packet->peekAtFront<MqttPacket>()->getPacketIdentifier()); }).within(1);
+}
+
+static auto accepted(int type, const char *key) {
+    return on("subscriber.app[0]").signal("packetReceivedFromLower")
+        .assertEvent([type, key](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<MqttPacket>();
+            return (type != UNSUBACK || simTime() < 2) &&
+                   p->getType() == type && p->getPacketIdentifier() == c.get(key).intValue() &&
+                   (type != SUBACK || (p->getResultsArraySize() == 1 && p->getResults(0) == 0));
+        }).within(1);
+}
+
 Define_ProtocolTestProgram()
 {
     return ProtocolTest("mqtt_routing")
-        .once(on("subscriber.app[0]").signal("packetReceivedFromLower")
-            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == SUBACK; }).within(1))
+        .meanwhile(exactlyTimes(1, on("subscriber.app[0]").signal("packetSentToUpper").within(3.5)))
+        .meanwhile(exactlyTimes(1, on("broker.app[0]").signal("packetSentToLower")
+            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == PUBLISH; }).within(3.5)))
+        .once(change(SUBSCRIBE, "subscribe"))
+        .once(accepted(SUBACK, "subscribe"))
+        .once(on("broker.app[0]").signal("packetSentToLower")
+            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == PUBLISH; })
+            .assertEvent([](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return std::string(p->getTopic()) == "factory/line1/temperature" && p->getPayloadArraySize() == 3 &&
+                       p->getPayload(0) == 0 && p->getPayload(1) == 255 && p->getPayload(2) == 65;
+            }).within(1))
         .once(on("subscriber.app[0]").signal("packetSentToUpper")
             .assertEvent([](const MatchContext& c) { return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0,255,65}); }).within(1))
-        .once(on("subscriber.app[0]").signal("packetReceivedFromLower")
-            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == UNSUBACK; }).within(1))
-        .never(on("subscriber.app[0]").signal("packetSentToUpper").within(1.5));
+        .once(change(UNSUBSCRIBE, "unsubscribe"))
+        .once(accepted(UNSUBACK, "unsubscribe"))
+        .meanwhile(never(on("subscriber.app[0]").signal("packetSentToUpper").within(1.5)))
+        .once(on("broker.app[0]").signal("packetReceivedFromLower")
+            .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType() == PUBLISH; })
+            .assertEvent([](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return std::string(p->getTopic()) == "factory/line1/temperature" && p->getPayloadArraySize() == 1 && p->getPayload(0) == 66;
+            }).within(1.5));
 }
 
 %activity:

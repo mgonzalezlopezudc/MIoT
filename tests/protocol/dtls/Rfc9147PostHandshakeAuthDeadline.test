@@ -9,13 +9,40 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static simtime_t start;
+static int dropped;
+dropped = 0;
 return establish("pha_deadline")
-    .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { auto c = findChunk<inet::tls::TlsCertificate>(p); return c && c->getRequestContextArraySize() != 0; }).drop())
-    .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.requestAuthentication(); app.sendMarker(45); }))
-    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
-    .unordered({on("host2.app[0].driver").signal("authenticationResult").filterValue(0).within(3), on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(3)})
+    .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) {
+        auto cert = findChunk<inet::tls::TlsCertificate>(p);
+        if (!cert || !cert->getRequestContextArraySize())
+            return false;
+        ++dropped;
+        return true;
+    }).drop())
+    .meanwhile(never(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return handshake(c, 11);
+    }).within(2.2)))
+    .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        start = simTime();
+        app.requestAuthentication();
+        app.sendMarker(45);
+    }))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 13); }).within(0.1))
+    .once(on("host1.app[0].driver").signal("packetSentToUpper").within(0.1))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.receivedMarkers == std::vector<int>{45}, "ordinary data during authentication");
+    }))
+    .unordered({
+        on("host2.app[0].driver").signal("authenticationResult").filterValue(0)
+            .assertEvent([](const MatchContext& c) { return dropped > 0 && c.event.time == start + SimTime(2); }).within(2.1),
+        on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR)
+            .assertEvent([](const MatchContext& c) { return c.event.time == start + SimTime(2); }).within(2.1)
+    })
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.authenticationAdmissions == std::vector<bool>{true} && app.authenticationResults == std::vector<bool>{false} && app.errorCount == 1, "one negative result and one handle invalidation");
+        require(app.authenticationAdmissions == std::vector<bool>{true} && app.authenticationResults == std::vector<bool>{false},
+                "one accepted request and one negative result");
+        require(app.errorCount == 1 && app.lastError == "DTLS post-handshake exchange timeout", "authentication timeout");
     }));
 }
 %activity:
@@ -39,6 +66,7 @@ seed-set = 0
 *.host*.app[*].dtls.protectInDelay = 3ms
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host*.app[*].dtls.versions = "1.3"
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
 

@@ -1,5 +1,5 @@
 %description:
-An altered fresh-numbered duplicate cannot change a processed CID update.
+Use the immediate CID for an application record, then reject a conflicting duplicate.
 %includes:
 #include "DtlsTestUtils.h"
 %global:
@@ -8,6 +8,9 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static uint16_t number, message;
+static std::vector<uint8_t> cid;
+cid.clear();
 return establish("rfc9147_cid_conflict")
     .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHandshake(p, 10); }).nth(1).duplicate(0.05))
     .meanwhile(tap("tap").from("host2").copiesOnly().filterPacket([](const Packet *p) { return packetHandshake(p, 10); }).nth(1).mutate([](Packet *p) {
@@ -15,8 +18,59 @@ return establish("rfc9147_cid_conflict")
         mutateNestedHeader<inet::dtls::DtlsNewConnectionId>(p, [](auto& body) { body.setUsage(1); });
     }))
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.provideCids(1, true); }))
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 47; }).within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount == 1 && app.receivedMarkers.empty(), "malformed update fails exactly once without data delivery"); }));
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 10); })
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            auto body = findChunk<inet::dtls::DtlsNewConnectionId>(c.event.packet);
+            if (!h || h->getEpochBits() != 3 || !body || body->getUsage() != 0 ||
+                    body->getConnectionIdsArraySize() != 9 || body->getConnectionIds(0) != 8)
+                return false;
+            number = h->getSequenceNumber();
+            message = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence();
+            for (size_t i = 1; i < 9; ++i)
+                cid.push_back(body->getConnectionIds(i));
+            return true;
+        }).within(0.1))
+    .once(on("host1.app[0].dtls").signal("connectionIdChanged").within(0.01))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.errorCount == 0, "accepted immediate update");
+        app.sendMarker(61);
+    }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent(applicationRecord)
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            if (!h || h->getConnectionIdArraySize() != cid.size())
+                return false;
+            for (size_t i = 0; i < cid.size(); ++i)
+                if (h->getConnectionId(i) != cid[i])
+                    return false;
+            return true;
+        }).within(0.02))
+    .once(on("host2.app[0].driver").signal("packetSentToUpper").within(0.01))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.cidResults == std::vector<bool>{true} && app.receivedMarkers == std::vector<int>{61}, "delivery on updated CID");
+    }))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 10); })
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            auto body = findChunk<inet::dtls::DtlsNewConnectionId>(c.event.packet);
+            if (!h || h->getEpochBits() != 3 || h->getSequenceNumber() != number + 20 ||
+                    findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence() != message ||
+                    !body || body->getUsage() != 1 || body->getConnectionIdsArraySize() != 9 || body->getConnectionIds(0) != 8)
+                return false;
+            for (size_t i = 0; i < cid.size(); ++i)
+                if (body->getConnectionIds(i + 1) != cid[i])
+                    return false;
+            return true;
+        }).within(0.1))
+    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+        return alert && alert->getLevel() == 2 && alert->getDescription() == 47;
+    }).within(0.1))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.errorCount == 1 && app.receivedMarkers.empty() && app.lastError == "conflicting DTLS connection ID duplicate",
+                "conflicting duplicate rejected");
+    }));
 }
 %activity:
 EV << "CID malformed input compiled\n";
@@ -35,6 +89,7 @@ seed-set = 0
 *.host*.app[*].dtls.connectionIdEnabled = true
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host*.app[*].dtls.versions = "1.3"
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
 %contains: stdout

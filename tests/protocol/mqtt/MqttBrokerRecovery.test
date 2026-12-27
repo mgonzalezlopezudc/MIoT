@@ -1,7 +1,7 @@
 %description:
 A production broker retries QoS 1 PUBLISH and QoS 2 PUBREL on reconnect using
 the original recipient identifiers. The scripted persistent subscriber checks
-the resumed phase; production publishers supply the two original publications.
+the resumed phase; a production publisher supplies the two original publications.
 
 %includes:
 #include "ProtocolTest.h"
@@ -15,38 +15,95 @@ using namespace inet;
 using namespace inet::mqtt;
 using namespace inet::mqtttest;
 using namespace inet::protocoltest;
-struct ReceiverState { int connection=0; int qos1=0; int qos2=0; };
-static void acknowledge(MqttScriptedPeer& peer,TcpSocket& socket,int type,int id) {
-    auto p=makeShared<MqttPacket>(); p->setType(type); p->setPacketIdentifier(id); peer.sendMqtt(socket,p);
+struct ReceiverState {
+    enum Phase { FIRST, SUBSCRIBING, QOS1, RESUME1, RETRY1, QOS2, RELEASE, RESUME2, RETRY2, DONE };
+    Phase phase = FIRST;
+    int identifier = 0;
+};
+
+static void acknowledge(MqttScriptedPeer& peer, TcpSocket& socket, int type, int id) {
+    auto packet = makeShared<MqttPacket>();
+    packet->setType(type);
+    packet->setPacketIdentifier(id);
+    peer.sendMqtt(socket, packet);
 }
+
 Define_ProtocolTestProgram()
 {
-    auto state=std::make_shared<ReceiverState>();
+    auto state = std::make_shared<ReceiverState>();
     ProtocolTest test("mqtt_broker_recovery");
-    test.act(action().at(0.1).run<MqttScriptedPeer>("subscriber.app[0]",[state](auto& app) {
-        app.responder=[state](auto& peer,auto& socket,const auto& p) {
-            if (p->getType()==CONNACK) {
-                state->connection++;
-                ASSERT(p->getSessionPresent()==(state->connection>1));
-                if (state->connection==1) {
-                    auto s=makeShared<MqttPacket>(); s->setType(SUBSCRIBE); s->setPacketIdentifier(1);
-                    s->setFiltersArraySize(1); s->setFilters(0,"factory/#"); s->setResultsArraySize(1); s->setResults(0,2); peer.sendMqtt(socket,s);
-                }
+    test.act(action().at(0.1).run<MqttScriptedPeer>("subscriber.app[0]", [state](auto& app) {
+        app.responder = [state](auto& peer, auto& socket, const auto& p) {
+            using S = ReceiverState;
+            auto id = p->getPacketIdentifier();
+            auto publication = [&](int qos, bool duplicate, int payload) {
+                return p->getType() == PUBLISH && id != 0 && p->getQos() == qos &&
+                       p->getDuplicate() == duplicate && std::string(p->getTopic()) == "factory/value" &&
+                       p->getPayloadArraySize() == 1 && p->getPayload(0) == payload;
+            };
+            switch (state->phase) {
+                case S::FIRST:
+                case S::RESUME1:
+                case S::RESUME2:
+                    if (p->getType() != CONNACK || p->getReturnCode() != 0 ||
+                            p->getSessionPresent() != (state->phase != S::FIRST))
+                        throw cRuntimeError("Expected accepted CONNACK with matching Session Present");
+                    if (state->phase == S::FIRST) {
+                        auto s = makeShared<MqttPacket>();
+                        s->setType(SUBSCRIBE);
+                        s->setPacketIdentifier(1);
+                        s->setFiltersArraySize(1);
+                        s->setFilters(0, "factory/#");
+                        s->setResultsArraySize(1);
+                        s->setResults(0, 2);
+                        state->phase = S::SUBSCRIBING;
+                        peer.sendMqtt(socket, s);
+                    }
+                    else
+                        state->phase = state->phase == S::RESUME1 ? S::RETRY1 : S::RETRY2;
+                    return;
+                case S::SUBSCRIBING:
+                    if (p->getType() != SUBACK || id != 1 || p->getResultsArraySize() != 1 || p->getResults(0) != 2)
+                        throw cRuntimeError("Expected subscription at QoS 2");
+                    state->phase = S::QOS1;
+                    return;
+                case S::QOS1:
+                    if (!publication(1, false, 65))
+                        throw cRuntimeError("Expected initial QoS 1 PUBLISH");
+                    state->identifier = id;
+                    state->phase = S::RESUME1;
+                    socket.close(); // Drop the connection before PUBACK.
+                    return;
+                case S::RETRY1:
+                    if (!publication(1, true, 65) || id != state->identifier)
+                        throw cRuntimeError("Expected QoS 1 retry with DUP and original identifier");
+                    state->phase = S::QOS2;
+                    acknowledge(peer, socket, PUBACK, id);
+                    return;
+                case S::QOS2:
+                    if (!publication(2, false, 66))
+                        throw cRuntimeError("Expected initial QoS 2 PUBLISH");
+                    state->identifier = id;
+                    state->phase = S::RELEASE;
+                    acknowledge(peer, socket, PUBREC, id);
+                    return;
+                case S::RELEASE:
+                case S::RETRY2:
+                    if (p->getType() != PUBREL || id != state->identifier || MqttPacketSerializer::encode(*p).at(0) != 0x62)
+                        throw cRuntimeError("Expected PUBREL with original QoS 2 identifier");
+                    if (state->phase == S::RELEASE) {
+                        state->phase = S::RESUME2;
+                        socket.close(); // Drop the connection before PUBCOMP.
+                    }
+                    else {
+                        state->phase = S::DONE;
+                        acknowledge(peer, socket, PUBCOMP, id);
+                        peer.emit(peer.registerSignal("scenarioComplete"), 1L);
+                    }
+                    return;
+                case S::DONE:
+                    throw cRuntimeError("Unexpected packet after broker recovery");
             }
-            else if (p->getType()==SUBACK) {}
-            else if (p->getType()==PUBLISH && p->getQos()==1) {
-                if (state->connection==1) { ASSERT(!p->getDuplicate()); state->qos1=p->getPacketIdentifier(); socket.close(); }
-                else { ASSERT(state->connection==2 && p->getDuplicate() && p->getPacketIdentifier()==state->qos1); acknowledge(peer,socket,PUBACK,state->qos1); }
-            }
-            else if (p->getType()==PUBLISH && p->getQos()==2) {
-                ASSERT(state->connection==2 && !p->getDuplicate()); state->qos2=p->getPacketIdentifier(); acknowledge(peer,socket,PUBREC,state->qos2);
-            }
-            else if (p->getType()==PUBREL) {
-                ASSERT(p->getPacketIdentifier()==state->qos2 && MqttPacketSerializer::encode(*p)[0]==0x62);
-                if (state->connection==2) socket.close();
-                else { ASSERT(state->connection==3); acknowledge(peer,socket,PUBCOMP,state->qos2); peer.emit(peer.registerSignal("scenarioComplete"),1L); }
-            }
-            else throw cRuntimeError("Unexpected packet in broker recovery script");
         };
         app.socket().connect(app.addressOf("broker"),1883);
     }));

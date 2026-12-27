@@ -1,8 +1,9 @@
 %description:
-One dual-version server stores both versions.
-A genuine legacy resume offer carrying its modern ticket must fall back to certificates.
+Two clients connect to one dual-version server. Substitute the other
+version's ticket on retry and check the offer and certificate fallback.
 %includes:
-#include "DtlsTestUtils.h"
+#include "DtlsHelloChecks.h"
+#include "DtlsTicketChecks.h"
 #include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
 %global:
 using namespace inet;
@@ -10,19 +11,42 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static std::vector<uint8_t> otherTicket;
+static DtlsHelloChecks::Bytes legacy, modern;
+legacy.clear();
 return ProtocolTest("resumption_cross_modernticket12")
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return findChunk<inet::tls::TlsNewSessionTicket>(c.event.packet)!=nullptr; })
-        .assertEvent([](const MatchContext& c) {
-            auto ticket = findChunk<inet::tls::TlsNewSessionTicket>(c.event.packet);
-            for (size_t i = 0; i < ticket->getTicketArraySize(); ++i) otherTicket.push_back(ticket->getTicket(i));
-            return otherTicket.size() == 16;
-        }).within(1))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.closePeer(); }))
+    .unordered({
+        on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); })
+            .assertEvent([](const MatchContext& c) {
+                auto ticket = findChunk<inet::dtls::Dtls12NewSessionTicket>(c.event.packet);
+                if (!ticket || ticket->getTicketArraySize() != 16)
+                    return false;
+                for (size_t i = 0; i < 16; ++i)
+                    legacy.push_back(ticket->getTicket(i));
+                return true;
+            }).within(1),
+        on("host1.app[1].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); })
+            .assertEvent([](const MatchContext& c) {
+                modern = DtlsTicketChecks::issued(c.event.packet);
+                return true;
+            }).within(1)
+    })
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.establishedCount == 1 && !app.isResumed() && legacy != modern, "distinct tickets before reconnection");
+        app.closePeer();
+    }))
     .act(action().after(2.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
     .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return findChunk<inet::dtls::DtlsClientHello>(p) != nullptr; }).mutate([](Packet *p) {
-        editClientHello(p, [](auto& hello) { editHelloExtension(hello,35,otherTicket); });
+        editClientHello(p, [](auto& hello) {
+            require(DtlsHelloChecks::extension(hello, 35) == legacy, "expected the client's legacy ticket");
+            editHelloExtension(hello, 35, modern);
+        });
     }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            return h && DtlsHelloChecks::extension(*h, 35) == modern;
+        }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); }).within(1))
     .unordered({on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3),on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount == 2 && !app.isResumed(), "the same issuer cannot resume a session from another version");
@@ -30,7 +54,7 @@ return ProtocolTest("resumption_cross_modernticket12")
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount==3 && !app.isResumed() && app.receivedMarkers == std::vector<int>{44}, "second issuer retains its own full authentication and delivery");
+        require(app.establishedCount==3 && !app.isResumed() && app.receivedMarkers == std::vector<int>{44}, "dual-version server reports full setup and delivers marker 44");
     }));
 }
 %activity:
