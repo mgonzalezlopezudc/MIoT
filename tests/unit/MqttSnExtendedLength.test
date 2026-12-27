@@ -1,0 +1,65 @@
+%description:
+MQTT-SN v1.2 sections 5.2.1 and 5.4.9. The length includes the entire
+header. A three-octet length can describe a short message too. The maximum
+is a codec boundary, independent of the packet size a network can carry.
+
+%includes:
+#include "miot/applications/mqttsn/MqttSnPacketSerializer.h"
+
+%activity:
+using namespace inet::mqttsn;
+using Codec = MqttSnPacketSerializer;
+using Bytes = std::vector<uint8_t>;
+auto reject = [](const Bytes& data) {
+    try {
+        Codec::decode(data);
+    }
+    catch (const omnetpp::cRuntimeError&) {
+        return;
+    }
+    throw omnetpp::cRuntimeError("Mismatched or truncated MQTT-SN Length accepted");
+};
+for (auto wire : std::vector<Bytes>{{1,0,5,9}, {1,0,255,9}, {1,1,0,9},
+        {1,1,1,9}, {1,0xff,0xfe,9}, {1,0xff,0xff,9}}) {
+    const size_t total = 256 * wire[1] + wire[2];
+    MqttSnPacket original;
+    original.setType(WILLMSG);
+    original.setExtendedLength(true);
+    original.setPayloadArraySize(total - 4);
+    for (size_t i = 0; i < total - 4; ++i) {
+        const uint8_t octet = (i ^ (i >> 8)) & 255;
+        wire.push_back(octet);
+        original.setPayload(i, octet);
+    }
+    if (Codec::encode(original) != wire)
+        throw omnetpp::cRuntimeError("Incorrect extended MQTT-SN encoding");
+    auto decoded = Codec::decode(wire);
+    if (!decoded || !decoded->getExtendedLength() || decoded->getType() != 9 ||
+            decoded->getPayloadArraySize() != total - 4)
+        throw omnetpp::cRuntimeError("Incorrect extended MQTT-SN fields");
+    for (size_t i = 0; i < total - 4; ++i)
+        if (decoded->getPayload(i) != wire[i+4])
+            throw omnetpp::cRuntimeError("Incorrect WILLMSG payload");
+    wire.push_back(42);
+    reject(wire);
+    wire.resize(total - 1);
+    reject(wire);
+}
+reject({1});
+reject({1,255});
+MqttSnPacket overflow;
+overflow.setType(WILLMSG);
+overflow.setExtendedLength(true);
+overflow.setPayloadArraySize(65532);
+bool refused = false;
+try {
+    Codec::encode(overflow);
+}
+catch (const omnetpp::cRuntimeError&) {
+    refused = true;
+}
+if (!refused)
+    throw omnetpp::cRuntimeError("Encoded 65536 octets as a single MQTT-SN message");
+EV << "Extended lengths checked\n";
+%contains: stdout
+Extended lengths checked

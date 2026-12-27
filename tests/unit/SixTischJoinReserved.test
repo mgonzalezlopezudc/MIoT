@@ -1,0 +1,46 @@
+%description:
+RFC 9032 section 2. Compare all eight reserved-bit patterns with the
+same Join Information fields. The sender follows the recommendation to
+clear reserved bits. The receiver must ignore those bits.
+%includes:
+#include "miot/linklayer/sixtisch/JoinInformation.h"
+%activity:
+using namespace inet;
+using namespace inet::sixtisch;
+for (bool router : {false,true}) {
+    for (bool proxyId : {false,true}) {
+        for (size_t size = 0; size <= 16; ++size) {
+            JoinInformation info;
+            info.router = router;
+            info.priority = 0x56;
+            info.rankPriority = 0x789;
+            info.panPriority = 0xab;
+            if (proxyId) info.interfaceId = 0x0123456789abcdefULL;
+            info.network = std::string("abcdefghijklmnop", size);
+            std::vector<uint8_t> expected{2, uint8_t(5 + (router ? 128 : 0) + (proxyId ? 64 : 0)), 0x67, 0x89, 0xab};
+            if (proxyId)
+                expected.insert(expected.end(), {1,0x23,0x45,0x67,0x89,0xab,0xcd,0xef});
+            expected.insert(expected.end(), info.network.begin(), info.network.end());
+            auto payload = info.encode();
+            if (payload.group != 5 || payload.content != expected)
+                throw cRuntimeError("Wrong Join Information layout or reserved bits");
+            for (int bits = 0; bits < 8; ++bits) {
+                payload.content[1] = expected[1] | (bits << 3);
+                auto parsed = JoinInformation::decode(payload);
+                if (!parsed || parsed->router != router || parsed->priority != 0x56 ||
+                        parsed->rankPriority != 0x789 || parsed->panPriority != 0xab ||
+                        parsed->interfaceId != info.interfaceId || parsed->network != info.network)
+                    throw cRuntimeError("Join Information changed with reserved bits %d", bits);
+            }
+            if (size == 16) {
+                payload.content = expected;
+                payload.content.push_back('q');
+                if (JoinInformation::decode(payload))
+                    throw cRuntimeError("Decoded 17-octet network ID");
+            }
+        }
+    }
+}
+EV << "Join Information checked\n";
+%contains: stdout
+Join Information checked

@@ -1,0 +1,69 @@
+%description:
+RFC 7252 sections 3 and 3.1. Cross the Option Delta and Option Length
+boundaries independently. These synthetic options exercise wire framing
+only. A resource need not accept their numbers or contents.
+%includes:
+#include "miot/applications/coap/CoapHeaderSerializer.h"
+%activity:
+using namespace inet;
+using namespace inet::coap;
+using Bytes = std::vector<uint8_t>;
+struct Field { uint16_t value; int nibble; Bytes suffix; };
+const std::vector<Field> fields{
+    {0,0,{}}, {12,12,{}}, {13,13,{0}}, {268,13,{255}}, {269,14,{0,0}}, {527,14,{1,2}}};
+const Bytes start{0x40,2,0xbe,0xef,0xb1,'a'}; // Uri-Path option 11
+auto reject = [](const Bytes& bytes) {
+    Ptr<CoapHeader> header;
+    Bytes payload;
+    if (parseCoapDatagramBytes(bytes, header, payload))
+        throw cRuntimeError("CoAP decoder accepted invalid framing");
+};
+for (const auto& delta : fields) {
+    for (const auto& length : fields) {
+        Bytes expected = start;
+        expected.push_back((delta.nibble << 4) | length.nibble);
+        expected.insert(expected.end(), delta.suffix.begin(), delta.suffix.end());
+        expected.insert(expected.end(), length.suffix.begin(), length.suffix.end());
+        Bytes value(length.value, 0xff); // not a payload marker inside the option
+        expected.insert(expected.end(), value.begin(), value.end());
+        const uint16_t number = 11 + delta.value;
+        auto outgoing = makeShared<CoapHeader>();
+        outgoing->setMessageType(COAP_TYPE_CON);
+        outgoing->setCode(COAP_CODE_POST);
+        outgoing->setMessageId(0xbeef);
+        addCoapOptionString(outgoing, 11, "a");
+        addCoapOption(outgoing, number, value);
+        finalizeCoapHeader(outgoing, false);
+        MemoryOutputStream stream;
+        Chunk::serialize(stream, outgoing);
+        if (stream.getData() != expected)
+            throw cRuntimeError("Incorrect CoAP extensions for %d/%d", delta.value, length.value);
+        Ptr<CoapHeader> incoming;
+        Bytes payload;
+        if (!parseCoapDatagramBytes(expected, incoming, payload) || !payload.empty() ||
+                incoming->getOptionsArraySize() != 2 || incoming->getOptions(0).getNumber() != 11 ||
+                incoming->getOptions(1).getNumber() != number ||
+                incoming->getOptions(1).getValueArraySize() != length.value)
+            throw cRuntimeError("Incorrect decoded option for %d/%d", delta.value, length.value);
+        for (size_t i = 0; i < length.value; ++i)
+            if (incoming->getOptions(1).getValue(i) != 0xff)
+                throw cRuntimeError("Incorrect CoAP option value");
+        if (!value.empty()) {
+            expected.pop_back();
+            reject(expected);
+        }
+    }
+}
+for (int octet = 0; octet < 256; ++octet) {
+    if ((octet & 15) != 15 && (octet >> 4) != 15) continue;
+    auto bytes = start;
+    bytes.push_back(octet);
+    if (octet != 255) {
+        // Zero extensions and enough bytes for a two-octet length of 269.
+        bytes.resize(bytes.size() + 271, 0);
+    }
+    reject(bytes); // FF alone would leave the payload marker with no payload
+}
+EV << "Option boundaries checked\n";
+%contains: stdout
+Option boundaries checked

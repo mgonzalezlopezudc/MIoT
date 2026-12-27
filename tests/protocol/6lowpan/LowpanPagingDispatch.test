@@ -2,7 +2,10 @@
 Independent actual-radio page/ESC endpoint vectors, paged FRAG1 accounting and
 opaque FRAGN data; the same unknown EET crosses real A-B-C then drops at final.
 
-%extraargs: -r 0..2
+Case 3 compares first-octet NALP with the same values in an IPv6 payload
+(RFC 4944 section 5.1 and RFC 8025 section 4).
+
+%extraargs: -r 0..3
 
 %file: PagingCheck.cc
 #include "inet/common/InitStages.h"
@@ -50,6 +53,17 @@ class PagingCheck : public cSimpleModule, public cListener
         auto wire=pages;wire.insert(wire.end(),body.begin(),body.end());add(wire,expected,drop);
     }
     int index(cComponent *source) {for(int i=0;i<3;i++)for(auto at=dynamic_cast<cModule *>(source);at;at=at->getParentModule())if(at==nic[i])return i;throw cRuntimeError("Unknown source");}
+    void nalpCases() {
+        for (int value = 0; value < 64; ++value) {
+            // The very same uncompressed packet must arrive intact without
+            // the extra leading octet, including the matching payload byte.
+            auto expected = ip();
+            expected[40] = value;
+            auto plain = uncompressed(expected);
+            prefix({uint8_t(value)}, plain, {}, LOWPAN_UNSUPPORTED_DISPATCH);
+            add(plain, expected);
+        }
+    }
     void endpointCases() {
         auto expected=ip();expected[40]=0x40;expected[41]=0xf0;expected[42]=0xf1;expected[43]=0xaa;
         std::vector<uint8_t> body{0x7a,0x33,59,0x40,0xf0,0xf1,0xaa};
@@ -114,9 +128,9 @@ class PagingCheck : public cSimpleModule, public cListener
             nic[i]->getSubmodule("radio")->subscribe("transmissionStarted",this);
             nic[i]->getSubmodule("mac")->subscribe("packetSentToUpper",this);
         }
-        if(scenario==0)endpointCases();else if(scenario==1)fragmentCases();else transitCases();
+        if(scenario==0)endpointCases();else if(scenario==1)fragmentCases();else if(scenario==2)transitCases();else nalpCases();
         for(int i=0;i<int(inputs.size());i++)scheduleAt(SimTime(.1+.03*i),new cMessage("input",i));
-        scheduleAt(SimTime(2),new cMessage("finish",-1));
+        scheduleAt(SimTime(scenario == 3 ? 5 : 2),new cMessage("finish",-1));
     }
     void handleMessage(cMessage *message) override {
         if(message->isSelfMessage()){
@@ -159,6 +173,11 @@ class PagingCheck : public cSimpleModule, public cListener
     void finish() override {
         int positives=0,negatives=0;for(const auto& input:inputs){positives+=!input.expected.empty();negatives+=input.drop>=0;}
         ASSERT(directAC==0 && int(dropped.size())==negatives);
+        if (scenario == 3) {
+            ASSERT(delivered[0] == 0 && delivered[1] == 64 && delivered[2] == 0);
+            ASSERT(received.size() == 64 && dropped.size() == 64 && dropNodes[1] == 64);
+            ASSERT(forwarded == 0 && fragments == 0);
+        }
         if(scenario==0)ASSERT(delivered[1]==positives && delivered[2]==0 && int(received.size())==positives && fragments==0 && forwarded==0);
         if(scenario==1)ASSERT(delivered[1]==4 && delivered[2]==0 && reassembled==4 && expirations==2 && forwarded==0);
         if(scenario==2)ASSERT(forwarded==4 && radioForwarded==4 && delivered[1]==1 && delivered[2]==1 && dropNodes[1]==3 && dropNodes[2]==3);
@@ -198,9 +217,9 @@ network PagingNetwork {
 %inifile: omnetpp.ini
 [General]
 network=PagingNetwork
-sim-time-limit=3s
+sim-time-limit=6s
 seed-set=0
-*.check.scenario=${case=0..2}
+*.check.scenario=${case=0..3}
 **.scalar-recording=false
 **.vector-recording=false
 **.nic.lowpan.meshUnder=true

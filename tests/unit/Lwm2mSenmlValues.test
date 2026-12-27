@@ -1,0 +1,52 @@
+%description:
+OMA LwM2M Core 1.2.2 section 7.5.7 and RFC 8428 section 6.
+Use full paths for four synthetic resources. The particular definite
+array, member order and integer widths are local encoding choices.
+%includes:
+#include "miot/applications/lwm2m/LwM2mEndpoint.h"
+%activity:
+using namespace inet::lwm2m;
+const Records expected{
+    {"/9/0/1", {Resource::INTEGER, "256"}},
+    {"/9/0/2", {Resource::STRING, "AB"}},
+    {"/9/0/3", {Resource::BOOLEAN, "1"}},
+    {"/9/0/4", {Resource::BINARY, std::string("\x00\xff", 2)}}};
+const Bytes wire{
+    0x84,
+    0xa2,0,0x66,'/','9','/','0','/','1',2,0x19,1,0,
+    0xa2,0,0x66,'/','9','/','0','/','2',3,0x62,'A','B',
+    0xa2,0,0x66,'/','9','/','0','/','3',4,0xf5,
+    0xa2,0,0x66,'/','9','/','0','/','4',8,0x42,0,0xff};
+auto accept = [&expected](const Bytes& data) {
+    Records result;
+    if (!decodeSenml(data, result) || result.size() != expected.size())
+        throw omnetpp::cRuntimeError("Expected four SenML records");
+    for (const auto& [path, resource] : expected)
+        if (!result.count(path) || result.at(path).type != resource.type ||
+                result.at(path).value != resource.value)
+            throw omnetpp::cRuntimeError("Incorrect SenML value for %s", path.c_str());
+};
+if (encodeSenml(expected) != wire)
+    throw omnetpp::cRuntimeError("Unexpected SenML encoding");
+accept(wire);
+auto reversed = wire;
+std::rotate(reversed.begin()+2, reversed.begin()+10, reversed.begin()+14);
+accept(reversed); // Integer value precedes its name.
+auto reject = [](const Bytes& bytes) {
+    Records records;
+    if (decodeSenml(bytes, records))
+        throw omnetpp::cRuntimeError("Invalid SenML pack accepted");
+};
+for (size_t end = 0; end < wire.size(); ++end)
+    reject(Bytes(wire.begin(), wire.begin()+end));
+auto badText = wire;
+badText.at(24) = 0x42; // byte string for label 3
+reject(badText);
+auto badData = wire;
+badData.at(badData.size()-3) = 0x62; // text string for label 8
+badData.back() = 'B';
+badData.at(badData.size()-2) = 'A';
+reject(badData);
+EV << "SenML field checks passed\n";
+%contains: stdout
+SenML field checks passed

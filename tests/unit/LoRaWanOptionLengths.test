@@ -1,0 +1,55 @@
+%description:
+LoRaWAN TS001-1.0.4 sections 4.3.1.6 and 4.3.2. Check both directions,
+all encodable option lengths and the application port boundaries.
+The command bytes serve as framing inputs. No command processing,
+encryption or authentication is tested.
+
+%includes:
+#include "miot/linklayer/lorawan/LoRaWan.h"
+%activity:
+using namespace inet::lorawan;
+auto reject = [](const Frame& frame) {
+    try {
+        frame.encode({}, 5);
+    }
+    catch (const omnetpp::cRuntimeError&) {
+        return;
+    }
+    throw omnetpp::cRuntimeError("Invalid FOpts or FPort combination encoded");
+};
+for (bool down : {false,true}) {
+    Frame frame;
+    frame.down = down;
+    frame.counter = 0x1234;
+    frame.address = 0x01234567;
+    frame.ack = true;
+    const uint8_t command = down ? 6 : 2;
+    for (int count = 0; count <= 15; ++count) {
+        frame.options.assign(count, command);
+        for (int port : {-1, 0, 1, 223}) {
+            frame.port = port;
+            frame.payload = port < 0 ? Bytes{} : port == 0 ? Bytes{command} : Bytes{0,255};
+            if (port == 0 && count != 0) {
+                reject(frame);
+                continue;
+            }
+            Bytes prefix{uint8_t(down ? 0x60 : 0x40),0x67,0x45,0x23,0x01,uint8_t(0x20 + count),0x34,0x12};
+            prefix.insert(prefix.end(), count, command);
+            if (port >= 0)
+                prefix.push_back(port);
+            const auto wire = frame.encode({}, 5);
+            if (wire.size() != prefix.size() + frame.payload.size() + 4 ||
+                    !std::equal(prefix.begin(), prefix.end(), wire.begin()))
+                throw omnetpp::cRuntimeError("Incorrect option length or port position");
+            auto parsed = Frame::decode(wire, {}, 5, down, 0x1234);
+            if (!parsed || parsed->options != frame.options || parsed->port != port ||
+                    parsed->payload != frame.payload || !parsed->ack)
+                throw omnetpp::cRuntimeError("Options or port changed on decode");
+        }
+    }
+    frame.options.assign(16, command);
+    reject(frame); // Otherwise valid application frame on port 223
+}
+EV << "Option length and port cases checked\n";
+%contains: stdout
+Option length and port cases checked

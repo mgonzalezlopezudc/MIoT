@@ -1,5 +1,8 @@
 # MIoT test status
 
+[Review 45](reports/black-box/45/README.md) adds boundary tests across ten
+fixtures. The register now has 604 decisions, 580 with at least one direct example.
+
 [Review 44](reports/black-box/44/README.md) records the final 19 corrections.
 The [resolution table](reports/black-box/44/resolution.csv) links all 165
 findings from qualification 36 to their follow-up reviews.
@@ -228,16 +231,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **662**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
+Files with a [per-file review](quality/reviews.csv) · **671**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 277 | 611 |
+| Supported | 286 | 625 |
 | Regression | 550 | 711 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **912** | **1322** |
+| **Total** | **921** | **1336** |
 
 ## Open claims
 
@@ -291,7 +294,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer/tools`](#testsserializertools) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 72 | 40 | 26 | 6 | 0 | 0 |
+| [`tests/unit`](#testsunit) | 81 | 49 | 26 | 6 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 | [`tests/validation/lorawan`](#testsvalidationlorawan) | 1 | 1 | 0 | 0 | 0 | 0 |
 
@@ -641,7 +644,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanNdWireValidation.test](protocol/6lowpan/LowpanNdWireValidation.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The receiver discards the 31-octet Code 0 DAR, the one-octet DAC input and the Neighbor Solicitation containing a zero-length option. |
 | [LowpanNeighborRegistration.test](protocol/6lowpan/LowpanNeighborRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the one-slot native router fixture, the tested ownership conflicts and full-table request return statuses 1 and 2, respectively, to the EUI-64-derived IPv6 link-local and native destinations. A zero-lifetime request for the registered address receives a success reply and removes its binding. The other one-minute binding stops resolving at expiry. |
 | [LowpanPacedFragmentation.test](protocol/6lowpan/LowpanPacedFragmentation.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Source pacing delays continuation after reported completion and bounds retained datagram admission. |
-| [LowpanPagingDispatch.test](protocol/6lowpan/LowpanPagingDispatch.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The tested Page 1 LOWPAN_IPHC vectors deliver the expected IPv6 bytes. For the tested unknown ESC extension type, a mesh relay forwards the extension bytes and the final recipient drops the packet. |
+| [LowpanPagingDispatch.test](protocol/6lowpan/LowpanPagingDispatch.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The tested Page 1 LOWPAN_IPHC vectors deliver the expected IPv6 bytes. For the tested unknown ESC extension type, a mesh relay forwards the extension bytes and the final recipient drops the packet. |
 | [LowpanPinnedSourceValidity.test](protocol/6lowpan/LowpanPinnedSourceValidity.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Pinned IPv6 and native addressing cannot bypass registration. |
 | [LowpanRecoveryExchange.test](protocol/6lowpan/LowpanRecoveryExchange.test) | gpt-6.2-sol | Supported | 8 | 0 | 0 | In the two-hop recovery fixture the relay forwards sequence zero first, swaps the datagram tag and uses its outgoing tag consistently. The gap permits the preceding fragment to reach the second-hop receiver. |
 | [LowpanRegistrarValidity.test](protocol/6lowpan/LowpanRegistrarValidity.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Local target validity and maximum lifetime constrain registrar replies. |
@@ -1348,10 +1351,13 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [BleChannelMap.test](unit/BleChannelMap.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The LE channel centers match the physical index table and CSA #1 retains the unmapped sequence across a change of map. |
 | [BlePacket.test](unit/BlePacket.test) | gpt-6.1-terra | Mixed | 2 | 3 | 0 | An LE 1M advertising packet has a one-octet preamble followed by the advertising Access Address and the supplied PDU fields. |
 | [BlePeerPackets.test](unit/BlePeerPackets.test) | gpt-6.1-terra | Mixed | 10 | 3 | 0 | A modeled legacy SCAN_REQ represents random scanner and advertiser addresses in scanner-first order. |
+| [BleTwoChannelSelection.test](unit/BleTwoChannelSelection.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For a fixed two-channel map CSA #1 keeps used indices and remaps unused indices by parity in increasing channel order. |
+| [CoapOptionBoundaries.test](unit/CoapOptionBoundaries.test) | gpt-6.1-terra | Supported | 2 | 0 | 0 | Option Delta is relative to the preceding number. Both delta and length change representation at 13 and 269. |
 | [Dtls12CidSerializer_1.test](unit/Dtls12CidSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested CID sizes, serialization places the 48-bit sequence number before the CID and the CID before the length; parsing recovers the sequence number, CID size and length. |
 | [Dtls12HandshakeSerializer_1.test](unit/Dtls12HandshakeSerializer_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In PSK ClientKeyExchange, an empty identity vector is encoded as 00 00. The body 00 01 is truncated because its length declares one identity byte. |
 | [Dtls12RecordSerializer_1.test](unit/Dtls12RecordSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy record and nonce encodings preserve wide fields. |
 | [Dtls12SessionStore_1.test](unit/Dtls12SessionStore_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Legacy session IDs and tickets remain scoped by version and role. |
+| [DtlsAckVector.test](unit/DtlsAckVector.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | An ACK vector uses a two-octet byte length and complete pairs of 64-bit epoch and sequence number fields. |
 | [DtlsConnectionIdUpdateSerializer_1.test](unit/DtlsConnectionIdUpdateSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The tested NewConnectionId and RequestConnectionId bodies use the RFC 9147 Section 9 vector and field framing. |
 | [DtlsHandshakeFlight_1.test](unit/DtlsHandshakeFlight_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the flight unit, an ACK can cover previously handed-off handshake bytes after the sender divides the range into smaller fragments. |
 | [DtlsHandshakeReassembly_1.test](unit/DtlsHandshakeReassembly_1.test) | Baseline | Regression | 0 | 1 | 0 | Overlapping fragments reserve bounded space and reject conflicts atomically. |
@@ -1360,6 +1366,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsRecordState_1.test](unit/DtlsRecordState_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Direct record-state checks observe the recommended nearest-next reconstruction in the tested 8-bit and 16-bit rollover cases. The sampled sliding-window checks admit an unseen in-window value and reject repeated or too-old values. |
 | [DtlsSessionStore_1.test](unit/DtlsSessionStore_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Client ticket lookup and selection filter the tested role and peer context. Server early admission permits the owning attempt and rejects changed ownership and exact expiry. |
 | [DtlsTicketSelection_1.test](unit/DtlsTicketSelection_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | An empty key-share offer still requires a retry on each certificate fallback. |
+| [Ieee802154AckFields.test](unit/Ieee802154AckFields.test) | gpt-6.1-terra | Supported | 2 | 0 | 0 | The immediate ACK with Frame Control 0x0002 carries its sequence number and two-octet FCS over the header. |
 | [Ieee802154Address_1.test](unit/Ieee802154Address_1.test) | Baseline | Regression | 0 | 1 | 0 | Parsing, comparison and hashing distinguish missing, short and full extended identities. |
 | [Ieee802154Beacons_1.test](unit/Ieee802154Beacons_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Legacy beacon content uses the specified octet layout in the tested packed Superframe Specification, GTS Info and Pending Address examples. |
 | [Ieee802154Capture_1.test](unit/Ieee802154Capture_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Stock INET round-trips two complete IEEE 802.15.4 ACK records with and without FCS. |
@@ -1381,6 +1388,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ipv6NdRegistrationWire.test](unit/Ipv6NdRegistrationWire.test) | Baseline | Regression | 0 | 1 | 0 | DAR and DAC vectors retain ownership fields. Raw ND options survive rewriting. |
 | [LoRaWan.test](unit/LoRaWan.test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Selected DR5 symbol steps and DR5/DR0 downlink durations match the explicit-header LoRa calculation. |
 | [LoRaWanFrameOptions.test](unit/LoRaWanFrameOptions.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | FOptsLen counts the options before application port 223, through the fifteen-octet limit. |
+| [LoRaWanOptionLengths.test](unit/LoRaWanOptionLengths.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | FOptsLen represents zero through fifteen octets. Nonempty FOpts exclude FPort zero. A nonempty application payload has a port after the options. |
 | [LoRaWanPeerPackets.test](unit/LoRaWanPeerPackets.test) | gpt-6.1-terra | Mixed | 6 | 3 | 0 | The Join-Request codec writes and reads FType 000, distinct 64-bit JoinEUI and DevEUI and a two-octet DevNonce in wire order. |
 | [LowpanDatagramTags.test](unit/LowpanDatagramTags.test) | Baseline | Regression | 0 | 1 | 0 | The tag allocator blocks reuse until the guard expires even across wrap. |
 | [LowpanDispatchAndIid.test](unit/LowpanDispatchAndIid.test) | gpt-6.1-terra | Supported | 4 | 0 | 0 | The prefix parser preserves page one across a second dispatch, restores page zero on F0, starts a new packet on zero and distinguishes IPHC 7F from ESC 40. |
@@ -1402,16 +1410,20 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanStatefulContexts.test](unit/LowpanStatefulContexts.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the supplied RFC 6282 stateful address vectors, a present CID extension carries the separate source and destination selectors and CID clear selects context zero. The decoder reconstructs both IPv6 addresses from the selected contexts and the applicable inline or link-layer bits. |
 | [LowpanUdpNhc.test](unit/LowpanUdpNhc.test) | gpt-6.1-terra | Mixed | 1 | 1 | 0 | Each UDP NHC port mode carries the expected inline port bits and checksum octets while omitting the UDP length. |
 | [LowpanUncompressedDispatch.test](unit/LowpanUncompressedDispatch.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The uncompressed IPv6 dispatch is the single octet 0x41. |
+| [Lwm2mSenmlValues.test](unit/Lwm2mSenmlValues.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | SenML CBOR represents names and numeric, string, Boolean and opaque values with integer labels 0, 2, 3, 4 and 8 respectively. String and opaque data use distinct CBOR types. |
 | [MiotPcapReader.test](unit/MiotPcapReader.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | MIoT returns only captured bytes and marks truncated chunks incomplete. |
 | [Mqtt311Fields.test](unit/Mqtt311Fields.test) | gpt-6.1-terra | Supported | 10 | 0 | 0 | The level 4 encoder uses fixed flags 0010 on PUBREL, SUBSCRIBE and UNSUBSCRIBE, and 0000 on CONNECT, SUBACK and DISCONNECT. |
 | [Mqtt311TopicBytes.test](unit/Mqtt311TopicBytes.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | A QoS 0 PUBLISH retains the UTF-8 bytes for U+FEFF in its leading length-prefixed Topic Name. |
+| [Mqtt5FieldBoundaries.test](unit/Mqtt5FieldBoundaries.test) | gpt-6.1-terra | Supported | 3 | 0 | 0 | Each defined non-PUBLISH control packet requires the specified reserved flag values. |
 | [Mqtt5RemainingLength.test](unit/Mqtt5RemainingLength.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The MQTT 5 codec emits the shortest Remaining Length encoding on either side of 128 and 16384. |
 | [MqttPeerPackets.test](unit/MqttPeerPackets.test) | gpt-6.1-terra | Supported | 29 | 0 | 0 | The CONNECT codec preserves Receive Maximum, Maximum Packet Size, Topic Alias Maximum and both information-request flags. |
+| [MqttSnExtendedLength.test](unit/MqttSnExtendedLength.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The three-octet Length includes the whole WILLMSG, supports short messages and represents at most 65535 octets. |
 | [PeerHeaders.test](unit/PeerHeaders.test) | gpt-6.1-terra | Supported | 4 | 0 | 0 | A first OpenSSL handshake record yields the expected content type, wire version, zero epoch and sequence, and 119-byte length. |
 | [Rfc6282MulticastHeader.test](unit/Rfc6282MulticastHeader.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | Stateless eight-bit multicast IPHC expands to ff02::00XX. |
 | [Rfc9147InnerContent.test](unit/Rfc9147InnerContent.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The modeled DTLS receiver removes trailing zero padding and returns application type 23 while preserving zero-valued content bytes. |
 | [RplControlProfile.test](unit/RplControlProfile.test) | gpt-6.2-sol | Supported | 16 | 0 | 0 | An unsecured DIO carries its instance, version, rank, mode, DTSN and DODAGID in the base format. |
 | [SixTischConcurrentRequest.test](unit/SixTischConcurrentRequest.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A second same-direction Request before the first Response receives RC_RESET and has no scheduling effect. |
+| [SixTischJoinReserved.test](unit/SixTischJoinReserved.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The receiver ignores reserved bits in Join Information. The encoder follows the recommendation to clear those bits. The optional proxy IID occupies eight octets and network ID at most sixteen. |
 | [SixTischProfile.test](unit/SixTischProfile.test) | gpt-6.2-sol | Supported | 12 | 0 | 0 | A 6P responder returns a version-zero error Response to an unsupported version Request. |
 | [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Certificate selection honors local preference order among compatible offered choices. |
 | [TlsHandshakeSerializer_1.test](unit/TlsHandshakeSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | TLS and DTLS bodies preserve different cookie framing and selected lengths. |

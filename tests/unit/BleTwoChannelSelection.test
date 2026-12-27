@@ -1,0 +1,32 @@
+%description:
+Bluetooth Core 5.4 Vol 6 Part B, Channel Selection Algorithm #1.
+For every two-channel map and every allowed hop, follow a complete
+37-event cycle from the initial unmapped index of zero.
+
+%includes:
+#include "miot/linklayer/ble/BlePacket.h"
+
+%activity:
+for (int lower = 0; lower < 36; ++lower) {
+    for (int upper = lower + 1; upper < 37; ++upper) {
+        for (int hop = 5; hop <= 16; ++hop) {
+            inet::ble::Connection connection;
+            connection.algorithm2 = false;
+            connection.map = (1ULL << lower) | (1ULL << upper);
+            connection.hop = hop;
+            int previous = 0;
+            for (int event = 0; event < 37; ++event) {
+                // Use the event ordinal independently of the returned state.
+                const int raw = ((event + 1) * hop) % 37;
+                const int expected = raw == lower || raw == upper ? raw : (raw % 2 ? upper : lower);
+                int channel = connection.channel(event, previous);
+                if (previous != raw || channel != expected)
+                    throw omnetpp::cRuntimeError("Incorrect CSA #1 for {%d,%d}, hop %d, event %d",
+                            lower, upper, hop, event);
+            }
+        }
+    }
+}
+EV << "Two-channel selection checked\n";
+%contains: stdout
+Two-channel selection checked

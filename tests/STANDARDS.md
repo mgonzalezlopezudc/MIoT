@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**572 of 597 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**580 of 604 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -19,10 +19,10 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [ble54](#ble54) | 14 | 0 | 0 | 0 | 0 | 0 | 14 |
 | [ieee802154](#ieee802154) | 96 | 0 | 0 | 1 | 0 | 0 | 97 |
 | [lorawan104](#lorawan104) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
-| [lwm2m122](#lwm2m122) | 6 | 0 | 0 | 0 | 0 | 0 | 6 |
+| [lwm2m122](#lwm2m122) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [mqtt-sn-v1.2](#mqtt-sn-v12) | 21 | 0 | 0 | 0 | 0 | 0 | 21 |
 | [mqtt311](#mqtt311) | 129 | 0 | 0 | 3 | 7 | 0 | 139 |
-| [mqtt5](#mqtt5) | 33 | 0 | 0 | 0 | 0 | 0 | 33 |
+| [mqtt5](#mqtt5) | 38 | 0 | 0 | 0 | 0 | 0 | 38 |
 | [rfc4944](#rfc4944) | 19 | 0 | 0 | 1 | 0 | 0 | 20 |
 | [rfc5246](#rfc5246) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc6282](#rfc6282) | 25 | 0 | 0 | 1 | 0 | 0 | 26 |
@@ -33,7 +33,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc7252](#rfc7252) | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | [rfc7641](#rfc7641) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc7959](#rfc7959) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| [rfc8025](#rfc8025) | 6 | 0 | 0 | 0 | 0 | 1 | 7 |
+| [rfc8025](#rfc8025) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc8066](#rfc8066) | 4 | 0 | 0 | 1 | 2 | 0 | 7 |
 | [rfc8200](#rfc8200) | 32 | 0 | 0 | 1 | 0 | 0 | 33 |
 | [rfc8446](#rfc8446) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
@@ -41,12 +41,12 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc8899](#rfc8899) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [rfc8930](#rfc8930) | 6 | 1 | 0 | 0 | 2 | 0 | 9 |
 | [rfc8931](#rfc8931) | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
-| [rfc9147](#rfc9147) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
+| [rfc9147](#rfc9147) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
 | [rfc9175](#rfc9175) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [rpl](#rpl) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [sixtisch](#sixtisch) | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 572 | 2 | 0 | 10 | 12 | 1 | 597 |
+| All | 580 | 2 | 0 | 10 | 12 | 0 | 604 |
 
 ## Change since each review
 
@@ -77,7 +77,8 @@ The running total uses the last available row for each requirement through that 
 | [39](reports/black-box/39/requirements.csv) | 572 | 597 |
 | [41](reports/black-box/41/requirements.csv) | 572 | 597 |
 | [44](reports/black-box/44/requirements.csv) | 572 | 597 |
-| Current | 572 | 597 |
+| [45](reports/black-box/45/requirements.csv) | 580 | 604 |
+| Current | 580 | 604 |
 
 **Gained since the last snapshot** — none.
 
@@ -93,7 +94,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | --- | --- | --- | --- |
 | BLE54-ADV | Vol 6 Part B 2.1 | LE 1M advertising packet format and Access Address | [gk-K-adv](../tests/unit/BlePacket.test) |
 | BLE54-CHANNELS | Vol 6 Part B Table 1.3 | Map physical indices to channel centers | [ble-map](../tests/unit/BleChannelMap.test) |
-| BLE54-CSA1 | Vol 6 Part B 4.5.8.2 | Channel Selection Algorithm #1 with remapping | [ble-map](../tests/unit/BleChannelMap.test) |
+| BLE54-CSA1 | Vol 6 Part B 4.5.8.2 | Channel Selection Algorithm #1 with remapping | [ble-map](../tests/unit/BleChannelMap.test), [ble-csa1-pairs](../tests/unit/BleTwoChannelSelection.test) |
 | BLE54-CSA2 | Vol 6 Part B 4.5.8.3 | Event channel calculation for Channel Selection Algorithm #2 | [gk-K-csa2](../tests/unit/BlePacket.test) |
 | BLE54-SCAN-REQUEST-LAYOUT | Vol 6 Part B §2.3.2.1 and Figure 2.10 | Legacy SCAN_REQ payload format | [lr-radio-ble-scan-request-layout](../tests/unit/BlePeerPackets.test) |
 | BLE54-SCAN-RESPONSE-LAYOUT | Vol 6 Part B §2.3.2.2 and Figure 2.11 | Legacy SCAN_RSP payload format | [lr-radio-ble-scan-response-layout](../tests/unit/BlePeerPackets.test) |
@@ -194,7 +195,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | IEEE802154-WIRE-10 | 7.2.2.11 | Legacy source omission implies a present destination | [gk-I-addresses](../tests/protocol/ieee802154/Ieee802154Admission.test) |
 | IEEE802154-WIRE-11 | table 7-3 | Legacy destination omission implies a present source | [gk-I-addresses](../tests/protocol/ieee802154/Ieee802154Admission.test) |
 | IEEE802154-WIRE-12 | 7.2.2.3 | Security control and auxiliary-header presence are related | [radio-unsecured](../tests/unit/Ieee802154UnsecuredData.test) |
-| IEEE802154-WIRE-13 | 7.2.11 | FCS covers MAC header and payload | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
+| IEEE802154-WIRE-13 | 7.2.11 | FCS covers MAC header and payload | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test), [ieee-ack-fcs-matrix](../tests/unit/Ieee802154AckFields.test) |
 | IEEE802154-WIRE-14 | 7.2.11 | Two-octet FCS uses the specified polynomial division | [lowpan-092](../tests/module/LowpanNativeRetry.test), [lowpan-094](../tests/module/LowpanNativeRetryExhaustion.test), [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test), [radio-145](../tests/validation/ieee802154/check_captures.py), [radio-ack-fcs](../tests/unit/Ieee802154Fcs_1.test), [lr-wire-ack](../tests/unit/PeerHeaders.test) |
 | IEEE802154-WIRE-15 | 7.3.3, figure 7-15 | Immediate ACK FCF contains only its permitted fields | [gk-I-immediate](../tests/protocol/ieee802154/Ieee802154DataAck.test) |
 | IEEE802154-WIRE-16 | 7.2.2.4 | Frame Pending is clear outside its specified mechanisms | [gk-I-immediate](../tests/protocol/ieee802154/Ieee802154DataAck.test) |
@@ -215,13 +216,13 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | LORA104-ACK | 4.3.1.2 | Acknowledging a confirmed message | [gk-K-ack](../tests/validation/lorawan/check_uplinks.py) |
 | LORA104-ADR | 4.3.1.1 | Adaptive data rate and acknowledgement requests | [gk-K-adr](../tests/validation/lorawan/check_uplinks.py) |
 | LORA104-COUNTER | 4.3.1.5 | Frame counter fields and continuity | [gk-K-counter](../tests/validation/lorawan/check_uplinks.py) |
-| LORA104-FOPTS | 4.3.1.6 | Frame options length and position | [lora-fopts](../tests/unit/LoRaWanFrameOptions.test) |
-| LORA104-PORT | 4.3.2 | Port field for a nonempty application payload | [lora-fopts](../tests/unit/LoRaWanFrameOptions.test) |
+| LORA104-FOPTS | 4.3.1.6 | Frame options length and position | [lora-fopts](../tests/unit/LoRaWanFrameOptions.test), [lora-port-matrix](../tests/unit/LoRaWanOptionLengths.test) |
+| LORA104-PORT | 4.3.2 | Port field for a nonempty application payload | [lora-fopts](../tests/unit/LoRaWanFrameOptions.test), [lora-port-matrix](../tests/unit/LoRaWanOptionLengths.test) |
 | LORA104-JOIN-REQUEST-LAYOUT | §§1.1, 4.2.1 and 6.2.5 | Join-Request header and little-endian payload | [lr-radio-lora-join-request-layout](../tests/unit/LoRaWanPeerPackets.test) |
 | LORA104-DATA-FTYPE | §§4.2, 4.2.1 and 4.2.2 | LoRaWAN R1 data frame type and direction | [lr-radio-lora-data-ftype](../tests/unit/LoRaWanPeerPackets.test) |
 | LORA104-FHDR-ONLY | §§4.3 and 4.3.1 | Data frame with only FHDR | [lr-radio-lora-fhdr-only](../tests/unit/LoRaWanPeerPackets.test) |
 | LORA104-FCTRL-LAYOUT | §4.3.1 Tables 7 and 8 | Direction-specific FCtrl bit layout | [lr-radio-lora-fctrl-layout](../tests/unit/LoRaWanPeerPackets.test) |
-| LORA104-COMMAND-LOCATION | §§4.3.1.6 and 4.3.2 | Exclusion of simultaneous downlink command locations | [lr-radio-lora-command-location](../tests/unit/LoRaWanPeerPackets.test) |
+| LORA104-COMMAND-LOCATION | §§4.3.1.6 and 4.3.2 | Exclusion of simultaneous downlink command locations | [lr-radio-lora-command-location](../tests/unit/LoRaWanPeerPackets.test), [lora-port-matrix](../tests/unit/LoRaWanOptionLengths.test) |
 | LORA104-RXTIMING-COMMAND | §5.7 Tables 43–45 | RXTimingSetupReq interpretation and answer body | [lr-radio-lora-rxtiming-command](../tests/unit/LoRaWanPeerPackets.test) |
 
 ### lwm2m122
@@ -234,6 +235,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | LWM2M122-READ | Core §6.3.1 and Transport §§6.4.4 and 6.8.1 | The server issues GET for two individually addressed Device resources. | [lr-lwm-read](../tests/protocol/coap/Lwm2mPeers.test) |
 | LWM2M122-CONTENT | Transport §§6.4.4 and 6.7 and RFC 7252 §§4.2 and 5.3.1 | A Read of an available resource returns matching Content. | [lr-lwm-content](../tests/protocol/coap/Lwm2mPeers.test) |
 | LWM2M122-ABSENT | Transport §§6.4.4 and 6.7 and RFC 7252 §§4.2 and 5.3.1 | A Read of an absent resource returns matching Not Found. | [lr-lwm-absent](../tests/protocol/coap/Lwm2mPeers.test) |
+| LWM2M122-SENML-CBOR | Core §7.5.7 and RFC 8428 §§4.3 and 6 | SenML CBOR basic value labels and types | [lwm-senml-labels](../tests/unit/Lwm2mSenmlValues.test) |
 
 ### mqtt-sn-v1.2
 
@@ -259,7 +261,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTTSN12-TOPIC-KINDS | 6.7 | Normal, predefined and short topics | [mqtt-075](../tests/protocol/mqttsn/MqttSnPredefinedPersistent.test), [mqtt-076](../tests/protocol/mqttsn/MqttSnQosMinusOne.test), [mqtt-082](../tests/protocol/mqttsn/MqttSnQosZeroNamespace.test) |
 | MQTTSN12-WILL-SETUP | 5.4.6–5.4.9, 6.2 | Will negotiation | [mqtt-114](../tests/protocol/mqttsn/MqttSnWillClient.test), [mqttsn-will-prompt](../tests/protocol/mqttsn/MqttSnQueuedWill.test) |
 | MQTTSN12-WILL-UPDATE | 5.4.22–5.4.25, 6.4 | Changing a Will after connection | [mqtt-112](../tests/protocol/mqttsn/MqttSnWill.test), [mqtt-114](../tests/protocol/mqttsn/MqttSnWillClient.test), [mqtt-115](../tests/protocol/mqttsn/MqttSnWillClientRetry.test) |
-| MQTTSN12-WIRE | 5.1–5.3 | Message length encoding | [mqtt-120](../tests/protocol/mqttsn/MqttSnWireFormat.test) |
+| MQTTSN12-WIRE | 5.1–5.3 | Message length encoding | [mqtt-120](../tests/protocol/mqttsn/MqttSnWireFormat.test), [mqttsn-length-maximum](../tests/unit/MqttSnExtendedLength.test) |
 
 ### mqtt311
 
@@ -442,6 +444,11 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTT5-DISCONNECT-EXPIRY | 3.14.2.1, 3.14.2.2.2, 3.14.2.2.4 | DISCONNECT reason and session properties wire fields | [lr-mqtt-disconnect-expiry](../tests/unit/MqttPeerPackets.test) |
 | MQTT5-AUTH | 3.15.2.1, 3.15.2.2.2–3 | AUTH reason, method and binary data wire fields | [lr-mqtt-auth](../tests/unit/MqttPeerPackets.test) |
 | MQTT5-DISCONNECT-FLAGS | 3.14.1, 3.14.2.1, 3.14.2.2.1, 3.14.4 and 4.13.1 | Reserved DISCONNECT flags on an active connection | [lr-disconnect-broker](../tests/protocol/mqtt/Mqtt5DisconnectFlags.test), [lr-disconnect-client](../tests/protocol/mqtt/Mqtt5DisconnectFlags.test) |
+| MQTT5-1.5.4-1 | 1.5.4 | UTF-8 structure and surrogate exclusions | [mqtt5-text-matrix](../tests/unit/Mqtt5FieldBoundaries.test) |
+| MQTT5-1.5.4-2 | 1.5.4 | U+0000 exclusion | [mqtt5-text-matrix](../tests/unit/Mqtt5FieldBoundaries.test) |
+| MQTT5-1.5.4-3 | 1.5.4 | Preservation of U+FEFF | [mqtt5-bom-matrix](../tests/unit/Mqtt5FieldBoundaries.test) |
+| MQTT5-1.5.7-1 | 1.5.7 | Validity of both strings in a UTF-8 String Pair | [mqtt5-text-matrix](../tests/unit/Mqtt5FieldBoundaries.test) |
+| MQTT5-2.1.3-1 | 2.1.3 | Reserved bits of fixed headers | [mqtt5-reserved-matrix](../tests/unit/Mqtt5FieldBoundaries.test) |
 
 ### rfc4944
 
@@ -569,9 +576,9 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC7252-ERR-1 | 4.2, 4.3 | Response to message format errors | [radio-057](../tests/protocol/coap/Rfc7252MalformedDatagrams.test) |
 | RFC7252-FMT-1 | 3 | Fixed header layout | [radio-059](../tests/protocol/coap/Rfc7252MessageEncoding.test) |
 | RFC7252-FMT-2 | 3 | Reserved token lengths | [radio-057](../tests/protocol/coap/Rfc7252MalformedDatagrams.test) |
-| RFC7252-FMT-3 | 3.1 | Option order and extended delta and length fields | [radio-059](../tests/protocol/coap/Rfc7252MessageEncoding.test) |
-| RFC7252-FMT-4 | 3.1 | Reserved option field values | [radio-057](../tests/protocol/coap/Rfc7252MalformedDatagrams.test) |
-| RFC7252-FMT-5 | 3 | Payload marker placement | [radio-057](../tests/protocol/coap/Rfc7252MalformedDatagrams.test), [radio-059](../tests/protocol/coap/Rfc7252MessageEncoding.test) |
+| RFC7252-FMT-3 | 3.1 | Option order and extended delta and length fields | [radio-059](../tests/protocol/coap/Rfc7252MessageEncoding.test), [coap-option-extensions](../tests/unit/CoapOptionBoundaries.test) |
+| RFC7252-FMT-4 | 3.1 | Reserved option field values | [radio-057](../tests/protocol/coap/Rfc7252MalformedDatagrams.test), [coap-option-reserved](../tests/unit/CoapOptionBoundaries.test) |
+| RFC7252-FMT-5 | 3 | Payload marker placement | [radio-057](../tests/protocol/coap/Rfc7252MalformedDatagrams.test), [radio-059](../tests/protocol/coap/Rfc7252MessageEncoding.test), [coap-option-reserved](../tests/unit/CoapOptionBoundaries.test), [coap-option-extensions](../tests/unit/CoapOptionBoundaries.test) |
 | RFC7252-FMT-6 | 3 | Short headers and unknown versions | [radio-057](../tests/protocol/coap/Rfc7252MalformedDatagrams.test) |
 | RFC7252-FMT-7 | 4.1 | Empty message length | [radio-058](../tests/protocol/coap/Rfc7252MalformedDatagrams.test) |
 | RFC7252-FMT-8 | 3 | Reserved code classes | [radio-057](../tests/protocol/coap/Rfc7252MalformedDatagrams.test) |
@@ -613,7 +620,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 
 | ID | Clause | Topic | Direct examples or gap |
 | --- | --- | --- | --- |
-| RFC8025-NALP-1 | 4 | NALP is defined only for the first octet of the packet | **unverified** — LowpanDispatchPrefix.cc returns UNKNOWN for 00xxxxxx both at entry and after a Page 0 prefix. This does not distinguish the first octet from an interior octet. The rule defines where NALP applies without requiring distinct error codes. |
+| RFC8025-NALP-1 | 4 | NALP is defined only for the first octet of the packet | [lowpan-nalp](../tests/protocol/6lowpan/LowpanPagingDispatch.test) |
 | RFC8025-ORDER-1 | 4 | Mesh headers precede the first page-one paging dispatch | [lowpan-025](../tests/protocol/6lowpan/LowpanPagingDispatch.test) |
 | RFC8025-ORDER-2 | 4 | RFC 4944 fragmentation headers precede the first page-one paging dispatch | [lowpan-025](../tests/protocol/6lowpan/LowpanPagingDispatch.test) |
 | RFC8025-PAGE-1 | 3 | Paging dispatch uses 1111 followed by the four-bit page number | [lowpan-045](../tests/unit/LowpanPagingWire.test) |
@@ -706,7 +713,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8505-EARO-3 | 5.1 | EARO is backward compatible with ARO only when option Length is two | [gk-J-base-router](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
 | RFC8505-ROVR-1 | 5.3 | ROVR is scoped to one IPv6 address and cannot correlate different addresses | [gk-J-rovr](../tests/protocol/6lowpan/LowpanNdOptionInput.test) |
 | RFC8505-ROVR-2 | 5.3 | Recognized different ROVR namespaces remain distinct even when values match | **unsupported** — LowpanRegistrationInfo.h sameOwner compares only verifier bytes. The profile recognizes no separate ROVR namespaces. |
-| RFC8505-ROVR-3 | 5.3 | ROVR cannot be the registering-node key or registration index | **implemented** — LowpanIpv6NeighbourDiscovery.cc registrationScope and LowpanRegistrationAuthority.cc use address keys. Independent registrations sharing a verifier cannot reveal all internal indices. |
+| RFC8505-ROVR-3 | 5.3 | ROVR cannot be the registering-node key or registration index | **implemented** — LowpanIpv6NeighbourDiscovery.cc registrationScope and LowpanRegistrationAuthority.cc use address keys. Two global addresses sharing a verifier survive independent registration and withdrawal. That output cannot establish the choice of internal index. |
 | RFC8505-STATE-1 | 5.7 | Renewal is reported by the router to the border router | [gk-J-tid](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
 | RFC8505-TID-1 | 5.2 | Each re-registration increments the transaction identifier | [gk-J-tid](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
 | RFC8505-TID-2 | 5.2 | Parallel registrations of the same transaction use the same TID | [gk-J-tid](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
@@ -775,6 +782,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC9147-REPLAY | 4.5.1 | Per-epoch duplicate filtering | [dtls-309](../tests/protocol/dtls/Rfc9147ReplayWindow.test), [dtls-310](../tests/protocol/dtls/Rfc9147ReplayWindow8.test), [dtls-323](../tests/protocol/dtls/Rfc9147Sha384EarlyData.test), [dtls-repeat-215](../tests/protocol/dtls/Rfc9147MalformedCurrentHandshakeQueued.test), [dtls-repeat-216](../tests/protocol/dtls/Rfc9147MalformedCurrentHandshakeSync.test) |
 | RFC9147-RESTART | 5.11 | Same-quartet replacement preserves the old association until validation | [dtls-173](../tests/protocol/dtls/Rfc9147HalfOpenFragmentConflict.test) |
 | RFC9147-UPDATE | 8 | Reliable directional key updates | [dtls-202](../tests/protocol/dtls/Rfc9147KeyUpdate.test), [dtls-210](../tests/protocol/dtls/Rfc9147KeyUpdateOldEpoch.test), [dtls-269](../tests/protocol/dtls/Rfc9147PeerRequestedUpdate.test), [dtls-280](../tests/protocol/dtls/Rfc9147PostHandshakeAuthEpochSix.test), [dtls-update-ack-206](../tests/protocol/dtls/Rfc9147KeyUpdateImpossibleLength.test), [dtls-update-ack-207](../tests/protocol/dtls/Rfc9147KeyUpdateImpossibleOffset.test) |
+| RFC9147-ACK-VECTOR | §§4 and 7 | ACK byte length and 64-bit record number fields | [dtls-ack-vector](../tests/unit/DtlsAckVector.test) |
 
 ### rfc9175
 
@@ -819,7 +827,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | SIXTISCH-6P-SEQNUM | RFC 8480 (November 2018) §3.4.6 | A 6P responder keeps separate neighbor SeqNum values and wraps from 255 to 1. | [lr-mesh-6p-seqnum](../tests/unit/SixTischProfile.test) |
 | SIXTISCH-MSF-AUTONOMOUS | RFC 9033 (May 2021) §3 and Appendix A | MSF derives autonomous RX and TX coordinates from the appropriate EUI-64 with the reference SAX parameters. | [lr-mesh-msf-autonomous](../tests/unit/SixTischProfile.test) |
 | SIXTISCH-MSF-FIRST-ADD | RFC 9033 (May 2021) §4.6 | MSF requests one TX-only cell from its selected parent and offers at least five candidates. | [lr-mesh-msf-first-add](../tests/unit/SixTischProfile.test) |
-| SIXTISCH-JOIN-INFORMATION | RFC 8137 (May 2017) §5; RFC 9032 (May 2021) §2 | The Join Information codec handles an optional proxy IID, network IDs through 16 octets and reserved receive bits. | [lr-mesh-join-information](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-JOIN-INFORMATION | RFC 8137 (May 2017) §5; RFC 9032 (May 2021) §2 | The Join Information codec handles an optional proxy IID, network IDs through 16 octets and reserved receive bits. | [lr-mesh-join-information](../tests/unit/SixTischProfile.test), [six-join-reserved](../tests/unit/SixTischJoinReserved.test) |
 | SIXTISCH-6P-CONCURRENT-RESET | RFC 8480 (November 2018) §§3.4.3, 3.4.7, 6.2.4 Figure 38 | A second same-direction Request before the first Response receives RC_RESET and has no scheduling effect. | [lr-mesh-6p-concurrent-reset](../tests/unit/SixTischConcurrentRequest.test) |
 
 ### tsch
@@ -832,4 +840,4 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | TSCH-SYNC-IE-FORMAT | IEEE 802.15.4-2024 §10.3.9.1 | An enhanced beacon's nested Synchronization IE exposes the five ASN octets and one Join Metric octet. | [lr-mesh-tsch-synchronization-ie](../tests/unit/TschProfile.test) |
 | TSCH-SLOTFRAME-LINK-IE-FORMAT | IEEE 802.15.4-2024 §10.3.9.2 | The nested Slotframe and Link IE exposes the descriptor in the TSCH beacon format. | [lr-mesh-tsch-slotframe-ie](../tests/unit/TschProfile.test) |
 | TSCH-TEMPLATE-HOPPING-IE-FORMAT | IEEE 802.15.4-2024 §§10.3.9.3, 10.16.2.1 | The enhanced beacon decoder exposes nested Timeslot and Channel Hopping IEs in their defined wire forms. | [lr-mesh-tsch-template-hopping-ie](../tests/unit/TschProfile.test) |
-| TSCH-TIME-CORRECTION-FORMAT | IEEE 802.15.4-2024 §10.3.8.1, Table 10-6 | The Time Correction IE carries a signed 12-bit correction and independent NACK flag. | [lr-mesh-tsch-time-correction](../tests/unit/TschProfile.test) |
+| TSCH-TIME-CORRECTION-FORMAT | IEEE 802.15.4-2024 §10.3.8.1, Table 10-6 | The Time Correction IE carries a signed 12-bit correction and independent NACK flag. | [lr-mesh-tsch-time-correction](../tests/unit/TschProfile.test), [tsch-correction-matrix](../tests/unit/Ieee802154AckFields.test) |

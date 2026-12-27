@@ -1,0 +1,52 @@
+%description:
+IEEE 802.15.4-2024. Cover every sequence number in a version-zero
+immediate ACK with two-octet FCS and all signed TSCH Time Correction
+values in both ACK states. These are isolated field checks.
+%includes:
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+#include "miot/linklayer/ieee802154/Ieee802154Tsch.h"
+%activity:
+using namespace inet;
+using Codec = Ieee802154FrameCodec;
+using Ies = Ieee802154InformationElements;
+using Bytes = std::vector<uint8_t>;
+for (int sequence = 0; sequence < 256; ++sequence) {
+    // Section 7.2.11. Divide the 24 transmitted coefficients followed
+    // by 16 zeros by x^16 + x^12 + x^5 + 1 in transmission order.
+    Bytes wire{2, 0, uint8_t(sequence), 0, 0};
+    bool coefficients[40]{};
+    for (int i = 0; i < 24; ++i)
+        coefficients[i] = wire[i/8] & (1 << (i%8));
+    for (int i = 0; i < 24; ++i)
+        if (coefficients[i])
+            for (int offset : {0, 4, 11, 16})
+                coefficients[i+offset] = !coefficients[i+offset];
+    for (int i = 24; i < 40; ++i)
+        if (coefficients[i])
+            wire[i/8] |= 1 << (i%8);
+    auto frame = Codec::decode(wire);
+    if (frame->getDecodeStatus() != Codec::OK || !frame->getFcsValid() || frame->getDsn() != sequence ||
+            frame->getFrameType() != 2 || Codec::encode(*frame) != wire)
+        throw cRuntimeError("Immediate ACK mismatch at sequence %d", sequence);
+    for (int bit = 16; bit < 40; ++bit) {
+        auto changed = wire;
+        changed[bit/8] ^= 1 << (bit%8);
+        if (Codec::decode(changed)->getFcsValid())
+            throw cRuntimeError("Undetected bit %d at sequence %d", bit, sequence);
+    }
+}
+// Section 10.3.8.1 Table 10-6. Construct the four ranges directly.
+for (int correction = -2048; correction <= 2047; ++correction) {
+    for (bool nack : {false,true}) {
+        int value = correction < 0 ? 4096 + correction : correction;
+        Bytes expected{uint8_t(value % 256), uint8_t(value / 256 + (nack ? 128 : 0))};
+        auto header = Ies::timeCorrection(correction, nack);
+        auto parsed = Ies::readTimeCorrection({{0x1e, expected}});
+        if (header.id != 0x1e || header.content != expected || !parsed ||
+                parsed->microseconds != correction || parsed->negativeAck != nack)
+            throw cRuntimeError("Time correction mismatch at %d microseconds, NACK %d", correction, nack);
+    }
+}
+EV << "ACK fields checked\n";
+%contains: stdout
+ACK fields checked

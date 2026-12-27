@@ -1,0 +1,70 @@
+%description:
+OASIS MQTT Version 5.0 (7 March 2019). Check the reserved low nibble
+of every non-PUBLISH control type in Table 2-2 and selected UTF-8 fields
+in PUBLISH. These are isolated codec calls. No connection is opened.
+
+%includes:
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
+
+%activity:
+using namespace inet::mqtt;
+using Bytes = std::vector<uint8_t>;
+using Codec = MqttPacketSerializer;
+auto reject = [](const Bytes& bytes) {
+    try {
+        Codec::decode(bytes, 5);
+    }
+    catch (const omnetpp::cRuntimeError&) {
+        return;
+    }
+    throw omnetpp::cRuntimeError("Level 5 decoder accepted invalid input with header 0x%02x", bytes.front());
+};
+// Valid body and flags for each type. Change only the reserved nibble.
+for (auto bytes : std::vector<Bytes>{
+        {0x10,14,0,4,'M','Q','T','T',5,2,0,0,0,0,1,'x'},
+        {0x20,3,0,0,0}, {0x40,2,0,1}, {0x50,2,0,1}, {0x62,2,0,1},
+        {0x70,2,0,1}, {0x82,7,0,1,0,0,1,'x',0}, {0x90,4,0,1,0,0},
+        {0xa2,6,0,1,0,0,1,'x'}, {0xb0,4,0,1,0,0},
+        {0xc0,0}, {0xd0,0}, {0xe0,0}, {0xf0,0}}) {
+    uint8_t expected = bytes.front();
+    auto decoded = Codec::decode(bytes, 5);
+    if (!decoded || decoded->getType() != (expected >> 4) || Codec::encode(*decoded).front() != expected)
+        throw omnetpp::cRuntimeError("Wrong MQTT type or reserved flags for 0x%02x", expected);
+    for (unsigned flags = 0; flags < 16; ++flags) {
+        bytes.front() = (expected & 0xf0) | flags;
+        if (bytes.front() != expected) reject(bytes);
+    }
+}
+// Keep the field lengths valid, including for the malformed inputs.
+auto publish = [](const Bytes& topic, const Bytes& name, const Bytes& value) {
+    auto field = [](Bytes& bytes, const Bytes& text) {
+        bytes.insert(bytes.end(), {0, uint8_t(text.size())});
+        bytes.insert(bytes.end(), text.begin(), text.end());
+    };
+    Bytes bytes{0x30,0};
+    field(bytes, topic);
+    bytes.insert(bytes.end(), {uint8_t(5 + name.size() + value.size()), 0x26});
+    field(bytes, name);
+    field(bytes, value);
+    bytes[1] = bytes.size() - 2;
+    return bytes;
+};
+for (const Bytes& text : std::vector<Bytes>{{'x'}, {0xef,0xbb,0xbf,'x'}, {'x',0xef,0xbb,0xbf,'y'},
+        {0xed,0x9f,0xbf}, {0xee,0x80,0x80}, {0xf4,0x8f,0xbf,0xbd}}) {
+    const auto bytes = publish(text, text, text);
+    auto packet = Codec::decode(bytes, 5);
+    std::string expected(text.begin(), text.end());
+    if (packet->getTopic() != expected || packet->getPropertiesArraySize() != 1 ||
+            packet->getProperties(0).getId() != 0x26 || packet->getProperties(0).getName() != expected ||
+            packet->getProperties(0).getValue() != expected || Codec::encode(*packet) != bytes)
+        throw omnetpp::cRuntimeError("Level 5 text field changed");
+}
+for (const Bytes& text : std::vector<Bytes>{{0}, {'x',0,'y'}, {0xc0,0x80}, {0xc2}, {0x80},
+        {0xed,0xa0,0x80}, {0xed,0xbf,0xbf}, {0xf4,0x90,0x80,0x80}}) {
+    reject(publish(text, {'n'}, {'v'}));
+    reject(publish({'t'}, text, {'v'}));
+    reject(publish({'t'}, {'n'}, text));
+}
+std::cout << "MQTT 5 flags and text checked" << std::endl;
+%contains: stdout
+MQTT 5 flags and text checked

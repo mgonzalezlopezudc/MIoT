@@ -1,10 +1,10 @@
 profile,edition,clause,statement,force,owner,applicability,evidence,exception,work
-mqtt5,OASIS MQTT Version 5.0 (7 March 2019),1.5.4,MQTT-1.5.4-1,MUST/MUST NOT,MQTT packet codec,implemented,,,Check malformed UTF-8 and surrogate sequences in level 5 fields.
-mqtt5,OASIS MQTT Version 5.0 (7 March 2019),1.5.4,MQTT-1.5.4-2,MUST NOT,MQTT packet codec,implemented,,,Reject a null code point independently in each level 5 text field.
-mqtt5,OASIS MQTT Version 5.0 (7 March 2019),1.5.4,MQTT-1.5.4-3,MUST NOT,MQTT packet codec,implemented,,,Preserve an initial and an embedded UTF-8 BOM as data.
+mqtt5,OASIS MQTT Version 5.0 (7 March 2019),1.5.4,MQTT-1.5.4-1,MUST/MUST NOT,MQTT packet codec,implemented,MQTT5-1.5.4-1,,Extend well-formedness cases beyond the PUBLISH Topic Name and User Property pair.
+mqtt5,OASIS MQTT Version 5.0 (7 March 2019),1.5.4,MQTT-1.5.4-2,MUST NOT,MQTT packet codec,implemented,MQTT5-1.5.4-2,,Exercise U+0000 in the other level 5 UTF-8 fields and check the endpoint response.
+mqtt5,OASIS MQTT Version 5.0 (7 March 2019),1.5.4,MQTT-1.5.4-3,MUST NOT,MQTT packet codec,implemented,MQTT5-1.5.4-3,,Check for loss of U+FEFF after decoding and during routing.
 mqtt5,OASIS MQTT Version 5.0 (7 March 2019),1.5.5,MQTT-1.5.5-1,MUST,MQTT packet codec,implemented,MQTT5-VBI MQTT5-PROPERTY-LENGTH MQTT5-PUBLISH-SUB-ID,Compact acknowledgment and disconnect forms allow omission of fields under their packet-specific rules.,Compare minimum encodings of fixed and property lengths and a property value.
-mqtt5,OASIS MQTT Version 5.0 (7 March 2019),1.5.7,MQTT-1.5.7-1,MUST,MQTT packet codec,implemented,,,Inject malformed UTF-8 separately in a User Property name and value.
-mqtt5,OASIS MQTT Version 5.0 (7 March 2019),2.1.3,MQTT-2.1.3-1,MUST,MQTT packet codec,implemented,,,Check malformed and valid reserved flag combinations across packet types.
+mqtt5,OASIS MQTT Version 5.0 (7 March 2019),1.5.7,MQTT-1.5.7-1,MUST,MQTT packet codec,implemented,MQTT5-1.5.7-1,,Check independently malformed names and values outside PUBLISH.
+mqtt5,OASIS MQTT Version 5.0 (7 March 2019),2.1.3,MQTT-2.1.3-1,MUST,MQTT packet codec,implemented,MQTT5-2.1.3-1,,"Check a malformed flag at each receiving endpoint, including connection handling."
 mqtt5,OASIS MQTT Version 5.0 (7 March 2019),2.2.1,MQTT-2.2.1-2,MUST NOT,MQTT packet codec,implemented,,,Populate an unused identifier in a QoS 0 packet and verify wire omission.
 mqtt5,OASIS MQTT Version 5.0 (7 March 2019),2.2.1,MQTT-2.2.1-3,MUST,MQTT client,implemented,,,Exercise level 5 client identifier allocation across mixed traffic and wraparound.
 mqtt5,OASIS MQTT Version 5.0 (7 March 2019),2.2.1,MQTT-2.2.1-4,MUST,MQTT session,implemented,,,Exercise level 5 broker identifier allocation across concurrent publications.

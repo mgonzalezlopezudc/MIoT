@@ -1,0 +1,64 @@
+%description:
+RFC 9147 sections 4 and 7. Check the ACK vector independently of record
+packing, path MTU, ACK eligibility and flight processing. The largest
+syntactically representable vector would not fit a single DTLS record.
+%includes:
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
+
+%activity:
+using namespace inet;
+using namespace inet::dtls;
+using Bytes = std::vector<uint8_t>;
+auto encode = [](size_t count) {
+    auto ack = makeShared<DtlsAck>();
+    ack->setEpochsArraySize(count);
+    ack->setSequenceNumbersArraySize(count);
+    for (size_t i = 0; i < count; ++i) {
+        ack->setEpochs(i, 0x0102030405060708ULL);
+        ack->setSequenceNumbers(i, 0x1020304050600000ULL + i);
+    }
+    ack->setChunkLength(B(2 + count * 16));
+    Packet p("ACK", ack);
+    return p.peekDataAsBytes()->getBytes();
+};
+auto reject = [](const Bytes& bytes) {
+    try {
+        Packet malformed("bad vector", makeShared<BytesChunk>(bytes));
+        malformed.popAtFront<DtlsAck>(B(bytes.size()));
+    }
+    catch (const cRuntimeError&) {
+        return;
+    }
+    throw cRuntimeError("Decoded malformed ACK vector");
+};
+for (size_t count : {0, 1, 2, 15, 16, 4095}) {
+    Bytes expected{uint8_t(count / 16), uint8_t(16 * (count % 16))};
+    for (size_t i = 0; i < count; ++i)
+        expected.insert(expected.end(), {1,2,3,4,5,6,7,8,0x10,0x20,0x30,0x40,0x50,0x60,uint8_t(i / 256),uint8_t(i % 256)});
+    if (encode(count) != expected)
+        throw cRuntimeError("Wrong ACK vector bytes for %zu entries", count);
+    Packet input("input", makeShared<BytesChunk>(expected));
+    auto ack = input.popAtFront<DtlsAck>(B(expected.size()));
+    if (ack->getEpochsArraySize() != count || ack->getSequenceNumbersArraySize() != count)
+        throw cRuntimeError("Wrong ACK vector length");
+    for (size_t i = 0; i < count; ++i)
+        if (ack->getEpochs(i) != 0x0102030405060708ULL || ack->getSequenceNumbers(i) != 0x1020304050600000ULL + i)
+            throw cRuntimeError("Wrong ACK pair at %zu", i);
+    expected.pop_back();
+    reject(expected);
+}
+for (int length = 1; length < 32; ++length) {
+    if (length == 16) continue;
+    Bytes malformed{0, uint8_t(length)};
+    malformed.resize(2 + length);
+    reject(malformed);
+}
+bool over = false;
+try { encode(4096); }
+catch (const cRuntimeError&) { over = true; }
+if (!over) throw cRuntimeError("ACK vector length overflow accepted");
+EV << "ACK vector checked\n";
+%contains: stdout
+ACK vector checked
