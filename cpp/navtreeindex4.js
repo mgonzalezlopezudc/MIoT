@@ -1,5 +1,7 @@
 var NAVTREEINDEX4 =
 {
+"classinet_1_1Ieee802154MacServiceAdapter.html#a4f4f4a3a6c8cf616f8ccc6c97ff6f646":[2,0,0,88,7],
+"classinet_1_1Ieee802154MacServiceAdapter.html#a759f47b5b2434ff1ad05132f8489b7b0":[1,0,0,90,1],
 "classinet_1_1Ieee802154MacServiceAdapter.html#a759f47b5b2434ff1ad05132f8489b7b0":[2,0,0,88,1],
 "classinet_1_1Ieee802154MacServiceAdapter.html#a94651bdfdaa820ad16e993180da50b6c":[1,0,0,90,2],
 "classinet_1_1Ieee802154MacServiceAdapter.html#a94651bdfdaa820ad16e993180da50b6c":[2,0,0,88,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX4 =
 "classinet_1_1Ieee802154SuperframeController.html#a744dac5a43b6a6177d4a6fad2a932172":[2,0,0,105,16],
 "classinet_1_1Ieee802154SuperframeController.html#a7b67ad8ba5ca9926940c65341c21460b":[1,0,0,107,6],
 "classinet_1_1Ieee802154SuperframeController.html#a7b67ad8ba5ca9926940c65341c21460b":[2,0,0,105,6],
-"classinet_1_1Ieee802154SuperframeController.html#a7fbf8ae171446d61ae13234cf1855421":[1,0,0,107,11],
-"classinet_1_1Ieee802154SuperframeController.html#a7fbf8ae171446d61ae13234cf1855421":[2,0,0,105,11],
-"classinet_1_1Ieee802154SuperframeController.html#a9a6e591c370b8191d9d731495d46ef39":[1,0,0,107,1]
+"classinet_1_1Ieee802154SuperframeController.html#a7fbf8ae171446d61ae13234cf1855421":[1,0,0,107,11]
 };

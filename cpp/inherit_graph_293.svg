@@ -11,10 +11,10 @@
 <!-- Node0 -->
 <g id="Node000000" class="node">
 <title>Node0</title>
-<g id="a_Node000000"><a xlink:href="structinet_1_1tls_1_1TlsHandshakeParameters_1_1Selection.html" target="_top" xlink:title=" ">
+<g id="a_Node000000"><a xlink:href="structinet_1_1tls_1_1TlsHandshakeParameters_1_1Preferences.html" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="182.5,-33.5 0,-33.5 0,0 182.5,0 182.5,-33.5"/>
 <text xml:space="preserve" text-anchor="start" x="8" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">inet::tls::TlsHandshakeParameters</text>
-<text xml:space="preserve" text-anchor="middle" x="91.25" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">::Selection</text>
+<text xml:space="preserve" text-anchor="middle" x="91.25" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">::Preferences</text>
 </a>
 </g>
 </g>

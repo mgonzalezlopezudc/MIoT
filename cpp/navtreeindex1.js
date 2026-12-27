@@ -1,5 +1,7 @@
 var NAVTREEINDEX1 =
 {
+"Ieee802154StandardMac_8cc.html":[3,0,1,2,1,52],
+"Ieee802154StandardMac_8h.html":[3,0,1,2,1,53],
 "Ieee802154StandardMac_8h_source.html":[3,0,1,2,1,53],
 "Ieee802154StandardRadio_8cc.html":[3,0,1,3,0,1,1,0],
 "Ieee802154StandardRadio_8h.html":[3,0,1,3,0,1,1,1],
@@ -247,7 +249,5 @@ var NAVTREEINDEX1 =
 "MqttSnProtocolDissector_8cc.html":[3,0,1,0,8,8],
 "MqttSnProtocolPrinter_8cc.html":[3,0,1,0,8,9],
 "MqttSnProtocol_8cc.html":[3,0,1,0,8,6],
-"MqttSnProtocol_8h.html":[3,0,1,0,8,7],
-"MqttSnProtocol_8h_source.html":[3,0,1,0,8,7],
-"MqttSnSession_8cc.html":[3,0,1,0,8,10]
+"MqttSnProtocol_8h.html":[3,0,1,0,8,7]
 };

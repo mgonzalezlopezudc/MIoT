@@ -1,5 +1,7 @@
 var NAVTREEINDEX5 =
 {
+"classinet_1_1Ieee802154SuperframeController.html#a7fbf8ae171446d61ae13234cf1855421":[2,0,0,105,11],
+"classinet_1_1Ieee802154SuperframeController.html#a9a6e591c370b8191d9d731495d46ef39":[1,0,0,107,1],
 "classinet_1_1Ieee802154SuperframeController.html#a9a6e591c370b8191d9d731495d46ef39":[2,0,0,105,1],
 "classinet_1_1Ieee802154SuperframeController.html#aaa3b0f9627d39a33a07cff5dc7e5944e":[1,0,0,107,5],
 "classinet_1_1Ieee802154SuperframeController.html#aaa3b0f9627d39a33a07cff5dc7e5944e":[2,0,0,105,5],
@@ -247,7 +249,5 @@ var NAVTREEINDEX5 =
 "classinet_1_1coap_1_1CoapClient.html#a1acb36dc9200a16d6b15ee55d8e5a608":[2,0,0,1,4,72],
 "classinet_1_1coap_1_1CoapClient.html#a223492728a7754dd1b0b050ba3fa45fe":[1,0,0,1,10,48],
 "classinet_1_1coap_1_1CoapClient.html#a223492728a7754dd1b0b050ba3fa45fe":[2,0,0,1,4,48],
-"classinet_1_1coap_1_1CoapClient.html#a2326f20d084088b4a1f2894f59876fe1":[1,0,0,1,10,5],
-"classinet_1_1coap_1_1CoapClient.html#a2326f20d084088b4a1f2894f59876fe1":[2,0,0,1,4,5],
-"classinet_1_1coap_1_1CoapClient.html#a2b5c2d579cd1662883a92a3abd4eeae0":[1,0,0,1,10,46]
+"classinet_1_1coap_1_1CoapClient.html#a2326f20d084088b4a1f2894f59876fe1":[1,0,0,1,10,5]
 };

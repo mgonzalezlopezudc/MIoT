@@ -24,7 +24,8 @@ def radio_frames(run):
     return sorted(frames, key=lambda frame: frame["time"])
 
 
-def download_trace(run, block_size, image_bytes):
+def download_trace(run, block_size, image):
+    image_bytes = len(image)
     coap = f"{CLIENT}.coap"
     started = run.scalar(coap, "requestStarted:count")
     completed = run.scalar(coap, "requestCompleted:count")
@@ -34,6 +35,8 @@ def download_trace(run, block_size, image_bytes):
         raise ValueError(f"{run.config}: the client did not establish its DTLS association")
 
     (finished, elapsed), = run.vector(coap, "requestLatency")
+    if run.payloads(coap) != [(finished, image)]:
+        raise ValueError(f"{run.config}: completed image differs from the firmware resource")
     started_at = finished - elapsed
     (established, _), = run.vector(f"{CLIENT}.dtls", "establishmentTime")
     responses = run.vector(coap, "packetReceived")
@@ -69,8 +72,8 @@ def download_trace(run, block_size, image_bytes):
 
 def analyze(runs):
     resource = ElementTree.parse(Path(__file__).with_name("resources.xml")).find("resource")
-    image_bytes = len(resource.text.encode("utf-8"))
-    small, large = (download_trace(run, block_size, image_bytes)
+    image = resource.text.encode("utf-8")
+    small, large = (download_trace(run, block_size, image)
                     for run, block_size in zip(runs, BLOCK_SIZES, strict=True))
     if small["fragments"] or len(large["fragments"]) != 8:
         raise ValueError("Expected only the larger firmware blocks to require fragmentation")

@@ -50,6 +50,8 @@ var NAVTREEINDEX0 =
 "CoapServer_8h_source.html":[3,0,1,0,1,17],
 "CojpEndpoint_8cc.html":[3,0,1,0,2,0],
 "CollectionMonitor_8cc.html":[3,0,1,4,0,0],
+"DeliveredPayload_8h.html":[3,0,1,0,9],
+"DeliveredPayload_8h_source.html":[3,0,1,0,9],
 "Dtls12Handshake_8cc.html":[3,0,1,6,1,2],
 "Dtls12Negotiation_8cc.html":[3,0,1,6,1,3],
 "Dtls12PacketSerializer_8cc.html":[3,0,1,6,1,4],
@@ -247,7 +249,5 @@ var NAVTREEINDEX0 =
 "Ieee802154ProtocolPrinter_8cc.html":[3,0,1,2,1,49],
 "Ieee802154SlottedAccess_8cc.html":[3,0,1,2,1,50],
 "Ieee802154SlottedAccess_8h.html":[3,0,1,2,1,51],
-"Ieee802154SlottedAccess_8h_source.html":[3,0,1,2,1,51],
-"Ieee802154StandardMac_8cc.html":[3,0,1,2,1,52],
-"Ieee802154StandardMac_8h.html":[3,0,1,2,1,53]
+"Ieee802154SlottedAccess_8h_source.html":[3,0,1,2,1,51]
 };

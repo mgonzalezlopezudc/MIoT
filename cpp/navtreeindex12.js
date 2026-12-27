@@ -1,5 +1,7 @@
 var NAVTREEINDEX12 =
 {
+"classinet_1_1dtls_1_1DtlsRecordState.html#a0d942ed1290f201ac90d229606b1da63":[2,0,0,3,20,9],
+"classinet_1_1dtls_1_1DtlsRecordState.html#a19ae4d4bb817e238fa4e5506d777a971":[1,0,0,3,20,6],
 "classinet_1_1dtls_1_1DtlsRecordState.html#a19ae4d4bb817e238fa4e5506d777a971":[2,0,0,3,20,6],
 "classinet_1_1dtls_1_1DtlsRecordState.html#a5bce27683b3898fa348a0f37f3b4e561":[1,0,0,3,20,3],
 "classinet_1_1dtls_1_1DtlsRecordState.html#a5bce27683b3898fa348a0f37f3b4e561":[2,0,0,3,20,3],
@@ -247,7 +249,5 @@ var NAVTREEINDEX12 =
 "classinet_1_1lorawan_1_1LoRaForwarder.html":[2,0,0,4,2],
 "classinet_1_1lorawan_1_1LoRaForwarder.html#a458e347dcc7a54da93c9a0f75ab6bcfa":[1,0,0,4,3,0],
 "classinet_1_1lorawan_1_1LoRaForwarder.html#a458e347dcc7a54da93c9a0f75ab6bcfa":[2,0,0,4,2,0],
-"classinet_1_1lorawan_1_1LoRaJoinService.html":[1,0,0,4,7],
-"classinet_1_1lorawan_1_1LoRaJoinService.html":[2,0,0,4,6],
-"classinet_1_1lorawan_1_1LoRaJoinService.html#adb8a31d9ca16ddcd693bb24dad73d523":[1,0,0,4,7,0]
+"classinet_1_1lorawan_1_1LoRaJoinService.html":[1,0,0,4,7]
 };

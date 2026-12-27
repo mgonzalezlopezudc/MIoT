@@ -232,6 +232,7 @@ var namespaceinet =
     [ "deserializeIpv6NdOptions", "namespaceinet.html#a1934fbe4b195247a379b168a7868252d", null ],
     [ "doParsimPacking", "namespaceinet.html#a11d10cec6adb3a68dac891b866682fe2", null ],
     [ "doParsimUnpacking", "namespaceinet.html#a20bacf8fa42add81c01a3abb009835b4", null ],
+    [ "emitDeliveredPayload", "namespaceinet.html#ac0662f3fb9d6981905e36a32ca6fbc2e", null ],
     [ "EXECUTE_ON_SIMULATION_LIFECYCLE_EVENT", "namespaceinet.html#ab92a40527eb553a8670be989c867a2fe", null ],
     [ "getNdOptionType", "namespaceinet.html#abf875be898e676c509d316e292abea5c", null ],
     [ "operator<<", "namespaceinet.html#a3888b60d098a0bb52511af0b91e7f985", null ],

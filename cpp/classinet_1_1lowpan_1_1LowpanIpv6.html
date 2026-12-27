@@ -104,13 +104,26 @@ Collaboration diagram for inet::lowpan::LowpanIpv6:</div>
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1lowpan_1_1LowpanIpv6__coll__graph.svg" width="199" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:Assembly" id="r_Assembly"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6_1_1Assembly.html">Assembly</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a8397fb67e431dc82d7223c280305242b" id="r_a8397fb67e431dc82d7223c280305242b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8397fb67e431dc82d7223c280305242b">~LowpanIpv6</a> () override</td></tr>
 <tr class="memitem:a7c0144482db4c7c944dcb8dc043c2977" id="r_a7c0144482db4c7c944dcb8dc043c2977"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c0144482db4c7c944dcb8dc043c2977">isNativeSourceUsable</a> (NetworkInterface *interface, const Ipv6Address &amp;source) const</td></tr>
 <tr class="memitem:ac3388ec42227ea9121f6f58c4f4a330e" id="r_ac3388ec42227ea9121f6f58c4f4a330e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3388ec42227ea9121f6f58c4f4a330e">hasPolicyHooks</a> () const</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-types" class="groupheader"><a id="pro-types" name="pro-types"></a>
+Protected Types</h2></td></tr>
+<tr class="memitem:a91fcb18147e5b85f8b1c55047634a0b7" id="r_a91fcb18147e5b85f8b1c55047634a0b7"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91fcb18147e5b85f8b1c55047634a0b7">FragmentKey</a> = std::tuple&lt;Ipv6Address, Ipv6Address, uint32_t&gt;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a11085333390f97349efba5551c5dbf50" id="r_a11085333390f97349efba5551c5dbf50"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11085333390f97349efba5551c5dbf50">clearAssemblies</a> ()</td></tr>
+<tr class="memitem:a0d233820d367f94687776b6c1bfcc277" id="r_a0d233820d367f94687776b6c1bfcc277"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d233820d367f94687776b6c1bfcc277">flush</a> () override</td></tr>
+<tr class="memitem:a90a747cf65140ef0eabeaee68283ccb6" id="r_a90a747cf65140ef0eabeaee68283ccb6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90a747cf65140ef0eabeaee68283ccb6">handleMessageWhenUp</a> (cMessage *msg) override</td></tr>
+<tr class="memitem:afa0cd34fd0c5b0936405c550e7718e8b" id="r_afa0cd34fd0c5b0936405c550e7718e8b"><td class="memItemLeft" align="right" valign="top">Packet *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa0cd34fd0c5b0936405c550e7718e8b">reassemble</a> (Packet *packet, b offset, const Ipv6FragmentHeader &amp;fragment)</td></tr>
 <tr class="memitem:a56f6473ccf01c032a88d4b077dde781f" id="r_a56f6473ccf01c032a88d4b077dde781f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56f6473ccf01c032a88d4b077dde781f">isNativeNdControl</a> (const Packet *packet) const</td></tr>
 <tr class="memitem:a54f77c11bdf26d549a70d086b45f7237" id="r_a54f77c11bdf26d549a70d086b45f7237"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54f77c11bdf26d549a70d086b45f7237">resolveMACAddressAndSendPacket</a> (Packet *packet, int interfaceId, Ipv6Address nextHop, bool fromHL) override</td></tr>
 <tr class="memitem:a66a25de8351520cafdf2fcff57a038b0" id="r_a66a25de8351520cafdf2fcff57a038b0"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66a25de8351520cafdf2fcff57a038b0">routePacket</a> (Packet *packet, const NetworkInterface *destIE, const NetworkInterface *fromIE, Ipv6Address requestedNextHopAddress, bool fromHL) override</td></tr>
@@ -122,9 +135,110 @@ Protected Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
+<tr class="memitem:a8d87361c046f25aac460b9aba67bc3bb" id="r_a8d87361c046f25aac460b9aba67bc3bb"><td class="memItemLeft" align="right" valign="top">std::map&lt; <a class="el" href="#a91fcb18147e5b85f8b1c55047634a0b7">FragmentKey</a>, <a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6_1_1Assembly.html">Assembly</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d87361c046f25aac460b9aba67bc3bb">assemblies</a></td></tr>
+<tr class="memitem:a3959b7ec920b040c61d5e1a4ded11c53" id="r_a3959b7ec920b040c61d5e1a4ded11c53"><td class="memItemLeft" align="right" valign="top">cMessage *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3959b7ec920b040c61d5e1a4ded11c53">expiry</a> = nullptr</td></tr>
 <tr class="memitem:a4e1487cf24530abb78572b1d3c1e3e44" id="r_a4e1487cf24530abb78572b1d3c1e3e44"><td class="memItemLeft" align="right" valign="top">Ipv6Address&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e1487cf24530abb78572b1d3c1e3e44">fragmentNextHop</a></td></tr>
 </table>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
+<a id="a91fcb18147e5b85f8b1c55047634a0b7" name="a91fcb18147e5b85f8b1c55047634a0b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91fcb18147e5b85f8b1c55047634a0b7">&#9670;&#160;</a></span>FragmentKey</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a91fcb18147e5b85f8b1c55047634a0b7">inet::lowpan::LowpanIpv6::FragmentKey</a> = std::tuple&lt;Ipv6Address, Ipv6Address, uint32_t&gt;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a8397fb67e431dc82d7223c280305242b" name="a8397fb67e431dc82d7223c280305242b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8397fb67e431dc82d7223c280305242b">&#9670;&#160;</a></span>~LowpanIpv6()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">inet::lowpan::LowpanIpv6::~LowpanIpv6 </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a11085333390f97349efba5551c5dbf50" name="a11085333390f97349efba5551c5dbf50"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11085333390f97349efba5551c5dbf50">&#9670;&#160;</a></span>clearAssemblies()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::lowpan::LowpanIpv6::clearAssemblies </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0d233820d367f94687776b6c1bfcc277" name="a0d233820d367f94687776b6c1bfcc277"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d233820d367f94687776b6c1bfcc277">&#9670;&#160;</a></span>flush()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::lowpan::LowpanIpv6::flush </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac1c00dbc705713cff7c6b7e8a38878ab" name="ac1c00dbc705713cff7c6b7e8a38878ab"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac1c00dbc705713cff7c6b7e8a38878ab">&#9670;&#160;</a></span>fragmentAndSend()</h2>
 
@@ -144,6 +258,31 @@ Protected Attributes</h2></td></tr>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a90a747cf65140ef0eabeaee68283ccb6" name="a90a747cf65140ef0eabeaee68283ccb6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90a747cf65140ef0eabeaee68283ccb6">&#9670;&#160;</a></span>handleMessageWhenUp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::lowpan::LowpanIpv6::handleMessageWhenUp </td>
+          <td>(</td>
+          <td class="paramtype">cMessage *</td>          <td class="paramname"><span class="paramname"><em>msg</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -296,6 +435,40 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="afa0cd34fd0c5b0936405c550e7718e8b" name="afa0cd34fd0c5b0936405c550e7718e8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa0cd34fd0c5b0936405c550e7718e8b">&#9670;&#160;</a></span>reassemble()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Packet * inet::lowpan::LowpanIpv6::reassemble </td>
+          <td>(</td>
+          <td class="paramtype">Packet *</td>          <td class="paramname"><span class="paramname"><em>packet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">b</td>          <td class="paramname"><span class="paramname"><em>offset</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Ipv6FragmentHeader &amp;</td>          <td class="paramname"><span class="paramname"><em>fragment</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a54f77c11bdf26d549a70d086b45f7237" name="a54f77c11bdf26d549a70d086b45f7237"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a54f77c11bdf26d549a70d086b45f7237">&#9670;&#160;</a></span>resolveMACAddressAndSendPacket()</h2>
 
@@ -414,6 +587,50 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a8d87361c046f25aac460b9aba67bc3bb" name="a8d87361c046f25aac460b9aba67bc3bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d87361c046f25aac460b9aba67bc3bb">&#9670;&#160;</a></span>assemblies</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;<a class="el" href="#a91fcb18147e5b85f8b1c55047634a0b7">FragmentKey</a>, <a class="el" href="structinet_1_1lowpan_1_1LowpanIpv6_1_1Assembly.html">Assembly</a>&gt; inet::lowpan::LowpanIpv6::assemblies</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3959b7ec920b040c61d5e1a4ded11c53" name="a3959b7ec920b040c61d5e1a4ded11c53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3959b7ec920b040c61d5e1a4ded11c53">&#9670;&#160;</a></span>expiry</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">cMessage* inet::lowpan::LowpanIpv6::expiry = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a4e1487cf24530abb78572b1d3c1e3e44" name="a4e1487cf24530abb78572b1d3c1e3e44"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4e1487cf24530abb78572b1d3c1e3e44">&#9670;&#160;</a></span>fragmentNextHop</h2>
 

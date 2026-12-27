@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['mac_0',['Mac',['../namespaceinet.html#a13aac16e0963fb05cbf7fa7e5081c1a2',1,'inet']]]
+  ['locationkey_0',['LocationKey',['../classinet_1_1lowpan_1_1LowpanRegistrationAuthority.html#a5139f186a239ab11f6b0a6438a7f49e1',1,'inet::lowpan::LowpanRegistrationAuthority']]]
 ];

@@ -431,6 +431,12 @@ Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use he
       <th class="description">Description</th>
    </tr>
    <tr class="local">
+      <td>deliveredOctet</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
       <td>packetSentToLower</td>
       <td>inet::Packet</td>
       <td></td>
@@ -477,6 +483,15 @@ Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use he
       <th class="unit">Unit</th>
       <th class="interpolationmode">Interpolation Mode</th>
       <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>deliveredOctet</td>
+      <td>Application payload bytes following a -1 separator</td>
+      <td>deliveredOctet</td>
+      <td>vector?</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
    </tr>
    <tr class="local">
       <td>responseTime</td>

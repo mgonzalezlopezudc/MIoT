@@ -38,6 +38,13 @@ def analyze(runs):
             assert len(received) == run.scalar(subscriber, "deliveredMessages:count")
             assert len(received) <= SAMPLES_PER_SENSOR
             assert all(start <= time <= end for time in received)
+            samples = run.payloads(subscriber)
+            assert [time for time, _ in samples] == received
+            expected = [bytes([i, i]) for i in range(1, SAMPLES_PER_SENSOR + 1)]
+            values = [value for _, value in samples]
+            assert values == sorted(set(values)) and set(values) <= set(expected)
+            if run.config == "Connectionless":
+                assert values == expected, (subscriber, values)
             upstream = run.vector(app, "transmitted")
             downstream = run.vector(app, "received")
             sensors.append({"x": map_x(x), "y": 0.52 + offset_y * 0.019, "received": received,

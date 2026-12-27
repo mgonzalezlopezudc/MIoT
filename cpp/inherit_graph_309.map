@@ -1,5 +1,13 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="5,5,116,33"/>
-<area shape="rect" id="Node000001" href="$classinet_1_1lorawan_1_1LoRaReceiver.html" title=" " alt="" coords="164,5,367,33"/>
-<area shape="poly" id="edge159_Node000000_Node000001" title=" " alt="" coords="131,17,166,19,161,19,131,22"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,22,218,50"/>
+<area shape="rect" id="Node000001" href="$classinet_1_1lowpan_1_1ILowpanLink.html" title=" " alt="" coords="274,22,464,50"/>
+<area shape="poly" id="edge154_Node000000_Node000001" title=" " alt="" coords="233,33,276,35,271,36,234,38"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1lowpan_1_1LowpanBoundaryBase.html" title=" " alt="" coords="521,48,774,76"/>
+<area shape="poly" id="edge155_Node000001_Node000002" title=" " alt="" coords="480,44,523,50,518,50,480,49"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1lowpan_1_1LowpanCompatibilityBoundary.html" title=" " alt="" coords="822,5,1070,50"/>
+<area shape="poly" id="edge156_Node000002_Node000003" title=" " alt="" coords="787,43,819,42,825,42,788,49"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1lowpan_1_1LowpanNativeBoundary.html" title=" " alt="" coords="845,75,1047,119"/>
+<area shape="poly" id="edge157_Node000002_Node000004" title=" " alt="" coords="787,76,847,85,842,85,787,81"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="266,74,473,102"/>
+<area shape="poly" id="edge158_Node000005_Node000002" title=" " alt="" coords="488,74,518,74,523,74,489,80"/>
 </map>

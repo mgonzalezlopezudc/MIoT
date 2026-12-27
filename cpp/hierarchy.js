@@ -32,6 +32,7 @@ var hierarchy =
     [ "ApskTransmitter", null, [
       [ "inet::physicallayer::BleTransmitter", "classinet_1_1physicallayer_1_1BleTransmitter.html", null ]
     ] ],
+    [ "inet::lowpan::LowpanIpv6::Assembly", "structinet_1_1lowpan_1_1LowpanIpv6_1_1Assembly.html", null ],
     [ "inet::Ieee802154CommandCodec::AssociationRequest", "structinet_1_1Ieee802154CommandCodec_1_1AssociationRequest.html", null ],
     [ "inet::Ieee802154CommandCodec::AssociationResponse", "structinet_1_1Ieee802154CommandCodec_1_1AssociationResponse.html", null ],
     [ "inet::dtls::DtlsAssociation::AuthenticationRequest", "structinet_1_1dtls_1_1DtlsAssociation_1_1AuthenticationRequest.html", null ],
