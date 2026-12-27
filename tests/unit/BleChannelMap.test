@@ -1,0 +1,32 @@
+%description:
+Bluetooth Core 5.4 Vol 6 Part B §1.4 and §4.5.8.2. Change a sparse map between events.
+
+%includes:
+#include "miot/linklayer/ble/BlePacket.h"
+#include "miot/physicallayer/wireless/ble/BleRadio.h"
+
+%activity:
+using namespace inet::ble;
+const int centers[] = {2404,2406,2408,2410,2412,2414,2416,2418,2420,2422,2424,
+    2428,2430,2432,2434,2436,2438,2440,2442,2444,2446,2448,2450,2452,2454,
+    2456,2458,2460,2462,2464,2466,2468,2470,2472,2474,2476,2478,2402,2426,2480};
+for (int i = 0; i < 40; ++i)
+    if (inet::physicallayer::BleRadio::frequencyMHz(i) != centers[i])
+        throw omnetpp::cRuntimeError("Wrong center for index %d", i);
+Connection c;
+c.algorithm2 = false;
+c.hop = 10;
+int previous = 0;
+const int raw[] = {10,20,30,3,13,23,33,6};
+const int selected[] = {10,36,0,3,14,33,33,3};
+for (int event = 0; event < 8; ++event) {
+    c.map = event < 3 ? (1ULL | (1ULL << 10) | (1ULL << 36)) :
+            ((1ULL << 3) | (1ULL << 14) | (1ULL << 33));
+    int channel = c.channel(event, previous);
+    if (previous != raw[event] || channel != selected[event])
+        throw omnetpp::cRuntimeError("Wrong CSA #1 channel at event %d", event);
+}
+std::cout << "BleChannelMap passed" << std::endl;
+
+%contains: stdout
+BleChannelMap passed

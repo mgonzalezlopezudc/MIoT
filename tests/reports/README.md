@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [29 · Standards examples and DTLS correction, 27 December 2026](black-box/29/README.md) | 11 claims in 9 files | The reviewed examples below cover individual decisions in specified profiles. |
 | [28 · Application delivery and endpoint identity, 27 December 2026](black-box/28/README.md) | 25 claims in 15 files | The DTLS demonstrations require callbacks from both endpoints. |
 | [27 · DTLS lifecycle and selection, 27 December 2026](black-box/27/README.md) | 4 claims in 4 files | Each restarted client offered the external identity. |
 | [26 · Lifecycle and release checks, 27 December 2026](black-box/26/README.md) | 4 claims in 4 files | The MQTT publisher connected again after each restart. |

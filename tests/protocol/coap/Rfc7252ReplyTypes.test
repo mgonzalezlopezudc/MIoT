@@ -1,0 +1,50 @@
+%description:
+RFC 7252 §§4.3, 5.2.1, 5.2.3, 5.3.2. Compare an immediate CON reply with a NON reply.
+
+%includes:
+#include "CoapChecks.h"
+#include "CoapTestPeer.h"
+#include "CoapTestPeer.cc"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+Define_ProtocolTestProgram() {
+    ProtocolTest test("coap_reply_types");
+    const char *client = "hostA.app[0]";
+    test.meanwhile(exactlyTimes(2, on(client).signal("packetReceivedFromLower").within(2)));
+    for (int i = 0; i < 2; ++i) {
+        test.act(action().at(0.5 + i).run<CoapTestPeer>(client, [i](CoapTestPeer& peer) {
+            // GET /x with a two-octet token, followed by Uri-Path.
+            peer.sendRawNow("hostB", 5683, {uint8_t(i ? 0x52 : 0x42), 1, 0x12, uint8_t(0x34 + i),
+                            0xa5, uint8_t(i), 0xb1, 'x'}, "GET");
+        }));
+        test.once(on(client).signal("packetReceivedFromLower").assertEvent([i](const MatchContext& c) {
+            RawCoapMessage reply;
+            return extractRawCoapFromAppEvent(c.event, reply) && reply.version == 1 &&
+                   reply.type == (i ? 1 : 2) && reply.code == 69 && (i || reply.messageId == 0x1234) &&
+                   reply.token == std::vector<uint8_t>({0xa5, uint8_t(i)}) && reply.payload == asciiBytes("ok");
+        }).within(0.4));
+    }
+    return test;
+}
+
+%activity:
+EV << "CoAP response comparison compiled\n";
+
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.coap.CoapPairNetwork
+sim-time-limit = 3s
+*.hostA.numApps = 1
+*.hostA.app[0].typename = "CoapTestPeer"
+*.hostA.app[0].localPort = 16000
+*.hostB.numApps = 1
+*.hostB.app[0].typename = "CoapServer"
+*.hostB.app[0].resources = xml("<resources><resource path='/x' contentFormat='0'>ok</resource></resources>")
+
+%contains: stdout
+PROTOCOLTEST coap_reply_types: PASS
+
+%not-contains: stdout
+FAIL

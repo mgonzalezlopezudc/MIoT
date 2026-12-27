@@ -1,0 +1,37 @@
+%description:
+IEEE 802.15.4-2024 §§7.2.2.3–4. Unsecured short-address data with no pending data.
+
+%includes:
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
+
+%activity:
+using namespace inet;
+using Bytes = std::vector<uint8_t>;
+auto frame = makeShared<Ieee802154Frame>();
+frame->setFrameType(1);
+frame->setFrameVersion(1);
+frame->setDsn(0x55);
+frame->setSecurityEnabled(false);
+frame->setFramePending(false);
+frame->setAckRequest(false);
+frame->setPanCompression(true);
+frame->setDestinationPanId(0x1234);
+frame->setSourcePanId(0x1234);
+frame->setDestinationAddress(Ieee802154Address::fromShort(0x5678));
+frame->setSourceAddress(Ieee802154Address::fromShort(0x90ab));
+frame->setFcsPresent(false);
+frame->setPayloadArraySize(2);
+frame->setPayload(0, 0x0d);
+frame->setPayload(1, 0xa5);
+const Bytes expected{0x41,0x98,0x55,0x34,0x12,0x78,0x56,0xab,0x90,0x0d,0xa5};
+if (Ieee802154FrameCodec::encode(*frame) != expected)
+    throw cRuntimeError("Wrong unsecured MAC header or payload position");
+frame->setFramePending(true);
+auto pending = expected;
+pending[0] = 0x51;
+if (Ieee802154FrameCodec::encode(*frame) != pending)
+    throw cRuntimeError("Frame Pending must change only bit four");
+std::cout << "Ieee802154UnsecuredData passed" << std::endl;
+
+%contains: stdout
+Ieee802154UnsecuredData passed

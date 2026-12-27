@@ -1,5 +1,10 @@
 # MIoT test status
 
+**Eight new standards fixtures passed in debug and release.**
+[Review 29](reports/black-box/29/README.md) covers MQTT 3.1.1 and 5.0,
+CoAP, DTLS, IPv6 over 6LoWPAN, IEEE 802.15.4, Bluetooth LE and LoRaWAN.
+All eight release controls failed as intended.
+
 **The 32 previously weak claims now have reviewed checks.**
 [Review 28](reports/black-box/28/README.md) closes the six application cases.
 All 26 gallery traces matched. All 16 DTLS scenarios passed in each build
@@ -162,16 +167,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **454**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
+Files with a [per-file review](quality/reviews.csv) · **462**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 246 | 345 |
+| Supported | 254 | 354 |
 | Regression | 511 | 647 |
 | Mixed | 71 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **828** | **992** |
+| **Total** | **836** | **1001** |
 
 ## Open claims
 
@@ -205,7 +210,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/module`](#testsmodule) | 131 | 22 | 103 | 6 | 0 | 0 |
 | [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 33 | 14 | 18 | 1 | 0 | 0 |
-| [`tests/protocol/coap`](#testsprotocolcoap) | 31 | 16 | 12 | 3 | 0 | 0 |
+| [`tests/protocol/coap`](#testsprotocolcoap) | 32 | 17 | 12 | 3 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 10 | 2 | 5 | 3 | 0 | 0 |
 | [`tests/protocol/dtls`](#testsprotocoldtls) | 369 | 104 | 235 | 30 | 0 | 0 |
 | [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 20 | 23 | 1 | 0 | 0 |
@@ -216,7 +221,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/runner`](#testsrunner) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 55 | 25 | 27 | 3 | 0 | 0 |
+| [`tests/unit`](#testsunit) | 62 | 32 | 27 | 3 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 
 ### `examples/ble`
@@ -540,6 +545,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc7252MessageEncoding.test](protocol/coap/Rfc7252MessageEncoding.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The synthetic POST uses the extended CoAP option delta and length encodings and a payload marker. The empty NON POST preserves URI component boundaries and omits the marker. |
 | [Rfc7252NonConfirmable.test](protocol/coap/Rfc7252NonConfirmable.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The server suppresses the sampled same-endpoint NON GET duplicate. A later GET reusing the Message ID with a different token is handled in this configuration. |
 | [Rfc7252OptionsAndConditions.test](protocol/coap/Rfc7252OptionsAndConditions.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The exercised client URI preserves an encoded slash inside a single Uri-Path option. Failed PUT preconditions return 4.12 in the exercised cases. Unknown critical option 101 produces 4.02 on the Confirmable request and a matching Reset on the Confirmable response. |
+| [Rfc7252ReplyTypes.test](protocol/coap/Rfc7252ReplyTypes.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The server piggybacks a 2.05 reply on the ACK for a CON GET and follows the recommendation to answer a NON GET with NON. |
 | [Rfc7252ResetAndEmpty.test](protocol/coap/Rfc7252ResetAndEmpty.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The server answers the scripted Empty CON ping with RST type, code 0.00, a zero-length token and the same Message ID. |
 | [Rfc7252ResourceMethods.test](protocol/coap/Rfc7252ResourceMethods.test) | Baseline | Regression | 0 | 1 | 0 | The selected reads and mutations produce expected response metadata and content. |
 | [Rfc7252ResponseMatching.test](protocol/coap/Rfc7252ResponseMatching.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | Of the three scripted NON responses from hostB, the client records only the response with the request token and the destination UDP port as its source port. |
@@ -1158,6 +1164,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [BleChannelMap.test](unit/BleChannelMap.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The LE channel centers match the physical index table and CSA #1 retains the unmapped sequence across a change of map. |
 | [BlePacket.test](unit/BlePacket.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | All 40 channel indices map to the expected integer MHz centers. |
 | [Dtls12CidSerializer_1.test](unit/Dtls12CidSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested CID sizes, serialization places the 48-bit sequence number before the CID and the CID before the length; parsing recovers the sequence number, CID size and length. |
 | [Dtls12HandshakeSerializer_1.test](unit/Dtls12HandshakeSerializer_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In PSK ClientKeyExchange, an empty identity vector is encoded as 00 00. The body 00 01 is truncated because its length declares one identity byte. |
@@ -1188,8 +1195,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154NestedElements_1.test](unit/Ieee802154NestedElements_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The selected short and long Nested IE encodings use the specified descriptor fields and lengths within an MLME IE. |
 | [Ieee802154PendingTransactions_1.test](unit/Ieee802154PendingTransactions_1.test) | Baseline | Regression | 0 | 1 | 0 | Polling selects a stable FIFO entry per PAN and address and hides it exactly at expiry. |
 | [Ieee802154SuperframeTiming_1.test](unit/Ieee802154SuperframeTiming_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested conventional orders, geometry returns the specified beacon, active and slot durations in symbols; BO 15 ignores SO and SO 15 has no active duration. A selected 24-bit timestamp conversion wraps at 2^24 16-microsecond periods. |
+| [Ieee802154UnsecuredData.test](unit/Ieee802154UnsecuredData.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | An unsecured short-address data header encodes a clear Security Enabled bit with no auxiliary header. Frame Pending occupies bit four. |
 | [Ipv6NdRegistrationWire.test](unit/Ipv6NdRegistrationWire.test) | Baseline | Regression | 0 | 1 | 0 | DAR and DAC vectors retain ownership fields. Raw ND options survive rewriting. |
 | [LoRaWan.test](unit/LoRaWan.test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Selected DR5 symbol steps and DR5/DR0 downlink durations match the explicit-header LoRa calculation. |
+| [LoRaWanFrameOptions.test](unit/LoRaWanFrameOptions.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | FOptsLen counts the options before application port 223, through the fifteen-octet limit. |
 | [LowpanDatagramTags.test](unit/LowpanDatagramTags.test) | Baseline | Regression | 0 | 1 | 0 | The tag allocator blocks reuse until the guard expires even across wrap. |
 | [LowpanExtensionNhcWire.test](unit/LowpanExtensionNhcWire.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | With assertions enabled, selected extension NHC encodings preserve their EID and body bytes, and the tested length boundary accepts 255 and rejects 256 body octets. |
 | [LowpanFragmentation.test](unit/LowpanFragmentation.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested sizes and modeled budgets, fragment plans cover the original datagram contiguously, align nonfinal ends, and fit the calculated wire budget. |
@@ -1210,6 +1219,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanUdpNhc.test](unit/LowpanUdpNhc.test) | gpt-6.1-terra | Mixed | 1 | 1 | 0 | Each UDP NHC port mode carries the expected inline port bits and checksum octets while omitting the UDP length. |
 | [LowpanUncompressedDispatch.test](unit/LowpanUncompressedDispatch.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The uncompressed IPv6 dispatch is the single octet 0x41. |
 | [MiotPcapReader.test](unit/MiotPcapReader.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | MIoT returns only captured bytes and marks truncated chunks incomplete. |
+| [Mqtt311TopicBytes.test](unit/Mqtt311TopicBytes.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | A QoS 0 PUBLISH retains the UTF-8 bytes for U+FEFF in its leading length-prefixed Topic Name. |
+| [Mqtt5RemainingLength.test](unit/Mqtt5RemainingLength.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The MQTT 5 codec emits the shortest Remaining Length encoding on either side of 128 and 16384. |
+| [Rfc6282MulticastHeader.test](unit/Rfc6282MulticastHeader.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | Stateless eight-bit multicast IPHC expands to ff02::00XX. |
+| [Rfc9147InnerContent.test](unit/Rfc9147InnerContent.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The modeled DTLS receiver removes trailing zero padding and returns application type 23 while preserving zero-valued content bytes. |
 | [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Certificate selection honors local preference order among compatible offered choices. |
 | [TlsHandshakeSerializer_1.test](unit/TlsHandshakeSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | TLS and DTLS bodies preserve different cookie framing and selected lengths. |
 | [TlsNewSessionTicket_1.test](unit/TlsNewSessionTicket_1.test) | Baseline | Regression | 0 | 1 | 0 | Session ticket serialization preserves fields and rejects truncation. |

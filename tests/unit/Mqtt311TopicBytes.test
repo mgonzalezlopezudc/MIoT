@@ -1,0 +1,24 @@
+%description:
+MQTT 3.1.1 preserves U+FEFF at the start and inside a PUBLISH topic.
+
+%includes:
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
+
+%activity:
+using namespace inet::mqtt;
+using Bytes = std::vector<uint8_t>;
+for (const std::string& topic : {std::string("\xef\xbb\xbfroom"), std::string("room/\xef\xbb\xbf")}) {
+    Bytes expected{0x30, uint8_t(topic.size() + 3), 0, uint8_t(topic.size())};
+    expected.insert(expected.end(), topic.begin(), topic.end());
+    expected.push_back(0xf1);
+    auto packet = MqttPacketSerializer::decode(expected, 4);
+    if (packet->getType() != PUBLISH || packet->getQos() != 0 || packet->getDuplicate() ||
+            packet->getTopic() != topic || packet->getPayloadArraySize() != 1 || packet->getPayload(0) != 0xf1)
+        throw omnetpp::cRuntimeError("MQTT topic or payload changed during decoding");
+    if (MqttPacketSerializer::encode(*packet) != expected)
+        throw omnetpp::cRuntimeError("MQTT topic or payload changed during encoding");
+}
+std::cout << "Mqtt311TopicBytes passed" << std::endl;
+
+%contains: stdout
+Mqtt311TopicBytes passed

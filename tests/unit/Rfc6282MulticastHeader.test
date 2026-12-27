@@ -1,0 +1,30 @@
+%description:
+RFC 6282 §3.1.1 and RFC 8200 §3. Expand literal IPHC multicast headers.
+
+%includes:
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%activity:
+using namespace inet;
+using namespace inet::lowpan;
+for (uint8_t group : {1, 0x80, 0xff}) {
+    for (int size : {48, 296}) {
+        // TF=11, NH inline, HLIM=64, SAM=11, M=1, DAC=0, DAM=11.
+        std::vector<uint8_t> bytes{0x7a, 0x3b, 58, group};
+        Packet packet("multicast", makeShared<BytesChunk>(bytes));
+        auto compressed = packet.popAtFront<LowpanIphcHeader>();
+        auto ip = LowpanIphcCodec::decode(*compressed, size, LowpanAddress("1234"), LowpanAddress("ffff"));
+        Ipv6Address expected(0xff020000, 0, 0, group);
+        if (packet.getDataLength() != B(0) || !ip || ip->getVersion() != 6 ||
+                ip->getPayloadLength() != B(size - 40) || ip->getProtocolId() != 58 ||
+                ip->getHopLimit() != 64 || ip->getSrcAddress() != Ipv6Address("fe80::ff:fe00:1234") ||
+                ip->getDestAddress() != expected)
+            throw cRuntimeError("IPHC multicast expansion failed at group %u size %d", unsigned(group), size);
+    }
+}
+std::cout << "Rfc6282MulticastHeader passed" << std::endl;
+
+%contains: stdout
+Rfc6282MulticastHeader passed

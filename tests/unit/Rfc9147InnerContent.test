@@ -1,0 +1,31 @@
+%description:
+DTLSInnerPlaintext preserves content zeros before the type and removes zeros after it.
+
+%includes:
+#include "miot/transportlayer/dtls/DtlsRecordProtection.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/common/packet/chunk/ByteCountChunk.h"
+#include "inet/common/packet/chunk/EncryptedChunk.h"
+
+%activity:
+using namespace inet;
+using Bytes = std::vector<uint8_t>;
+for (int padding : {0, 1, 17}) {
+    Bytes content{0x41, 0x17, 0, 0};
+    Bytes inner = content;
+    inner.push_back(23);
+    inner.resize(inner.size() + padding, 0);
+    auto clear = makeShared<BytesChunk>(inner);
+    clear->markImmutable();
+    Packet packet("retained application record");
+    packet.insertAtBack(makeShared<EncryptedChunk>(clear, B(inner.size())));
+    packet.insertAtBack(makeShared<ByteCountChunk>(B(16)));
+    uint8_t type = 0;
+    bool accepted = dtls::DtlsRecordProtection::unprotect(&packet, type);
+    if (!accepted || type != 23 || packet.peekDataAsBytes()->getBytes() != content)
+        throw cRuntimeError("Application content changed with %d padding bytes", padding);
+}
+std::cout << "Rfc9147InnerContent passed" << std::endl;
+
+%contains: stdout
+Rfc9147InnerContent passed

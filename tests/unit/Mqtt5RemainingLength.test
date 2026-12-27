@@ -1,0 +1,31 @@
+%description:
+MQTT 5.0 minimum-length Variable Byte Integer at two Remaining Length boundaries.
+
+%includes:
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
+
+%activity:
+using namespace inet::mqtt;
+using Bytes = std::vector<uint8_t>;
+auto check = [](int length, Bytes prefix) {
+    Bytes wire{0x30};
+    wire.insert(wire.end(), prefix.begin(), prefix.end());
+    wire.insert(wire.end(), {0, 1, 't', 0}); // one-byte topic, no properties
+    wire.insert(wire.end(), length - 4, 0x55);
+    auto packet = MqttPacketSerializer::decode(wire, 5);
+    if (packet->getPayloadArraySize() != size_t(length - 4) || MqttPacketSerializer::encode(*packet) != wire)
+        throw omnetpp::cRuntimeError("Non-minimal MQTT 5 Remaining Length at %d", length);
+    wire[prefix.size()] |= 0x80;
+    wire.insert(wire.begin() + prefix.size() + 1, 0);
+    try { MqttPacketSerializer::decode(wire, 5); }
+    catch (const omnetpp::cRuntimeError&) { return; }
+    throw omnetpp::cRuntimeError("Accepted redundant MQTT 5 length at %d", length);
+};
+check(127, {127});
+check(128, {128, 1});
+check(16383, {255, 127});
+check(16384, {128, 128, 1});
+std::cout << "Mqtt5RemainingLength passed" << std::endl;
+
+%contains: stdout
+Mqtt5RemainingLength passed

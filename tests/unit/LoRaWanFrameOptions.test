@@ -1,0 +1,27 @@
+%description:
+LoRaWAN L2 1.0.4 frame options, port position and the 15-octet boundary.
+
+%includes:
+#include "miot/linklayer/lorawan/LoRaWan.h"
+
+%activity:
+using namespace inet::lorawan;
+for (size_t size : {0, 1, 15, 16}) {
+    Frame frame;
+    frame.port = 223;
+    frame.payload = {0x42};
+    frame.options.assign(size, 2); // LinkCheckReq command octets for a framing test
+    if (size == 16) {
+        try { frame.encode({}, 5); }
+        catch (const omnetpp::cRuntimeError&) { continue; }
+        throw omnetpp::cRuntimeError("Oversized FOpts accepted");
+    }
+    auto bytes = frame.encode({}, 5);
+    if (bytes.size() != 14 + size || (bytes.at(5) & 15) != size ||
+            Bytes(bytes.begin() + 8, bytes.begin() + 8 + size) != frame.options || bytes.at(8 + size) != 223)
+        throw omnetpp::cRuntimeError("Unexpected FOpts length or FPort position");
+}
+std::cout << "LoRaWanFrameOptions passed" << std::endl;
+
+%contains: stdout
+LoRaWanFrameOptions passed
