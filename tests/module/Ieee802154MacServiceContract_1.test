@@ -689,6 +689,9 @@ class ContractObserver : public SimpleModule
         auto eventsBeforeReset = client->callbackEvents.size();
         ASSERT(provider->submitReset(resetId, Ieee802154MacResetRequest{true}) == Ieee802154MacServiceAdmission::ACCEPTED);
         ASSERT(provider->pendingCount() == 0);
+        ASSERT(client->lastDataConfirmRequestId == resetDataId);
+        ASSERT(client->lastGetConfirmRequestId == resetGetId);
+        ASSERT(client->lastSetConfirmRequestId == resetSetId);
         ASSERT(client->resetDataAborts == 1);
         ASSERT(client->resetGetAborts == 1);
         ASSERT(client->resetSetAborts == 1);
@@ -698,7 +701,7 @@ class ContractObserver : public SimpleModule
         ASSERT(client->resetConfirms == 1);
         ASSERT(client->lastResetConfirmRequestId == resetId);
         checkStatus(client->lastResetResult, Ieee802154MacStatus::SUCCESS);
-        ASSERT(client->callbackEvents.size() > eventsBeforeReset);
+        ASSERT(client->callbackEvents.size() == eventsBeforeReset + 4);
         ASSERT(client->callbackEvents.back() == "reset");
         client->probeResetReentrancy = false;
         client->reentrantAdmission.reset();

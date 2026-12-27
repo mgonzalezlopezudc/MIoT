@@ -5,6 +5,7 @@ valid byte packet is delivered with fresh receiver dispatch and interface metada
 
 %file: DomainCheck.cc
 #include "inet/common/InitStages.h"
+#include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -30,6 +31,7 @@ class DomainCheck : public cSimpleModule, public cListener
     }
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *, cObject *details) override
     {
+        ASSERT(simTime() == SimTime(dropped + 1, SIMTIME_MS));
         auto reason = check_and_cast<LowpanPacketDropDetails *>(details)->getLowpanReason();
         ASSERT(reason == (dropped == 1 ? LOWPAN_UNSUPPORTED_DISPATCH : LOWPAN_MALFORMED));
         dropped++;
@@ -42,7 +44,9 @@ class DomainCheck : public cSimpleModule, public cListener
             ASSERT(packet->peekDataAsBytes()->getBytes()[0] == 0x60);
             ASSERT(packet->getTag<PacketProtocolTag>()->getProtocol() == &Protocol::ipv6);
             ASSERT(packet->getTag<DispatchProtocolReq>()->getProtocol() == &Protocol::ipv6);
-            ASSERT(packet->findTag<InterfaceInd>() != nullptr);
+            auto nic = getParentModule()->getSubmodule("node", 0)->getSubmodule("nic");
+            ASSERT(packet->getTag<InterfaceInd>()->getInterfaceId() == check_and_cast<NetworkInterface *>(nic)->getInterfaceId());
+            ASSERT(simTime() == SimTime(10, SIMTIME_MS));
             ASSERT(packet->findTag<NextHopAddressReq>() == nullptr);
             received++;
             delete packet;
@@ -55,6 +59,13 @@ class DomainCheck : public cSimpleModule, public cListener
         bytes[1] = 0x60;
         bytes[7] = 59;
         bytes[8] = 64;
+        // Distinct IPv6 documentation addresses, 2001:db8::1 to 2001:db8::2.
+        bytes[9] = bytes[25] = 0x20;
+        bytes[10] = bytes[26] = 0x01;
+        bytes[11] = bytes[27] = 0x0d;
+        bytes[12] = bytes[28] = 0xb8;
+        bytes[24] = 1;
+        bytes[40] = 2;
         if (variant == 0) bytes.clear();
         if (variant == 1) bytes[0] = 0x42;
         if (variant == 2) bytes[1] = 0x40;

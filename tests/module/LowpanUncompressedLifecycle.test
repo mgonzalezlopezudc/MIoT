@@ -48,7 +48,12 @@ class ExchangeCheck : public cSimpleModule, public cListener
             }
         }
     }
-    virtual void receiveSignal(cComponent *, simsignal_t, intval_t, cObject *) override { replies++; }
+    virtual void receiveSignal(cComponent *, simsignal_t, intval_t, cObject *) override {
+        ASSERT(replies < 3);
+        auto start = SimTime(60 * replies, SIMTIME_MS);
+        ASSERT(simTime() >= start && simTime() < start + SimTime(30, SIMTIME_MS));
+        ++replies;
+    }
     virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *details) override
     {
         if (signal == registerSignal("packetDropped")) {

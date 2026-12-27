@@ -24,8 +24,10 @@ def check(fixture, output, errors):
     size = last - first + 1
     markers = protocol or re.findall(r"^%contains: stdout\n(.+)$", source, re.MULTILINE)
     negative = re.search(r"^%exitcode: 1$", source, re.MULTILINE)
-    # This additional substring checks the queue trace, not run completion.
-    if fixture.name == "LowpanQueuedRouteOver.test":
+    # The route-over probe must actually queue traffic in each run.
+    check_queue = fixture.name == "LowpanQueuedRouteOver.test"
+    queued = set()
+    if check_queue:
         markers.remove("POSTROUTING -> QUEUE")
     # Both endpoint applications print their own completion line.
     copies = 2 if fixture.name == "Ieee802154NativeGate_1.test" else 1
@@ -42,6 +44,8 @@ def check(fixture, output, errors):
                     raise ValueError(f"unexpected run #{number}")
                 observed.append(0)
                 continue
+            if check_queue and observed and "POSTROUTING -> QUEUE" in line:
+                queued.add(number)
             message = line.rstrip("\r\n")
             if message in markers or VERDICT.fullmatch(message):
                 if negative:
@@ -71,6 +75,8 @@ def check(fixture, output, errors):
             raise ValueError(f"expected {size} matching initialization errors")
     else:
         for run, count in enumerate(observed, first):
+            if check_queue and run not in queued:
+                raise ValueError(f"run #{run} has no post-routing queue trace")
             if count != copies:
                 raise ValueError(
                     f"run #{run} expected {copies} completion markers, observed {count}"

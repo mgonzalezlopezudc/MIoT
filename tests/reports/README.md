@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [40 · Regression checks across events and restarts](black-box/40/README.md) | 20 findings, 17 native fixtures, two scenario checkers and runner controls | All native fixtures, five protocol groups and 55 LoRaWAN cases passed both builds. |
 | [39 · Protocol observations and timing](black-box/39/README.md) | 29 fixtures and a shared helper | All priority-two and priority-three findings adjudicated. Four priority-four findings also addressed. |
 | [38 · Production faults and verification controls](black-box/38/README.md) | Four native fixtures, seven isolated faults and 25 Python tests | Each original passed and each fault triggered its expected diagnostic in release. |
 | [37 · Priority-one corrections](black-box/37/README.md) | 18 findings across 14 fixtures affecting 26 decisions | All passed in both builds and all 14 release controls rejected the altered expectation. |

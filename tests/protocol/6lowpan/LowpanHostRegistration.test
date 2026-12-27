@@ -36,6 +36,7 @@ class HostCheck : public cSimpleModule, public cListener
     LowpanIpv6NeighbourDiscovery *nd=nullptr;
     int scenario=0,rs=0,ns=0,ra=0,na=0,success=0,discovered=0,guardDrops=0,unroutedDrops=0,unsupported=0;
     int routerData=0,aliasData=0,nudReplies=0;
+    int failedSourceDrops = 0;
     bool refreshed=false;
     std::vector<simtime_t> rsTimes,nsTimes;
     Ipv6Address hostLocal{"fe80::211:2233:4455:6601"},routerLocal{"fe80::211:2233:4455:6602"};
@@ -147,6 +148,7 @@ class HostCheck : public cSimpleModule, public cListener
         Ipv6InterfaceData::AdvPrefix prefix(Ipv6Address("2001:db8:1::"),64);
         prefix.advOnLinkFlag=true;prefix.advAutonomousFlag=true;prefix.advValidLifetime=SimTime(200);prefix.advPreferredLifetime=SimTime(100);routerData->addAdvPrefix(prefix);
         if (scenario==0) host->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(manual,false,SimTime(5),SimTime(5));
+        if (scenario >= 1 && scenario <= 4) step(SimTime(9), 901);
         if (scenario==2) ASSERT(domain->installDynamicNeighbor(router->getId(),automatic,LowpanAddress("0011223344556603"),SimTime(1000),this));
         step(SimTime(1,SIMTIME_MS),0,true);step(SimTime(8),8);step(SimTime(30),30);
         if (scenario==0) {
@@ -177,6 +179,21 @@ class HostCheck : public cSimpleModule, public cListener
             auto reason=check_and_cast<PacketDropDetails *>(details)->getReason();
             if (reason==ADDRESS_RESOLUTION_FAILED) {
                 if (component==nd) unroutedDrops++;else guardDrops++;
+                if (component != nd && simTime() == SimTime(9)) {
+                    auto packet = check_and_cast<Packet *>(object);
+                    auto ip = packet->peekAtFront<Ipv6Header>();
+                    ASSERT(ip->getSrcAddress() == automatic && ip->getDestAddress() == routerLocal);
+                    ASSERT(ip->getProtocolId() == IP_PROT_UDP);
+                    ++failedSourceDrops;
+                }
+            }
+            else if (reason == NO_INTERFACE_FOUND && component != nd && simTime() == SimTime(9)) {
+                auto packet = check_and_cast<Packet *>(object);
+                auto addresses = packet->getTag<L3AddressReq>();
+                ASSERT(addresses->getSrcAddress().toIpv6() == automatic);
+                ASSERT(addresses->getDestAddress().toIpv6() == routerLocal);
+                ASSERT(!host->getProtocolData<Ipv6InterfaceData>()->hasAddress(automatic));
+                ++failedSourceDrops;
             }
             else if (auto lowpan=dynamic_cast<LowpanPacketDropDetails *>(details))
                 if (lowpan->getLowpanReason()==LOWPAN_ND_UNSUPPORTED) unsupported++;
@@ -201,7 +218,7 @@ class HostCheck : public cSimpleModule, public cListener
         auto ip=packet->peekAtFront<Ipv6Header>();
         if (ip->getProtocolId()!=IP_PROT_IPv6_ICMP) {
             if (component==host->getSubmodule("lowpan") && ip->getProtocolId()==IP_PROT_UDP) {
-                auto marker=packet->peekDataAt<BytesChunk>(B(48),B(1))->getBytes()[0];ASSERT(marker!=0 && marker!=2);
+                auto marker=packet->peekDataAt<BytesChunk>(B(48),B(1))->getBytes()[0];ASSERT(marker!=0 && marker!=2 && marker!=9);
             }
             return;
         }
@@ -249,6 +266,10 @@ class HostCheck : public cSimpleModule, public cListener
         if (kind==0) {
             data(hostLocal,routerLocal,9001,0);data(routerLocal,hostLocal,9000,0,true);
             data(hostLocal,Ipv6Address("2001:db8:9::1"),9001,0);
+        }
+        else if (kind==901) {
+            ASSERT(!nd->isNativeSourceUsable(host,automatic));
+            data(automatic,routerLocal,9001,9);
         }
         else if (kind==3) literalPrefix(true,false);
         else if (kind==4) literalPrefix(false,true);
@@ -349,6 +370,7 @@ class HostCheck : public cSimpleModule, public cListener
     void finish() override {
         std::cout << "scenario=" << scenario << " RS=" << rs << " NS=" << ns << " RA=" << ra << " NA=" << na << " accepted=" << success << " discovered=" << discovered << " guard=" << guardDrops << " unrouted=" << unroutedDrops << " data=" << routerData << " alias=" << aliasData << '\n';
         ASSERT(guardDrops>=2 && unroutedDrops>=1);
+        if (scenario >= 1 && scenario <= 4) ASSERT(failedSourceDrops == 1);
         if (scenario==0) {
             ASSERT(success>=9 && discovered>=2 && refreshed && laterRegistration && followingRegistration && routerData==4 && aliasData==1 && guardDrops==8 && nudReplies==3);
             ASSERT(domain->removeDynamicNeighbor(router->getId(),shortLived,this));

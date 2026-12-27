@@ -222,7 +222,9 @@ def verify(case, directory, status):
         check(MAC, rate=5, delay=1, offset=0, rx2Rate=0)
         contains("Validated up=1 attempt=1 copies=2 options=05000300 ")
     elif case == "Sticky":
-        matches(r"Uplink counter=\d+ attempt=1 ack=0 options=(\w*)", ["", "050708", "050708", ""])
+        matches(r"Uplink counter=(\d+) attempt=1 ack=0 options=(\w*)|Downlink counter=(\d+) ",
+                [("0", "", ""), ("", "", "0"), ("1", "050708", ""), ("2", "050708", ""),
+                 ("", "", "1"), ("3", "", "")])
         matches(r"Validated up=(\d+) ", ["0", "2", "3"])
         check(SERVER, reports=6, scheduled=2)
         check(MAC, accepted=2)
@@ -251,8 +253,9 @@ def verify(case, directory, status):
         if case == "JoinSecond":
             contains("LoRa TX start=7.061696 end=8.216768 hz=869525000 dr=0 bytes=17")
         if restart:
-            matches(r"Join request devNonce=(\d+)", ["0", "1"])
-            matches(r"Session installed joinNonce=(\d+)", ["1"])
+            matches(r"Join request devNonce=(\d+)|Restart nextUp=0 nextDown=0 devNonce=(\d+)|"
+                    r"Session installed joinNonce=(\d+)",
+                    [("0", "", ""), ("", "1", ""), ("1", "", ""), ("", "", "1")])
             check(MAC, channels=4, delay=2, offset=1, rx2Rate=2, accepted=1)
             contains("Restart nextUp=0 nextDown=0 devNonce=1", "hz=867100000 dr=5 bytes=25")
         if case == "OldSession":

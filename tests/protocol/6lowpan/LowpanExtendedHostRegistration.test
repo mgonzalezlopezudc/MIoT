@@ -110,6 +110,7 @@ class ExtendedHostCheck : public cSimpleModule, public cListener
         if(kind==4){for(const auto& request:requests)if(request.target==a || request.target==b)ASSERT(request.tid==240);ASSERT(!nd->isNativeSourceUsable(host[0],a));checks++;}
         if(kind==5){std::set<int> tids;for(const auto& request:requests)if(request.target==a)tids.insert(request.tid);ASSERT(tids.size()==2 && tids.count(240) && tids.count(241));checks++;}
         if(kind==6){
+            if (scenario == 19) ASSERT(hostData == 1 && routerData == 1);
             if(scenario==8 || scenario==15)ASSERT(!nd->isNativeSourceUsable(host[0],a));
             else if(scenario==13){ASSERT(queuedRefresh>=0 && heldSource>=0);bool deferred=false;for(const auto& request:requests)if(request.interface==1 && request.target==a && request.tid==requests[queuedRefresh].tid){ASSERT(request.time>=queuedAt+SimTime(10));deferred=true;}ASSERT(deferred);checks++;}
             else{ASSERT(nd->isNativeSourceUsable(host[0],a));data(0,false);data(0,true);if(scenario!=4 && scenario!=12 && scenario!=14 && scenario!=19){ASSERT(nd->isNativeSourceUsable(host[1],a));data(1,false);data(1,true);}checks++;}
@@ -138,9 +139,9 @@ class ExtendedHostCheck : public cSimpleModule, public cListener
         if(kind==53){std::vector<Request> values;for(const auto& request:requests)if(request.target==a)values.push_back(request);ASSERT(values.size()==3 && values[0].tid==240 && values[1].tid==241 && values[2].tid==242);ASSERT(values[2].time>=(scenario==16?values[0].time+SimTime(10):values[1].time+SimTime(20)));ASSERT(nd->isNativeSourceUsable(host[0],a));checks++;}
         if(kind==60){auto data=host[0]->getProtocolDataForUpdate<Ipv6InterfaceData>();for(int i=0;i<data->getNumAddresses();i++)if(data->getAddress(i)==a){data->tentativelyAssign(i);break;}}
         if(kind==61)confirmation(requests.at(asyncRefresh),3,false);
-        if(kind==62){ASSERT(nd->isNativeSourceUsable(host[0],a) && nd->isNativeSourceUsable(host[0],b));data(0,false);data(0,true);checks++;}
-        if(kind==63){ASSERT(initialCopy>=0);confirmation(requests.at(initialCopy),3,false);}
-        if(kind==64){ASSERT(!nd->isNativeSourceUsable(host[0],a) && nd->isNativeSourceUsable(host[0],b));data(0,false);data(0,true);checks++;}
+        if(kind==62){ASSERT(hostData==0 && routerData==0);ASSERT(nd->isNativeSourceUsable(host[0],a) && nd->isNativeSourceUsable(host[0],b));data(0,false);data(0,true);checks++;}
+        if(kind==63){ASSERT(hostData==1 && routerData==1);ASSERT(initialCopy>=0);confirmation(requests.at(initialCopy),3,false);}
+        if(kind==64){ASSERT(hostData==1 && routerData==1);ASSERT(!nd->isNativeSourceUsable(host[0],a) && nd->isNativeSourceUsable(host[0],b));data(0,false);data(0,true);checks++;}
         if(kind==65){ASSERT(!nd->isNativeSourceUsable(host[0],a) && nd->isNativeSourceUsable(host[1],a));data(1,false);data(1,true);checks++;}
         if(kind==99)endSimulation();
     }

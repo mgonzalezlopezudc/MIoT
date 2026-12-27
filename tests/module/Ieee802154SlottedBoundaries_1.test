@@ -91,6 +91,7 @@ class SlottedBoundaryExercise : public cSimpleModule, public cListener, public I
         }
         else {
             ASSERT(result == Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS) && startAt);
+            ASSERT(requests == (scenario == 4 ? 5 : 3));
             ASSERT(nb == (scenario == 4 ? 1 : 0));
             ASSERT(draws == (scenario == 4 ? 2 : 1));
             ASSERT(windows.size() >= 3 && windows[0] == 2 && windows[1] == 1);

@@ -5,6 +5,8 @@ and drop exactly once without transmitting. This is a signal-level CCA test.
 
 
 
+%extraargs: -r 0..1
+
 %file: DomainCheck.cc
 #include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
 #include "miot/linklayer/lowpan/LowpanProtocol.h"
@@ -25,7 +27,7 @@ class DomainCheck : public cSimpleModule, public cListener
     int received = 0;
     int transmitted = 0;
     int dropped = 0;
-    bool refusal = false;
+    bool pulsed = false;
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
     virtual void initialize(int stage) override
     {
@@ -33,7 +35,7 @@ class DomainCheck : public cSimpleModule, public cListener
             return;
         auto nic = getParentModule()->getSubmodule("node", 0)->getSubmodule("nic");
         boundary = check_and_cast<inet::lowpan::LowpanNativeBoundary *>(nic->getSubmodule("boundary"));
-        refusal = nic->getSubmodule("queue")->par("packetCapacity").intValue() == 0;
+        pulsed = nic->getSubmodule("mac")->par("pulse").boolValue();
         nic->getSubmodule("mac")->subscribe("packetDropped", this);
         nic->getSubmodule("radio")->subscribe("transmissionStarted", this);
         scheduleAt(SimTime(1, SIMTIME_MS), new cMessage("broadcast"));
@@ -77,17 +79,17 @@ class DomainCheck : public cSimpleModule, public cListener
         else {
             auto packet = check_and_cast<physicallayer::ITransmission *>(object)->getPacket();
             auto header = packet->peekAtFront<Ieee802154FrameHeader>();
-            ASSERT(header->getChunkLength() == B(23));
-            ASSERT(packet->getDataLength() == B(127));
+            ASSERT(header->getChunkLength() == B(15));
+            ASSERT(packet->getDataLength() == B(121));
             transmitted++;
         }
     }
     virtual void finish() override
     {
-        ASSERT(received == 0);
-        ASSERT(transmitted == 0);
-        ASSERT(dropped == 1);
-        std::cout << "Native CCA remembers a busy pulse before idle sampling\n";
+        ASSERT(received == !pulsed);
+        ASSERT(transmitted == !pulsed);
+        ASSERT(dropped == pulsed);
+        std::cout << "Native CCA pulse and idle control verified\n";
     }
 };
 Define_Module(DomainCheck);
@@ -100,15 +102,22 @@ using namespace inet::lowpan;
 namespace LowpanNativeCcaPulse {
 class PulseMac : public LowpanNativeMac {
     bool injected = false;
+    int samples = 0;
+    virtual void finish() override {
+        if (par("pulse").boolValue())
+            ASSERT(injected && samples == 2);
+    }
     virtual void handleSelfMessage(cMessage *message) override {
         if (message->getKind() == 100 || message->getKind() == 101) {
+            ASSERT(state == CCA && message->getKind() == 100 + samples);
+            ++samples;
             receiveSignal(nullptr, physicallayer::IRadio::receptionStateChangedSignal,
                 intval_t(message->getKind() == 100 ? physicallayer::IRadio::RECEPTION_STATE_BUSY : physicallayer::IRadio::RECEPTION_STATE_IDLE), nullptr);
             delete message;
             return;
         }
         LowpanNativeMac::handleSelfMessage(message);
-        if (state == CCA && !injected) {
+        if (state == CCA && !injected && par("pulse").boolValue()) {
             injected = true;
             scheduleAfter(SimTime(32, SIMTIME_US), new cMessage("busy-pulse", 100));
             scheduleAfter(SimTime(64, SIMTIME_US), new cMessage("idle-again", 101));
@@ -120,7 +129,7 @@ Define_Module(PulseMac);
 
 %file: test.ned
 import miot.linklayer.lowpan.LowpanNativeMac;
-simple PulseMac extends LowpanNativeMac { @class(PulseMac); }
+simple PulseMac extends LowpanNativeMac { bool pulse = default(false); @class(PulseMac); }
 import miot.linklayer.lowpan.LowpanNativeBoundary;
 import inet.networklayer.common.NetworkInterface;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandRadio;
@@ -200,6 +209,7 @@ network = DomainNetwork
 sim-time-limit = 40ms
 **.queue.packetCapacity = 2
 *.check.failureCase = 0
+*.node[0].nic.mac.pulse = ${false,true}
 **.mac.maxLowerDeliveryLifetime = 1s
 **.mac.macMinBE = 0
 **.mac.macMaxBE = 0
@@ -215,4 +225,4 @@ sim-time-limit = 40ms
 **.mobility.updateFromDisplayString = false
 
 %contains: stdout
-Native CCA remembers a busy pulse before idle sampling
+Native CCA pulse and idle control verified

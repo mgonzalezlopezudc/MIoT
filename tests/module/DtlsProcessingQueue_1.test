@@ -49,7 +49,7 @@ class ProcessingQueueFixture : public cSimpleModule
             ++completed;
         }));
         DTLS_TEST_CHECK(input->enqueue(2, 1, 1, [&] { throw cRuntimeError("cancelled operation ran"); }));
-        DTLS_TEST_CHECK(!input->enqueue(3, 1, 1, [] {}));
+        DTLS_TEST_CHECK(!input->enqueue(3, 1, 1, [] { throw cRuntimeError("excess operation ran"); }));
         DTLS_TEST_CHECK(output->enqueue(3, 1, 1, [&] {
             DTLS_TEST_CHECK(simTime() == 1);
             input->cancel(2);

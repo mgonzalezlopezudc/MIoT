@@ -49,11 +49,14 @@ def check_mqtt(mode):
     ]:
         log, data = run("mqtt5", config, mode)
         expect(data[receiver, "deliveredMessages:count"], len(deliveries))
-        expect(re.findall(r"MQTT 5 client monitor session present=(\d+)", log), ["0", resumed])
+        # Match both endpoints on one timeline. Separate totals cannot
+        # distinguish a queued delivery from one made before reconnect.
+        events = re.findall(r"MQTT 5 client monitor session present=(\d+)|" + re.escape(receiver) +
+                            r" MQTT delivered topic=port/container/temperature bytes=(\d+) retained=(\d) qos=1", log)
+        expect(events, [("0", "", ""), ("", *deliveries[0]), (resumed, "", ""),
+                        *(("", *delivery) for delivery in deliveries[1:])])
         expect(log.count("MQTT subscribe client=monitor filter=port/+/temperature grant=1"),
                1 if resumed == "1" else 2)
-        expect(re.findall(re.escape(receiver) + r" MQTT delivered topic=port/container/temperature "
-                          r"bytes=(\d+) retained=(\d) qos=1", log), deliveries)
         if config == "FreshOnly":
             expect(log.count("MQTT expired client=monitor bytes=9"), 1)
             expect(re.findall(r"MQTT send client=monitor type=3 .*?payload=(\d+)", log), ["3", "4"])

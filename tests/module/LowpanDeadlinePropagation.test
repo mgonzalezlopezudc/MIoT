@@ -3,11 +3,12 @@ Exercise native preparation, compatibility translation and a real bounded queue/
 path with 104-octet unicast and broadcast payloads. Repeat with zero queue capacity.
 No IPv6 or native-wire conformance is claimed.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..3
 
 %file: DomainCheck.cc
 #include "miot/linklayer/lowpan/LowpanCompatibilityBoundary.h"
 #include "miot/linklayer/lowpan/LowpanProtocol.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
@@ -24,6 +25,8 @@ class DomainCheck : public cSimpleModule, public cListener
     int transmitted = 0;
     int dropped = 0;
     bool refusal = false;
+    bool tight = false, expired = false;
+    simtime_t propagation;
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
     virtual void initialize(int stage) override
     {
@@ -32,10 +35,15 @@ class DomainCheck : public cSimpleModule, public cListener
         auto nic = getParentModule()->getSubmodule("node", 0)->getSubmodule("nic");
         boundary = check_and_cast<inet::lowpan::LowpanCompatibilityBoundary *>(nic->getSubmodule("boundary"));
         refusal = nic->getSubmodule("queue")->par("packetCapacity").intValue() == 0;
-        boundary->subscribe("packetDropped", this);
+        auto mac = nic->getSubmodule("mac");
+        tight = simtime_t(mac->par("maxLowerDeliveryLifetime")) == SimTime(20, SIMTIME_MS);
+        auto receiver = getParentModule()->getSubmodule("node", 1)->getSubmodule("mobility");
+        propagation = SimTime(receiver->par("initialX").doubleValue() / 100);
+        expired = tight && propagation == SimTime(10, SIMTIME_MS);
+        (refusal ? static_cast<cModule *>(boundary) : mac)->subscribe("packetDropped", this);
         nic->getSubmodule("radio")->subscribe("transmissionStarted", this);
         scheduleAt(SimTime(1, SIMTIME_MS), new cMessage("broadcast"));
-        scheduleAt(SimTime(15, SIMTIME_MS), new cMessage("unicast"));
+        scheduleAt(SimTime(tight ? 35 : 15, SIMTIME_MS), new cMessage("unicast"));
     }
     virtual void handleMessage(cMessage *message) override
     {
@@ -63,7 +71,7 @@ class DomainCheck : public cSimpleModule, public cListener
             ASSERT(!packet->findTag<LowpanTransmissionReq>());
             ASSERT(packet->getTag<PacketProtocolTag>()->getProtocol() == &lowpanProtocol);
             ASSERT(packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>(104, 0x41));
-            ASSERT(simTime() <= SimTime(received == 0 ? 41 : 55, SIMTIME_MS));
+            ASSERT(simTime() <= SimTime(received == 0 ? (tight ? 21 : 41) : 55, SIMTIME_MS));
             received++;
             delete packet;
         }
@@ -71,7 +79,12 @@ class DomainCheck : public cSimpleModule, public cListener
     virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *details) override
     {
         if (signal == registerSignal("packetDropped")) {
-            ASSERT(check_and_cast<PacketDropDetails *>(details)->getReason() == QUEUE_OVERFLOW);
+            if (refusal)
+                ASSERT(check_and_cast<PacketDropDetails *>(details)->getReason() == QUEUE_OVERFLOW);
+            else {
+                ASSERT(expired && check_and_cast<LowpanPacketDropDetails *>(details)->getLowpanReason() == LOWPAN_LOWER_LIFETIME_EXPIRED);
+                ASSERT((dropped == 0) == (simTime() < SimTime(35, SIMTIME_MS)));
+            }
             dropped++;
         }
         else {
@@ -80,16 +93,16 @@ class DomainCheck : public cSimpleModule, public cListener
             ASSERT(header->getChunkLength() == B(23));
             ASSERT(packet->getDataLength() == B(127));
             auto request = packet->getTag<LowpanTransmissionReq>();
-            ASSERT(check_and_cast<physicallayer::ITransmission *>(object)->getEndTime() + SimTime(10, SIMTIME_MS) <= request->getDeliveryDeadline());
+            ASSERT(check_and_cast<physicallayer::ITransmission *>(object)->getEndTime() + propagation <= request->getDeliveryDeadline());
             transmitted++;
         }
     }
     virtual void finish() override
     {
-        ASSERT(received == (refusal ? 0 : 2));
-        ASSERT(transmitted == (refusal ? 0 : 2));
-        ASSERT(dropped == (refusal ? 2 : 0));
-        std::cout << (refusal ? "Bounded queue refusal verified\n" : "Propagation delivery deadline verified\n");
+        ASSERT(received == (refusal || expired ? 0 : 2));
+        ASSERT(transmitted == (refusal || expired ? 0 : 2));
+        ASSERT(dropped == (refusal || expired ? 2 : 0));
+        std::cout << "Propagation delivery deadline and queue outcomes verified\n";
     }
 };
 Define_Module(DomainCheck);
@@ -174,10 +187,13 @@ network DomainNetwork
 network = DomainNetwork
 sim-time-limit = 80ms
 *.radioMedium.propagation.propagationSpeed = 100mps
-*.node[1].mobility.initialX = 1m
+*.node[1].mobility.initialX = ${1m,1m,0.1m,1m ! capacity}
 **.mac.useMACAcks = false
-**.mac.maxLowerDeliveryLifetime = 40ms
-**.queue.packetCapacity = ${capacity=0,2}
+**.queue.packetCapacity = ${capacity=0,2,2,2}
+**.mac.maxLowerDeliveryLifetime = ${40ms,40ms,20ms,20ms ! capacity}
+**.mac.backoffMethod = "constant"
+**.mac.contentionWindow = 1
+**.mac.aUnitBackoffPeriod = ${1ms,1ms,10ms,10ms ! capacity}
 *.domain.panId = 4660
 *.domain.radioMediumModule = "^.radioMedium"
 *.domain.config = xml("<domain><peer interface='node[0].nic' native='0123456789abcdef' alias='02:00:00:00:00:01'/><peer interface='node[1].nic' native='a123456789abcdef' alias='02:00:00:00:00:02'/><neighbor interface='node[0].nic' ipv6='fe80::1' native='a123456789abcdef'/><neighbor interface='node[1].nic' ipv6='fe80::1' native='0123456789abcdef'/></domain>")
@@ -191,7 +207,4 @@ sim-time-limit = 80ms
 **.mobility.updateFromDisplayString = false
 
 %contains: stdout
-Bounded queue refusal verified
-
-%contains: stdout
-Propagation delivery deadline verified
+Propagation delivery deadline and queue outcomes verified

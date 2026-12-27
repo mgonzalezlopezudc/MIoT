@@ -67,7 +67,8 @@ class DomainCheck : public cSimpleModule, public cListener
             auto prepared = boundary->prepareTransmission(request);
             ASSERT(prepared->getPayloadLimit() == 104);
             auto packet = new Packet(message->getName());
-            packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(104, 0x41)));
+            const bool broadcast = request.getDestAddress() == LowpanAddress("ffff");
+            packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(104, broadcast ? 0x41 : 0x42)));
             *packet->addTag<LowpanTransmissionReq>() = *prepared;
             send(packet, "out");
             delete message;
@@ -90,12 +91,16 @@ class DomainCheck : public cSimpleModule, public cListener
     {
         if (signal == registerSignal("packetDropped")) {
             ASSERT(check_and_cast<LowpanPacketDropDetails *>(details)->getLowpanReason() == LOWPAN_LOWER_LIFETIME_EXPIRED);
+            ASSERT(simTime() >= SimTime(21, SIMTIME_MS));
+            ASSERT(transmitted == 1 && simTime() < SimTime(30, SIMTIME_MS));
             dropped++;
         }
         else {
             auto packet = check_and_cast<physicallayer::ITransmission *>(object)->getPacket();
             auto header = packet->peekAtFront<Ieee802154MacHeader>();
             ASSERT(header->getChunkLength() == B(23));
+            ASSERT(packet->peekDataAt<BytesChunk>(B(23), B(104))->getBytes() ==
+                   std::vector<uint8_t>(104, transmitted == 0 ? 0x42 : 0x41));
             ASSERT(packet->getDataLength() == B(127));
             transmitted++;
         }

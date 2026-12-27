@@ -60,11 +60,15 @@ class RunChecks(unittest.TestCase):
         self.replay(source, two, name=native)
         with self.assertRaises(ValueError):
             self.replay(source, one, name=native)
-        self.replay(
-            source + "\n%contains: stdout\nPOSTROUTING -> QUEUE\n",
-            "PROBE POSTROUTING -> QUEUE, packet 1\n" + one,
-            name="LowpanQueuedRouteOver.test",
-        )
+        route = "LowpanQueuedRouteOver.test"
+        source += "\n%contains: stdout\nPOSTROUTING -> QUEUE\n"
+        trace = "PROBE POSTROUTING -> QUEUE, packet 1\n"
+        self.replay(source, one.replace("done", trace + "done"), name=route)
+        for missing in (0, 1):
+            transcript = trace + "".join(START.format(i) + ("" if i == missing else trace * 2)
+                                         + "done\n" for i in (0, 1))
+            with self.assertRaisesRegex(ValueError, f"run #{missing} has no post-routing"):
+                self.replay(source, transcript, name=route)
 
     def test_negative_batch(self):
         source = RANGE + "%exitcode: 1\n%contains: stderr\ninvalid configuration\n"

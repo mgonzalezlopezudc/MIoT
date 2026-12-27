@@ -1,9 +1,5 @@
 %description:
-Production IPv6 echo request/reply over the native adaptation contract and compatibility
-MAC/radio. A second run submits a valid packet exceeding one frame and observes
-RFC 4944 fragmentation/reassembly while the IPv6 MTU remains 1280.
-
-
+Check the first-fragment tags and echo recovery across scheduled lifecycle events.
 
 %file: ExchangeCheck.cc
 #include "inet/common/InitStages.h"
@@ -26,7 +22,7 @@ namespace LowpanFragmentedLifecycle {
 class ExchangeCheck : public cSimpleModule, public cListener
 {
     int tx = 0;
-    std::set<int> sourceTags;
+    std::set<int> beforeInterruption, afterRestart;
     int expired = 0;
     int completed = 0;
     int drops = 0;
@@ -82,8 +78,15 @@ class ExchangeCheck : public cSimpleModule, public cListener
             ASSERT(packet->getDataLength() <= B(127));
             auto dispatch = packet->peekDataAt<BytesChunk>(B(23), B(1))->getBytes()[0];
             ASSERT(oversized ? ((dispatch & 0xf8) == 0xc0 || (dispatch & 0xf8) == 0xe0) : dispatch == 0x41);
-            if (source->getFullPath().find("node[0]") != std::string::npos && (dispatch & 0xf8) == 0xc0)
-                sourceTags.insert(packet->peekDataAt<LowpanFrag1Header>(B(23), B(4))->getDatagramTag());
+            if (source->getFullPath().find("node[0]") != std::string::npos && (dispatch & 0xf8) == 0xc0) {
+                auto tag = packet->peekDataAt<LowpanFrag1Header>(B(23), B(4))->getDatagramTag();
+                if (simTime() < SimTime(7000, SIMTIME_US))
+                    beforeInterruption.insert(tag);
+                else {
+                    ASSERT(simTime() >= SimTime(20, SIMTIME_MS));
+                    afterRestart.insert(tag);
+                }
+            }
             tx++;
         }
     }
@@ -93,9 +96,10 @@ class ExchangeCheck : public cSimpleModule, public cListener
         ASSERT(completed == 2);
         ASSERT(tx == 29);
         ASSERT(expired == 0);
-        ASSERT(sourceTags == std::set<int>({0, 1}));
+        ASSERT(beforeInterruption == std::set<int>({0}));
+        ASSERT(afterRestart == std::set<int>({1}));
         ASSERT(drops == 0);
-        std::cout << (oversized ? "Fragmented crash cleanup and retained tag guard verified\n" : "IPv6 radio echo verified\n");
+        std::cout << (oversized ? "Fragmented crash cleanup and distinct tags verified\n" : "IPv6 radio echo verified\n");
     }
 };
 Define_Module(ExchangeCheck);
@@ -158,7 +162,7 @@ sim-time-limit = 250ms
 **.mobility.updateFromDisplayString = false
 
 %contains: stdout
-Fragmented crash cleanup and retained tag guard verified
+Fragmented crash cleanup and distinct tags verified
 
 %not-contains: stdout
 undisposed object:

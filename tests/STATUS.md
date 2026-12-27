@@ -1,8 +1,12 @@
 # MIoT test status
 
+[Review 40](reports/black-box/40/README.md) addresses 20 more regression
+findings across 17 native fixtures and two scenario checkers. All passed
+both builds. There are 98 priority-four findings left.
+
 [Review 39](reports/black-box/39/README.md) addresses 29 findings,
 including all remaining priority-two and priority-three cases. All 29
-fixtures passed in both builds. There are 118 priority-four findings left.
+fixtures passed in both builds. At that point 118 priority-four findings remained.
 
 [Review 38](reports/black-box/38/README.md) records seven detected
 production faults and the controls for missing links and shared inputs.
@@ -211,7 +215,7 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **552**. Files matching the [initial batch audit](quality/baseline.sha256) · **359**.
+Files with a [per-file review](quality/reviews.csv) · **569**. Files matching the [initial batch audit](quality/baseline.sha256) · **342**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
@@ -439,7 +443,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsPathMtuMixedBaseLow_1.test](module/DtlsPathMtuMixedBaseLow_1.test) | Baseline | Regression | 0 | 1 | 0 | Discovery initialization rejects a 63-byte mixed-version base without CID. |
 | [DtlsPathMtuState_1.test](module/DtlsPathMtuState_1.test) | Baseline | Regression | 0 | 1 | 0 | The discovery state tracks hints, loss and reset. |
 | [DtlsPostHandshakeExchange_1.test](module/DtlsPostHandshakeExchange_1.test) | Baseline | Regression | 0 | 1 | 0 | Independent exchanges keep separate flights and timers. |
-| [DtlsProcessingQueue_1.test](module/DtlsProcessingQueue_1.test) | Baseline | Regression | 0 | 1 | 0 | Queue capacity, continuation priority and cancellation interact correctly. |
+| [DtlsProcessingQueue_1.test](module/DtlsProcessingQueue_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Queue capacity, continuation priority and cancellation interact correctly. |
 | [DtlsRecordBytes.test](module/DtlsRecordBytes.test) | Baseline | Regression | 0 | 1 | 0 | Three opt-in byte representations recover empty and nonempty datagrams. |
 | [DtlsRecoveryLifecycle_1.test](module/DtlsRecoveryLifecycle_1.test) | Baseline | Regression | 0 | 1 | 0 | Lifecycle teardown releases scheduled recovery state. |
 | [DtlsRekeyConfigHigh_1.test](module/DtlsRekeyConfigHigh_1.test) | Baseline | Regression | 0 | 1 | 0 | The engine refuses a rekey threshold of 8388609. |
@@ -463,7 +467,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154GtsAdapter_1.test](module/Ieee802154GtsAdapter_1.test) | Baseline | Regression | 0 | 1 | 0 | The gate adapter passes slot selection and enhanced options and retains returned ACK content. |
 | [Ieee802154GtsServiceContract_1.test](module/Ieee802154GtsServiceContract_1.test) | Baseline | Regression | 0 | 1 | 0 | The native role refuses a slot request while a stand-in preserves the original copied values. |
 | [Ieee802154LegacyUwb_1.test](module/Ieee802154LegacyUwb_1.test) | Baseline | Regression | 0 | 1 | 0 | The selected legacy configuration reproduces the known missing parameter failure. |
-| [Ieee802154MacServiceContract_1.test](module/Ieee802154MacServiceContract_1.test) | Baseline | Regression | 0 | 1 | 0 | The fixture’s paired service roles settle reset and orphan requests exactly once. |
+| [Ieee802154MacServiceContract_1.test](module/Ieee802154MacServiceContract_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The scripted service aborts pending requests before reset confirmation and releases a pending packet when it completes after client deletion. |
 | [Ieee802154Measurements_1.test](module/Ieee802154Measurements_1.test) | gpt-6.2-sol | Mixed | 8 | 1 | 0 | Mode 1 reports BUSY for background power above the threshold and IDLE below it without a PPDU. |
 | [Ieee802154NativeGate_1.test](module/Ieee802154NativeGate_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In each of the four native-gate runs, one acknowledged Data transfer delivers the requested four octets and both configured extended addresses at the receiving MAC service. |
 | [Ieee802154NativeInterface_1.test](module/Ieee802154NativeInterface_1.test) | Baseline | Regression | 0 | 1 | 0 | The adapter separates accepted and busy requests while preserving handles and selected protocol tags. |
@@ -472,39 +476,39 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154PhyServices_1.test](module/Ieee802154PhyServices_1.test) | Baseline | Regression | 0 | 1 | 0 | The radio accepts pre-start cancellation, refuses in-flight cancellation and distinguishes interrupted measurements. |
 | [Ieee802154ReceiveMetadata.test](module/Ieee802154ReceiveMetadata.test) | Baseline | Regression | 0 | 1 | 0 | Untagged unicast and broadcast inputs yield two decapsulated IPv6 packets with local interface metadata. |
 | [Ieee802154SlottedAccess_1.test](module/Ieee802154SlottedAccess_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the zero-initial-backoff case with two idle CCAs, the slotted provider proposes a transmit start on a backoff boundary. |
-| [Ieee802154SlottedBoundaries_1.test](module/Ieee802154SlottedBoundaries_1.test) | Baseline | Regression | 0 | 1 | 0 | An impossible exchange fails before a draw and deferred assessment preserves contention state. |
+| [Ieee802154SlottedBoundaries_1.test](module/Ieee802154SlottedBoundaries_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An oversized exchange fails before a draw. After the scripted CCA handback the idle case continues without another draw or a counted backoff. |
 | [Ieee802154SlottedDeferral_1.test](module/Ieee802154SlottedDeferral_1.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | In the two battery-life extension disabled cases, the next access window resumes an unfinished backoff without a new draw or makes a fresh draw when the exchange does not fit after backoff. |
 | [Ieee802154Start_1.test](module/Ieee802154Start_1.test) | Baseline | Regression | 0 | 1 | 0 | Starting and resetting the coordinator separates retained MAC policy from PHY configuration. |
 | [Ieee802154SuperframeController_1.test](module/Ieee802154SuperframeController_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Two PHY receptions map to single-use local clock anchors. |
-| [Ieee802154UnslottedAccess_1.test](module/Ieee802154UnslottedAccess_1.test) | Baseline | Regression | 0 | 1 | 0 | Busy assessments increment the backoff count through the configured limit while stale callbacks have no effect. |
+| [Ieee802154UnslottedAccess_1.test](module/Ieee802154UnslottedAccess_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Busy assessments increment the backoff count through the configured limit and stale results produce no extra CCA request or confirmation in the checked interval. |
 | [LowpanBoundaryExternalBuffer.test](module/LowpanBoundaryExternalBuffer.test) | Baseline | Regression | 0 | 1 | 0 | The compatibility boundary refuses an external queue buffer. |
 | [LowpanBoundaryWrongDomain.test](module/LowpanBoundaryWrongDomain.test) | Baseline | Regression | 0 | 1 | 0 | The compatibility boundary rejects another domain’s interface. |
 | [LowpanCompatibilityBoundary.test](module/LowpanCompatibilityBoundary.test) | Baseline | Regression | 0 | 1 | 0 | A compatibility queue accepts or refuses two maximum payloads according to capacity. |
 | [LowpanCompressionBudget.test](module/LowpanCompressionBudget.test) | Baseline | Regression | 0 | 1 | 0 | First-fragment dispatch adapts to three link budgets. |
-| [LowpanDeadlinePropagation.test](module/LowpanDeadlinePropagation.test) | Baseline | Regression | 0 | 1 | 0 | Propagation consumes part of the compatibility delivery deadline. |
+| [LowpanDeadlinePropagation.test](module/LowpanDeadlinePropagation.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Propagation consumes part of the compatibility delivery deadline. |
 | [LowpanDomainAliasCollision.test](module/LowpanDomainAliasCollision.test) | Baseline | Regression | 0 | 1 | 0 | A compatibility alias collision blocks domain setup. |
 | [LowpanDomainMovingRadio.test](module/LowpanDomainMovingRadio.test) | Baseline | Regression | 0 | 1 | 0 | Display-driven position changes invalidate the compatibility deadline model. |
 | [LowpanDomainPlainMac.test](module/LowpanDomainPlainMac.test) | Baseline | Regression | 0 | 1 | 0 | A noncompatibility MAC cannot join the alias domain. |
 | [LowpanDomainRadioDelay.test](module/LowpanDomainRadioDelay.test) | Baseline | Regression | 0 | 1 | 0 | Compatibility radio input cannot add channel delay. |
 | [LowpanDomainSharedMedium.test](module/LowpanDomainSharedMedium.test) | Baseline | Regression | 0 | 1 | 0 | Compatibility domains require separate media. |
 | [LowpanDomainUnlistedRadio.test](module/LowpanDomainUnlistedRadio.test) | Baseline | Regression | 0 | 1 | 0 | A compatibility medium cannot include an unlisted radio. |
-| [LowpanDynamicBindings.test](module/LowpanDynamicBindings.test) | Baseline | Regression | 0 | 1 | 0 | Learned bindings honor ownership and expire independently of fixed entries. |
+| [LowpanDynamicBindings.test](module/LowpanDynamicBindings.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Learned bindings honor ownership and expire independently of fixed entries. |
 | [LowpanForwardedPtb.test](module/LowpanForwardedPtb.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | On the configured two-PAN IPv6 route, the source receives an ICMPv6 Packet Too Big with MTU 1280 when the router is given a 1281-byte datagram to forward. |
 | [LowpanFragmentQueueRefusal.test](module/LowpanFragmentQueueRefusal.test) | Baseline | Regression | 0 | 1 | 0 | Partial queue admission leaves no complete echo. |
 | [LowpanFragmented1280.test](module/LowpanFragmented1280.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The uncompressed IPv6 echo exchange carries 1280-octet datagrams over IEEE 802.15.4 link fragments. |
-| [LowpanFragmentedLifecycle.test](module/LowpanFragmentedLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Crash recovery preserves a guard against immediate tag reuse. |
+| [LowpanFragmentedLifecycle.test](module/LowpanFragmentedLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The source uses distinct first-fragment tags before crash and after restart. |
 | [LowpanHeaderInput.test](module/LowpanHeaderInput.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | With no additional integrity check, the native receiver drops the C=1 UDP NHC datagram. The C=0 counterpart reaches the UDP sink. |
 | [LowpanIphc1280.test](module/LowpanIphc1280.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | In the configured echo exchange, each radio transmits a first fragment whose IPHC header carries Hop Limit 30 inline. |
 | [LowpanIphcReceiveMatrix.test](module/LowpanIphcReceiveMatrix.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The 1,280 literal IPHC inputs deliver the expected IPv6 bytes on the tested native MAC receive path. |
 | [LowpanIpv6Errors.test](module/LowpanIpv6Errors.test) | gpt-6.2-sol | Supported | 8 | 0 | 0 | A zero UDP checksum prevents delivery to the native IPv6 sink. |
 | [LowpanLinkDomain.test](module/LowpanLinkDomain.test) | Baseline | Regression | 0 | 1 | 0 | Shared aliases preserve interface-specific routing. |
 | [LowpanLowerLifetime.test](module/LowpanLowerLifetime.test) | Baseline | Regression | 0 | 1 | 0 | Expiring before access suppresses the compatibility frame. |
-| [LowpanMalformedReceive.test](module/LowpanMalformedReceive.test) | Baseline | Regression | 0 | 1 | 0 | The receiver rejects invalid inputs and recovers for a valid packet. |
+| [LowpanMalformedReceive.test](module/LowpanMalformedReceive.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The configured receiver drops the nine tested inputs and emits IPv6 for the final uncompressed input. |
 | [LowpanMixedNeighbourDiscovery.test](module/LowpanMixedNeighbourDiscovery.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The observed Ethernet duplicate address detection solicitations use the unspecified source, the probed link-local target and its solicited-node multicast destination. |
 | [LowpanNative1280.test](module/LowpanNative1280.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A native two-node echo at the 1280-octet IPv6 link MTU delivers the configured echo data in both the default-Hop-Limit and inline-Hop-Limit runs. |
 | [LowpanNativeAckPropagation.test](module/LowpanNativeAckPropagation.test) | Baseline | Regression | 0 | 1 | 0 | Native configuration rejects excessive propagation for immediate ACKs. |
 | [LowpanNativeBoundaryWrongDomain.test](module/LowpanNativeBoundaryWrongDomain.test) | Baseline | Regression | 0 | 1 | 0 | Native boundary membership is enforced at startup. |
-| [LowpanNativeCcaPulse.test](module/LowpanNativeCcaPulse.test) | Baseline | Regression | 0 | 1 | 0 | A busy pulse during clear-channel assessment blocks transmission. |
+| [LowpanNativeCcaPulse.test](module/LowpanNativeCcaPulse.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A busy pulse during clear-channel assessment blocks transmission. |
 | [LowpanNativeDeadlineBoundary.test](module/LowpanNativeDeadlineBoundary.test) | Baseline | Regression | 0 | 1 | 0 | One tick changes the maximum broadcast frame’s deadline outcome. |
 | [LowpanNativeDomainDuplicateAddress.test](module/LowpanNativeDomainDuplicateAddress.test) | Baseline | Regression | 0 | 1 | 0 | Reusing a native identity blocks startup. |
 | [LowpanNativeDomainMovingRadio.test](module/LowpanNativeDomainMovingRadio.test) | Baseline | Regression | 0 | 1 | 0 | The native domain excludes display-driven movement. |
@@ -515,7 +519,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanNativeForwardedPtb.test](module/LowpanNativeForwardedPtb.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested 1281-octet IPv6 packet, the router returns an ICMPv6 Packet Too Big on the sender’s 6LoWPAN interface with the outgoing IEEE 802.15.4 IPv6 MTU of 1280 octets. |
 | [LowpanNativeFragmentInput.test](module/LowpanNativeFragmentInput.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | A UDP datagram with Hop Limit zero addressed to the receiving interface reaches the local sink. |
 | [LowpanNativeIpv6Fragment.test](module/LowpanNativeIpv6Fragment.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the directly connected two-host echo case, a 1281-byte IPv6 packet crosses the 1280-byte MTU link using IPv6 source fragmentation and 6LoWPAN link fragmentation. |
-| [LowpanNativeLifecycle.test](module/LowpanNativeLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | A native crash leaves the previous tag guarded. |
+| [LowpanNativeLifecycle.test](module/LowpanNativeLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The source uses distinct first-fragment tags before crash and after restart. |
 | [LowpanNativeLifetime.test](module/LowpanNativeLifetime.test) | Baseline | Regression | 0 | 1 | 0 | Native queue expiry prevents sending. |
 | [LowpanNativeReceive.test](module/LowpanNativeReceive.test) | gpt-6.1-terra | Mixed | 1 | 1 | 0 | The native receiver discards an otherwise valid DATA frame with a damaged FCS and filters a mismatched destination PAN or extended destination address. |
 | [LowpanNativeRetry.test](module/LowpanNativeRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | On a direct ACK-requested DATA transfer a wrong-DSN ACK leaves the attempt unsuccessful. The retry retains the DSN and a matching ACK completes it. |
@@ -523,7 +527,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanNativeRetryExhaustion.test](module/LowpanNativeRetryExhaustion.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With three retries allowed, substituting a wrong-DSN ACK on every direct ACK-requested attempt yields four sends with one DSN and retry exhaustion. |
 | [LowpanNativeRouteOver.test](module/LowpanNativeRouteOver.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The router decrements IPv6 Hop Limit from 32 to 31 for both tested UDP payload sizes across the two configured PANs. |
 | [LowpanNativeTransmissionCompletion.test](module/LowpanNativeTransmissionCompletion.test) | Baseline | Regression | 0 | 1 | 0 | Native completion callbacks preserve original packet identity, lifetime and outcome. |
-| [LowpanNativeTurnaroundLifecycle.test](module/LowpanNativeTurnaroundLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Stop or crash during turnaround suppresses the interrupted tag. |
+| [LowpanNativeTurnaroundLifecycle.test](module/LowpanNativeTurnaroundLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | No source FRAG1 is observed before restart and the resumed source uses tag 1. |
 | [LowpanNativeTwoFlows.test](module/LowpanNativeTwoFlows.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The forwarding hop decrements the IPv6 Hop Limit once for each of the two UDP flows. |
 | [LowpanNativeUdp.test](module/LowpanNativeUdp.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For ff02::1 every observed native DATA transmission uses PAN 0x1234 and short broadcast 0xffff. Unicast uses the configured extended peer. |
 | [LowpanNativeUdpFragments.test](module/LowpanNativeUdpFragments.test) | gpt-6.2-sol | Supported | 5 | 0 | 0 | The native source carries these fragmented IPv6 packets on IEEE 802.15.4 Data frames with FRAGN headers after FRAG1. |
@@ -534,14 +538,14 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanPayloadUnknownProtocol.test](module/LowpanPayloadUnknownProtocol.test) | Baseline | Regression | 0 | 1 | 0 | Unknown payload protocols block setup. |
 | [LowpanPeerReceive.test](module/LowpanPeerReceive.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Reassembly separates two interleaved IPv6 datagrams of equal size and addresses by their distinct tags when subsequent fragments arrive before the first fragment. |
 | [LowpanQueuedEnvelope.test](module/LowpanQueuedEnvelope.test) | Baseline | Regression | 0 | 1 | 0 | Compatibility queue entries are revalidated before access. |
-| [LowpanQueuedRouteOver.test](module/LowpanQueuedRouteOver.test) | Baseline | Regression | 0 | 1 | 0 | Queued post-routing preserves enough state for two-hop delivery. |
+| [LowpanQueuedRouteOver.test](module/LowpanQueuedRouteOver.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Queued post-routing preserves enough state for two-hop delivery. |
 | [LowpanReassemblyExpiry.test](module/LowpanReassemblyExpiry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For one incomplete datagram, the receiver signals reassembly expiry one configured timeout after the first arrival, a subsequent-format fragment, despite a duplicate arrival. |
-| [LowpanRetryEnvelope.test](module/LowpanRetryEnvelope.test) | Baseline | Regression | 0 | 1 | 0 | A changed destination invalidates a retained retry without blocking later traffic. |
-| [LowpanRetryLifetime.test](module/LowpanRetryLifetime.test) | Baseline | Regression | 0 | 1 | 0 | A missed retry deadline allows the following frame through. |
+| [LowpanRetryEnvelope.test](module/LowpanRetryEnvelope.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A changed destination invalidates a retained retry without blocking later traffic. |
+| [LowpanRetryLifetime.test](module/LowpanRetryLifetime.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A missed retry deadline allows the following frame through. |
 | [LowpanRouteOver.test](module/LowpanRouteOver.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the two-PAN static route, the router forwards both the 1280-byte UDP case and the 1281-byte source-fragmented UDP case with Hop Limit decremented by one. |
 | [LowpanUdpNhc.test](module/LowpanUdpNhc.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | On the compatibility path the UDP NHC prefix encodes ports 0xf0b0 to 0xf0bf in mode 3 with checksum elision clear. |
 | [LowpanUncompressedExchange.test](module/LowpanUncompressedExchange.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured two-node ICMPv6 exchange, the uncompressed dispatch is observed for the small echo and fragmentation dispatch prefixes for the large echo. |
-| [LowpanUncompressedLifecycle.test](module/LowpanUncompressedLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Uncompressed echo recovers after orderly shutdown and crash. |
+| [LowpanUncompressedLifecycle.test](module/LowpanUncompressedLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Uncompressed echo recovers after orderly shutdown and crash. |
 | [LowpanUncompressedUdp.test](module/LowpanUncompressedUdp.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | With compression disabled, the modeled dispatch identifies uncompressed IPv6 in the unicast and multicast cases. |
 | [mqtt5_framing.test](module/mqtt5_framing.test) | gpt-6.1-terra | Mixed | 3 | 3 | 0 | The level 5 CONNECT codec preserves User Name and Password field presence independently. |
 | [mqtt_framing.test](module/mqtt_framing.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the six tested PUBLISH Remaining Length boundaries, encoding uses the specified length digits. |
@@ -604,14 +608,14 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanContextAdvertisements.test](protocol/6lowpan/LowpanContextAdvertisements.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The tested relay advertises contexts to a downstream host. In the 200-minute context and 10,000-second prefix case, the observed relay lifetimes are bounded by those inputs. The host can decompress at its compression cutoff and rejects the same compressed form at its later receive cutoff. |
 | [LowpanDiscoveryCompression.test](protocol/6lowpan/LowpanDiscoveryCompression.test) | Baseline | Regression | 0 | 1 | 0 | Asymmetric compression context knowledge permits discovery. |
 | [LowpanExtendedHostLifecycle.test](protocol/6lowpan/LowpanExtendedHostLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Host identity history persists through retirement while stale responses cannot revive invalid service. |
-| [LowpanExtendedHostRegistration.test](protocol/6lowpan/LowpanExtendedHostRegistration.test) | Baseline | Regression | 0 | 1 | 0 | Automatic registration follows the tested transaction sequence and recovery paths. |
+| [LowpanExtendedHostRegistration.test](protocol/6lowpan/LowpanExtendedHostRegistration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Automatic registration follows the tested transaction sequence and recovery paths. |
 | [LowpanExtendedRegistration.test](protocol/6lowpan/LowpanExtendedRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The updated router returns the registered IPv6 address in the Target Address of the solicited NA and includes an EARO with the T flag set and the tested transaction ID. |
 | [LowpanExtendedRegistrationRaces.test](protocol/6lowpan/LowpanExtendedRegistrationRaces.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After a routed Moved EDAC for TID 240, the old registration is absent at the sampled checks despite a delayed Success for the same TID with a changed lifetime. In the case with a pending TID 241, its subsequent Success establishes reachability. |
 | [LowpanExtensionNhc.test](protocol/6lowpan/LowpanExtensionNhc.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The literal EID 7, NH 0 encoding expands to nested IPv6. The two tested Routing headers that exceed first-fragment capacity use an inline IPv6 Next Header. |
 | [LowpanFragmentForwarding.test](protocol/6lowpan/LowpanFragmentForwarding.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested two-PAN UDP route, the router starts forwarding before the source submits its last fragment. With a registered accepting policy hook, the router completes reassembly before or at the first outbound fragment submission. |
 | [LowpanFragmentForwardingLifecycle.test](protocol/6lowpan/LowpanFragmentForwardingLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Restart prevents old forwarding state from completing a second datagram. |
 | [LowpanFragmentForwardingMtu.test](protocol/6lowpan/LowpanFragmentForwardingMtu.test) | Baseline | Regression | 0 | 1 | 0 | Forwarding MTU uses original length and reacts to a changed path. |
-| [LowpanHostRegistration.test](protocol/6lowpan/LowpanHostRegistration.test) | Baseline | Regression | 0 | 1 | 0 | Host registration failure bounds retries and suppresses data. |
+| [LowpanHostRegistration.test](protocol/6lowpan/LowpanHostRegistration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Host registration failure bounds retries and suppresses data. |
 | [LowpanHostRetryTiming.test](protocol/6lowpan/LowpanHostRetryTiming.test) | Baseline | Regression | 0 | 1 | 0 | Advertised intervals govern host retries and final response acceptance. |
 | [LowpanMeshForwarding.test](protocol/6lowpan/LowpanMeshForwarding.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested A–B–C mesh, B preserves the originator and final addresses and decrements Hops Left on relayed unicast and broadcast frames. The unicast run configured with one hop requires a hop-exhaustion drop and no relay transmission. |
 | [LowpanMultihopRegistration.test](protocol/6lowpan/LowpanMultihopRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With a delayed DAC, the 6LR waits for confirmation before acknowledging a new registration. Without a DAC, three DARs per address and host registration success are observed. A zero-lifetime registration or expiry removes the usable neighbor binding. |

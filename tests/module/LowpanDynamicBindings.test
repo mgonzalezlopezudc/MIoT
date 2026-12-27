@@ -20,6 +20,10 @@ class BindingCheck : public cSimpleModule, public cListener
     Ipv6Address learned{"2001:db8::1"},fixed{"2001:db8::2"};
     LowpanAddress first{"0011223344556601"},second{"0011223344556602"};
   protected:
+    void checkLearned(const LowpanAddress& expected) {
+        const auto *actual = domain->resolveNeighbor(nic->getId(), learned);
+        ASSERT(actual && *actual == expected);
+    }
     int numInitStages() const override {return NUM_INIT_STAGES;}
     void initialize(int stage) override {
         if (stage!=INITSTAGE_LAST) return;
@@ -28,10 +32,13 @@ class BindingCheck : public cSimpleModule, public cListener
         nic->getSubmodule("lowpan")->subscribe("packetDropped",this);
         ASSERT(!domain->resolveNeighbor(nic->getId(),learned));
         ASSERT(domain->installDynamicNeighbor(nic->getId(),learned,second,SimTime(5,SIMTIME_MS),&owner));
-        ASSERT(*domain->resolveNeighbor(nic->getId(),learned)==second);
+        checkLearned(second);
         ASSERT(!domain->installDynamicNeighbor(nic->getId(),learned,first,SimTime(6,SIMTIME_MS),&other));
+        checkLearned(second);
         ASSERT(!domain->removeDynamicNeighbor(nic->getId(),learned,&other));
+        checkLearned(second);
         ASSERT(!domain->installDynamicNeighbor(nic->getId(),fixed,first,SimTime(5,SIMTIME_MS),&owner));
+        ASSERT(*domain->resolveNeighbor(nic->getId(),fixed)==second);
         ASSERT(domain->installDynamicNeighbor(nic->getId(),fixed,second,SimTime(5,SIMTIME_MS),&owner));
         ASSERT(domain->removeDynamicNeighbor(nic->getId(),fixed,&owner));
         ASSERT(*domain->resolveNeighbor(nic->getId(),fixed)==second);
@@ -43,8 +50,10 @@ class BindingCheck : public cSimpleModule, public cListener
             int step=message->getKind();delete message;
             if (step==5) {
                 ASSERT(!domain->resolveNeighbor(nic->getId(),learned));
+                ASSERT(*domain->resolveNeighbor(nic->getId(),fixed)==second);
                 ASSERT(domain->installDynamicNeighbor(nic->getId(),learned,first,SimTime(6,SIMTIME_MS),&other));
                 ASSERT(!domain->removeDynamicNeighbor(nic->getId(),learned,&owner));
+                checkLearned(first);
                 ASSERT(domain->removeDynamicNeighbor(nic->getId(),learned,&other));return;
             }
             std::vector<uint8_t> bytes{0x60,0,0,0,0,8,59,64,
