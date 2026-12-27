@@ -194,7 +194,12 @@ void SixTop::request(const Address& peer, const Bytes& content)
     };
     if ((content[1] & 15) != 0) return error(4);
     if (content[3] != sfid) return error(5);
-    if (pending.count(peer)) return error(8);
+    if (auto it = pending.find(peer); it != pending.end()) {
+        // RFC 8480 §3.4.3. A second request before our first response
+        // requires RC_RESET. Leave the first transaction and its SeqNum intact.
+        const auto& active = it->second;
+        return error(!active.initiator && !active.acknowledged ? 3 : 8);
+    }
     if (code != CLEAR && seq != sequence[peer]) {
         // RFC 8480 figures 31 and 32. Both forms of reset are signaled
         // with zero, including a nonzero request to a freshly reset peer.
