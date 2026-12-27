@@ -16,6 +16,10 @@
   function link(parent, text, path) {
     add(parent, "a", text).href = files + path;
   }
+  const snapshot = get("snapshot");
+  link(snapshot, "Qualification " + data.qualification, pages + data.qualification + "/README.md");
+  snapshot.append(" · Tested revision ");
+  add(snapshot, "a", data.revision.slice(0, 7)).href = files.replace("blob/main/", "tree/" + data.revision);
   const claims = Object.values(data.claims);
   const examples = data.catalog.filter(row => row.examples);
   const hasClearExample = r => ids(r.examples).some(id => !data.claims[id].finding);

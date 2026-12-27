@@ -3,6 +3,7 @@
 
 import csv
 import json
+import re
 from pathlib import Path
 
 DOC = Path(__file__).resolve().parent
@@ -15,29 +16,59 @@ def rows(path):
         return list(csv.DictReader(stream))
 
 
+def indexed(path, field):
+    records = rows(path)
+    result = {row[field]: row for row in records}
+    if len(result) != len(records):
+        raise ValueError(f"Duplicate {field} in {path}")
+    return result
+
+
 def render(target):
+    # A revision file identifies a full qualification. A partial follow-up
+    # can update claims or rerun a few fixtures without replacing that audit.
+    audit = max(REPORTS.glob("[0-9][0-9]/revision.txt")).parent
+    revision = (audit / "revision.txt").read_text().strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError(f"Invalid qualification revision in {audit}")
+
     # Early reports were deltas. Count each stable identifier once, keeping
     # the most recent assessment available at the time of each review.
     catalog = {}
     history = []
     for path in sorted(REPORTS.glob("[0-9][0-9]/requirements.csv")):
-        if int(path.parent.name) > 35:
+        if path.parent.name > audit.name:
             break
         for row in rows(path):
             catalog[row["requirement"]] = row
         history.append([path.parent.name, len(catalog), sum(bool(r["examples"]) for r in catalog.values())])
 
-    audit = REPORTS / "36"
-    review = REPORTS / "34"
-    claims = {r["id"]: r for r in rows(audit / "claims.csv")}
-    for row in rows(audit / "findings.csv"):
+    peers = max(p for p in REPORTS.glob("[0-9][0-9]/peers.csv") if p.parent.name <= audit.name)
+    claims = indexed(audit / "claims.csv", "id")
+    reviewed = indexed(audit / "audit.csv", "file")
+    findings = indexed(audit / "findings.csv", "id")
+    for row in findings.values():
+        if claims[row["id"]]["file"] != row["file"]:
+            raise ValueError(f"Finding attributed to the wrong file for {row['id']}")
         claims[row["id"]]["finding"] = row["finding"]
         claims[row["id"]]["priority"] = row["priority"]
-    results = {r["file"]: [r["debug"], r["release"]] for r in rows(audit / "native.csv")}
+    native = indexed(audit / "native.csv", "file")
+    results = {name: [row["debug"], row["release"]] for name, row in native.items()}
+    by_file = {}
+    for key, row in claims.items():
+        by_file.setdefault(row["file"], set()).add(key)
+    if by_file.keys() != reviewed.keys():
+        raise ValueError("Audit and claim inventories differ")
+    for name, ids in by_file.items():
+        record = reviewed[name]
+        if ids != set(record["claims"].split()) or ids.intersection(findings) != set(record["flagged"].split()):
+            raise ValueError(f"Audit claims or findings disagree for {name}")
+        if name in native and native[name]["sha256"] != record["sha256"]:
+            raise ValueError(f"Native and reviewed source hashes differ for {name}")
     # Refuse to publish a mixture of results from different snapshots.
     if set(results) != {r["file"] for r in claims.values() if r["file"].endswith(".test")}:
         raise ValueError("Native results do not match the qualification inventory")
-    coverage = {r["requirement"]: r for r in rows(audit / "coverage.csv")}
+    coverage = indexed(audit / "coverage.csv", "requirement")
     if catalog.keys() != coverage.keys():
         raise ValueError("Catalog and qualification cover different requirements")
     for key, row in catalog.items():
@@ -57,14 +88,15 @@ def render(target):
             locations[key]["count"] = 0
         locations[key]["count"] += 1
     data = {
-        "revision": (audit / "revision.txt").read_text().strip(),
+        "revision": revision,
+        "qualification": audit.name,
         "catalog": list(catalog.values()),
         "history": history,
         "claims": claims,
         "results": results,
         "locations": list(locations.values()),
         "mqtt": rows(INDEX / "mqtt5.csv"),
-        "peers": rows(review / "peers.csv"),
+        "peers": rows(peers),
     }
     # No fetch requests. Offline copies must work directly via file://.
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")

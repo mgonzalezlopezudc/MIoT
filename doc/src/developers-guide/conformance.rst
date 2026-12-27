@@ -3,7 +3,8 @@ Conformance dashboard
 
 Choose a protocol or search for a clause, fixture or claim. Open an entry to
 see exactly what the test observes. The figures describe the selected profiles
-in `qualification 36 <https://github.com/mgonzalezlopezudc/MIoT/tree/main/tests/reports/black-box/36>`_.
+in the latest full qualification. The `report index <https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/reports/README.md>`_
+also lists corrections and partial reruns after the audit.
 A passing simulation can still miss a defect. **Review flags** identify
 observations the independent audit challenged.
 
@@ -12,6 +13,7 @@ observations the independent audit challenged.
    <link rel="stylesheet" href="../_static/conformance.css">
    <div id="qualification">
      <noscript>Enable JavaScript to filter the evidence or use the linked CSV files below.</noscript>
+     <p id="q-snapshot"></p>
      <div class="q-stats"></div>
      <details id="q-catalogs"><summary>Coverage by protocol and edition</summary>
        <p>Each row counts selected requirements. “Clear” requires at least one linked example without a review flag. Other examples on the same row may still be challenged. Select a protocol to inspect its evidence.</p>
@@ -39,8 +41,7 @@ observations the independent audit challenged.
 How to read the evidence
 ------------------------
 
-The `requirements <https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/reports/black-box/35/requirements.csv>`_
-describe protocol decisions. For instance, an overlap check on IPv6 fragments
+The requirements in the selected qualification describe protocol decisions. For instance, an overlap check on IPv6 fragments
 cannot tell you when an incomplete datagram expires. Those two decisions have
 separate entries even though both refer to RFC 8200 section 4.5.
 
