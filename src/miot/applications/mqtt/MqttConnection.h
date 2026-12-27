@@ -9,13 +9,6 @@
 
 namespace inet::mqtt {
 
-class INET_API MqttProtocolError : public cRuntimeError
-{
-  public:
-    int reason;
-    MqttProtocolError(int code, const char *description) : cRuntimeError("%s", description), reason(code) {}
-};
-
 struct INET_API MqttConnection
 {
     enum Phase { WAITING, ACTIVE, CLOSING };

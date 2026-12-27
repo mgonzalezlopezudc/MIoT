@@ -7,6 +7,13 @@
 
 namespace inet::mqtt {
 
+class INET_API MqttProtocolError : public cRuntimeError
+{
+  public:
+    int reason;
+    MqttProtocolError(int code, const char *description) : cRuntimeError("%s", description), reason(code) {}
+};
+
 // The codec also serves the TCP framing boundary, where incomplete input is normal.
 class INET_API MqttPacketSerializer : public FieldsChunkSerializer
 {

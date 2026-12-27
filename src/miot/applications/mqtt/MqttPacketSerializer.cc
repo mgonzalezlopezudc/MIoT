@@ -363,6 +363,10 @@ Ptr<MqttPacket> MqttPacketSerializer::decode(const std::vector<uint8_t>& bytes, 
     packet->setType(header >> 4);
     unsigned flags = header & 15;
     unsigned expected = packet->getType() == PUBREL || packet->getType() == SUBSCRIBE || packet->getType() == UNSUBSCRIBE ? 2 : 0;
+    // MQTT 5 §§3.14.1 and 4.13.1. Both endpoints use the recommended
+    // reason-coded reply when the peer's packet size limit permits it.
+    if (level == 5 && packet->getType() == DISCONNECT && flags != 0)
+        throw MqttProtocolError(0x81, "Malformed MQTT DISCONNECT flags");
     require(packet->getType() == PUBLISH || flags == expected, "fixed header flags");
     auto identifier = [&]() { auto id = input.word(); require(id > 0, "zero packet identifier"); packet->setPacketIdentifier(id); };
     switch (packet->getType()) {
