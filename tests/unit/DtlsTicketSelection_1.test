@@ -47,16 +47,16 @@ store.clear();
 entry.hashBytes = 48;
 DTLS_TEST_CHECK(store.insert(entry, 0));
 DTLS_TEST_CHECK(TicketSelectionFixture::validateClientHello(hello, true, "peer", offer, selection, &store) == 0);
-DTLS_TEST_CHECK(selection.authenticationMode == Parameters::AuthenticationMode::CERTIFICATE);
+DTLS_TEST_CHECK(selection.authenticationMode == Parameters::AuthenticationMode::CERTIFICATE && selection.retryKeyShare);
 store.clear();
 entry.hashBytes = 32;
 entry.peerIdentity = "other";
 DTLS_TEST_CHECK(store.insert(entry, 0));
 DTLS_TEST_CHECK(TicketSelectionFixture::validateClientHello(hello, true, "peer", offer, selection, &store) == 0);
-DTLS_TEST_CHECK(selection.authenticationMode == Parameters::AuthenticationMode::CERTIFICATE);
+DTLS_TEST_CHECK(selection.authenticationMode == Parameters::AuthenticationMode::CERTIFICATE && selection.retryKeyShare);
 store.clear();
 DTLS_TEST_CHECK(TicketSelectionFixture::validateClientHello(hello, true, "peer", offer, selection, &store) == 0);
-DTLS_TEST_CHECK(selection.authenticationMode == Parameters::AuthenticationMode::CERTIFICATE);
+DTLS_TEST_CHECK(selection.authenticationMode == Parameters::AuthenticationMode::CERTIFICATE && selection.retryKeyShare);
 EV << "DTLS ticket selection PASS\n";
 %contains: stdout
 DTLS ticket selection PASS

@@ -1,5 +1,10 @@
 # MIoT test status
 
+**All 26 previously weak native claims now have reviewed checks.**
+[Reviews 21–27](reports/README.md) cover MQTT-SN, MQTT, DTLS and 6LoWPAN.
+The [lifecycle review](reports/black-box/26/README.md) also records two
+release-only fixture failures and their repairs.
+
 **The DTLS client now sends alert 47 for an offered PSK in HelloRetryRequest.**
 The [paired fixture](protocol/dtls/Rfc9147ForbiddenRetryPsk.test) still requires
 110 for an unsolicited extension. The corrected expectation failed on the
@@ -152,16 +157,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **415**. Files matching the [initial batch audit](quality/baseline.sha256) · **405**.
+Files with a [per-file review](quality/reviews.csv) · **442**. Files matching the [initial batch audit](quality/baseline.sha256) · **379**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 237 | 335 |
-| Regression | 481 | 615 |
-| Mixed | 70 | — |
-| Weak | 32 | 32 |
+| Supported | 246 | 345 |
+| Regression | 498 | 633 |
+| Mixed | 71 | — |
+| Weak | 6 | 6 |
 | Unresolved | 0 | 0 |
-| **Total** | **820** | **982** |
+| **Total** | **821** | **984** |
 
 ## Open claims
 
@@ -201,162 +206,6 @@ The persistent session recovers a spike missed during disconnection. · Containe
 
 The delivery lengths must be 3, 9, 4 versus 3, 4. Arrival before reconnection would pass because the 2–7 second outage is drawn from constants and never compared to the spike times. Check the actual disconnect and reconnect events and require publication while offline and spike receipt only after reconnection.
 
-**dtls-389** · [DtlsRestartLifecycle_1.test](module/DtlsRestartLifecycle_1.test) · weak
-
-Restart after stop and crash preserves graceful close timing. · MIoT DTLS restart lifecycle
-
-Four establishments must accompany only two decoded close notifications at 2.6 and 8.55 s. Parse failures are ignored and could hide unexpected output during crash. Track every protected output in the crash interval and reject unparseable candidates.
-
-**dtls-391** · [DtlsSessionLifecycle_1.test](module/DtlsSessionLifecycle_1.test) · weak
-
-Client lifecycle clears previously acquired tickets. · MIoT DTLS session lifecycle
-
-All four openings must report no resumption. A client that never acquired a ticket satisfies every check. Observe client receipt and successful reuse before teardown, then verify the post-restart offer lacks that ticket.
-
-**mqtt-002** · [mqtt_lifecycle.test](module/mqtt_lifecycle.test) · weak
-
-Application cycling should cancel pending timers and dispose of objects. · MIoT MQTT lifecycle (L16–46)
-
-Reaching eight seconds and finding no leak text can pass if stale timers execute silently. The postrun search also suppresses command failure. Fail on search errors and observe sends during each down interval plus a fresh session after restart.
-
-**mqtt-014** · [mqttsn_topic_capacity.test](module/mqttsn_topic_capacity.test) · weak
-
-Topic and message identifier exhaustion is local to the session. · MQTT-SN 1.2 §§5.3.7, 5.3.11, 7.3
-
-The independent session is checked only for a topic entry. Its message ID allocator could also fail during exhaustion of the first session. Allocate an independent message ID in the second session while the first remains exhausted.
-
-**mqtt-093** · [MqttSnSleepAckRetry.test](protocol/mqttsn/MqttSnSleepAckRetry.test) · weak
-
-Repeated sleep requests should be idempotent. · MIoT MQTT-SN Sleep ACK Retry (L12–27)
-
-Two acknowledgements and a successful poll 200 ms later allow an implementation that resets the sleep deadline or loses all queued data. Queue a distinct publication and probe the deadline across duplicate requests while checking single delivery.
-
-**mqtt-094** · [MqttSnSleepChangeDuration.test](protocol/mqttsn/MqttSnSleepChangeDuration.test) · weak
-
-A replacement sleep duration should govern expiry and ordinary disconnect should end sleep. · MIoT MQTT-SN Sleep Change Duration (L13–29)
-
-After changing one second to three the poll succeeds after 1.7 seconds. An indefinite extension would pass and the final acknowledgement alone cannot show cleanup. Probe after the revised deadline in one run and after ordinary disconnect in another.
-
-**mqtt-095** · [MqttSnSleepClientActive.test](protocol/mqttsn/MqttSnSleepClientActive.test) · weak
-
-New work should cancel the old sleep relationship. · MIoT MQTT-SN Sleep Client Active (L13–29)
-
-After a sleep request the script expects CONNECT and A under ID 1. It never tests whether the previous sleep timer later disturbs the active session. Verify the duration field and send a second publication after the original sleep deadline without reconnect.
-
-**mqtt-100** · [MqttSnSleepZero.test](protocol/mqttsn/MqttSnSleepZero.test) · weak
-
-Zero-duration sleep should expire without delay. · MIoT MQTT-SN Sleep Zero (L12–28)
-
-After acknowledging duration zero the gateway must return DISCONNECT to a poll 10 ms later. A synthetic five-millisecond delay would pass. Observe the expiry timestamp or poll at the earliest distinguishable event after acknowledgement.
-
-**mqtt-101** · [MqttSnStaleAndWrongPeer.test](protocol/mqttsn/MqttSnStaleAndWrongPeer.test) · weak
-
-A wrong peer and stale identifiers should not release outstanding data. · MIoT MQTT-SN Stale And Wrong Peer (L13–43)
-
-DUP retransmissions of IDs 1 and 2 follow invalid acknowledgements. A second peer sends ID 1 at 150 ms, but its arrival during the pending interval is unchecked. Loss before the client would pass. Observe that ACK at the sensor from the second address before the first duplicate and valid acknowledgement.
-
-**mqtt-102** · [MqttSnSubackHigherGrant.test](protocol/mqttsn/MqttSnSubackHigherGrant.test) · weak
-
-An upstream grant above the requested QoS should cause disconnect without sensor acceptance. · MIoT MQTT-SN Suback Higher Grant (L20–42)
-
-The broker conditionally grants 2 for a request configured at 1. The test only forbids success for 0.5 seconds and requires DISCONNECT by one second. A disconnect before SUBSCRIBE could pass. Require the upstream request and excessive grant before DISCONNECT and guard acceptance throughout.
-
-**mqtt-103** · [MqttSnSubackLowerGrant.test](protocol/mqttsn/MqttSnSubackLowerGrant.test) · weak
-
-A lower broker grant should reduce the sensor subscription to QoS 1. · MIoT MQTT-SN Suback Lower Grant (L20–39)
-
-The broker script responds with 1 to a configured request for 2. An accepted sensor SUBACK with QoS 1 could also result from the gateway changing the request before forwarding. Verify upstream requested QoS 2 and match the actual returned grant and both identifiers.
-
-**mqtt-104** · [MqttSnSubackRefusal.test](protocol/mqttsn/MqttSnSubackRefusal.test) · weak
-
-Upstream refusal should map only to a refused sensor SUBACK. · MIoT MQTT-SN Suback Refusal (L20–39)
-
-The broker offers result 128 and the test looks for code 3. A preceding sensor acceptance would be skipped by that filter. Require the first matching sensor SUBACK to refuse and forbid accepted responses for the same request.
-
-**mqtt-105** · [MqttSnSubackWrongCount.test](protocol/mqttsn/MqttSnSubackWrongCount.test) · weak
-
-A missing upstream grant should force disconnect without acceptance. · MIoT MQTT-SN Suback Wrong Count (L20–42)
-
-The scripted SUBACK contains only the identifier. A disconnect before the broker ever sees SUBSCRIBE can satisfy the downstream failure and 0.5-second exclusion. Confirm the malformed response was sent for that request and exclude success until disconnect.
-
-**mqtt-106** · [MqttSnSubackWrongId.test](protocol/mqttsn/MqttSnSubackWrongId.test) · weak
-
-A mismatched upstream identifier should terminate the subscription attempt. · MIoT MQTT-SN Suback Wrong Id (L20–42)
-
-The broker increments the received identifier before responding. A premature disconnect also satisfies the one-second deadline and half-second acceptance exclusion. Require the mismatched response before disconnect and guard against successful SUBACK throughout.
-
-**mqtt-108** · [MqttSnTopicIsolation.test](protocol/mqttsn/MqttSnTopicIsolation.test) · weak
-
-Two sensors should independently receive normal topic ID 1. · MIoT MQTT-SN Topic Isolation (L15–36)
-
-Both topic and payload pairs and their upper handoffs are counted. Two REGACKs with ID 1 from the gateway are pooled. Duplicate acknowledgements to one sensor and a different ID for the other could pass. Require one accepted REGACK with topic 1 at each sensor and correlate each subsequent PUBLISH.
-
-**mqtt-110** · [MqttSnUnavailableBroker.test](protocol/mqttsn/MqttSnUnavailableBroker.test) · weak
-
-Unavailable broker setup should never admit the sensor. · MIoT MQTT-SN Unavailable Broker (L11–21)
-
-Code 1 must appear within a second but acceptance is forbidden only for the first half-second. Acceptance after the guard before a later refusal can pass. Keep the acceptance guard active for the whole attempt and a bounded retry window.
-
-**mqtt-111** · [MqttSnUnsubscribeReuse.test](protocol/mqttsn/MqttSnUnsubscribeReuse.test) · weak
-
-Reusing an unsubscribe ID should issue another upstream unsubscribe. · MIoT MQTT-SN Unsubscribe Reuse (L12–28)
-
-Two acknowledged cycles reuse IDs 1 and 2. One second without sensor PUBLISH can result from local suppression even if the second upstream request is omitted. Count two upstream unsubscribe exchanges and confirm the second follows resubscription.
-
-**mqtt-112** · [MqttSnWill.test](protocol/mqttsn/MqttSnWill.test) · weak
-
-Live Will updates should replace the previous topic and payload. · MIoT MQTT-SN Will (L13–31)
-
-The observer subscribed only to w2 must receive B once after the update exchange. An additional stale Will on w is invisible and publishing B immediately could pass. Monitor both topics across the supervision deadline and require one post-expiry updated Will only.
-
-**mqtt-113** · [MqttSnWillClean.test](protocol/mqttsn/MqttSnWillClean.test) · weak
-
-Clean reconnect should discard the old Will. · MIoT MQTT-SN Will Clean (L13–38)
-
-After ordinary disconnect and clean reconnect the observer must be silent for three seconds. A refused reconnect or inactive observer could also produce silence. Require accepted CONNACK codes, verify observer subscription with a control and confirm supervision expires.
-
-**mqtt-116** · [MqttSnWillDelete.test](protocol/mqttsn/MqttSnWillDelete.test) · weak
-
-An empty Will topic should delete the existing Will on reconnect. · MIoT MQTT-SN Will Delete (L13–38)
-
-The script requires CONNACK after the empty topic and no observer delivery for three seconds. A refusal with no active second session can pass because the code is unchecked. Require successful admission and positive observer readiness before testing expiry without a Will.
-
-**mqtt-117** · [MqttSnWillPersistent.test](protocol/mqttsn/MqttSnWillPersistent.test) · weak
-
-Persistent reconnect should retain the earlier Will until later expiry. · MIoT MQTT-SN Will Persistent (L13–40)
-
-One byte A during the full three seconds can come from an erroneous publication at ordinary disconnect followed by loss of the stored Will. Forbid early publication across disconnect and reconnect, then require A once after the second supervision deadline.
-
-**mqtt-118** · [MqttSnWillReplace.test](protocol/mqttsn/MqttSnWillReplace.test) · weak
-
-Replacement should suppress the previous Will. · MIoT MQTT-SN Will Replace (L13–40)
-
-The new negotiation supplies B and the observer counts one matching B. An additional A is outside the payload filter and passes. Require exactly one total observer delivery and compare its bytes and timing with the replacement.
-
-**mqtt-119** · [MqttSnWillRetry.test](protocol/mqttsn/MqttSnWillRetry.test) · weak
-
-Retrying each Will setup prompt should end in acceptance. · MIoT MQTT-SN Will Retry (L12–27)
-
-Two topic prompts and two message prompts are required. The final CONNACK expectation checks type only, so refusal followed by DISCONNECT can pass. Require code zero and exercise an admitted operation after the second prompt sequence.
-
-**mqtt-120** · [MqttSnWireFormat.test](protocol/mqttsn/MqttSnWireFormat.test) · weak
-
-Only the truncated CONNECT should be rejected and the following datagram should decode. · MIoT MQTT-SN Wire Format (L57–78)
-
-The validation signal depends on totals of one rejection and all remaining inputs valid. Accepting the truncated packet while rejecting a valid one gives the same totals. The catch also spans the debug re-encode comparison. Assign expected outcomes by datagram index, catch only the malformed decode and verify the final PINGRESP separately.
-
-**dtls-364** · [DtlsTicketSelection_1.test](unit/DtlsTicketSelection_1.test) · weak
-
-Fallback from incompatible tickets preserves the requested share retry. · MIoT DTLS ticket selection
-
-Only the successful ticket path checks retry. Wrong hash, wrong identity and missing tickets check certificate selection alone. Require retry on every fallback using the empty share offer.
-
-**dtls-365** · [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) · weak
-
-Negotiation honors offered parameters and preference order. · RFC 8446 §4.2.8, §4.2.11
-
-Each selection preference list contains one item. Parsing longer lists separately cannot detect a selector that reverses priority among compatible offers. Offer two compatible choices and reverse their preference order while keeping the peer offer fixed.
-
 ## File inventory
 
 The example column highlights one claim. The counts cover all claims in the [register](quality/claims.csv), including the supported and regression claims in files with open questions.
@@ -382,7 +231,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests`](#tests) | 4 | 0 | 4 | 0 | 0 | 0 |
-| [`tests/module`](#testsmodule) | 131 | 22 | 99 | 6 | 4 | 0 |
+| [`tests/module`](#testsmodule) | 131 | 22 | 103 | 6 | 0 | 0 |
 | [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 33 | 14 | 18 | 1 | 0 | 0 |
 | [`tests/protocol/coap`](#testsprotocolcoap) | 31 | 16 | 12 | 3 | 0 | 0 |
@@ -391,11 +240,11 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 20 | 23 | 1 | 0 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 29 | 15 | 13 | 1 | 0 | 0 |
-| [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 84 | 17 | 25 | 22 | 20 | 0 |
+| [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/runner`](#testsrunner) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 55 | 25 | 25 | 3 | 2 | 0 |
+| [`tests/unit`](#testsunit) | 55 | 25 | 27 | 3 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 
 ### `examples/ble`
@@ -541,9 +390,9 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsRekeyConfigHigh_1.test](module/DtlsRekeyConfigHigh_1.test) | Baseline | Regression | 0 | 1 | 0 | The engine refuses a rekey threshold of 8388609. |
 | [DtlsRekeyConfigLow_1.test](module/DtlsRekeyConfigLow_1.test) | Baseline | Regression | 0 | 1 | 0 | The engine refuses a rekey threshold of zero. |
 | [DtlsRekeyConfigMin_1.test](module/DtlsRekeyConfigMin_1.test) | Baseline | Regression | 0 | 1 | 0 | The minimum threshold of one permits startup. |
-| [DtlsRestartLifecycle_1.test](module/DtlsRestartLifecycle_1.test) | Baseline | Weak | 0 | 0 | 1 | Restart after stop and crash preserves graceful close timing. |
+| [DtlsRestartLifecycle_1.test](module/DtlsRestartLifecycle_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The client sends no lower-layer packet during crash downtime and hands off close notifications on its two graceful closes. |
 | [DtlsSenderState_1.test](module/DtlsSenderState_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | At the seeded sender limits, the tested allocation and epoch-advance calls refuse to wrap. |
-| [DtlsSessionLifecycle_1.test](module/DtlsSessionLifecycle_1.test) | Baseline | Weak | 0 | 0 | 1 | Client lifecycle clears previously acquired tickets. |
+| [DtlsSessionLifecycle_1.test](module/DtlsSessionLifecycle_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Client restarts use the external PSK even after receiving a ticket. Reopening without a restart offers the latest ticket and resumes. |
 | [DtlsVersionConfigDuplicate_1.test](module/DtlsVersionConfigDuplicate_1.test) | Baseline | Regression | 0 | 1 | 0 | Version configuration rejects duplicate 1.3 entries. |
 | [DtlsVersionConfigEmpty_1.test](module/DtlsVersionConfigEmpty_1.test) | Baseline | Regression | 0 | 1 | 0 | Version configuration rejects an empty string. |
 | [DtlsVersionConfigUnknown_1.test](module/DtlsVersionConfigUnknown_1.test) | Baseline | Regression | 0 | 1 | 0 | Version configuration rejects version 1.0. |
@@ -637,10 +486,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanUncompressedUdp.test](module/LowpanUncompressedUdp.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | With compression disabled, the modeled dispatch identifies uncompressed IPv6 in the unicast and multicast cases. |
 | [mqtt5_framing.test](module/mqtt5_framing.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | A CONNECT followed by a QoS 1 publication is extracted at every two-part split of a fixed stream. |
 | [mqtt_framing.test](module/mqtt_framing.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the six tested PUBLISH Remaining Length boundaries, encoding uses the specified length digits. |
-| [mqtt_lifecycle.test](module/mqtt_lifecycle.test) | Baseline | Weak | 0 | 0 | 1 | Application cycling should cancel pending timers and dispose of objects. |
+| [mqtt_lifecycle.test](module/mqtt_lifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The publisher connects at startup and after both publisher restarts and the broker restart. Neither stopped application transmits during its monitored downtime. |
 | [mqtt_parameters.test](module/mqtt_parameters.test) | Baseline | Regression | 0 | 1 | 0 | Invalid MQTT settings fail local initialization. |
 | [mqtt_serializer.test](module/mqtt_serializer.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Sixteen MQTT packet cases pass the isolated serializer harness. |
-| [mqtt_sessions.test](module/mqtt_sessions.test) | Baseline | Regression | 0 | 1 | 0 | Identifier wrap and repeated PUBREC preserve retry state. |
+| [mqtt_sessions.test](module/mqtt_sessions.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Identifier wrap preserves retry order and repeated PUBREC retains the PUBREL phase until PUBCOMP. |
 | [mqttsn_gateway_capacity.test](module/mqttsn_gateway_capacity.test) | Baseline | Regression | 0 | 1 | 0 | The gateway reports topic exhaustion without changing an independent mapping. |
 | [mqttsn_gateway_lifecycle.test](module/mqttsn_gateway_lifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Gateway lifecycle suppresses down-state sends and restores selected data flows. |
 | [mqttsn_lifecycle.test](module/mqttsn_lifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Client lifecycle limits sends and delivered values. |
@@ -649,7 +498,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [mqttsn_stop_ack.test](module/mqttsn_stop_ack.test) | Baseline | Regression | 0 | 1 | 0 | Acknowledged shutdown suppresses repeated DISCONNECT and permits reconnect. |
 | [mqttsn_stop_retry.test](module/mqttsn_stop_retry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the configured unicast shutdown with no DISCONNECT acknowledgement, the scripted gateway observes the initial DISCONNECT and two retransmissions. |
 | [mqttsn_stop_timeout.test](module/mqttsn_stop_timeout.test) | Baseline | Regression | 0 | 1 | 0 | A short shutdown timeout suppresses further DISCONNECT attempts. |
-| [mqttsn_topic_capacity.test](module/mqttsn_topic_capacity.test) | gpt-6.2-sol | Weak | 0 | 0 | 1 | Topic and message identifier exhaustion is local to the session. |
+| [mqttsn_topic_capacity.test](module/mqttsn_topic_capacity.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A separate session can allocate topic and message IDs while the first is exhausted. |
 
 ### `tests/networks/mqttsn`
 
@@ -688,7 +537,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanPagingDispatch.test](protocol/6lowpan/LowpanPagingDispatch.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The tested Page 1 LOWPAN_IPHC vectors deliver the expected IPv6 bytes. For the tested unknown ESC extension type, a mesh relay forwards the extension bytes and the final recipient drops the packet. |
 | [LowpanPinnedSourceValidity.test](protocol/6lowpan/LowpanPinnedSourceValidity.test) | Baseline | Regression | 0 | 1 | 0 | Pinned IPv6 and native addressing cannot bypass registration. |
 | [LowpanRegistrarValidity.test](protocol/6lowpan/LowpanRegistrarValidity.test) | Baseline | Regression | 0 | 1 | 0 | Local target validity and maximum lifetime constrain registrar replies. |
-| [LowpanRegistrationAuthority.test](protocol/6lowpan/LowpanRegistrationAuthority.test) | Baseline | Regression | 0 | 1 | 0 | Routed ownership state produces bounded replies including an exact-expiry probe. |
+| [LowpanRegistrationAuthority.test](protocol/6lowpan/LowpanRegistrationAuthority.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Routed ownership state produces bounded replies including a probe at the inferred one-minute lifetime boundary. |
 | [LowpanRouterDiscovery.test](protocol/6lowpan/LowpanRouterDiscovery.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the exercised native Router Solicitations, the router unicasts Router Advertisements to the solicitor with a native destination matching the address in the solicitation’s source link-layer address option, includes its own source link-layer address option, and clears the on-link bit in all three Prefix Information Options. |
 | [LowpanSelectiveRecovery.test](protocol/6lowpan/LowpanSelectiveRecovery.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In three eight-link runs without injected loss, the source receives an RFRAG-ACK with the matching tag and the requested fragment bit set for each X-marked source fragment. |
 | [LowpanSelectiveRecoveryLifecycle.test](protocol/6lowpan/LowpanSelectiveRecoveryLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Source or relay restart interrupts recovery while retaining bounded history. |
@@ -1269,34 +1118,35 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnRoutingQos2.test](protocol/mqttsn/MqttSnRoutingQos2.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | In both directions the QoS 2 acknowledgment sequence preserves the publication identifier on each MQTT-SN and MQTT hop. |
 | [MqttSnSessionRecovery.test](protocol/mqttsn/MqttSnSessionRecovery.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The client sends a new CONNECT to the same gateway after an unsolicited gateway DISCONNECT during the scripted QoS 2 exchange. |
 | [MqttSnSleep.test](protocol/mqttsn/MqttSnSleep.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the scripted sleep case, the client-ID poll delivers the matching QoS 2 publication and the gateway sends PINGRESP after the exchange completes. |
-| [MqttSnSleepAckRetry.test](protocol/mqttsn/MqttSnSleepAckRetry.test) | Baseline | Weak | 0 | 0 | 1 | Repeated sleep requests should be idempotent. |
-| [MqttSnSleepChangeDuration.test](protocol/mqttsn/MqttSnSleepChangeDuration.test) | Baseline | Weak | 0 | 0 | 1 | A replacement sleep duration should govern expiry and ordinary disconnect should end sleep. |
-| [MqttSnSleepClientActive.test](protocol/mqttsn/MqttSnSleepClientActive.test) | Baseline | Weak | 0 | 0 | 1 | New work should cancel the old sleep relationship. |
+| [MqttSnSleepAckRetry.test](protocol/mqttsn/MqttSnSleepAckRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A publication buffered during sleep survives a repeated sleep request and reaches the scripted client once before PINGRESP. |
+| [MqttSnSleepChangeDuration.test](protocol/mqttsn/MqttSnSleepChangeDuration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A client can extend its sleep, poll after the prior interval and then disconnect normally or expire after renewed supervision. |
+| [MqttSnSleepClientActive.test](protocol/mqttsn/MqttSnSleepClientActive.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The sleeping client uses CONNECT to return to active publishing before its original sleep duration elapses. |
 | [MqttSnSleepDrainArrival.test](protocol/mqttsn/MqttSnSleepDrainArrival.test) | Baseline | Regression | 0 | 1 | 0 | The gateway drains data arriving both before and during a poll. |
 | [MqttSnSleepLatePubrec.test](protocol/mqttsn/MqttSnSleepLatePubrec.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this exchange, the peer observes PUBREL only after polling the sleeping session with its ClientId. |
 | [MqttSnSleepPendingPubrel.test](protocol/mqttsn/MqttSnSleepPendingPubrel.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested QoS 2 exchange, the sleeping peer receives no PUBREL during the 400 ms after sleep acknowledgement and receives PUBREL with the original message ID after its poll, before PINGRESP. |
 | [MqttSnSleepWill.test](protocol/mqttsn/MqttSnSleepWill.test) | Baseline | Regression | 0 | 1 | 0 | Sleep defers the Will beyond active supervision. |
-| [MqttSnSleepZero.test](protocol/mqttsn/MqttSnSleepZero.test) | Baseline | Weak | 0 | 0 | 1 | Zero-duration sleep should expire without delay. |
-| [MqttSnStaleAndWrongPeer.test](protocol/mqttsn/MqttSnStaleAndWrongPeer.test) | Baseline | Weak | 0 | 0 | 1 | A wrong peer and stale identifiers should not release outstanding data. |
-| [MqttSnSubackHigherGrant.test](protocol/mqttsn/MqttSnSubackHigherGrant.test) | Baseline | Weak | 0 | 0 | 1 | An upstream grant above the requested QoS should cause disconnect without sensor acceptance. |
-| [MqttSnSubackLowerGrant.test](protocol/mqttsn/MqttSnSubackLowerGrant.test) | Baseline | Weak | 0 | 0 | 1 | A lower broker grant should reduce the sensor subscription to QoS 1. |
-| [MqttSnSubackRefusal.test](protocol/mqttsn/MqttSnSubackRefusal.test) | Baseline | Weak | 0 | 0 | 1 | Upstream refusal should map only to a refused sensor SUBACK. |
-| [MqttSnSubackWrongCount.test](protocol/mqttsn/MqttSnSubackWrongCount.test) | Baseline | Weak | 0 | 0 | 1 | A missing upstream grant should force disconnect without acceptance. |
-| [MqttSnSubackWrongId.test](protocol/mqttsn/MqttSnSubackWrongId.test) | Baseline | Weak | 0 | 0 | 1 | A mismatched upstream identifier should terminate the subscription attempt. |
+| [MqttSnSleepZero.test](protocol/mqttsn/MqttSnSleepZero.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The gateway expires a zero-duration sleep at the request timestamp and returns DISCONNECT to the next poll. |
+| [MqttSnStaleAndWrongPeer.test](protocol/mqttsn/MqttSnStaleAndWrongPeer.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Unmatched, wrong-source and stale PUBACKs leave the publication pending until a timed retransmission and matching reply. |
+| [MqttSnSubackChecks.h](protocol/mqttsn/MqttSnSubackChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The helper verifies one specified subscription at both upstream endpoints and the scripted broker response on TCP before the expected downstream reply. |
+| [MqttSnSubackHigherGrant.test](protocol/mqttsn/MqttSnSubackHigherGrant.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After the broker sends a grant of 2 above requested QoS 1, the sensor receives DISCONNECT. |
+| [MqttSnSubackLowerGrant.test](protocol/mqttsn/MqttSnSubackLowerGrant.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After the broker sends a lower grant of 1 for requested QoS 2, the sensor receives an accepted SUBACK granting QoS 1. |
+| [MqttSnSubackRefusal.test](protocol/mqttsn/MqttSnSubackRefusal.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After the broker sends refusal code 128, the sensor receives a refused SUBACK with code 3. |
+| [MqttSnSubackWrongCount.test](protocol/mqttsn/MqttSnSubackWrongCount.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After the broker sends an empty result list for one filter, the sensor receives DISCONNECT. |
+| [MqttSnSubackWrongId.test](protocol/mqttsn/MqttSnSubackWrongId.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After the broker sends a reply for ID 2 instead of 1, the sensor receives DISCONNECT. |
 | [MqttSnSubscriptionRetries.test](protocol/mqttsn/MqttSnSubscriptionRetries.test) | Baseline | Regression | 0 | 1 | 0 | Retry flags distinguish subscribe from unsubscribe. |
-| [MqttSnTopicIsolation.test](protocol/mqttsn/MqttSnTopicIsolation.test) | Baseline | Weak | 0 | 0 | 1 | Two sensors should independently receive normal topic ID 1. |
+| [MqttSnTopicIsolation.test](protocol/mqttsn/MqttSnTopicIsolation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Two clients use the same normal topic identifier for different names without aliasing their publications. |
 | [MqttSnTopics.test](protocol/mqttsn/MqttSnTopics.test) | Baseline | Regression | 0 | 1 | 0 | Repeated REGISTER returns a stable mapping and invalid topic use receives an error. |
-| [MqttSnUnavailableBroker.test](protocol/mqttsn/MqttSnUnavailableBroker.test) | Baseline | Weak | 0 | 0 | 1 | Unavailable broker setup should never admit the sensor. |
-| [MqttSnUnsubscribeReuse.test](protocol/mqttsn/MqttSnUnsubscribeReuse.test) | Baseline | Weak | 0 | 0 | 1 | Reusing an unsubscribe ID should issue another upstream unsubscribe. |
-| [MqttSnWill.test](protocol/mqttsn/MqttSnWill.test) | Baseline | Weak | 0 | 0 | 1 | Live Will updates should replace the previous topic and payload. |
-| [MqttSnWillClean.test](protocol/mqttsn/MqttSnWillClean.test) | Baseline | Weak | 0 | 0 | 1 | Clean reconnect should discard the old Will. |
+| [MqttSnUnavailableBroker.test](protocol/mqttsn/MqttSnUnavailableBroker.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | When the broker is unavailable the sensor receives congestion refusals across initial setup and retry. |
+| [MqttSnUnsubscribeReuse.test](protocol/mqttsn/MqttSnUnsubscribeReuse.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Reusing unsubscribe ID 2 after resubscription produces a second broker unsubscribe and a second matching sensor acknowledgment. |
+| [MqttSnWill.test](protocol/mqttsn/MqttSnWill.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Live topic and message updates replace the original Will. |
+| [MqttSnWillClean.test](protocol/mqttsn/MqttSnWillClean.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After a clean reconnect without a new Will the observer receives no original Will through the loss window. |
 | [MqttSnWillClient.test](protocol/mqttsn/MqttSnWillClient.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With a configured Will, the client requests Will prompting and answers both prompts. In the scripted connection it sends a Will topic update followed by a Will message update. |
 | [MqttSnWillClientRetry.test](protocol/mqttsn/MqttSnWillClientRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the scripted unicast exchange, the client sends a second WILLTOPICUPD and a second WILLMSGUPD when the scripted gateway withholds the corresponding response to the first update. |
-| [MqttSnWillDelete.test](protocol/mqttsn/MqttSnWillDelete.test) | Baseline | Weak | 0 | 0 | 1 | An empty Will topic should delete the existing Will on reconnect. |
-| [MqttSnWillPersistent.test](protocol/mqttsn/MqttSnWillPersistent.test) | Baseline | Weak | 0 | 0 | 1 | Persistent reconnect should retain the earlier Will until later expiry. |
-| [MqttSnWillReplace.test](protocol/mqttsn/MqttSnWillReplace.test) | Baseline | Weak | 0 | 0 | 1 | Replacement should suppress the previous Will. |
-| [MqttSnWillRetry.test](protocol/mqttsn/MqttSnWillRetry.test) | Baseline | Weak | 0 | 0 | 1 | Retrying each Will setup prompt should end in acceptance. |
-| [MqttSnWireFormat.test](protocol/mqttsn/MqttSnWireFormat.test) | Baseline | Weak | 0 | 0 | 1 | Only the truncated CONNECT should be rejected and the following datagram should decode. |
+| [MqttSnWillDelete.test](protocol/mqttsn/MqttSnWillDelete.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After an empty Will topic on persistent reconnect the observer receives no original Will through the loss window. |
+| [MqttSnWillPersistent.test](protocol/mqttsn/MqttSnWillPersistent.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A persistent reconnect without renegotiation retains the old Will until supervision expires. |
+| [MqttSnWillReplace.test](protocol/mqttsn/MqttSnWillReplace.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Renegotiating the Will on persistent reconnect replaces A with B. |
+| [MqttSnWillRetry.test](protocol/mqttsn/MqttSnWillRetry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After one retry of each unanswered Will prompt the gateway accepts setup and completes a subscription. |
+| [MqttSnWireFormat.test](protocol/mqttsn/MqttSnWireFormat.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The codec accepts and re-encodes short and extended WILLMSG lengths at 255 and 256 total octets. |
 
 ### `tests/runner`
 
@@ -1336,7 +1186,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsRecordSerializer_1.test](unit/DtlsRecordSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | Selected plaintext and unified header fields serialize in the RFC 9147 record formats. |
 | [DtlsRecordState_1.test](unit/DtlsRecordState_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Direct record-state checks observe the recommended nearest-next reconstruction in the tested 8-bit and 16-bit rollover cases. The sampled sliding-window checks admit an unseen in-window value and reject repeated or too-old values. |
 | [DtlsSessionStore_1.test](unit/DtlsSessionStore_1.test) | Baseline | Regression | 0 | 1 | 0 | Ticket lookup and early admission remain bounded by identity, role and expiry. |
-| [DtlsTicketSelection_1.test](unit/DtlsTicketSelection_1.test) | Baseline | Weak | 0 | 0 | 1 | Fallback from incompatible tickets preserves the requested share retry. |
+| [DtlsTicketSelection_1.test](unit/DtlsTicketSelection_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | An empty key-share offer still requires a retry on each certificate fallback. |
 | [Ieee802154Address_1.test](unit/Ieee802154Address_1.test) | Baseline | Regression | 0 | 1 | 0 | Parsing, comparison and hashing distinguish missing, short and full extended identities. |
 | [Ieee802154Beacons_1.test](unit/Ieee802154Beacons_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Legacy beacon content uses the specified octet layout in the tested packed Superframe Specification, GTS Info and Pending Address examples. |
 | [Ieee802154Capture_1.test](unit/Ieee802154Capture_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Stock INET round-trips two complete IEEE 802.15.4 ACK records with and without FCS. |
@@ -1376,7 +1226,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanUdpNhc.test](unit/LowpanUdpNhc.test) | gpt-6.1-terra | Mixed | 1 | 1 | 0 | Each UDP NHC port mode carries the expected inline port bits and checksum octets while omitting the UDP length. |
 | [LowpanUncompressedDispatch.test](unit/LowpanUncompressedDispatch.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The uncompressed IPv6 dispatch is the single octet 0x41. |
 | [MiotPcapReader.test](unit/MiotPcapReader.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | MIoT returns only captured bytes and marks truncated chunks incomplete. |
-| [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) | gpt-6.2-sol | Weak | 0 | 0 | 1 | Negotiation honors offered parameters and preference order. |
+| [TlsHandshakeParameters_1.test](unit/TlsHandshakeParameters_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Certificate selection honors local preference order among compatible offered choices. |
 | [TlsHandshakeSerializer_1.test](unit/TlsHandshakeSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | TLS and DTLS bodies preserve different cookie framing and selected lengths. |
 | [TlsNewSessionTicket_1.test](unit/TlsNewSessionTicket_1.test) | Baseline | Regression | 0 | 1 | 0 | Session ticket serialization preserves fields and rejects truncation. |
 

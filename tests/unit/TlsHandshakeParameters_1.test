@@ -89,12 +89,26 @@ earlyWithoutPsk.back() = 1; // declared nonempty early_data cannot be a ClientHe
 earlyWithoutPsk.push_back(0);
 setExtensions(earlyWithoutPsk);
 DTLS_TEST_CHECK(!Parameters::decodeOffer(hello, decoded).empty());
-EV << "DTLS handshake parameters PASS\n";
 offer.versions = {Parameters::DTLS_13};
 offer.cipherSuites = {0x1301, 0x1302, 0x1303};
 offer.groups = {23, 29};
 offer.keyShares = {23, 29};
 offer.signatures = {0x0403, 0x0804};
+// Keep the peer offer fixed and reverse the local order of compatible choices.
+Parameters::Preferences local;
+local.cipherSuites = {0x1301, 0x1303};
+local.groups = {23, 29};
+local.signatures = {0x0403, 0x0804};
+for (int order = 0; order < 2; ++order) {
+    DTLS_TEST_CHECK(Parameters::select(offer, Parameters::Profile::CERTIFICATE, "", selected, local, 32).empty());
+    DTLS_TEST_CHECK(selected.cipherSuite == local.cipherSuites.front());
+    DTLS_TEST_CHECK(selected.group == local.groups.front());
+    DTLS_TEST_CHECK(selected.signature == local.signatures.front());
+    DTLS_TEST_CHECK(Parameters::wasOffered(offer, selected));
+    std::swap(local.cipherSuites[0], local.cipherSuites[1]);
+    std::swap(local.groups[0], local.groups[1]);
+    std::swap(local.signatures[0], local.signatures[1]);
+}
 for (auto suite : offer.cipherSuites)
     for (auto group : offer.groups)
         for (auto signature : offer.signatures) {
@@ -117,5 +131,6 @@ for (auto invalid : {"", "unknown", "TLS_AES_128_GCM_SHA256 TLS_AES_128_GCM_SHA2
     DTLS_TEST_CHECK(rejected);
 }
 
+EV << "DTLS handshake parameters PASS\n";
 %contains: stdout
 DTLS handshake parameters PASS

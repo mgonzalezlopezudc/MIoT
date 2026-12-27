@@ -7,6 +7,13 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [27 · DTLS lifecycle and selection, 27 December 2026](black-box/27/README.md) | 4 claims in 4 files | Each restarted client offered the external identity. |
+| [26 · Lifecycle and release checks, 27 December 2026](black-box/26/README.md) | 4 claims in 4 files | The MQTT publisher connected again after each restart. |
+| [25 · MQTT-SN length encoding, 27 December 2026](black-box/25/README.md) | 2 claims in 1 files | Both 255- and 256-byte WILLMSG datagrams round-tripped. |
+| [24 · MQTT-SN Will delivery, 27 December 2026](black-box/24/README.md) | 6 claims in 6 files | The observer distinguished a retained Will from a replacement and saw no original Will in the clean and deletion cases. |
+| [23 · MQTT-SN topic isolation and recovery, 27 December 2026](black-box/23/README.md) | 3 claims in 3 files | Two clients used the same topic number for different names. |
+| [22 · MQTT-SN acknowledgements, 27 December 2026](black-box/22/README.md) | 7 claims in 7 files | The client retried after stale and wrong-peer acknowledgements. |
+| [21 · MQTT-SN sleep supervision, 27 December 2026](black-box/21/README.md) | 4 claims in 4 files | A second sleep request retained the queued publication across the original deadline. |
 | [20 · MQTT-SN routing and Will recovery, 27 December 2026](black-box/20/README.md) | Five fixtures, one helper and [seven standards examples](black-box/20/evidence.csv) | Both builds passed all six cases. The Will used the restored shared connection. Each binary publication crossed three hops at its configured QoS. |
 | [19 · MQTT-SN congestion and recovery, 27 December 2026](black-box/19/README.md) | Six fixtures, one helper and [nine standards examples](black-box/19/evidence.csv) | Both builds passed all 11 cases. The gateway received B during the pause and sent it at expiry. |
 | [18 · MQTT-SN discovery and failover, 27 December 2026](black-box/18/README.md) | Four fixtures and [five standards examples](black-box/18/evidence.csv) | Both builds passed all eight cases. Only the partitioned sensor switched gateways and renewed its subscription. |

@@ -1,11 +1,14 @@
 %description:
-Opt into ticket reconnects and obtain a ticket on every association, then stop
-and crash the client in the existing production restart fixture. Every restart
-must use full authentication because engine lifecycle clears the client cache.
+Compare ticket offers across client restarts with a same-engine reopen.
+Each restarted client must use external PSK authentication. The final
+reopen must use the last ticket received without a restart.
 
 %file: SessionLifecycleFixture.cc
 #include "../DtlsTestAssertions.h"
 #include <iostream>
+#include "inet/common/packet/chunk/EncryptedChunk.h"
+#include "inet/common/packet/chunk/SequenceChunk.h"
+#include "miot/transportlayer/tls/TlsClientHello_m.h"
 #include "inet/common/packet/Packet.h"
 #include "miot/transportlayer/dtls/Dtls.h"
 #include "miot/transportlayer/dtls/DtlsPlaintextHeader_m.h"
@@ -19,6 +22,44 @@ class SessionLifecycleFixture : public cSimpleModule, public cListener
 {
     Dtls *client = nullptr;
     int establishments = 0;
+    int offers = 0;
+    int tickets = 0;
+    std::vector<uint8_t> lastTicket;
+
+    template<typename T>
+    static Ptr<const T> find(const Ptr<const Chunk>& chunk) {
+        if (auto match = dynamicPtrCast<const T>(chunk))
+            return match;
+        if (auto encrypted = dynamicPtrCast<const EncryptedChunk>(chunk))
+            return find<T>(encrypted->getChunk());
+        if (auto sequence = dynamicPtrCast<const SequenceChunk>(chunk))
+            for (const auto& part : sequence->getChunks())
+                if (auto match = find<T>(part))
+                    return match;
+        return nullptr;
+    }
+
+    void checkOffer(const DtlsClientHello& hello) {
+        DTLS_TEST_CHECK(offers == establishments && tickets == offers);
+        auto word = [&](size_t i) { return 256 * hello.getExtensions(i) + hello.getExtensions(i + 1); };
+        bool found = false;
+        for (size_t i = 0; i < hello.getExtensionsArraySize();) {
+            DTLS_TEST_CHECK(i + 4 <= hello.getExtensionsArraySize());
+            auto length = word(i + 2);
+            DTLS_TEST_CHECK(i + 4 + length <= hello.getExtensionsArraySize());
+            if (word(i) == 41) {
+                auto expected = offers == 4 ? lastTicket : std::vector<uint8_t>{'i', 'n', 'e', 't'};
+                DTLS_TEST_CHECK(!found && length >= (offers == 4 ? 34 : 12));
+                DTLS_TEST_CHECK(word(i + 4) == (offers == 4 ? 32 : 10) && word(i + 6) == int(expected.size()));
+                for (size_t j = 0; j < expected.size(); ++j)
+                    DTLS_TEST_CHECK(hello.getExtensions(i + 8 + j) == expected[j]);
+                found = true;
+            }
+            i += 4 + length;
+        }
+        DTLS_TEST_CHECK(found);
+        ++offers;
+    }
     int closes = 0;
     int applications = 0;
     IDtls::AssociationId currentHandle = 0;
@@ -30,12 +71,24 @@ class SessionLifecycleFixture : public cSimpleModule, public cListener
     void receiveSignal(cComponent *, simsignal_t signal, long value, cObject *) override {
         if (signal == cComponent::registerSignal("associationEstablished")) {
             ++establishments;
-            DTLS_TEST_CHECK(!client->isResumed(value));
+            DTLS_TEST_CHECK(client->isResumed(value) == (establishments == 5));
             currentHandle = value;
         }
     }
-    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override {
         auto original = check_and_cast<Packet *>(object);
+        if (signal == cComponent::registerSignal("packetReceivedFromLower")) {
+            if (auto ticket = find<inet::tls::TlsNewSessionTicket>(original->peekData())) {
+                DTLS_TEST_CHECK(ticket->getTicketArraySize() == 16 && tickets + 1 == establishments);
+                lastTicket.clear();
+                for (size_t i = 0; i < 16; ++i)
+                    lastTicket.push_back(ticket->getTicket(i));
+                ++tickets;
+            }
+            return;
+        }
+        if (auto hello = find<DtlsClientHello>(original->peekData()))
+            checkOffer(*hello);
         Packet packet(*original);
         if (packet.getDataLength() < B(5))
             return;
@@ -58,10 +111,14 @@ class SessionLifecycleFixture : public cSimpleModule, public cListener
     }
 
   protected:
-    void activity() override {
+    void initialize() override {
         client = check_and_cast<Dtls *>(getModuleByPath("^.client.app[0].dtls"));
         client->subscribe("associationEstablished", this);
         client->subscribe("packetSentToLower", this);
+        client->subscribe("packetReceivedFromLower", this);
+    }
+
+    void activity() override {
         wait(1.4);
         DTLS_TEST_CHECK(establishments == 1 && closes == 0 && applications == 0);
         wait(0.3);
@@ -84,7 +141,8 @@ class SessionLifecycleFixture : public cSimpleModule, public cListener
         wait(1.6);
         DTLS_TEST_CHECK(establishments == 4 && closes == 2);
         wait(3);
-        DTLS_TEST_CHECK(establishments == 4 && closes == 2);
+        DTLS_TEST_CHECK(establishments == 5 && offers == 5 && tickets >= 4 && closes == 3);
+        client->unsubscribe("packetReceivedFromLower", this);
         client->unsubscribe("packetSentToLower", this);
         client->unsubscribe("associationEstablished", this);
         std::cout << "DTLS session lifecycle PASS" << std::endl;
@@ -124,6 +182,8 @@ network TestNetwork extends WiredNetworkBase
     <at t="6s"><startup module="client"/></at>
     <at t="7.6s"><shutdown module="client"/></at>
     <at t="10s"><startup module="client"/></at>
+    <close-dtls t="10.8s" module="client.app[0].io"/>
+    <open-dtls t="12s" module="client.app[0].io"/>
 </scenario>
 
 %inifile: omnetpp.ini

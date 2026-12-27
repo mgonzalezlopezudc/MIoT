@@ -1,17 +1,33 @@
 %description:
-Production gateway retries each Will setup prompt independently before accepting CONNECT.
+Each unanswered Will prompt is retried before successful connection and subscription.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
 %global:
+using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnWillRetry")
-        .once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    ProtocolTest test("MqttSnWillRetry");
+    const char *gateway = "gateway.app[0]";
+    test.once(on(gateway).signal("packetReceivedFromLower").filterEvent(datagram({12, 4, 12, 1, 0, 30, 's', 'c', 'r', 'i', 'p', 't'})).within(0.3));
+    for (uint8_t type : {6, 8}) {
+        auto first = std::make_shared<simtime_t>();
+        test.once(sentBy(gateway, {2, type}).assertEvent([=](const MatchContext& c) {
+            *first = c.event.time;
+            return true;
+        }).within(0.05));
+        test.once(sentBy(gateway, {2, type}).assertEvent([=](const MatchContext& c) {
+            return c.event.time == *first + SimTime(100, SIMTIME_MS);
+        }).within(0.15));
+    }
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(4).within(0.1));
+    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(0.3));
+    return test;
 }
 
 %activity:
@@ -24,7 +40,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='12' duration='30' clientId='script'/><expect type='6'/><expect type='6'/><send type='7' flags='32' topic='will'/><expect type='8'/><expect type='8'/><send type='9' payload='41'/><expect type='5'/><send type='24'/><expect type='24'/></script>")
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='12' duration='30' clientId='script'/><expect type='6'/><expect type='6'/><send type='7' flags='32' topic='will'/><expect type='8'/><expect type='8'/><send type='9' payload='41'/><expect type='5' code='0'/><send type='18' flags='2' topicId='29812' messageId='17'/><expect type='19' messageId='17' qos='0' code='0'/><send type='24'/><expect type='24'/></script>")
 *.sensor.app[0].remoteAddress = "gateway"
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
@@ -37,3 +53,6 @@ sim-time-limit = 3s
 
 %contains: stdout
 PROTOCOLTEST MqttSnWillRetry: PASS
+
+%not-contains: stdout
+FAIL

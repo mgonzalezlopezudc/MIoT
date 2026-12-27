@@ -1,15 +1,67 @@
 %description:
-Repeated application-only stop/start and crash/start cross pending keepalive and
-connection deadlines. Completion without stale self-messages and undisposed
-objects checks timer cancellation and destruction in the real applications.
+Check publisher and broker sends during downtime and require the publisher
+to establish after each application restart.
 
 %file: test.ned
 import miot.tests.mqtt.MqttTestNetwork;
 import inet.common.scenario.ScenarioManager;
+simple LifecycleMonitor { parameters: @class(::LifecycleMonitor); }
 network MqttLifecycleModuleNetwork extends MqttTestNetwork {
     submodules:
         scenarioManager: ScenarioManager;
+        monitor: LifecycleMonitor;
 }
+
+%file: monitor.cc
+#include <omnetpp.h>
+#include "miot/applications/mqtt/MqttPacket_m.h"
+#include "inet/common/packet/Packet.h"
+using namespace omnetpp;
+
+class LifecycleMonitor : public cSimpleModule, public cListener {
+    cModule *publisher = nullptr;
+    cModule *broker = nullptr;
+    int accepted = 0;
+    int attempts = 0;
+
+    static int period() {
+        return simTime() < 1 ? 0 : simTime() < 3 ? 1 : simTime() < 5 ? 2 : 3;
+    }
+    void initialize() override {
+        publisher = getModuleByPath("^.publisher.app[0]");
+        broker = getModuleByPath("^.broker.app[0]");
+        publisher->subscribe("packetSentToLower", this);
+        publisher->subscribe("connectionChanged", this);
+        broker->subscribe("packetSentToLower", this);
+    }
+    void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override {
+        auto t = simTime();
+        if (source == publisher && ((t > 1 && t < 2) || (t >= 3 && t < 4)))
+            throw cRuntimeError("Publisher transmission during downtime");
+        if (source == broker && t > 5 && t < 6)
+            throw cRuntimeError("Broker transmission during downtime");
+        auto packet = check_and_cast<inet::Packet *>(value);
+        if (source == publisher && packet->peekAtFront<inet::mqtt::MqttPacket>()->getType() == inet::mqtt::CONNECT &&
+                (period() < 3 || t >= 6))
+            attempts |= 1 << period();
+    }
+    void receiveSignal(cComponent *, simsignal_t, long value, cObject *) override {
+        if (value != 1)
+            return;
+        int i = period();
+        if (simTime() < 2 * i || !(attempts & (1 << i)) || (accepted & (1 << i)))
+            throw cRuntimeError("Unexpected establishment in period %d", i);
+        accepted |= 1 << i;
+    }
+    void finish() override {
+        if (accepted != 15)
+            throw cRuntimeError("Missing connection after restart, mask %d", accepted);
+        publisher->unsubscribe("packetSentToLower", this);
+        publisher->unsubscribe("connectionChanged", this);
+        broker->unsubscribe("packetSentToLower", this);
+    }
+};
+Define_Module(LifecycleMonitor);
 
 %file: scenario.xml
 <scenario>
@@ -41,6 +93,5 @@ sim-time-limit = 8s
 %contains: stdout
 Simulation time limit reached
 
-%postrun-command: rg 'undisposed object:' test.out > undisposed.out || true
-%not-contains: undisposed.out
+%not-contains: stdout
 undisposed object:

@@ -2,7 +2,7 @@
 Literal DAR crosses an Ethernet transit router to
 an ordinary-interface-only 6LBR, whose routed DAC preserves owner/lifetime fields.
 Owner conflict, capacity, removal, compatibility, expiry and lifecycle are checked.
-The two runs deliver the exact-expiry probe before and after the expiry timer.
+The two runs vary probe priority at the inferred one-minute lifetime boundary.
 
 %extraargs: -r 0..1
 
@@ -27,6 +27,12 @@ The two runs deliver the exact-expiry probe before and after the expiry timer.
 #include <cstdio>
 
 namespace inet::protocoltest {
+static void verifyAuthority(bool condition)
+{
+    if (!condition)
+        throw omnetpp::cRuntimeError("Registration authority check failed");
+}
+
 class AuthorityCheck : public cSimpleModule, public cListener
 {
     struct Input {
@@ -72,9 +78,9 @@ class AuthorityCheck : public cSimpleModule, public cListener
         for (int i=0;i<authorityRoutes->getNumRoutes();i++) {
             auto route=authorityRoutes->getRoute(i);
             if (route->getSource()==authorityNd)
-                ASSERT(route->getPrefixLength()!=128 || (route->getDestPrefix()!=a && route->getDestPrefix()!=b && route->getDestPrefix()!=c && route->getDestPrefix()!=d));
+                verifyAuthority(route->getPrefixLength()!=128 || (route->getDestPrefix()!=a && route->getDestPrefix()!=b && route->getDestPrefix()!=c && route->getDestPrefix()!=d));
         }
-        ASSERT(getModuleByPath("^.authority")->par("numWlanInterfaces").intValue()==0);
+        verifyAuthority(getModuleByPath("^.authority")->par("numWlanInterfaces").intValue()==0);
     }
     void inject(const Input& input,int index) {
         if (input.expectedStatus>=0) expected.push_back(input);
@@ -135,13 +141,13 @@ class AuthorityCheck : public cSimpleModule, public cListener
         auto packet=check_and_cast<Packet *>(object);
         if (signal==registerSignal("packetReceivedFromUpper")) {
             auto bytes=packet->peekDataAsBytes()->getBytes();if (bytes.empty() || bytes[0]!=158) return;
-            auto request=packet->getTag<L3AddressReq>();ASSERT(request->getSrcAddress()==L3Address(authorityAddress) && request->getDestAddress()==L3Address(requesterAddress));
-            ASSERT(packet->getTag<HopLimitReq>()->getHopLimit()==64 && packet->getTag<PacketProtocolTag>()->getProtocol()==&Protocol::icmpv6);
-            ASSERT(!packet->findTag<InterfaceInd>() && !packet->findTag<InterfaceReq>());dacProduced++;assertNoDataRoutes();
+            auto request=packet->getTag<L3AddressReq>();verifyAuthority(request->getSrcAddress()==L3Address(authorityAddress) && request->getDestAddress()==L3Address(requesterAddress));
+            verifyAuthority(packet->getTag<HopLimitReq>()->getHopLimit()==64 && packet->getTag<PacketProtocolTag>()->getProtocol()==&Protocol::icmpv6);
+            verifyAuthority(!packet->findTag<InterfaceInd>() && !packet->findTag<InterfaceReq>());dacProduced++;assertNoDataRoutes();
             // This is the same-time local send event after table processing, before any Ethernet propagation.
             if (!boundaryScheduled && bytes.size()==32 && bytes[4]==0 && bytes[6]==0 && bytes[7]==1 &&
                     packet->peekAtFront<Ipv6DuplicateAddressHeader>()->getRegisteredAddress()==c) {
-                ASSERT(simTime()>=SimTime(11) && simTime()<SimTime(11010,SIMTIME_MS));
+                verifyAuthority(simTime()>=SimTime(11) && simTime()<SimTime(11010,SIMTIME_MS));
                 boundaryScheduled=true;boundaryTime=simTime()+SimTime(60);Input probe{c,2,1,0};probe.direct=true;add(boundaryTime,probe);
                 add(boundaryTime+SimTime(100,SIMTIME_MS),{c,1,1,1});add(boundaryTime+SimTime(200,SIMTIME_MS),{c,2,0,0});
                 add(boundaryTime+SimTime(300,SIMTIME_MS),{d,3,1,0});
@@ -151,25 +157,28 @@ class AuthorityCheck : public cSimpleModule, public cListener
         auto ip=packet->peekAtFront<Ipv6Header>();if (ip->getProtocolId()!=IP_PROT_IPv6_ICMP) return;
         auto type=packet->peekDataAt<BytesChunk>(ip->getChunkLength(),B(1))->getBytes()[0];if (type!=157 && type!=158) return;
         if (ip->getSrcAddress()==requesterAddress) {
-            int index=-1;ASSERT(std::sscanf(packet->getName(),"authority-dar-%d",&index)==1);const auto& input=inputs.at(index);
-            if (component==transitIp) {ASSERT(ip->getHopLimit()==input.hop);ethernetInputs++;}
-            else if (component==authorityIp) {ASSERT(ip->getHopLimit()==input.hop-1);authorityInputs++;assertNoDataRoutes();}
+            int index = -1;
+            if (std::sscanf(packet->getName(), "authority-dar-%d", &index) != 1 || index < 0)
+                throw cRuntimeError("Expected indexed DAR, received %s", packet->getName());
+            const auto& input = inputs.at(index);
+            if (component==transitIp) {verifyAuthority(ip->getHopLimit()==input.hop);ethernetInputs++;}
+            else if (component==authorityIp) {verifyAuthority(ip->getHopLimit()==input.hop-1);authorityInputs++;assertNoDataRoutes();}
             return;
         }
-        ASSERT(type==158 && ip->getSrcAddress()==authorityAddress && ip->getDestAddress()==requesterAddress);
-        if (component==transitIp) {ASSERT(ip->getHopLimit()==64);dacForwarded++;return;}
-        ASSERT(component==requesterIp && ip->getHopLimit()==63 && !expected.empty());
+        verifyAuthority(type==158 && ip->getSrcAddress()==authorityAddress && ip->getDestAddress()==requesterAddress);
+        if (component==transitIp) {verifyAuthority(ip->getHopLimit()==64);dacForwarded++;return;}
+        verifyAuthority(component==requesterIp && ip->getHopLimit()==63 && !expected.empty());
         auto wanted=expected.front();expected.pop_front();auto bytes=packet->peekDataAt<BytesChunk>(B(40),B(32))->getBytes();
-        ASSERT(ip->getPayloadLength()==B(32) && bytes==checksum(body(wanted,true),authorityAddress,requesterAddress));
+        verifyAuthority(ip->getPayloadLength()==B(32) && bytes==checksum(body(wanted,true),authorityAddress,requesterAddress));
         Packet copy(*packet);copy.popAtFront<Ipv6Header>();auto addresses=copy.addTagIfAbsent<L3AddressInd>();addresses->setSrcAddress(authorityAddress);addresses->setDestAddress(requesterAddress);
-        ASSERT(Icmpv6::verifyChecksum(&copy) && !packet->findTag<InterfaceReq>());
-        if (wanted.direct) {ASSERT(simTime()>=boundaryTime && simTime()<boundaryTime+SimTime(10,SIMTIME_MS));boundaryReceived=true;}
+        verifyAuthority(Icmpv6::verifyChecksum(&copy) && !packet->findTag<InterfaceReq>());
+        if (wanted.direct) {verifyAuthority(simTime()>=boundaryTime && simTime()<boundaryTime+SimTime(10,SIMTIME_MS));boundaryReceived=true;}
         dacReceived++;assertNoDataRoutes();
     }
     void handleMessage(cMessage *event) override {int index=event->getKind();delete event;inject(inputs.at(index),index);}
     void finish() override {
-        ASSERT(injected==29 && ethernetInputs==28 && authorityInputs==29);
-        ASSERT(dacProduced==22 && dacForwarded==22 && dacReceived==22 && expected.empty() && boundaryReceived);
+        verifyAuthority(injected==29 && ethernetInputs==28 && authorityInputs==29);
+        verifyAuthority(dacProduced==22 && dacForwarded==22 && dacReceived==22 && expected.empty() && boundaryReceived);
         assertNoDataRoutes();
         std::cout << "priority=" << par("expiryPriority") << " inputs=" << injected << " ethernet=" << ethernetInputs << " authority=" << authorityInputs
                   << " DAC=" << dacReceived << " drops=" << drops << '\n';

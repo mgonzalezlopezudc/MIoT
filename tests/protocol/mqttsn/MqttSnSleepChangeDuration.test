@@ -1,8 +1,8 @@
 %description:
-A changed sleep duration replaces the old deadline; ordinary disconnect ends the retained relationship.
+Change sleep from one to three seconds. Compare ordinary disconnect with inactivity after a poll.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -10,9 +10,30 @@ A changed sleep duration replaces the old deadline; ordinary disconnect ends the
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnSleepChangeDuration");
-    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    const char *gateway = "gateway.app[0]";
+    bool expires = getEnvir()->getConfigEx()->getActiveRunNumber() == 1;
+    auto restart = std::make_shared<simtime_t>();
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(4).within(0.3));
+    for (uint8_t seconds : {1, 3}) {
+        test.once(receivedBy(gateway, {4, 24, 0, seconds}).within(0.6));
+        test.once(sentBy(gateway, {2, 24}).within(0.05));
+    }
+    test.once(receivedBy(gateway, {8, 22, 's', 'c', 'r', 'i', 'p', 't'}).within(1.8));
+    test.once(sentBy(gateway, {2, 23}).assertEvent([=](const MatchContext& c) {
+        *restart = c.event.time;
+        return true;
+    }).within(0.05));
+    if (expires)
+        test.once(on(gateway).signal("sessionStateChanged").assertValue(7).assertEvent([=](const MatchContext& c) {
+            return c.event.time == *restart + SimTime(4500, SIMTIME_MS);
+        }).within(4.6));
+    test.once(receivedBy(gateway, {2, 24}).within(0.3));
+    if (!expires)
+        test.once(on(gateway).signal("sessionStateChanged").assertValue(0).within(0.05));
+    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(0.2));
     return test;
 }
 
@@ -23,10 +44,10 @@ EV << "MQTT-SN deterministic fault fixture\n";
 [General]
 network = miot.tests.mqttsn.MqttSnTestNetwork
 seed-set = 0
-sim-time-limit = 3s
+sim-time-limit = 8s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='1' clientId='script'/><expect type='5'/><send type='24' duration='1'/><expect type='24'/><send after='500ms' type='24' duration='3'/><expect type='24'/><wait timeout='1700ms' forbidType='12'/><send type='22' clientId='script'/><expect type='23'/><send type='24'/><expect type='24'/></script>")
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='1' clientId='script'/><expect type='5' code='0'/><send type='24' duration='1'/><expect type='24'/><send after='500ms' type='24' duration='3'/><expect type='24'/><wait timeout='1700ms' forbidType='12'/><send type='22' clientId='script'/><expect type='23'/><send after='${100ms,4600ms}' type='24'/><expect type='24'/><send type='22' clientId='script'/><expect type='24'/></script>")
 *.sensor.app[0].remoteAddress = "gateway"
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
@@ -43,5 +64,10 @@ sim-time-limit = 3s
 *.observer.app[0].workload = xml("<mqtt/>")
 
 
+%extraargs: -r 0..1
+
 %contains: stdout
 PROTOCOLTEST MqttSnSleepChangeDuration: PASS
+
+%not-contains: stdout
+FAIL

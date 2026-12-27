@@ -32,8 +32,18 @@ namespace inet { std::vector<std::vector<uint8_t>> mqttSnWireVectors(); }
 namespace inet::mqttsntest {
 class WireApp : public cSimpleModule, public UdpSocket::ICallback {
     UdpSocket socket;
-    int valid = 0;
-    int rejected = 0;
+    size_t index = 0;
+    static std::vector<std::vector<uint8_t>> inputs() {
+        auto vectors = mqttSnWireVectors();
+        // WILLMSG at both sides of the short length boundary (MQTT-SN §5.2.1).
+        vectors.push_back({255, 9});
+        vectors.back().resize(255, 0xab);
+        vectors.push_back({1, 1, 0, 9});
+        vectors.back().resize(256, 0xcd);
+        vectors.push_back({2, 4});  // truncated CONNECT
+        vectors.push_back({2, 23}); // independent PINGRESP
+        return vectors;
+    }
     int numInitStages() const override { return NUM_INIT_STAGES; }
     void initialize(int stage) override {
         if (stage == INITSTAGE_APPLICATION_LAYER) {
@@ -45,26 +55,43 @@ class WireApp : public cSimpleModule, public UdpSocket::ICallback {
     void handleMessage(cMessage *message) override {
         if (!message->isSelfMessage()) { socket.processMessage(message); return; }
         delete message;
-        auto vectors = mqttSnWireVectors();
-        vectors.push_back({2,4}); vectors.push_back({2,23});
-        for (auto bytes : vectors)
+        for (const auto& bytes : inputs())
             socket.sendTo(new Packet("golden", makeShared<BytesChunk>(bytes)), L3AddressResolver().resolve("subscriber"), 1884);
     }
     void socketDataArrived(UdpSocket *, Packet *packet) override {
         auto bytes = packet->peekDataAsBytes()->getBytes(); delete packet;
-        try {
-            auto parsed = mqttsn::MqttSnPacketSerializer::decode(bytes);
-            ASSERT(mqttsn::MqttSnPacketSerializer::encode(*parsed) == bytes);
-            valid++;
+        const auto expected = inputs();
+        if (index >= expected.size() || bytes != expected[index])
+            throw cRuntimeError("Unexpected MQTT-SN datagram at index %zu", index);
+        if (index == expected.size() - 2) {
+            bool rejected = false;
+            try { mqttsn::MqttSnPacketSerializer::decode(bytes); }
+            catch (const cRuntimeError&) { rejected = true; }
+            if (!rejected)
+                throw cRuntimeError("Accepted truncated CONNECT");
         }
-        catch (cRuntimeError&) { rejected++; }
-        if (valid == int(mqttSnWireVectors().size()) + 1 && rejected == 1)
+        else {
+            auto parsed = mqttsn::MqttSnPacketSerializer::decode(bytes);
+            if (mqttsn::MqttSnPacketSerializer::encode(*parsed) != bytes)
+                throw cRuntimeError("MQTT-SN re-encoding mismatch at index %zu", index);
+            if (bytes.size() == 255 || bytes.size() == 256) {
+                bool extended = bytes.size() == 256;
+                if (parsed->getType() != 9 || parsed->getExtendedLength() != extended ||
+                        parsed->getPayloadArraySize() != (extended ? 252 : 253))
+                    throw cRuntimeError("Incorrect WILLMSG length decoding");
+            }
+            if (index == expected.size() - 1 && (parsed->getType() != 23 || parsed->getExtendedLength()))
+                throw cRuntimeError("Expected short PINGRESP after rejection");
+        }
+        ++index;
+        if (index == expected.size())
             emit(registerSignal("validated"), 1L);
     }
     void socketErrorArrived(UdpSocket *, Indication *indication) override { delete indication; }
     void socketClosed(UdpSocket *) override {}
     void finish() override {
-        if (!par("sender")) { ASSERT(valid == int(mqttSnWireVectors().size()) + 1); ASSERT(rejected == 1); }
+        if (!par("sender") && index != inputs().size())
+            throw cRuntimeError("Missing MQTT-SN datagram at index %zu", index);
     }
 };
 Define_Module(WireApp);

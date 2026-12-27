@@ -1,0 +1,4 @@
+file,sha256,debug,release
+tests/protocol/mqttsn/MqttSnTopicIsolation.test,981b77da466cc11f90f467791986fe40308b9ed43b003db39e97d3c9f21fbc48,PASS,PASS
+tests/protocol/mqttsn/MqttSnUnavailableBroker.test,3344a63ed126104ccdc98bebd7e082a6d3c97c49e42b89c7388bd3c96a7747ca,PASS,PASS
+tests/protocol/mqttsn/MqttSnUnsubscribeReuse.test,d963870fba2c74747900c0a1d6de461c5f7ab9465cdc2a0c6e53d00a731ec04f,PASS,PASS

@@ -1,8 +1,8 @@
 %description:
-New work after sleep reconnects to active and cancels the old sleep relationship.
+The sensor reconnects before sending work and remains active past the original sleep interval.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -10,9 +10,35 @@ New work after sleep reconnects to active and cancels the old sleep relationship
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnSleepClientActive");
-    test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    const char *sensor = "sensor.app[0]";
+    auto sleep = std::make_shared<simtime_t>();
+    for (auto signal : {"packetSentToLower", "packetReceivedFromLower"})
+        test.meanwhile(exactlyTimes(5, on(sensor).signal(signal).within(2.5)));
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        test.once(on(sensor).signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes().at(1) == 4;
+        }).within(0.4));
+        test.once(receivedBy(sensor, {3, 5, 0}).within(0.05));
+        if (!attempt) {
+            test.once(sentBy(sensor, {4, 24, 0, 1}).assertEvent([=](const MatchContext& c) {
+                *sleep = c.event.time;
+                return true;
+            }).within(0.05));
+            test.once(receivedBy(sensor, {2, 24}).within(0.05));
+        }
+    }
+    test.once(sentBy(sensor, {8, 12, 0x22, 't', 't', 0, 1, 'A'}).assertEvent([=](const MatchContext& c) {
+        return c.event.time < *sleep + SimTime(1);
+    }).within(0.1));
+    test.once(receivedBy(sensor, {7, 13, 't', 't', 0, 1, 0}).within(0.05));
+    test.once(sentBy(sensor, {8, 12, 0x22, 't', 't', 0, 2, 'B'}).assertEvent([=](const MatchContext& c) {
+        return c.event.time > *sleep + SimTime(1);
+    }).within(1.7));
+    test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(0.05));
+    test.once(receivedBy(sensor, {7, 13, 't', 't', 0, 2, 0}).within(0.05));
     return test;
 }
 
@@ -26,7 +52,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnScriptedPeer"
-*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><expect type='24'/><send type='24'/><expect type='4'/><send type='5'/><expect type='12' topicId='29812' messageId='1' payload='41'/><send type='13' topicId='29812' messageId='1'/></script>")
+*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><expect type='24'/><send type='24'/><expect type='4'/><send type='5'/><expect type='12' topicId='29812' messageId='1' payload='41'/><send type='13' topicId='29812' messageId='1'/><expect type='12' timeout='2s' topicId='29812' messageId='2' qos='1' payload='42'/><send type='13' topicId='29812' messageId='2'/></script>")
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].gatewayAddress = "gateway"
@@ -34,9 +60,12 @@ sim-time-limit = 3s
 *.sensor.app[0].keepAlive = 0s
 *.sensor.app[0].retryInterval = 100ms
 *.sensor.app[0].retryCount = 2
-*.sensor.app[0].workload = xml("<mqttsn><sleep at='0s' duration='1s'/><publish at='200ms' topic='tt' topicKind='2' qos='1' payload='41'/></mqttsn>")
+*.sensor.app[0].workload = xml("<mqttsn><sleep at='0s' duration='1s'/><publish at='200ms' topic='tt' topicKind='2' qos='1' payload='41'/><publish at='1500ms' topic='tt' topicKind='2' qos='1' payload='42'/></mqttsn>")
 *.sensor.app[0].congestionWait = 500ms
 
 
 %contains: stdout
 PROTOCOLTEST MqttSnSleepClientActive: PASS
+
+%not-contains: stdout
+FAIL

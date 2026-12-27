@@ -1,0 +1,2 @@
+file,sha256,debug,release
+tests/protocol/mqttsn/MqttSnWireFormat.test,f960ad2ce53f761516908ec05d6fafae69e2d40d29ae2ffcde6c7cc5de40c039,PASS,PASS

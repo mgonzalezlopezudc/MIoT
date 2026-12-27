@@ -1,17 +1,44 @@
 %description:
-A repeated duration-bearing DISCONNECT remains an idempotent sleep request.
+A repeated one-second sleep request renews supervision and preserves a queued publication.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
 %global:
+using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnSleepAckRetry")
-        .once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    ProtocolTest test("MqttSnSleepAckRetry");
+    const char *gateway = "gateway.app[0]";
+    auto first = std::make_shared<simtime_t>();
+    auto second = std::make_shared<simtime_t>();
+    test.once(on(gateway).signal("packetReceivedFromLower").filterEvent(datagram({4, 24, 0, 1})).assertEvent([=](const MatchContext& c) {
+        *first = c.event.time;
+        return true;
+    }).within(0.3));
+    test.once(sentBy(gateway, {2, 24}).within(0.05));
+    test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+        return p->getType() == mqtt::PUBLISH && std::string(p->getTopic()) == "tt" &&
+               p->getPayloadArraySize() == 1 && p->getPayload(0) == 'A';
+    }).within(0.4));
+    test.once(receivedBy(gateway, {4, 24, 0, 1}).assertEvent([=](const MatchContext& c) {
+        *second = c.event.time;
+        return true;
+    }).within(0.4));
+    test.once(sentBy(gateway, {2, 24}).within(0.05));
+    test.once(receivedBy(gateway, {8, 22, 's', 'c', 'r', 'i', 'p', 't'}).assertEvent([=](const MatchContext& c) {
+        return c.event.time > *first + SimTime(1500, SIMTIME_MS) && c.event.time < *second + SimTime(1500, SIMTIME_MS);
+    }).within(1.4));
+    test.once(sentBy(gateway, {8, 12, 2, 't', 't', 0, 0, 'A'}).within(0.05));
+    test.once(sentBy(gateway, {2, 23}).within(0.05));
+    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(0.2));
+    return test;
 }
 
 %activity:
@@ -24,7 +51,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='1' clientId='script'/><expect type='5'/><send type='24' duration='3'/><expect type='24'/><send after='100ms' type='24' duration='3'/><expect type='24'/><wait timeout='200ms' forbidType='12'/><send type='22' clientId='script'/><expect type='23'/><send type='24'/><expect type='24'/></script>")
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='1' clientId='script'/><expect type='5' code='0'/><send type='18' flags='2' messageId='1' topicId='29812'/><expect type='19' messageId='1' qos='0' code='0'/><send type='24' duration='1'/><expect type='24'/><send after='500ms' type='24' duration='1'/><expect type='24'/><wait timeout='1250ms' forbidType='12'/><send type='22' clientId='script'/><expect type='12' topicId='29812' messageId='0' qos='0' payload='41'/><expect type='23'/><send type='22' clientId='script'/><expect type='23'/><send type='24'/><expect type='24'/></script>")
 *.sensor.app[0].remoteAddress = "gateway"
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
@@ -35,5 +62,14 @@ sim-time-limit = 3s
 *.gateway.app[0].retryInterval = 100ms
 *.gateway.app[0].retryCount = 2
 
+*.observer.numApps = 1
+*.observer.app[0].typename = "MqttClient"
+*.observer.app[0].connectAddress = "broker"
+*.observer.app[0].clientIdentifier = "publisher"
+*.observer.app[0].workload = xml("<mqtt><publish at='400ms' topic='tt' qos='0' payload='41'/></mqtt>")
+
 %contains: stdout
 PROTOCOLTEST MqttSnSleepAckRetry: PASS
+
+%not-contains: stdout
+FAIL

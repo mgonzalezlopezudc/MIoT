@@ -1,23 +1,28 @@
 %description:
-Unavailable upstream TCP setup is refused with MQTT-SN congestion, never accepted.
+With no broker listening, two consecutive setup attempts must end in congestion refusals.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
+
 #include "miot/applications/mqttsn/MqttSnProtocol.h"
 
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnUnavailableBroker")
-        .meanwhile(never(on("sensor.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
-            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
-            return p->getType() == mqttsn::CONNACK && p->getReturnCode() == 0;
-        }).within(.5)))
-        .once(on("sensor.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
-            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
-            return p->getType() == mqttsn::CONNACK && p->getReturnCode() == 1;
-        }).within(1));
+    ProtocolTest test("MqttSnUnavailableBroker");
+    const char *sensor = "sensor.app[0]";
+    test.meanwhile(never(on(sensor).signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return !datagram({3, 5, 1})(c);
+    }).within(1.2)));
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        test.once(on(sensor).signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes().at(1) == 4;
+        }).within(0.4));
+        test.once(receivedBy(sensor, {3, 5, 1}).within(0.15));
+    }
+    return test;
 }
 
 %activity:
@@ -35,7 +40,11 @@ sim-time-limit = 2s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].gatewayAddress = "gateway"
+*.sensor.app[0].retryInterval = 250ms
 *.sensor.app[0].startTime = 0.1s
 
 %contains: stdout
 PROTOCOLTEST MqttSnUnavailableBroker: PASS
+
+%not-contains: stdout
+FAIL

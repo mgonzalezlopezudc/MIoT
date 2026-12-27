@@ -1,17 +1,34 @@
 %description:
-Duration zero is acknowledged, then the gateway expires the sleep relationship without a synthetic delay.
+The gateway acknowledges duration zero and reports loss at the same simulation time.
+The next poll reaches a gateway without an active sleep relationship.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
 
 %global:
+using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnSleepZero")
-        .once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    ProtocolTest test("MqttSnSleepZero");
+    auto start = std::make_shared<simtime_t>();
+    const char *gateway = "gateway.app[0]";
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(4).within(0.3));
+    test.once(receivedBy(gateway, {4, 24, 0, 0}).assertEvent([=](const MatchContext& c) {
+        *start = c.event.time;
+        return true;
+    }).within(0.05));
+    test.once(sentBy(gateway, {2, 24}).within(0.05));
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(7).assertEvent([=](const MatchContext& c) {
+        return c.event.time == *start;
+    }).within(0.05));
+    test.once(receivedBy(gateway, {8, 22, 's', 'c', 'r', 'i', 'p', 't'}).within(0.05));
+    test.once(sentBy(gateway, {2, 24}).within(0.05));
+    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(0.05));
+    return test;
 }
 
 %activity:
@@ -25,7 +42,7 @@ sim-time-limit = 3s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
 *.sensor.app[0].remoteAddress = "gateway"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='30' clientId='script'/><expect type='5'/><send type='24' duration='0'/><expect type='24'/><send after='10ms' type='22' clientId='script'/><expect type='24'/></script>")
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='4' duration='30' clientId='script'/><expect type='5' code='0'/><send type='24' duration='0'/><expect type='24'/><send type='22' clientId='script'/><expect type='24'/></script>")
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
 *.gateway.numApps = 1
@@ -36,3 +53,6 @@ sim-time-limit = 3s
 
 %contains: stdout
 PROTOCOLTEST MqttSnSleepZero: PASS
+
+%not-contains: stdout
+FAIL

@@ -1,9 +1,9 @@
 %description:
-Two real sensors allocate the same numeric normal topic id for different names.
-A broker observer receives both distinct payloads with no cross-client aliasing.
+Each sensor receives its own normal topic ID 1 and publishes a distinct value through it.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "miot/applications/mqtt/MqttProtocol.h"
 #include "miot/applications/mqtt/MqttPacket_m.h"
@@ -12,27 +12,43 @@ A broker observer receives both distinct payloads with no cross-client aliasing.
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnTopicIsolation")
-        .meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+    ProtocolTest test("MqttSnTopicIsolation");
+    test.meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
             auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
             return p->getType() == mqtt::PUBLISH && std::string(p->getTopic()) == "first/value" && p->getPayloadArraySize() == 1 && p->getPayload(0) == 65;
-        }).within(1.5)))
-        .meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        }).within(1.5)));
+    test.meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
             auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
             return p->getType() == mqtt::PUBLISH && std::string(p->getTopic()) == "second/value" && p->getPayloadArraySize() == 1 && p->getPayload(0) == 66;
-        }).within(1.5)))
-        .meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetSentToUpper").filterEvent([](const MatchContext& c) {
-            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({65});
-        }).within(1.5)))
-        .meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetSentToUpper").filterEvent([](const MatchContext& c) {
-            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({66});
-        }).within(1.5)))
-        .meanwhile(exactlyTimes(2, on("gateway.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-            if (c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqttsn::mqttSnProtocol) return false;
-            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
-            return p->getType() == mqttsn::REGACK && p->getTopicId() == 1;
         }).within(1.5)));
+    test.meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetSentToUpper").filterEvent([](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({65});
+        }).within(1.5)));
+    test.meanwhile(exactlyTimes(1, on("observer.app[0]").signal("packetSentToUpper").filterEvent([](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({66});
+        }).within(1.5)));
+
+    test.meanwhile(exactlyTimes(2, on("observer.app[0]").signal("packetSentToUpper").within(1.5)));
+    auto check = [&](const char *client, uint8_t payload) {
+        auto accepted = std::make_shared<bool>(false);
+        auto regack = on(client).signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes().at(1) == 11;
+        }).within(1.5);
+        test.meanwhile(exactlyTimes(1, regack));
+        test.meanwhile(exactlyTimes(1, regack.assertEvent(datagram({7, 11, 0, 1, 0, 1, 0}))
+                .assertEvent([=](const MatchContext&) { *accepted = true; return true; })));
+        auto publication = on(client).signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes().at(1) == 12;
+        }).within(1.5);
+        test.meanwhile(exactlyTimes(1, publication));
+        test.meanwhile(exactlyTimes(1, publication.assertEvent(datagram({8, 12, 0, 0, 1, 0, 0, payload}))
+                .assertEvent([=](const MatchContext&) { return *accepted; })));
+    };
+    check("sensor.app[0]", 'A');
+    check("secondSensor.app[0]", 'B');
+    return test;
 }
 
 %activity:
@@ -69,3 +85,6 @@ sim-time-limit = 2s
 
 %contains: stdout
 PROTOCOLTEST MqttSnTopicIsolation: PASS
+
+%not-contains: stdout
+FAIL

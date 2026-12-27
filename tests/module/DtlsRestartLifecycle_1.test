@@ -35,13 +35,15 @@ class RestartLifecycleFixture : public cSimpleModule, public cListener
     void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
         auto original = check_and_cast<Packet *>(object);
         Packet packet(*original);
-        if (packet.getDataLength() < B(5))
+        // Observe every client output, including records that cannot be decoded.
+        DTLS_TEST_CHECK(simTime() < SimTime(5) || simTime() >= SimTime(6));
+        DTLS_TEST_CHECK(packet.getDataLength() >= B(5));
+        if (dynamicPtrCast<const DtlsPlaintextHeader>(packet.peekAtFront<Chunk>()))
             return;
-        try {
+        {
             packet.popAtFront<DtlsCiphertextHeader>(B(5));
             uint8_t type;
-            if (!DtlsRecordProtection::unprotect(&packet, type))
-                return;
+            DTLS_TEST_CHECK(DtlsRecordProtection::unprotect(&packet, type));
             if (type == 23)
                 ++applications;
             else if (type == 21 && packet.getDataLength() == B(2) && packet.popAtFront<DtlsAlert>(B(2))->getDescription() == 0) {
@@ -52,7 +54,6 @@ class RestartLifecycleFixture : public cSimpleModule, public cListener
                     secondCloseHandoff = simTime();
             }
         }
-        catch (const cRuntimeError&) {}
     }
 
   protected:

@@ -1,8 +1,9 @@
 %description:
-Production gateway CleanSession/Will matrix across ordinary disconnect and reconnect: MqttSnWillReplace.
+Renegotiating the Will on persistent reconnect replaces A with B.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -10,12 +11,39 @@ Production gateway CleanSession/Will matrix across ordinary disconnect and recon
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
+using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnWillReplace");
-    test.meanwhile(exactlyTimes(1,on("observer.app[0]").signal("packetSentToUpper").filterEvent([](const MatchContext& c) {
-        return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({66});
+    const char *gateway = "gateway.app[0]";
+    const char *observer = "observer.app[0]";
+    auto start = std::make_shared<simtime_t>();
+    auto publication = [](std::string topic, uint8_t byte) {
+        return [=](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            return p->getType() == mqtt::PUBLISH && p->getTopic() == topic &&
+                   p->getPayloadArraySize() == 1 && p->getPayload(0) == byte;
+        };
+    };
+    test.meanwhile(exactlyTimes(2, on(observer).signal("packetSentToUpper").within(3)));
+    test.meanwhile(exactlyTimes(2, on(observer).signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        return c.event.packet->peekAtFront<mqtt::MqttPacket>()->getType() == mqtt::PUBLISH;
     }).within(3)));
-    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(3));
+    test.meanwhile(exactlyTimes(4, on(gateway).signal("sessionStateChanged").within(3)));
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(4).within(0.3));
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(0).within(0.05));
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(4).assertEvent([=](const MatchContext& c) {
+        *start = c.event.time;
+        return true;
+    }).within(0.15));
+    // A real publication proves the wildcard subscription is live before loss.
+    test.once(on(observer).signal("packetReceivedFromLower").assertEvent(publication("will", 'C')).within(0.5));
+    test.once(on(observer).signal("packetSentToUpper").assertEvent(datagram({'C'})).within(0.05));
+    test.once(on(gateway).signal("sessionStateChanged").assertValue(7).assertEvent([=](const MatchContext& c) {
+        return c.event.time == *start + SimTime(1500, SIMTIME_MS);
+    }).within(1.6));
+    test.once(on(observer).signal("packetReceivedFromLower").assertEvent(publication("will", 'B')).within(0.05));
+    test.once(on(observer).signal("packetSentToUpper").assertEvent(datagram({'B'})).within(0.05));
+    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(0.8));
     return test;
 }
 
@@ -37,12 +65,21 @@ sim-time-limit = 4s
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnScriptedPeer"
 *.sensor.app[0].remoteAddress = "gateway"
-*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='8' duration='1' clientId='script'/><expect type='6'/><send type='7' topic='will'/><expect type='8'/><send type='9' payload='41'/><expect type='5'/><send type='24'/><expect type='24'/><send type='4' flags='8' duration='1' clientId='script'/><expect type='6'/><send type='7' topic='will'/><expect type='8'/><send type='9' payload='42'/><expect type='5'/><wait timeout='2s'/></script>")
+*.sensor.app[0].script = xml("<script><send after='100ms' type='4' flags='8' duration='1' clientId='script'/><expect type='6'/><send type='7' topic='will'/><expect type='8'/><send type='9' payload='41'/><expect type='5' code='0'/><send type='24'/><expect type='24'/><send type='4' flags='8' duration='1' clientId='script'/><expect type='6'/><send type='7' topic='will'/><expect type='8'/><send type='9' payload='42'/><expect type='5' code='0'/><wait timeout='2s'/></script>")
 *.observer.numApps = 1
 *.observer.app[0].typename = "MqttClient"
 *.observer.app[0].clientIdentifier = "observer"
 *.observer.app[0].connectAddress = "broker"
-*.observer.app[0].workload = xml("<mqtt><subscribe at='0s' filter='will' qos='1'/></mqtt>")
+*.observer.app[0].workload = xml("<mqtt><subscribe at='0s' filter='#' qos='1'/></mqtt>")
+
+*.secondSensor.numApps = 1
+*.secondSensor.app[0].typename = "MqttClient"
+*.secondSensor.app[0].clientIdentifier = "control"
+*.secondSensor.app[0].connectAddress = "broker"
+*.secondSensor.app[0].workload = xml("<mqtt><publish at='400ms' topic='will' payload='43'/></mqtt>")
 
 %contains: stdout
 PROTOCOLTEST MqttSnWillReplace: PASS
+
+%not-contains: stdout
+FAIL

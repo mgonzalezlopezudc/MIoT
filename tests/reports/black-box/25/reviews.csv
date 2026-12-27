@@ -1,0 +1,2 @@
+file,sha256,difficulty,model,effort,context,observation,limit
+tests/protocol/mqttsn/MqttSnWireFormat.test,dda57919ee8b189baa44ea92b6d958a18f30dce1db3bdbd1b031d0ffb175360a,complex,gpt-6.2-sol,medium,/root/qa120,"The UDP receiver requires every valid vector to round-trip, checks the WILLMSG length form and payload size at 255 and 256 total octets, and requires rejection of the truncated CONNECT followed by a valid short PINGRESP.",One malformed datagram and two boundary lengths are exercised. Round trips alone cannot independently validate every decoded field.
