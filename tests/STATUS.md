@@ -1,5 +1,10 @@
 # MIoT test status
 
+**The DTLS client now sends alert 47 for an offered PSK in HelloRetryRequest.**
+The [paired fixture](protocol/dtls/Rfc9147ForbiddenRetryPsk.test) still requires
+110 for an unsolicited extension. The corrected expectation failed on the
+previous debug model. Both runs passed in debug and release after the fix.
+
 **MQTT-SN routing preserved QoS 0, 1 and 2 on all three hops in both directions.**
 The [six cases](reports/black-box/20/README.md) also cover connectionless
 publishing and Will recovery during a shared connection outage. All passed in debug
@@ -31,8 +36,8 @@ sensor connections separately. The [matrix](reports/black-box/16/requirements.cs
 links to [six examples](reports/black-box/16/evidence.csv) of the direct
 CONNACK required when the sensor requests no Will.
 
-**The DTLS client sends the wrong alert for an offered PSK in HelloRetryRequest.**
-The [paired test](reports/black-box/15/README.md) records alert 110 where
+**Review 15 observed the wrong DTLS alert for an offered PSK in HelloRetryRequest.**
+The [earlier run](reports/black-box/15/README.md) recorded alert 110 where
 RFC 8446 calls for 47. All 12 cases met their fixture expectations in both
 builds. The [matrix](reports/black-box/15/requirements.csv) keeps that
 discrepancy separate from the [four standards examples](reports/black-box/15/evidence.csv).
@@ -151,9 +156,9 @@ Files with a [per-file review](quality/reviews.csv) · **415**. Files matching t
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 236 | 334 |
-| Regression | 481 | 616 |
-| Mixed | 71 | — |
+| Supported | 237 | 335 |
+| Regression | 481 | 615 |
+| Mixed | 70 | — |
 | Weak | 32 | 32 |
 | Unresolved | 0 | 0 |
 | **Total** | **820** | **982** |
@@ -382,7 +387,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 33 | 14 | 18 | 1 | 0 | 0 |
 | [`tests/protocol/coap`](#testsprotocolcoap) | 31 | 16 | 12 | 3 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 10 | 2 | 5 | 3 | 0 | 0 |
-| [`tests/protocol/dtls`](#testsprotocoldtls) | 369 | 103 | 235 | 31 | 0 | 0 |
+| [`tests/protocol/dtls`](#testsprotocoldtls) | 369 | 104 | 235 | 30 | 0 | 0 |
 | [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 20 | 23 | 1 | 0 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 29 | 15 | 13 | 1 | 0 | 0 |
@@ -928,7 +933,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147FinishedLength.test](protocol/dtls/Rfc9147FinishedLength.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this simulated handshake, the server sends decode_error after receiving the client Finished replaced with a 31-byte body. |
 | [Rfc9147FinishedUpdateOverlap.test](protocol/dtls/Rfc9147FinishedUpdateOverlap.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | When the first client Finished is lost, the next client Finished uses the original epoch bits and the server emits no ACK for the observed early KeyUpdate number before establishing. |
 | [Rfc9147FirstArrivalDeadline.test](protocol/dtls/Rfc9147FirstArrivalDeadline.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A ClientHello arriving one nanosecond before the first peer deadline waits until the deadline for the server response. A ClientHello arriving one nanosecond after gets an immediate response. |
-| [Rfc9147ForbiddenRetryPsk.test](protocol/dtls/Rfc9147ForbiddenRetryPsk.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The client aborts with fatal unsupported_extension (110) for an unsolicited extension in HelloRetryRequest. |
+| [Rfc9147ForbiddenRetryPsk.test](protocol/dtls/Rfc9147ForbiddenRetryPsk.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The client sends fatal illegal_parameter (47) for an offered pre_shared_key misplaced in HelloRetryRequest. |
 | [Rfc9147FragmentConflict.test](protocol/dtls/Rfc9147FragmentConflict.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this simulated Certificate-fragment case, the client responds to a conflicting overlap with illegal_parameter and reports a handshake error, matching the receiver recommendation. |
 | [Rfc9147FragmentInconsistentLength.test](protocol/dtls/Rfc9147FragmentInconsistentLength.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested certificate handshake, the client reports an error without establishing when a noninitial Certificate fragment advertises a total one byte larger than the first observed Certificate header. |
 | [Rfc9147FragmentOutOfRange.test](protocol/dtls/Rfc9147FragmentOutOfRange.test) | Baseline | Regression | 0 | 1 | 0 | An offset at the message end permits later recovery. |

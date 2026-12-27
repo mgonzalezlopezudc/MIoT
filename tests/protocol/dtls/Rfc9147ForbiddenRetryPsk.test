@@ -49,11 +49,9 @@ Define_ProtocolTestProgram()
             return retryCookie(c) == cookie && !DtlsHelloChecks::extension(*hello, 51) &&
                    DtlsHelloChecks::extension(*hello, extension) == DtlsHelloChecks::Bytes{0, 0};
         }).within(0.1))
-        .once(on("host1.app[0].dtls").signal("packetSentToLower").assertEvent([](const MatchContext& c) {
+        .once(on("host1.app[0].dtls").signal("packetSentToLower").assertEvent([offered](const MatchContext& c) {
             auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
-            // Known discrepancy in run 0. RFC 8446 section 4.2 requires
-            // illegal_parameter (47) for a recognized, misplaced extension.
-            return alert && alert->getLevel() == 2 && alert->getDescription() == 110;
+            return alert && alert->getLevel() == 2 && alert->getDescription() == (offered ? 47 : 110);
         }).within(0.1))
         .act(action().after(0.01).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
             require(app.errorCount == 1 && !app.establishedCount && app.receivedMarkers.empty(),
@@ -86,3 +84,6 @@ ned-package-exclusions = inet.protocoltest.dtls.work
 %extraargs: -r 0..1
 %contains: stdout
 PROTOCOLTEST rfc9147_forbidden_retry_psk: PASS
+
+%not-contains: stdout
+FAIL

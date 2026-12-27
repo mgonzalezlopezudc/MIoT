@@ -1254,6 +1254,12 @@ void DtlsAssociation::processServerHello(uint16_t messageSequence, Packet *body,
             for (size_t i = pos + 1; i < pos + length; ++i)
                 connectionId.push_back(hello->getExtensions(i));
         }
+        else if (type == 41 && isRetry && !offer.pskIdentities.empty()) {
+            // RFC 8446 section 4.2 permits an offered PSK in ServerHello only.
+            // A retry carrying it is a misplaced response to a known offer.
+            owner.failAssociation(handle, "pre_shared_key in HelloRetryRequest", 47);
+            return;
+        }
         else if (type == 41 && !isRetry) {
             pskPresent = true;
             if (length != 2) {
