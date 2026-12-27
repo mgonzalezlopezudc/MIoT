@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [28 · Application delivery and endpoint identity, 27 December 2026](black-box/28/README.md) | 25 claims in 15 files | The DTLS demonstrations require callbacks from both endpoints. |
 | [27 · DTLS lifecycle and selection, 27 December 2026](black-box/27/README.md) | 4 claims in 4 files | Each restarted client offered the external identity. |
 | [26 · Lifecycle and release checks, 27 December 2026](black-box/26/README.md) | 4 claims in 4 files | The MQTT publisher connected again after each restart. |
 | [25 · MQTT-SN length encoding, 27 December 2026](black-box/25/README.md) | 2 claims in 1 files | Both 255- and 256-byte WILLMSG datagrams round-tripped. |

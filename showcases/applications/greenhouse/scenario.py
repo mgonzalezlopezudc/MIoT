@@ -1,5 +1,4 @@
 """Apply the vent controller to temperatures received by the simulated client."""
-from bisect import bisect_right
 from configparser import ConfigParser
 from pathlib import Path
 from xml.etree import ElementTree
@@ -31,7 +30,6 @@ def analyze(runs):
     counts = []
     for run in runs:
         temperatures = [(0.0, initial)]
-        resource_versions = [(0.0, initial)]
         handled = [time for time, _ in run.vector("server.app[0]", "requestHandled")]
         for index in range(updates):
             app = f"updater.app[{index}]"
@@ -40,14 +38,16 @@ def analyze(runs):
             (completed, _), = run.vector(app, "requestLatency")
             applied, = [time for time in handled if sent < time < completed]
             temperatures.append((sent, temperature))
-            resource_versions.append((applied, temperature))
+            assert sent < applied < completed
 
         client = "client.app[0]"
         observe = run.config == "Observe"
         signal = "notificationReceived" if observe else "requestLatency"
-        version_times = [time for time, _ in resource_versions]
-        readings = [(time, resource_versions[bisect_right(version_times, time) - 1][1])
-                    for time, _ in run.vector(client, signal)]
+        readings = [(time, float(data.decode("ascii"))) for time, data in run.payloads(client)]
+        assert [time for time, _ in readings] == [time for time, _ in run.vector(client, signal)]
+        assert all(value in {temperature for _, temperature in temperatures} for _, value in readings)
+        if observe:
+            assert [value for _, value in readings] == [value for _, value in temperatures]
         assert len(readings) == run.scalar(client, "packetReceived:count")
         vent = vent_transitions(readings)
         ideal_vent = vent_transitions(temperatures)

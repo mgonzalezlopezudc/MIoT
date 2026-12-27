@@ -1,5 +1,10 @@
 # MIoT test status
 
+**The 32 previously weak claims now have reviewed checks.**
+[Review 28](reports/black-box/28/README.md) closes the six application cases.
+All 26 gallery traces matched. All 16 DTLS scenarios passed in each build
+with both chunk and serialized records. Seven altered inputs were rejected.
+
 **All 26 previously weak native claims now have reviewed checks.**
 [Reviews 21–27](reports/README.md) cover MQTT-SN, MQTT, DTLS and 6LoWPAN.
 The [lifecycle review](reports/black-box/26/README.md) also records two
@@ -157,54 +162,20 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **442**. Files matching the [initial batch audit](quality/baseline.sha256) · **379**.
+Files with a [per-file review](quality/reviews.csv) · **454**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 246 | 345 |
-| Regression | 498 | 633 |
+| Regression | 511 | 647 |
 | Mixed | 71 | — |
-| Weak | 6 | 6 |
+| Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **821** | **984** |
+| **Total** | **828** | **992** |
 
 ## Open claims
 
-**app-004** · [verify.py](../examples/dtls/verify.py) · weak
-
-Both endpoints independently report resumption or path validation. · Reconnect and migration callbacks, lines 63–70
-
-The log count accepts two matching messages from one endpoint while the peer never reports the event. Establishment totals cannot identify which side resumed or validated a path. Require one matching event per endpoint and expected association, with the expected port for migration. Reject a duplicated client event in place of the server event.
-
-**app-008** · [scenario.py](../showcases/applications/drone/scenario.py) · weak
-
-The connectionless run accounts for 20 distinct samples within modeled contacts, four per sensor, while discovery records fewer. · MIoT contact windows and MQTT-SN 1.2 §6.8
-
-The checker counts 20 subscriber delivery events, four per sensor within modeled contacts. A repeated sample can hide a missing sample. Discovery must record between 1 and 19 events. QoS −1 does not guarantee delivery. Compare received sample identifiers per sensor against the four transmitted identifiers within each contact.
-
-**app-009** · [scenario.py](../showcases/applications/fire/scenario.py) · weak
-
-Staggered deliveries account for all twelve sensors. · Alarm receipt comparison, lines 7–62
-
-The checker requires twelve distinct alarm numbers and agreement with gateway arrival times. Replacing sensor 11 with number 12 keeps the count and bypasses the per-sensor timing check for the missing alarm. Require keys in 0 through 11 and exact equality to that set for the staggered run. Test an out-of-range replacement.
-
-**app-011** · [scenario.py](../showcases/applications/firmware/scenario.py) · weak
-
-The delivered firmware is the complete image in the configured block order. · Block2 reconstruction, lines 36–64
-
-The code assigns offsets from the loop index and checks only packet sizes above the inferred payload size and final timestamp. A duplicated full block replacing another can retain every checked measurement. Check delivered block numbers, final flag and concatenated payload against the resource, or compare the client’s final image bytes.
-
-**app-012** · [scenario.py](../showcases/applications/greenhouse/scenario.py) · weak
-
-Observe delivers the hot readings that polling misses. · Greenhouse readings, lines 33–59 and 83
-
-The script infers temperatures from the latest server update at receipt time. A stale response arriving after an update appears fresh even if the received bytes still encode the previous value. Packet counts and the one-versus-zero miss check cannot detect this. Read the delivered value or version at each client event and test a response that crosses an update in flight.
-
-**app-014** · [scenario.py](../showcases/applications/port/scenario.py) · weak
-
-The persistent session recovers a spike missed during disconnection. · Container reading comparison, lines 6–28
-
-The delivery lengths must be 3, 9, 4 versus 3, 4. Arrival before reconnection would pass because the 2–7 second outage is drawn from constants and never compared to the spike times. Check the actual disconnect and reconnect events and require publication while offline and spike receipt only after reconnection.
+No open claims are recorded.
 
 ## File inventory
 
@@ -213,20 +184,20 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Directory | Files | Supported | Regression | Mixed | Weak | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [`examples/ble`](#examplesble) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`examples/dtls`](#examplesdtls) | 1 | 0 | 0 | 0 | 1 | 0 |
+| [`examples/dtls`](#examplesdtls) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`examples/lorawan`](#exampleslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications`](#showcasesapplications) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/baggage`](#showcasesapplicationsbaggage) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/blackout`](#showcasesapplicationsblackout) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/cadence`](#showcasesapplicationscadence) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/conveyor`](#showcasesapplicationsconveyor) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`showcases/applications/drone`](#showcasesapplicationsdrone) | 1 | 0 | 0 | 0 | 1 | 0 |
+| [`showcases/applications/drone`](#showcasesapplicationsdrone) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/espresso`](#showcasesapplicationsespresso) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`showcases/applications/fire`](#showcasesapplicationsfire) | 1 | 0 | 0 | 0 | 1 | 0 |
-| [`showcases/applications/firmware`](#showcasesapplicationsfirmware) | 1 | 0 | 0 | 0 | 1 | 0 |
-| [`showcases/applications/greenhouse`](#showcasesapplicationsgreenhouse) | 1 | 0 | 0 | 0 | 1 | 0 |
+| [`showcases/applications/fire`](#showcasesapplicationsfire) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`showcases/applications/firmware`](#showcasesapplicationsfirmware) | 3 | 0 | 3 | 0 | 0 | 0 |
+| [`showcases/applications/greenhouse`](#showcasesapplicationsgreenhouse) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/parking`](#showcasesapplicationsparking) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`showcases/applications/port`](#showcasesapplicationsport) | 1 | 0 | 0 | 0 | 1 | 0 |
+| [`showcases/applications/port`](#showcasesapplicationsport) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -241,7 +212,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 29 | 15 | 13 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
-| [`tests/runner`](#testsrunner) | 3 | 0 | 3 | 0 | 0 | 0 |
+| [`tests/quality`](#testsquality) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`tests/runner`](#testsrunner) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/unit`](#testsunit) | 55 | 25 | 27 | 3 | 0 | 0 |
@@ -257,7 +229,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [verify.py](../examples/dtls/verify.py) | Baseline | Weak | 0 | 1 | 1 | Both endpoints independently report resumption or path validation. |
+| [verify.py](../examples/dtls/verify.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Each selected DTLS demonstration establishes the expected sessions and delivers traffic at seed zero. |
 
 ### `examples/lorawan`
 
@@ -269,7 +241,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [run.py](../showcases/applications/run.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Each application comparison yields two finite, ordered timelines and check mode reproduces the saved gallery. |
+| [run.py](../showcases/applications/run.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Each application comparison yields two finite, ordered timelines and check mode reproduces the saved gallery. |
 
 ### `showcases/applications/baggage`
 
@@ -299,7 +271,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [scenario.py](../showcases/applications/drone/scenario.py) | gpt-6.2-sol | Weak | 0 | 0 | 1 | The connectionless run accounts for 20 distinct samples within modeled contacts, four per sensor, while discovery records fewer. |
+| [omnetpp.ini](../showcases/applications/drone/omnetpp.ini) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Both showcase configurations request delivered octet vectors for drone.app[*]. |
+| [scenario.py](../showcases/applications/drone/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Each connectionless subscriber receives its four expected samples in order within the modeled contact. Discovery delivers fewer. |
 
 ### `showcases/applications/espresso`
 
@@ -311,19 +284,22 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [scenario.py](../showcases/applications/fire/scenario.py) | Baseline | Weak | 0 | 0 | 1 | Staggered deliveries account for all twelve sensors. |
+| [scenario.py](../showcases/applications/fire/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The staggered run delivers an alarm named for each of the twelve sensors. |
 
 ### `showcases/applications/firmware`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [scenario.py](../showcases/applications/firmware/scenario.py) | Baseline | Weak | 0 | 1 | 1 | The delivered firmware is the complete image in the configured block order. |
+| [omnetpp.ini](../showcases/applications/firmware/omnetpp.ini) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Both showcase configurations request delivered octet vectors for node[0].app[0].coap. |
+| [resources.xml](../showcases/applications/firmware/resources.xml) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The firmware resource has sixteen distinct 32-byte blocks. |
+| [scenario.py](../showcases/applications/firmware/scenario.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The larger blocks reduce elapsed time and radio frame count with eight server fragments. |
 
 ### `showcases/applications/greenhouse`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [scenario.py](../showcases/applications/greenhouse/scenario.py) | Baseline | Weak | 0 | 0 | 1 | Observe delivers the hot readings that polling misses. |
+| [omnetpp.ini](../showcases/applications/greenhouse/omnetpp.ini) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Both showcase configurations request delivered octet vectors for client.app[0]. |
+| [scenario.py](../showcases/applications/greenhouse/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Observe delivers the configured sequence and sees each hot period. Polling misses one hot period. |
 
 ### `showcases/applications/parking`
 
@@ -335,7 +311,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [scenario.py](../showcases/applications/port/scenario.py) | Baseline | Weak | 0 | 0 | 1 | The persistent session recovers a spike missed during disconnection. |
+| [omnetpp.ini](../showcases/applications/port/omnetpp.ini) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The monitoring subscriber uses the City MQTT client with connection and delivery measurements. |
+| [scenario.py](../showcases/applications/port/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The persistent subscriber recovers a spike sent during its observed disconnection. The retained-only case receives just the later update after reconnect. |
 
 ### `showcases/applications/river`
 
@@ -1148,10 +1125,17 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnWillRetry.test](protocol/mqttsn/MqttSnWillRetry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After one retry of each unanswered Will prompt the gateway accepts setup and completes a subscription. |
 | [MqttSnWireFormat.test](protocol/mqttsn/MqttSnWireFormat.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The codec accepts and re-encodes short and extended WILLMSG lengths at 255 and 256 total octets. |
 
+### `tests/quality`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The review inventory includes the classifier, the live requirement register and the five listed gallery inputs when present. |
+
 ### `tests/runner`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [check_controls.py](runner/check_controls.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The application controls require rejection of five altered showcase measurements and two DTLS callback transcripts. |
 | [check_runs.py](runner/check_runs.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Explicit ranges and protocol verdicts require ordered, contiguous run starts and the expected completion count in each successful run. |
 | [test_quality.py](runner/test_quality.py) | gpt-6.2-sol | Regression | 0 | 8 | 0 | Discovery includes tracked and untracked tests and C++ helpers. |
 | [test_runs.py](runner/test_runs.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Synthetic protocol transcripts distinguish missing, repeated, out-of-order and conflicting results from complete runs. |

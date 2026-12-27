@@ -30,6 +30,9 @@ def analyze(runs):
     counts = []
     for run in runs:
         deliveries = alarm_deliveries(run)
+        assert set(deliveries) <= set(range(12)), (run.config, deliveries)
+        if run.config == "Staggered":
+            assert set(deliveries) == set(range(12)), deliveries
         arrivals = [time for time, _ in run.vector("gateway.app[0]", "packetReceived")]
         assert sorted(deliveries.values()) == arrivals
         assert len(deliveries) == run.scalar("gateway.app[0]", "packetReceived:count")

@@ -32,7 +32,18 @@ PATTERNS = (
     "verify-*.py",
     "scenario.py",
 )
-OTHER = {"tests/run-test", "tests/smoke", "showcases/applications/run.py"}
+OTHER = {
+    "tests/run-test",
+    "tests/smoke",
+    "tests/quality/report.py",
+    "tests/quality/requirements.csv",
+    "showcases/applications/run.py",
+    "showcases/applications/drone/omnetpp.ini",
+    "showcases/applications/firmware/omnetpp.ini",
+    "showcases/applications/firmware/resources.xml",
+    "showcases/applications/greenhouse/omnetpp.ini",
+    "showcases/applications/port/omnetpp.ini",
+}
 TEST_DIRS = ("tests", "examples", "showcases", "python")
 
 

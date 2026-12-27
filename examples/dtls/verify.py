@@ -16,7 +16,30 @@ CONFIGS = (
 )
 
 
+def check_callbacks(config, text):
+    events = {"client": [], "server": []}
+    endpoint = None
+    for line in text.splitlines():
+        if line.startswith("** Event"):
+            match = re.search(r" in DtlsScenarioNetwork\.(client|server)\.app\[0\]\.dtls ", line)
+            endpoint = match[1] if match else None
+        elif match := re.search(r"DTLS association (\d+) (established, resumed=.*|path .*)$", line):
+            assert endpoint, (config, line)
+            events[endpoint].append((int(match[1]), match[2]))
+
+    expected = {"client": [(1, "established, resumed=0")], "server": [(2, "established, resumed=0")]}
+    if config in ("Migration", "LegacyMigration"):
+        expected["client"].append((1, "path 10.0.0.1:44001 -> 10.0.0.2:4433"))
+        expected["server"].append((2, "path 10.0.0.2:4433 -> 10.0.0.1:44001"))
+    else:
+        expected["client"].append((2, "established, resumed=1"))
+        expected["server"].append((4, "established, resumed=1"))
+    assert events == expected, (config, events)
+
+
 def verify(mode, output, configs, serialize_records=False):
+    if not __debug__:
+        raise RuntimeError("Run DTLS checks without Python optimization")
     here = Path(__file__).resolve().parent
     output.mkdir(parents=True, exist_ok=False)
     report = {}
@@ -62,12 +85,10 @@ def verify(mode, output, configs, serialize_records=False):
             )}
         assert value("server", "packetReceived:count") > 0, (config, "no application delivery")
         text = (run_dir / "simulation.log").read_text()
-        if config in ("Reconnect", "EarlyData", "LegacyReconnect"):
-            assert text.count("established, resumed=1") == 2, (config, "both endpoints must resume")
+        if config in ("Reconnect", "EarlyData", "LegacyReconnect", "Migration", "LegacyMigration"):
+            check_callbacks(config, text)
         if config == "EarlyData":
             assert text.count("early data accepted") == 1, "explicit early admission"
-        if config in ("Migration", "LegacyMigration"):
-            assert len(re.findall(r"DTLS association \d+ path .*44001", text)) == 2, (config, "both paths must validate")
         if config == "DeferredAuthentication":
             assert text.count("authentication succeeded:") == 1, "deferred certificate result"
         if config == "AlgorithmCost":

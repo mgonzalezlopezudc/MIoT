@@ -34,6 +34,10 @@ class TestQuality(unittest.TestCase):
         tracked.touch()
         subprocess.run(["git", "add", "tests"], cwd=self.root, check=True)
         new = {
+            "tests/quality/report.py",
+            "tests/quality/requirements.csv",
+            "showcases/applications/firmware/resources.xml",
+            "showcases/applications/drone/omnetpp.ini",
             "examples/x/check.py",
             "examples/dtls/verify.py",
             "showcases/applications/run.py",
@@ -239,14 +243,27 @@ class TestQuality(unittest.TestCase):
 
     def test_push_checks_outgoing_tree(self):
         args = self.make_inventory()
-        self.write_reviews([self.review()])
-        report["update"](*args, write=True)
         project = Path(__file__).resolve().parents[2]
         quality = self.root / "tests/quality"
         quality.mkdir()
+        # The synthetic repository also inventories its copy of the checker.
+        checker = "tests/quality/report.py"
+        shutil.copy(project / checker, quality)
+        checker_row = self.row | {"file": checker, "id": "sample-checker"}
+        with args[1].open("a", newline="") as stream:
+            csv.DictWriter(stream, fieldnames=report["FIELDS"]).writerow(checker_row)
+        args[2].add(checker)
+        self.write_reviews([
+            self.review(),
+            self.review() | {
+                "file": checker,
+                "sha256": report["fingerprint"](self.root / checker, [checker_row]),
+                "context": "sample-checker-review",
+            },
+        ])
+        report["update"](*args, write=True)
         for name in ("claims.csv", "reviews.csv", "baseline.sha256"):
             (self.root / name).rename(quality / name)
-        shutil.copy(project / "tests/quality/report.py", quality)
         hooks = self.root / ".githooks"
         hooks.mkdir()
         shutil.copy(project / ".githooks/pre-push", hooks)

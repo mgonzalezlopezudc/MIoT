@@ -54,6 +54,18 @@ class Run:
             raise ValueError(f"{self.config}: expected one {module}.{name}, got {len(matches)}")
         return matches[0]
 
+    def payloads(self, module):
+        """Decode -1 separators followed by zero or more bytes at the same instant."""
+        deliveries = []
+        for time, value in self.vector(module, "deliveredOctet"):
+            if value == -1:
+                deliveries.append((time, bytearray()))
+            elif not deliveries or time != deliveries[-1][0] or not value.is_integer() or not 0 <= value <= 255:
+                raise ValueError(f"{self.config}: invalid payload sample at {time} on {module}")
+            else:
+                deliveries[-1][1].append(int(value))
+        return [(time, bytes(data)) for time, data in deliveries]
+
     def scalar(self, module, name):
         return self.scalars[module, name]
 
