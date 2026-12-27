@@ -76,6 +76,7 @@ static int p1Dup = 0;
 static int p1Malformed = 0;
 static std::vector<int> rekeyEpochs;
 static std::set<std::vector<uint8_t>> rekeyTokens;
+static int rekeySends = 0;
 static int rekeyCompleted = 0;
 
 Define_ProtocolTestProgram()
@@ -85,6 +86,7 @@ Define_ProtocolTestProgram()
     p1Malformed = 0;
     rekeyEpochs.clear();
     rekeyTokens.clear();
+    rekeySends = 0;
     rekeyCompleted = 0;
 
     struct AttemptTrace {
@@ -136,7 +138,9 @@ Define_ProtocolTestProgram()
         .meanwhile(anyNumberOfTimes(
             on("host1.app[3].coap").signal("packetSentToLower").filterEvent([](const MatchContext& ctx) {
                 RawCoapMessage raw;
-                if (extractRawCoapFromAppEvent(ctx.event, raw))
+                ++rekeySends;
+                if (extractRawCoapFromAppEvent(ctx.event, raw) && raw.type == 0 && raw.code == 1
+                        && getRawOptionStrings(raw, 11) == std::vector<std::string>{"sensors", "temp"})
                     rekeyTokens.insert(raw.token);
                 return true;
             }).within(15.0)))
@@ -219,8 +223,8 @@ Define_ProtocolTestProgram()
             if (cli.getCompletedResponses().size() != 5 || cli.getFailedCount() != 0)
                 throw cRuntimeError("Expected 5 completed responses and 0 failures across KeyUpdate, got %zu / %d",
                         cli.getCompletedResponses().size(), cli.getFailedCount());
-            if (rekeyTokens.size() != 5)
-                throw cRuntimeError("Expected 5 distinct 8-byte CoAP tokens across KeyUpdate, got %zu", rekeyTokens.size());
+            if (rekeySends != 5 || rekeyTokens.size() != 5)
+                throw cRuntimeError("Expected 5 distinct 8-byte CoAP tokens across KeyUpdate, got %zu in %d sends", rekeyTokens.size(), rekeySends);
             for (const auto& tok : rekeyTokens) {
                 if (tok.size() != 8)
                     throw cRuntimeError("Expected 8-byte token, got %zu bytes", tok.size());

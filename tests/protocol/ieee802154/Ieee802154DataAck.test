@@ -75,6 +75,9 @@ Define_ProtocolTestProgram()
 EV << "ieee802154_data_ack compiled\n";
 
 %file: NativeAckClient.cc
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
+#include "miot/physicallayer/wireless/ieee802154/packetlevel/Ieee802154StandardTransmission.h"
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -82,15 +85,71 @@ EV << "ieee802154_data_ack compiled\n";
 #include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
 
 namespace inet {
-class NativeAckClient : public cSimpleModule, public IIeee802154MacServiceClient
+using namespace physicallayer;
+class NativeAckClient : public cSimpleModule, public cListener, public IIeee802154MacServiceClient
 {
     ModuleRefByPar<IIeee802154MacServiceProvider> service;
     bool confirmed = false;
     int indications = 0;
+    std::optional<simtime_t> dataEnd;
+    bool turnedAround = false;
+    bool watching = false;
   protected:
     virtual void initialize() override {
         service.reference(this, "serviceModule", true);
+        // For the single clean exchange, observe physical PPDU boundaries independently
+        // of the MAC signals. A 12-symbol turnaround at 62.5 ksymbol/s is 192 us.
+        watching = par("loss").intValue() == 0;
+        if (watching) {
+            auto radio = getModuleByPath("^.nic.radio");
+            radio->subscribe("transmissionStarted", this);
+            radio->subscribe("transmissionEnded", this);
+            radio->subscribe("receptionEnded", this);
+            radio->subscribe("radioModeChanged", this);
+        }
         if (par("sender")) scheduleAt(SimTime(1, SIMTIME_MS), new cMessage("send"));
+    }
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override {
+        Enter_Method_Silent();
+        if (signal == registerSignal("transmissionStarted")) {
+            auto tx = check_and_cast<const Ieee802154StandardTransmission *>(object);
+            ASSERT(tx->getStartTime() == simTime());
+            auto ppdu = tx->getPpduBytes();
+            if (par("sender")) {
+                // Version 1, ACK request, same-PAN compression, two extended addresses.
+                const std::vector<uint8_t> expected = {
+                    0x61,0xdc,7,0x34,0x12,
+                    0xbc,0x9a,0x78,0x56,0x34,0x12,1,4,
+                    0xbc,0x9a,0x78,0x56,0x34,0x12,1,2,
+                    0xde,0xad,0xbe,0xef
+                };
+                ASSERT(!dataEnd && ppdu.size() == 33);
+                ASSERT(std::vector<uint8_t>(ppdu.begin()+6, ppdu.end()-2) == expected);
+            }
+            else {
+                ASSERT(dataEnd && !turnedAround && simTime() - *dataEnd == SimTime(192,SIMTIME_US));
+                ASSERT(ppdu.size() == 11 && ppdu[6] == 2 && ppdu[7] == 0 && ppdu[8] == 7);
+                turnedAround = true;
+            }
+        }
+        else if (par("sender") && signal == registerSignal("transmissionEnded")) {
+            auto tx = check_and_cast<const Ieee802154StandardTransmission *>(object);
+            ASSERT(!dataEnd && tx->getEndTime() == simTime());
+            dataEnd = simTime();
+        }
+        else if (!par("sender") && signal == registerSignal("receptionEnded")) {
+            auto rx = check_and_cast<const IReception *>(object);
+            ASSERT(!dataEnd && rx->getEndTime() == simTime());
+            dataEnd = simTime();
+        }
+    }
+    void receiveSignal(cComponent *source, simsignal_t signal, intval_t mode, cObject *) override {
+        Enter_Method_Silent();
+        if (par("sender") && dataEnd && !turnedAround && mode == IRadio::RADIO_MODE_RECEIVER) {
+            ASSERT(signal == IRadio::radioModeChangedSignal && simTime() - *dataEnd <= SimTime(192,SIMTIME_US));
+            ASSERT(check_and_cast<IRadio *>(source)->getRadioMode() == IRadio::RADIO_MODE_RECEIVER);
+            turnedAround = true;
+        }
     }
     virtual void handleMessage(cMessage *message) override {
         delete message;
@@ -107,10 +166,12 @@ class NativeAckClient : public cSimpleModule, public IIeee802154MacServiceClient
         request.destinationPanId = 0x1234;
         request.msduHandle = 42;
         request.ackTx = true;
+        request.security.securityLevel = 0;
         ASSERT(service->submitData(5, packet, request) == Admission::ACCEPTED);
     }
     virtual void finish() override {
         int loss = par("loss");
+        if (watching) ASSERT(dataEnd && turnedAround);
         if (par("sender")) ASSERT(confirmed && indications == 0);
         else ASSERT(indications == (loss == 0 || loss == 6 ? 1 : loss == 1 ? 2 : 3));
     }
@@ -183,6 +244,8 @@ module NativeAckHost
         mobility: StationaryMobility;
         nic: Ieee802154StandardInterface {
             panId = 4660;
+            enableSuperframe = false;
+            enableTsch = false;
             rxOnWhenIdle = true;
             mac.clientModule = "^.^.app";
         }

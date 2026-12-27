@@ -1,0 +1,164 @@
+%description:
+A native receiver dispatches a Hop-by-Hop option before a Destination
+option, and reports the code and quoted packet for three invalid inputs.
+Compare otherwise identical UDP NHC messages with an elided or inline
+checksum on a link with no additional integrity check.
+
+%file: HeaderInput.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/TlvOptions_m.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/ipv6/Ipv6.h"
+#include "inet/networklayer/ipv6/Ipv6ExtensionHeaders_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+
+namespace LowpanHeaderInput {
+using namespace inet;
+using Bytes = std::vector<uint8_t>;
+
+class HeaderInput : public cSimpleModule, public cListener, public IIpv6TlvOptionHandler
+{
+    cModule *link = nullptr, *sink = nullptr;
+    std::vector<Bytes> inputs, received, errors;
+    std::vector<int> callbacks, deliveries;
+    int dropped = 0;
+    const Bytes elided{0x7e,0x33,0xf7,0x0f,1,2,3,4,5,6,7,8};
+    const Bytes carried{0x7e,0x33,0xf3,0x0f,0x30,0xfc,1,2,3,4,5,6,7,8};
+    int position = -1;
+    void append(uint8_t nextHeader, Bytes payload) {
+        Bytes ip{0x60,0,0,0,0,uint8_t(payload.size()),nextHeader,64,
+                 0xfe,0x80,0,0,0,0,0,0,3,0x23,0x45,0x67,0x89,0xab,0xcd,0xef,
+                 0xfe,0x80,0,0,0,0,0,0,0xa3,0x23,0x45,0x67,0x89,0xab,0xcd,0xef};
+        ip.insert(ip.end(), payload.begin(), payload.end());
+        inputs.push_back(ip);
+    }
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage != INITSTAGE_LAST)
+            return;
+        link = getModuleByPath("^.node[1].wlan[0].lowpan");
+        link->subscribe("datagramCompleted", this);
+        link->subscribe("datagramAccepted", this);
+        link->subscribe("packetDropped", this);
+        sink = getModuleByPath("^.node[1].app[0]");
+        sink->subscribe("packetReceived", this);
+        auto ipv6 = check_and_cast<Ipv6 *>(getModuleByPath("^.node[1].ipv6.ipv6"));
+        ipv6->registerHopByHopOptionHandler(30, this);
+        ipv6->registerDestinationOptionHandler(30, this);
+        // Both contain experimental option type 30. The second ends
+        // with UDP.
+        append(0, {60,0,30,4,0,0,0,1, 17,0,30,4,0,0,0,2, 0xf0,0xb0,0xf0,0xbf,0,16,0x30,0xfc,1,2,3,4,5,6,7,8});
+        append(253, {1,2,3,4,5,6,7,8});
+        // M=1 and nine payload octets. The final fragment of a
+        // different datagram would end at 65528 + 8 = 65536.
+        append(44, {17,0,0,1,0,0,0,1, 0xf0,0xb0,0xf0,0xbf,0,16,1,2,3});
+        append(44, {17,0,0xff,0xf8,0,0,0,2, 1,2,3,4,5,6,7,8});
+        // Both compressed inputs have this same original IPv6 packet.
+        append(17, {0xf0,0xb0,0xf0,0xbf,0,16,0x30,0xfc,1,2,3,4,5,6,7,8});
+        scheduleAt(SimTime(.02), new cMessage("inject"));
+    }
+
+    void handleMessage(cMessage *event) override {
+        position++;
+        auto bytes = position == 4 ? elided : position == 5 ? carried : inputs.at(position);
+        if (position < 4)
+            bytes.insert(bytes.begin(), 0x41);
+        auto packet = new Packet("literal", makeShared<BytesChunk>(bytes));
+        auto peer = packet->addTag<LowpanAddressInd>();
+        peer->setSrcAddress(LowpanAddress("0123456789abcdef"));
+        peer->setDestAddress(LowpanAddress("a123456789abcdef"));
+        peer->setSrcPanId(4660);
+        peer->setDestPanId(4660);
+        sendDirect(packet, link->gate("lowerLayerIn")->getPathStartGate());
+        if (position < 5)
+            scheduleAfter(SimTime(.3), event);
+        else
+            delete event;
+    }
+
+    bool processTlvOption(Packet *, const Ipv6ExtensionHeader *hdr, const TlvOptionBase *option) override {
+        ASSERT(position == 0 && option->getType() == 30);
+        callbacks.push_back(hdr->getNextHeaderProtocol());
+        return true;
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t id, cObject *object, cObject *) override {
+        auto bytes = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
+        if (source == sink) {
+            ASSERT(bytes == Bytes({1,2,3,4,5,6,7,8}));
+            ASSERT(callbacks == std::vector<int>({60,17}));
+            deliveries.push_back(position);
+        }
+        else if (id == registerSignal("packetDropped")) {
+            ASSERT(position == 4);
+            dropped++;
+        }
+        else if (id == registerSignal("datagramCompleted"))
+            received.push_back(bytes);
+        else {
+            ASSERT(bytes.size() > 48 && bytes[6] == 58 && bytes[40] == 4);
+            errors.push_back(bytes);
+        }
+    }
+
+    void finish() override {
+        ASSERT(dropped == 1 && deliveries == std::vector<int>({0,5}));
+        ASSERT(received == inputs && callbacks == std::vector<int>({60,17}));
+        // Observe type, code, recipient and quote, independently of
+        // the ICMP Pointer field.
+        ASSERT(errors.size() == 3);
+        for (size_t i = 0; i < errors.size(); i++) {
+            const auto& e = errors[i];
+            ASSERT(e[41] == (i == 0 ? 1 : 0));
+            ASSERT(Bytes(e.begin() + 24, e.begin() + 40) == Bytes(inputs[i+1].begin() + 8, inputs[i+1].begin() + 24));
+            ASSERT(Bytes(e.begin() + 48, e.end()) == inputs[i+1]);
+        }
+        std::cout << "Extension processing and parameter problem codes checked\n";
+    }
+};
+Define_Module(HeaderInput);
+}
+%file: test.ned
+import inet.node.inet.StandardHost;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple HeaderInput
+{
+    parameters:
+        @display("i=block/app");
+}
+network HeaderNetwork
+{
+    submodules:
+        radioMedium: Ieee802154NarrowbandScalarRadioMedium;
+        domain: LowpanNativeLinkDomain;
+        node[2]: StandardHost;
+        check: HeaderInput;
+}
+
+%inifile: omnetpp.ini
+[General]
+**.lowpan.headerCompression = "iphc"
+network = HeaderNetwork
+sim-time-limit = 2s
+*.node[*].hasIpv4 = false
+*.node[*].hasIpv6 = true
+*.node[*].ipv6.typename = "LowpanIpv6NetworkLayer"
+*.node[*].numWlanInterfaces = 1
+*.node[*].wlan[0].typename = "Ieee802154NativeLowpanInterface"
+*.node[*].wlan[0].linkDomainModule = "^.^.domain"
+*.node[1].numApps = 1
+*.node[1].app[0].typename = "UdpSink"
+*.node[1].app[0].localPort = 61631
+*.node[*].udp.checksumMode = "computed"
+*.domain.panId = 4660
+*.domain.config = xml("<domain><peer interface='node[0].wlan[0]' native='0123456789abcdef'/><peer interface='node[1].wlan[0]' native='a123456789abcdef'/><neighbor interface='node[0].wlan[0]' ipv6='fe80::a323:4567:89ab:cdef' native='a123456789abcdef'/><neighbor interface='node[1].wlan[0]' ipv6='fe80::323:4567:89ab:cdef' native='0123456789abcdef'/></domain>")
+**.radio.antenna.mobilityModule = "^.^.^.mobility"
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+**.mobility.updateFromDisplayString = false
+
+%contains: stdout
+Extension processing and parameter problem codes checked

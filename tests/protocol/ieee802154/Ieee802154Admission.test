@@ -58,6 +58,7 @@ class AdmissionExercise : public cSimpleModule, public cListener, public IIeee80
         auto packet = new AdmissionPacket;
         if (bits) packet->insertAtBack(makeShared<BitsChunk>(std::vector<bool>{true,false,true}));
         else if (length) packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(length,0x42)));
+        const int beforeConfirms = confirmations, beforeTx = transmissions;
         expectedId = ++nextId; expectedStatus = status;
         expectedDestructions = destroyedAdmissionPackets + 1;
         ASSERT(sender->submitData(expectedId,packet,parameters) == Admission::ACCEPTED);
@@ -71,6 +72,8 @@ class AdmissionExercise : public cSimpleModule, public cListener, public IIeee80
             delete refused; expectedDestructions++;
             wait(SimTime(6,SIMTIME_MS));
         }
+        ASSERT(confirmations == beforeConfirms + 1);
+        ASSERT(transmissions == beforeTx + int(status == Status::SUCCESS));
         ASSERT(destroyedAdmissionPackets == expectedDestructions);
         checkDsn();
     }
@@ -113,6 +116,10 @@ class AdmissionExercise : public cSimpleModule, public cListener, public IIeee80
         set("macShortAddress",uint64_t(42));
         parameters.sourceAddressMode = static_cast<Mode>(255); submit(1,Status::INVALID_PARAMETER);
         parameters.sourceAddressMode = Mode::EXTENDED; parameters.security.securityLevel = 8; submit(1,Status::INVALID_PARAMETER);
+        set("macSecurityEnabled",false);
+        value.reset();
+        auto admission = sender->submitGet(++nextId,{"macSecurityEnabled"});
+        ASSERT(admission == Admission::ACCEPTED && value && !std::get<bool>(*value));
         parameters.security.securityLevel = 1; submit(1,Status::UNSUPPORTED_SECURITY);
         int previous = confirmations;
         ASSERT(sender->submitData(++nextId,nullptr,parameters) == Admission::INVALID_REQUEST);
@@ -128,9 +135,18 @@ class AdmissionExercise : public cSimpleModule, public cListener, public IIeee80
   public:
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
         Enter_Method_Silent(); auto packet = check_and_cast<Packet *>(object);
+        ASSERT(expectedStatus == Status::SUCCESS);
         ASSERT(packet->getDataLength() == (transmissions < 9 ? B(127) : B(9)));
+        // Frame control octet 2: bits 6–7 source mode, 4–5 version, 2–3 destination mode.
+        const std::array<uint8_t,10> modes = {0x18,0x1c,0x90,0xd0,0x98,0x9c,0xd8,0xdc,0xdc,0x18};
+        auto raw = packet->peekDataAsBytes();
+        ASSERT(raw->getBytes().at(1) == modes.at(transmissions));
         auto frame = packet->peekAtFront<Ieee802154Frame>(); ASSERT(frame->getFrameVersion() == 1 && !frame->getAckRequest());
         transmissions++;
+    }
+    using cListener::finish;
+    virtual void finish() override {
+        ASSERT(confirmations == 27 && indications == 10 && transmissions == 10);
     }
     virtual void handleDataConfirm(uint64_t id, const Ieee802154MacDataConfirm& confirm) override {
         Enter_Method("handleDataConfirm"); ASSERT(id == expectedId && confirm.result == Ieee802154MacServiceResult(expectedStatus));

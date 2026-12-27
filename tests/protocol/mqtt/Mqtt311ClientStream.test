@@ -1,0 +1,156 @@
+%description:
+A TCP listener drives a production MQTT 3.1.1 client. Compare complete
+streams between checkpoints, and time control packets at the client.
+
+%includes:
+#include "ProtocolTest.h"
+#include "TcpTestApp.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+using namespace inet::mqtt;
+using Bytes = std::vector<uint8_t>;
+
+class ClientListener : public TcpTestApp {
+  protected:
+    void socketDataArrived(TcpSocket *, Packet *packet, bool) override {
+        auto part = packet->peekDataAsBytes()->getBytes();
+        received.insert(received.end(), part.begin(), part.end());
+        delete packet;
+    }
+  public:
+    Bytes received;
+    void reply(const Bytes& data) {
+        Enter_Method("reply");
+        accepted().send(new Packet("server", makeShared<BytesChunk>(data)));
+    }
+    void check(const char *phase, const Bytes& expected) {
+        if (getNumAccepted() != 1 || received != expected)
+            throw cRuntimeError("Bad client stream at %s (got %zu bytes, expected %zu)",
+                                phase, received.size(), expected.size());
+        received.clear();
+    }
+};
+Define_Module(ClientListener);
+
+Define_ProtocolTestProgram()
+{
+    ProtocolTest test("mqtt311_client_stream");
+    const char *path = "broker.app[0]";
+    // Sender timestamps avoid including network delay in the Keep Alive check.
+    auto last = std::make_shared<simtime_t>(-1);
+    auto sent = [&](int type) {
+        test.once(on("publisher.app[0]").signal("packetSentToLower")
+            .assertEvent([last, type](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                if (p->getType() != type || (*last >= 0 && simTime() - *last > SimTime(1)))
+                    return false;
+                *last = simTime();
+                return true;
+            }).within(1.5));
+    };
+    test.act(action().at(0).run<ClientListener>(path, [](auto& peer) {
+        peer.socket().bind(1883);
+        peer.socket().listen();
+    }));
+    sent(CONNECT);
+    test.act(action().at(0.3).run<ClientListener>(path, [](auto& peer) {
+        peer.check("CONNECT", {0x10,12,0,4,'M','Q','T','T',4,2,0,1,0,0});
+        peer.reply({0x20,2,0,0});
+    }));
+    sent(SUBSCRIBE);
+    test.act(action().at(0.55).run<ClientListener>(path, [](auto& peer) {
+        uint8_t hi = peer.received.at(2), lo = peer.received.at(3);
+        if (!hi && !lo) throw cRuntimeError("Zero SUBSCRIBE identifier");
+        peer.check("SUBSCRIBE", {0x82,6,hi,lo,0,1,'r',2});
+        peer.reply({0x90,3,hi,lo,2});
+    }));
+    for (int i = 0; i < 3; ++i)
+        sent(PUBLISH);
+    auto ids = std::make_shared<Bytes>();
+    test.act(action().at(0.85).run<ClientListener>(path, [ids](auto& peer) {
+        auto a = peer.received.at(11), b = peer.received.at(12);
+        auto c = peer.received.at(19), d = peer.received.at(20);
+        if ((!a && !b) || (!c && !d) || (a == c && b == d))
+            throw cRuntimeError("Invalid pair of in-flight identifiers");
+        peer.check("PUBLISH", {0x30,4,0,1,'s','A',
+                               0x34,6,0,1,'s',a,b,'B', 0x34,6,0,1,'s',c,d,'C'});
+        // Reverse the PUBREC order relative to PUBLISH.
+        *ids = {c,d,a,b};
+        peer.reply({0x50,2,c,d, 0x50,2,a,b});
+    }));
+    sent(PUBREL);
+    sent(PUBREL);
+    test.act(action().at(1.1).run<ClientListener>(path, [ids](auto& peer) {
+        auto& i = *ids;
+        peer.check("PUBREL", {0x62,2,i[0],i[1], 0x62,2,i[2],i[3]});
+        peer.reply({0x70,2,i[0],i[1], 0x70,2,i[2],i[3],
+                    0x32,6,0,1,'r',0,9,'D', 0x32,6,0,1,'r',0,3,'E',
+                    0x34,6,0,1,'r',0,8,'F', 0x34,6,0,1,'r',0,2,'G',
+                    0x3c,6,0,1,'r',0,8,'F'});
+    }));
+    for (int type : {PUBACK, PUBACK, PUBREC, PUBREC, PUBREC})
+        sent(type);
+    test.act(action().at(1.4).run<ClientListener>(path, [](auto& peer) {
+        peer.check("receiver ACKs", {0x40,2,0,9, 0x40,2,0,3,
+                                     0x50,2,0,8, 0x50,2,0,2, 0x50,2,0,8});
+        peer.reply({0x62,2,0,8, 0x62,2,0,2});
+    }));
+    sent(PUBCOMP);
+    sent(PUBCOMP);
+    sent(PINGREQ);
+    test.act(action().at(2.6).run<ClientListener>(path, [](auto& peer) {
+        peer.check("completion and first idle ping", {0x70,2,0,8, 0x70,2,0,2, 0xc0,0});
+        peer.reply({0xd0,0});
+    }));
+    sent(PINGREQ);
+    test.act(action().at(3.6).run<ClientListener>(path, [](auto& peer) {
+        peer.check("second idle ping", {0xc0,0});
+        peer.reply({0xd0,0});
+    }));
+    sent(DISCONNECT);
+    return test.once(on(path).signal("socketPeerClosed").within(0.5))
+        .act(action().run<ClientListener>(path, [](auto& peer) {
+            peer.check("through client FIN", {0xe0,0});
+            peer.accepted().close();
+        }));
+}
+
+%activity:
+EV << "MQTT client stream fixture compiled\n";
+
+%file: test.ned
+import inet.protocoltest.TcpTestApp;
+import miot.tests.mqtt.MqttTestNetwork;
+import inet.common.scenario.ScenarioManager;
+simple ClientListener extends TcpTestApp {
+    parameters:
+        @class(::Mqtt311ClientStream::ClientListener);
+}
+network ClientStreamNetwork extends MqttTestNetwork {
+    submodules:
+        scenarioManager: ScenarioManager;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ClientStreamNetwork
+seed-set = 0
+sim-time-limit = 5s
+*.scenarioManager.script = xml("<scenario><at t='3.9'><shutdown module='publisher.app[0]'/></at></scenario>")
+*.broker.numApps = 1
+*.broker.app[0].typename = "ClientListener"
+*.publisher.numApps = 1
+*.publisher.app[0].typename = "MqttClient"
+*.publisher.app[0].connectAddress = "broker"
+*.publisher.app[0].clientIdentifier = ""
+*.publisher.app[0].cleanSession = true
+*.publisher.app[0].startTime = 0.1s
+*.publisher.app[0].keepAlive = 1s
+*.publisher.app[0].workload = xml("<mqtt><subscribe at='0s' filter='r' qos='2'/><publish at='0s' topic='s' payload='41'/><publish at='0s' topic='s' payload='42' qos='2'/><publish at='0s' topic='s' payload='43' qos='2'/></mqtt>")
+
+%contains: stdout
+PROTOCOLTEST mqtt311_client_stream: PASS

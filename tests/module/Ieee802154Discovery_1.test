@@ -7,6 +7,7 @@ and scan cancellation/reset with native terminal assertions.
 
 %file: DiscoveryFixture.cc
 #include "inet/common/ModuleRefByPar.h"
+#include "inet/physicallayer/wireless/common/base/packetlevel/NarrowbandReceiverBase.h"
 #include "inet/common/packet/Packet.h"
 #include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
@@ -24,6 +25,10 @@ class DiscoveryExercise : public cSimpleModule, public cListener,
     ModuleRefByPar<IIeee802154ManagementServiceProvider> coordinatorManagement, scannerManagement;
     uint64_t nextId = 0;
     int scenario = 0, scans = 0, notices = 0, requests = 0, beacons = 0, confirms = 0, resets = 0;
+    std::vector<int> counts, exponents, draws;
+    std::vector<Hz> scanTuning;
+    simtime_t drawnAt;
+    bool complete = false;
     Status expectedBeacon = Status::SUCCESS;
     Status expectedSet = Status::SUCCESS;
     std::optional<Ieee802154MacPibValue> value;
@@ -51,15 +56,40 @@ class DiscoveryExercise : public cSimpleModule, public cListener,
         scanner.reference(this,"scannerModule",true);
         scannerManagement.reference(this,"scannerModule",true);
         scenario = par("scenario");
+        auto access = getModuleByPath("^.host[0].nic.access");
+        for (auto signal : {"backoffCount", "backoffExponent", "backoffSlots"})
+            access->subscribe(signal,this);
+        if (scenario == 7)
+            getModuleByPath("^.host[1].nic.access")->subscribe("backoffSlots",this);
         check_and_cast<cModule *>(getModuleByPath(par("coordinatorModule")))->subscribe("packetSentToLower",this);
     }
+    void receiveSignal(cComponent *source, simsignal_t signal, intval_t sample, cObject *) override {
+        Enter_Method_Silent();
+        if (source == getModuleByPath("^.host[1].nic.access")) {
+            auto receiver = check_and_cast<physicallayer::NarrowbandReceiverBase *>(getModuleByPath("^.host[1].nic.radio.receiver"));
+            scanTuning.push_back(receiver->getCenterFrequency());
+        }
+        else if (signal == registerSignal("backoffCount")) counts.push_back(sample);
+        else if (signal == registerSignal("backoffExponent")) exponents.push_back(sample);
+        else {
+            draws.push_back(sample);
+            drawnAt = simTime();
+        }
+    }
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
+        if (scenario == 0 || scenario == 2) {
+            // With macMinBe=0, one clear CCA plus RX-to-TX turnaround precedes each beacon.
+            ASSERT(draws.size() == (beacons < 2 ? beacons + 1 : 5) && draws.back() == 0);
+            ASSERT(simTime() == drawnAt + SimTime(128+192,SIMTIME_US));
+        }
         auto packet = check_and_cast<Packet *>(object);
         auto frame = packet->peekAtFront<Ieee802154Frame>();
         ASSERT(frame->getFrameType() == 0 && frame->getFrameVersion() == 0 && !frame->getAckRequest());
         ASSERT(frame->getSourceAddress() == Ieee802154Address::fromExtended(0x0201123456789abcULL));
         ASSERT(frame->getSourcePanId() == 0x1234 && frame->getDestinationAddress().isNone());
-        ASSERT(frame->getDsn() == uint8_t(255 + beacons));
+        // The access failure after the second transmission also generates a beacon,
+        // consuming BSN 1 even though that frame never reaches the radio (§6.6.1).
+        ASSERT(frame->getDsn() == (beacons == 2 ? 2 : uint8_t(255 + beacons)));
         auto bytes = packet->peekDataAsBytes();
         ASSERT(Ieee802154FrameCodec::decode(bytes->getBytes())->getFcsValid());
         std::vector<uint8_t> body(frame->getPayloadArraySize());
@@ -162,6 +192,8 @@ class DiscoveryExercise : public cSimpleModule, public cListener,
         ASSERT(notices == (scenario == 0 || scenario == 2 ? 1 : 0));
         ASSERT(requests == (scenario == 1 || scenario == 2 || scenario == 4 ? 1 : 0));
         check(scanner.get(),"phyCurrentChannelInfo",channel(20));
+        if (scenario == 7)
+            ASSERT(scanTuning == std::vector<Hz>({MHz(2405),MHz(2410)}));
         if (scenario == 0 || scenario == 2) {
             ASSERT(beacons == 1);
             check(coordinator.get(),"macBsn",uint64_t(0));
@@ -185,8 +217,30 @@ class DiscoveryExercise : public cSimpleModule, public cListener,
             ASSERT(beacons == 2 && confirms == (scenario == 2 ? 4 : 3));
             check(coordinator.get(),"macBsn",uint64_t(1));
             check(coordinator.get(),"macDsn",uint64_t(7));
+
+            // Force two busy CCAs with background power alone, then issue a fresh request.
+            set(coordinator.get(),"macMaxCsmaBackoffs",uint64_t(1));
+            set(coordinator.get(),"phyCcaEdThreshold",W(0));
+            beacon({channel(11)},Status::CHANNEL_ACCESS_FAILURE);
+            until(17500);
+            ASSERT(beacons == 2 && confirms == (scenario == 2 ? 5 : 4));
+            ASSERT(counts == std::vector<int>({0,0,0,1}) && exponents == counts);
+            check(coordinator.get(),"macBsn",uint64_t(2));
+            set(coordinator.get(),"phyCcaEdThreshold",W(1e-10));
+            beacon({channel(11)},Status::SUCCESS);
+            until(21000);
+            ASSERT(counts == std::vector<int>({0,0,0,1,0}) && exponents == counts);
+            ASSERT(beacons == 3 && confirms == (scenario == 2 ? 6 : 5));
+            check(coordinator.get(),"macBsn",uint64_t(3));
+            check(coordinator.get(),"macDsn",uint64_t(7));
         }
+        complete = true;
         std::cout << "Production active discovery and beacon services verified.\n";
+    }
+    using cListener::finish;
+    void finish() override {
+        ASSERT(complete);
+        if (scenario == 0 || scenario == 2) ASSERT(beacons == 3 && draws.size() == 5);
     }
 };
 Define_Module(DiscoveryExercise);
@@ -235,12 +289,14 @@ network DiscoveryTest
 %inifile: omnetpp.ini
 [General]
 network = DiscoveryTest
-sim-time-limit = 17ms
+sim-time-limit = 22ms
 cmdenv-express-mode = true
 record-vector-results = false
 record-scalar-results = false
 *.exercise.scenario = ${scenario=0..7}
 *.host[*].nic.radio.sendRawBytes = ${raw=false,true}
+*.radioMedium.backgroundNoise.power = -110dBm
+*.host[0].nic.ccaDuration = 128us
 *.host[0].nic.rxOnWhenIdle = true
 *.host[0].nic.extendedAddress = "extended:02-01-12-34-56-78-9A-BC"
 *.host[1].nic.extendedAddress = "extended:04-01-12-34-56-78-9A-BC"

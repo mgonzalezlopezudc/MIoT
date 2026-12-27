@@ -1,0 +1,315 @@
+%description:
+A native host registers a global address via two updated routers in
+parallel, or via a single updated or mixed-version pair. Observe discovery and
+registration at both endpoints and the routed DAD transactions at the
+authority and registrars. Single-router runs include a refresh before lease expiry.
+
+%extraargs: -r 0..3
+
+%file: RegistrationExchange.cc
+#include "inet/common/InitStages.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
+
+namespace LowpanRegistrationExchange {
+using namespace inet;
+using namespace inet::lowpan;
+using Bytes = std::vector<uint8_t>;
+
+class RegistrationExchange : public cSimpleModule, public cListener
+{
+    struct Exchange {
+        NetworkInterface *host = nullptr;
+        cModule *routerIp = nullptr;
+        Ipv6Address local, peer;
+        Bytes eui;
+        int rs = 0, ra = 0, ns = 0, na = 0, successes = 0;
+        bool linkRegistered = false;
+        simtime_t lastRequest, lastReply;
+        std::vector<int> requests, replies, dar, dac, accepted;
+    } path[2];
+    LowpanIpv6NeighbourDiscovery *hostNd = nullptr;
+    cModule *authority = nullptr;
+    const Ipv6Address global{"2001:db8:10::a"};
+    bool hostUpdated = false, routerUpdated = false;
+    int count = 0;
+
+    static Bytes option(const Bytes& data, size_t start, uint8_t type) {
+        Bytes result;
+        for (size_t pos = start; pos < data.size();) {
+            size_t length = 8 * data.at(pos + 1);
+            ASSERT(length && pos + length <= data.size());
+            if (data[pos] == type) {
+                ASSERT(result.empty());
+                result.assign(data.begin() + pos, data.begin() + pos + length);
+            }
+            pos += length;
+        }
+        return result;
+    }
+
+    static Ipv6Address address(const Bytes& bytes, size_t pos) {
+        Ipv6Address result;
+        for (int i = 0; i < 4; i++) {
+            uint32_t word = 0;
+            for (int j = 0; j < 4; j++)
+                word = (word << 8) | bytes.at(pos++);
+            result.words()[i] = word;
+        }
+        return result;
+    }
+
+    static void checkChecksum(const Bytes& ip) {
+        ASSERT(ip.size() % 2 == 0 && ip.size() == size_t(40 + 256 * ip[4] + ip[5]));
+        uint32_t sum = ip.size() - 40 + 58;
+        for (size_t i = 8; i < ip.size(); i += 2)
+            sum += (ip[i] << 8) | ip[i + 1];
+        while (sum >> 16)
+            sum = (sum & 0xffff) + (sum >> 16);
+        ASSERT(sum == 0xffff);
+    }
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage != INITSTAGE_LAST)
+            return;
+        // 0 updated pair, 1 updated host only, 2 updated routers only.
+        int mode = par("scenario");
+        hostUpdated = mode != 2;
+        routerUpdated = mode != 1;
+        count = mode == 0 ? 2 : 1;
+        authority = getModuleByPath("^.authority.ipv6.ipv6");
+        authority->subscribe("packetReceivedFromLower", this);
+        hostNd = check_and_cast<LowpanIpv6NeighbourDiscovery *>(getModuleByPath("^.host.ipv6.neighbourDiscovery"));
+        hostNd->subscribe("nativeHostRegistrationSucceeded", this);
+        for (int i = 0; i < count; i++) {
+            auto& p = path[i];
+            p.local = Ipv6Address(i ? "fe80::211:2233:4455:6603" : "fe80::211:2233:4455:6601");
+            p.peer = Ipv6Address(i ? "fe80::211:2233:4455:6604" : "fe80::211:2233:4455:6602");
+            p.eui = {0,0x11,0x22,0x33,0x44,0x55,0x66,uint8_t(1 + 2 * i)};
+            auto router = getParentModule()->getSubmodule("lr", i);
+            auto nic = check_and_cast<NetworkInterface *>(router->getSubmodule("wlan", 0));
+            auto data = nic->getProtocolDataForUpdate<Ipv6InterfaceData>();
+            data->setAdvSendAdvertisements(true);
+            data->setAdvDefaultLifetime(SimTime(120));
+            while (data->getNumAdvPrefixes())
+                data->removeAdvPrefix(0);
+            p.host = check_and_cast<NetworkInterface *>(getModuleByPath("^.host")->getSubmodule("wlan", i));
+            p.host->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(global, false, SIMTIME_ZERO, SIMTIME_ZERO);
+            p.host->getSubmodule("lowpan")->subscribe("datagramAccepted", this);
+            p.host->getSubmodule("lowpan")->subscribe("datagramCompleted", this);
+            p.routerIp = router->getSubmodule("ipv6")->getSubmodule("ipv6");
+            p.routerIp->subscribe("packetReceivedFromLower", this);
+        }
+    }
+
+
+    void registration(Exchange& p, const Bytes& ip, bool sending) {
+        auto src = address(ip, 8), dst = address(ip, 24), target = address(ip, 48);
+        auto aro = option(ip, 64, 33);
+        bool updated = hostUpdated && routerUpdated;
+        auto owner = updated ? Bytes{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16} : p.eui;
+        ASSERT(aro.size() == 8 + owner.size() && std::equal(owner.begin(), owner.end(), aro.begin() + 8));
+        ASSERT(aro[2] == 0 && aro[6] == 0 && aro[7] == 1);
+        auto registered = updated ? target : sending ? src : dst;
+        ASSERT(registered == global || registered == p.local);
+        if (!updated)
+            ASSERT(target == p.peer);
+        if (sending) {
+            ASSERT(p.ra > 0 && dst == p.peer && src == (updated ? p.local : registered));
+            ASSERT((aro[4] & 3) == (hostUpdated ? 3 : 0));
+            if (updated) {
+                ASSERT(p.ns || target == p.local);
+                ASSERT(target == p.local || p.linkRegistered);
+            }
+            p.ns++;
+            if (registered == global) {
+                if (updated && count == 1 && !p.requests.empty()) {
+                    // A second solicitation counts as renewal only if the
+                    // host has already accepted the first registration.
+                    ASSERT(p.accepted == p.requests);
+                    ASSERT(hostNd->isNativeSourceUsable(p.host, global));
+                }
+                p.lastRequest = simTime();
+                p.requests.push_back(updated ? aro[5] : 0);
+            }
+        }
+        else {
+            ASSERT(src == p.peer && dst == (updated ? p.local : registered));
+            ASSERT((aro[4] & 1) == int(routerUpdated));
+            p.na++;
+            if (registered == global) {
+                p.lastReply = simTime();
+                p.replies.push_back(updated ? aro[5] : 0);
+            }
+        }
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t id, cObject *object, cObject *) override {
+        auto packet = check_and_cast<Packet *>(object);
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        if (id == registerSignal("nativeHostRegistrationSucceeded")) {
+            auto from = packet->getTag<L3AddressInd>()->getSrcAddress().toIpv6();
+            auto& p = path[from == path[0].peer ? 0 : 1];
+            ASSERT(p.peer == from && bytes.at(0) == 136);
+            if (address(bytes, 8) == p.local)
+                p.linkRegistered = true;
+            else if (hostUpdated && routerUpdated) {
+                ASSERT(address(bytes, 8) == global);
+                auto aro = option(bytes, 24, 33);
+                ASSERT(aro.size() == 24 && aro[2] == 0);
+                p.accepted.push_back(aro[5]);
+                ASSERT(p.accepted == p.replies);
+            }
+            p.successes++;
+            return;
+        }
+        if (bytes.at(6) != 58)
+            return;
+        int type = bytes.at(40);
+        if (id == registerSignal("packetReceivedFromLower")) {
+            if (type != 157 && type != 158)
+                return;
+            ASSERT((type == 157) == (source == authority));
+            if (address(bytes, bytes.size() - 16) != global)
+                return;
+            checkChecksum(bytes);
+            auto router = address(bytes, type == 157 ? 8 : 24);
+            int i = router == Ipv6Address("2001:db8:1::10") ? 0 : 1;
+            ASSERT(i < count && router == Ipv6Address(i ? "2001:db8:2::20" : "2001:db8:1::10"));
+            auto& p = path[i];
+            ASSERT(type == 157 || source == p.routerIp);
+            ASSERT(bytes[41] == (hostUpdated && routerUpdated ? 2 : 0) && bytes[44] == 0 && bytes[46] == 0 && bytes[47] == 1);
+            if (!hostUpdated) {
+                ASSERT(bytes.size() == 72);
+                ASSERT(std::equal(p.eui.begin(), p.eui.end(), bytes.begin() + 48));
+            }
+            (type == 157 ? p.dar : p.dac).push_back(bytes[45]);
+            return;
+        }
+        auto& p = path[source == path[0].host->getSubmodule("lowpan") ? 0 : 1];
+        bool sending = id == registerSignal("datagramAccepted");
+        ASSERT(bytes[7] == 255 && (sending ? type == 133 || type == 135 : type == 134 || type == 136));
+        checkChecksum(bytes);
+        if (sending) {
+            auto sllao = option(bytes, type == 133 ? 48 : 64, 1);
+            ASSERT(sllao.size() == 16 && std::equal(p.eui.begin(), p.eui.end(), sllao.begin() + 2));
+            ASSERT(!address(bytes, 8).isUnspecified());
+        }
+        if (type == 133) {
+            ASSERT(address(bytes, 8) == p.local && address(bytes, 24) == Ipv6Address::ALL_ROUTERS_2);
+            auto cio = option(bytes, 48, 36);
+            ASSERT(hostUpdated ? cio.size() == 8 : cio.empty());
+            p.rs++;
+        }
+        else if (type == 134) {
+            ASSERT(p.rs == 1 && address(bytes, 8) == p.peer && address(bytes, 24) == p.local);
+            auto cio = option(bytes, 56, 36);
+            ASSERT(routerUpdated ? cio.size() == 8 && (cio[3] & 2) : cio.empty());
+            p.ra++;
+        }
+        else
+            registration(p, bytes, sending);
+    }
+
+    using cListener::finish;
+    void finish() override {
+        for (int i = 0; i < count; i++) {
+            const auto& p = path[i];
+            ASSERT(p.rs == 1 && p.ra == 1 && p.ns == p.na && p.na == p.successes);
+            ASSERT(!p.requests.empty() && p.requests.size() <= 2 && p.requests == p.replies && p.dar == p.requests && p.dac == p.requests);
+            if (count == 1)
+                ASSERT(p.requests.size() == 2);
+            if (hostUpdated && routerUpdated) {
+                ASSERT(p.linkRegistered && p.ns >= 2 && p.accepted == p.requests);
+                if (count == 2) {
+                    ASSERT(p.requests.back() == path[0].requests.back());
+                    ASSERT(p.lastRequest < path[1 - i].lastReply);
+                }
+                else
+                    ASSERT(p.requests[1] == p.requests[0] + 1);
+            }
+            ASSERT(hostNd->isNativeSourceUsable(p.host, global));
+        }
+        std::cout << "Registration and renewal exchanges checked\n";
+    }
+};
+Define_Module(RegistrationExchange);
+}
+
+%file: test.ned
+import inet.node.inet.StandardHost;
+import inet.node.inet.Router;
+import inet.networklayer.configurator.ipv6.Ipv6NetworkConfigurator;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple RegistrationExchange {parameters:int scenario;}
+network RegistrationNetwork {types:channel Backbone extends ned.DatarateChannel {delay=10ms;datarate=100Mbps;}submodules:configurator:Ipv6NetworkConfigurator;medium[2]:Ieee802154NarrowbandScalarRadioMedium;domain[2]:LowpanNativeLinkDomain;host:StandardHost;lr[2]:StandardHost;authority:StandardHost;transit:Router;check:RegistrationExchange;connections allowunconnected:lr[0].ethg++ <--> Backbone <--> transit.ethg++;lr[1].ethg++ <--> Backbone <--> transit.ethg++;authority.ethg++ <--> Backbone <--> transit.ethg++;}
+
+%inifile: omnetpp.ini
+[General]
+network=RegistrationNetwork
+sim-time-limit=11s
+seed-set=0
+*.check.scenario=${case=0..3}
+**.vector-recording=false
+**.scalar-recording=false
+**.hasIpv4=false
+**.hasIpv6=true
+*.host.ipv6.typename="LowpanIpv6NetworkLayer"
+*.lr[*].ipv6.typename="LowpanIpv6NetworkLayer"
+*.authority.ipv6.typename="LowpanIpv6NetworkLayer"
+*.host.ipv6.neighbourDiscovery.nativeNdRole="host"
+*.host.ipv6.neighbourDiscovery.extendedRegistration=${case}!=2
+*.host.ipv6.neighbourDiscovery.nativeRegistrationOwnershipVerifier=(${case}==2 ? "" : "0102030405060708090a0b0c0d0e0f10")
+*.host.numWlanInterfaces=2
+*.lr[*].numWlanInterfaces=1
+*.lr[*].forwarding=true
+*.authority.forwarding=true
+*.lr[0].ipv6.neighbourDiscovery.nativeNdRole="router"
+*.lr[1].ipv6.neighbourDiscovery.nativeNdRole=(${case}==0 ? "router" : "static")
+*.lr[0].ipv6.neighbourDiscovery.extendedRegistration=${case}!=1
+*.lr[1].ipv6.neighbourDiscovery.extendedRegistration=${case}==0
+*.authority.ipv6.neighbourDiscovery.nativeNdRole="borderRouter"
+*.authority.ipv6.neighbourDiscovery.extendedRegistration=${case}==0 || ${case}==3
+*.lr[0].ipv6.neighbourDiscovery.registrationAuthorityAddress="2001:db8:3::30"
+*.lr[1].ipv6.neighbourDiscovery.registrationAuthorityAddress=(${case}==0 ? "2001:db8:3::30" : "")
+*.lr[0].ipv6.neighbourDiscovery.registrationSourceAddress="2001:db8:1::10"
+*.lr[1].ipv6.neighbourDiscovery.registrationSourceAddress=(${case}==0 ? "2001:db8:2::20" : "")
+*.lr[*].ipv6.neighbourDiscovery.registrationAuthoritySupportsExtended=${case}==0 || ${case}==3
+*.host.ipv6.neighbourDiscovery.nativeRegistrationRefreshFraction=(${case}==0 ? 0.8 : 0.1)
+**.wlan[*].typename="Ieee802154NativeLowpanInterface"
+*.host.wlan[0].linkDomainModule="^.^.domain[0]"
+*.host.wlan[1].linkDomainModule="^.^.domain[1]"
+*.lr[0].wlan[0].linkDomainModule="^.^.domain[0]"
+*.lr[1].wlan[0].linkDomainModule="^.^.domain[1]"
+*.host.wlan[0].radio.radioMediumModule="medium[0]"
+*.host.wlan[1].radio.radioMediumModule="medium[1]"
+*.lr[0].wlan[0].radio.radioMediumModule="medium[0]"
+*.lr[1].wlan[0].radio.radioMediumModule="medium[1]"
+**.wlan[*].radio.antenna.mobilityModule="^.^.^.mobility"
+*.domain[0].panId=4660
+*.domain[1].panId=4661
+*.domain[0].radioMediumModule="medium[0]"
+*.domain[1].radioMediumModule="medium[1]"
+*.domain[0].config=xml("<domain><peer interface='host.wlan[0]' native='0011223344556601'/><peer interface='lr[0].wlan[0]' native='0011223344556602'/></domain>")
+*.domain[1].config=xml("<domain><peer interface='host.wlan[1]' native='0011223344556603'/><peer interface='lr[1].wlan[0]' native='0011223344556604'/></domain>")
+**.ipv6.configurator.networkConfiguratorModule="configurator"
+*.configurator.assignAddressesToHosts=false
+*.configurator.config=xml("<config><interface hosts='lr[0]' names='eth0' address='2001:db8:1::10'/><interface hosts='lr[1]' names='eth0' address='2001:db8:2::20'/><interface hosts='transit' names='eth0' address='2001:db8:1::1'/><interface hosts='transit' names='eth1' address='2001:db8:2::1'/><interface hosts='transit' names='eth2' address='2001:db8:3::1'/><interface hosts='authority' names='eth0' address='2001:db8:3::30'/></config>")
+**.ipv6.neighbourDiscovery.dupAddrDetectTransmits=0
+**.ipv6.neighbourDiscovery.routerBootupTime=0s
+**.ipv6.neighbourDiscovery.hostBootupTime=0s
+**.ipv6.icmpv6.checksumMode="computed"
+**.lowpan.headerCompression="iphc"
+**.mobility.initialX=0m
+**.mobility.initialY=0m
+**.mobility.initialZ=0m
+**.mobility.initFromDisplayString=false
+**.mobility.updateFromDisplayString=false
+
+%contains: stdout
+Registration and renewal exchanges checked

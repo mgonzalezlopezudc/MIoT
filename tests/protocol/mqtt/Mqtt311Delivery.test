@@ -1,0 +1,217 @@
+%description:
+Script separate publisher and subscriber sockets against a level 4 broker.
+Check all decoded responses between checkpoints and acknowledge deliveries
+using the identifiers actually received.
+
+%includes:
+#include <algorithm>
+#include "ProtocolTest.h"
+#include "MqttScriptedPeer.h"
+
+%file: peer.cc
+#include "../../MqttScriptedPeer.cc"
+
+%global:
+using namespace inet;
+using namespace inet::mqtt;
+using namespace inet::mqtttest;
+using namespace inet::protocoltest;
+using Peer = MqttScriptedPeer;
+using Bytes = std::vector<uint8_t>;
+
+struct Delivery {
+    std::string topic;
+    char value;
+    int qos = 0;
+    bool retained = false;
+};
+
+Define_ProtocolTestProgram()
+{
+    ProtocolTest test("mqtt311_delivery");
+    const char *source = "publisher.app[0]";
+    const char *sink = "subscriber.app[0]";
+    auto send = [&](const char *path, Bytes bytes) {
+        test.act(action().run<Peer>(path, [bytes](auto& app) { app.sendBytes(app.socket(), bytes); }));
+    };
+    // Allow delayed TCP acknowledgements in both directions, including
+    // a PUBACK immediately followed by another subscription.
+    auto control = [&](const char *path, int type, int id = 0, Bytes codes = {}) {
+        test.act(action().after(0.6).run<Peer>(path, [type, id, codes](auto& app) {
+            if (app.received.size() != 1)
+                throw cRuntimeError("Expected one type %d reply for %d, got %zu packets", type, id, app.received.size());
+            auto& p = app.received.front();
+            if (p->getType() != type || p->getPacketIdentifier() != id || p->getResultsArraySize() != codes.size() ||
+                    p->getReturnCode() != 0 || p->getSessionPresent())
+                throw cRuntimeError("Unexpected control reply for %d", id);
+            for (size_t i = 0; i < codes.size(); ++i)
+                if (p->getResults(i) != codes[i])
+                    throw cRuntimeError("Unexpected grant at index %zu for %d", i, id);
+            app.received.clear();
+        }));
+    };
+    // Replay may precede the SUBACK (§3.8.4). Only order publications.
+    // Hold the QoS 2 delivery open across UNSUBSCRIBE.
+    auto outstanding = std::make_shared<int>(0);
+    auto deliveries = [&](std::vector<Delivery> expected, int subscribeId = 0, int grant = 0) {
+        test.act(action().after(0.6).run<Peer>(sink, [expected, subscribeId, grant, outstanding](auto& app) {
+            size_t offset = subscribeId ? 1 : 0;
+            if (app.socket().getState() != TcpSocket::CONNECTED || app.received.size() != expected.size() + offset)
+                throw cRuntimeError("Expected %zu subscriber packets, got %zu", expected.size() + offset, app.received.size());
+            if (subscribeId) {
+                auto ack = std::find_if(app.received.begin(), app.received.end(),
+                        [](const auto& packet) { return packet->getType() == SUBACK; });
+                if (ack == app.received.end() || (*ack)->getPacketIdentifier() != subscribeId ||
+                        (*ack)->getResultsArraySize() != 1 || (*ack)->getResults(0) != grant)
+                    throw cRuntimeError("Missing or unexpected SUBACK for %d", subscribeId);
+                app.received.erase(ack);
+                offset = 0;
+            }
+            for (auto& d : expected) {
+                auto& p = app.received.at(offset++);
+                int id = p->getPacketIdentifier();
+                if (p->getType() != PUBLISH || p->getTopic() != d.topic || p->getQos() != d.qos ||
+                        p->getDuplicate() || p->getRetain() != d.retained || (d.qos != 0) != (id != 0) ||
+                        p->getPayloadArraySize() != (d.value ? 1 : 0) || (d.value && p->getPayload(0) != d.value))
+                    throw cRuntimeError("Unexpected delivery at position %zu for %s", offset, d.topic.c_str());
+                if (d.qos == 1)
+                    app.sendBytes(app.socket(), {0x40,2,uint8_t(id >> 8),uint8_t(id)});
+                else if (d.qos == 2)
+                    *outstanding = id;
+            }
+            app.received.clear();
+        }));
+    };
+    auto publish = [&](std::string topic, char value, int qos = 0, bool retain = false, bool dup = false) {
+        // Use the same source identifier only after the previous handshake.
+        Bytes bytes{uint8_t(0x30 + 2*qos + retain + 8*dup),
+                    uint8_t(2 + topic.size() + (qos ? 2 : 0) + (value ? 1 : 0)),0,uint8_t(topic.size())};
+        bytes.insert(bytes.end(), topic.begin(), topic.end());
+        if (qos) bytes.insert(bytes.end(), {0,7});
+        if (value) bytes.push_back(value);
+        send(source, bytes);
+        if (qos == 1)
+            control(source, PUBACK, 7);
+        if (qos == 2) {
+            control(source, PUBREC, 7);
+            send(source, {0x62,2,0,7});
+            control(source, PUBCOMP, 7);
+        }
+    };
+
+    test.act(action().at(0.1).run<Peer>(source, [](auto&) {}));
+    for (auto path : {source, sink}) {
+        test.act(action().run<Peer>(path, [](auto& app) { app.socket().connect(app.addressOf("broker"),1883); }))
+            .once(on(path).signal("socketEstablished").within(1));
+        send(path, {0x10,13,0,4,'M','Q','T','T',4,2,0,0,0,1,uint8_t(path == source ? 'p' : 's')});
+        control(path, CONNACK);
+    }
+
+    // Different grants and overlapping filters. The broker may choose to
+    // collapse overlaps to a single copy at the highest applicable grant.
+    send(sink, {0x82,18,0,41,0,3,'a','/','#',1,0,3,'a','/','+',2,0,1,'b',0});
+    control(sink, SUBACK, 41, {1,2,0});
+    publish("a/d/x", 'A', 2);
+    publish("b", 'B', 2);
+    deliveries({{"a/d/x",'A',1}, {"b",'B'}});
+    send(sink, {0xa2,7,0,42,0,3,'a','/','x'}); // No exact match.
+    control(sink, UNSUBACK, 42);
+    // Only a/# can deliver this deeper topic.
+    publish("a/d/x", 'H', 2);
+    deliveries({{"a/d/x",'H',1}});
+    publish("a/x", 'C', 1, false, true);
+    deliveries({{"a/x",'C',1}});
+    publish("a/x", 'D', 2);
+    deliveries({{"a/x",'D',2}});
+    send(sink, {0xa2,12,0,43,0,3,'a','/','#',0,3,'a','/','+'});
+    control(sink, UNSUBACK, 43);
+    test.act(action().run<Peer>(sink, [outstanding](auto& app) {
+        int id = *outstanding;
+        if (!id) throw cRuntimeError("Missing QoS 2 delivery");
+        app.sendBytes(app.socket(), {0x50,2,uint8_t(id >> 8),uint8_t(id)});
+    })).act(action().after(0.6).run<Peer>(sink, [outstanding](auto& app) {
+        int id = *outstanding;
+        if (app.received.size() != 1 || app.received.front()->getType() != PUBREL ||
+                app.received.front()->getPacketIdentifier() != id)
+            throw cRuntimeError("Missing post-unsubscribe PUBREL");
+        app.received.clear();
+        app.sendBytes(app.socket(), {0x70,2,uint8_t(id >> 8),uint8_t(id)});
+    }));
+    publish("a/x", 'E', 1);
+    publish("a/d/x", 'F', 1);
+    publish("b", 'G', 1);
+    deliveries({{"b",'G'}});
+
+    // Check default ordering on an unmodified broker with a single burst.
+    send(source, {0x30,4,0,1,'b','z', 0x30,4,0,1,'b','a', 0x30,4,0,1,'b','m'});
+    deliveries({{"b",'z'}, {"b",'a'}, {"b",'m'}});
+
+    publish("r", '1', 1, true);
+    publish("r", '2', 1, true);
+    publish("r", '3', 1);
+    send(sink, {0x82,6,0,44,0,1,'r',2});
+    deliveries({{"r",'2',1,true}}, 44, 2);
+    send(sink, {0x82,6,0,45,0,1,'r',0});
+    deliveries({{"r",'2',0,true}}, 45, 0);
+    publish("r", '4', 1);
+    deliveries({{"r",'4'}});
+    publish("r", '5', 0, true);
+    deliveries({{"r",'5'}});
+    send(sink, {0x82,6,0,46,0,1,'r',2});
+    deliveries({{"r",'5',0,true}}, 46, 2);
+    publish("r", 0, 1, true);
+    deliveries({{"r",0,1}});
+    send(sink, {0x82,6,0,47,0,1,'r',1});
+    deliveries({}, 47, 1);
+    publish("r", '6', 1);
+    deliveries({{"r",'6',1}});
+
+    // Both leading wildcards must exclude $ topics. A literal filter then
+    // establishes that the same topic is routable.
+    for (std::string filter : {"#", "+/q"}) {
+        Bytes request{0x82,uint8_t(5 + filter.size()),0,48,0,uint8_t(filter.size())};
+        request.insert(request.end(), filter.begin(), filter.end());
+        request.push_back(0);
+        send(sink, request);
+        control(sink, SUBACK, 48, {0});
+        publish("$x/q", 'H', 1);
+        publish("x/q", 'I', 1);
+        deliveries({{"x/q",'I'}});
+        Bytes remove{0xa2,uint8_t(4 + filter.size()),0,49,0,uint8_t(filter.size())};
+        remove.insert(remove.end(), filter.begin(), filter.end());
+        send(sink, remove);
+        control(sink, UNSUBACK, 49);
+    }
+    send(sink, {0x82,14,0,50,0,4,'$','x','/','q',0,0,2,0xc3,0xa9,0});
+    control(sink, SUBACK, 50, {0,0});
+    publish("$x/q", 'J', 1);
+    publish("e\xcc\x81", 'K', 1);
+    publish("\xc3\xa9", 'L', 1);
+    deliveries({{"$x/q",'J'}, {"\xc3\xa9",'L'}});
+    return test;
+}
+
+%activity:
+EV << "MQTT delivery fixture compiled\n";
+
+%file: test.ned
+import inet.protocoltest.TcpTestApp;
+simple MqttScriptedPeer extends TcpTestApp {
+    parameters:
+        @class(::inet::mqtttest::MqttScriptedPeer);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = miot.tests.mqtt.MqttTestNetwork
+seed-set = 0
+sim-time-limit = 60s
+*.broker.numApps = 1
+*.broker.app[0].typename = "MqttBroker"
+*.publisher.numApps = 1
+*.publisher.app[0].typename = "MqttScriptedPeer"
+*.subscriber.numApps = 1
+*.subscriber.app[0].typename = "MqttScriptedPeer"
+
+%contains: stdout
+PROTOCOLTEST mqtt311_delivery: PASS

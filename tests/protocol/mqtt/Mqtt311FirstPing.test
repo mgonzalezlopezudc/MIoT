@@ -1,0 +1,61 @@
+%description:
+MQTT 3.1.1 section 3.1.2.10 measures Keep Alive between consecutive
+client transmissions. An idle client receives CONNACK after a nonzero
+round trip. The first PINGREQ must still meet the deadline from CONNECT.
+
+%includes:
+#include "ProtocolTest.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
+
+%global:
+using namespace inet;
+using namespace inet::mqtt;
+using namespace inet::protocoltest;
+Define_ProtocolTestProgram()
+{
+    auto start = std::make_shared<simtime_t>();
+    return ProtocolTest("mqtt311_first_ping")
+        .meanwhile(exactlyTimes(2, on("publisher.app[0]").signal("packetSentToLower").within(1.4)))
+        .once(on("publisher.app[0]").signal("packetSentToLower")
+            .assertEvent([start](const MatchContext& c) {
+                *start = simTime();
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return p->getType() == CONNECT && p->getProtocolLevel() == 4 && p->getKeepAlive() == 1;
+            }).within(0.3))
+        .once(on("publisher.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([start](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                return p->getType() == CONNACK && p->getReturnCode() == 0 && simTime() > *start;
+            }).within(0.3))
+        .once(on("publisher.app[0]").signal("packetSentToLower")
+            .assertEvent([start](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                auto gap = simTime() - *start;
+                if (p->getType() == PINGREQ && gap > SimTime(1))
+                    throw cRuntimeError("First PINGREQ gap %s s exceeds 1 s", gap.str().c_str());
+                return p->getType() == PINGREQ;
+            }).within(1.2))
+        .once(on("publisher.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([](const MatchContext& c) {
+                return c.event.packet->peekAtFront<MqttPacket>()->getType() == PINGRESP;
+            }).within(0.3));
+}
+
+%activity:
+EV << "MQTT first idle ping fixture compiled\n";
+
+%inifile: omnetpp.ini
+[General]
+network = miot.tests.mqtt.MqttTestNetwork
+seed-set = 0
+sim-time-limit = 2s
+*.broker.numApps = 1
+*.broker.app[0].typename = "MqttBroker"
+*.publisher.numApps = 1
+*.publisher.app[0].typename = "MqttClient"
+*.publisher.app[0].connectAddress = "broker"
+*.publisher.app[0].startTime = 0.1s
+*.publisher.app[0].keepAlive = 1s
+
+%contains: stdout
+PROTOCOLTEST mqtt311_first_ping: PASS

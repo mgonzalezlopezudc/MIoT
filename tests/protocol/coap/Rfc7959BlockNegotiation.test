@@ -1,7 +1,7 @@
 %description:
 
 RFC 7959 Sections 2.5 & 3.3 -- Block1/Block2 size down-negotiation (64B -> 32B)
-with byte-offset NUM recomputation, 4.13 single restart vs unqualified 4.13 failure,
+with byte-offset NUM recomputation, 4.13 restart with a smaller block size,
 and combined Block1 POST upload + retained Block2 multi-block response.
 
 %includes:
@@ -22,6 +22,17 @@ using namespace inet::protocoltest;
 class NegClient : public CoapClient
 {
   public:
+    std::vector<RawCoapMessage> posts;
+
+    void sendCoapPacket(Packet *packet, const L3Address& addr, int port) override {
+        RawCoapMessage msg;
+        if (!decodeRawCoap(extractAppCoapWireBytes(packet), msg))
+            throw cRuntimeError("Cannot inspect outbound request");
+        if (msg.code == 2)
+            posts.push_back(msg);
+        CoapClient::sendCoapPacket(packet, addr, port);
+    }
+
     uint64_t sendReq(const std::string& host, int port, uint8_t method, const std::string& uri,
             const std::vector<uint8_t>& body = {}, int cf = -1) {
         return submitCoapRequest(L3AddressResolver().resolve(host.c_str()), port, method, true, uri, body, cf);
@@ -44,7 +55,8 @@ Define_ProtocolTest(coap_block_negotiation)
                           return false;
                       uint32_t b1 = 0;
                       auto b1v = getRawOptionValues(raw, COAP_OPT_BLOCK1);
-                      return b1v.size() == 1 && rawDecodeUint(b1v[0], b1) && b1 == 0x0AU; // NUM=0, M=1, SZX=2
+                      return raw.code == 3 && raw.payload == std::vector<uint8_t>(64, 'N')
+                              && b1v.size() == 1 && rawDecodeUint(b1v[0], b1) && b1 == 0x0AU; // NUM=0, M=1, SZX=2
                   }).within(0.5))
         .once(on("hostB.app[0]").signal("packetReceivedFromLower")
                   .assertEvent([](const MatchContext& ctx) {
@@ -53,7 +65,8 @@ Define_ProtocolTest(coap_block_negotiation)
                           return false;
                       uint32_t b1 = 0;
                       auto b1v = getRawOptionValues(raw, COAP_OPT_BLOCK1);
-                      return b1v.size() == 1 && rawDecodeUint(b1v[0], b1)
+                      return raw.code == 3 && raw.payload == std::vector<uint8_t>(32, 'N')
+                              && b1v.size() == 1 && rawDecodeUint(b1v[0], b1)
                               && b1 == ((2U << 4U) | 0x09U); // NUM=2, M=1, SZX=1 (32B at offset 64!)
                   }).within(0.5))
         .once(on("hostA.app[0]").signal("requestCompleted").within(1.0))
@@ -106,7 +119,9 @@ Define_ProtocolTest(coap_block_negotiation)
                           return false;
                       auto b1v = getRawOptionValues(raw, COAP_OPT_BLOCK1);
                       auto b2v = getRawOptionValues(raw, COAP_OPT_BLOCK2);
-                      return raw.code == COAP_CODE_CHANGED && b1v.size() == 1 && b2v.size() == 1;
+                      return raw.code == COAP_CODE_CHANGED && b1v.size() == 1
+                              && b2v == std::vector<std::vector<uint8_t>>{{0x09}}
+                              && raw.payload.size() == 32;
                   }).within(1.0))
         .once(on("hostB.app[0]").signal("packetReceivedFromLower")
                   .assertEvent([](const MatchContext& ctx) {
@@ -120,13 +135,27 @@ Define_ProtocolTest(coap_block_negotiation)
                   }).within(0.5))
         .once(on("hostA.app[0]").signal("requestCompleted").within(1.0))
         .act(action().after(0.01).run<NegClient>("hostA.app[0]", [](NegClient& cli) {
+            // The first POST carries 64 bytes. At 32 bytes per block the next NUM is 2.
+            if (cli.posts.size() != 5)
+                throw cRuntimeError("Expected two upload and three download requests");
+            for (size_t i = 0; i < cli.posts.size(); i++) {
+                const auto& post = cli.posts[i];
+                auto upload = getRawOptionValues(post, 27);
+                auto download = getRawOptionValues(post, 23);
+                if (getRawOptionStrings(post, 11) != std::vector<std::string>{"compute"}
+                        || (i < 2 && (upload != std::vector<std::vector<uint8_t>>{{uint8_t(i ? 0x21 : 0x0a)}}
+                            || post.payload != std::vector<uint8_t>(i ? 32 : 64, 'P')))
+                        || (i >= 2 && (!upload.empty() || !post.payload.empty()
+                            || download != std::vector<std::vector<uint8_t>>{{uint8_t((i - 1) * 16 + 1)}})))
+                    throw cRuntimeError("Wrong block options or payload at POST %zu", i);
+            }
             const auto& r = cli.getCompletedResponses().back();
             std::vector<uint8_t> expected(24, 'I');
             expected.insert(expected.end(), 96, 'P');
             if (r.code != COAP_CODE_CHANGED || r.payload != expected)
                 throw cRuntimeError("Combined Block1+Block2 POST response mismatch (size=%zu)", r.payload.size());
         }))
-        // 4. 4.13 single restart with smaller Block1 (peer enforces SZX=1 on a 60B PUT) vs unqualified 4.13 failure
+        // 4. 4.13 single restart with smaller Block1 (peer enforces SZX=1 on a 60B PUT)
         .act(action().at(4.0).run<NegClient>("hostA.app[0]", [](NegClient& cli) {
             cli.sendReq("hostB", 5684, COAP_CODE_PUT, "/retry413", std::vector<uint8_t>(60, 'Q'), 0);
         }))

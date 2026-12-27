@@ -7,6 +7,7 @@ handshake completes), DTLS protocol tags, CON GET + NON POST exchanges, and sche
 
 %includes:
 #include <cstring>
+#include "inet/transportlayer/common/L4PortTag_m.h"
 #include "miot/applications/coap/CoapClient.h"
 #include "miot/applications/coap/CoapProtocol.h"
 #include "miot/applications/coap/CoapServer.h"
@@ -86,10 +87,22 @@ Define_ProtocolTestProgram()
         std::vector<uint8_t> cookie;
         simtime_t established;
         int requests = 0;
+        int receivedRequests = 0, secureRequests = 0;
         int clientPackets = 0, checkedPackets = 0;
     };
     auto setup = std::make_shared<Setup>();
     return ProtocolTest("coap_dtls_handshake_and_exchange")
+        .meanwhile(anyNumberOfTimes(
+            on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([setup](const MatchContext& ctx) {
+                if (std::string(ctx.event.packet->getName()) != "CoapRequest")
+                    return false;
+                ++setup->receivedRequests;
+                auto ports = ctx.event.packet->findTag<L4PortInd>();
+                if (ports && ports->getDestPort() == 5684
+                        && findChunk<inet::dtls::DtlsCiphertextHeader>(ctx.event.packet))
+                    ++setup->secureRequests;
+                return true;
+            }).within(16.0)))
         .meanwhile(anyNumberOfTimes(
             on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([setup](const MatchContext& ctx) {
                 auto hello = findChunk<inet::tls::TlsServerHello>(ctx.event.packet);
@@ -153,12 +166,12 @@ Define_ProtocolTestProgram()
                 ++setup->checkedPackets;
                 return true;
             }).within(20.0)))
-        // app[0] sends configured CON GET coaps://host2:5684/sensors/temp at t = 0.5s (server handshakeOutDelay = 3s, ackTimeout = 2s).
+        // app[0] sends configured CON GET coaps://host2/sensors/temp at t = 0.5s (server handshakeOutDelay = 3s, ackTimeout = 2s).
         .once(on("host1.app[0].coap").signal("requestCompleted").within(16.0))
         // app[1] issues programmatic NON POST coaps://host2:5684/actuators/led after app[0] completes, plus rejection checks.
         .act(action().run<CoapClient>("host1.app[0].coap", [setup](CoapClient& cli) {
-            if (setup->requests != 1)
-                throw cRuntimeError("Expected one gated CoAP GET");
+            if (setup->requests != 1 || setup->receivedRequests != 1 || setup->secureRequests != 1)
+                throw cRuntimeError("Expected one gated CoAP GET, sent %d received %d secure %d", setup->requests, setup->receivedRequests, setup->secureRequests);
             if (countRetxDuringHandshake != 0)
                 throw cRuntimeError("CoAP CON retransmitted %d times before/during 3s DTLS handshake", countRetxDuringHandshake);
             if (setup->clientPackets == 0 || setup->checkedPackets != setup->clientPackets)
@@ -175,8 +188,8 @@ Define_ProtocolTestProgram()
             try {
                 cli.submitTestReq(serverAddr, 5684, COAP_CODE_GET, true, "coap://host2:5684/sensors/temp", {});
             }
-            catch (const cRuntimeError&) {
-                threw = true;
+            catch (const cRuntimeError& e) {
+                threw = std::string(e.what()).find("URI scheme") != std::string::npos;
             }
             if (!threw)
                 throw cRuntimeError("Expected DTLS client to reject coap:// URI");
@@ -185,8 +198,8 @@ Define_ProtocolTestProgram()
             try {
                 cli.submitTestReq(L3Address("224.0.1.187"), 5684, COAP_CODE_GET, false, "coaps://224.0.1.187:5684/sensors/temp", {});
             }
-            catch (const cRuntimeError&) {
-                threw = true;
+            catch (const cRuntimeError& e) {
+                threw = std::string(e.what()).find("multicast destination") != std::string::npos;
             }
             if (!threw)
                 throw cRuntimeError("Expected DTLS client to reject multicast destination");
@@ -201,8 +214,8 @@ Define_ProtocolTestProgram()
             try {
                 udpCli.submitTestReq(serverAddr, 5683, COAP_CODE_GET, true, "coaps://host2:5683/sensors/temp", {});
             }
-            catch (const cRuntimeError&) {
-                threw = true;
+            catch (const cRuntimeError& e) {
+                threw = std::string(e.what()).find("URI scheme") != std::string::npos;
             }
             if (!threw)
                 throw cRuntimeError("Expected UDP client to reject coaps:// URI");
@@ -262,7 +275,7 @@ seed-set = 0
 *.host1.numApps = 3
 *.host1.app[0].typename = "miot.applications.coapdtls.CoapDtlsClient"
 *.host1.app[0].coap.peerAddress = "host2"
-*.host1.app[0].coap.requestUri = "coaps://host2:5684/sensors/temp"
+*.host1.app[0].coap.requestUri = "coaps://host2/sensors/temp"
 *.host1.app[0].coap.requestMethod = "GET"
 *.host1.app[0].coap.confirmable = true
 *.host1.app[0].coap.ackTimeout = 2s

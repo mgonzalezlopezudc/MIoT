@@ -1,10 +1,14 @@
 %description:
 Quantitative production O-QPSK ED/LQI boundaries, PPDU-busy CCA independent of
 energy threshold, min(8 symbols, CCA) ED duration and off-channel isolation.
+A channel sweep checks tuning and packet reception on channels 11 through 26.
 Controlled antenna/noise settings validate the declared model mappings, not hardware PER.
 
 %file: MeasurementsFixture.cc
+#include <algorithm>
 #include <cmath>
+#include "inet/physicallayer/wireless/common/base/packetlevel/NarrowbandTransmitterBase.h"
+#include "inet/physicallayer/wireless/common/base/packetlevel/NarrowbandReceiverBase.h"
 #include <set>
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -27,7 +31,7 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
     std::set<int> lqiValues;
     struct Sample { int txDbm; int lqi; int ed; };
     const std::vector<Sample> samples = {
-        {-100,0,0}, {-90,0,0}, {-80,32,0}, {-75,48,0}, {-70,64,0}, {-65,80,0},
+        {-100,0,0}, {-90,0,0}, {-80,32,0}, {-75,48,0}, {-70,64,0}, {-65,80,1},
         {-60,96,32}, {-55,112,64}, {-50,128,96}, {-45,143,128}, {-40,159,159},
         {-35,175,191}, {-30,191,223}, {-25,207,255}, {-20,223,255}, {-10,255,255}, {0,255,255}, {20,255,255}
     };
@@ -37,6 +41,11 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
     simtime_t measurementStart, edDuration = SimTime(128,SIMTIME_US);
     Ieee802154PhyCcaOutcome expectedCca = Ieee802154PhyCcaOutcome::BUSY;
     bool done = false;
+    simtime_t ccaDuration = SimTime(128,SIMTIME_US);
+    std::optional<int> reception;
+    simtime_t ppduStart;
+    int channel = 20;
+    uint64_t ccaId = 0, edId = 0;
     uint64_t id() { return ++nextId; }
     void record(uint64_t request, const Ieee802154PhyServiceResult& result) {
         ASSERT(result == Ieee802154PhyServiceResult(Status::SUCCESS) && completed.insert(request).second);
@@ -54,17 +63,19 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
     }
     void ed() {
         measurementStart = simTime();
-        auto request = id();
-        ASSERT(receiver->submitEd(request) == Admission::ACCEPTED);
+        auto request = edId = id();
+        auto admission = receiver->submitEd(request);
+        ASSERT(admission == Admission::ACCEPTED);
         wait(edDuration + SimTime(1,SIMTIME_US));
-        ASSERT(completed.count(request));
+        ASSERT(!edId && completed.count(request));
     }
     void cca() {
         measurementStart = simTime();
-        auto request = id();
-        ASSERT(receiver->submitCca(request) == Admission::ACCEPTED);
-        wait(SimTime(129,SIMTIME_US));
-        ASSERT(completed.count(request));
+        auto request = ccaId = id();
+        auto admission = receiver->submitCca(request);
+        ASSERT(admission == Admission::ACCEPTED);
+        wait(ccaDuration + SimTime(1,SIMTIME_US));
+        ASSERT(!ccaId && completed.count(request));
     }
   public:
     MeasurementsExercise() : cSimpleModule(65536) {}
@@ -88,21 +99,38 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
     }
     virtual void handleCcaConfirm(uint64_t request, const Ieee802154PhyCcaConfirm& confirm) override {
         Enter_Method("handleCcaConfirm"); record(request,confirm.result);
-        ASSERT(confirm.outcome == expectedCca && confirm.timing);
+        ASSERT(request == ccaId && confirm.outcome == expectedCca && confirm.timing);
+        ccaId = 0;
         ASSERT(confirm.timing->start == measurementStart && confirm.timing->end == simTime());
-        ASSERT(simTime() - measurementStart == SimTime(128,SIMTIME_US));
+        ASSERT(simTime() - measurementStart == ccaDuration);
     }
     virtual void handleEdConfirm(uint64_t request, const Ieee802154PhyEdConfirm& confirm) override {
         Enter_Method("handleEdConfirm"); record(request,confirm.result);
-        ASSERT(confirm.level == edLevel && confirm.meanPower && confirm.timing);
+        ASSERT(request == edId && confirm.level && confirm.meanPower && confirm.timing);
+        // IEEE 802.15.4-2024 §§11.2.6, 13.3.4: zero is reserved for powers strictly
+        // below -85 dBm + 10 dB. The first nonzero code is a model choice.
+        const double zeroLimitW = std::pow(10.0, -7.5) / 1000;
+        if (*confirm.level == 0 && confirm.meanPower->get<W>() >= zeroLimitW)
+            throw cRuntimeError("ED zero at %.16g W violates strict -75 dBm upper bound",confirm.meanPower->get<W>());
+        ASSERT(*confirm.level == edLevel);
+        edId = 0;
         ASSERT(confirm.timing->start == measurementStart && confirm.timing->end == simTime());
         ASSERT(simTime() - measurementStart == edDuration);
         ASSERT(std::abs(confirm.meanPower->get<W>() - expectedEdPower) <= std::max(expectedEdPower * 1e-10,1e-30));
     }
     void handleAvailabilityIndication(const inet::physicallayer::Ieee802154PhyAvailabilityIndication&) override {}
-    void handleReceiveStarted(const inet::physicallayer::Ieee802154PhyReceiveStart&) override {}
-virtual void handleReceiveIndication(Packet *packet, const Ieee802154PhyReceiveIndication& indication) override {
+    void handleReceiveStarted(const Ieee802154PhyReceiveStart& start) override {
+        Enter_Method("handleReceiveStarted");
+        ASSERT(!reception && start.ppduStart == simTime());
+        reception = start.transmissionId;
+        ppduStart = start.ppduStart;
+    }
+    virtual void handleReceiveIndication(Packet *packet, const Ieee802154PhyReceiveIndication& indication) override {
         Enter_Method("handleReceiveIndication"); take(packet);
+        ASSERT(reception && indication.transmissionId == reception && indication.channel.channel == channel);
+        ASSERT(indication.timing.ppduStart == ppduStart && indication.timing.ppduEnd == simTime());
+        ASSERT(indication.timing.psduStart == ppduStart + SimTime(192,SIMTIME_US));
+        reception.reset();
         ASSERT(sampleIndex < samples.size() && indication.lqi == samples[sampleIndex].lqi && indication.meanPower);
         ASSERT(std::abs(indication.meanPower->get<W>() - expectedSignalPower) <= expectedSignalPower * 1e-10);
         ASSERT(packet->getDataLength() == B(20) && !packet->hasBitError());
@@ -120,7 +148,15 @@ virtual void handleReceiveIndication(Packet *packet, const Ieee802154PhyReceiveI
         wait(SimTime(193,SIMTIME_US));
         set(transmitter.get(),"phyBroadcastTxPower",int64_t(-100));
         set(transmitter.get(),"phyUnicastTxPower",int64_t(-100));
+        // Mode 1, no PPDU. The same 1e-21 W background crosses only the lower threshold.
+        set(receiver.get(),"phyCcaMode",Ieee802154PhyCcaMode::MODE_1);
+        set(receiver.get(),"phyCcaEdThreshold",W(5e-22));
+        cca();
+        set(receiver.get(),"phyCcaEdThreshold",W(2e-21));
+        expectedCca = Ieee802154PhyCcaOutcome::IDLE;
+        cca();
         set(receiver.get(),"phyCcaEdThreshold",W(1));
+        expectedCca = Ieee802154PhyCcaOutcome::BUSY;
         for (sampleIndex = 0; sampleIndex < samples.size(); ++sampleIndex) {
             const auto& sample = samples[sampleIndex];
             set(transmitter.get(),"phyTxPower",int64_t(sample.txDbm));
@@ -128,20 +164,31 @@ virtual void handleReceiveIndication(Packet *packet, const Ieee802154PhyReceiveI
             expectedEdPower = expectedSignalPower + 1e-21; edLevel = sample.ed;
             auto start = simTime();
             sendPsdu();
-            wait(SimTime(16,SIMTIME_US));
+            // The SFD ends at 160 us and the PHR at 192 us. Stay inside the PSDU.
+            wait(SimTime(208,SIMTIME_US));
+            ASSERT(reception && ppduStart == start);
             cca(); // A decodable PPDU forces BUSY despite a threshold above all observed powers.
+            ed();
+            // The PPDU ends at 832 us. This 128 us ED window sees exactly 64 us of signal.
+            wait(start + SimTime(768,SIMTIME_US) - simTime());
+            expectedEdPower = expectedSignalPower / 2 + 1e-21;
+            edLevel = std::lround(255 * std::clamp((10 * std::log10(expectedEdPower * 1000) + 75) / 40, 0.0, 1.0));
             ed();
             wait(start + SimTime(1000,SIMTIME_US) - simTime());
             ASSERT(received == int(sampleIndex + 1));
         }
         ASSERT(lqiValues.size() >= 8 && lqiValues.count(0) && lqiValues.count(255));
+        expectedCca = Ieee802154PhyCcaOutcome::IDLE;
         expectedEdPower = 1e-21; edLevel = 0;
         for (int duration : {1,17,128,1000}) {
-            set(receiver.get(),"phyCcaDuration",SimTime(duration,SIMTIME_US));
+            ccaDuration = SimTime(duration,SIMTIME_US);
+            set(receiver.get(),"phyCcaDuration",ccaDuration);
+            cca();
             edDuration = SimTime(std::min(duration,128),SIMTIME_US);
             ed();
         }
-        set(receiver.get(),"phyCcaDuration",SimTime(128,SIMTIME_US));
+        ccaDuration = SimTime(128,SIMTIME_US);
+        set(receiver.get(),"phyCcaDuration",ccaDuration);
         edDuration = SimTime(128,SIMTIME_US);
         set(transmitter.get(),"phyCurrentChannelInfo",Ieee802154PhyChannel{Ieee802154PhyChannel::Phy::O_QPSK,Ieee802154PhyChannel::Band::MHZ_2450,26});
         set(receiver.get(),"phyCurrentChannelInfo",Ieee802154PhyChannel{Ieee802154PhyChannel::Phy::O_QPSK,Ieee802154PhyChannel::Band::MHZ_2450,11});
@@ -151,6 +198,20 @@ virtual void handleReceiveIndication(Packet *packet, const Ieee802154PhyReceiveI
         cca(); ed();
         wait(start + SimTime(1000,SIMTIME_US) - simTime());
         ASSERT(received == int(samples.size()));
+        auto peerRadio = check_and_cast<Ieee802154StandardRadio *>(getModuleByPath("^.host[1].radio"));
+        auto tx = check_and_cast<const NarrowbandTransmitterBase *>(radio->getTransmitter());
+        auto rx = check_and_cast<const NarrowbandReceiverBase *>(peerRadio->getReceiver());
+        sampleIndex = samples.size() - 1;
+        for (channel = 11; channel <= 26; ++channel) {
+            Ieee802154PhyChannel tuning{Ieee802154PhyChannel::Phy::O_QPSK,Ieee802154PhyChannel::Band::MHZ_2450,channel};
+            set(transmitter.get(),"phyCurrentChannelInfo",tuning);
+            set(receiver.get(),"phyCurrentChannelInfo",tuning);
+            Hz expectedFrequency((2405 + 5 * (channel - 11)) * 1e6);
+            ASSERT(tx->getCenterFrequency() == expectedFrequency && rx->getCenterFrequency() == expectedFrequency);
+            sendPsdu();
+            wait(SimTime(1000,SIMTIME_US));
+            ASSERT(received == int(samples.size()) + channel - 10);
+        }
         done = true;
     }
     virtual void finish() override {
@@ -203,13 +264,15 @@ network MeasurementsTest
 %inifile: omnetpp.ini
 [General]
 network = MeasurementsTest
-sim-time-limit = 25ms
+sim-time-limit = 45ms
 seed-set = 0
 cmdenv-express-mode = true
 record-vector-results = false
 record-scalar-results = false
 *.radioMedium.signalAnalogRepresentation = "scalar"
 *.radioMedium.backgroundNoise.power = -180dBm
+*.host[*].phy.channelNumber = 20
+*.host[*].phy.ccaDuration = 128us
 *.host[*].radio.antenna.mobilityModule = "^.^.mobility"
 *.host[1].radio.antenna.typename = "ConstantGainAntenna"
 *.host[1].radio.antenna.gain = -10dB

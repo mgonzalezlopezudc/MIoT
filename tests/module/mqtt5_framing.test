@@ -62,7 +62,17 @@ auto redundant = connect;
 redundant.insert(redundant.begin()+12, 0x80);
 ++redundant[1];
 reject(redundant);
+// Single valid boundary values keep a codec rejecting every property from passing.
+for (const Bytes& valid : {Bytes{0x20,6,0,0,3,0x21,0,1}, Bytes{0x30,7,0,1,'t',3,0x23,0,1}}) {
+    auto packet = Codec::decode(valid, 5);
+    if (!packet || packet->getPropertiesArraySize() != 1
+            || packet->getProperties(0).getId() != (valid.front() == 0x20 ? 0x21 : 0x23)
+            || packet->getProperties(0).getNumber() != 1 || Codec::encode(*packet) != valid)
+        throw cRuntimeError("Incorrect level 5 property for header %02x", valid.front());
+}
+reject({0x20,6,0,0,3,0x21,0,0});
 reject({0x20,9,0,0,6,0x21,0,1,0x21,0,2});
+reject({0x30,10,0,1,'t',6,0x23,0,1,0x23,0,2});
 reject({0x20,5,0,0,2,0x21,0});
 reject({0x30,5,0,2,0xc0,0x80,0});
 reject({0x30,7,0,1,'t',3,0x23,0,0});

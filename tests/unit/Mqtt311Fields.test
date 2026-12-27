@@ -1,0 +1,134 @@
+%description:
+MQTT 3.1.1 wire vectors, invalid field combinations and topic syntax.
+The oracle compares bytes directly, without calling the decoder.
+
+%includes:
+#include "miot/applications/mqtt/MqttPacketSerializer.h"
+#include "miot/applications/mqtt/MqttTopicFilter.h"
+
+%activity:
+using namespace inet;
+using namespace inet::mqtt;
+using Bytes = std::vector<uint8_t>;
+auto packet = [](int type) {
+    auto p = makeShared<MqttPacket>();
+    p->setProtocolLevel(4);
+    p->setType(type);
+    return p;
+};
+auto expect = [](const MqttPacket& p, const Bytes& wire) {
+    if (MqttPacketSerializer::encode(p) != wire)
+        throw omnetpp::cRuntimeError("Unexpected MQTT encoding for packet type %d", p.getType());
+};
+auto reject = [](const MqttPacket& p, const char *reason) {
+    try {
+        MqttPacketSerializer::encode(p);
+    }
+    catch (const omnetpp::cRuntimeError&) {
+        return;
+    }
+    throw omnetpp::cRuntimeError("Encoder accepted %s", reason);
+};
+
+// Leave unused values populated to distinguish omission from empty strings.
+auto c = packet(CONNECT);
+c->setCleanSession(true);
+c->setClientIdentifier("C");
+c->setWillTopic("w\xc3\xa9");
+c->setWillPayloadArraySize(2);
+c->setWillPayload(0, 0);
+c->setWillPayload(1, 0xff);
+c->setUserName("u\xc2\xa3");
+c->setPasswordArraySize(1);
+c->setPassword(0, 0xfe);
+expect(*c, {0x10,13,0,4,'M','Q','T','T',4,2,0,0,0,1,'C'});
+c->setPasswordPresent(true);
+reject(*c, "password without username");
+c->setUserNamePresent(true);
+c->setWillRetain(true);
+reject(*c, "Will Retain without Will");
+c->setWillRetain(false);
+c->setWillQos(1);
+reject(*c, "Will QoS without Will");
+c->setWill(true);
+c->setWillRetain(true);
+for (int qos : {0, 1, 2}) {
+    c->setWillQos(qos);
+    expect(*c, {0x10,30,0,4,'M','Q','T','T',4,uint8_t(0xe6 + 8*qos),0,0,
+                0,1,'C',0,3,'w',0xc3,0xa9,0,2,0,0xff,0,3,'u',0xc2,0xa3,0,1,0xfe});
+}
+c->setWillQos(3);
+reject(*c, "reserved Will QoS");
+c->setWillQos(2);
+c->setWillTopic("\xed\xa0\x80");
+reject(*c, "surrogate in Will Topic");
+c->setWillTopic("w");
+c->setUserName("\xed\xa0\x80");
+reject(*c, "surrogate in User Name");
+c->setUserName("u");
+c->setClientIdentifier("\xed\xa0\x80");
+reject(*c, "surrogate in ClientId");
+
+auto p = packet(PUBLISH);
+p->setPacketIdentifier(0x1234);
+p->setTopic("a");
+p->setPayloadArraySize(1);
+p->setPayload(0, 0x7e);
+expect(*p, {0x30,4,0,1,'a',0x7e});
+p->setDuplicate(true);
+reject(*p, "QoS 0 DUP");
+p->setDuplicate(false);
+p->setQos(1);
+expect(*p, {0x32,6,0,1,'a',0x12,0x34,0x7e});
+
+for (int type : {SUBSCRIBE, UNSUBSCRIBE}) {
+    auto s = packet(type);
+    s->setPacketIdentifier(0x1234);
+    reject(*s, "empty filter list");
+    s->setFiltersArraySize(2);
+    s->setFilters(0, "\xc3\xa9");
+    s->setFilters(1, "+");
+    if (type == SUBSCRIBE) {
+        s->setResultsArraySize(2);
+        s->setResults(0, 2);
+        s->setResults(1, 0);
+        expect(*s, {0x82,11,0x12,0x34,0,2,0xc3,0xa9,2,0,1,'+',0});
+    }
+    else
+        expect(*s, {0xa2,9,0x12,0x34,0,2,0xc3,0xa9,0,1,'+'});
+    s->setFilters(1, "\xed\xa0\x80");
+    reject(*s, "surrogate in second filter");
+}
+auto ack = packet(SUBACK);
+ack->setPacketIdentifier(0x1234);
+ack->setResultsArraySize(4);
+for (int i = 0; i < 4; ++i)
+    ack->setResults(i, i == 3 ? 0x80 : i);
+expect(*ack, {0x90,6,0x12,0x34,0,1,2,0x80});
+ack->setResults(3, 3);
+reject(*ack, "reserved SUBACK return code");
+auto rel = packet(PUBREL);
+rel->setPacketIdentifier(0x1234);
+expect(*rel, {0x62,2,0x12,0x34});
+expect(*packet(DISCONNECT), {0xe0,0});
+
+// The string length counts octets. Adding one ASCII byte here leaves the
+// number of Unicode scalar values within 65535 but exceeds the byte limit.
+auto syntax = [](const std::string& value, bool topic, bool filter) {
+    if (MqttTopicFilter::isValidTopic(value) != topic || MqttTopicFilter::isValidFilter(value) != filter)
+        throw omnetpp::cRuntimeError("Unexpected MQTT syntax result for %zu bytes", value.size());
+};
+syntax("", false, false);
+syntax("a", true, true);
+syntax(std::string("a\0b", 3), false, false);
+std::string limit = std::string(65533, 'a') + "\xc3\xa9";
+syntax(limit, true, true);
+syntax(limit + "z", false, false);
+for (auto value : {"#", "a/#", "+", "+/b", "a/+/c", "a/+"})
+    syntax(value, false, true);
+for (auto value : {"a#", "#/b", "a/#/b", "a/+#", "a+/b", "a/+b"})
+    syntax(value, false, false);
+std::cout << "Mqtt311Fields passed" << std::endl;
+
+%contains: stdout
+Mqtt311Fields passed

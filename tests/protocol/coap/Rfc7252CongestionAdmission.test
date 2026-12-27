@@ -9,6 +9,7 @@ and full MID reservation defer until expiry.
 #include "miot/applications/coap/CoapClient.h"
 #include "miot/applications/coap/CoapServer.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
+#include "inet/transportlayer/common/L4PortTag_m.h"
 #include "CoapChecks.h"
 #include "CoapTestPeer.h"
 #include "CoapTestPeer.cc"
@@ -28,6 +29,9 @@ class CongestionTestClient : public CoapClient
     size_t failedBytes = 0;
     simtime_t expiry;
     int released = 0;
+    int queueSends = 0;
+    uint16_t firstMid = 0;
+    bool emptyAck = false;
 
     uint64_t sendReq(const std::string& host, int port, bool confirmable, const std::string& uri) {
         return submitCoapRequest(L3AddressResolver().resolve(host.c_str()), port,
@@ -45,7 +49,32 @@ class CongestionTestClient : public CoapClient
     }
 
   protected:
+    virtual void socketDataArrived(UdpSocket *socket, Packet *packet) override {
+        if (queueSends == 1) {
+            const auto bytes = extractAppCoapWireBytes(packet);
+            auto ports = packet->findTag<L4PortInd>();
+            if (ports && ports->getSrcPort() == 5684 && ports->getDestPort() == 16000
+                    && bytes == std::vector<uint8_t>{0x60, 0, uint8_t(firstMid >> 8), uint8_t(firstMid)})
+                emptyAck = true;
+        }
+        CoapClient::socketDataArrived(socket, packet);
+    }
+
     virtual void sendCoapPacket(Packet *packet, const L3Address& destAddr, int destPort) override {
+        if (destPort == 5684 && simTime() < SimTime(2)) {
+            RawCoapMessage msg;
+            if (!decodeRawCoap(extractAppCoapWireBytes(packet), msg))
+                throw cRuntimeError("Cannot decode client send");
+            // A separate CON response also causes an outbound Empty ACK.
+            if (msg.type != 2 || msg.code != 0) {
+                if (msg.type != 0 || msg.code != 1 || queueSends >= 2 || emptyAck != (queueSends == 1)
+                        || getRawOptionStrings(msg, 11) != std::vector<std::string>{queueSends ? "q2" : "q1"})
+                    throw cRuntimeError("Expected q1 then q2 only after the Empty ACK");
+                if (queueSends == 0)
+                    firstMid = msg.messageId;
+                ++queueSends;
+            }
+        }
         if (expiry != SIMTIME_ZERO) {
             if (simTime() < expiry || (released == 0 && simTime() != expiry))
                 throw cRuntimeError("MID reservation boundary violated at %s", simTime().str().c_str());
@@ -88,7 +117,8 @@ Define_ProtocolTest(coap_congestion_admission)
                         peer.getReceivedDatagrams().size());
             const auto& d1 = peer.getReceivedDatagrams()[0];
             RawCoapMessage r1;
-            decodeRawCoap(d1.bytes, r1);
+            if (!decodeRawCoap(d1.bytes, r1) || getRawOptionStrings(r1, 11) != std::vector<std::string>{"q1"})
+                throw cRuntimeError("Expected the first queued request");
             RawCoapMessage eack;
             eack.type = 2; eack.code = 0; eack.messageId = r1.messageId;
             peer.sendRawNow(d1.srcAddr, d1.srcPort, encodeRawCoap(eack), "Req1EmptyAck");
@@ -97,6 +127,9 @@ Define_ProtocolTest(coap_congestion_admission)
         .once(on("hostB.app[1]").signal("packetReceivedFromLower").within(1.0))
         // Answer both Req1 and Req2 cleanly from hostB.app[1] to clear pending state.
         .act(action().after(0.02).run<CoapTestPeer>("hostB.app[1]", [](CoapTestPeer& peer) {
+            auto *client = check_and_cast<CongestionTestClient *>(getSimulation()->getModuleByPath("hostA.app[0]"));
+            if (peer.getReceivedDatagrams().size() != 2 || client->queueSends != 2)
+                throw cRuntimeError("Expected two requests on port 5684");
             for (const auto& d : peer.getReceivedDatagrams()) {
                 RawCoapMessage req;
                 decodeRawCoap(d.bytes, req);

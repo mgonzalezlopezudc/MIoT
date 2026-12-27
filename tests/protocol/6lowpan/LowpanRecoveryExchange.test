@@ -1,0 +1,350 @@
+%description:
+Two native hops, one forwarded UDP datagram. Observe compressed coordinates
+before and after the Hop Limit expands, request windows, recovery of two
+losses, a timeout, a NULL bitmap and an ECN echo. Inject an orphan and a
+reverse-path miss before the clean transfer.
+
+%extraargs: -r 0..4
+
+%file: RecoveryExchange.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/checksum/Checksum.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
+#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+
+namespace LowpanRecoveryExchange {
+using namespace inet;
+using namespace inet::lowpan;
+using Bytes = std::vector<uint8_t>;
+static int sequence(const Bytes& data) { return (data.at(2) >> 2) & 31; }
+static int field(const Bytes& data) { return (data.at(4) << 8) | data.at(5); }
+
+// Only the final hop's receiver uses this MAC. Suppress a single MAC
+// sequence number per selected RFRAG, including the link retry.
+class Impairment : public LowpanNativeMac
+{
+    std::map<int, int> blocked;
+    void handleLowerPacket(Packet *packet) override {
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        int scenario = getSimulation()->getSystemModule()->getSubmodule("check")->par("scenario");
+        if (bytes.size() > 29 && (bytes[0] & 7) == 1 && bytes[21] == 0xe8) {
+            int seq = (bytes[23] >> 2) & 31;
+            bool lose = (scenario == 1 && seq == 0) || (scenario == 2 && (seq == 1 || seq == 3));
+            if (lose && blocked.emplace(seq, bytes[2]).first->second == bytes[2]) {
+                emit(registerSignal("testLoss"), long(seq));
+                delete packet;
+                return;
+            }
+            if (scenario == 4 && seq == 0) {
+                bytes[21] |= 1;
+                bytes.resize(bytes.size() - 2);
+                auto fcs = crc16_ccitt(bytes);
+                bytes.push_back(fcs);
+                bytes.push_back(fcs >> 8);
+                packet->replaceDataAt(makeShared<BytesChunk>(bytes), B(0), B(bytes.size()));
+            }
+        }
+        LowpanNativeMac::handleLowerPacket(packet);
+    }
+};
+Define_Module(Impairment);
+
+class RecoveryExchange : public cSimpleModule, public cListener
+{
+    NetworkInterface *nic[4]{};
+    cModule *link[4]{};
+    int scenario = 0, delivered = 0, aborts = 0, misses = 0, orphanReplies = 0;
+    int orphans = 0, nullInputs = 0, earlyOutputs = 0;
+    std::vector<Bytes> returned;
+    Bytes original, complete;
+    std::vector<Bytes> source, relay, receiver, acknowledgments;
+    std::vector<simtime_t> times, arrivals;
+    std::vector<int> losses;
+    simtime_t abortTime;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage != INITSTAGE_LAST)
+            return;
+        scenario = par("scenario");
+        auto root = getParentModule();
+        for (int i = 0; i < 4; i++) {
+            auto node = root->getSubmodule("node", (i + 1) / 2);
+            nic[i] = check_and_cast<NetworkInterface *>(node->getSubmodule("wlan", i == 2 ? 1 : 0));
+            link[i] = nic[i]->getSubmodule("lowpan");
+            link[i]->subscribe("fragmentReceived", this);
+            link[i]->subscribe("fragmentSent", this);
+        }
+        link[0]->subscribe("datagramAccepted", this);
+        link[0]->subscribe("packetDropped", this);
+        link[3]->subscribe("datagramCompleted", this);
+        nic[3]->getSubmodule("mac")->subscribe("testLoss", this);
+        root->getSubmodule("node", 2)->getSubmodule("app", 0)->subscribe("packetReceived", this);
+        Ipv6Address src("2001:db8:1::211:2233:4455:6601"), dst("2001:db8:2::211:2233:4455:6604");
+        nic[0]->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(src, false, SIMTIME_ZERO, SIMTIME_ZERO);
+        nic[3]->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(dst, false, SIMTIME_ZERO, SIMTIME_ZERO);
+        for (int i = 0; i < 3; i++) {
+            auto table = check_and_cast<Ipv6RoutingTable *>(root->getSubmodule("node", i)->getSubmodule("ipv6")->getSubmodule("routingTable"));
+            if (i < 2)
+                table->addStaticRoute(dst, 128, nic[2*i]->getInterfaceId(), nic[2*i+1]->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress());
+            if (i > 0)
+                table->addStaticRoute(src, 128, nic[2*i-1]->getInterfaceId(), nic[2*i-2]->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress());
+        }
+        if (scenario == 0) {
+            scheduleAt(SimTime(.02), new cMessage("reverse miss", 2));
+            scheduleAt(SimTime(.08), new cMessage("orphan", 1));
+        }
+    }
+
+    void handleMessage(cMessage *event) override {
+        int i = event->getKind();
+        delete event;
+        Bytes bytes{0xea, 55, 0, 0, 0, 0};
+        if (i == 1) {
+            bytes = {0xe8, 77, 4, 48, 0, 64};
+            bytes.resize(54, 0x55);
+        }
+        if (!i)
+            bytes[1] = source.front()[1];
+        auto packet = new Packet("injected", makeShared<BytesChunk>(bytes));
+        auto ind = packet->addTag<LowpanAddressInd>();
+        ind->setSrcAddress(LowpanAddress(i == 2 ? "0011223344556604" : i ? "0011223344556601" : "0011223344556602"));
+        ind->setDestAddress(LowpanAddress(i == 2 ? "0011223344556603" : i ? "0011223344556602" : "0011223344556601"));
+        ind->setSrcPanId(i == 2 ? 4661 : 4660);
+        ind->setDestPanId(i == 2 ? 4661 : 4660);
+        sendDirect(packet, link[i]->gate("lowerLayerIn")->getPathStartGate());
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t value, cObject *) override {
+        losses.push_back(value);
+    }
+    void receiveSignal(cComponent *origin, simsignal_t signal, cObject *object, cObject *details) override {
+        Enter_Method_Silent();
+        auto packet = check_and_cast<Packet *>(object);
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        if (signal == registerSignal("packetReceived")) {
+            ASSERT(bytes.size() == 352);
+            delivered++;
+        }
+        else if (signal == registerSignal("datagramAccepted")) {
+            ASSERT(original.empty() && bytes.size() == 400 && bytes[6] == 17 && bytes[7] == 64);
+            original = bytes;
+        }
+        else if (signal == registerSignal("datagramCompleted")) {
+            ASSERT(complete.empty());
+            complete = bytes;
+        }
+        else if (signal == registerSignal("packetDropped")) {
+            ASSERT(check_and_cast<LowpanPacketDropDetails *>(details)->getLowpanReason() == LOWPAN_RECOVERY_ABORTED);
+            ASSERT(original == bytes);
+            aborts++;
+            abortTime = simTime();
+        }
+        else if (signal == registerSignal("fragmentReceived")) {
+            if (origin == link[3]) {
+                receiver.push_back(bytes);
+                arrivals.push_back(simTime());
+            }
+            if (origin == link[1] && bytes.size() == 54 && bytes[0] == 0xe8 && bytes[1] == 77 && sequence(bytes) == 1)
+                orphans++;
+            if (origin == link[2] && bytes == Bytes({0xea,55,0,0,0,0}))
+                misses++;
+            if (origin == link[0] && simTime() >= SimTime(.2)) {
+                ASSERT(bytes.size() == 6 && (bytes[0] & 0xfe) == 0xea && bytes[1] == source.at(0)[1]);
+                if (bytes == Bytes({0xea,source.at(0)[1],0,0,0,0}))
+                    nullInputs++;
+                returned.push_back(bytes);
+            }
+            if (origin == link[0] && simTime() < SimTime(.2) && bytes == Bytes({0xea,77,0,0,0,0})) {
+                auto peer = packet->getTag<LowpanAddressInd>();
+                ASSERT(peer->getSrcAddress() == LowpanAddress("0011223344556602"));
+                ASSERT(peer->getDestAddress() == LowpanAddress("0011223344556601"));
+                orphanReplies++;
+            }
+        }
+        else {
+            auto req = packet->getTag<LowpanTransmissionReq>();
+            if (simTime() < SimTime(.2)) {
+                ASSERT(orphans == 1 && origin == link[1] && bytes == Bytes({0xea,77,0,0,0,0}));
+                earlyOutputs++;
+            }
+            if ((bytes.at(0) & 0xfe) == 0xea) {
+                if (origin == link[3])
+                    acknowledgments.push_back(bytes);
+            }
+            else if (field(bytes)) {
+                ASSERT(bytes[0] == 0xe8);
+                if (req->getSrcAddress() == LowpanAddress("0011223344556601")) {
+                    source.push_back(bytes);
+                    times.push_back(simTime());
+                    if (scenario == 3 && source.size() == 2)
+                        scheduleAt(simTime() + SimTime(.05), new cMessage("NULL ACK", 0));
+                }
+                else {
+                    ASSERT(req->getSrcAddress() == LowpanAddress("0011223344556603"));
+                    relay.push_back(bytes);
+                }
+            }
+        }
+    }
+
+    void checkPath(const std::vector<Bytes>& frames, bool forwarded) {
+        Bytes expected = forwarded ? Bytes{0x78,0,17,63} : Bytes{0x7a,0,17};
+        expected.insert(expected.end(), original.begin() + 8, original.end());
+        ASSERT(frames.size() == 6);
+        size_t offset = 0;
+        for (size_t i = 0; i < frames.size(); i++) {
+            const auto& f = frames[i];
+            ASSERT(sequence(f) == int(i) && f[1] == frames[0][1] && f.size() <= 94);
+            ASSERT(field(f) == int(i ? offset : expected.size()));
+            int length = ((f[2] & 3) << 8) | f[3];
+            ASSERT(length >= 48 && length <= 80 && int(f.size()) == length + 6);
+            ASSERT(i || (length >= 36 && length + 6 + (forwarded ? 0 : 17) <= 94));
+            ASSERT(offset + length <= expected.size() && std::equal(f.begin() + 6, f.end(), expected.begin() + offset));
+            ASSERT(bool(f[2] & 128) == (scenario == 4 || i == 5));
+            offset += length;
+        }
+        ASSERT(offset == expected.size());
+    }
+
+    void finish() override {
+        ASSERT(original.size() == 400 && source.size() == relay.size());
+        ASSERT(aborts == (scenario == 3 ? 1 : 0));
+        if (scenario == 3) {
+            ASSERT(source.size() == 2 && sequence(source[0]) == 0 && sequence(source[1]) == 1);
+            ASSERT(nullInputs == 1 && abortTime == times[1] + SimTime(.05) && !delivered && complete.empty());
+        }
+        else {
+            original[7] = 63;
+            ASSERT(complete == original && delivered == 1 && receiver.size() == 6);
+            ASSERT(!relay.empty() && !acknowledgments.empty() && returned.size() == acknowledgments.size());
+            for (size_t i = 0; i < returned.size(); i++) {
+                auto ack = acknowledgments[i];
+                ASSERT(ack.size() == 6 && ack[1] == relay.front()[1]);
+                ack[1] = source.front()[1];
+                ASSERT(ack == returned[i]);
+            }
+            ASSERT(acknowledgments.back() == Bytes({0xea,relay.front()[1],255,255,255,255}));
+        }
+        if (scenario == 0 || scenario == 4) {
+            ASSERT(losses.empty() && receiver.size() == relay.size());
+            checkPath(source, false);
+            checkPath(relay, true);
+            ASSERT(source[0][1] != relay[0][1] && relay[0][3] == source[0][3] + 1);
+            for (size_t i = 1; i < relay.size(); i++) {
+                ASSERT(field(relay[i]) == field(source[i]) + 1);
+                ASSERT(arrivals[i-1] < times[i] && times[i] - times[i-1] >= SimTime(.15));
+            }
+            if (scenario == 0)
+                ASSERT(earlyOutputs == 1 && orphans == 1 && misses == 1 && orphanReplies == 1 && acknowledgments.size() == 1);
+            else {
+                ASSERT(acknowledgments.size() == 6);
+                for (int i = 0; i < 6; i++) {
+                    ASSERT(receiver[i][0] == (i ? 0xe8 : 0xe9));
+                    ASSERT(acknowledgments[i][0] == (i ? 0xea : 0xeb) && acknowledgments[i][1] == receiver[i][1]);
+                }
+            }
+        }
+        if (scenario == 1) {
+            ASSERT(losses == std::vector<int>({0,0}) && source.size() == 7 && source[0] == source[1]);
+            ASSERT(sequence(source.front()) == 0 && (source[0][2] & 128));
+            ASSERT(times[1] - times[0] >= SimTime(2.4) && times[1] - times[0] < SimTime(2.45));
+        }
+        if (scenario == 2) {
+            ASSERT(losses == std::vector<int>({1,1,3,3}));
+            std::vector<int> order;
+            for (auto& f : source)
+                order.push_back(sequence(f));
+            ASSERT(order == std::vector<int>({0,1,2,3,4,5,1,3}));
+            ASSERT(acknowledgments.size() == 2 && acknowledgments[0] == Bytes({0xea,relay[0][1],0xac,0,0,0}));
+        }
+        std::cout << "Recovery path and selective retransmissions checked\n";
+    }
+};
+Define_Module(RecoveryExchange);
+}
+
+%file: test.ned
+import inet.node.inet.StandardHost;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeMac;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple RecoveryExchange { parameters: int scenario; }
+simple Impairment extends LowpanNativeMac { @class(Impairment); @signal[testLoss](type=long); }
+network RecoveryNetwork {
+    submodules:
+        medium[2]: Ieee802154NarrowbandScalarRadioMedium;
+        domain[2]: LowpanNativeLinkDomain;
+        node[3]: StandardHost;
+        check: RecoveryExchange;
+}
+
+%inifile: omnetpp.ini
+[General]
+network=RecoveryNetwork
+sim-time-limit=8s
+seed-set=0
+*.check.scenario=${case=0..4}
+*.node[2].wlan[0].mac.typename="Impairment"
+**.mac.macMinBE=0
+**.mac.macMaxBE=0
+**.mac.macMaxFrameRetries=1
+**.lowpan.recoveryWindow=(${case}==1 || ${case}==4) ? 1 : 32
+**.lowpan.recoveryPathPayloadLimit=94B
+**.lowpan.recoveryGap=150ms
+**.lowpan.recoveryInitialRto=2.4s
+*.node[*].hasIpv4=false
+*.node[*].hasIpv6=true
+*.node[*].ipv6.typename="LowpanIpv6NetworkLayer"
+*.node[*].forwarding=true
+*.node[0].hasUdp=true
+*.node[2].hasUdp=true
+*.node[*].hasUdp=false
+*.node[0].numWlanInterfaces=1
+*.node[2].numWlanInterfaces=1
+*.node[*].numWlanInterfaces=2
+*.node[*].wlan[*].typename="Ieee802154NativeLowpanInterface"
+**.lowpan.nativeSelectiveRecovery=true
+**.lowpan.routingTableModule="^.^.ipv6.routingTable"
+**.lowpan.icmpv6Module="^.^.ipv6.icmpv6"
+**.lowpan.ipv6Module="^.^.ipv6.ipv6"
+*.node[0].numApps=1
+*.node[0].app[0].typename="UdpBasicApp"
+*.node[0].app[0].destAddresses="2001:db8:2::211:2233:4455:6604"
+*.node[0].app[0].destPort=61631
+*.node[0].app[0].localPort=61616
+*.node[0].app[0].timeToLive=64
+*.node[0].app[0].startTime=200ms
+*.node[0].app[0].stopTime=210ms
+*.node[0].app[0].sendInterval=1s
+*.node[0].app[0].messageLength=352B
+*.node[2].numApps=1
+*.node[2].app[0].typename="UdpSink"
+*.node[2].app[0].localPort=61631
+*.node[*].udp.checksumMode="computed"
+*.node[*].ipv6.icmpv6.checksumMode="computed"
+**.radio.antenna.mobilityModule="^.^.^.mobility"
+**.mobility.initialX=0m
+**.mobility.initialY=0m
+**.mobility.initialZ=0m
+**.mobility.initFromDisplayString=false
+**.mobility.updateFromDisplayString=false
+*.node[0].wlan[0].linkDomainModule="^.^.domain[0]"
+*.node[1].wlan[0].linkDomainModule="^.^.domain[0]"
+*.node[0].wlan[0].radio.radioMediumModule="medium[0]"
+*.node[1].wlan[0].radio.radioMediumModule="medium[0]"
+*.domain[0].radioMediumModule="medium[0]"
+*.domain[0].panId=4660
+*.domain[0].config=xml("<domain><peer interface='node[0].wlan[0]' native='0011223344556601'/><peer interface='node[1].wlan[0]' native='0011223344556602'/><neighbor interface='node[0].wlan[0]' ipv6='fe80::211:2233:4455:6602' native='0011223344556602'/><neighbor interface='node[1].wlan[0]' ipv6='fe80::211:2233:4455:6601' native='0011223344556601'/></domain>")
+*.node[1].wlan[1].linkDomainModule="^.^.domain[1]"
+*.node[2].wlan[0].linkDomainModule="^.^.domain[1]"
+*.node[1].wlan[1].radio.radioMediumModule="medium[1]"
+*.node[2].wlan[0].radio.radioMediumModule="medium[1]"
+*.domain[1].radioMediumModule="medium[1]"
+*.domain[1].panId=4661
+*.domain[1].config=xml("<domain><peer interface='node[1].wlan[1]' native='0011223344556603'/><peer interface='node[2].wlan[0]' native='0011223344556604'/><neighbor interface='node[1].wlan[1]' ipv6='fe80::211:2233:4455:6604' native='0011223344556604'/><neighbor interface='node[2].wlan[0]' ipv6='fe80::211:2233:4455:6603' native='0011223344556603'/></domain>")
+
+%contains: stdout
+Recovery path and selective retransmissions checked

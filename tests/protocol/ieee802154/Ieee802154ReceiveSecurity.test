@@ -49,6 +49,7 @@ Define_ProtocolTestProgram()
 EV << "ieee802154_receive_security compiled\n";
 
 %file: ReceiveClient.cc
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -57,31 +58,75 @@ EV << "ieee802154_receive_security compiled\n";
 #include "../../fixtures/ReceiveCases.h"
 
 namespace inet {
-class NativeReceiveClient : public cSimpleModule, public IIeee802154MacServiceClient
+class NativeReceiveClient : public cSimpleModule, public cListener, public IIeee802154MacServiceClient
 {
     ModuleRefByPar<IIeee802154MacServiceProvider> service;
     int scenario = 0, dataCount = 0, monitorCount = 0, securityCount = 0, confirmCount = 0;
     simsignal_t dataSignal, monitorSignal, securitySignal, confirmSignal;
+    using Radio = physicallayer::IRadio;
+    std::vector<uint8_t> received;
+    bool policyChecked = false;
+    bool securityDisabled = false;
+    int writes = 0;
+    void set(uint64_t id, const Ieee802154MacSetRequest& request) {
+        auto before = writes;
+        auto admission = service->submitSet(id, request);
+        ASSERT(admission == Ieee802154MacServiceAdmission::ACCEPTED && writes == before + 1);
+    }
+    void checkReceiver(bool enabled) {
+        auto radio = check_and_cast<Radio *>(getModuleByPath("^.nic.radio"));
+        ASSERT(radio->getRadioMode() == (enabled ? Radio::RADIO_MODE_RECEIVER : Radio::RADIO_MODE_OFF));
+    }
   protected:
     virtual void initialize() override {
         service.reference(this, "serviceModule", true);
         scenario = par("scenario");
         dataSignal = registerSignal("dataIndicated"); monitorSignal = registerSignal("monitorIndicated");
         securitySignal = registerSignal("commStatus"); confirmSignal = registerSignal("dataConfirmed");
+        if (!par("sender").boolValue())
+            getModuleByPath(par("serviceModule"))->subscribe("packetReceivedFromLower", this);
         scheduleAt(SimTime(par("sender").boolValue() ? 1000 : 500, SIMTIME_US), new cMessage("stimulus"));
     }
     virtual void handleMessage(cMessage *message) override {
+        auto phase = message->getKind();
         delete message;
-        if (!par("sender").boolValue()) {
-            if ((scenario >= 12 && scenario <= 14) || scenario == 26) service->submitSet(1, {"macPromiscuousMode", true});
-            if (scenario == 15) service->submitSet(1, {"macGroupRxMode", true});
-            if (scenario == 20 || scenario == 23) service->submitSet(1, {"macImplicitBroadcast", true});
-            if (scenario == 30) service->submitSet(1, {"macShortAddress", uint64_t(0x42)});
+        if (phase == 1) {
+            checkReceiver(true);
             return;
         }
-        service->submitSet(1, {"macMinBe", uint64_t(0)});
-        service->submitSet(2, {"macMaxFrameRetries", uint64_t(0)});
-        service->submitSet(3, {"macDsn", uint64_t(7)});
+        if (phase == 2) {
+            ASSERT(monitorCount == 1);
+            set(3, {"macPromiscuousMode", false});
+            scheduleAfter(SimTime(300, SIMTIME_US), new cMessage("idle after monitor",3));
+            return;
+        }
+        if (phase == 3) {
+            if (par("sender").boolValue()) ASSERT(confirmCount == 1);
+            checkReceiver(false);
+            policyChecked = true;
+            return;
+        }
+        if (!par("sender").boolValue()) {
+            auto admission = service->submitGet(1, {"macSecurityEnabled"});
+            ASSERT(admission == Ieee802154MacServiceAdmission::ACCEPTED && securityDisabled);
+            if (scenario == 12) {
+                checkReceiver(false);
+                scheduleAt(SimTime(900, SIMTIME_US), new cMessage("monitor active",1));
+                scheduleAt(SimTime(5, SIMTIME_MS), new cMessage("leave monitor",2));
+            }
+            if ((scenario >= 12 && scenario <= 14) || scenario == 26) set(2, {"macPromiscuousMode", true});
+            if (scenario == 15) set(2, {"macGroupRxMode", true});
+            if (scenario == 20 || scenario == 23) set(2, {"macImplicitBroadcast", true});
+            if (scenario == 30) set(2, {"macShortAddress", uint64_t(0x42)});
+            return;
+        }
+        if (scenario == 0) {
+            checkReceiver(false);
+            scheduleAt(SimTime(5, SIMTIME_MS), new cMessage("idle after ACK",3));
+        }
+        set(1, {"macMinBe", uint64_t(0)});
+        set(2, {"macMaxFrameRetries", uint64_t(0)});
+        set(3, {"macDsn", uint64_t(7)});
         auto packet = new Packet("receive-table-input");
         packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>{0xde,0xad,0xbe,0xef}));
         Ieee802154MacDataRequest request;
@@ -91,10 +136,39 @@ class NativeReceiveClient : public cSimpleModule, public IIeee802154MacServiceCl
         request.ackTx = true;
         ASSERT(service->submitData(4, packet, request) == Ieee802154MacServiceAdmission::ACCEPTED);
     }
+    // Observe the actual input at the MAC, including cases with no response.
+    // Check the reflected CRC independently of the mutator.
+    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
+        Enter_Method_Silent();
+        auto packet = check_and_cast<Packet *>(object);
+        ASSERT(!packet->hasBitError() && received.empty());
+        auto bytes = packet->peekDataAsBytes();
+        received = bytes->getBytes();
+        ASSERT(received.size() >= 5);
+        uint16_t crc = 0;
+        for (auto octet : received) {
+            crc ^= octet;
+            for (int bit = 0; bit < 8; ++bit)
+                crc = (crc >> 1) ^ ((crc & 1) ? 0x8408 : 0);
+        }
+        ASSERT((crc == 0) == (scenario != 4 && scenario != 14));
+        received.resize(received.size() - 2);
+        if (scenario == 0 || scenario == 5 || scenario == 10 || scenario == 11 || scenario == 27 || scenario == 28) {
+            uint8_t low = scenario == 5 ? 0xe1 : scenario == 10 || scenario == 11 ? 0x69 : scenario == 27 ? 0x64 : 0x61;
+            uint8_t high = scenario == 10 ? 0xcc : scenario == 28 ? 0xfc : 0xdc;
+            ASSERT(received == std::vector<uint8_t>({low,high,7,0x34,0x12,
+                0xbc,0x9a,0x78,0x56,0x34,0x12,1,4,0xbc,0x9a,0x78,0x56,0x34,0x12,1,2,0xde,0xad,0xbe,0xef}));
+        }
+    }
+    using cListener::finish;
     virtual void finish() override {
         const auto& expected = test802154::receiveCases[scenario];
         if (par("sender").boolValue()) ASSERT(confirmCount == 1 && !dataCount && !monitorCount && !securityCount);
-        else ASSERT(dataCount == int(expected.data) && monitorCount == int(expected.monitor) && securityCount == int(expected.security != 0));
+        else {
+            ASSERT(!received.empty() && securityDisabled);
+            ASSERT(dataCount == int(expected.data) && monitorCount == int(expected.monitor) && securityCount == int(expected.security != 0));
+        }
+        if (par("sender").boolValue() ? scenario == 0 : scenario == 12) ASSERT(policyChecked);
     }
   public:
     virtual void handleDataConfirm(uint64_t id, const Ieee802154MacDataConfirm& confirm) override {
@@ -106,9 +180,17 @@ class NativeReceiveClient : public cSimpleModule, public IIeee802154MacServiceCl
         emit(confirmSignal, long(status));
     }
     virtual void handleSetConfirm(uint64_t, const Ieee802154MacSetConfirm& confirm) override {
-        Enter_Method("handleSetConfirm"); ASSERT(confirm.result == Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS));
+        Enter_Method("handleSetConfirm");
+        ASSERT(confirm.result == Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS));
+        ++writes;
     }
-    virtual void handleGetConfirm(uint64_t, const Ieee802154MacGetConfirm&) override { ASSERT(false); }
+    virtual void handleGetConfirm(uint64_t id, const Ieee802154MacGetConfirm& confirm) override {
+        Enter_Method("handleGetConfirm");
+        ASSERT(id == 1 && confirm.attribute == "macSecurityEnabled" && !securityDisabled);
+        ASSERT(confirm.result == Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS));
+        ASSERT(confirm.value && !std::get<bool>(*confirm.value));
+        securityDisabled = true;
+    }
     virtual void handleResetConfirm(uint64_t, const Ieee802154MacResetConfirm&) override { ASSERT(false); }
     virtual void handleDataIndication(Packet *packet, const Ieee802154MacDataIndication& indication) override {
         Enter_Method("handleDataIndication"); take(packet);
@@ -122,6 +204,7 @@ class NativeReceiveClient : public cSimpleModule, public IIeee802154MacServiceCl
     virtual void handlePromiscuousIndication(Packet *packet, const Ieee802154MacPromiscuousIndication& indication) override {
         Enter_Method("handlePromiscuousIndication"); take(packet);
         ASSERT(test802154::receiveCases[scenario].monitor && !indication.timestamp && packet->getDataLength() == B(scenario == 26 ? 22 : 25));
+        ASSERT(packet->peekDataAsBytes()->getBytes() == received);
         if (scenario == 26) {
             auto raw = packet->peekDataAsBytes();
             ASSERT((raw->getBytes()[0] & 7) == 3 && raw->getBytes().back() == 4);
@@ -131,6 +214,9 @@ class NativeReceiveClient : public cSimpleModule, public IIeee802154MacServiceCl
     virtual void handleCommStatusIndication(Packet *packet, const Ieee802154MacCommStatusIndication& indication) override {
         Enter_Method("handleCommStatusIndication");
         ASSERT(!packet && !indication.security);
+        ASSERT(indication.panId == 0x1234);
+        ASSERT(indication.sourceAddress == Ieee802154Address::fromExtended(0x0201123456789abcULL));
+        ASSERT(indication.destinationAddress == Ieee802154Address::fromExtended(0x0401123456789abcULL));
         int expected = test802154::receiveCases[scenario].security;
         ASSERT(expected && indication.status == (expected == 1 ? Ieee802154MacStatus::UNSUPPORTED_LEGACY : Ieee802154MacStatus::UNSUPPORTED_SECURITY));
         ++securityCount; emit(securitySignal, long(indication.status));
@@ -166,7 +252,7 @@ module NativeReceiveHost
         mobility: StationaryMobility;
         nic: Ieee802154StandardInterface {
             panId = 4660;
-            rxOnWhenIdle = true;
+            enableSuperframe = false;
             mac.clientModule = "^.^.app";
         }
         app: NativeReceiveClient { serviceModule = "^.nic.mac"; }
@@ -190,6 +276,8 @@ cmdenv-express-mode = true
 *.scenario = ${scenario=0..32}
 *.host[*].app.scenario = ${scenario}
 *.host[*].nic.radio.sendRawBytes = ${raw=false,true}
+*.host[0].nic.rxOnWhenIdle = ${scenario} != 0
+*.host[1].nic.rxOnWhenIdle = ${scenario} != 12
 *.host[0].app.sender = true
 *.host[1].app.sender = false
 *.host[0].nic.extendedAddress = "extended:02-01-12-34-56-78-9A-BC"

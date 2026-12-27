@@ -85,6 +85,8 @@ class IndirectClient : public cSimpleModule, public cListener, public LifecycleC
     int deviceIndex = 1;
     int pollConfirms = 0, dataIndications = 0, dataTransmissions = 0, purgeConfirms = 0, resetConfirms = 0;
     int pollTransmissions = 0;
+    int pollsReceived = 0, dataAcksReceived = 0, dataAcksSent = 0;
+    std::optional<simtime_t> lastPoll;
     int monitoredData = 0;
     int responseConfirms = 0, responseTransmissions = 0;
     uint64_t responseId = 0;
@@ -151,6 +153,8 @@ class IndirectClient : public cSimpleModule, public cListener, public LifecycleC
                 scenario == 1 || scenario == 5 || scenario == 10 || scenario == 13 || scenario == 14 || scenario == 15 || scenario == 16 || scenario == 18 || scenario == 19 ? 1 : 0;
         if (coordinator) {
             ASSERT(dataTransmissions == expectedData && dataIndications == 0 && pollConfirms == 0);
+            if (scenario == 3 || scenario == 12)
+                ASSERT(pollsReceived == 2 && dataAcksReceived == (scenario == 3 ? 1 : 0));
             int expectedConfirms = scenario == 0 ? 0 : scenario == 2 || scenario == 5 || scenario == 8 || scenario == 14 || scenario == 21 ? 2 : 1;
             ASSERT(dataConfirms.size() == size_t(expectedConfirms));
             if (scenario == 3 || scenario == 11 || scenario == 12 || scenario == 13) ASSERT(dataStarts.size() == 2 && dataStarts[1] - dataStarts[0] > SimTime(15,SIMTIME_MS));
@@ -163,6 +167,7 @@ class IndirectClient : public cSimpleModule, public cListener, public LifecycleC
             ASSERT(monitoredData == (scenario == 18 ? 1 : 0));
             ASSERT(pollConfirms == (scenario == 21 ? 2 : scenario >= 19 ? 0 : scenario == 2 ? 3 : scenario == 3 || scenario == 11 || scenario == 12 || scenario == 13 ? 2 : 1));
             if (scenario == 13) ASSERT(pollTransmissions == 3);
+            if (scenario == 3 || scenario == 12) ASSERT(dataAcksSent == 2);
         }
         done = true;
         emit(registerSignal("verificationComplete"), 1L);
@@ -246,6 +251,22 @@ class IndirectClient : public cSimpleModule, public cListener, public LifecycleC
         auto bytes = packet->peekDataAsBytes();
         auto frame = Ieee802154FrameCodec::decode(bytes->getBytes());
         if (signal == registerSignal("packetReceivedFromLower")) {
+            if (coordinator && (scenario == 3 || scenario == 12)) {
+                ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFcsValid());
+                if (frame->getFrameType() == 3) {
+                    ASSERT(frame->getPayloadArraySize() == 1 && frame->getPayload(0) == 4);
+                    ASSERT(frame->getSourceAddress() == deviceAddress());
+                    ASSERT(frame->getDestinationAddress() == Ieee802154Address::fromExtended(0x0201123456789abcULL));
+                    ASSERT(frame->getDsn() == 99 + pollsReceived && pollsReceived == dataTransmissions);
+                    ASSERT(dataConfirms.empty() && dataAcksReceived == 0);
+                    ++pollsReceived;
+                    lastPoll = simTime();
+                }
+                else {
+                    ASSERT(frame->getFrameType() == 2 && frame->getDsn() == 7 && dataTransmissions == 2);
+                    ++dataAcksReceived;
+                }
+            }
             if (scenario == 17 && coordinator && frame->getFrameType() == 3) {
                 ASSERT(simTime() == SimTime(16360,SIMTIME_US) && dataConfirms.empty());
                 expiryPollObserved = true;
@@ -253,6 +274,10 @@ class IndirectClient : public cSimpleModule, public cListener, public LifecycleC
             return;
         }
         if (!coordinator) {
+            if ((scenario == 3 || scenario == 12) && frame->getFrameType() == 2) {
+                ASSERT(frame->getDsn() == 7 && frame->getFcsValid());
+                ++dataAcksSent;
+            }
             if (frame->getFrameType() == 3) {
                 if (scenario == 13) ASSERT(frame->getDsn() == (pollTransmissions < 2 ? 99 : 100));
                 ++pollTransmissions;
@@ -272,6 +297,11 @@ class IndirectClient : public cSimpleModule, public cListener, public LifecycleC
             return;
         }
         if (frame->getFrameType() != 1) return;
+        if (scenario == 3 || scenario == 12) {
+            // Each extraction consumes exactly one new Data Request at the coordinator.
+            ASSERT(pollsReceived == dataTransmissions + 1 && lastPoll && simTime() > *lastPoll);
+            ASSERT(dataConfirms.empty() && frame->getAckRequest() && frame->getFcsValid());
+        }
         ASSERT(frame->getDestinationAddress() == (scenario == 20 ? Ieee802154Address() : deviceAddress(scenario == 14 ? dataTransmissions + 1 : 1)));
         ASSERT(frame->getDsn() == (scenario == 26 ? 8 : scenario == 2 || scenario == 14 ? 7 + dataTransmissions : 7));
         ASSERT(frame->getFramePending() == (scenario == 2 && dataTransmissions == 0));

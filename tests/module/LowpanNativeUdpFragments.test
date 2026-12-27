@@ -1,0 +1,215 @@
+%description:
+Two UDP sends at each of two sizes. Follow IPv6 packets through the source
+adaptation layer, native radio, destination adaptation layer and IPv6 local
+input hook, then require application delivery. Check link and IPv6 offsets
+independently, including the lengths restored after UDP NHC compression.
+
+%extraargs: -r 0..1
+
+%file: FragmentCheck.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "miot/linklayer/lowpan/LowpanIpv6.h"
+#include "miot/linklayer/lowpan/LowpanDatagramTagAllocator.h"
+#include "miot/linklayer/lowpan/wire/Ieee802154FrameHeader_m.h"
+
+using namespace inet;
+using namespace inet::lowpan;
+namespace LowpanNativeUdpFragments {
+
+using Octets = std::vector<uint8_t>;
+static int word(const Octets& bytes, size_t i)
+{
+    return (bytes.at(i) << 8) | bytes.at(i + 1);
+}
+
+class LocalInput : public NetfilterBase::HookBase
+{
+  public:
+    std::vector<Octets> received;
+    Result datagramPreRoutingHook(Packet *) override { return ACCEPT; }
+    Result datagramForwardHook(Packet *) override { return ACCEPT; }
+    Result datagramPostRoutingHook(Packet *) override { return ACCEPT; }
+    Result datagramLocalOutHook(Packet *) override { return ACCEPT; }
+    Result datagramLocalInHook(Packet *packet) override {
+        received.push_back(packet->peekDataAsBytes()->getBytes());
+        return ACCEPT;
+    }
+};
+
+class FragmentCheck : public cSimpleModule, public cListener
+{
+    LocalInput input;
+    std::vector<Octets> sent, completed, delivered;
+    std::vector<std::vector<Octets>> frames;
+    int size = 0;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto tx = getParentModule()->getSubmodule("node", 0);
+        auto rx = getParentModule()->getSubmodule("node", 1);
+        size = tx->getSubmodule("app", 0)->par("messageLength").intValue() + 48;
+        ASSERT(size == 1280 || size == 1500);
+        for (auto host : {tx, rx}) {
+            auto nic = check_and_cast<NetworkInterface *>(host->getSubmodule("wlan", 0));
+            ASSERT(nic->getMtu() == 1280);
+            nic->getSubmodule("lowpan")->subscribe(host == tx ? "datagramAccepted" : "datagramCompleted", this);
+        }
+        tx->getSubmodule("wlan", 0)->getSubmodule("radio")->subscribe("transmissionStarted", this);
+        rx->getSubmodule("app", 0)->subscribe("packetReceived", this);
+        check_and_cast<LowpanIpv6 *>(rx->getSubmodule("ipv6")->getSubmodule("ipv6"))->registerHook(10, &input);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override {
+        if (signal == registerSignal("transmissionStarted")) {
+            auto packet = check_and_cast<physicallayer::ITransmission *>(object)->getPacket();
+            auto mac = packet->peekAtFront<Ieee802154FrameHeader>();
+            auto bytes = packet->peekDataAsBytes()->getBytes();
+            ASSERT((bytes.at(0) & 7) == 1 && bytes.size() <= 127);
+            ASSERT(mac->getSourceAddress() == LowpanAddress("0123456789abcdef"));
+            ASSERT(mac->getDestinationAddress() == LowpanAddress("a123456789abcdef"));
+            ASSERT(bytes.size() > 21 + 5 + 2);
+            Octets payload(bytes.begin() + 21, bytes.end() - 2);
+            if ((payload.at(0) & 0xf8) == 0xc0)
+                frames.emplace_back();
+            ASSERT(!frames.empty());
+            frames.back().push_back(payload);
+        }
+        else {
+            auto& target = signal == registerSignal("packetReceived") ? delivered :
+                signal == registerSignal("datagramAccepted") ? sent : completed;
+            target.push_back(check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes());
+        }
+    }
+
+    void checkLink(size_t n) {
+        const auto& group = frames.at(n);
+        const auto& original = sent.at(n);
+        ASSERT(group.size() >= 2);
+        int tag = word(group.front(), 2);
+        if (n)
+            ASSERT(tag == ((word(frames[n - 1].front(), 2) + 1) & 0xffff));
+        size_t offset = 0;
+        for (const auto& fragment : group) {
+            ASSERT((word(fragment, 0) & 2047) == int(original.size()) && word(fragment, 2) == tag);
+            if (!offset) {
+                ASSERT((fragment[0] & 0xf8) == 0xc0 && fragment.at(4) == 0x7e && fragment.at(5) == 0x33);
+                // UDP NHC replaces eight bytes with four. A Fragment NHC
+                // with an inline Next Header adds one encoding byte.
+                if (size == 1280) {
+                    ASSERT(word(fragment, 6) == 0xf30f && word(fragment, 8) == word(original, 46));
+                    ASSERT(fragment.size() >= 10);
+                    offset = 48 + fragment.size() - 10;
+                }
+                else {
+                    ASSERT(fragment.at(6) == 0xe4 && fragment.at(7) == 17 && fragment.size() >= 15);
+                    offset = 48 + fragment.size() - 15;
+                }
+            }
+            else {
+                ASSERT((fragment[0] & 0xf8) == 0xe0 && fragment.at(4) * 8 == int(offset));
+                ASSERT(offset + fragment.size() - 5 <= original.size());
+                ASSERT(std::equal(fragment.begin() + 5, fragment.end(), original.begin() + offset));
+                offset += fragment.size() - 5;
+            }
+        }
+        ASSERT(offset == original.size());
+    }
+
+    void finish() override {
+        LowpanDatagramTagAllocator allocator(65535);
+        auto before = allocator.allocate(SimTime(0), SimTime(60));
+        auto after = allocator.allocate(SimTime(0), SimTime(60));
+        ASSERT(before && *before == 65535 && after && *after == 0);
+        ASSERT(sent.size() == (size == 1280 ? 2 : 4) && completed == sent);
+        ASSERT(frames.size() == sent.size() && input.received.size() == 2 && delivered.size() == 2);
+        Octets endpoints{0xfe,0x80,0,0,0,0,0,0,3,0x23,0x45,0x67,0x89,0xab,0xcd,0xef,
+                         0xfe,0x80,0,0,0,0,0,0,0xa3,0x23,0x45,0x67,0x89,0xab,0xcd,0xef};
+        for (size_t n = 0; n < sent.size(); n++) {
+            const auto& ip = sent[n];
+            ASSERT(ip.size() >= 48 && ip.size() <= 1280 && word(ip, 4) == int(ip.size()) - 40);
+            ASSERT(std::equal(endpoints.begin(), endpoints.end(), ip.begin() + 8));
+            checkLink(n);
+        }
+        for (int i = 0; i < 2; i++) {
+            const auto& local = input.received[i];
+            ASSERT(int(local.size()) == size && local[6] == 17 && word(local, 4) == size - 40);
+            ASSERT(word(local, 40) == 61616 && word(local, 42) == 61631 && word(local, 44) == size - 40);
+            ASSERT(delivered[i] == Octets(local.begin() + 48, local.end()));
+            if (size == 1280)
+                ASSERT(local == sent[i]);
+            else {
+                const auto& first = sent[2 * i];
+                const auto& last = sent[2 * i + 1];
+                ASSERT(first.size() == 1280 && last.size() == 276);
+                ASSERT(first[6] == 44 && last[6] == 44 && first[40] == 17 && last[40] == 17);
+                ASSERT(word(first, 42) == 1 && word(last, 42) == 1232);
+                ASSERT(std::equal(first.begin() + 44, first.begin() + 48, last.begin() + 44));
+                if (i)
+                    ASSERT(!std::equal(first.begin() + 44, first.begin() + 48, sent[0].begin() + 44));
+                ASSERT(std::equal(first.begin() + 48, first.end(), local.begin() + 40));
+                ASSERT(std::equal(last.begin() + 48, last.end(), local.begin() + 40 + 1232));
+            }
+        }
+        std::cout << "Checked two native UDP deliveries and both fragmentation layers\n";
+    }
+};
+Define_Module(FragmentCheck);
+}
+
+%file: test.ned
+import inet.node.inet.StandardHost;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple FragmentCheck
+{
+    parameters:
+        @display("i=block/app");
+}
+network ExchangeNetwork
+{
+    submodules:
+        radioMedium: Ieee802154NarrowbandScalarRadioMedium;
+        domain: LowpanNativeLinkDomain;
+        node[2]: StandardHost;
+        check: FragmentCheck;
+}
+
+%inifile: omnetpp.ini
+[General]
+**.lowpan.headerCompression = "iphc"
+network = ExchangeNetwork
+sim-time-limit = 2s
+*.node[*].hasIpv4 = false
+*.node[*].hasIpv6 = true
+*.node[*].ipv6.typename = "LowpanIpv6NetworkLayer"
+*.node[*].numWlanInterfaces = 1
+*.node[*].wlan[0].typename = "Ieee802154NativeLowpanInterface"
+*.node[*].wlan[0].linkDomainModule = "^.^.domain"
+*.node[*].numApps = 1
+*.node[0].app[0].typename = "UdpBasicApp"
+*.node[0].app[0].destAddresses = "fe80::a323:4567:89ab:cdef"
+*.node[0].app[0].destPort = 61631
+*.node[0].app[0].localPort = 61616
+*.node[0].app[0].startTime = 10ms
+*.node[0].app[0].stopTime = 1500ms
+*.node[0].app[0].sendInterval = 1s
+*.node[0].app[0].messageLength = ${size=1232B,1452B}
+*.node[1].app[0].typename = "UdpSink"
+*.node[1].app[0].localPort = 61631
+*.node[*].udp.checksumMode = "computed"
+*.domain.panId = 4660
+*.domain.config = xml("<domain><peer interface='node[0].wlan[0]' native='0123456789abcdef'/><peer interface='node[1].wlan[0]' native='a123456789abcdef'/><neighbor interface='node[0].wlan[0]' ipv6='fe80::a323:4567:89ab:cdef' native='a123456789abcdef'/><neighbor interface='node[1].wlan[0]' ipv6='fe80::323:4567:89ab:cdef' native='0123456789abcdef'/></domain>")
+**.radio.antenna.mobilityModule = "^.^.^.mobility"
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+**.mobility.updateFromDisplayString = false
+
+%contains: stdout
+Checked two native UDP deliveries and both fragmentation layers

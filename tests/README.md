@@ -112,3 +112,20 @@ opp_scavetool x -F CSV-R -o "$out/managed.csv" \
     -f 'type =~ scalar AND module =~ ManagedPan.*.app AND (name =~ completedCycles OR name =~ receivedMsdus OR name =~ confirmedMsdus)' "$out"/*.sca
 python3 tests/validation/ieee802154/check_managed_example.py "$out/managed.csv"
 ```
+
+## LoRaWAN uplinks across a counter rollover
+
+After sourcing `setenv` and building the selected mode, run the
+[Class A checker](validation/lorawan/check_uplinks.py) from the repository root.
+
+```bash
+python3 tests/validation/lorawan/check_uplinks.py --mode debug
+python3 tests/validation/lorawan/check_uplinks.py --mode release
+```
+
+Each command runs three simulations and prints the output directory under
+`out/lorawan/`. Compare the low 16 bits forwarded by the gateway with the
+full frame counters accepted by the server, from 65,535 through 65,537.
+Two runs distinguish the ACK bit after confirmed and unconfirmed downlinks.
+The third starts with 63 unanswered uplinks and checks when the device
+requests a response and when it clears that request.

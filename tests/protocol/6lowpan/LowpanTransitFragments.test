@@ -1,0 +1,282 @@
+%description:
+On a two-interface router inject ordinary FRAG1 and FRAGN ranges for
+a UDP datagram with Destination Options. Exercise relay admission,
+identity, Hop Limit and expiry. Two source controls use its outgoing
+interface for mesh broadcast and recoverable fragmentation.
+
+%extraargs: -r 0..5
+
+%file: Transit.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+#include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
+
+namespace LowpanTransitFragments {
+using namespace inet;
+using namespace inet::lowpan;
+using Bytes = std::vector<uint8_t>;
+
+class Transit : public cSimpleModule, public cListener
+{
+    cModule *ingress = nullptr, *egress = nullptr, *destination = nullptr;
+    NetworkInterface *out = nullptr;
+    Bytes original;
+    std::vector<Bytes> injected, accepted, frames, completions;
+    std::vector<int> rejected, refused;
+    int scenario = -1, step = -1, expired = 0;
+    simtime_t expiry;
+    Bytes makeDatagram() {
+        // 160 bytes in all cases. For recovery the 64-byte Destination
+        // Options header forces even the start of UDP into a later frame.
+        Bytes ip{0x60,0,0,0,0,120,60,64,
+                 0x20,1,0x0d,0xb8,0,1,0,0,2,0x11,0x22,0x33,0x44,0x55,0x66,1,
+                 0x20,1,0x0d,0xb8,0,2,0,0,2,0x11,0x22,0x33,0x44,0x55,0x66,4};
+        if (scenario >= 4) {
+            ip[13] = 2;
+            ip[23] = 3;
+        }
+        if (scenario == 4) {
+            std::fill(ip.begin() + 24, ip.end(), 0);
+            ip[24] = 0xff;
+            ip[25] = 2;
+            ip[39] = 1;
+        }
+        int options = scenario == 5 ? 64 : 8;
+        ip.insert(ip.end(), {17,uint8_t(options / 8 - 1),1,uint8_t(options - 4)});
+        ip.resize(40 + options, 0);
+        size_t udp = ip.size();
+        ip.insert(ip.end(), {0xf0,0xb0,0xf0,0xbf,0,uint8_t(160 - udp),0,0});
+        while (ip.size() < 160)
+            ip.push_back(ip.size());
+        uint32_t sum = 160 - udp + 17;
+        for (size_t i = 8; i < ip.size(); i += 2)
+            if (i < 40 || i >= udp)
+                sum += ip[i] * 256 + ip[i+1];
+        while (sum >> 16)
+            sum = (sum & 65535) + (sum >> 16);
+        ip[udp + 6] = ~sum >> 8;
+        ip[udp + 7] = ~sum;
+        return ip;
+    }
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage != INITSTAGE_LAST)
+            return;
+        scenario = par("scenario");
+        original = makeDatagram();
+        auto in = check_and_cast<NetworkInterface *>(getModuleByPath("^.router.wlan[0]"));
+        out = check_and_cast<NetworkInterface *>(getModuleByPath("^.router.wlan[1]"));
+        auto dst = check_and_cast<NetworkInterface *>(getModuleByPath("^.sink.wlan[0]"));
+        auto src = check_and_cast<NetworkInterface *>(getModuleByPath("^.peer[0].wlan[0]"));
+        auto routes = check_and_cast<Ipv6RoutingTable *>(getModuleByPath("^.router.ipv6.routingTable"));
+        Ipv6Address from("2001:db8:1::211:2233:4455:6601"), to("2001:db8:2::211:2233:4455:6604");
+        src->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(from, false, SIMTIME_ZERO, SIMTIME_ZERO);
+        out->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(Ipv6Address("2001:db8:2::211:2233:4455:6603"), false, SIMTIME_ZERO, SIMTIME_ZERO);
+        dst->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(to, false, SIMTIME_ZERO, SIMTIME_ZERO);
+        routes->addStaticRoute(to, 128, out->getInterfaceId(), dst->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress());
+        routes->addStaticRoute(from, 128, in->getInterfaceId(), src->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress());
+        ingress = in->getSubmodule("lowpan");
+        egress = out->getSubmodule("lowpan");
+        destination = dst->getSubmodule("lowpan");
+        ingress->subscribe("fragmentReceived", this);
+        ingress->subscribe("packetDropped", this);
+        ingress->subscribe("fragmentSent", this);
+        egress->subscribe("fragmentSent", this);
+        destination->subscribe("datagramCompleted", this);
+        std::vector<double> when;
+        if (scenario == 0) when = {.1,.4,.7,1};
+        if (scenario == 1) when = {.1,.4,90.2,120.2,120.5};
+        if (scenario == 2 || scenario == 3) when = {.1,.4,.7,1};
+        if (scenario >= 4) when = {.1};
+        for (size_t i = 0; i < when.size(); i++)
+            scheduleAt(SimTime(when[i]), new cMessage("inject", i));
+    }
+
+    void handleMessage(cMessage *message) override {
+        step = message->getKind();
+        delete message;
+        if (scenario >= 4) {
+            auto packet = new Packet("source", makeShared<BytesChunk>(original));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);
+            auto req = packet->addTag<LowpanAddressReq>();
+            req->setSrcAddress(LowpanAddress("0011223344556603"));
+            req->setDestAddress(LowpanAddress(scenario == 4 ? "ffff" : "0011223344556604"));
+            req->setSrcPanId(4661);
+            req->setDestPanId(4661);
+            sendDirect(packet, out->gate("upperLayerIn")->getPathStartGate());
+            return;
+        }
+        bool first = step == 0;
+        bool alternate = scenario == 0 && step == 1;
+        int tag = 55;
+        if (scenario == 0 && step == 2)
+            tag++;
+        if (scenario == 1) {
+            if (step == 1 || step >= 3)
+                tag++;
+            first = step == 0 || step == 1 || step == 3;
+        }
+        if (scenario == 2 || scenario == 3) {
+            first = step == 0 || step == 2;
+            if (step >= 2)
+                tag++;
+        }
+        Bytes fragment{uint8_t(first ? 0xc0 : 0xe0),160,0,uint8_t(tag),uint8_t(first ? 0x41 : 10)};
+        if (first) {
+            fragment.insert(fragment.end(), original.begin(), original.begin() + 80);
+            if (step == 0 && (scenario == 2 || scenario == 3))
+                fragment[12] = scenario - 2;
+        }
+        else
+            fragment.insert(fragment.end(), original.begin() + 80, original.end());
+        injected.push_back(fragment);
+        auto packet = new Packet("transit", makeShared<BytesChunk>(fragment));
+        auto ind = packet->addTag<LowpanAddressInd>();
+        ind->setSrcAddress(LowpanAddress(alternate ? "0011223344556605" : "0011223344556601"));
+        ind->setDestAddress(LowpanAddress("0011223344556602"));
+        ind->setSrcPanId(4660);
+        ind->setDestPanId(4660);
+        sendDirect(packet, ingress->gate("lowerLayerIn")->getPathStartGate());
+    }
+
+    void receiveSignal(cComponent *origin, simsignal_t id, cObject *object, cObject *details) override {
+        auto packet = check_and_cast<Packet *>(object);
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        if (id == registerSignal("fragmentReceived"))
+            accepted.push_back(bytes);
+        else if (id == registerSignal("packetDropped")) {
+            auto reason = check_and_cast<LowpanPacketDropDetails *>(details)->getLowpanReason();
+            if (reason == LOWPAN_LOWER_LIFETIME_EXPIRED) {
+                expired++;
+                expiry = simTime();
+            }
+            else {
+                ASSERT(bytes == injected.at(step));
+                ASSERT(reason == LOWPAN_RESOURCE_LIMIT || reason == LOWPAN_REASSEMBLY_REJECTED);
+                (reason == LOWPAN_RESOURCE_LIMIT ? refused : rejected).push_back(step);
+            }
+        }
+        else if (origin == destination)
+            completions.push_back(bytes);
+        else {
+            auto req = packet->getTag<LowpanTransmissionReq>();
+            if (req->getSrcPanId() == 4661) {
+                ASSERT(req->getSrcAddress() == LowpanAddress("0011223344556603"));
+                if (scenario == 2 || scenario == 3)
+                    ASSERT(step >= 2);
+                frames.push_back(bytes);
+            }
+        }
+    }
+
+    void finish() override {
+        ASSERT(injected == accepted && completions.size() == 1);
+        if (scenario < 4) {
+            ASSERT(injected.size() == (scenario == 1 ? 5 : 4));
+            original[7] = 63;
+            if (scenario == 0)
+                ASSERT(rejected == std::vector<int>({1,2}) && frames.size() == 2);
+            if (scenario == 1) {
+                ASSERT(rejected == std::vector<int>({2}) && refused == std::vector<int>({1}));
+                ASSERT(expired == 1 && expiry == SimTime(90.1) && frames.size() == 3);
+            }
+            if (scenario == 2 || scenario == 3)
+                ASSERT(rejected == std::vector<int>({1}) && frames.size() == 2);
+        }
+        else if (scenario == 4) {
+            ASSERT(frames.size() >= 2);
+            Bytes prefix{0x91,0,0x11,0x22,0x33,0x44,0x55,0x66,3,255,255,0x50};
+            for (size_t i = 0; i < frames.size(); i++) {
+                const auto& f = frames[i];
+                ASSERT(f.size() > 18 && std::equal(prefix.begin(), prefix.end(), f.begin()));
+                ASSERT(f[12] == frames[0][12] && f[13] == (i ? 0xe0 : 0xc0) && f[14] == 160);
+            }
+        }
+        else {
+            ASSERT(frames.size() >= 2 && frames[0].size() <= 77);
+            Bytes expected{0x7a,0,60};
+            expected.insert(expected.end(), original.begin() + 8, original.end());
+            Bytes actual;
+            for (const auto& f : frames) {
+                ASSERT(f.size() > 6 && f[0] == 0xe8);
+                actual.insert(actual.end(), f.begin() + 6, f.end());
+            }
+            ASSERT(expected == actual);
+        }
+        ASSERT(completions[0] == original);
+        std::cout << "Native transit fragment boundaries verified\n";
+    }
+};
+Define_Module(Transit);
+}
+
+%file: test.ned
+import inet.node.inet.StandardHost;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple Transit { parameters: int scenario; }
+network TransitNetwork {
+    submodules:
+        left: Ieee802154NarrowbandScalarRadioMedium;
+        right: Ieee802154NarrowbandScalarRadioMedium;
+        incoming: LowpanNativeLinkDomain;
+        outgoing: LowpanNativeLinkDomain;
+        peer[2]: StandardHost;
+        router: StandardHost;
+        sink: StandardHost;
+        check: Transit;
+}
+
+%inifile: omnetpp.ini
+[General]
+network=TransitNetwork
+sim-time-limit=${case}==1 ? 122s : 4s
+seed-set=0
+*.check.scenario=${case=0..5}
+**.hasIpv4=false
+**.hasIpv6=true
+**.ipv6.typename="LowpanIpv6NetworkLayer"
+*.router.hasUdp=false
+*.router.forwarding=true
+*.router.numWlanInterfaces=2
+**.numWlanInterfaces=1
+**.wlan[*].typename="Ieee802154NativeLowpanInterface"
+*.router.wlan[1].linkDomainModule="^.^.outgoing"
+*.sink.wlan[0].linkDomainModule="^.^.outgoing"
+**.wlan[*].linkDomainModule="^.^.incoming"
+*.router.wlan[1].radio.radioMediumModule="right"
+*.sink.wlan[0].radio.radioMediumModule="right"
+**.wlan[*].radio.radioMediumModule="left"
+*.router.wlan[0].lowpan.fragmentForwardingPeers=xml("<peers><peer native='0011223344556601'/><peer native='0011223344556605'/></peers>")
+*.router.wlan[0].lowpan.maxForwardingRecords=${case}==1 ? 1 : 64
+*.router.wlan[*].lowpan.nativeFragmentForwarding=${case}<4
+*.router.wlan[*].lowpan.nativeFragmentPacing=${case}<4
+**.lowpan.ipv6Module="^.^.ipv6.ipv6"
+**.lowpan.routingTableModule="^.^.ipv6.routingTable"
+**.lowpan.icmpv6Module="^.^.ipv6.icmpv6"
+**.lowpan.meshUnder=${case}==4
+**.lowpan.meshHops=1
+**.lowpan.nativeSelectiveRecovery=${case}==5
+*.sink.numApps=1
+*.sink.app[0].typename="UdpSink"
+*.sink.app[0].localPort=61631
+*.incoming.panId=4660
+*.incoming.radioMediumModule="left"
+*.incoming.config=xml("<domain><peer interface='peer[0].wlan[0]' native='0011223344556601'/><peer interface='router.wlan[0]' native='0011223344556602'/><peer interface='peer[1].wlan[0]' native='0011223344556605'/><neighbor interface='router.wlan[0]' ipv6='fe80::211:2233:4455:6601' native='0011223344556601'/></domain>")
+*.outgoing.panId=4661
+*.outgoing.radioMediumModule="right"
+*.outgoing.config=xml("<domain><peer interface='router.wlan[1]' native='0011223344556603'/><peer interface='sink.wlan[0]' native='0011223344556604'/><neighbor interface='router.wlan[1]' ipv6='fe80::211:2233:4455:6604' native='0011223344556604'/></domain>")
+**.radio.antenna.mobilityModule="^.^.^.mobility"
+**.mobility.initialX=0m
+**.mobility.initialY=0m
+**.mobility.initialZ=0m
+**.mobility.initFromDisplayString=false
+**.mobility.updateFromDisplayString=false
+
+%contains: stdout
+Native transit fragment boundaries verified

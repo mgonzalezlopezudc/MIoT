@@ -1,0 +1,195 @@
+%description:
+Inject literal adaptation payloads through a native receiver. Distinguish
+restarting link reassembly on overlap from IPv6 reassembly keyed by the
+address pair and identification. Include an atomic IPv6 fragment and a
+zero Hop Limit local datagram.
+
+%file: FragmentInput.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
+
+namespace LowpanNativeFragmentInput {
+using namespace inet;
+using Bytes = std::vector<uint8_t>;
+
+class FragmentInput : public cSimpleModule, public cListener
+{
+    cModule *link = nullptr;
+    std::vector<Bytes> inputs, expectedIp, completed, delivered;
+    std::vector<int> deliverySteps;
+    int position = -1;
+    // 40 payload octets. Each datagram has a distinct sequence of bytes
+    // so even crossing two tails of equal length changes the result.
+    Bytes datagram(int mark, int src = 0xef, int dst = 0xef) {
+        Bytes ip{0x60,0,0,0,0,48,17,64,
+                 0xfe,0x80,0,0,0,0,0,0,3,0x23,0x45,0x67,0x89,0xab,0xcd,uint8_t(src),
+                 0xfe,0x80,0,0,0,0,0,0,0xa3,0x23,0x45,0x67,0x89,0xab,0xcd,uint8_t(dst),
+                 0xf0,0xb0,0xf0,0xbf,0,48,0,0};
+        for (int i = 0; i < 40; i++)
+            ip.push_back(mark + i);
+        uint32_t sum = 48 + 17;
+        for (size_t i = 8; i < ip.size(); i += 2)
+            sum += ip[i] * 256 + ip[i+1];
+        while (sum >> 16)
+            sum = (sum & 65535) + (sum >> 16);
+        ip[46] = ~sum >> 8;
+        ip[47] = ~sum;
+        ASSERT(ip[46] || ip[47]);
+        return ip;
+    }
+
+    void inject(Bytes ip) {
+        expectedIp.push_back(ip);
+        ip.insert(ip.begin(), 0x41);
+        inputs.push_back(ip);
+    }
+
+    void fragment(const Bytes& original, uint8_t id, int start, int end) {
+        Bytes ip(original.begin(), original.begin() + 40);
+        ip[5] = 8 + end - start;
+        ip[6] = 44;
+        ip.insert(ip.end(), {17,0,0,uint8_t(start | int(end < 48)),0x12,0x34,0x56,id});
+        ip.insert(ip.end(), original.begin() + 40 + start, original.begin() + 40 + end);
+        inject(ip);
+    }
+
+    void range(const Bytes& ip, uint8_t tag, int start, int end) {
+        Bytes frame{uint8_t(start ? 0xe0 : 0xc0),88,0,tag,uint8_t(start ? start / 8 : 0x41)};
+        frame.insert(frame.end(), ip.begin() + start, ip.begin() + end);
+        inputs.push_back(frame);
+    }
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto nic = check_and_cast<NetworkInterface *>(getModuleByPath("^.node[1].wlan[0]"));
+        nic->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(
+            Ipv6Address("fe80::a323:4567:89ab:cdee"), false, SIMTIME_ZERO, SIMTIME_ZERO);
+        link = nic->getSubmodule("lowpan");
+        link->subscribe("datagramCompleted", this);
+        getModuleByPath("^.node[1].app[0]")->subscribe("packetReceived", this);
+        auto local = datagram(1);
+        local[7] = 0;
+        inject(local);
+        fragment(datagram(2), 1, 0, 48);
+
+        auto a = datagram(3), b = datagram(4, 0xee), c = datagram(5, 0xef, 0xee), d = datagram(6);
+        fragment(a, 2, 0, 24);
+        fragment(b, 2, 24, 48);
+        fragment(c, 2, 24, 48);
+        fragment(d, 3, 24, 48);
+        fragment(a, 2, 24, 48);
+        fragment(d, 3, 0, 24);
+        fragment(c, 2, 0, 24);
+        fragment(b, 2, 0, 24);
+
+        // A differently sized first range replaces the old head. It
+        // must also evict the nonoverlapping old tail (bytes 64..87).
+        auto old = datagram(7), current = datagram(8);
+        range(old, 1, 0, 48);
+        range(old, 1, 64, 88);
+        range(current, 1, 0, 56);
+        range(current, 1, 56, 64);
+        range(current, 1, 64, 88);
+        expectedIp.push_back(current);
+
+        // Equal lengths, different offsets. Retain the newest tail
+        // and require a fresh first range with the new UDP checksum.
+        current = datagram(9);
+        range(old, 2, 0, 48);
+        range(old, 2, 48, 80);
+        range(current, 2, 56, 88);
+        range(current, 2, 0, 56);
+        expectedIp.push_back(current);
+        scheduleAt(SimTime(.02), new cMessage("inject"));
+    }
+
+    void handleMessage(cMessage *event) override {
+        auto packet = new Packet("literal", makeShared<BytesChunk>(inputs.at(++position)));
+        auto peer = packet->addTag<LowpanAddressInd>();
+        peer->setSrcAddress(LowpanAddress("0123456789abcdef"));
+        peer->setDestAddress(LowpanAddress("a123456789abcdef"));
+        peer->setSrcPanId(4660);
+        peer->setDestPanId(4660);
+        sendDirect(packet, link->gate("lowerLayerIn")->getPathStartGate());
+        if (position + 1 < int(inputs.size()))
+            scheduleAfter(SimTime(.01), event);
+        else
+            delete event;
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t, cObject *object, cObject *) override {
+        auto bytes = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
+        if (source == link)
+            completed.push_back(bytes);
+        else {
+            delivered.push_back(bytes);
+            deliverySteps.push_back(position);
+        }
+    }
+
+    void finish() override {
+        ASSERT(position == 18 && completed == expectedIp);
+        ASSERT(deliverySteps == std::vector<int>({0,1,6,7,8,9,14,18}));
+        size_t i = 0;
+        for (int mark : {1,2,3,6,5,4,8,9}) {
+            Bytes expected;
+            for (int j = 0; j < 40; j++)
+                expected.push_back(mark + j);
+            ASSERT(delivered.at(i) == expected);
+            i++;
+        }
+        std::cout << "Native fragment input and exact UDP deliveries checked\n";
+    }
+};
+Define_Module(FragmentInput);
+}
+
+%file: test.ned
+import inet.node.inet.StandardHost;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple FragmentInput
+{
+    parameters:
+        @display("i=block/app");
+}
+network InputNetwork
+{
+    submodules:
+        radioMedium: Ieee802154NarrowbandScalarRadioMedium;
+        domain: LowpanNativeLinkDomain;
+        node[2]: StandardHost;
+        check: FragmentInput;
+}
+
+%inifile: omnetpp.ini
+[General]
+**.lowpan.headerCompression = "iphc"
+network = InputNetwork
+sim-time-limit = 2s
+*.node[*].hasIpv4 = false
+*.node[*].hasIpv6 = true
+*.node[*].ipv6.typename = "LowpanIpv6NetworkLayer"
+*.node[*].numWlanInterfaces = 1
+*.node[*].wlan[0].typename = "Ieee802154NativeLowpanInterface"
+*.node[*].wlan[0].linkDomainModule = "^.^.domain"
+*.node[1].numApps = 1
+*.node[1].app[0].typename = "UdpSink"
+*.node[1].app[0].localPort = 61631
+*.node[*].udp.checksumMode = "computed"
+*.domain.panId = 4660
+*.domain.config = xml("<domain><peer interface='node[0].wlan[0]' native='0123456789abcdef'/><peer interface='node[1].wlan[0]' native='a123456789abcdef'/><neighbor interface='node[0].wlan[0]' ipv6='fe80::a323:4567:89ab:cdef' native='a123456789abcdef'/><neighbor interface='node[1].wlan[0]' ipv6='fe80::323:4567:89ab:cdef' native='0123456789abcdef'/></domain>")
+**.radio.antenna.mobilityModule = "^.^.^.mobility"
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+**.mobility.updateFromDisplayString = false
+
+%contains: stdout
+Native fragment input and exact UDP deliveries checked

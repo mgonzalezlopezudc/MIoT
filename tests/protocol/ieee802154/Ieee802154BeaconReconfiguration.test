@@ -61,6 +61,22 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
     int resets = 0, lostBeacons = 0, overlapLosses = 0, receivedRealignments = 0;
     std::vector<int> lossResetOrder;
     bool realigning = false;
+    bool realignmentAccess = false;
+    std::vector<long> consecutiveMisses;
+    simtime_t lastMissTime, beaconLossTime;
+    void checkConfiguration(uint64_t bo, uint64_t so, int number) {
+        auto check = [&](const char *name, const Ieee802154MacPibValue& expected) {
+            value.reset();
+            auto admission = root->submitGet(++nextId,{name});
+            ASSERT(admission == Admission::ACCEPTED && value && *value == expected);
+        };
+        auto expectedChannel = channel();
+        expectedChannel.channel = number;
+        check("macBeaconOrder",bo);
+        check("macSuperframeOrder",so);
+        check("macPanId",uint64_t(0x1234));
+        check("phyCurrentChannelInfo",expectedChannel);
+    }
     simtime_t oldBeaconSent, commandSent, lastStartConfirm;
     bool observingData = false;
     bool mutateNextBeacon = false;
@@ -91,6 +107,12 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
         jammer.reference(this,"jammerModule",true);
         scenario = par("scenario");
         getModuleByPath(par("rootModule"))->subscribe(packetSentToLowerSignal,this);
+        if (scenario == 35)
+            getModuleByPath(par("childModule"))->subscribe("syncMissed",this);
+        if (scenario == 1 || scenario == 13) {
+            getModuleByPath("^.host[0].nic.access")->subscribe("backoffSlots",this);
+            getModuleByPath("^.host[0].nic.slottedAccess")->subscribe("backoffSlots",this);
+        }
         getModuleByPath(par("childModule"))->subscribe(packetSentToLowerSignal,this);
         for (int i = 0; i < 3; ++i)
             getModuleByPath((std::string("^.host[") + std::to_string(i) + "].nic.radio").c_str())->subscribe(transmissionStartedSignal,this);
@@ -193,6 +215,8 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
         if (scenario == 4 || scenario == 5 || scenario == 10 || scenario == 26)
             set(child.get(),"macUnitBackoffPeriod",uint64_t(1));
         wait(SimTime(8,SIMTIME_MS));
+        if (scenario == 1 || scenario == 13 || scenario == 5)
+            checkConfiguration(3,scenario == 5 ? 15 : 1,20);
         auto radio = check_and_cast<physicallayer::IRadio *>(getModuleByPath("^.host[1].nic.radio"));
         ASSERT(radio->getReceptionState() != physicallayer::IRadio::RECEPTION_STATE_RECEIVING);
         if (scenario == 56 || scenario == 57) {
@@ -684,6 +708,16 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
             ASSERT(initiateOperation(stop));
             wait(SimTime(470,SIMTIME_MS));
             ASSERT(lostBeacons == 1 && childBeaconTimes.size() >= before + 3);
+            if (scenario == 35) {
+                // The fourth miss and the loss indication share a time.
+                // Neither callback has to precede the other.
+                ASSERT(consecutiveMisses == std::vector<long>({1,2,3,4}));
+                ASSERT(beaconLossTime == lastMissTime);
+                ASSERT(before && childBeaconTimes.size() == before + 3);
+                ASSERT(childBeaconTimes.back() < beaconLossTime);
+                for (auto i = before; i < childBeaconTimes.size(); ++i)
+                    ASSERT(childBeaconTimes[i] - childBeaconTimes[i-1] == SimTime(122880,SIMTIME_US));
+            }
             auto stoppedAt = childBeaconTimes.size();
             wait(SimTime(90,SIMTIME_MS));
             ASSERT(childBeaconTimes.size() == stoppedAt && lostBeacons == 1);
@@ -782,7 +816,8 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
             set(root.get(),"macMaxCsmaBackoffs",uint64_t(4));
             realigning = true;
             start.panCoordinator = true; start.startTime = 0; start.coordinatorRealignment = true; start.channel.channel = 11;
-            if (scenario == 13) start.beaconOrder = start.superframeOrder = 15;
+            // BO=15 overrides the supplied SO=1 (§10.2.2.6).
+            if (scenario == 13) start.beaconOrder = 15;
             auto requestedAt = simTime();
             ASSERT(rootManagement->submitStartSuperframe(++nextId,start) == Admission::ACCEPTED);
             wait(SimTime(100,SIMTIME_MS));
@@ -816,6 +851,10 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
             ASSERT(root->submitGet(++nextId,{"phyCurrentChannelInfo"}) == Admission::BUSY);
             ASSERT(rootRadioFrequencies.size() >= 2);
             ASSERT(rootRadioFrequencies[0].second == 2450000000.0 && rootRadioFrequencies[1].second == 2450000000.0);
+            if (scenario == 1 || scenario == 13) {
+                ASSERT(realignmentAccess);
+                ASSERT(rootRadioFrequencies[0].first == oldBeaconSent && rootRadioFrequencies[1].first == commandSent);
+            }
             auto oldRootBeacons = rootBeaconTimes.size();
             auto observedFrom = beacons.size();
             auto newChannel = channel(); newChannel.channel = 11;
@@ -824,6 +863,12 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
             ASSERT(starts == 4 && lastStartConfirm > commandSent);
             ASSERT(root->submitGet(++nextId,{"phyCurrentChannelInfo"}) == Admission::ACCEPTED);
             ASSERT(value && std::get<physicallayer::Ieee802154PhyChannel>(*value).channel == 11);
+            checkConfiguration(scenario == 13 ? 15 : 3,scenario == 13 ? 15 : 1,11);
+            if (scenario == 1) {
+                ASSERT(rootRadioFrequencies.size() >= 3);
+                ASSERT(rootRadioFrequencies[2].first == oldBeaconSent + SimTime(122880,SIMTIME_US));
+                ASSERT(rootRadioFrequencies[2].second == 2405000000.0);
+            }
             bool receivedNewChannel = false;
             for (size_t i = observedFrom; i < beacons.size(); ++i)
                 receivedNewChannel |= beacons[i].coordinatorAddress == Ieee802154Address::fromShort(1) && beacons[i].channel.channel == 11;
@@ -860,6 +905,12 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
     BeaconReconfigurationExercise() : cSimpleModule(65536) {}
     virtual void receiveSignal(cComponent *, simsignal_t signal, long value, cObject *) override {
         Enter_Method("receiveSignal");
+        if (scenario == 35 && signal == registerSignal("syncMissed")) {
+            consecutiveMisses.push_back(value);
+            lastMissTime = simTime();
+        }
+        if (realigning && signal == registerSignal("backoffSlots") && pendingBeacons == 1 && !realignmentCommands)
+            realignmentAccess = true;
         if (scenario >= 38 && scenario <= 40 && signal == physicallayer::IRadio::radioModeChangedSignal &&
                 value == physicallayer::IRadio::RADIO_MODE_OFF && jammerReceptionEnd && !childRadioOff)
             childRadioOff = simTime();
@@ -920,11 +971,21 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
         if (!realigning || source != getModuleByPath(par("rootModule")))
             return;
         if (frame->getFrameType() == 0 && frame->getFramePending()) {
+            if (scenario == 1 || scenario == 13) {
+                ASSERT(frame->getSourcePanId() == 0x1234 && frame->getSourceAddress() == Ieee802154Address::fromShort(1));
+                ASSERT(frame->getPayloadArraySize() >= 2 && frame->getPayload(0) == 0x13);
+            }
             ++pendingBeacons;
             oldBeaconSent = simTime();
         }
         else if (frame->getFrameType() == 3 && frame->getPayloadArraySize() && frame->getPayload(0) == 8) {
             ASSERT(frame->getDestinationAddress().isShortBroadcast() && !frame->getAckRequest());
+            if (scenario == 1 || scenario == 13) {
+                // Command ID, PAN ID, coordinator short address, new channel and broadcast address.
+                const std::vector<uint8_t> expected = {8,0x34,0x12,1,0,11,0xff,0xff};
+                ASSERT(frame->getPayloadArraySize() >= expected.size());
+                for (size_t i = 0; i < expected.size(); ++i) ASSERT(frame->getPayload(i) == expected[i]);
+            }
             ++realignmentCommands;
             commandSent = simTime();
         }
@@ -960,6 +1021,8 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
     virtual void handleOrphanResponseStatus(uint64_t,const Ieee802154MacOrphanResponseStatus&) override { ASSERT(false); }
     virtual void handleSyncLossIndication(const Ieee802154MacSyncLossIndication& indication) override {
         Enter_Method("handleSyncLossIndication");
+        if (scenario == 35)
+            beaconLossTime = simTime();
         if (scenario == 55) { ASSERT(indication.reason == Ieee802154SyncLossReason::BEACON_LOST); ++lostBeacons; lossResetOrder.push_back(2); return; }
         if (scenario == 35 || scenario == 44 || scenario == 64 || scenario == 65) { ASSERT(indication.reason == Ieee802154SyncLossReason::BEACON_LOST); ++lostBeacons; return; }
         ASSERT(realigning || scenario == 26);

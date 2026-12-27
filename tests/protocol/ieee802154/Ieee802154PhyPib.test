@@ -42,20 +42,21 @@ class NativePhyPibClient : public cSimpleModule, public IIeee802154MacServiceCli
     using Status = Ieee802154MacStatus;
     using Value = Ieee802154MacPibValue;
     ModuleRefByPar<IIeee802154MacServiceProvider> service;
-    uint64_t nextId = 0, dataId = 0;
-    std::map<uint64_t,Status> expectations;
+    uint64_t nextId = 0, dataId = 0, resetId = 0;
+    struct Expected { std::string name; Status status; bool write; };
+    std::map<uint64_t,Expected> expectations;
     std::map<uint64_t,std::optional<Value>> values;
     int resets = 0, indications = 0;
     bool configured = false, completed = false;
     int durationUs = 128, selectedChannel = 20;
     simsignal_t configuredSignal, completedSignal;
     void set(const char *name,const Value& value,Status status = Status::SUCCESS) {
-        auto id = ++nextId; expectations[id] = status;
+        auto id = ++nextId; expectations[id] = {name, status, true};
         ASSERT(service->submitSet(id,{name,value}) == Ieee802154MacServiceAdmission::ACCEPTED);
         ASSERT(!expectations.count(id));
     }
     std::optional<Value> get(const char *name,Status status = Status::SUCCESS) {
-        auto id = ++nextId; expectations[id] = status;
+        auto id = ++nextId; expectations[id] = {name, status, false};
         ASSERT(service->submitGet(id,{name}) == Ieee802154MacServiceAdmission::ACCEPTED);
         ASSERT(!expectations.count(id)); return values.at(id);
     }
@@ -84,6 +85,16 @@ class NativePhyPibClient : public cSimpleModule, public IIeee802154MacServiceCli
             set("phyCcaDuration",SimTime(1000001,SIMTIME_US),Status::INVALID_PARAMETER);
             set("phyCcaDuration",uint64_t(17),Status::INVALID_PARAMETER);
             ASSERT(std::get<simtime_t>(*get("phyCcaDuration")) == SimTime(durationUs,SIMTIME_US));
+            // Challenge the read-only attributes with correctly typed replacement values.
+            auto identity = Ieee802154Address::fromExtended(0x0201123456789abcULL);
+            ASSERT(std::get<Ieee802154Address>(*get("macExtendedAddress")) == identity);
+            set("macExtendedAddress",Ieee802154Address::fromExtended(0x0601123456789abcULL),Status::READ_ONLY);
+            ASSERT(std::get<Ieee802154Address>(*get("macExtendedAddress")) == identity);
+            set("macMaxFrameRetries",uint64_t(7));
+            set("macMaxFrameRetries",uint64_t(8),Status::INVALID_PARAMETER);
+            ASSERT(std::get<uint64_t>(*get("macMaxFrameRetries")) == 7);
+            ASSERT(std::get<int64_t>(*get("phyMaxTxPower")) == 20);
+            set("phyMaxTxPower",int64_t(19),Status::READ_ONLY);
             set("phyMaxTxPower",Ieee802154Address::NONE_ADDRESS,Status::READ_ONLY);
             ASSERT(std::get<int64_t>(*get("phyMaxTxPower")) == 20);
             set("phyTxPower",uint64_t(0),Status::INVALID_PARAMETER);
@@ -104,8 +115,11 @@ class NativePhyPibClient : public cSimpleModule, public IIeee802154MacServiceCli
             ASSERT(!get("phyUnknown",Status::UNSUPPORTED_ATTRIBUTE));
             set("phyUnknown",Ieee802154Address::NONE_ADDRESS,Status::UNSUPPORTED_ATTRIBUTE);
             set("macUnitBackoffPeriod",uint64_t(37));
-            ASSERT(service->submitReset(++nextId,{true}) == Ieee802154MacServiceAdmission::ACCEPTED);
+            resetId = ++nextId;
+            auto resetAdmission = service->submitReset(resetId,{true});
+            ASSERT(resetAdmission == Ieee802154MacServiceAdmission::ACCEPTED);
             ASSERT(resets == 1);
+            ASSERT(std::get<uint64_t>(*get("macMaxFrameRetries")) == 3);
             ASSERT(std::get<uint64_t>(*get("macUnitBackoffPeriod")) == uint64_t(12 + (durationUs + 15) / 16));
             ASSERT(std::get<simtime_t>(*get("phyCcaDuration")) == SimTime(durationUs,SIMTIME_US));
             ASSERT(std::get<Ieee802154PhyChannel>(*get("phyCurrentChannelInfo")) == descriptor);
@@ -131,11 +145,34 @@ class NativePhyPibClient : public cSimpleModule, public IIeee802154MacServiceCli
         else ASSERT(indications == 1);
     }
   public:
-    virtual void handleSetConfirm(uint64_t id,const Ieee802154MacSetConfirm& confirm) override { Enter_Method("handleSetConfirm"); ASSERT(confirm.result == Ieee802154MacServiceResult(expectations.at(id))); expectations.erase(id); }
-    virtual void handleGetConfirm(uint64_t id,const Ieee802154MacGetConfirm& confirm) override { Enter_Method("handleGetConfirm"); ASSERT(confirm.result == Ieee802154MacServiceResult(expectations.at(id))); expectations.erase(id); values[id] = confirm.value; }
-    virtual void handleResetConfirm(uint64_t,const Ieee802154MacResetConfirm& confirm) override { Enter_Method("handleResetConfirm"); ASSERT(confirm.setDefaultPib && confirm.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++resets; }
+    virtual void handleSetConfirm(uint64_t id,const Ieee802154MacSetConfirm& confirm) override {
+        Enter_Method("handleSetConfirm");
+        const auto& expected = expectations.at(id);
+        ASSERT(expected.write && confirm.attribute == expected.name && confirm.result == Ieee802154MacServiceResult(expected.status));
+        expectations.erase(id);
+    }
+    virtual void handleGetConfirm(uint64_t id,const Ieee802154MacGetConfirm& confirm) override {
+        Enter_Method("handleGetConfirm");
+        const auto& expected = expectations.at(id);
+        ASSERT(!expected.write && confirm.attribute == expected.name && confirm.result == Ieee802154MacServiceResult(expected.status));
+        ASSERT(confirm.value.has_value() == (expected.status == Status::SUCCESS));
+        expectations.erase(id);
+        values[id] = confirm.value;
+    }
+    virtual void handleResetConfirm(uint64_t id,const Ieee802154MacResetConfirm& confirm) override {
+        Enter_Method("handleResetConfirm");
+        ASSERT(resetId && id == resetId && !resets && confirm.setDefaultPib && confirm.result == Ieee802154MacServiceResult(Status::SUCCESS));
+        ++resets;
+    }
     virtual void handleDataConfirm(uint64_t id,const Ieee802154MacDataConfirm& confirm) override { Enter_Method("handleDataConfirm"); ASSERT(id == dataId && confirm.result == Ieee802154MacServiceResult(Status::SUCCESS) && !completed); ASSERT(simTime() == SimTime(durationUs + 2248,SIMTIME_US)); completed = true; emit(completedSignal,1L); }
-    virtual void handleDataIndication(Packet *packet,const Ieee802154MacDataIndication& indication) override { Enter_Method("handleDataIndication"); take(packet); ASSERT(!indication.ackSent && indication.dsn == 7); ++indications; delete packet; }
+    virtual void handleDataIndication(Packet *packet,const Ieee802154MacDataIndication& indication) override {
+        Enter_Method("handleDataIndication");
+        take(packet);
+        ASSERT(!par("sender").boolValue() && !indication.ackSent && indication.dsn == 7 && indication.dataRate == 0);
+        ASSERT(indication.sourceAddress == Ieee802154Address::fromExtended(0x0201123456789abcULL));
+        ++indications;
+        delete packet;
+    }
     virtual void handlePromiscuousIndication(Packet *,const Ieee802154MacPromiscuousIndication&) override { ASSERT(false); }
     virtual void handleCommStatusIndication(Packet *,const Ieee802154MacCommStatusIndication&) override { ASSERT(false); }
 };

@@ -65,6 +65,7 @@ jobs:
         run: |
           source ./setenv
           make -j"$(nproc)" check MODE="$MODE"
+          python3 tests/validation/lorawan/check_uplinks.py --mode "$MODE"
       - name: Run integration and changed fixtures, or the full suite
         working-directory: miot
         env:

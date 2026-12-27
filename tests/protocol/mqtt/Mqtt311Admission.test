@@ -1,0 +1,174 @@
+%description:
+A fresh TCP stream for each MQTT 3.1.1 admission or protocol error.
+Compare all response bytes through peer FIN, including silent rejections.
+
+%includes:
+#include "ProtocolTest.h"
+#include "TcpTestApp.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+using Bytes = std::vector<uint8_t>;
+
+class AdmissionPeer : public TcpTestApp {
+    Bytes response;
+  protected:
+    void socketDataArrived(TcpSocket *, Packet *packet, bool) override {
+        auto part = packet->peekDataAsBytes()->getBytes();
+        response.insert(response.end(), part.begin(), part.end());
+        delete packet;
+    }
+  public:
+    void start() {
+        Enter_Method("start");
+        socketMap.removeSocket(&mainSocket);
+        mainSocket.renewSocket();
+        socketMap.addSocket(&mainSocket);
+        mainSocket.connect(addressOf("broker"), 1883);
+    }
+    void sendWire(const Bytes& data) {
+        Enter_Method("sendWire");
+        mainSocket.send(new Packet("control", makeShared<BytesChunk>(data)));
+    }
+    void verify(const std::string& scenario, const Bytes& expected) {
+        if (response != expected)
+            throw cRuntimeError("%s received unexpected MQTT bytes (got %zu, expected %zu)",
+                                scenario.c_str(), response.size(), expected.size());
+        response.clear();
+    }
+};
+Define_Module(AdmissionPeer);
+
+static Bytes connectBytes(std::string id, uint8_t level = 4, uint8_t flags = 2)
+{
+    Bytes result{0x10,uint8_t(12+id.size()),0,4,'M','Q','T','T',level,flags,0,0,0,uint8_t(id.size())};
+    result.insert(result.end(), id.begin(), id.end());
+    return result;
+}
+
+Define_ProtocolTestProgram()
+{
+    ProtocolTest test("mqtt311_admission");
+    const char *path = "publisher.app[0]";
+    test.act(action().at(0.1).run<AdmissionPeer>(path, [](auto&) {}));
+    auto open = [&](Bytes request) {
+        test.act(action().run<AdmissionPeer>(path, [](auto& app) { app.start(); }))
+            .once(on(path).signal("socketEstablished").within(1))
+            .act(action().run<AdmissionPeer>(path, [request](auto& app) { app.sendWire(request); }));
+    };
+    auto closed = [&](std::string scenario, Bytes expected) {
+        test.once(on(path).signal("socketPeerClosed").within(1))
+            .act(action().run<AdmissionPeer>(path, [scenario, expected](auto& app) {
+                app.verify(scenario, expected);
+                app.socket().close();
+            }))
+            .once(on(path).signal("socketClosed").within(1));
+    };
+    auto accepted = [&](std::string id) {
+        open(connectBytes(id));
+        test.act(action().after(0.1).run<AdmissionPeer>(path, [id](auto& app) {
+            app.verify(id, {0x20,2,0,0});
+            app.sendWire({0xc0,0});
+        })).act(action().after(0.1).run<AdmissionPeer>(path, [id](auto& app) {
+            app.verify("PING " + id, {0xd0,0});
+        }));
+    };
+    auto send = [&](Bytes bytes) {
+        test.act(action().run<AdmissionPeer>(path, [bytes](auto& app) { app.sendWire(bytes); }));
+    };
+
+    // Exercise every required length, including digits and both letter cases.
+    for (int length = 1; length <= 23; ++length) {
+        accepted(std::string("9aZ0123456789abcdefghij").substr(0, length));
+        send({0xe0,0});
+        closed("graceful close", {});
+    }
+    open(connectBytes("a", 3));
+    closed("unsupported level", {0x20,2,0,1});
+    open(connectBytes("", 4, 0));
+    closed("empty persistent ClientId", {0x20,2,0,2});
+    open(connectBytes(""));
+    closed("broker policy rejects anonymous ClientId", {0x20,2,0,2});
+
+    // Pipeline a retained publication and a ping behind a rejected CONNECT.
+    // Probe for stored side effects on the next, accepted connection.
+    auto refused = connectBytes("bad-id");
+    refused.insert(refused.end(), {0x33,6,0,1,'r',0,7,'x', 0xc0,0});
+    open(refused);
+    closed("rejected ClientId", {0x20,2,0,2});
+    accepted("probe");
+    send({0x82,6,0,1,0,1,'r',0, 0x30,4,0,1,'r','y', 0xc0,0});
+    test.act(action().after(0.25).run<AdmissionPeer>(path, [](auto& app) {
+        app.verify("post-refusal subscription", {0x90,3,0,1,0, 0x30,4,0,1,'r','y', 0xd0,0});
+    }));
+    send({0xe0,0});
+    closed("probe closed", {});
+
+    auto wrongName = connectBytes("a");
+    wrongName[4] = 'X';
+    for (auto [name, request] : std::vector<std::pair<std::string, Bytes>>{
+            {"unknown protocol", wrongName},
+            {"reserved CONNECT flag", connectBytes("a", 4, 3)},
+            {"invalid ClientId UTF-8", connectBytes("a\xed\xa0\x80")},
+            {"ClientId NUL", connectBytes(std::string("a\0b",3))}}) {
+        open(request);
+        closed(name, {});
+    }
+    for (auto [name, request] : std::vector<std::pair<std::string, Bytes>>{
+            {"second CONNECT", connectBytes("a")},
+            {"reserved QoS", {0x36,6,0,1,'x',0,7,'p'}},
+            {"SUBSCRIBE flags", {0x80,6,0,7,0,1,'x',1}},
+            {"UNSUBSCRIBE flags", {0xa0,5,0,7,0,1,'x'}},
+            {"DISCONNECT flags", {0xe1,0}},
+            {"empty SUBSCRIBE", {0x82,2,0,7}},
+            {"empty UNSUBSCRIBE", {0xa2,2,0,7}},
+            {"topic NUL", {0x30,5,0,3,'x',0,'y'}},
+            {"topic UTF-8", {0x30,5,0,3,0xed,0xa0,0x80}}}) {
+        accepted("a");
+        send(request);
+        closed(name, {});
+    }
+    // Establish the QoS 2 exchange first so the PUBREL identifier is valid.
+    for (bool valid : {true, false}) {
+        accepted("a");
+        send({0x34,6,0,1,'x',0,7,'p'});
+        test.act(action().after(0.1).run<AdmissionPeer>(path, [](auto& app) {
+            app.verify("PUBREC", {0x50,2,0,7});
+        }));
+        send({uint8_t(valid ? 0x62 : 0x60),2,0,7});
+        if (valid) {
+            test.act(action().after(0.1).run<AdmissionPeer>(path, [](auto& app) {
+                app.verify("PUBCOMP", {0x70,2,0,7});
+            }));
+            send({0xe0,0});
+        }
+        closed("PUBREL", {});
+    }
+    return test;
+}
+
+%activity:
+EV << "MQTT admission fixture compiled\n";
+
+%file: test.ned
+import inet.protocoltest.TcpTestApp;
+simple AdmissionPeer extends TcpTestApp {
+    parameters:
+        @class(::Mqtt311Admission::AdmissionPeer);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = miot.tests.mqtt.MqttTestNetwork
+seed-set = 0
+sim-time-limit = 30s
+*.broker.numApps = 1
+*.broker.app[0].typename = "MqttBroker"
+*.broker.app[0].connectTimeout = 5s
+*.publisher.numApps = 1
+*.publisher.app[0].typename = "AdmissionPeer"
+
+%contains: stdout
+PROTOCOLTEST mqtt311_admission: PASS

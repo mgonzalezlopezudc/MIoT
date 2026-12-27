@@ -1,0 +1,83 @@
+%description:
+Packet-local page selection, ESC and IPHC assignments, reserved stateful
+destination encodings, and link-derived interface identifiers. Compare
+compression and decompression with the same /64 in both context modes.
+
+%includes:
+#include "miot/linklayer/lowpan/LowpanDispatchPrefix.h"
+#include "miot/linklayer/lowpan/LowpanIphcCodec.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+using namespace inet;
+using namespace inet::lowpan;
+
+%activity:
+using P = LowpanDispatchPrefix;
+using Bytes = std::vector<uint8_t>;
+// Page 1 has two successive 6LoRH dispatches. The same 0x80 on a
+// fresh packet denotes a page-zero Mesh header.
+Packet chain("page-one", makeShared<BytesChunk>(Bytes{0xf1,0x80,0,1,0x80,0,2,0xf0,0x41}));
+auto a = P::parse(chain);
+auto b1 = P::parse(chain, 4, a.state);
+auto c = P::parse(chain, 7, b1.state);
+ASSERT(a.kind == P::LORH && a.state.page == 1 && a.pagingLength == 1);
+ASSERT(b1.kind == P::LORH && b1.state.page == 1 && b1.pagingLength == 0);
+ASSERT(c.kind == P::IPV6 && c.state.page == 0 && c.pagingLength == 1);
+Packet mesh("new-packet", makeShared<BytesChunk>(Bytes{0x80,0,1}));
+auto selected = P::parse(chain);
+auto fresh = P::parse(mesh);
+ASSERT(selected.state.page == 1 && fresh.state.page == 0 && fresh.kind == P::MESH);
+Packet oldEsc("old-esc", makeShared<BytesChunk>(Bytes{0x7f,0x33,0xf3,0x0f,0xab,0xcd}));
+Packet esc("esc", makeShared<BytesChunk>(Bytes{0x40,0x7e}));
+ASSERT(P::parse(oldEsc).kind == P::IPHC && P::parse(esc).kind == P::ESC);
+
+// M=0 DAC=1 DAM=00 and M=1 DAC=1 DAM=01,10,11 are reserved.
+// Supply ample trailing bytes so a truncated address cannot explain rejection.
+for (int mode = 4; mode <= 15; mode++) {
+    if (!(mode & 4))
+        continue;
+    Bytes literal(20, 0);
+    literal[0] = 0x7a;
+    literal[1] = 0x30 | mode;
+    literal[2] = 59;
+    Packet input("selector", makeShared<BytesChunk>(literal));
+    auto header = input.peekAtFront<LowpanIphcHeader>(b(-1), Chunk::PF_ALLOW_INCORRECT);
+    ASSERT(!header->isIncomplete() && header->isIncorrect() == (mode == 4 || mode > 12));
+}
+
+const LowpanAddress source("0011223344556601"), destination("0011223344556602");
+LowpanContextTable contexts;
+auto prefix = Ipv6Address("2001:db8:1234:abcd::");
+contexts.install(0, prefix, 64, true, SimTime(120));
+Ipv6Header ip;
+ip.setProtocolId(IP_PROT_NONE);
+ip.setHopLimit(64);
+ip.setPayloadLength(B(40));
+auto encode = [&]() {
+    auto header = LowpanIphcCodec::encode(ip, source, destination, false, &contexts, SimTime(1));
+    ASSERT(header);
+    Packet packet("encoded", header);
+    return packet.peekDataAsBytes()->getBytes();
+};
+ip.setSrcAddress(Ipv6Address("2001:db8:1234:abcd:211:2233:4455:6601"));
+ip.setDestAddress(Ipv6Address("2001:db8:1234:abcd:211:2233:4455:6602"));
+const Bytes elided{0x7a,0x77,59};
+ASSERT(encode() == elided);
+auto originalSrc = ip.getSrcAddress();
+auto originalDst = ip.getDestAddress();
+ip.setSrcAddress(Ipv6Address("2001:db8:1234:abcd:211:2233:4455:6600"));
+ip.setDestAddress(Ipv6Address("2001:db8:1234:abcd:211:2233:4455:6603"));
+ASSERT(encode() == Bytes({0x7a,0x55,59,2,0x11,0x22,0x33,0x44,0x55,0x66,0,
+                          2,0x11,0x22,0x33,0x44,0x55,0x66,3}));
+ip.setSrcAddress(originalSrc);
+ip.setDestAddress(originalDst);
+contexts.install(0, prefix, 64, false, SimTime(120));
+auto full = encode();
+ASSERT(full.size() == 35 && full[1] == 0);
+Packet prior("prior", makeShared<BytesChunk>(elided));
+auto decoded = LowpanIphcCodec::decode(*prior.peekAtFront<LowpanIphcHeader>(), 80,
+    source, destination, false, &contexts, SimTime(1));
+ASSERT(decoded && decoded->getSrcAddress() == originalSrc && decoded->getDestAddress() == originalDst);
+EV << "Page selection, IPHC dispatch, selectors and context permissions verified\n";
+
+%contains: stdout
+Page selection, IPHC dispatch, selectors and context permissions verified

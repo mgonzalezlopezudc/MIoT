@@ -1,7 +1,11 @@
 # MIoT test status
 
-**All 768 native fixtures passed in debug and release.**
-The [full qualification report](reports/black-box/32/README.md) covers
+**478 of 507 standards entries have a directly reviewed example.**
+[Review 33](reports/black-box/33/README.md) records three model corrections
+and five outstanding IPv6 findings. All [783 native fixtures](reports/black-box/33/native.csv)
+passed in debug and release.
+
+The [earlier qualification report](reports/black-box/32/README.md) covers
 the [1,536 fixture results](reports/black-box/32/native.csv), examples,
 showcases, independent packet decoding and checks of the review gate.
 
@@ -181,16 +185,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **503**. Files matching the [initial batch audit](quality/baseline.sha256) · **374**.
+Files with a [per-file review](quality/reviews.csv) · **527**. Files matching the [initial batch audit](quality/baseline.sha256) · **366**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 254 | 354 |
-| Regression | 552 | 693 |
-| Mixed | 71 | — |
+| Supported | 270 | 512 |
+| Regression | 541 | 693 |
+| Mixed | 82 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **877** | **1047** |
+| **Total** | **893** | **1205** |
 
 ## Open claims
 
@@ -222,20 +226,20 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests`](#tests) | 6 | 0 | 6 | 0 | 0 | 0 |
-| [`tests/module`](#testsmodule) | 131 | 22 | 103 | 6 | 0 | 0 |
+| [`tests/module`](#testsmodule) | 134 | 25 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/networks/lowpan`](#testsnetworkslowpan) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/networks/mqtt`](#testsnetworksmqtt) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol`](#testsprotocol) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 33 | 14 | 18 | 1 | 0 | 0 |
-| [`tests/protocol/coap`](#testsprotocolcoap) | 32 | 17 | 12 | 3 | 0 | 0 |
+| [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 37 | 18 | 18 | 1 | 0 | 0 |
+| [`tests/protocol/coap`](#testsprotocolcoap) | 33 | 18 | 10 | 5 | 0 | 0 |
 | [`tests/protocol/coap/ned`](#testsprotocolcoapned) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 12 | 2 | 7 | 3 | 0 | 0 |
 | [`tests/protocol/dtls`](#testsprotocoldtls) | 376 | 104 | 242 | 30 | 0 | 0 |
-| [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 20 | 23 | 1 | 0 | 0 |
+| [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 20 | 18 | 6 | 0 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 31 | 15 | 15 | 1 | 0 | 0 |
+| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 36 | 20 | 15 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/runner`](#testsrunner) | 9 | 0 | 9 | 0 | 0 | 0 |
@@ -243,8 +247,9 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer/tools`](#testsserializertools) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 62 | 32 | 27 | 3 | 0 | 0 |
+| [`tests/unit`](#testsunit) | 64 | 34 | 26 | 4 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
+| [`tests/validation/lorawan`](#testsvalidationlorawan) | 1 | 1 | 0 | 0 | 0 | 0 |
 
 ### `.github/workflows`
 
@@ -410,7 +415,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsVersionConfigUnknown_1.test](module/DtlsVersionConfigUnknown_1.test) | Baseline | Regression | 0 | 1 | 0 | Version configuration rejects version 1.0. |
 | [Ieee802154AccessWindowContract_1.test](module/Ieee802154AccessWindowContract_1.test) | Baseline | Regression | 0 | 1 | 0 | Unslotted access refuses a CAP window and the native MAC honors a valid scripted start time. |
 | [Ieee802154Composition_1.test](module/Ieee802154Composition_1.test) | Baseline | Regression | 0 | 1 | 0 | Interface creation publishes configured identities and explicitly refuses unsupported DATA. |
-| [Ieee802154Discovery_1.test](module/Ieee802154Discovery_1.test) | Baseline | Regression | 0 | 1 | 0 | Discovery distinguishes automatic and explicit beacon responses from cancellation or reset. |
+| [Ieee802154Discovery_1.test](module/Ieee802154Discovery_1.test) | gpt-6.2-sol | Mixed | 4 | 1 | 0 | A fresh unslotted beacon attempt starts with NB and BE reset to zero after the previous attempt reached one for both, with macMinBe zero. |
 | [Ieee802154EnergyObservation_1.test](module/Ieee802154EnergyObservation_1.test) | Baseline | Regression | 0 | 1 | 0 | Energy measurement distinguishes constant background from a partial pulse without packet reception. |
 | [Ieee802154EnhancedAckHeaderConfig_1.test](module/Ieee802154EnhancedAckHeaderConfig_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Exercise two invalid local ACK header configurations, a forbidden ID 35 and a two-byte vendor identifier. |
 | [Ieee802154EnhancedAckNestedConfig_1.test](module/Ieee802154EnhancedAckNestedConfig_1.test) | Baseline | Regression | 0 | 1 | 0 | The truncated vendor identifier in a nested element is rejected. |
@@ -421,7 +426,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154GtsServiceContract_1.test](module/Ieee802154GtsServiceContract_1.test) | Baseline | Regression | 0 | 1 | 0 | The native role refuses a slot request while a stand-in preserves the original copied values. |
 | [Ieee802154LegacyUwb_1.test](module/Ieee802154LegacyUwb_1.test) | Baseline | Regression | 0 | 1 | 0 | The selected legacy configuration reproduces the known missing parameter failure. |
 | [Ieee802154MacServiceContract_1.test](module/Ieee802154MacServiceContract_1.test) | Baseline | Regression | 0 | 1 | 0 | The fixture’s paired service roles settle reset and orphan requests exactly once. |
-| [Ieee802154Measurements_1.test](module/Ieee802154Measurements_1.test) | Baseline | Regression | 0 | 1 | 0 | The configured signal levels yield the expected energy, carrier assessment and quality samples. |
+| [Ieee802154Measurements_1.test](module/Ieee802154Measurements_1.test) | gpt-6.2-sol | Mixed | 8 | 1 | 0 | Mode 1 reports BUSY for background power above the threshold and IDLE below it without a PPDU. |
 | [Ieee802154NativeGate_1.test](module/Ieee802154NativeGate_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In each of the four native-gate runs, one acknowledged Data transfer delivers the requested four octets and both configured extended addresses at the receiving MAC service. |
 | [Ieee802154NativeInterface_1.test](module/Ieee802154NativeInterface_1.test) | Baseline | Regression | 0 | 1 | 0 | The adapter separates accepted and busy requests while preserving handles and selected protocol tags. |
 | [Ieee802154PassiveScan_1.test](module/Ieee802154PassiveScan_1.test) | Baseline | Regression | 0 | 1 | 0 | Scanning reports the selected descriptors or energy vector and restores the configured channel. |
@@ -450,6 +455,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanFragmentQueueRefusal.test](module/LowpanFragmentQueueRefusal.test) | Baseline | Regression | 0 | 1 | 0 | Partial queue admission leaves no complete echo. |
 | [LowpanFragmented1280.test](module/LowpanFragmented1280.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The uncompressed IPv6 echo exchange carries 1280-octet datagrams over IEEE 802.15.4 link fragments. |
 | [LowpanFragmentedLifecycle.test](module/LowpanFragmentedLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Crash recovery preserves a guard against immediate tag reuse. |
+| [LowpanHeaderInput.test](module/LowpanHeaderInput.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | With no additional integrity check, the native receiver drops the C=1 UDP NHC datagram. The C=0 counterpart reaches the UDP sink. |
 | [LowpanIphc1280.test](module/LowpanIphc1280.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | In the configured echo exchange, each radio transmits a first fragment whose IPHC header carries Hop Limit 30 inline. |
 | [LowpanIphcReceiveMatrix.test](module/LowpanIphcReceiveMatrix.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The 1,280 literal IPHC inputs deliver the expected IPv6 bytes on the tested native MAC receive path. |
 | [LowpanLinkDomain.test](module/LowpanLinkDomain.test) | Baseline | Regression | 0 | 1 | 0 | Shared aliases preserve interface-specific routing. |
@@ -468,6 +474,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanNativeDomainUnlistedRadio.test](module/LowpanNativeDomainUnlistedRadio.test) | Baseline | Regression | 0 | 1 | 0 | All radios on the native medium must be listed. |
 | [LowpanNativeEnvelope.test](module/LowpanNativeEnvelope.test) | Baseline | Regression | 0 | 1 | 0 | Native frames are revalidated before transmission. |
 | [LowpanNativeForwardedPtb.test](module/LowpanNativeForwardedPtb.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested 1281-octet IPv6 packet, the router returns an ICMPv6 Packet Too Big on the sender’s 6LoWPAN interface with the outgoing IEEE 802.15.4 IPv6 MTU of 1280 octets. |
+| [LowpanNativeFragmentInput.test](module/LowpanNativeFragmentInput.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | A UDP datagram with Hop Limit zero addressed to the receiving interface reaches the local sink. |
 | [LowpanNativeIpv6Fragment.test](module/LowpanNativeIpv6Fragment.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the directly connected two-host echo case, a 1281-byte IPv6 packet crosses the 1280-byte MTU link using IPv6 source fragmentation and 6LoWPAN link fragmentation. |
 | [LowpanNativeLifecycle.test](module/LowpanNativeLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | A native crash leaves the previous tag guarded. |
 | [LowpanNativeLifetime.test](module/LowpanNativeLifetime.test) | Baseline | Regression | 0 | 1 | 0 | Native queue expiry prevents sending. |
@@ -480,6 +487,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanNativeTurnaroundLifecycle.test](module/LowpanNativeTurnaroundLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Stop or crash during turnaround suppresses the interrupted tag. |
 | [LowpanNativeTwoFlows.test](module/LowpanNativeTwoFlows.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The forwarding hop decrements the IPv6 Hop Limit once for each of the two UDP flows. |
 | [LowpanNativeUdp.test](module/LowpanNativeUdp.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For ff02::1 every observed native DATA transmission uses PAN 0x1234 and short broadcast 0xffff. Unicast uses the configured extended peer. |
+| [LowpanNativeUdpFragments.test](module/LowpanNativeUdpFragments.test) | gpt-6.2-sol | Supported | 5 | 0 | 0 | The native source carries these fragmented IPv6 packets on IEEE 802.15.4 Data frames with FRAGN headers after FRAG1. |
 | [LowpanNativeUncompressedExchange.test](module/LowpanNativeUncompressedExchange.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The native IPv6 echo with compression disabled uses the uncompressed IPv6 dispatch for the 16-byte run and fragmentation dispatch prefixes for the 200-byte run. |
 | [LowpanOpaquePayload.test](module/LowpanOpaquePayload.test) | Baseline | Regression | 0 | 1 | 0 | Opaque compatibility payloads preserve bytes and local protocol metadata. |
 | [LowpanOwnedBindings.test](module/LowpanOwnedBindings.test) | Baseline | Regression | 0 | 1 | 0 | Binding replacement transfers removal rights without changing static state. |
@@ -496,7 +504,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanUncompressedExchange.test](module/LowpanUncompressedExchange.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured two-node ICMPv6 exchange, the uncompressed dispatch is observed for the small echo and fragmentation dispatch prefixes for the large echo. |
 | [LowpanUncompressedLifecycle.test](module/LowpanUncompressedLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Uncompressed echo recovers after orderly shutdown and crash. |
 | [LowpanUncompressedUdp.test](module/LowpanUncompressedUdp.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | With compression disabled, the modeled dispatch identifies uncompressed IPv6 in the unicast and multicast cases. |
-| [mqtt5_framing.test](module/mqtt5_framing.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | A CONNECT followed by a QoS 1 publication is extracted at every two-part split of a fixed stream. |
+| [mqtt5_framing.test](module/mqtt5_framing.test) | gpt-6.1-terra | Mixed | 3 | 3 | 0 | The level 5 CONNECT codec preserves User Name and Password field presence independently. |
 | [mqtt_framing.test](module/mqtt_framing.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the six tested PUBLISH Remaining Length boundaries, encoding uses the specified length digits. |
 | [mqtt_lifecycle.test](module/mqtt_lifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The publisher connects at startup and after both publisher restarts and the broker restart. Neither stopped application transmits during its monitored downtime. |
 | [mqtt_parameters.test](module/mqtt_parameters.test) | Baseline | Regression | 0 | 1 | 0 | Invalid MQTT settings fail local initialization. |
@@ -573,18 +581,22 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanNativeReassembly.test](protocol/6lowpan/LowpanNativeReassembly.test) | Baseline | Regression | 0 | 1 | 0 | Native reassembly handles conflicting inputs and fixed deadlines. |
 | [LowpanNativeReceiveRestart.test](protocol/6lowpan/LowpanNativeReceiveRestart.test) | Baseline | Regression | 0 | 1 | 0 | Old partial datagrams and expiry timers do not survive restart. |
 | [LowpanNativeTagGuards.test](protocol/6lowpan/LowpanNativeTagGuards.test) | Baseline | Regression | 0 | 1 | 0 | Sender tag guards survive restart and reopen exactly on time. |
+| [LowpanNdOptionInput.test](protocol/6lowpan/LowpanNdOptionInput.test) | gpt-6.2-sol | Supported | 9 | 0 | 0 | The base router silently ignores a Length 1 ARO and a Length 2 ARO with Status 1. |
 | [LowpanNdWireValidation.test](protocol/6lowpan/LowpanNdWireValidation.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The receiver discards the 31-octet Code 0 DAR, the one-octet DAC input and the Neighbor Solicitation containing a zero-length option. |
 | [LowpanNeighborRegistration.test](protocol/6lowpan/LowpanNeighborRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the one-slot native router fixture, the tested ownership conflicts and full-table request return statuses 1 and 2, respectively, to the EUI-64-derived IPv6 link-local and native destinations. A zero-lifetime request for the registered address receives a success reply and removes its binding. The other one-minute binding stops resolving at expiry. |
 | [LowpanPacedFragmentation.test](protocol/6lowpan/LowpanPacedFragmentation.test) | Baseline | Regression | 0 | 1 | 0 | Source pacing gates continuation and bounds recovery. |
 | [LowpanPagingDispatch.test](protocol/6lowpan/LowpanPagingDispatch.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The tested Page 1 LOWPAN_IPHC vectors deliver the expected IPv6 bytes. For the tested unknown ESC extension type, a mesh relay forwards the extension bytes and the final recipient drops the packet. |
 | [LowpanPinnedSourceValidity.test](protocol/6lowpan/LowpanPinnedSourceValidity.test) | Baseline | Regression | 0 | 1 | 0 | Pinned IPv6 and native addressing cannot bypass registration. |
+| [LowpanRecoveryExchange.test](protocol/6lowpan/LowpanRecoveryExchange.test) | gpt-6.2-sol | Supported | 8 | 0 | 0 | In the two-hop recovery fixture the relay forwards sequence zero first, swaps the datagram tag and uses its outgoing tag consistently. The gap permits the preceding fragment to reach the second-hop receiver. |
 | [LowpanRegistrarValidity.test](protocol/6lowpan/LowpanRegistrarValidity.test) | Baseline | Regression | 0 | 1 | 0 | Local target validity and maximum lifetime constrain registrar replies. |
 | [LowpanRegistrationAuthority.test](protocol/6lowpan/LowpanRegistrationAuthority.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Routed ownership state produces bounded replies including a probe at the inferred one-minute lifetime boundary. |
+| [LowpanRegistrationExchange.test](protocol/6lowpan/LowpanRegistrationExchange.test) | gpt-6.2-sol | Supported | 8 | 0 | 0 | On each monitored registration link the host sends an all-routers RS with its link-local source and sends unicast registration NS messages with specified sources. Each carries the native SLLAO. |
 | [LowpanRouterDiscovery.test](protocol/6lowpan/LowpanRouterDiscovery.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the exercised native Router Solicitations, the router unicasts Router Advertisements to the solicitor with a native destination matching the address in the solicitation’s source link-layer address option, includes its own source link-layer address option, and clears the on-link bit in all three Prefix Information Options. |
 | [LowpanSelectiveRecovery.test](protocol/6lowpan/LowpanSelectiveRecovery.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In three eight-link runs without injected loss, the source receives an RFRAG-ACK with the matching tag and the requested fragment bit set for each X-marked source fragment. |
 | [LowpanSelectiveRecoveryLifecycle.test](protocol/6lowpan/LowpanSelectiveRecoveryLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Source or relay restart interrupts recovery while retaining bounded history. |
 | [LowpanSelectiveRecoveryNoUdp.test](protocol/6lowpan/LowpanSelectiveRecoveryNoUdp.test) | Baseline | Regression | 0 | 1 | 0 | Raw IPv6 recovery separates loss, invalid transit and tag reuse. |
 | [LowpanStatefulContexts.test](protocol/6lowpan/LowpanStatefulContexts.test) | Baseline | Regression | 0 | 1 | 0 | Context snapshots survive expiry but replacement invalidates pending reception. |
+| [LowpanTransitFragments.test](protocol/6lowpan/LowpanTransitFragments.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The mesh-under source submits a Mesh header, BC0 header and then FRAG1 or FRAGN on every fragment of this broadcast. |
 
 ### `tests/protocol/coap`
 
@@ -597,9 +609,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [CoapTestPeer.cc](protocol/coap/CoapTestPeer.cc) | Baseline | Regression | 0 | 1 | 0 | The peer records received application bytes separately from outbound send signals. |
 | [CoapTestPeer.h](protocol/coap/CoapTestPeer.h) | Baseline | Regression | 0 | 1 | 0 | Fixtures can compare source, port, time and raw body or schedule malformed traffic. |
 | [Lwm2mPeers.test](protocol/coap/Lwm2mPeers.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | A scripted device registers and receives two reverse Reads over UDP. |
+| [Rfc6690ObservableLinks.test](protocol/coap/Rfc6690ObservableLinks.test) | gpt-6.2-sol | Supported | 7 | 0 | 0 | The discovery GET returns the two configured links as CoRE Link Format. |
 | [Rfc6690ResourceDiscovery.test](protocol/coap/Rfc6690ResourceDiscovery.test) | Baseline | Regression | 0 | 1 | 0 | The discovery listing and selected resource filters return the expected links and errors. |
 | [Rfc7252ConfirmableRetry.test](protocol/coap/Rfc7252ConfirmableRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested IPv4 confirmable requests, the client retains the Message ID on retries and doubles the retransmission interval under sustained loss. |
-| [Rfc7252CongestionAdmission.test](protocol/coap/Rfc7252CongestionAdmission.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | One blocked peer allows another to complete and an empty ACK releases a pending request. |
+| [Rfc7252CongestionAdmission.test](protocol/coap/Rfc7252CongestionAdmission.test) | gpt-6.2-sol | Mixed | 1 | 2 | 0 | With NSTART one the client waits for the Empty ACK of q1 before sending q2 to the same endpoint. |
 | [Rfc7252DuplicateSuppression.test](protocol/coap/Rfc7252DuplicateSuppression.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the scripted Confirmable GET and POST duplicate exchanges, consecutive acknowledgements carry identical CoAP bytes and the duplicate does not add a resource effect. |
 | [Rfc7252MalformedDatagrams.test](protocol/coap/Rfc7252MalformedDatagrams.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The peer receives no datagram in the 100 ms window after sending the version-2 CON. The first datagram received at the peer within 200 ms after each of five selected malformed version-1 CONs has RST type, code 0.00 and the request Message ID. The first datagram received at the peer within 200 ms after the CON GET with unrecognized critical option 99 is a 4.02 ACK with the same Message ID and token. |
 | [Rfc7252MessageEncoding.test](protocol/coap/Rfc7252MessageEncoding.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The synthetic POST uses the extended CoAP option delta and length encodings and a payload marker. The empty NON POST preserves URI component boundaries and omits the marker. |
@@ -618,7 +631,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc7959Block1Upload.test](protocol/coap/Rfc7959Block1Upload.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | In the 160-byte firmware PUT case, the first observed reply is a provisional Block1 response, a GET started after that reply reads the old firmware, and a GET started after both requests complete reads the full update. |
 | [Rfc7959Block2Download.test](protocol/coap/Rfc7959Block2Download.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | In the configured 64-byte Block2 GET for /large, three matched 2.05 Content responses carry 64, 64 and 32 bytes, with M set on the first two and clear on the last. The client exposes one completed 160-byte body at the checkpoint. |
 | [Rfc7959BlockErrorsAndGc.test](protocol/coap/Rfc7959BlockErrorsAndGc.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | For the configured 128-byte limit, two sequential Block1 PUTs without request Size1 exercise the permitted 4.13 rejection of an oversized transfer and the recommended response Size1 giving the maximum acceptable size. |
-| [Rfc7959BlockNegotiation.test](protocol/coap/Rfc7959BlockNegotiation.test) | Baseline | Regression | 0 | 1 | 0 | Changing from 64 to 32 bytes preserves offsets on both PUT and GET. |
+| [Rfc7959BlockNegotiation.test](protocol/coap/Rfc7959BlockNegotiation.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | After a 64-byte first PUT block the client switches to 32 bytes and sends block number two. |
 | [Rfc7959ObserveBlock2.test](protocol/coap/Rfc7959ObserveBlock2.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured 64-byte Block2 observation, the client delivers the initial patterned 150-byte representation and omits the Observe option on its two Block2 continuation requests. |
 | [Rfc7959ObserveVersionChange.test](protocol/coap/Rfc7959ObserveVersionChange.test) | Baseline | Regression | 0 | 1 | 0 | New versions replace delayed or inconsistent partial representations. |
 | [Rfc9175RequestTag.test](protocol/coap/Rfc9175RequestTag.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For two interleaved tagged Block1 PUTs to the same resource from one endpoint, the server stores both bodies separately and omits Request-Tag from the checked responses. |
@@ -641,9 +654,9 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [CoapDtlsTestApp.ned](protocol/coapdtls/CoapDtlsTestApp.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | CoapDtlsTestApp declares a peer referencing the sibling DTLS submodule and external socket gates connected to DTLS. |
 | [CoapDtlsTestPeer.cc](protocol/coapdtls/CoapDtlsTestPeer.cc) | Baseline | Regression | 0 | 1 | 0 | The peer separates delivered application bytes by association and records establishment, closure and errors. |
 | [CoapDtlsTestPeer.h](protocol/coapdtls/CoapDtlsTestPeer.h) | Baseline | Regression | 0 | 1 | 0 | The peer exposes established-session data and callback histories to the fixtures. |
-| [Rfc7252DtlsHandshakeAndExchange.test](protocol/coapdtls/Rfc7252DtlsHandshakeAndExchange.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The initial ClientHello omits the cookie extension and the second ClientHello echoes the nonempty server cookie with the legacy cookie field empty. The first CoAP GET follows the delayed handshake. |
+| [Rfc7252DtlsHandshakeAndExchange.test](protocol/coapdtls/Rfc7252DtlsHandshakeAndExchange.test) | gpt-6.2-sol | Mixed | 3 | 1 | 0 | The initial ClientHello omits the cookie extension and the second ClientHello echoes the nonempty server cookie with the legacy cookie field empty. The first CoAP GET follows the delayed handshake. |
 | [Rfc7252DtlsIpv6Certificate.test](protocol/coapdtls/Rfc7252DtlsIpv6Certificate.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The configured IPv6 peers complete the selected GET and PUT. |
-| [Rfc7252DtlsReliabilityAndRekey.test](protocol/coapdtls/Rfc7252DtlsReliabilityAndRekey.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The same confirmable PUT is retried at twice the preceding interval after the two scripted losses. |
+| [Rfc7252DtlsReliabilityAndRekey.test](protocol/coapdtls/Rfc7252DtlsReliabilityAndRekey.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | The same confirmable PUT is retried at twice the preceding interval after the two scripted losses. |
 | [Rfc7252DtlsSessionIsolation.test](protocol/coapdtls/Rfc7252DtlsSessionIsolation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this two-session exchange, no delayed response to the first GET is delivered to the peer before it reuses Message ID 42 on the second session, which returns content with the second request token. |
 | [Rfc7641DtlsObserve.test](protocol/coapdtls/Rfc7641DtlsObserve.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Closing an association removes the client and server observation state. |
 | [Rfc7959DtlsBlockwise.test](protocol/coapdtls/Rfc7959DtlsBlockwise.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | Two overlapping Block1 PUTs to the same resource on one DTLS association use stable, distinct Request-Tags and produce separate, unmixed bodies. |
@@ -1034,15 +1047,15 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [Ieee802154Admission.test](protocol/ieee802154/Ieee802154Admission.test) | Baseline | Regression | 0 | 1 | 0 | Nine address layouts accept the maximum payload and reject one byte more without consuming a sequence number. |
+| [Ieee802154Admission.test](protocol/ieee802154/Ieee802154Admission.test) | gpt-6.2-sol | Mixed | 3 | 1 | 0 | Nine legacy O-QPSK addressing layouts reject a 128-octet MPDU with FRAME_TOO_LONG and transmit the 127-octet counterpart. |
 | [Ieee802154Association.test](protocol/ieee802154/Ieee802154Association.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the selected successful joins, the device stores 0x0042 when allocated a short address or 0xFFFE when no short address is allocated, and the submitted DATA is delivered with the corresponding source address. In the selected device- and coordinator-initiated leaves, the device restores the five PAN-related PIB attributes to their defaults. |
 | [Ieee802154BeaconClock.test](protocol/ieee802154/Ieee802154BeaconClock.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested on-demand 2.4 GHz O-QPSK beacons, a receiver reporting macSyncSymbolOffset = 10 timestamps its beacon notice in local-clock symbol periods at reception start. The sender reports the boundary ten symbols after transmission start as macBeaconTxTime for each tested request. |
-| [Ieee802154BeaconReconfiguration.test](protocol/ieee802154/Ieee802154BeaconReconfiguration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In scenario 49, the tracked child starts its periodic beacon at the scheduled target despite receiving a data frame requesting an ACK 292 µs before that target. |
+| [Ieee802154BeaconReconfiguration.test](protocol/ieee802154/Ieee802154BeaconReconfiguration.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | In scenario 49, the tracked child starts its periodic beacon at the scheduled target despite receiving a data frame requesting an ACK 292 µs before that target. |
 | [Ieee802154BeaconSchedule.test](protocol/ieee802154/Ieee802154BeaconSchedule.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The first two periodic beacon starts are separated by 960 × 2^BO local-clock symbols in the tested uninterrupted schedules with BO 0, 3 and 14. The BO 3/SO 15 case reports no outgoing CAP transition between the two beacons. |
 | [Ieee802154BeaconSynchronization.test](protocol/ieee802154/Ieee802154BeaconSynchronization.test) | Baseline | Regression | 0 | 1 | 0 | Tracking distinguishes acquisition, a missed beacon, persistent loss and cancellation. |
 | [Ieee802154Broadcast.test](protocol/ieee802154/Ieee802154Broadcast.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | When an on-demand beacon releases queued broadcast data in this fixture, the coordinator advertises it with Frame Pending set and sends broadcast Data frames with the acknowledgment request bit clear. |
 | [Ieee802154Contention.test](protocol/ieee802154/Ieee802154Contention.test) | Baseline | Regression | 0 | 1 | 0 | Each of two or five contenders gets one permitted terminal result within the observation window. |
-| [Ieee802154DataAck.test](protocol/ieee802154/Ieee802154DataAck.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the direct acknowledged DATA request with macMaxFrameRetries set to two, the matched DATA retries retain DSN 7. The request succeeds with an unmodified matching ACK after the first or second attempt, and reports NO_ACK after retry exhaustion when every ACK is dropped or carries a wrong DSN. |
+| [Ieee802154DataAck.test](protocol/ieee802154/Ieee802154DataAck.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | For the direct acknowledged DATA request with macMaxFrameRetries set to two, the matched DATA retries retain DSN 7. The request succeeds with an unmodified matching ACK after the first or second attempt, and reports NO_ACK after retry exhaustion when every ACK is dropped or carries a wrong DSN. |
 | [Ieee802154EnhancedAck.test](protocol/ieee802154/Ieee802154EnhancedAck.test) | Baseline | Regression | 0 | 1 | 0 | Version 2 ACK matching and interruption determine retry counts and returned content. |
 | [Ieee802154EnhancedAckTiming.test](protocol/ieee802154/Ieee802154EnhancedAckTiming.test) | Baseline | Regression | 0 | 1 | 0 | The sender accepts the modeled ACK start boundaries and rejects arrivals a tick outside them. |
 | [Ieee802154EnhancedBeacon.test](protocol/ieee802154/Ieee802154EnhancedBeacon.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The response observed in the tested enhanced active scan is a version-2 Beacon addressed to the extended-address requester, with Destination PAN ID 0x1234 and no Source PAN ID. The tested on-demand Enhanced Beacons set the IE Present flag and follow the requested sequence suppression setting. |
@@ -1051,17 +1064,17 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154EnhancedSuperframe.test](protocol/ieee802154/Ieee802154EnhancedSuperframe.test) | Baseline | Regression | 0 | 1 | 0 | Periodic operation supports a contention transfer and subsequent guaranteed transfers in both directions. |
 | [Ieee802154GtsAllocation.test](protocol/ieee802154/Ieee802154GtsAllocation.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The device confirms NO_DATA at the four-beacon-interval deadline when its allocation descriptor is withheld after the request acknowledgment. |
 | [Ieee802154GtsData.test](protocol/ieee802154/Ieee802154GtsData.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested device transmit GTS, the enhanced acknowledged exchange is sent in the current grant at the tested fit boundary and one simulation tick earlier, and is deferred one tick past the boundary. In the tested direct GTS exchanges with ACK reception suppressed, retries keep the original DATA sequence number. |
-| [Ieee802154GtsDeallocation.test](protocol/ieee802154/Ieee802154GtsDeallocation.test) | Baseline | Regression | 0 | 1 | 0 | A reused short identity is initially refused and later allocatable, and relocated DATA keeps its sequence. |
+| [Ieee802154GtsDeallocation.test](protocol/ieee802154/Ieee802154GtsDeallocation.test) | gpt-6.2-sol | Mixed | 3 | 1 | 0 | After two devices associate and begin tracking, the PAN coordinator allocates their three two-slot GTSs and advertises contiguous grants at the end of the superframe. |
 | [Ieee802154GtsExpiry.test](protocol/ieee802154/Ieee802154GtsExpiry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the idle device-transmit GTS cases at beacon orders 0, 8 and 9, the coordinator reports removal at the end of the final GTS opportunity in the respective 512-, 2- and 2-superframe inactivity intervals. |
-| [Ieee802154Indirect.test](protocol/ieee802154/Ieee802154Indirect.test) | Baseline | Regression | 0 | 1 | 0 | Queue expiry, overflow, purge and lost ACKs produce different per-handle results. |
+| [Ieee802154Indirect.test](protocol/ieee802154/Ieee802154Indirect.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | After an indirect DATA acknowledgment is lost the coordinator waits for another Data Request from the same device before sending that DATA again with DSN 7. |
 | [Ieee802154InterframeSpacing.test](protocol/ieee802154/Ieee802154InterframeSpacing.test) | Baseline | Regression | 0 | 1 | 0 | The 18-to-19-byte transition changes the required spacing between consecutive deliveries. |
 | [Ieee802154Lifecycle.test](protocol/ieee802154/Ieee802154Lifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Cancellation, reset, stop or crash retire the first request before a successful replacement. |
 | [Ieee802154Orphan.test](protocol/ieee802154/Ieee802154Orphan.test) | Baseline | Regression | 0 | 1 | 0 | A recovered device adopts the replacement PAN and channel and exchanges DATA. |
 | [Ieee802154PanConflict.test](protocol/ieee802154/Ieee802154PanConflict.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After association, the foreign same-PAN coordinator beacon triggers one conflict command requesting acknowledgment and one conflict indication per role in the baseline. With matching ACK delivery suppressed, the device sends two retries with the original DSN and issues no conflict indication. |
 | [Ieee802154PhyLifecycle.test](protocol/ieee802154/Ieee802154PhyLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Stopping the PHY interrupts active work while preserving ownership on refused calls and allowing a replacement. |
-| [Ieee802154PhyPib.test](protocol/ieee802154/Ieee802154PhyPib.test) | Baseline | Regression | 0 | 1 | 0 | Configured CCA duration affects actual DATA start after a zero-slot draw. |
+| [Ieee802154PhyPib.test](protocol/ieee802154/Ieee802154PhyPib.test) | gpt-6.2-sol | Mixed | 6 | 1 | 0 | MLME-SET rejects writes to macExtendedAddress and phyMaxTxPower with READ_ONLY and preserves the values. |
 | [Ieee802154Reassociation.test](protocol/ieee802154/Ieee802154Reassociation.test) | Baseline | Regression | 0 | 1 | 0 | A second join retains its replacement address despite stale response input. |
-| [Ieee802154ReceiveSecurity.test](protocol/ieee802154/Ieee802154ReceiveSecurity.test) | Baseline | Regression | 0 | 1 | 0 | Malformed, foreign, protected and promiscuous variants produce different ACK and upper-layer outcomes. |
+| [Ieee802154ReceiveSecurity.test](protocol/ieee802154/Ieee802154ReceiveSecurity.test) | gpt-6.2-sol | Mixed | 10 | 1 | 0 | The MAC rejects frame type 4 and DATA version 3 while delivering and acknowledging the unmodified local DATA control. |
 | [Ieee802154ReceiverEnable.test](protocol/ieee802154/Ieee802154ReceiverEnable.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the selected non-superframe cases, a finite absolute RX enable permits probe delivery, a start just beyond half the timestamp counter period without deferral returns PAST_TIME, and requesting ranging from the non-ranging fixture returns RANGING_NOT_SUPPORTED. |
 | [Ieee802154SequenceWrap.test](protocol/ieee802154/Ieee802154SequenceWrap.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | One sender uses a device-wide DSN that wraps across two alternating unicast destinations. In the first-ACK-loss case, the repeated MSDU indication retains DSN 255. |
 | [Ieee802154SlottedAccess.test](protocol/ieee802154/Ieee802154SlottedAccess.test) | Baseline | Regression | 0 | 1 | 0 | Two or five synchronized children settle their requests and transmit on the configured grid. |
@@ -1089,6 +1102,11 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [Mqtt311Admission.test](protocol/mqtt/Mqtt311Admission.test) | gpt-6.2-sol | Supported | 11 | 0 | 0 | For one alphanumeric ClientId at each length 1 through 23, the broker starts the TCP response with a successful CONNACK. |
+| [Mqtt311ClientStream.test](protocol/mqtt/Mqtt311ClientStream.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The client opens a single TCP connection and sends CONNECT first, setting CleanSession for a configured empty ClientId. |
+| [Mqtt311Delivery.test](protocol/mqtt/Mqtt311Delivery.test) | gpt-6.2-sol | Supported | 12 | 0 | 0 | For SUBSCRIBE 41 with a/#, a/+ and b, the broker returns one SUBACK with identifier 41 and the ordered grants 1, 2 and 0, and applies all three filters. |
+| [Mqtt311FirstPing.test](protocol/mqtt/Mqtt311FirstPing.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The first idle PINGREQ must be sent within the one-second Keep Alive interval measured from CONNECT, including the time spent waiting for CONNACK. |
+| [Mqtt311SessionState.test](protocol/mqtt/Mqtt311SessionState.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The broker keeps a persistent subscription active and resumes it by ClientId after a disconnect and a change of host. |
 | [Mqtt5Stream.test](protocol/mqtt/Mqtt5Stream.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The broker returns mixed per-filter results in request order for three level 5 packets in one scripted send. |
 | [MqttAuthentication.test](protocol/mqtt/MqttAuthentication.test) | Baseline | Regression | 0 | 1 | 0 | A present empty password admits alice while the wrong password is refused. |
 | [MqttBoundaryCases.test](protocol/mqtt/MqttBoundaryCases.test) | Baseline | Regression | 0 | 1 | 0 | The broker distinguishes admission failures, wildcard matches and overlapping filters. |
@@ -1268,7 +1286,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [BleChannelMap.test](unit/BleChannelMap.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The LE channel centers match the physical index table and CSA #1 retains the unmapped sequence across a change of map. |
-| [BlePacket.test](unit/BlePacket.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | All 40 channel indices map to the expected integer MHz centers. |
+| [BlePacket.test](unit/BlePacket.test) | gpt-6.1-terra | Mixed | 2 | 3 | 0 | An LE 1M advertising packet has a one-octet preamble followed by the advertising Access Address and the supplied PDU fields. |
 | [Dtls12CidSerializer_1.test](unit/Dtls12CidSerializer_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested CID sizes, serialization places the 48-bit sequence number before the CID and the CID before the length; parsing recovers the sequence number, CID size and length. |
 | [Dtls12HandshakeSerializer_1.test](unit/Dtls12HandshakeSerializer_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In PSK ClientKeyExchange, an empty identity vector is encoded as 00 00. The body 00 01 is truncated because its length declares one identity byte. |
 | [Dtls12RecordSerializer_1.test](unit/Dtls12RecordSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy record and nonce encodings preserve wide fields. |
@@ -1303,6 +1321,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LoRaWan.test](unit/LoRaWan.test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Selected DR5 symbol steps and DR5/DR0 downlink durations match the explicit-header LoRa calculation. |
 | [LoRaWanFrameOptions.test](unit/LoRaWanFrameOptions.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | FOptsLen counts the options before application port 223, through the fifteen-octet limit. |
 | [LowpanDatagramTags.test](unit/LowpanDatagramTags.test) | Baseline | Regression | 0 | 1 | 0 | The tag allocator blocks reuse until the guard expires even across wrap. |
+| [LowpanDispatchAndIid.test](unit/LowpanDispatchAndIid.test) | gpt-6.1-terra | Supported | 4 | 0 | 0 | The prefix parser preserves page one across a second dispatch, restores page zero on F0, starts a new packet on zero and distinguishes IPHC 7F from ESC 40. |
 | [LowpanExtensionNhcWire.test](unit/LowpanExtensionNhcWire.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | With assertions enabled, selected extension NHC encodings preserve their EID and body bytes, and the tested length boundary accepts 255 and rejects 256 body octets. |
 | [LowpanFragmentation.test](unit/LowpanFragmentation.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested sizes and modeled budgets, fragment plans cover the original datagram contiguously, align nonfinal ends, and fit the calculated wire budget. |
 | [LowpanIphc.test](unit/LowpanIphc.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The selected stateless IPHC encodings recover traffic class, flow label and link-local addresses. |
@@ -1322,6 +1341,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanUdpNhc.test](unit/LowpanUdpNhc.test) | gpt-6.1-terra | Mixed | 1 | 1 | 0 | Each UDP NHC port mode carries the expected inline port bits and checksum octets while omitting the UDP length. |
 | [LowpanUncompressedDispatch.test](unit/LowpanUncompressedDispatch.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The uncompressed IPv6 dispatch is the single octet 0x41. |
 | [MiotPcapReader.test](unit/MiotPcapReader.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | MIoT returns only captured bytes and marks truncated chunks incomplete. |
+| [Mqtt311Fields.test](unit/Mqtt311Fields.test) | gpt-6.1-terra | Supported | 10 | 0 | 0 | The level 4 encoder uses fixed flags 0010 on PUBREL, SUBSCRIBE and UNSUBSCRIBE, and 0000 on CONNECT, SUBACK and DISCONNECT. |
 | [Mqtt311TopicBytes.test](unit/Mqtt311TopicBytes.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | A QoS 0 PUBLISH retains the UTF-8 bytes for U+FEFF in its leading length-prefixed Topic Name. |
 | [Mqtt5RemainingLength.test](unit/Mqtt5RemainingLength.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The MQTT 5 codec emits the shortest Remaining Length encoding on either side of 128 and 16384. |
 | [Rfc6282MulticastHeader.test](unit/Rfc6282MulticastHeader.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | Stateless eight-bit multicast IPHC expands to ff02::00XX. |
@@ -1337,3 +1357,9 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check_captures.py](validation/ieee802154/check_captures.py) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For a selected --ack-fcs capture, the helper checks for one complete record containing the immediate ACK and two-octet FCS of the IEEE example. |
 | [check_managed_example.py](validation/ieee802154/check_managed_example.py) | Baseline | Regression | 0 | 1 | 0 | Exactly one typed and one serialized run report the selected managed exchange totals. |
 | [check_slotted_capture.py](validation/ieee802154/check_slotted_capture.py) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the supplied capture, the expected number of DATA records and every ACK record carry the same data sequence number (DSN). |
+
+### `tests/validation/lorawan`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [check_uplinks.py](validation/lorawan/check_uplinks.py) | gpt-6.2-sol | Supported | 3 | 0 | 0 | Three new uplinks span the 16-bit boundary without resetting the server counter. |

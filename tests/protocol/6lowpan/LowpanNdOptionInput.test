@@ -1,0 +1,401 @@
+%description:
+Exercise a single native ND endpoint with checksum-correct literal inputs.
+Cases 0 and 1 address base and updated registration, 2 host configuration,
+3 a multihop distributor and 4 the origin of context advertisements,
+and 5 duplicate address recovery with two routers.
+
+%extraargs: -r 0..5
+
+%file: OptionInput.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/MemoryOutputStream.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
+#include "miot/linklayer/lowpan/LowpanLayer.h"
+
+namespace LowpanNdOptionInput {
+using namespace inet;
+using namespace inet::lowpan;
+using Bytes = std::vector<uint8_t>;
+
+class OptionInput : public cSimpleModule, public cListener
+{
+    NetworkInterface *nic = nullptr;
+    LowpanLayer *layer = nullptr;
+    LowpanNativeLinkDomain *domain = nullptr;
+    int scenario = 0, step = -1, confirmations = 0, updates = 0;
+    const Ipv6Address local{"fe80::211:2233:4455:6601"}, peer{"fe80::211:2233:4455:6602"};
+    const Ipv6Address a{"2001:db8:20::a"}, b{"2001:db8:20::b"};
+    std::vector<Bytes> injected, received;
+    std::vector<int> replies;
+    std::vector<uint32_t> versions;
+    const Ipv6Address other{"fe80::211:2233:4455:6603"};
+    const Ipv6Address global{"2001:db8:3:0:211:2233:4455:6601"};
+    int registrations = 0;
+
+    void sendNd(const Ipv6Address& src, const Ipv6Address& dst, Bytes message, bool alternate = false) {
+        MemoryOutputStream addresses;
+        addresses.writeIpv6Address(src);
+        addresses.writeIpv6Address(dst);
+        auto pair = addresses.getData();
+        unsigned sum = 58 + message.size();
+        for (auto bytes : {pair, message})
+            for (size_t i = 0; i < bytes.size(); i += 2)
+                sum += 256 * bytes.at(i) + bytes.at(i + 1);
+        while (sum >> 16)
+            sum = (sum & 65535) + (sum >> 16);
+        message[2] = ~sum >> 8;
+        message[3] = ~sum;
+        Bytes ip{0x60,0,0,0,0,uint8_t(message.size()),58,255};
+        ip.insert(ip.end(), pair.begin(), pair.end());
+        ip.insert(ip.end(), message.begin(), message.end());
+        injected.push_back(ip);
+        if (ip.size() > 103) {
+            Bytes first{0xc0,uint8_t(ip.size()),0,uint8_t(step),0x41};
+            first.insert(first.end(), ip.begin(), ip.begin() + 88);
+            Bytes tail{0xe0,uint8_t(ip.size()),0,uint8_t(step),11};
+            tail.insert(tail.end(), ip.begin() + 88, ip.end());
+            inject(first, dst, alternate);
+            inject(tail, dst, alternate);
+        }
+        else {
+            ip.insert(ip.begin(), 0x41);
+            inject(ip, dst, alternate);
+        }
+    }
+
+    void inject(const Bytes& ip, const Ipv6Address& dst, bool alternate) {
+        ASSERT(ip.size() <= 104);
+        auto packet = new Packet("nd-input", makeShared<BytesChunk>(ip));
+        auto ind = packet->addTag<LowpanAddressInd>();
+        ind->setSrcAddress(LowpanAddress(alternate ? "0011223344556603" : "0011223344556602"));
+        ind->setDestAddress(LowpanAddress(dst.isMulticast() ? "ffff" : "0011223344556601"));
+        ind->setSrcPanId(4660);
+        ind->setDestPanId(4660);
+        sendDirect(packet, layer->gate("lowerLayerIn")->getPathStartGate());
+    }
+
+    void sllao(Bytes& bytes, bool alternate = false) {
+        bytes.insert(bytes.end(), {1,2,0,0x11,0x22,0x33,0x44,0x55,0x66,uint8_t(alternate ? 3 : 2),0,0,0,0,0,0});
+    }
+    void solicit(bool alternate) {
+        Bytes rs{133,0,0,0,0,0,0,0};
+        sllao(rs, alternate);
+        sendNd(peer, Ipv6Address::ALL_ROUTERS_2, rs, alternate);
+    }
+    void registerAddress(Ipv6Address address, bool includeSource = true, int status = 0, int length = 2, bool remove = false) {
+        MemoryOutputStream target;
+        target.writeIpv6Address(scenario == 1 ? address : local);
+        Bytes ns{135,0,0,0,0,0,0,0};
+        auto bytes = target.getData();
+        ns.insert(ns.end(), bytes.begin(), bytes.end());
+        if (includeSource)
+            sllao(ns);
+        ns.insert(ns.end(), {33,uint8_t(length),uint8_t(status),0,uint8_t(scenario ? 3 : 0),
+            uint8_t(scenario ? remove ? 241 : 240 : 0),0,uint8_t(remove ? 0 : 1),0,0x11,0x22,0x33,0x44,0x55,0x66,2});
+        if (length == 1)
+            ns.resize(ns.size() - 8);
+        sendNd(scenario ? peer : address, local, ns);
+    }
+    void advertise(bool abro, int minutes, int prefix = 0, int length = 64, bool onLink = false, bool alternate = false) {
+        Bytes ra{134,0,0,0,64,0,0,120,0,0,0,0,0,0,0,0};
+        sllao(ra, alternate);
+        if (prefix) {
+            ra.insert(ra.end(), {3,4,uint8_t(length),uint8_t(onLink ? 0xc0 : 0x40),0,0,0,120,0,0,0,100,0,0,0,0,
+                0x20,1,0x0d,0xb8,0,uint8_t(prefix),0,0,0,0,0,0,0,0,0,0});
+        }
+        else {
+            ra.insert(ra.end(), {34,2,64,0x15,0,0,0,uint8_t(minutes),0x20,1,0x0d,0xb8,0,5,0,0});
+            if (abro)
+                ra.insert(ra.end(), {35,3,0,1,0,0,0,2,0x20,1,0x0d,0xb8,0,0,0,0,0,0,0,0,0,0,0,10});
+        }
+        sendNd(alternate ? other : peer, local, ra, alternate);
+    }
+
+    void registrationReply(bool alternate, bool globalSource, bool duplicate) {
+        Ipv6Address router = alternate ? other : peer;
+        Bytes na{136,0,0,0,0xe0,0,0,0};
+        MemoryOutputStream target;
+        target.writeIpv6Address(router);
+        auto bytes = target.getData();
+        na.insert(na.end(), bytes.begin(), bytes.end());
+        na.insert(na.end(), {33,2,uint8_t(duplicate),0,0,0,0,1,0,0x11,0x22,0x33,0x44,0x55,0x66,1});
+        sendNd(router, globalSource && !duplicate ? global : local, na, alternate);
+    }
+
+    void checkRegistration(const Bytes& ip) {
+        // Each reply follows an observed solicitation. After the Duplicate
+        // response only the first router should get a zero-lifetime ARO.
+        const int steps[] = {0, 1, 3, 4, 5};
+        ASSERT(registrations < 5 && step == steps[registrations]);
+        const auto& router = step == 3 || step == 4 ? other : peer;
+        MemoryOutputStream addresses;
+        addresses.writeIpv6Address(step == 0 || step == 3 ? local : global);
+        addresses.writeIpv6Address(router);
+        auto pair = addresses.getData();
+        ASSERT(ip.size() == 96 && ip[6] == 58 && ip[7] == 255);
+        ASSERT(std::equal(pair.begin(), pair.end(), ip.begin() + 8));
+        ASSERT(std::equal(pair.begin() + 16, pair.end(), ip.begin() + 48));
+        Bytes options;
+        options.insert(options.end(), {1,2,0,0x11,0x22,0x33,0x44,0x55,0x66,1,0,0,0,0,0,0});
+        options.insert(options.end(), {33,2,0,0,0,0,0,uint8_t(step == 5 ? 0 : 1),0,0x11,0x22,0x33,0x44,0x55,0x66,1});
+        ASSERT(std::equal(options.begin(), options.end(), ip.begin() + 64));
+        registrations++;
+    }
+
+    bool bound(const Ipv6Address& address) {
+        auto result = domain->resolveNeighbor(nic->getId(), address);
+        if (result)
+            ASSERT(*result == LowpanAddress("0011223344556602"));
+        return result;
+    }
+
+    bool validContext() {
+        auto c = layer->getCompressionContext(5);
+        if (!c || c->validUntil <= simTime())
+            return false;
+        ASSERT(c->prefix == Ipv6Address("2001:db8:5::") && c->prefixLength == 64);
+        return true;
+    }
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage != INITSTAGE_LAST)
+            return;
+        scenario = par("scenario");
+        nic = check_and_cast<NetworkInterface *>(getModuleByPath("^.node[0].wlan[0]"));
+        layer = check_and_cast<LowpanLayer *>(nic->getSubmodule("lowpan"));
+        domain = check_and_cast<LowpanNativeLinkDomain *>(getModuleByPath("^.domain"));
+        layer->subscribe("datagramAccepted", this);
+        layer->subscribe("datagramCompleted", this);
+        auto info = nic->getProtocolDataForUpdate<Ipv6InterfaceData>();
+        ASSERT(info->getLinkLocalAddress() == local && !bound(peer));
+        if (scenario != 2 && scenario != 5) {
+            info->setAdvSendAdvertisements(true);
+            info->setAdvDefaultLifetime(SimTime(120));
+            while (info->getNumAdvPrefixes())
+                info->removeAdvPrefix(0);
+        }
+        scheduleAt(SimTime(.2), new cMessage("next"));
+    }
+
+    void handleMessage(cMessage *message) override {
+        if (message->getKind() == 1) {
+            delete message;
+            ASSERT(!validContext());
+            updates++;
+            return;
+        }
+        delete message;
+        step++;
+        auto data = nic->getProtocolData<Ipv6InterfaceData>();
+        if (scenario == 0) {
+            if (step <= 3)
+                ASSERT(!bound(peer) && replies.empty());
+            if (step == 0) registerAddress(peer, true, 0, 1);
+            if (step == 1) registerAddress(peer, true, 1);
+            if (step == 2) registerAddress(peer, false);
+            if (step == 3) registerAddress(peer);
+            if (step == 4) {
+                ASSERT(bound(peer) && replies == std::vector<int>({3}));
+                solicit(true);
+            }
+        }
+        if (scenario == 1) {
+            if (step == 0) registerAddress(peer, false);
+            if (step == 1) {
+                ASSERT(!bound(peer) && replies.empty());
+                registerAddress(peer);
+            }
+            if (step == 2) {
+                ASSERT(bound(peer));
+                registerAddress(a);
+            }
+            if (step == 3) {
+                ASSERT(bound(a) && !bound(b));
+                registerAddress(b);
+            }
+            if (step == 4) {
+                ASSERT(bound(a) && bound(b));
+                registerAddress(a, true, 0, 2, true);
+            }
+        }
+        if (scenario == 2) {
+            if (step == 0) advertise(false, 0, 1, 64, true);
+            if (step == 1) advertise(false, 0, 2, 63);
+            if (step == 2) advertise(false, 0, 3);
+            if (step == 3) {
+                ASSERT(data->hasAddress(Ipv6Address("2001:db8:3:0:211:2233:4455:6601")));
+                advertise(false, 2);
+            }
+            if (step == 4) {
+                ASSERT(validContext());
+                advertise(false, 0);
+            }
+        }
+        if (scenario == 3) {
+            if (step == 0) advertise(false, 2);
+            if (step == 1) {
+                ASSERT(!validContext() && versions.empty());
+                advertise(true, 2);
+            }
+            if (step == 2)
+                ASSERT(validContext());
+        }
+        if (scenario == 4) {
+            if (step == 0) solicit(false);
+            if (step == 1) {
+                ASSERT(!versions.empty());
+                layer->setCompressionContext(5, Ipv6Address("2001:db8:5::"), 64, false, SIMTIME_MAX);
+                solicit(false);
+            }
+        }
+        if (scenario == 5) {
+            ASSERT(registrations == (step < 3 ? step : step - 1));
+            if (step == 0 || step == 3)
+                advertise(false, 0, 3, 64, false, step == 3);
+            else {
+                ASSERT(data->hasAddress(global));
+                registrationReply(step > 3, step == 2 || step == 5, step == 5);
+            }
+        }
+        if (step < (scenario == 5 ? 5 : 4))
+            scheduleAfter(SimTime(scenario == 4 ? 3.0 : .3), new cMessage("next"));
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, cObject *object, cObject *) override {
+        auto ip = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
+        if (id == registerSignal("datagramCompleted")) {
+            received.push_back(ip);
+            if (scenario == 2 && step == 4) {
+                // Check at the end of this simulation time, before any
+                // positive-delay timer can turn the context off.
+                Enter_Method_Silent();
+                auto verify = new cMessage("withdrawal", 1);
+                verify->setSchedulingPriority(100);
+                scheduleAt(simTime(), verify);
+            }
+            return;
+        }
+        if (scenario == 5 && ip.at(40) == 135)
+            checkRegistration(ip);
+        if (ip.at(40) == 136) {
+            // RFC 6775 section 6.5 distinguishes ignoring the ARO
+            // from ignoring the NS. Permit an ordinary unicast answer.
+            if (scenario == 0 && step == 2 && ip.size() == 64)
+                return;
+            ASSERT(ip.at(64) == 33 && ip.at(66) == 0);
+            replies.push_back(step);
+        }
+        if (ip.at(40) != 134)
+            return;
+        confirmations++;
+        if (scenario < 3)
+            return;
+        int64_t version = -1;
+        int flags = -1;
+        for (size_t n = 56; n < ip.size();) {
+            size_t length = 8 * ip.at(n+1);
+            ASSERT(length && n + length <= ip.size());
+            if (ip[n] == 35) {
+                ASSERT(version < 0 && length == 24);
+                version = int64_t(ip[n+4]) * 16777216 + ip[n+5] * 65536 + ip[n+2] * 256 + ip[n+3];
+            }
+            if (ip[n] == 34) {
+                ASSERT(flags < 0 && length == 16);
+                flags = ip[n+3];
+            }
+            n += length;
+        }
+        ASSERT(version >= 0);
+        if (scenario == 4) {
+            ASSERT(flags == (step < 1 ? 0x15 : 5));
+            if (!versions.empty())
+                ASSERT(version == versions.front() + int(step >= 1));
+        }
+        versions.push_back(version);
+    }
+
+    using cListener::finish;
+    void finish() override {
+        ASSERT(received == injected);
+        if (scenario == 0)
+            ASSERT(injected.size() == 5 && replies == std::vector<int>({3}) && bound(peer) && confirmations == 1);
+        if (scenario == 1)
+            ASSERT(injected.size() == 5 && replies == std::vector<int>({1,2,3,4}) && !bound(a) && bound(b) && bound(peer));
+        if (scenario == 2) {
+            auto data = nic->getProtocolData<Ipv6InterfaceData>();
+            ASSERT(injected.size() == 5 && updates == 1 && !validContext());
+            ASSERT(!data->hasAddress(Ipv6Address("2001:db8:1:0:211:2233:4455:6601")));
+            ASSERT(!data->hasAddress(Ipv6Address("2001:db8:2:0:211:2233:4455:6601")));
+        }
+        if (scenario == 3)
+            ASSERT(injected.size() == 2 && validContext());
+        if (scenario == 4)
+            ASSERT(injected.size() == 2 && versions.size() >= 2 && versions.back() == versions.front() + 1);
+        if (scenario == 5) {
+            auto data = nic->getProtocolData<Ipv6InterfaceData>();
+            ASSERT(injected.size() == 6 && registrations == 5);
+            ASSERT(!data->hasAddress(global) && data->hasAddress(local));
+        }
+        std::cout << "Native option input verified\n";
+    }
+};
+Define_Module(OptionInput);
+}
+
+%file: test.ned
+import inet.node.inet.StandardHost;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple OptionInput
+{
+    parameters:
+        int scenario;
+}
+network OptionNetwork
+{
+    submodules:
+        radioMedium: Ieee802154NarrowbandScalarRadioMedium;
+        domain: LowpanNativeLinkDomain;
+        node[3]: StandardHost;
+        check: OptionInput;
+}
+
+%inifile: omnetpp.ini
+[General]
+**.lowpan.headerCompression = "iphc"
+network = OptionNetwork
+sim-time-limit = 13s
+seed-set = 0
+*.check.scenario = ${case=0..5}
+*.node[0].forwarding = ${case} != 2 && ${case} != 5
+*.node[0].ipv6.neighbourDiscovery.nativeNdRole = ${case} == 4 ? "borderRouter" : (${case} == 2 || ${case} == 5 ? "host" : "router")
+*.node[0].ipv6.neighbourDiscovery.extendedRegistration = ${case} == 1
+*.node[0].ipv6.neighbourDiscovery.contextDistribution = ${case} >= 2
+*.node[0].ipv6.neighbourDiscovery.contextAuthorityAddress = "2001:db8::a"
+*.node[0].ipv6.neighbourDiscovery.contextInitialVersion = 65535
+*.node[0].wlan[0].lowpan.compressionContexts = xml(${case} == 4 ? "<contexts><context id='5' prefix='2001:db8:5::' prefixLength='64'/></contexts>" : "<contexts/>")
+**.ipv6.neighbourDiscovery.dupAddrDetectTransmits = 0
+**.ipv6.neighbourDiscovery.routerBootupTime = 10ms
+**.ipv6.neighbourDiscovery.hostBootupTime = 30ms
+**.ipv6.neighbourDiscovery.minIntervalBetweenRAs = 20s
+**.ipv6.neighbourDiscovery.maxIntervalBetweenRAs = 25s
+*.node[*].hasIpv4 = false
+*.node[*].hasIpv6 = true
+*.node[*].ipv6.typename = "LowpanIpv6NetworkLayer"
+*.node[*].numWlanInterfaces = 1
+*.node[*].wlan[0].typename = "Ieee802154NativeLowpanInterface"
+*.node[*].wlan[0].linkDomainModule = "^.^.domain"
+*.domain.panId = 4660
+*.domain.config = xml("<domain><peer interface='node[0].wlan[0]' native='0011223344556601'/><peer interface='node[1].wlan[0]' native='0011223344556602'/><peer interface='node[2].wlan[0]' native='0011223344556603'/></domain>")
+**.radio.antenna.mobilityModule = "^.^.^.mobility"
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+**.mobility.updateFromDisplayString = false
+
+%contains: stdout
+Native option input verified

@@ -1,0 +1,133 @@
+%description:
+Discover and filter observable resources, then register twice with the
+same endpoint and token. Withhold an ACK while the reading changes twice.
+Compare the complete sequence of UDP responses at the requesting peer.
+
+%includes:
+#include "miot/applications/coap/CoapServer.h"
+#include "CoapChecks.h"
+#include "CoapTestPeer.cc"
+#include "ProtocolTest.h"
+
+%global:
+using namespace inet;
+using namespace inet::coap;
+using namespace inet::protocoltest;
+
+static void get(CoapTestPeer& peer, uint16_t mid, uint8_t token, std::vector<RawCoapOption> options)
+{
+    RawCoapMessage msg;
+    msg.type = 0;
+    msg.code = 1;
+    msg.messageId = mid;
+    msg.token = {token};
+    msg.options = std::move(options);
+    peer.sendRawNow("hostB", 5683, encodeRawCoap(msg));
+}
+
+static RawCoapMessage response(CoapTestPeer& peer, size_t index, uint8_t token,
+                               uint8_t code = 69, bool notification = false)
+{
+    const auto& d = peer.getReceivedDatagrams().at(index);
+    RawCoapMessage msg;
+    if (d.srcPort != 5683 || !decodeRawCoap(d.bytes, msg) || msg.version != 1
+            || msg.type != (notification ? 0 : 2) || msg.code != code
+            || msg.token != std::vector<uint8_t>{token}
+            || (!notification && msg.messageId != 100 + index))
+        throw cRuntimeError("Unexpected response at index %zu", index);
+    return msg;
+}
+
+static uint32_t reading(CoapTestPeer& peer, size_t index, const char *value)
+{
+    auto msg = response(peer, index, 7, 69, index >= 6);
+    auto obs = getRawOptionValues(msg, 6);
+    uint32_t serial;
+    if (rawPayloadString(msg) != value || obs.size() != 1 || !rawDecodeUint(obs[0], serial, 3))
+        throw cRuntimeError("Expected observed value %s at index %zu", value, index);
+    return serial;
+}
+
+Define_ProtocolTest(observable_links)
+{
+    return ProtocolTest("observable_links")
+        .act(action().at(1).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            std::vector<RawCoapOption> core = {{11, asciiBytes(".well-known")}, {11, asciiBytes("core")}};
+            get(peer, 100, 1, core);
+            core.push_back({15, asciiBytes("rt=temp*")});
+            get(peer, 101, 2, core);
+            core.back().value = asciiBytes("rt=temp");
+            get(peer, 102, 3, core);
+            get(peer, 103, 4, {{35, asciiBytes("coap://other.example/x")}});
+        }))
+        .act(action().at(1.2).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            const std::string temp = "</t>;rt=\"temperature\";ct=0;obs";
+            const std::string info = "</i>;rt=\"info\";ct=0";
+            if (peer.getReceivedDatagrams().size() != 4)
+                throw cRuntimeError("Expected three discovery replies and a proxy rejection");
+            for (size_t i = 0; i < 3; i++) {
+                auto msg = response(peer, i, 1 + i);
+                auto body = rawPayloadString(msg);
+                if (getRawOptionValues(msg, 12) != std::vector<std::vector<uint8_t>>{{40}}
+                        || (i == 0 && body != temp + "," + info && body != info + "," + temp)
+                        || (i == 1 && body != temp) || (i == 2 && !body.empty()))
+                    throw cRuntimeError("Unexpected link format at %zu: %s", i, body.c_str());
+            }
+            response(peer, 3, 4, 165);
+            get(peer, 104, 7, {{6, {}}, {11, asciiBytes("t")}});
+        }))
+        .act(action().at(1.4).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            reading(peer, 4, "20");
+            get(peer, 105, 7, {{6, {}}, {11, asciiBytes("t")}});
+        }))
+        .act(action().at(1.6).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            reading(peer, 5, "20");
+        }).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            if (server.getObservers().size() != 1)
+                throw cRuntimeError("Repeated registration should leave one observer");
+            server.updateResourceValue("/t", asciiBytes("21"));
+        }))
+        .act(action().at(1.8).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            reading(peer, 6, "21");
+        }).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            server.updateResourceValue("/t", asciiBytes("22"));
+        }))
+        .act(action().at(1.9).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            server.updateResourceValue("/t", asciiBytes("23"));
+        }))
+        .act(action().at(2.0).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            if (peer.getReceivedDatagrams().size() != 7)
+                throw cRuntimeError("Early notification before the ACK");
+            RawCoapMessage ack;
+            ack.type = 2;
+            ack.messageId = response(peer, 6, 7, 69, true).messageId;
+            peer.sendRawNow("hostB", 5683, encodeRawCoap(ack));
+        }))
+        .act(action().at(2.3).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            auto first = response(peer, 6, 7, 69, true);
+            auto latest = response(peer, 7, 7, 69, true);
+            if (peer.getReceivedDatagrams().size() != 8 || first.messageId == latest.messageId
+                    || reading(peer, 7, "23") <= reading(peer, 6, "21"))
+                throw cRuntimeError("Expected only the latest reading with a new MID and Observe value");
+        }));
+}
+
+%activity:
+EV << "observable_links compiled\n";
+
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.coap.CoapPairNetwork
+sim-time-limit = 4s
+seed-set = 0
+*.tester.testName = "observable_links"
+*.hostA.numApps = 1
+*.hostA.app[0].typename = "CoapTestPeer"
+*.hostA.app[0].localPort = 16000
+*.hostB.numApps = 1
+*.hostB.app[0].typename = "CoapServer"
+*.hostB.app[0].localPort = 5683
+*.hostB.app[0].resources = xml("<resources><resource path='/t' methods='GET' contentFormat='0' rt='temperature' obs='true'>20</resource><resource path='/i' methods='GET' contentFormat='0' rt='info'>info</resource></resources>")
+
+%contains: stdout
+PROTOCOLTEST observable_links: PASS

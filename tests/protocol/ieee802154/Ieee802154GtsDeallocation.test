@@ -41,6 +41,7 @@ Define_ProtocolTestProgram()
 EV << "GTS deallocation fixture compiled\n";
 
 %file: GtsDeallocationExercise.cc
+#include <set>
 #include <algorithm>
 #include "inet/common/ModuleRefByPar.h"
 #include "inet/common/Simsignals.h"
@@ -70,6 +71,9 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
     std::vector<simtime_t> dataEpochs;
     std::vector<bool> publishedRemovals;
     bool constructedRemoval = false;
+    bool initialLayout = false, oversizedRejected = false;
+    uint64_t oversizedId = 0;
+    int allocationIndications = 0;
     std::optional<simtime_t> rootAnchor;
     std::optional<simtime_t> firstAnchor;
     int dataFrames = 0, deliveries = 0, accesses = 0, invalidConfirms = 0;
@@ -89,6 +93,8 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
             getModuleByPath("^.host[0].nic.slottedAccess")->subscribe("backoffSlots",this);
             getModuleByPath("^.host[0].nic.access")->subscribe("backoffSlots",this);
         }
+        if (scenario == 10)
+            getModuleByPath("^.host[1].nic.mac")->subscribe(packetSentToLowerSignal,this);
         if (scenario == 9) {
             getModuleByPath("^.host[1].nic.radio")->subscribe(transmissionStartedSignal,this);
             getModuleByPath("^.host[1].nic.radio")->subscribe(receptionStartedSignal,this);
@@ -123,6 +129,26 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
             ASSERT(management->submitGts(++nextId,request) == Admission::ACCEPTED);
             for (int ticks = 0; ticks < 65 && grants <= i; ++ticks) wait(SimTime(10,SIMTIME_MS));
             ASSERT(grants == i + 1);
+        }
+        if (scenario == 0 || scenario == 10)
+            ASSERT(initialLayout && allocationIndications == 3);
+        if (scenario == 10) {
+            // SO=1 gives 2 x 60 x 2 symbols = 3840 us for this transmit GTS.
+            // A legal 127-octet PSDU plus the 6-octet PHY prefix needs 4256 us alone.
+            auto large = new Packet("long GTS DATA");
+            large->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(116,0x71)));
+            Ieee802154MacDataRequest data;
+            data.sourceAddressMode = Ieee802154Address::AddressType::SHORT;
+            data.destinationAddress = Ieee802154Address::fromShort(1);
+            data.destinationPanId = 0x1234;
+            data.gtsTx = true;
+            oversizedId = ++nextId;
+            auto admission = first->submitData(oversizedId,large,data);
+            if (admission != Admission::ACCEPTED) delete large;
+            ASSERT(admission == Admission::ACCEPTED);
+            // Allow the next scheduled opportunity at BO=3 (122.88 ms interval).
+            wait(SimTime(150,SIMTIME_MS));
+            ASSERT(oversizedRejected);
         }
         if (scenario == 11) {
             Ieee802154MacGtsRequest request{{2,Ieee802154GtsDirection::DEVICE_TRANSMIT,false}};
@@ -276,6 +302,35 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
             auto frame = check_and_cast<Packet *>(object)->peekAtFront<Ieee802154Frame>();
             if (frame->getFrameType() == 1) dataDsns.push_back(frame->getDsn());
         }
+        if (scenario == 10 && source == getModuleByPath(par("firstModule"))) {
+            auto frame = check_and_cast<Packet *>(object)->peekAtFront<Ieee802154Frame>();
+            ASSERT(!oversizedId || frame->getFrameType() != 1);
+            return;
+        }
+        if ((scenario == 0 || scenario == 10) && !observeRemoval) {
+            auto frame = check_and_cast<Packet *>(object)->peekAtFront<Ieee802154Frame>();
+            if (frame->getFrameType() != 0) return;
+            std::vector<uint8_t> bytes(frame->getPayloadArraySize());
+            for (size_t i = 0; i < bytes.size(); ++i) bytes[i] = frame->getPayload(i);
+            auto decoded = Ieee802154BeaconCodec::decode(bytes);
+            auto content = std::get_if<Ieee802154BeaconCodec::Content>(&decoded);
+            ASSERT(content);
+            const auto& descriptors = content->getGtsDescriptors();
+            if (descriptors.size() == 3) {
+                ASSERT((content->superframeSpecification & 0x0fff) == 0x0913);
+                std::set<int> starts;
+                for (const auto& descriptor : descriptors) {
+                    ASSERT(descriptor.length == 2);
+                    ASSERT(descriptor.shortAddress == (descriptor.start == 12 ? 3 : 2));
+                    ASSERT(descriptor.direction == (descriptor.start == 10 ?
+                        Ieee802154GtsDirection::DEVICE_RECEIVE : Ieee802154GtsDirection::DEVICE_TRANSMIT));
+                    starts.insert(descriptor.start);
+                }
+                ASSERT(starts == std::set<int>({10,12,14}));
+                initialLayout = true;
+            }
+            return;
+        }
         if (!observeRemoval || !((scenario == 1 || scenario == 2 || scenario == 4 || scenario == 8 || scenario == 10) ? confirms : rootRemovals)) return;
         auto frame = check_and_cast<Packet *>(object)->peekAtFront<Ieee802154Frame>();
         if (frame->getFrameType() != 0) return;
@@ -285,7 +340,11 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
         auto content = std::get_if<Ieee802154BeaconCodec::Content>(&decoded); ASSERT(content);
         bool removed = false, relocated = false;
         for (const auto& descriptor : content->getGtsDescriptors()) {
+            // The unchanged grant can outlive its allocation advertisement.
+            if (descriptor.shortAddress == 2 && descriptor.direction == Ieee802154GtsDirection::DEVICE_TRANSMIT)
+                ASSERT(descriptor.start == 14 && descriptor.length == 2);
             if (descriptor.shortAddress == 3) {
+                ASSERT(descriptor.direction == Ieee802154GtsDirection::DEVICE_TRANSMIT);
                 if (scenario == 2 || scenario == 4) ASSERT(descriptor.start == 12 && descriptor.length == 2);
                 else { ASSERT(descriptor.start == 0 && descriptor.length == 2); removed = true; }
             }
@@ -297,7 +356,14 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
         }
         if ((scenario == 2 || scenario == 4) && ((content->superframeSpecification >> 8) & 15) == 9) unchangedBeacon = true;
     }
-    void handleDataConfirm(uint64_t,const Ieee802154MacDataConfirm& c) override { Enter_Method("handleDataConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(scenario == 11 || ((scenario == 7 || scenario == 9) && dataConfirms == 1) ? Status::SUCCESS : Status::INVALID_GTS)); ++dataConfirms; }
+    void handleDataConfirm(uint64_t id,const Ieee802154MacDataConfirm& c) override {
+        Enter_Method("handleDataConfirm");
+        if (oversizedId && id == oversizedId) {
+            ASSERT(!oversizedRejected && c.result == Ieee802154MacServiceResult(Status::FRAME_TOO_LONG));
+            oversizedRejected = true;
+            return;
+        }
+        ASSERT(c.result == Ieee802154MacServiceResult(scenario == 11 || ((scenario == 7 || scenario == 9) && dataConfirms == 1) ? Status::SUCCESS : Status::INVALID_GTS)); ++dataConfirms; }
     void handleDataIndication(Packet *p,const Ieee802154MacDataIndication&) override { Enter_Method("handleDataIndication"); take(p); delete p; ASSERT(scenario == 7 || scenario == 9 || scenario == 11); ++deliveries; }
     void handleGetConfirm(uint64_t,const Ieee802154MacGetConfirm&) override { ASSERT(false); }
     void handleSetConfirm(uint64_t,const Ieee802154MacSetConfirm& c) override { Enter_Method("handleSetConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); }
@@ -324,7 +390,27 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
     void handleRxEnableConfirm(uint64_t,const Ieee802154MacRxEnableConfirm&) override { ASSERT(false); }
     void handleRxEnableIndication(const Ieee802154MacRxEnableIndication&) override { ASSERT(false); }
     void handleGtsConfirm(uint64_t id,const Ieee802154MacGtsConfirm& c) override { Enter_Method("handleGtsConfirm"); if (scenario == 11 && std::find(invalidIds.begin(),invalidIds.end(),id) != invalidIds.end()) { ASSERT(c.result == Ieee802154MacServiceResult(Status::INVALID_PARAMETER)); ++invalidConfirms; return; } if (scenario == 8 && c.characteristics.allocate && c.result == Ieee802154MacServiceResult(Status::DENIED)) { reuseDenied = true; return; } auto result = !c.characteristics.allocate && scenario == 6 ? Ieee802154MacServiceResult(Ieee802154MacServiceAbortReason::RESET) : Ieee802154MacServiceResult(!c.characteristics.allocate && scenario == 2 ? Status::NO_ACK : Status::SUCCESS); ASSERT(c.result == result); if (c.characteristics.allocate) ++grants; else { ++confirms; if (scenario == 5 || scenario == 6) terminalOrder.push_back(1); if (scenario == 5) ASSERT(root->submitReset(++nextId,{false}) == Admission::ACCEPTED); } }
-    void handleGtsIndication(const Ieee802154MacGtsIndication& i) override { auto caller = getSimulation()->getContextModule(); Enter_Method("handleGtsIndication"); if (!i.characteristics.allocate) { ASSERT(i.deviceAddress == Ieee802154Address::fromShort(scenario == 9 ? 2 : 3) && i.characteristics.length == 2); if (caller == getModuleByPath(par("rootModule"))) { ++rootRemovals; if (scenario == 7) emit(registerSignal("faultArmed"),1L); } else ++deviceRemovals; } }
+    void handleGtsIndication(const Ieee802154MacGtsIndication& i) override { auto caller = getSimulation()->getContextModule(); Enter_Method("handleGtsIndication");
+        if (i.characteristics.allocate && (scenario == 0 || scenario == 10)) {
+            ASSERT(caller == getModuleByPath(par("rootModule")) && i.characteristics.length == 2);
+            ASSERT(i.deviceAddress == Ieee802154Address::fromShort(allocationIndications == 1 ? 3 : 2));
+            ASSERT(i.characteristics.direction == (allocationIndications == 2 ?
+                Ieee802154GtsDirection::DEVICE_RECEIVE : Ieee802154GtsDirection::DEVICE_TRANSMIT));
+            ++allocationIndications;
+        }
+        if (!i.characteristics.allocate) {
+            ASSERT(i.deviceAddress == Ieee802154Address::fromShort(scenario == 9 ? 2 : 3) && i.characteristics.length == 2);
+            ASSERT(i.characteristics.direction == (scenario == 9 ?
+                Ieee802154GtsDirection::DEVICE_RECEIVE : Ieee802154GtsDirection::DEVICE_TRANSMIT));
+            if (caller == getModuleByPath(par("rootModule"))) {
+                ++rootRemovals;
+                if (scenario == 7)
+                    emit(registerSignal("faultArmed"),1L);
+            }
+            else
+                ++deviceRemovals;
+        }
+    }
 };
 Define_Module(GtsDeallocationExercise);
 }

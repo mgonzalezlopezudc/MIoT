@@ -1,0 +1,163 @@
+%description:
+Probe broker session identity across disconnect, takeover and CleanSession.
+Contrast valid DISCONNECT, invalid reserved flags and TCP loss with Wills
+enabled or disabled. Check live delivery and retained replay separately.
+
+%includes:
+#include "ProtocolTest.h"
+#include "MqttScriptedPeer.h"
+
+%file: peer.cc
+#include "../../MqttScriptedPeer.cc"
+
+%global:
+using namespace inet;
+using namespace inet::mqtt;
+using namespace inet::mqtttest;
+using namespace inet::protocoltest;
+using Peer = MqttScriptedPeer;
+using Bytes = std::vector<uint8_t>;
+
+Define_ProtocolTestProgram()
+{
+    ProtocolTest test("mqtt311_session_state");
+    const char *first = "publisher.app[0]";
+    const char *second = "subscriber.app[0]";
+    const char *watcher = "observer.app[0]";
+    // Every peer records all decoded packets, including those received while
+    // the test is driving a different socket. Consume that history in order.
+    auto check = [&](const char *path, Bytes expected, Bytes alternate = {}) {
+        test.act(action().after(0.4).run<Peer>(path, [expected, alternate](auto& app) {
+            Bytes observed;
+            for (auto& packet : app.received) {
+                auto bytes = MqttPacketSerializer::encode(*packet);
+                observed.insert(observed.end(), bytes.begin(), bytes.end());
+            }
+            if ((observed != expected && (alternate.empty() || observed != alternate)) ||
+                    app.socket().getState() != TcpSocket::CONNECTED)
+                throw cRuntimeError("Session checkpoint failed on %s (%zu bytes, expected %zu)",
+                                    app.getFullPath().c_str(), observed.size(), expected.size());
+            app.received.clear();
+        }));
+    };
+    auto send = [&](const char *path, Bytes bytes) {
+        test.act(action().run<Peer>(path, [bytes](auto& app) { app.sendBytes(app.socket(), bytes); }));
+    };
+    auto connect = [&](const char *path, char id, bool clean, bool present, char will = 0, bool retain = false) {
+        test.act(action().run<Peer>(path, [](auto& app) {
+            app.renew();
+            app.socket().connect(app.addressOf("broker"), 1883);
+        })).once(on(path).signal("socketEstablished").within(1));
+        uint8_t flags = (clean ? 2 : 0) | (will ? 4 : 0) | (retain ? 32 : 0);
+        Bytes request{0x10,uint8_t(will ? 19 : 13),0,4,'M','Q','T','T',4,flags,0,0,0,1,uint8_t(id)};
+        if (will)
+            request.insert(request.end(), {0,1,'w',0,1,uint8_t(will)});
+        send(path, request);
+        check(path, {0x20,2,uint8_t(present),0});
+    };
+    auto close = [&](const char *path, int header) {
+        if (header != 0) {
+            send(path, {uint8_t(header),0});
+            // Only the malformed packet tests broker-initiated closure.
+            if (header != 0xe0)
+                test.once(on(path).signal("socketPeerClosed").within(1));
+        }
+        test.act(action().run<Peer>(path, [](auto& app) { app.socket().close(); }))
+            .once(on(path).signal("socketClosed").within(1));
+    };
+    auto subscribe = [&](const char *path, char topic) {
+        send(path, {0x82,6,0,1,0,1,uint8_t(topic),0});
+        check(path, {0x90,3,0,1,0});
+    };
+    auto probe = [&](const char *path, char topic, char value, bool match) {
+        Bytes publication{0x30,4,0,1,uint8_t(topic),uint8_t(value)};
+        auto expected = match ? publication : Bytes{};
+        publication.insert(publication.end(), {0xc0,0});
+        expected.insert(expected.end(), {0xd0,0});
+        send(path, publication);
+        check(path, expected);
+    };
+
+    test.act(action().at(0.1).run<Peer>(first, [](auto&) {}));
+    connect(first, 'A', false, false);
+    subscribe(first, 'x');
+    probe(first, 'x', '1', true);
+    close(first, 0xe0);
+    // The same transport endpoint with another ClientId must not see A's state.
+    connect(first, 'B', false, false);
+    probe(first, 'x', '2', false);
+    close(first, 0xe0);
+    connect(second, 'A', false, true);
+    probe(second, 'x', '3', true);
+
+    // Take over A on another host, replacing the persistent session.
+    connect(first, 'A', true, false);
+    test.act(action().run<Peer>(second, [](auto& app) {
+        if (app.socket().getState() != TcpSocket::PEER_CLOSED || !app.received.empty())
+            throw cRuntimeError("Original A was not disconnected on takeover");
+        app.socket().close();
+    })).once(on(second).signal("socketClosed").within(1));
+    probe(first, 'x', '4', false);
+    subscribe(first, 'y');
+    probe(first, 'y', '5', true);
+    close(first, 0xe0);
+    connect(second, 'A', false, false);
+    probe(second, 'y', '6', false);
+    probe(second, 'x', '7', false);
+    close(second, 0xe0);
+
+    connect(watcher, 'W', true, false);
+    subscribe(watcher, 'w');
+    // Keep the observer subscribed across every termination. Resume the
+    // source without a Will to expose stale state on another abrupt close.
+    connect(first, 'P', false, false, 'a', true);
+    close(first, 0xe0);
+    check(watcher, {});
+    connect(first, 'P', false, true);
+    close(first, 0);
+    check(watcher, {});
+    connect(first, 'P', false, true, 'b');
+    close(first, 0);
+    check(watcher, {0x30,4,0,1,'w','b'});
+    connect(first, 'P', false, true);
+    close(first, 0);
+    check(watcher, {});
+    connect(second, 'L', true, false);
+    subscribe(second, 'w'); // Neither the cancelled a nor non-retained b replays.
+
+    connect(first, 'P', false, true, 'c', true);
+    close(first, 0xe1); // Must not cancel the Will as a valid DISCONNECT would.
+    for (auto path : {watcher, second})
+        check(path, {0x30,4,0,1,'w','c'});
+    close(second, 0xe0);
+    connect(second, 'L', true, false);
+    send(second, {0x82,6,0,1,0,1,'w',0});
+    // §3.8.4 allows replay before SUBACK.
+    check(second, {0x90,3,0,1,0, 0x31,4,0,1,'w','c'}, {0x31,4,0,1,'w','c', 0x90,3,0,1,0});
+    return test;
+}
+
+%activity:
+EV << "MQTT session state fixture compiled\n";
+
+%file: test.ned
+import inet.protocoltest.TcpTestApp;
+simple MqttScriptedPeer extends TcpTestApp {
+    parameters:
+        @class(::inet::mqtttest::MqttScriptedPeer);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = miot.tests.mqtt.MqttTestNetwork
+seed-set = 0
+sim-time-limit = 40s
+*.broker.numApps = 1
+*.broker.app[0].typename = "MqttBroker"
+*.publisher.numApps = 1
+*.subscriber.numApps = 1
+*.observer.numApps = 1
+*.*.app[0].typename = "MqttScriptedPeer"
+
+%contains: stdout
+PROTOCOLTEST mqtt311_session_state: PASS
