@@ -408,8 +408,9 @@ void MqttClient::receiveControl(const Ptr<MqttPacket>& packet)
         for (auto& outgoing : (connection.level == 4 ? session.flush() : session.drain(connection))) sendControl(outgoing);
         emit(registerSignal("connectionChanged"), 1L);
         if (connection.keepAlive && !pingTimer->isScheduled()) {
-            auto last = connection.level == 5 ? connection.lastSent : simTime();
-            scheduleAt(std::max(simTime(), last + SimTime(connection.keepAlive)), pingTimer);
+            // Receiving CONNACK does not restart the client's send interval.
+            auto deadline = connection.lastSent + SimTime(connection.keepAlive);
+            scheduleAt(std::max(simTime(), deadline), pingTimer);
         }
         scheduleWork(); return;
     }
