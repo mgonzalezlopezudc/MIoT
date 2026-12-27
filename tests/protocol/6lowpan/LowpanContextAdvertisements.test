@@ -27,6 +27,7 @@ atomic version/ownership updates, deadlines, host admission independence and res
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include <array>
 #include <cmath>
 
 namespace inet::protocoltest {
@@ -53,7 +54,12 @@ class ContextCheck : public cSimpleModule, public cListener
     simtime_t installed,cutoff,receiveCutoff,authorityCutoff,refreshRequest,expectedRefresh;
     bool expiryChecked=false,backoffRetired=false,capacityRetired=false;
     int preservedFragments=0,invalidatedFragments=0,fragmentDrops=0,zeroExports=0;
-    int cutoffWire=0,graceReceived=0,graceRejected=0,directSequence=100;
+    int cutoffWire=0,directSequence=100;
+    const std::array<std::string,4> receiveProbeNames{
+        "compression-cutoff-before", "compression-cutoff-after",
+        "receive-cutoff-before", "receive-cutoff-after"
+    };
+    std::array<int,4> receiveProbeOutcomes{};
     int length3Forwarded=0;
     simtime_t lastOriginAdvertisement;
     std::vector<uint32_t> originVersions;
@@ -103,8 +109,25 @@ class ContextCheck : public cSimpleModule, public cListener
     void cutoffProbe() {
         auto source=automatic,destination=Ipv6Address("2001:db8:1:0:211:2233:4455:6605");std::vector<uint8_t> ip{0x60,0,0,0,0,8,59,64};auto a=address(source),b=address(destination);ip.insert(ip.end(),a.begin(),a.end());ip.insert(ip.end(),b.begin(),b.end());ip.insert(ip.end(),8,0);auto packet=new Packet("cutoff-compression-probe",makeShared<BytesChunk>(ip));packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);auto req=packet->addTag<LowpanAddressReq>();req->setSrcAddress(LowpanAddress("0011223344556601"));req->setDestAddress(LowpanAddress("0011223344556605"));req->setSrcPanId(4661);req->setDestPanId(4661);sendDirect(packet,host->gate("upperLayerIn")->getPathStartGate());
     }
-    void graceProbe() {
-        std::vector<uint8_t> frame{0x41,0xdc,uint8_t(directSequence++),0x35,0x12,1,0x66,0x55,0x44,0x33,0x22,0x11,0,5,0x66,0x55,0x44,0x33,0x22,0x11,0,0x7a,0xf3,0x50,59,1,2,3,4,5,6,7,8};auto crc=crc16_ccitt(frame);frame.push_back(crc);frame.push_back(crc>>8);sendDirect(new Packet("context-grace-probe",makeShared<BytesChunk>(frame)),host->getSubmodule("mac")->gate("lowerLayerIn")->getPathStartGate());
+    void graceProbe(int index, short priority) {
+        std::vector<uint8_t> frame{0x41,0xdc,uint8_t(directSequence++),0x35,0x12,1,0x66,0x55,0x44,0x33,0x22,0x11,0,5,0x66,0x55,0x44,0x33,0x22,0x11,0,0x7a,0xf3,0x50,59,1,2,3,4,5,6,7,8};
+        auto crc=crc16_ccitt(frame);
+        frame.push_back(crc);
+        frame.push_back(crc>>8);
+        auto packet = new Packet(receiveProbeNames.at(index).c_str(), makeShared<BytesChunk>(frame));
+        packet->setSchedulingPriority(priority);
+        sendDirect(packet, host->getSubmodule("mac")->gate("lowerLayerIn")->getPathStartGate());
+    }
+    bool recordGraceOutcome(const Packet *packet, bool completed) {
+        auto match = std::find(receiveProbeNames.begin(), receiveProbeNames.end(), packet->getName());
+        if (match == receiveProbeNames.end())
+            return false;
+        auto index = match - receiveProbeNames.begin();
+        bool atCompressionCutoff = index < 2;
+        ASSERT(scenario == 2 && simTime() == (atCompressionCutoff ? cutoff : receiveCutoff));
+        ASSERT(completed == atCompressionCutoff && receiveProbeOutcomes[index] == 0);
+        receiveProbeOutcomes[index]++;
+        return true;
     }
     void assertAbsentBadPrefix() {auto data=host->getProtocolData<Ipv6InterfaceData>();ASSERT(!data->hasAddress(Ipv6Address("2001:db8:bad:0:211:2233:4455:6601")));checks++;}
   protected:
@@ -142,14 +165,14 @@ class ContextCheck : public cSimpleModule, public cListener
     void receiveSignal(cComponent *component,simsignal_t signal,cObject *object,cObject *details) override {
         Enter_Method_Silent();
         if(signal==registerSignal("reassemblyCompleted")){auto packet=check_and_cast<Packet *>(object);if(std::string(packet->getName())=="context-fragment"){ASSERT(packet->getDataLength()==B(80));ASSERT(packet->peekAtFront<Ipv6Header>()->getSrcAddress()==Ipv6Address(preservedFragments==0?"2001:db8:1:0:211:2233:4455:6605":"2001:db8:2:0:211:2233:4455:6605"));preservedFragments++;}return;}
-        if(signal==registerSignal("packetDropped") && component==host->getSubmodule("lowpan")){fragmentDrops++;if(std::string(check_and_cast<Packet *>(object)->getName())=="context-grace-probe")graceRejected++;return;}
+        if(signal==registerSignal("packetDropped") && component==host->getSubmodule("lowpan")){fragmentDrops++;recordGraceOutcome(check_and_cast<Packet *>(object), false);return;}
         if(signal==registerSignal("packetDropped")){rejected++;if(component==getModuleByPath("^.host.ipv6.neighbourDiscovery"))if(auto lowpan=dynamic_cast<LowpanPacketDropDetails *>(details))if(lowpan->getLowpanReason()==LOWPAN_RESOURCE_LIMIT)hostAdmissionRejections++;return;}
         if(signal==registerSignal("nativeRouterDiscovered")){hostRouterDiscoveries++;return;}
         if(signal==registerSignal("nativeHostRegistrationSucceeded")){accepted++;return;}
         if(signal==registerSignal("packetReceived")){if(component==getModuleByPath("^.host.app[0]"))hostUdp++;else routerUdp++;return;}
         auto packet=check_and_cast<Packet *>(object);
         if(signal==registerSignal("packetSentToLower")){auto bytes=packet->peekDataAsBytes()->getBytes();if(bytes.size()<24)return;int fcf=bytes[0]|(bytes[1]<<8);if((fcf&7)!=1)return;int offset=((fcf>>10)&3)==3?21:15;if(bytes.size()>size_t(offset+2) && (bytes[offset]&0xe0)==0x60){if(bytes[offset+1]&0x44)stateful++;if(std::string(packet->getName())=="cutoff-compression-probe"){ASSERT((bytes[offset+1]&0x44)==0);cutoffWire++;}}return;}
-        if(std::string(packet->getName())=="context-grace-probe" && signal==registerSignal("datagramCompleted")){graceReceived++;return;}
+        if(component==host->getSubmodule("lowpan") && signal==registerSignal("datagramCompleted") && recordGraceOutcome(packet, true))return;
         auto ip=packet->peekAtFront<Ipv6Header>();if(ip->getProtocolId()!=IP_PROT_IPv6_ICMP)return;
         auto type=packet->peekDataAt<BytesChunk>(B(40),B(1))->getBytes()[0];if(type==133){wireRs++;if(component==host->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted") && simTime()>SimTime(40))refreshRequest=simTime();return;}if(type!=134)return;wireRa++;
         auto copy=packet->dup();copy->popAtFront<Ipv6Header>();auto addresses=copy->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(copy));auto ra=copy->peekAtFront<Ipv6RouterAdvertisement>();const Ipv6NdOption *abro=nullptr;for(size_t i=0;i<ra->getOptions().getOptionArraySize();i++){auto option=ra->getOptions().getOption(i);if(getNdOptionType(option)==35){if(signal==registerSignal("datagramAccepted"))ASSERT(!abro);abro=option;}if(getNdOptionType(option)==34 && component==down->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted")){forwardedMinutes.push_back((uint8_t(option->getPaddingBytes(4))<<8)|uint8_t(option->getPaddingBytes(5)));if(scenario==16){ASSERT((uint8_t(option->getPaddingBytes(1))&0xe0)==0 && option->getPaddingBytes(2)==0 && option->getPaddingBytes(3)==0);if(uint8_t(option->getPaddingBytes(0))>64){ASSERT(option->getOptionLength()==3);length3Forwarded++;}}}if(auto pio=dynamic_cast<const Ipv6NdPrefixInformation *>(option))if(component==down->getSubmodule("lowpan") && signal==registerSignal("datagramAccepted"))forwardedPrefixSeconds.push_back(pio->getValidLifetime());}
@@ -159,7 +182,9 @@ class ContextCheck : public cSimpleModule, public cListener
         delete copy;
     }
     void handleMessage(cMessage *message) override {
-        int kind=message->getKind();delete message;
+        int kind=message->getKind();
+        short priority=message->getSchedulingPriority();
+        delete message;
         if(kind==999){endSimulation();return;}
         if(kind==1)literal(false,true,version,{{5,true,1}},scenario==7?1:2,false,true);
         if(kind==2){ASSERT(compress(host));installed=simTime();auto c=context(host);cutoff=c->compressionUntil;receiveCutoff=c->validUntil;authorityCutoff=scenario==7?cutoff:SIMTIME_MAX;checks++;if(scenario==2 || scenario==7){auto a=new cMessage("cutoff-before-timer",scenario==2?25:76);a->setSchedulingPriority(-10);scheduleAt(cutoff,a);auto b=new cMessage("cutoff-after-timer",scenario==2?26:77);b->setSchedulingPriority(10);scheduleAt(cutoff,b);if(scenario==2){auto before=new cMessage("receive-cutoff-before",27);before->setSchedulingPriority(-10);scheduleAt(receiveCutoff,before);auto after=new cMessage("receive-cutoff-after",28);after->setSchedulingPriority(10);scheduleAt(receiveCutoff,after);}}}
@@ -178,8 +203,8 @@ class ContextCheck : public cSimpleModule, public cListener
         if(kind==22){ASSERT(compress(up,8) && compress(down,8));ASSERT(context(up,8)->validUntil==context(down,8)->validUntil);checks++;}
         if(kind==23)literal(false,false,0,{{6,true,1,"2001:db8:2::"}});
         if(kind==24){ASSERT(compress(host,6));checks++;}
-        if(kind==25 || kind==26){ASSERT(!compress(host) && context(host)->validUntil>simTime());cutoffProbe();graceProbe();checks++;}
-        if(kind==27 || kind==28){ASSERT(context(host)->validUntil<=simTime());graceProbe();expiryChecked=true;checks++;}
+        if(kind==25 || kind==26){ASSERT(!compress(host) && context(host)->validUntil>simTime());cutoffProbe();graceProbe(kind-25,priority);checks++;}
+        if(kind==27 || kind==28){ASSERT(context(host)->validUntil<=simTime());graceProbe(kind-25,priority);expiryChecked=true;checks++;}
         if(kind==30)literal(false,false,0,{{6,true,1,"2001:db8:2::"}});
         if(kind==31){ASSERT(compress(host,6));checks++;}
         if(kind==32)literal(false,false,0,{{5,false,1}});
@@ -270,7 +295,7 @@ class ContextCheck : public cSimpleModule, public cListener
         if(scenario==0 || scenario==5){ASSERT(hostUdp==1 && routerUdp==1 && stateful>=2 && accepted>=2 && !forwardedMinutes.empty());ASSERT(*std::max_element(forwardedMinutes.begin(),forwardedMinutes.end())<=3);}
         if(scenario==0)ASSERT(goldenOptions>0);
         if(scenario==8)ASSERT(capacityRetired);
-        if(scenario==2)ASSERT(expiryChecked && cutoffWire==2 && graceReceived==2 && graceRejected==2);
+        if(scenario==2)ASSERT((expiryChecked && cutoffWire==2 && receiveProbeOutcomes==std::array<int,4>{1,1,1,1}));
         if(scenario==3)ASSERT(backoffRetired && capacityRetired);
         ASSERT(checks>0);std::cout<<"Native authoritative context propagation, ownership and lifetime policy verified\n";
     }

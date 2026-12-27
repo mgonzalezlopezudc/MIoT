@@ -73,6 +73,7 @@ The running total uses the last available row for each requirement through that 
 | [33](reports/black-box/33/requirements.csv) | 478 | 507 |
 | [34](reports/black-box/34/requirements.csv) | 571 | 596 |
 | [35](reports/black-box/35/requirements.csv) | 572 | 597 |
+| [37](reports/black-box/37/requirements.csv) | 572 | 597 |
 | Current | 572 | 597 |
 
 **Gained since the last snapshot** — none.
@@ -120,7 +121,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | IEEE802154-GTS-2 | 10.25.4 | GTS DATA and ACK/IFS fit in the matching reserved interval | [radio-018](../tests/protocol/ieee802154/Ieee802154GtsData.test) |
 | IEEE802154-GTS-3 | 10.25.5, 10.25.6, figure 10-167 | Removal, relocation and descriptor persistence follow the initiating party | [gk-I-removal](../tests/protocol/ieee802154/Ieee802154GtsDeallocation.test) |
 | IEEE802154-GTS-4 | 10.25.7, table 10-121 | Inactivity expiry uses the BO-dependent bound and observable evidence | [radio-020](../tests/protocol/ieee802154/Ieee802154GtsExpiry.test) |
-| IEEE802154-GTS-5 | table 8-31 | An entire CAP/GTS cannot fit the requested transaction reports FRAME_TOO_LONG | [gk-I-slot-limit](../tests/protocol/ieee802154/Ieee802154GtsDeallocation.test) |
+| IEEE802154-GTS-5 | 8.3.5, 10.25.4 and Table 8-31 | FRAME_TOO_LONG when a transaction cannot fit the CAP or GTS | [gk-I-slot-limit](../tests/protocol/ieee802154/Ieee802154GtsDeallocation.test) |
 | IEEE802154-PHY-1 | 11.2.8 | CCA Mode 1 detects energy above its threshold | [gk-I-threshold](../tests/module/Ieee802154Measurements_1.test) |
 | IEEE802154-PHY-10 | 11.2.3 | RX-to-TX turnaround is bounded | [gk-I-ack-timing](../tests/protocol/ieee802154/Ieee802154DataAck.test) |
 | IEEE802154-PHY-11 | 11.2.6 | ED zero identifies sufficiently low power | [gk-I-ed-zero](../tests/module/Ieee802154Measurements_1.test) |
@@ -557,7 +558,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC7252-CC-1 | 4.7 | Outstanding exchanges per peer | [gk-G-nstart](../tests/protocol/coap/Rfc7252CongestionAdmission.test) |
 | RFC7252-CON-1 | 4.2 | Stable Message ID and exponential backoff | [radio-053](../tests/protocol/coap/Rfc7252ConfirmableRetry.test), [radio-093](../tests/protocol/coapdtls/Rfc7252DtlsReliabilityAndRekey.test) |
 | RFC7252-CON-2 | 4.2 | ACK and RST identifiers | [radio-058](../tests/protocol/coap/Rfc7252MalformedDatagrams.test), [radio-062](../tests/protocol/coap/Rfc7252ResetAndEmpty.test) |
-| RFC7252-COND-1 | 5.10.6.2, 5.10.8, 5.10.4 | Conditional requests | [radio-061](../tests/protocol/coap/Rfc7252OptionsAndConditions.test) |
+| RFC7252-COND-1 | 5.10.8–5.10.8.2 | Conditional requests | [radio-061](../tests/protocol/coap/Rfc7252OptionsAndConditions.test) |
 | RFC7252-DTLS-1 | 6.2, 9.1, 12.7 | Secure URI scheme and port | [gk-G-secure](../tests/protocol/coapdtls/Rfc7252DtlsHandshakeAndExchange.test) |
 | RFC7252-DTLS-2 | 9.1 | Multicast limits over DTLS | [gk-G-multicast](../tests/protocol/coapdtls/Rfc7252DtlsHandshakeAndExchange.test) |
 | RFC7252-DTLS-3 | 9.1.1, 9.1.2 | Interaction identity across DTLS sessions | [radio-094](../tests/protocol/coapdtls/Rfc7252DtlsSessionIsolation.test) |

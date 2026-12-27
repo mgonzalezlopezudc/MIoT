@@ -44,10 +44,19 @@ for (uint8_t dispatch : {0xea,0xec,0xef}) {
 for (int length : {255,256}) {
     auto header=makeShared<LowpanNhcExtensionHeader>();header->setDataArraySize(length);header->setChunkLength(B(3+length));
     for (int i=0;i<length;i++) header->setData(i,0);
-    Packet packet("length-boundary",header);bool rejected=false;
-    try { ASSERT(packet.peekDataAsBytes()->getBytes().size()==size_t(length+3)); }
-    catch (const cRuntimeError&) {rejected=true;}
-    ASSERT(rejected==(length==256));
+    Packet packet("length-boundary",header);
+    if (length==255) {
+        std::vector<uint8_t> golden{0xe0,59,0xff};
+        golden.resize(3+length,0);
+        auto encoded = packet.peekDataAsBytes();
+        ASSERT(encoded->getBytes()==golden);
+    }
+    else {
+        bool rejected=false;
+        try { packet.peekDataAsBytes(); }
+        catch (const cRuntimeError&) {rejected=true;}
+        ASSERT(rejected);
+    }
 }
 Ipv6Header outer,inner;
 outer.setSrcAddress(Ipv6Address("2001:db8::1122:3344:5566:7788"));

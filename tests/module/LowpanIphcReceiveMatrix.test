@@ -15,6 +15,7 @@ namespace LowpanIphcReceiveMatrix {
 class DomainCheck : public cSimpleModule {
     std::vector<std::vector<uint8_t>> wire, expected;
     int delivered = 0;
+    int injected = -1;
     std::vector<uint8_t> hex(const std::string& value) {
         std::vector<uint8_t> bytes;
         for (size_t i=0; i<value.size(); i+=2) bytes.push_back(std::stoul(value.substr(i,2), nullptr, 16));
@@ -46,13 +47,16 @@ class DomainCheck : public cSimpleModule {
                 int count = dam==1 ? 5 : dam==2 ? 3 : 1;
                 bytes.insert(bytes.end(),destination.end()-count,destination.end());
             }
-            for (int i=0; i<8; i++) bytes.push_back(i);
+            // Distinguish each input, even when two encodings yield the same IPv6 header.
+            unsigned index = wire.size();
+            const std::vector<uint8_t> payload{0,1,2,3,4,5,uint8_t(index>>8),uint8_t(index)};
+            bytes.insert(bytes.end(),payload.begin(),payload.end());
             wire.push_back(bytes);
             uint32_t word = 0x60000000u | trafficClasses[tf]<<20 | (tf<2 ? 0xabcde : 0);
             std::vector<uint8_t> original{uint8_t(word>>24),uint8_t(word>>16),uint8_t(word>>8),uint8_t(word),0,8,59,uint8_t(hops[hlim])};
             original.insert(original.end(),source.begin(),source.end());
             original.insert(original.end(),destination.begin(),destination.end());
-            for (int i=0; i<8; i++) original.push_back(i);
+            original.insert(original.end(),payload.begin(),payload.end());
             expected.push_back(original);
         }
         ASSERT(wire.size() == 1280);
@@ -61,11 +65,14 @@ class DomainCheck : public cSimpleModule {
     virtual void handleMessage(cMessage *message) override {
         if (!message->isSelfMessage()) {
             auto packet = check_and_cast<Packet *>(message);
-            ASSERT(delivered < int(expected.size()));
-            ASSERT(packet->peekDataAsBytes()->getBytes() == expected[delivered]);
+            ASSERT(packet->getArrivalGate()->getIndex() == 0);
+            ASSERT(injected == delivered && delivered < int(expected.size()));
+            ASSERT(packet->peekDataAsBytes()->getBytes() == expected.at(injected));
             delivered++; delete packet; return;
         }
-        auto bytes = wire[message->getKind()];
+        ASSERT(delivered == message->getKind());
+        injected = message->getKind();
+        auto bytes = wire.at(injected);
         bool multicast = bytes[1] & 8;
         std::vector<uint8_t> frame{0x41,uint8_t(multicast ? 0xd8 : 0xdc),uint8_t(message->getKind()),0x34,0x12};
         if (multicast) frame.insert(frame.end(),{0xff,0xff});

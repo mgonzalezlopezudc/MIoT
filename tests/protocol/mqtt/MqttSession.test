@@ -1,6 +1,6 @@
 %description:
 A persistent subscriber disconnects before publication, then resumes and receives
-the queued QoS 1 publication. The broker is the production MqttBroker.
+two queued QoS 1 publications in order. The broker is the production MqttBroker.
 
 %includes:
 #include "ProtocolTest.h"
@@ -50,11 +50,11 @@ Define_ProtocolTestProgram()
         .once(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH))
             .assertEvent([](const MatchContext& c) {
                 auto p=c.event.packet->peekAtFront<MqttPacket>();
-                return p->getQos()==1 && p->getPayloadArraySize()==1 && p->getPayload(0)==0x41;
+                return std::string(p->getTopic()) == "factory/value" && p->getQos()==1 && p->getPayloadArraySize()==1 && p->getPayload(0)==0x41;
             }).within(1))
         .once(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH))
             .assertEvent([](const MatchContext& c) {
-                auto p=c.event.packet->peekAtFront<MqttPacket>(); return p->getQos()==1 && p->getPayloadArraySize()==1 && p->getPayload(0)==0x42;
+                auto p=c.event.packet->peekAtFront<MqttPacket>(); return std::string(p->getTopic()) == "factory/value" && p->getQos()==1 && p->getPayloadArraySize()==1 && p->getPayload(0)==0x42;
             }).within(1))
         .never(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH)).within(0.5));
 }
@@ -74,7 +74,7 @@ simple MqttScriptedPeer extends TcpTestApp {
 [General]
 network = miot.tests.mqtt.MqttTestNetwork
 seed-set = 0
-sim-time-limit = 5s
+sim-time-limit = 8s
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
 *.subscriber.numApps = 1

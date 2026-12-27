@@ -32,7 +32,9 @@ class OptionInput : public cSimpleModule, public cListener
     std::vector<uint32_t> versions;
     const Ipv6Address other{"fe80::211:2233:4455:6603"};
     const Ipv6Address global{"2001:db8:3:0:211:2233:4455:6601"};
-    int registrations = 0;
+    const Ipv6Address onLinkAddress{"2001:db8:1:0:211:2233:4455:6601"};
+    const Ipv6Address wrongLengthAddress{"2001:db8:2:0:211:2233:4455:6601"};
+    int registrations = 0, rejectedPioChecks = 0;
 
     void sendNd(const Ipv6Address& src, const Ipv6Address& dst, Bytes message, bool alternate = false) {
         MemoryOutputStream addresses;
@@ -187,6 +189,14 @@ class OptionInput : public cSimpleModule, public cListener
             updates++;
             return;
         }
+        if (message->getKind() == 2) {
+            delete message;
+            ASSERT(step == rejectedPioChecks && step < 2);
+            auto data = nic->getProtocolData<Ipv6InterfaceData>();
+            ASSERT(!data->hasAddress(step == 0 ? onLinkAddress : wrongLengthAddress));
+            rejectedPioChecks++;
+            return;
+        }
         delete message;
         step++;
         auto data = nic->getProtocolData<Ipv6InterfaceData>();
@@ -203,13 +213,13 @@ class OptionInput : public cSimpleModule, public cListener
             }
         }
         if (scenario == 1) {
-            if (step == 0) registerAddress(peer, false);
+            if (step == 0) registerAddress(peer);
             if (step == 1) {
-                ASSERT(!bound(peer) && replies.empty());
-                registerAddress(peer);
+                ASSERT(bound(peer) && !bound(a) && replies == std::vector<int>({0}));
+                registerAddress(a, false);
             }
             if (step == 2) {
-                ASSERT(bound(peer));
+                ASSERT(bound(peer) && !bound(a) && replies == std::vector<int>({0}));
                 registerAddress(a);
             }
             if (step == 3) {
@@ -226,7 +236,7 @@ class OptionInput : public cSimpleModule, public cListener
             if (step == 1) advertise(false, 0, 2, 63);
             if (step == 2) advertise(false, 0, 3);
             if (step == 3) {
-                ASSERT(data->hasAddress(Ipv6Address("2001:db8:3:0:211:2233:4455:6601")));
+                ASSERT(data->hasAddress(global));
                 advertise(false, 2);
             }
             if (step == 4) {
@@ -268,11 +278,10 @@ class OptionInput : public cSimpleModule, public cListener
         auto ip = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
         if (id == registerSignal("datagramCompleted")) {
             received.push_back(ip);
-            if (scenario == 2 && step == 4) {
-                // Check at the end of this simulation time, before any
-                // positive-delay timer can turn the context off.
+            if (scenario == 2 && (step < 2 || step == 4)) {
+                // Observe the effect of this RA before any later input or timer.
                 Enter_Method_Silent();
-                auto verify = new cMessage("withdrawal", 1);
+                auto verify = step == 4 ? new cMessage("withdrawal", 1) : new cMessage("rejected-pio", 2);
                 verify->setSchedulingPriority(100);
                 scheduleAt(simTime(), verify);
             }
@@ -283,9 +292,23 @@ class OptionInput : public cSimpleModule, public cListener
         if (ip.at(40) == 136) {
             // RFC 6775 section 6.5 distinguishes ignoring the ARO
             // from ignoring the NS. Permit an ordinary unicast answer.
-            if (scenario == 0 && step == 2 && ip.size() == 64)
+            // The Target Link-Layer Address option may also be present.
+            ASSERT(ip.size() >= 64);
+            int addressOptions = 0;
+            for (size_t n = 64; n < ip.size();) {
+                size_t length = 8 * ip.at(n + 1);
+                ASSERT(length && n + length <= ip.size());
+                if (ip[n] == 33) {
+                    ASSERT(ip[n + 2] == 0);
+                    ++addressOptions;
+                }
+                n += length;
+            }
+            if (scenario == 0 && step == 2) {
+                ASSERT(addressOptions == 0);
                 return;
-            ASSERT(ip.at(64) == 33 && ip.at(66) == 0);
+            }
+            ASSERT(addressOptions == 1);
             replies.push_back(step);
         }
         if (ip.at(40) != 134)
@@ -323,12 +346,11 @@ class OptionInput : public cSimpleModule, public cListener
         if (scenario == 0)
             ASSERT(injected.size() == 5 && replies == std::vector<int>({3}) && bound(peer) && confirmations == 1);
         if (scenario == 1)
-            ASSERT(injected.size() == 5 && replies == std::vector<int>({1,2,3,4}) && !bound(a) && bound(b) && bound(peer));
+            ASSERT(injected.size() == 5 && replies == std::vector<int>({0,2,3,4}) && !bound(a) && bound(b) && bound(peer));
         if (scenario == 2) {
             auto data = nic->getProtocolData<Ipv6InterfaceData>();
-            ASSERT(injected.size() == 5 && updates == 1 && !validContext());
-            ASSERT(!data->hasAddress(Ipv6Address("2001:db8:1:0:211:2233:4455:6601")));
-            ASSERT(!data->hasAddress(Ipv6Address("2001:db8:2:0:211:2233:4455:6601")));
+            ASSERT(injected.size() == 5 && rejectedPioChecks == 2 && updates == 1 && !validContext());
+            ASSERT(!data->hasAddress(onLinkAddress) && !data->hasAddress(wrongLengthAddress));
         }
         if (scenario == 3)
             ASSERT(injected.size() == 2 && validContext());

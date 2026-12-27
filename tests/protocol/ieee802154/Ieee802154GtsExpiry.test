@@ -410,6 +410,9 @@ class GtsExpiryExercise : public cSimpleModule, public cListener, public IIeee80
         positiveConstructed = removalConstructed = secondConstructed = false;
         for (const auto& descriptor : content->getGtsDescriptors())
             if (descriptor.shortAddress == 2 && descriptor.length == 2 && descriptor.direction == (scenario == 12 || scenario == 13 || scenario == 18 || scenario == 25 ? Ieee802154GtsDirection::DEVICE_RECEIVE : Ieee802154GtsDirection::DEVICE_TRANSMIT)) {
+                if (descriptor.start != 0 && (scenario == 0 || scenario == 8 || scenario == 9) &&
+                        (descriptor.start != 14 || ((content->superframeSpecification >> 4) & 15) != 0))
+                    throw cRuntimeError("Expected the idle transmit GTS to occupy slots 14–15 at SO 0");
                 positiveConstructed |= descriptor.start != 0;
                 removalConstructed |= descriptor.start == 0 && scenario != 16;
             }

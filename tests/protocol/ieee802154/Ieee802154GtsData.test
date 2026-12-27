@@ -679,6 +679,32 @@ class GtsDataExercise : public cSimpleModule, public cListener, public IIeee8021
             }
         }
         if (!measuring) return;
+        if (scenario >= 59 && scenario <= 61 && (name == "IEEE802154-DATA" || name == "IEEE802154-ACK")) {
+            auto frame = Ieee802154FrameCodec::decode(transmission->getPacket()->peekDataAsBytes()->getBytes());
+            auto dsn = Ieee802154FrameCodec::sequenceNumber(*frame);
+            if (frame->getDecodeStatus() != Ieee802154FrameCodec::OK || !frame->getFcsValid() ||
+                    frame->getFrameVersion() != 2 || !dsn)
+                throw cRuntimeError("Expected a valid version-2 DATA or ACK with a sequence number");
+            bool fromRoot = source == getModuleByPath("^.host[0].nic.radio");
+            if (name == "IEEE802154-DATA") {
+                if (fromRoot || frame->getFrameType() != 1 || !frame->getAckRequest() ||
+                        frame->getSourceAddress() != Ieee802154Address::fromShort(2) ||
+                        frame->getDestinationAddress() != Ieee802154Address::fromShort(1))
+                    throw cRuntimeError("Expected acknowledged enhanced DATA from device 2 to coordinator 1");
+                dataDsns.push_back(*dsn);
+            }
+            else {
+                auto inspected = Ieee802154InformationElements::inspect(*frame);
+                auto content = std::get_if<Ieee802154InformationElements::View>(&inspected);
+                if (!fromRoot || frame->getFrameType() != 2 || frame->getAckRequest() ||
+                        frame->getDestinationAddress() != Ieee802154Address::fromShort(2) ||
+                        (!frame->getSourceAddress().isNone() && frame->getSourceAddress() != Ieee802154Address::fromShort(1)) ||
+                        dataDsns.size() != 1 || *dsn != dataDsns.front() ||
+                        !firstDataEnd || transmission->getStartTime() < *firstDataEnd ||
+                        !content || !content->headers.empty() || !content->payloads.empty() || content->data.length != 0)
+                    throw cRuntimeError("Expected an enhanced ACK for the transmitted DATA, without optional content");
+            }
+        }
         if (name == "IEEE802154-DATA") {
             if ((scenario >= 55 && scenario <= 57) || scenario == 62) { if (!firstDataStart) { firstDataStart = transmission->getStartTime(); firstDataEnd = transmission->getEndTime(); } else if (!secondDataStart) secondDataStart = transmission->getStartTime(); ++dataFrames; return; }
             if (scenario == 51 || scenario == 53) {

@@ -345,6 +345,8 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
                 ASSERT(descriptor.start == 14 && descriptor.length == 2);
             if (descriptor.shortAddress == 3) {
                 ASSERT(descriptor.direction == Ieee802154GtsDirection::DEVICE_TRANSMIT);
+                if (scenario == 0 && descriptor.start == 0)
+                    throw cRuntimeError("Coordinator advertised a zero-start GTS descriptor after device-initiated removal");
                 if (scenario == 2 || scenario == 4) ASSERT(descriptor.start == 12 && descriptor.length == 2);
                 else { ASSERT(descriptor.start == 0 && descriptor.length == 2); removed = true; }
             }

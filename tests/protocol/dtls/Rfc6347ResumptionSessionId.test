@@ -7,17 +7,68 @@ using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 
+// RFC 6347 section 4.1.1 permits several records in one datagram.
+// Preserve their order at the two peer inputs, including a ServerHello
+// bundled with the change of cipher and the protected Finished.
+struct AbbreviatedFlight {
+    using Record = std::tuple<bool, int, int, int>; // from server, epoch, type, handshake type
+    std::vector<Record> records;
+    bool active = false;
+    bool parsing = false;
+
+    bool observe(const MatchContext& c, bool server)
+    {
+        if (!active || parsing)
+            return false;
+        // A filter exception can become a non-match. Leave parsing set
+        // until every octet of the datagram has been accounted for.
+        parsing = true;
+        Packet packet(*c.event.packet);
+        while (packet.getDataLength() > b(0)) {
+            auto record = packet.popAtFront<inet::dtls::DtlsPlaintextHeader>(B(13));
+            auto body = packet.popAtFront(B(record->getLength()));
+            auto handshake = findChunk<inet::dtls::DtlsHandshakeHeader>(body);
+            records.emplace_back(server, record->getEpoch(), record->getContentType(),
+                                 handshake ? int(handshake->getMessageType()) : -1);
+        }
+        parsing = false;
+        return false;
+    }
+
+    void check()
+    {
+        active = false;
+        // An optional HelloVerifyRequest and cookie-bearing retry precede
+        // the abbreviated exchange on this lossless path.
+        if (records.size() == 8 && records[0] == Record{false, 0, 22, 1}
+                && records[1] == Record{true, 0, 22, 3})
+            records.erase(records.begin(), records.begin() + 2);
+        require(!parsing && records == std::vector<Record>{
+            {false, 0, 22, 1}, {true, 0, 22, 2},
+            {true, 0, 20, -1}, {true, 1, 22, 20},
+            {false, 0, 20, -1}, {false, 1, 22, 20}},
+            "unexpected abbreviated handshake record sequence at peer inputs");
+    }
+};
+
 Define_ProtocolTestProgram()
 {
 auto trace = std::make_shared<Dtls12Resumption>();
+auto flight = std::make_shared<AbbreviatedFlight>();
 static Dtls12Resumption::Bytes session;
 session.clear();
 return ProtocolTest("resumption12sessionid")
-    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([trace](const MatchContext& c) {
-        return trace->observe(c, false);
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([flight](const MatchContext& c) {
+        return flight->observe(c, true);
     }).within(5)))
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([trace](const MatchContext& c) {
-        return trace->observe(c, true);
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([flight](const MatchContext& c) {
+        return flight->observe(c, false);
+    }).within(5)))
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([trace, flight](const MatchContext& c) {
+        return !flight->active && trace->observe(c, false);
+    }).within(5)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([trace, flight](const MatchContext& c) {
+        return !flight->active && trace->observe(c, true);
     }).within(5)))
     .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); })
         .assertEvent([](const MatchContext& c) {
@@ -38,7 +89,7 @@ return ProtocolTest("resumption12sessionid")
         app.closePeer();
     }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
-    .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [flight](DtlsTestDriver& app) { flight->active = true; app.resumePeer(); }))
     .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); })
         .assertEvent([](const MatchContext& c) {
             auto h = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
@@ -59,25 +110,9 @@ return ProtocolTest("resumption12sessionid")
                     return false;
             return true;
         }).within(1))
-    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
-        auto h = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-        return h && h->getEpoch() == 0 && h->getContentType() == 20;
-    }).within(1))
-    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
-        auto h = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-        return h && h->getEpoch() == 1 && h->getContentType() == 22 && handshake(c, 20);
-    }).within(1))
-    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
-        auto h = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-        return h && h->getEpoch() == 0 && h->getContentType() == 20;
-    }).within(1))
-    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
-        auto h = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-        return h && h->getEpoch() == 1 && h->getContentType() == 22 && handshake(c, 20);
-    }).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [trace](DtlsTestDriver& app) {
-        trace->check(1, 4, 0);
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [flight](DtlsTestDriver& app) {
+        flight->check();
         require(app.establishedCount == 2 && app.errorCount == 0 && app.isResumed() == true, "client setup outcome");
         require(!app.peerAuthentication().certificateAuthenticated && app.maximumDatagramSize() == 1163, "client PSK profile");
         app.sendMarker(160, 16);

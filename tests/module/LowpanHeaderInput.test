@@ -20,7 +20,9 @@ class HeaderInput : public cSimpleModule, public cListener, public IIpv6TlvOptio
 {
     cModule *link = nullptr, *sink = nullptr;
     std::vector<Bytes> inputs, received, errors;
-    std::vector<int> callbacks, deliveries;
+    std::vector<std::pair<int, Bytes>> callbacks;
+    const std::vector<std::pair<int, Bytes>> expectedCallbacks{{60,{0,0,0,1}}, {17,{0,0,0,2}}};
+    std::vector<int> deliveries, completions;
     int dropped = 0;
     const Bytes elided{0x7e,0x33,0xf7,0x0f,1,2,3,4,5,6,7,8};
     const Bytes carried{0x7e,0x33,0xf3,0x0f,0x30,0xfc,1,2,3,4,5,6,7,8};
@@ -78,7 +80,11 @@ class HeaderInput : public cSimpleModule, public cListener, public IIpv6TlvOptio
 
     bool processTlvOption(Packet *, const Ipv6ExtensionHeader *hdr, const TlvOptionBase *option) override {
         ASSERT(position == 0 && option->getType() == 30);
-        callbacks.push_back(hdr->getNextHeaderProtocol());
+        auto raw = check_and_cast<const TlvOptionRaw *>(option);
+        Bytes data;
+        for (size_t i = 0; i < raw->getBytesArraySize(); i++)
+            data.push_back(raw->getBytes(i));
+        callbacks.emplace_back(hdr->getNextHeaderProtocol(), data);
         return true;
     }
 
@@ -86,15 +92,17 @@ class HeaderInput : public cSimpleModule, public cListener, public IIpv6TlvOptio
         auto bytes = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
         if (source == sink) {
             ASSERT(bytes == Bytes({1,2,3,4,5,6,7,8}));
-            ASSERT(callbacks == std::vector<int>({60,17}));
+            ASSERT(callbacks == expectedCallbacks);
             deliveries.push_back(position);
         }
         else if (id == registerSignal("packetDropped")) {
             ASSERT(position == 4);
             dropped++;
         }
-        else if (id == registerSignal("datagramCompleted"))
+        else if (id == registerSignal("datagramCompleted")) {
+            completions.push_back(position);
             received.push_back(bytes);
+        }
         else {
             ASSERT(bytes.size() > 48 && bytes[6] == 58 && bytes[40] == 4);
             errors.push_back(bytes);
@@ -103,7 +111,8 @@ class HeaderInput : public cSimpleModule, public cListener, public IIpv6TlvOptio
 
     void finish() override {
         ASSERT(dropped == 1 && deliveries == std::vector<int>({0,5}));
-        ASSERT(received == inputs && callbacks == std::vector<int>({60,17}));
+        ASSERT(completions == std::vector<int>({0,1,2,3,5}));
+        ASSERT(received == inputs && callbacks == expectedCallbacks);
         // Observe type, code, recipient and quote, independently of
         // the ICMP Pointer field.
         ASSERT(errors.size() == 3);

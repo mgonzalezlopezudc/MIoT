@@ -1,6 +1,6 @@
 %description:
 A fresh TCP stream for each MQTT 3.1.1 admission or protocol error.
-Compare all response bytes through peer FIN, including silent rejections.
+Compare all response bytes through closure, including silent rejections.
 
 %includes:
 #include "ProtocolTest.h"
@@ -66,6 +66,18 @@ Define_ProtocolTestProgram()
             }))
             .once(on(path).signal("socketClosed").within(1));
     };
+    // The client closes after DISCONNECT. Only error scenarios require
+    // a broker-initiated close (MQTT 3.1.1 section 3.14.4).
+    auto disconnect = [&]() {
+        test.act(action().run<AdmissionPeer>(path, [](auto& app) {
+            app.sendWire({0xe0,0});
+            app.socket().close();
+        }))
+            .once(on(path).signal("socketClosed").within(1))
+            .act(action().run<AdmissionPeer>(path, [](auto& app) {
+                app.verify("graceful close", {});
+            }));
+    };
     auto accepted = [&](std::string id) {
         open(connectBytes(id));
         test.act(action().after(0.1).run<AdmissionPeer>(path, [id](auto& app) {
@@ -82,8 +94,7 @@ Define_ProtocolTestProgram()
     // Exercise every required length, including digits and both letter cases.
     for (int length = 1; length <= 23; ++length) {
         accepted(std::string("9aZ0123456789abcdefghij").substr(0, length));
-        send({0xe0,0});
-        closed("graceful close", {});
+        disconnect();
     }
     open(connectBytes("a", 3));
     closed("unsupported level", {0x20,2,0,1});
@@ -103,8 +114,7 @@ Define_ProtocolTestProgram()
     test.act(action().after(0.25).run<AdmissionPeer>(path, [](auto& app) {
         app.verify("post-refusal subscription", {0x90,3,0,1,0, 0x30,4,0,1,'r','y', 0xd0,0});
     }));
-    send({0xe0,0});
-    closed("probe closed", {});
+    disconnect();
 
     auto wrongName = connectBytes("a");
     wrongName[4] = 'X';
@@ -142,9 +152,10 @@ Define_ProtocolTestProgram()
             test.act(action().after(0.1).run<AdmissionPeer>(path, [](auto& app) {
                 app.verify("PUBCOMP", {0x70,2,0,7});
             }));
-            send({0xe0,0});
+            disconnect();
         }
-        closed("PUBREL", {});
+        else
+            closed("PUBREL", {});
     }
     return test;
 }

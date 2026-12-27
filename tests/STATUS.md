@@ -1,11 +1,15 @@
 # MIoT test status
 
-**All 793 native fixtures passed in debug and release.** The
+[Review 37](reports/black-box/37/README.md) resolves the 18 priority-one
+findings from qualification 36. All 14 revised fixtures passed in debug
+and release. The other 147 findings are tracked separately.
+
+**At qualification 36 all 793 native fixtures passed in debug and release.** The
 [full independent audit](reports/black-box/36/README.md) reviewed 1,319 claims
 in 910 files. Of 597 selected standards decisions, 572 have direct examples
-and **546 retain at least one unchallenged example**. Reviewers raised
+and **546 retained at least one unchallenged example**. Reviewers raised
 [165 findings](reports/black-box/36/findings.csv). For 26 decisions
-every linked example is challenged. The [dashboard](https://mgonzalezlopezudc.github.io/MIoT/developers-guide/conformance.html)
+every linked example was challenged. The [dashboard](https://mgonzalezlopezudc.github.io/MIoT/developers-guide/conformance.html)
 shows the evidence and limitations for each decision.
 
 [Review 35](reports/black-box/35/README.md) records the MQTT 5 DISCONNECT
@@ -590,7 +594,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [LowpanAuthorityValidity.test](protocol/6lowpan/LowpanAuthorityValidity.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | At femtosecond resolution, the routed authority accepts the 65535-minute registration of a free address, rejects requests carrying a conflicting EUI-64 including zero-lifetime removal, and permits reuse after matching-EUI-64 removal. |
 | [LowpanBorderRouterRegistration.test](protocol/6lowpan/LowpanBorderRouterRegistration.test) | Baseline | Regression | 0 | 1 | 0 | Native registration and routed requests share border-router ownership. |
-| [LowpanContextAdvertisements.test](protocol/6lowpan/LowpanContextAdvertisements.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The tested relay advertises contexts to a downstream host. In the 200-minute context and 10,000-second prefix case, the observed relay lifetimes are bounded by those inputs. The host expiry case checks continued decompression when compression expires. |
+| [LowpanContextAdvertisements.test](protocol/6lowpan/LowpanContextAdvertisements.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The tested relay advertises contexts to a downstream host. In the 200-minute context and 10,000-second prefix case, the observed relay lifetimes are bounded by those inputs. The host can decompress at its compression cutoff and rejects the same compressed form at its later receive cutoff. |
 | [LowpanDiscoveryCompression.test](protocol/6lowpan/LowpanDiscoveryCompression.test) | Baseline | Regression | 0 | 1 | 0 | Asymmetric compression context knowledge permits discovery. |
 | [LowpanExtendedHostLifecycle.test](protocol/6lowpan/LowpanExtendedHostLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Host identity history persists through retirement while stale responses cannot revive invalid service. |
 | [LowpanExtendedHostRegistration.test](protocol/6lowpan/LowpanExtendedHostRegistration.test) | Baseline | Regression | 0 | 1 | 0 | Automatic registration follows the tested transaction sequence and recovery paths. |
@@ -1264,7 +1268,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register and the five listed gallery inputs when present. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The consolidated register retains the historical requirement IDs and links new direct examples to reviewed supported claims. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The consolidated register retains the historical requirement IDs and binds each direct example to its supported claim and reviewed file fingerprint. |
 
 ### `tests/runner`
 
@@ -1354,7 +1358,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LoRaWanPeerPackets.test](unit/LoRaWanPeerPackets.test) | gpt-6.1-terra | Mixed | 6 | 3 | 0 | The Join-Request codec writes and reads FType 000, distinct 64-bit JoinEUI and DevEUI and a two-octet DevNonce in wire order. |
 | [LowpanDatagramTags.test](unit/LowpanDatagramTags.test) | Baseline | Regression | 0 | 1 | 0 | The tag allocator blocks reuse until the guard expires even across wrap. |
 | [LowpanDispatchAndIid.test](unit/LowpanDispatchAndIid.test) | gpt-6.1-terra | Supported | 4 | 0 | 0 | The prefix parser preserves page one across a second dispatch, restores page zero on F0, starts a new packet on zero and distinguishes IPHC 7F from ESC 40. |
-| [LowpanExtensionNhcWire.test](unit/LowpanExtensionNhcWire.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | With assertions enabled, selected extension NHC encodings preserve their EID and body bytes, and the tested length boundary accepts 255 and rejects 256 body octets. |
+| [LowpanExtensionNhcWire.test](unit/LowpanExtensionNhcWire.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Selected extension NHC encodings preserve their EID and body bytes. The tested length boundary encodes a 255-octet body and rejects a 256-octet body. |
 | [LowpanFragmentation.test](unit/LowpanFragmentation.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested sizes and modeled budgets, fragment plans cover the original datagram contiguously, align nonfinal ends, and fit the calculated wire budget. |
 | [LowpanIphc.test](unit/LowpanIphc.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The selected stateless IPHC encodings recover traffic class, flow label and link-local addresses. |
 | [LowpanIphcAcceptMatrix.test](unit/LowpanIphcAcceptMatrix.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The decoder reconstructs the tested stateless link-local unicast pair across the four source and destination address modes, with or without a CID extension. |
