@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/routing/thread/ParentDiscovery.h"
+#include <algorithm>
 #include <array>
 #include <cstddef>
 
@@ -9,7 +10,7 @@ namespace {
 
 enum Field : uint8_t {
     SOURCE_ADDRESS = 0, MODE = 1, TIMEOUT = 2, CHALLENGE = 3, RESPONSE = 4,
-    LINK_COUNTER = 5, MLE_COUNTER = 8, ADDRESS16 = 10, LEADER_DATA = 11, NETWORK_DATA = 12, REQUEST = 13,
+    LINK_COUNTER = 5, ROUTE = 9, MLE_COUNTER = 8, ADDRESS16 = 10, LEADER_DATA = 11, NETWORK_DATA = 12, REQUEST = 13,
     SCAN_MASK = 14, CONNECTIVITY = 15, LINK_MARGIN = 16, VERSION = 18, REGISTRATION = 19, TIMESTAMP = 22
 };
 
@@ -56,10 +57,35 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
     };
     auto sourceAndLeader = [&]() {
         field(SOURCE_ADDRESS, 2, locator);
-        // Fixed partition 1, weight 64, data versions 1, Leader router ID 1.
-        field(LEADER_DATA, 8, 0x0000000140010101ULL);
+        // Fixed partition 1, weight 64, Leader router ID 1.
+        field(LEADER_DATA, 8, 0x0000000140000001ULL | (uint64_t(dataVersion) << 16) | (uint64_t(stableVersion) << 8));
+    };
+    auto data = [&]() {
+        wire.insert(wire.end(), {NETWORK_DATA, uint8_t(networkData.size())});
+        wire.insert(wire.end(), networkData.begin(), networkData.end());
     };
     switch (command) {
+    case LINK_REQUEST:
+        field(SOURCE_ADDRESS, 2, locator);
+        field(CHALLENGE, 8, challenge);
+        field(VERSION, 2, 5);
+        break;
+    case LINK_ACCEPT:
+        sourceAndLeader();
+        field(RESPONSE, 8, response);
+        field(LINK_MARGIN, 1, margin);
+        field(LINK_COUNTER, 4, 0);
+        field(MLE_COUNTER, 4, counter);
+        field(VERSION, 2, 5);
+        break;
+    case ADVERTISEMENT:
+        sourceAndLeader();
+        // ID sequence 1, mask for router IDs 1 through 3.
+        wire.insert(wire.end(), {ROUTE, 12, 1, 0x70, 0, 0, 0, 0, 0, 0, 0});
+        wire.insert(wire.end(), paths.begin(), paths.end());
+        if (!networkData.empty())
+            data();
+        break;
     case PARENT_REQUEST:
         field(MODE, 1, 0x0c);
         field(CHALLENGE, 8, challenge);
@@ -91,7 +117,7 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
         sourceAndLeader();
         field(TIMESTAMP, 8, 0x10000);
         field(ADDRESS16, 2, assigned);
-        field(NETWORK_DATA, 0, 0); // No external prefixes or services.
+        data();
         registration();
         break;
     case CHILD_UPDATE_REQUEST:
@@ -99,6 +125,8 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
         field(MODE, 1, 0x0c);
         sourceAndLeader();
         field(TIMEOUT, 4, timeout);
+        if (command == CHILD_UPDATE_RESPONSE && !networkData.empty())
+            data();
         registration();
         break;
     }
@@ -110,7 +138,8 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
 {
     if (wire.size() < 16 || wire[0] != 0 || wire[1] != 0x15 ||
         read(&wire[6], 4) != 0 || wire[10] != 1 ||
-        wire[11] < PARENT_REQUEST || wire[11] > CHILD_UPDATE_RESPONSE)
+        (wire[11] < PARENT_REQUEST && wire[11] != LINK_REQUEST && wire[11] != LINK_ACCEPT && wire[11] != ADVERTISEMENT) ||
+        wire[11] > CHILD_UPDATE_RESPONSE)
         return {};
     const size_t end = wire.size() - 4;
     if (read(&wire[end], 4) != marker(wire.data(), end, context))
@@ -122,13 +151,30 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
     static constexpr std::array<int, TIMESTAMP + 1> lengths{
         2, 1, 4, 8, 8, 4, -1, -1, 4, -1, 2, 8, 0, 2, 1, 7, 1, -1, 2, 9, -1, -1, 8};
     std::array<std::optional<uint64_t>, TIMESTAMP + 1> fields;
+    std::array<uint8_t, 3> paths{};
+    Bytes networkData;
     size_t count = 0;
     for (size_t pos = 12; pos < end; ) {
         if (end - pos < 2)
             return {};
         uint8_t type = wire[pos++];
         uint8_t length = wire[pos++];
-        if (type >= fields.size() || fields[type] || length != lengths[type] || length > end - pos)
+        if (type >= fields.size() || fields[type] || length > end - pos)
+            return {};
+        if (type == NETWORK_DATA || type == ROUTE) {
+            if (type == ROUTE) {
+                if (length != 12 || wire[pos] != 1 || read(&wire[pos + 1], 8) != 0x7000000000000000ULL)
+                    return {};
+                std::copy_n(wire.begin() + pos + 9, 3, paths.begin());
+            }
+            else
+                networkData.assign(wire.begin() + pos, wire.begin() + pos + length);
+            fields[type] = 0;
+            pos += length;
+            ++count;
+            continue;
+        }
+        if (length != lengths[type])
             return {};
         if (type == REGISTRATION) {
             if (wire[pos++] != 0x80)
@@ -150,14 +196,34 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
     if ((fields[MODE] && fields[MODE] != 0x0c) || (fields[VERSION] && fields[VERSION] != 5) ||
         (fields[MLE_COUNTER] && fields[MLE_COUNTER] != counter) || fields[TIMEOUT] == 0 ||
         fields[REGISTRATION] == 0 || (fields[TIMESTAMP] && fields[TIMESTAMP] != 0x10000) ||
-        (fields[LEADER_DATA] && fields[LEADER_DATA] != 0x0000000140010101ULL))
+        (fields[LEADER_DATA] && (*fields[LEADER_DATA] & ~0xffff00ULL) != 0x0000000140000001ULL))
         return {};
     DiscoveryMessage msg{Command(wire[11]), counter, fields[CHALLENGE].value_or(0),
         fields[RESPONSE].value_or(0), uint16_t(fields[SOURCE_ADDRESS].value_or(0))};
+    if (fields[LEADER_DATA]) {
+        msg.dataVersion = *fields[LEADER_DATA] >> 16;
+        msg.stableVersion = *fields[LEADER_DATA] >> 8;
+    }
+    msg.networkData = std::move(networkData);
+    msg.paths = paths;
     msg.endpoint = fields[REGISTRATION].value_or(0);
     msg.timeout = fields[TIMEOUT].value_or(0);
     bool router = msg.locator > 0 && msg.locator < 0xfc00 && !(msg.locator & 0x3ff);
     switch (msg.command) {
+    case LINK_REQUEST:
+        if (!router || !exact({SOURCE_ADDRESS, CHALLENGE, VERSION}))
+            return {};
+        break;
+    case LINK_ACCEPT:
+        if (!router || !exact({SOURCE_ADDRESS, LEADER_DATA, RESPONSE, LINK_MARGIN, LINK_COUNTER, MLE_COUNTER, VERSION}))
+            return {};
+        msg.margin = *fields[LINK_MARGIN];
+        break;
+    case ADVERTISEMENT:
+        if (!router || !(exact({SOURCE_ADDRESS, LEADER_DATA, ROUTE}) ||
+                exact({SOURCE_ADDRESS, LEADER_DATA, ROUTE, NETWORK_DATA})))
+            return {};
+        break;
     case PARENT_REQUEST:
         if (!exact({MODE, CHALLENGE, SCAN_MASK, VERSION}) || fields[SCAN_MASK] != 0x80)
             return {};
@@ -182,7 +248,9 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
         break;
     case CHILD_UPDATE_REQUEST:
     case CHILD_UPDATE_RESPONSE:
-        if (!exact({MODE, SOURCE_ADDRESS, LEADER_DATA, TIMEOUT, REGISTRATION}) ||
+        if ((!exact({MODE, SOURCE_ADDRESS, LEADER_DATA, TIMEOUT, REGISTRATION}) &&
+                !(msg.command == CHILD_UPDATE_RESPONSE && !msg.networkData.empty() &&
+                  exact({MODE, SOURCE_ADDRESS, LEADER_DATA, TIMEOUT, REGISTRATION, NETWORK_DATA}))) ||
             (msg.command == CHILD_UPDATE_RESPONSE && !router))
             return {};
         break;

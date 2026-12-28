@@ -31,6 +31,14 @@ void ThreadDiscovery::initialize(int stage)
         par("responseWindow").doubleValue() <= 0)
         throw cRuntimeError("Invalid MLE discovery parameters");
     attach = par("attach");
+    routing = par("routing");
+    if (routing && !attach)
+        throw cRuntimeError("Thread routing requires attachment");
+    if (routing && parentRole) {
+        requestLinks = new cMessage("linkRequest");
+        acceptLink = new cMessage("linkAccept");
+        advertise = new cMessage("advertise");
+    }
     if (attach) {
         expiry = new cMessage("expireChild");
         probe = new cMessage("probe");
@@ -43,6 +51,8 @@ void ThreadDiscovery::handleStartOperation(LifecycleOperation *)
 {
     if (attach)
         startAttachment();
+    if (routing)
+        startRouting();
     socket.setOutputGate(gate("socketOut"));
     socket.setCallback(this);
     socket.bind(MLE_PORT);
@@ -60,6 +70,8 @@ void ThreadDiscovery::handleStartOperation(LifecycleOperation *)
 void ThreadDiscovery::handleStopOperation(LifecycleOperation *)
 {
     cancelEvent(timer);
+    if (routing)
+        stopRouting();
     socket.destroy();
     if (attach)
         stopAttachment();
@@ -88,7 +100,11 @@ void ThreadDiscovery::transmit(const Ipv6Address& destination, DiscoveryMessage 
         throw cRuntimeError("MLE discovery requires a link-local address");
     static const char *names[] = {"ParentRequest", "ParentResponse", "ChildIdRequest",
             "ChildIdResponse", "ChildUpdateRequest", "ChildUpdateResponse"};
-    auto packet = new Packet(names[message.command - DiscoveryMessage::PARENT_REQUEST]);
+    const char *name = message.command == DiscoveryMessage::LINK_REQUEST ? "LinkRequest" :
+                       message.command == DiscoveryMessage::LINK_ACCEPT ? "LinkAccept" :
+                       message.command == DiscoveryMessage::ADVERTISEMENT ? "Advertisement" :
+                       names[message.command - DiscoveryMessage::PARENT_REQUEST];
+    auto packet = new Packet(name);
     packet->insertAtBack(makeShared<BytesChunk>(message.encode(context)));
     packet->addTag<L3AddressReq>()->setSrcAddress(local);
     packet->addTag<InterfaceReq>()->setInterfaceId(radioInterface->getInterfaceId());
@@ -150,7 +166,9 @@ void ThreadDiscovery::onTimer()
 
 void ThreadDiscovery::handleMessageWhenUp(cMessage *msg)
 {
-    if (msg == timer)
+    if (msg == requestLinks || msg == advertise || msg == acceptLink)
+        routingTimer(msg);
+    else if (msg == timer)
         onTimer();
     else if (msg == expiry)
         expireChildren();
@@ -194,9 +212,11 @@ void ThreadDiscovery::socketDataArrived(UdpSocket *incoming, Packet *packet)
         return;
     }
     auto message = DiscoveryMessage::decode(packet->peekDataAsBytes()->getBytes(), context);
-    bool request = message && message->command == DiscoveryMessage::PARENT_REQUEST;
+    bool routerCommand = message && message->command < DiscoveryMessage::PARENT_REQUEST;
+    bool request = message && (message->command == DiscoveryMessage::PARENT_REQUEST ||
+        message->command == DiscoveryMessage::LINK_REQUEST || message->command == DiscoveryMessage::ADVERTISEMENT);
     if (!message || target != (request ? Ipv6Address::ALL_ROUTERS_2 : local) ||
-        (parentRole != (message->command % 2 == 1)) || (!attach && message->command > DiscoveryMessage::PARENT_RESPONSE)) {
+        (routerCommand ? (!routing || !parentRole) : parentRole != (message->command % 2 == 1)) || (!attach && message->command > DiscoveryMessage::PARENT_RESPONSE)) {
         ++rejected;
         EV_WARN << "Rejected MLE message or context from " << source << endl;
         return;
@@ -207,7 +227,13 @@ void ThreadDiscovery::socketDataArrived(UdpSocket *incoming, Packet *packet)
         ++rejected;
         return;
     }
-    if (message->command <= DiscoveryMessage::PARENT_RESPONSE)
+    if (routerCommand) {
+        if (handleRouterMessage(address, *message))
+            lastCounter[address] = message->counter;
+        else
+            ++rejected;
+    }
+    else if (message->command <= DiscoveryMessage::PARENT_RESPONSE)
         handleDiscovery(address, *message);
     else if (handleAttachment(address, *message))
         lastCounter[address] = message->counter;
@@ -284,6 +310,8 @@ void ThreadDiscovery::finish()
 {
     if (attach)
         recordAttachment();
+    if (routing)
+        recordRouting();
     recordScalar("parentRequestsSent", requestsSent);
     recordScalar("parentResponsesSent", responsesSent);
     recordScalar("discoveryRejected", rejected);

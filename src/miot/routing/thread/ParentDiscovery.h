@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -14,6 +15,7 @@ using Bytes = std::vector<uint8_t>;
 struct DiscoveryMessage
 {
     enum Command : uint8_t {
+        LINK_REQUEST = 0, LINK_ACCEPT = 1, ADVERTISEMENT = 4,
         PARENT_REQUEST = 9, PARENT_RESPONSE = 10, CHILD_ID_REQUEST = 11,
         CHILD_ID_RESPONSE = 12, CHILD_UPDATE_REQUEST = 13, CHILD_UPDATE_RESPONSE = 14
     };
@@ -26,6 +28,11 @@ struct DiscoveryMessage
     uint16_t assigned = 0;
     uint64_t endpoint = 0; // Context 0, mesh-local IID
     uint32_t timeout = 0; // Seconds
+
+    // Route64 entries for configured router IDs 1, 2 and 3.
+    std::array<uint8_t, 3> paths{};
+    uint8_t dataVersion = 1, stableVersion = 1;
+    Bytes networkData{};
 
     Bytes encode(uint32_t context) const;
     static std::optional<DiscoveryMessage> decode(const Bytes& wire, uint32_t context);

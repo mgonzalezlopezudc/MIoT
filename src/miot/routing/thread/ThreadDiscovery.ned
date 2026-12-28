@@ -31,6 +31,10 @@ simple ThreadDiscovery like IApp
         double probeTime @unit(s) = default(16s); // Negative selects one second after attachment.
         bool staleResponse = default(false);
         bool loseFirstChildId = default(false);
+        bool routing = default(false); // Three configured router IDs with learned paths.
+        string inboundQuality = default("333"); // Link qualities from routers 1, 2 and 3.
+        double advertiseUntil @unit(s) = default(1e6s);
+        int routedSourceId = default(4);
         bool maintain = default(true);
     gates:
         input socketIn @labels(UdpCommand/up);

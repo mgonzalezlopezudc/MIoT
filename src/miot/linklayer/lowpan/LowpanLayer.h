@@ -48,6 +48,11 @@ class INET_API LowpanLayer : public OperationalMixin<queueing::PacketProcessorBa
     bool useIphc = false;
     cMessage *expiryTimer = nullptr;
     bool meshUnder = false;
+    bool threadMesh = false;
+    int threadDropOffset = -1;
+    struct ThreadRoute { uint16_t next; simtime_t until; };
+    std::map<uint16_t, ThreadRoute> threadRoutes;
+    std::optional<LowpanAddress> threadNextHop(const LowpanAddress& final) const;
     uint8_t meshHops = 8;
     simtime_t meshResidence; // Effective per-hop duration after simulation-clock quantization.
     simtime_t broadcastRetention; // Effective first-arrival retention, shared by cache and source guard.
@@ -118,6 +123,8 @@ class INET_API LowpanLayer : public OperationalMixin<queueing::PacketProcessorBa
   public:
     LowpanLayer();
     virtual ~LowpanLayer();
+    void setThreadRoute(uint16_t finalLocator, uint16_t nextLocator, simtime_t until);
+    void clearThreadRoute(uint16_t finalLocator);
     // Prefix replacement invalidates partial RX; refresh of the same prefix
     // changes future lookup eligibility without changing reconstructed bytes.
     void setCompressionContext(int id, const Ipv6Address& prefix, int prefixLength,

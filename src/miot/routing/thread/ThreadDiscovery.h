@@ -32,6 +32,33 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     enum Phase { DETACHED, SEARCHING, WAIT_ID, SET_ADDRESS, ATTACHED, CLEAR_ADDRESS };
     Phase phase = DETACHED;
     bool attach = false;
+    bool routing = false;
+    struct Link {
+        Ipv6Address address;
+        simtime_t until;
+        uint8_t in, out;
+        std::array<uint8_t, 3> paths{};
+        simtime_t pathsUntil;
+    };
+    struct Path { uint16_t next; int cost; simtime_t until; };
+    std::map<uint16_t, Link> links;
+    std::map<uint16_t, Path> paths;
+    cMessage *requestLinks = nullptr, *advertise = nullptr, *acceptLink = nullptr;
+    Ipv6Address linkRequester;
+    std::optional<DiscoveryMessage> linkReply;
+    std::optional<uint64_t> linkChallenge;
+    simtime_t linkDeadline;
+    int advertisements = 0, acceptedLinks = 0, delivered = 0;
+    uint8_t dataVersion = 1, stableVersion = 1;
+    void startRouting();
+    void stopRouting();
+    void routingTimer(cMessage *msg);
+    bool handleRouterMessage(const Ipv6Address& source, const DiscoveryMessage& message);
+    void updatePaths();
+    void populateData(DiscoveryMessage& message, bool stable) const;
+    bool learnData(const DiscoveryMessage& message, bool stable);
+    void recordRouting();
+    void childRoute(uint64_t iid, bool add);
     struct Offer {
         uint64_t challenge;
         simtime_t until;
@@ -40,6 +67,8 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
         uint16_t address;
         uint64_t endpoint;
         simtime_t until;
+        simtime_t contact;
+        bool reachable = false;
     };
     std::map<Ipv6Address, Offer> offers;
     std::map<Ipv6Address, Child> children;
@@ -85,9 +114,13 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     void socketClosed(UdpSocket *) override {}
 
   public:
+    uint16_t routerLocator() const { return locator; }
+    Ipv6Address meshEndpoint() const { return endpoint; }
+    bool hasPath(uint16_t target) const;
+    std::optional<uint32_t> childAge(const Ipv6Address& target) const;
     ~ThreadDiscovery() override
     {
-        for (auto event : {timer, expiry, probe, update})
+        for (auto event : {timer, expiry, probe, update, requestLinks, advertise, acceptLink})
             cancelAndDelete(event);
     }
 };

@@ -158,6 +158,14 @@ void LowpanLayer::initialize(int stage)
             throw cRuntimeError("Unsupported LoWPAN headerCompression profile");
         useIphc = compression == "iphc";
         meshUnder = par("meshUnder");
+        threadMesh = par("threadMesh");
+        threadDropOffset = par("threadDropOffset");
+        auto nativeBoundary = dynamic_cast<LowpanNativeBoundary *>(link);
+        if (threadDropOffset < -1 || threadDropOffset == 0 || threadDropOffset > 255 || (!threadMesh && threadDropOffset > 0) ||
+                (threadMesh && (meshUnder || !nativeBoundary || !nativeBoundary->par("threadMode").boolValue() ||
+                    par("nativeSelectiveRecovery").boolValue() || par("nativeFragmentPacing").boolValue() ||
+                    par("nativeFragmentForwarding").boolValue())))
+            throw cRuntimeError("Invalid Thread mesh profile or fragment drop offset");
         if (par("nativeSelectiveRecovery").boolValue()) {
             if (!useIphc || meshUnder || dynamic_cast<LowpanNativeBoundary *>(link) == nullptr)
                 throw cRuntimeError("Native selective recovery requires IPHC and a native boundary without Mesh");
@@ -250,6 +258,28 @@ void LowpanLayer::initialize(int stage)
     else if (stage == INITSTAGE_LAST && fragmentForwarding) fragmentForwarding->validatePeers();
 }
 
+void LowpanLayer::setThreadRoute(uint16_t finalLocator, uint16_t nextLocator, simtime_t until)
+{
+    Enter_Method("setThreadRoute(%u, %u)", finalLocator, nextLocator);
+    if (!threadMesh || finalLocator >= 0xfffe || nextLocator >= 0xfffe || until <= simTime())
+        throw cRuntimeError("Invalid Thread mesh route");
+    threadRoutes[finalLocator] = {nextLocator, until};
+}
+
+void LowpanLayer::clearThreadRoute(uint16_t finalLocator)
+{
+    Enter_Method("clearThreadRoute(%u)", finalLocator);
+    threadRoutes.erase(finalLocator);
+}
+
+std::optional<LowpanAddress> LowpanLayer::threadNextHop(const LowpanAddress& final) const
+{
+    if (final.getMode() != LowpanAddress::SHORT || final.getInt() >= 0xfffe) return std::nullopt;
+    auto route = threadRoutes.find(final.getInt());
+    if (route == threadRoutes.end() || route->second.until <= simTime()) return std::nullopt;
+    return LowpanAddress(LowpanAddress::SHORT, route->second.next);
+}
+
 void LowpanLayer::setCompressionContext(int id, const Ipv6Address& prefix, int prefixLength,
         bool allowCompression, simtime_t validUntil)
 {
@@ -307,6 +337,7 @@ void LowpanLayer::clearTransientState()
 {
     notifyForwardingUnavailable();
     forwardedTransmissions.clear();
+    threadRoutes.clear();
     if (sourceFragments) sourceFragments->clear();
     pendingNativeTransmissions.clear();
     cancelEvent(expiryTimer);
@@ -529,6 +560,19 @@ void LowpanLayer::processUpperPacket(Packet *packet)
     }
     LowpanAddressReq request;
     auto finalDestination = destination;
+    bool threadEncapsulate = false;
+    if (threadMesh && !multicast && !packet->peekAtFront<Ipv6Header>()->getDestAddress().isLinkLocal() &&
+            destination.getMode() == LowpanAddress::SHORT) {
+        auto next = threadNextHop(destination);
+        if (next && *next != destination) {
+            if (link->acceptsDestination(*next) || !native->getLinkDomain()->contains(*next)) {
+                dropLowpanPacket(packet, LOWPAN_MESH_NO_ROUTE);
+                return;
+            }
+            destination = *next;
+            threadEncapsulate = true;
+        }
+    }
     if (meshUnder && !destination.isBroadcast()) {
         auto route = meshRoutes.find(destination);
         if (route == meshRoutes.end()) {
@@ -537,7 +581,7 @@ void LowpanLayer::processUpperPacket(Packet *packet)
         }
         destination = route->second;
     }
-    if (meshUnder && meshHops == 0) {
+    if ((meshUnder || threadEncapsulate) && meshHops == 0) {
         dropLowpanPacket(packet, LOWPAN_MESH_HOP_EXHAUSTED);
         return;
     }
@@ -548,7 +592,7 @@ void LowpanLayer::processUpperPacket(Packet *packet)
     auto prepared = link->prepareTransmission(request);
     Ptr<const LowpanMeshHeader> mesh;
     Ptr<const LowpanBroadcastHeader> broadcast;
-    if (meshUnder) {
+    if (meshUnder || threadEncapsulate) {
         auto envelope = makeShared<LowpanTransmissionReq>(*prepared);
         envelope->setDeliveryDeadline(std::min(prepared->getDeliveryDeadline(), meshDeadline(meshResidence)));
         prepared = envelope;
@@ -557,7 +601,11 @@ void LowpanLayer::processUpperPacket(Packet *packet)
         header->setFinalDestination(finalDestination);
         header->setHopsLeft(meshHops);
         header->setDeepHops(meshHops >= 15);
-        header->setChunkLength(B(1 + (meshHops >= 15 ? 1 : 0) + 8 + (finalDestination.isBroadcast() ? 2 : 8)));
+        if (threadEncapsulate && link->getLinkAddress().getMode() != LowpanAddress::SHORT) {
+            dropLowpanPacket(packet, LOWPAN_MESH_NO_ROUTE);
+            return;
+        }
+        header->setChunkLength(B(1 + (meshHops >= 15 ? 1 : 0) + (threadEncapsulate ? 2 : 8) + (threadEncapsulate || finalDestination.isBroadcast() ? 2 : 8)));
         mesh = header;
     }
     int outerLength = mesh ? mesh->getChunkLength().get<B>() + (finalDestination.isBroadcast() ? 2 : 0) : 0;
@@ -604,6 +652,15 @@ void LowpanLayer::processUpperPacket(Packet *packet)
         return;
     }
     auto ranges = LowpanFragmenter::plan(size, frameBudget, frameBudget, encodedLength, originalHeaderLength);
+    if (threadMesh && !multicast) {
+        auto ip = packet->peekAtFront<Ipv6Header>();
+        if (!ip->getDestAddress().isLinkLocal())
+            EV_INFO << "Thread unicast from=" << ip->getSrcAddress() << " to=" << ip->getDestAddress()
+                    << " link=" << request.getSrcAddress() << " next=" << destination
+                    << " hopLimit=" << int(ip->getHopLimit()) << " ipv6Bytes=" << size
+                    << " meshBytes=" << outerLength << " budget=" << frameBudget
+                    << " encoded=" << size - originalHeaderLength + encodedLength << " frames=" << ranges.size() << endl;
+    }
     if (ranges.empty()) {
         dropLowpanPacket(packet, LOWPAN_RESOURCE_LIMIT);
         return;
@@ -619,6 +676,12 @@ void LowpanLayer::processUpperPacket(Packet *packet)
         broadcast = header;
     }
     auto prependOuter = [&](Packet *frame) {
+        if (threadEncapsulate) {
+            auto shape = inspectMeshPayload(*frame, {0, false});
+            EV_INFO << "Thread mesh source origin=" << link->getLinkAddress() << " next=" << destination
+                    << " final=" << finalDestination << " hops=" << int(meshHops)
+                    << " offset=" << (shape && shape->fragmented ? int(shape->offset) * 8 : -1) << "\n";
+        }
         if (broadcast) frame->insertAtFront(broadcast);
         if (mesh) frame->insertAtFront(mesh);
     };
@@ -630,7 +693,7 @@ void LowpanLayer::processUpperPacket(Packet *packet)
         }
         // RFC 4944 receiver lifetime is at most 60 seconds. Use that maximum
         // even when this interface's own receive timeout is configured shorter.
-        auto reuseAfter = meshUnder ? meshReservation(meshHops, meshClockDuration(60)) :
+        auto reuseAfter = (meshUnder || threadEncapsulate) ? meshReservation(meshHops, meshClockDuration(60)) :
             fragmentForwarding ? SimTime::fromRaw(prepared->getDeliveryDeadline().raw() > SimTime::getMaxTime().raw() - meshClockDuration(60).raw() ?
                 SimTime::getMaxTime().raw() : prepared->getDeliveryDeadline().raw() + meshClockDuration(60).raw()) : prepared->getDeliveryDeadline() + SimTime(60);
         auto tag = allocateDatagramTag(simTime(), reuseAfter);
@@ -711,7 +774,7 @@ void LowpanLayer::processLowerPacket(Packet *packet)
         return;
     }
     auto prefix = LowpanDispatchPrefix::parse(*packet);
-    if (prefix.kind == LowpanDispatchPrefix::MESH && meshUnder) {
+    if (prefix.kind == LowpanDispatchPrefix::MESH && (meshUnder || threadMesh)) {
         Ptr<const Chunk> leading;
         if (prefix.pagingLength != 0) leading = packet->popAtFront(B(prefix.pagingLength));
         processMeshPacket(packet, prefix.state, leading);
@@ -801,8 +864,11 @@ void LowpanLayer::processMeshPacket(Packet *packet, LowpanDispatchPrefix::State 
     if (packet->getDataLength() <= B(length)) { dropLowpanPacket(packet, LOWPAN_MALFORMED); return; }
     auto mesh = packet->popAtFront<LowpanMeshHeader>(B(length), Chunk::PF_ALLOW_INCORRECT);
     auto originator = mesh->getOriginator(), final = mesh->getFinalDestination();
-    if (mesh->isIncorrect() || originator.getMode() != LowpanAddress::EXTENDED ||
-            (final.getMode() != LowpanAddress::EXTENDED && !final.isBroadcast())) {
+    bool threadHeader = threadMesh && originator.getMode() == LowpanAddress::SHORT &&
+            final.getMode() == LowpanAddress::SHORT && !final.isBroadcast() &&
+            originator.getInt() < 0xfffe && final.getInt() < 0xfffe;
+    if (mesh->isIncorrect() || (!threadHeader && (!meshUnder || originator.getMode() != LowpanAddress::EXTENDED ||
+            (final.getMode() != LowpanAddress::EXTENDED && !final.isBroadcast())))) {
         dropLowpanPacket(packet, LOWPAN_MALFORMED); return;
     }
     using Prefix = LowpanDispatchPrefix;
@@ -820,11 +886,15 @@ void LowpanLayer::processMeshPacket(Packet *packet, LowpanDispatchPrefix::State 
         bc0 = packet->popAtFront<LowpanBroadcastHeader>(B(2));
         state = prefix.state;
     }
-    if (!inspectMeshPayload(*packet, state)) { dropLowpanPacket(packet, LOWPAN_MALFORMED); return; }
+    auto shape = inspectMeshPayload(*packet, state);
+    if (!shape) { dropLowpanPacket(packet, LOWPAN_MALFORMED); return; }
     if (broadcast) {
         if (!acceptBroadcast(packet, originator, bc0->getSequenceNumber(), state)) return;
     }
-    if (!broadcast && final == link->getLinkAddress()) {
+    if (!broadcast && link->acceptsDestination(final)) {
+        if (threadHeader) EV_INFO << "Thread mesh receive origin=" << originator << " next=" << link->getLinkAddress()
+                << " final=" << final << " hops=" << int(mesh->getHopsLeft())
+                << " offset=" << (shape->fragmented ? int(shape->offset) * 8 : -1) << "\n";
         processInnerPacket(packet, originator, final, state);
         return;
     }
@@ -835,9 +905,22 @@ void LowpanLayer::processMeshPacket(Packet *packet, LowpanDispatchPrefix::State 
     }
     LowpanAddress destination("ffff");
     if (!broadcast) {
-        auto route = meshRoutes.find(final);
-        if (route == meshRoutes.end()) { dropLowpanPacket(packet, LOWPAN_MESH_NO_ROUTE); return; }
-        destination = route->second;
+        if (threadHeader) {
+            auto next = threadNextHop(final);
+            auto native = check_and_cast<LowpanNativeBoundary *>(link);
+            if (!next || link->acceptsDestination(*next) || !native->getLinkDomain()->contains(*next)) {
+                dropLowpanPacket(packet, LOWPAN_MESH_NO_ROUTE); return;
+            }
+            destination = *next;
+            EV_INFO << "Thread mesh forward origin=" << originator << " next=" << destination << " final=" << final
+                    << " hops=" << int(mesh->getHopsLeft() - 1)
+                    << " offset=" << (shape->fragmented ? int(shape->offset) * 8 : -1) << "\n";
+        }
+        else {
+            auto route = meshRoutes.find(final);
+            if (route == meshRoutes.end()) { dropLowpanPacket(packet, LOWPAN_MESH_NO_ROUTE); return; }
+            destination = route->second;
+        }
     }
     auto forwarded = makeShared<LowpanMeshHeader>(*mesh);
     forwarded->setHopsLeft(mesh->getHopsLeft() - 1);
@@ -927,6 +1010,11 @@ void LowpanLayer::processFragment(Packet *packet, bool first, const LowpanAddres
         tag = header->getDatagramTag();
         offset = 8 * header->getDatagramOffset();
         valid = !header->isIncorrect();
+    }
+    if (threadMesh && !first && valid && offset / 8 == threadDropOffset) {
+        EV_INFO << "Thread fragment suppressed origin=" << source << " final=" << destination << " offset=" << offset << "\n";
+        delete packet;
+        return;
     }
     if (!valid) {
         scheduleExpiry();

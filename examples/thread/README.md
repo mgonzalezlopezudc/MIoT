@@ -1,8 +1,9 @@
-# Discover a Thread parent and attach a child
+# Attach a Thread child and route packets to it
 
 Use `Discovery` to see how a child identifies a candidate, or jump to
 [`Attach`](#attach-and-exchange-a-probe) to follow the address change
-and a UDP round trip.
+and a UDP round trip. In the [three-router example](#find-a-child-across-three-routers),
+a remote sender learns which parent can reach the child.
 
 ## Discover a candidate
 
@@ -159,9 +160,121 @@ four-byte simulation marker and counters per wire source address. It
 provides no cryptographic protection. Expiry retires the counter for the
 released short address.
 
-These examples use preconfigured radios and explicit next hops for
+The attachment examples use preconfigured radios and explicit next hops for
 one-hop traffic. They omit dataset negotiation, router election,
 general application forwarding, roaming and sleepy children. The
 [readiness review](../../doc/project/plans/thread-review.md) records
 the design gaps identified before implementation. This experiment makes
 no claim of Thread conformance.
+
+## Find a child across three routers
+
+In [RouterLine](routing.ini), router 3 knows the child's mesh-local
+endpoint address, but needs to discover which parent can reach it. It
+holds the first datagram while it asks the network. The parent replies
+with its own locator. Router 3 uses its learned path to that locator,
+and the parent uses its child registration for the last radio hop.
+
+```mermaid
+sequenceDiagram
+    participant R3 as Router 3
+    participant R2 as Router 2
+    participant R1 as Router 1
+    participant C as Child
+    R3->>R2: Address Query for endpoint 1
+    R2->>R1: Relay the query on the same interface
+    R1->>R2: Address Notification with parent 0x0400
+    R2->>R3: Relay notification
+    R3->>R2: Empty CoAP ACK
+    R2->>R1: Relay ACK
+    R3->>R2: Probe 1 toward 0x0400, mesh hops 8
+    R2->>R1: Mesh hops 7
+    R1->>C: Direct unicast to 0x0401, IPv6 Hop Limit 31
+```
+
+The diagram shows logical exchanges. The ACK and the released probe can
+be in flight together. Each adjacent pair is 10 m apart. An 11 m range
+limit prevents reception between the ends. The child starts at 2.2 s.
+The first probe leaves the application at 4.4 s. The second uses a
+cached mapping. The end-to-end IPv6 addresses remain
+`fd12:3456:789a:1::4` and `fd12:3456:789a:1::1`.
+
+### Read the traces
+
+1. The [routers](../../src/miot/routing/thread/ThreadRouter.cc) exchange
+   MLE Link Requests and Link Accepts. Router 1 reports inbound quality
+   2 for router 2, and router 2 reports 3 for router 1. The weaker
+   direction sets the link cost. The path from 3 to 1 costs 1 + 2 = 3.
+   Link challenges repeat every 6 s. Links last 8 s and advertised paths
+   last 5 s. Staggered replies separate transmitters that cannot hear
+   each other.
+2. Advertisements distribute costs and the example's Network Data.
+   Routers install the stable mesh-local prefix in compression context
+   0 and a temporary prefix in context 1. The leader changes the temporary
+   prefix on its first advertisement after 5 s. At 11 s the routers
+   report full version 3 and stable version 2. The child receives only
+   stable version 2 in the attachment and update exchanges.
+3. The [resolver](../../src/miot/routing/thread/ThreadResolver.cc)
+   uses a separate CoAP endpoint on UDP port 61631. A non-confirmable
+   POST to `ff03::2` at `/a/aq` asks for the endpoint. The parent sends
+   a confirmable POST to `/a/an` with the target, child interface
+   identifier, parent locator and last contact age. Target matching
+   completes the lookup. The notification has its own message ID and
+   receives an empty ACK. Each resolver handles one target with up to
+   eight waiting packets, a 750 ms lookup deadline and a 4 s cache lifetime.
+4. The [multicast relay](../../src/miot/linklayer/lowpan/LowpanIpv6.cc)
+   sends each eligible query once per router. The IPv6 Hop-by-Hop MPL
+   option uses the source address as seed. Each node remembers up to
+   256 source and sequence pairs for 60 s. Link-local discovery remains
+   on one hop. The relay omits Trickle retransmission and repair.
+5. The [adaptation layer](../../src/miot/linklayer/lowpan/LowpanLayer.cc)
+   selects a mesh header per packet. At router 2 the mesh hop count
+   decreases while the IPv6 Hop Limit stays at 32. Router 1 reassembles
+   the packet, routes it to the registered child and reduces the IPv6
+   Hop Limit to 31. The final radio hop has no mesh header.
+
+### Reproduce the controls
+
+Run from the repository root with a release build. The
+[checker](../../tests/check-thread-routing.py) selects serialized run 1
+with seed 0. It prints a new directory containing each log and scalar file.
+
+```bash
+source setenv
+python3 tests/check-thread-routing.py --mode release
+```
+
+| Configuration | Observation through 11 s |
+| --- | --- |
+| `RouterLine` | One query, one cache hit and two 12-byte probes at the child. |
+| `ExpiredLookup` | A 500 ms cache lifetime forces a second lookup. Both probes arrive. |
+| `UnknownEndpoint` | Endpoint 99 has no registration. The held datagram expires. |
+| `AgedRoute` | Router 2 stops advertising after 2 s. Router 3 loses the route to router 1 and its lookup times out. |
+| `OlderFirst`, `FresherFirst` | Router 1 reports age 20 s and router 2 reports 1 s. The second probe always uses router 2 directly and reaches its child. Only the first probe in `OlderFirst` goes toward router 1 and is lost. |
+| `PayloadSweep` | All five payloads arrive once. The frame counts below show where each link starts fragmenting. |
+| `ExtendedMeshBudget` | Setting 15 mesh hops adds one header byte. A 75-byte payload now needs two frames on the mesh path. |
+| `MissingFragment` | The child suppresses the fragment at byte offset 120. One incomplete reassembly expires and no probe arrives at the application. |
+| `ShortQueryBudget` | IPv6 Hop Limit 1 stops the multicast relay. The pending lookup times out. |
+| `ShortMeshBudget` | Mesh hop count 1 prevents transit through router 2. |
+| `ShortIpBudget` | The mesh can reach router 1, but IPv6 Hop Limit 1 prevents the final forwarding step. |
+
+The frame budget is 106 bytes after the modeled MAC overhead. The
+ordinary mesh header consumes five bytes. The encoded IPv6 and UDP
+headers in the sweep consume 26 bytes, leaving 75 application bytes on
+the mesh path and 80 on the direct hop. These limits depend on the
+chosen addresses, compression contexts, security overhead and hop counts.
+
+| UDP payload bytes | 75 | 76 | 80 | 81 | 220 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Frames per mesh link | 1 | 2 | 2 | 2 | 3 |
+| Frames on the final link | 1 | 1 | 1 | 2 | 3 |
+
+The two freshness trials start with the child already attached to router
+2 and inject both contact ages. The child stays in place. The routing
+profile uses three fixed router IDs, configured directional quality,
+two known prefix versions and a deterministic advertisement schedule.
+Only the example's probe sender holds unresolved datagrams. The MLE
+envelope retains simulated integrity. The
+[OpenThread resolver](https://github.com/openthread/openthread/blob/main/src/core/thread/address_resolver.cpp)
+and [MPL option format](https://www.rfc-editor.org/rfc/rfc7731.html#section-6.1)
+are design references. The experiments establish local model behavior.

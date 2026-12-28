@@ -4,6 +4,7 @@
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
+#include "inet/networklayer/common/HopLimitTag_m.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/transportlayer/common/L4PortTag_m.h"
@@ -93,6 +94,8 @@ void ThreadDiscovery::expireChildren()
             EV_INFO << "Expired child " << it->first << " locator=" << it->second.address << endl;
             check_and_cast<Ieee802154StandardMac *>(radioInterface->getSubmodule("mac"))->retireThreadPeer(it->second.address);
             domain->removeDynamicNeighbor(radioInterface->getId(), mesh(it->second.endpoint), this);
+            if (routing && it->second.reachable)
+                childRoute(it->second.endpoint, false);
             it = children.erase(it);
             ++expirations;
         }
@@ -146,11 +149,13 @@ bool ThreadDiscovery::registerChild(const Ipv6Address& source, const DiscoveryMe
     auto until = simTime() + SimTime(message.timeout);
     if (!bindPeer(source, until))
         return false;
-    children[source] = {address, message.endpoint, until};
+    children[source] = {address, message.endpoint, until, simTime(), found != children.end() && found->second.reachable};
     expireChildren();
     DiscoveryMessage reply{DiscoveryMessage::CHILD_ID_RESPONSE, 0, 0, 0, locator};
     reply.assigned = address;
     reply.endpoint = message.endpoint;
+    if (routing)
+        populateData(reply, true);
     ++idResponses;
     transmit(source, reply);
     EV_INFO << "Registered child " << source << " locator=" << address << " endpoint=" << mesh(message.endpoint) << endl;
@@ -174,11 +179,17 @@ bool ThreadDiscovery::handleAttachment(const Ipv6Address& source, const Discover
         if (!domain->contains(child) || !bindPeer(source, until) ||
             !domain->installDynamicNeighbor(radioInterface->getId(), mesh(message.endpoint), child, until, this))
             return false;
+        if (routing && !found->second.reachable)
+            childRoute(message.endpoint, true);
+        found->second.reachable = true;
         found->second.until = until;
+        found->second.contact = simTime();
         expireChildren();
         auto reply = message;
         reply.command = DiscoveryMessage::CHILD_UPDATE_RESPONSE;
         reply.locator = locator;
+        if (routing)
+            populateData(reply, true);
         transmit(source, reply);
         ++updates;
         return true;
@@ -194,6 +205,8 @@ bool ThreadDiscovery::handleAttachment(const Ipv6Address& source, const Discover
             EV_INFO << "Discarded complete Child ID response before address installation" << endl;
             return true;
         }
+        if (routing && !learnData(message, true))
+            return false;
         cancelEvent(timer);
         locator = message.assigned;
         phase = SET_ADDRESS;
@@ -202,6 +215,8 @@ bool ThreadDiscovery::handleAttachment(const Ipv6Address& source, const Discover
         return true;
     }
     if (phase != ATTACHED || !updatePending || message.timeout != lifetime)
+        return false;
+    if (routing && !learnData(message, true))
         return false;
     updatePending = false;
     ++updates;
@@ -284,6 +299,19 @@ void ThreadDiscovery::receiveProbe(Packet *packet)
 {
     auto addresses = packet->getTag<L3AddressInd>();
     auto source = addresses->getSrcAddress().toIpv6();
+    if (routing && !parentRole && phase == ATTACHED && addresses->getDestAddress() == endpoint &&
+        source == mesh(par("routedSourceId").intValue()) && packet->getTag<L4PortInd>()->getSrcPort() == PROBE_PORT &&
+        packet->getTag<InterfaceInd>()->getInterfaceId() == radioInterface->getInterfaceId() && packet->getDataLength() >= B(2)) {
+        auto body = packet->peekDataAsBytes()->getBytes();
+        for (size_t i = 1; i < body.size(); ++i)
+            if (body[i] != uint8_t(body[0] + i))
+                throw cRuntimeError("Thread datagram payload mismatch");
+        ++delivered;
+        EV_INFO << "Routed delivery sequence=" << int(body[0]) << " bytes=" << body.size() << " from " << source
+                << " to " << endpoint << " via=" << candidate->locator
+                << " hopLimit=" << packet->getTag<HopLimitInd>()->getHopLimit() << endl;
+        return;
+    }
     if (addresses->getDestAddress() != endpoint || packet->getTag<L4PortInd>()->getSrcPort() != PROBE_PORT ||
         packet->getTag<InterfaceInd>()->getInterfaceId() != radioInterface->getInterfaceId() ||
         packet->getDataLength() != B(4) || packet->peekDataAsBytes()->getBytes() != sequenceOne)

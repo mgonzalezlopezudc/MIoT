@@ -18,11 +18,112 @@
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
+#include "inet/networklayer/common/L3Tools.h"
 #include "inet/networklayer/common/FragmentationTag_m.h"
+#include "inet/common/TlvOptions_m.h"
 
 namespace inet { namespace lowpan {
 
 Define_Module(LowpanIpv6);
+
+namespace {
+const Ipv6Address threadAllRouters("ff03::2");
+
+bool isThreadRloc(const Ipv6Address& address)
+{
+    return address.isUnicast() && !address.isLinkLocal() &&
+        address.getSuffix(64).getPrefix(112) == Ipv6Address("::ff:fe00:0");
+}
+
+// This bounded profile carries only an implicit IPv6-source MPL seed and UDP.
+bool threadMplSequenceOf(const Packet *packet, uint8_t& sequence)
+{
+    try {
+        auto ip = packet->peekAtFront<Ipv6Header>();
+        if (ip->getDestAddress() != threadAllRouters || !isThreadRloc(ip->getSrcAddress()) ||
+                ip->getProtocolId() != IP_PROT_IPv6EXT_HOP || packet->getDataLength() < B(56)) return false;
+        auto hop = packet->peekDataAt<Ipv6HopByHopOptionsHeader>(B(40), B(8));
+        if (hop->isIncorrect() || hop->getChunkLength() != B(8) || hop->getNextHeaderProtocol() != IP_PROT_UDP) return false;
+        auto& options = hop->getTlvOptions();
+        for (size_t i = 0; i < options.getTlvOptionArraySize(); i++) {
+            int type = options.getTlvOption(i)->getType();
+            if (type != 0 && type != 1 && type != 0x6d) return false;
+        }
+        auto index = options.findByType(0x6d);
+        if (index < 0 || options.findByType(0x6d, index + 1) >= 0) return false;
+        auto option = dynamic_cast<const TlvOptionRaw *>(options.getTlvOption(index));
+        if (!option || option->getBytesArraySize() != 2 || (uint8_t(option->getBytes(0)) & 0xd0) != 0) return false;
+        auto udp = packet->peekDataAt<UdpHeader>(B(48), B(8));
+        if (udp->getDestinationPort() != 61631) return false;
+        sequence = uint8_t(option->getBytes(1));
+        return true;
+    }
+    catch (const cRuntimeError&) { return false; }
+}
+}
+
+bool LowpanIpv6::isThreadMplInterface(const NetworkInterface *interface) const
+{
+    if (!interface || interface->getProtocol() != &lowpanProtocol) return false;
+    auto layer = interface->getSubmodule("lowpan");
+    return layer && layer->hasPar("threadMesh") && layer->par("threadMesh").boolValue();
+}
+
+bool LowpanIpv6::rememberThreadMpl(const Ipv6Address& source, uint8_t sequence)
+{
+    for (auto it = threadMplSeen.begin(); it != threadMplSeen.end(); ) {
+        if (it->second <= simTime()) it = threadMplSeen.erase(it);
+        else ++it;
+    }
+    auto key = std::make_pair(source, sequence);
+    if (threadMplSeen.count(key) || threadMplSeen.size() >= 256) return false;
+    threadMplSeen.emplace(key, simTime() + SimTime(60));
+    return true;
+}
+
+void LowpanIpv6::routeMulticastPacket(Packet *packet, const NetworkInterface *destIE,
+        const NetworkInterface *fromIE, bool fromHL)
+{
+    uint8_t sequence;
+    if (fromHL || !isThreadMplInterface(fromIE) || !threadMplSequenceOf(packet, sequence)) {
+        Ipv6::routeMulticastPacket(packet, destIE, fromIE, fromHL);
+        return;
+    }
+    auto ip = packet->peekAtFront<Ipv6Header>();
+    auto source = ip->getSrcAddress();
+    auto hopLimit = ip->getHopLimit();
+    if (!rememberThreadMpl(source, sequence)) {
+        EV_INFO << "Thread MPL duplicate or cache full source=" << source << " sequence=" << int(sequence) << "\n";
+        delete packet;
+        return;
+    }
+    auto data = fromIE->findProtocolData<Ipv6InterfaceData>();
+    if (rt->isLocalAddress(threadAllRouters) || (data && data->isMemberOfMulticastGroup(threadAllRouters))) {
+        auto local = packet->dup();
+        local->trim();
+        auto header = removeNetworkProtocolHeader<Ipv6Header>(local);
+        local->eraseAtFront(B(8));
+        header->setProtocolId(IP_PROT_UDP);
+        header->setPayloadLength(header->getPayloadLength() - B(8));
+        insertNetworkProtocolHeader(local, Protocol::ipv6, header);
+        numLocalDeliver++;
+        localDeliver(local);
+    }
+    if (!rt->isRouter() || hopLimit <= 1) {
+        EV_INFO << "Thread MPL no relay source=" << source << " sequence=" << int(sequence)
+                << " hopLimit=" << int(hopLimit) << " router=" << rt->isRouter() << "\n";
+        delete packet;
+        return;
+    }
+    ip = nullptr;
+    packet->trim();
+    auto header = removeNetworkProtocolHeader<Ipv6Header>(packet);
+    header->setHopLimit(hopLimit - 1);
+    insertNetworkProtocolHeader(packet, Protocol::ipv6, header);
+    EV_INFO << "Thread MPL relay source=" << source << " sequence=" << int(sequence)
+            << " hopLimit=" << int(hopLimit - 1) << " interface=" << fromIE->getInterfaceName() << "\n";
+    fragmentPostRouting(packet, fromIE, threadAllRouters.mapToMulticastMacAddress(), false);
+}
 
 void LowpanIpv6::handleReceivedIcmp(Packet *packet)
 {
@@ -110,6 +211,7 @@ void LowpanIpv6::clearAssemblies()
 void LowpanIpv6::flush()
 {
     clearAssemblies();
+    threadMplSeen.clear();
     Ipv6::flush();
 }
 
@@ -344,6 +446,32 @@ void LowpanIpv6::fragmentAndSend(Packet *packet)
             numDropped++;
             delete packet;
             return;
+        }
+    }
+    // Pinned local output bypasses routeMulticastPacket in INET. Add the MPL
+    // option here, after the outgoing interface and source are established.
+    if (isThreadMplInterface(interface) && !packet->findTag<InterfaceInd>()) {
+        auto ip = packet->peekAtFront<Ipv6Header>();
+        if (ip->getDestAddress() == threadAllRouters && isThreadRloc(ip->getSrcAddress()) &&
+                ip->getProtocolId() == IP_PROT_UDP && packet->getDataLength() >= B(48) &&
+                packet->peekDataAt<UdpHeader>(B(40), B(8))->getDestinationPort() == 61631) {
+            auto source = ip->getSrcAddress();
+            auto sequence = threadMplSequence++;
+            if (!rememberThreadMpl(source, sequence)) {
+                EV_INFO << "Thread MPL source cache full or sequence still active source=" << source << " sequence=" << int(sequence) << "\n";
+                delete packet;
+                return;
+            }
+            ip = nullptr;
+            packet->trim();
+            auto header = removeNetworkProtocolHeader<Ipv6Header>(packet);
+            // RFC 7731 section 6.1: S=0 uses the IPv6 source as seed.
+            packet->insertAtFront(makeShared<BytesChunk>(std::vector<uint8_t>{IP_PROT_UDP, 0, 0x6d, 2, 0, sequence, 1, 0}));
+            header->setProtocolId(IP_PROT_IPv6EXT_HOP);
+            header->setPayloadLength(header->getPayloadLength() + B(8));
+            insertNetworkProtocolHeader(packet, Protocol::ipv6, header);
+            EV_INFO << "Thread MPL source=" << source << " sequence=" << int(sequence)
+                    << " hopLimit=" << int(header->getHopLimit()) << "\n";
         }
     }
     if (auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl"))) {

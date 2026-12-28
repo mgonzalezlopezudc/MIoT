@@ -33,6 +33,12 @@ class INET_API LowpanIpv6 : public Ipv6
     Packet *reassemble(Packet *packet, b offset, const Ipv6FragmentHeader& fragment);
 
     Ipv6Address fragmentNextHop;
+    uint8_t threadMplSequence = 0;
+    std::map<std::pair<Ipv6Address, uint8_t>, simtime_t> threadMplSeen;
+    bool rememberThreadMpl(const Ipv6Address& source, uint8_t sequence);
+    bool isThreadMplInterface(const NetworkInterface *interface) const;
+    virtual void routeMulticastPacket(Packet *packet, const NetworkInterface *destIE,
+            const NetworkInterface *fromIE, bool fromHL) override;
     bool isNativeNdControl(const Packet *packet) const;
     virtual void resolveMACAddressAndSendPacket(Packet *packet, int interfaceId, Ipv6Address nextHop, bool fromHL) override;
     virtual void routePacket(Packet *packet, const NetworkInterface *destIE, const NetworkInterface *fromIE,

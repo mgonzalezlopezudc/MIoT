@@ -15,6 +15,8 @@ simple LowpanLayer extends SimpleModule like ILowpanLayer
         int maxReassemblyBytes @unit(B) = default(131008B);
         double reassemblyTimeout @unit(s) = default(60s); // RFC 4944 maximum is 60 seconds.
         bool meshUnder = default(false); // Native-only configured L2 mesh; optimized ND remains one-hop.
+        bool threadMesh = default(false); // Dynamic short-address mesh routes in Thread boundary mode.
+        int threadDropOffset = default(-1); // Endpoint FRAGN offset in eight-octet units to suppress; -1 disables.
         bool nativeFragmentPacing = default(false); // Native unicast data only; Mesh unsupported. Control/broadcast remain immediate.
         bool nativeFragmentForwarding = default(false); // Requires native pacing, no Mesh, and declared <=8-hop compatible data deployment.
         bool nativeSelectiveRecovery = default(false); // RFC8931 native unicast, requires IPHC/no Mesh; ND/broadcast stay ordinary.
