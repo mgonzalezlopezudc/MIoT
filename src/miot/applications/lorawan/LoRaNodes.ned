@@ -167,6 +167,9 @@ simple LoRaNetworkServer
         double skew @unit(s) = default(1ms);
         double retention @unit(s) = default(10s);
         int groupLimit = default(256);
+        bool applicationDownlink = default(false);
+        double applicationQueueLifetime @unit(s) = default(30s);
+        int applicationQueueLimit = default(16);
         double preparation @unit(s) = default(10ms);
         double linkRate @unit(bps) = default(100Mbps);
         double offsetA @unit(s) = default(0s);
@@ -183,6 +186,7 @@ simple LoRaNetworkServer
         input socketIn;
         output socketOut;
         output applicationOut;
+        input applicationIn;
 }
 
 module LoRaServer extends StandardHost

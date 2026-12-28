@@ -14,6 +14,7 @@ simple LiveSensor
     parameters:
         @class(::inet::schc::LiveSensor);
         bool uncompressed = default(false);
+        bool downlink = default(false);
         string rules = default("");
     gates:
         input in;
@@ -25,9 +26,11 @@ simple LiveSink
 {
     parameters:
         @class(::inet::schc::LiveSink);
+        bool downlink = default(false);
         string rules = default("");
     gates:
         input in;
+        output out;
         output ipOut;
         input ipIn;
 }
@@ -35,8 +38,13 @@ simple LiveUdp like IApp {
     parameters:
         @class(::inet::schc::LiveUdp);
         bool sender = default(false);
+        bool echo = default(false);
+        double echoDelay @unit(s) = default(0s);
+        int sendCount = default(1);
+        double sendInterval @unit(s) = default(10s);
         string localAddress;
         string peerAddress;
+        string secondPeerAddress = default("");
         int localPort;
         int peerPort;
         string payload = default("000102030405060708090a0b");
@@ -72,11 +80,13 @@ module LiveServer extends StandardHost {
         networkServer.socketOut --> at.in++;
         networkServer.socketIn <-- at.out++;
         networkServer.applicationOut --> sink.in;
+        sink.out --> networkServer.applicationIn;
         sink.ipOut --> ipOut;
         ipIn --> sink.ipIn;
 }
 network LiveSchcNetwork extends NetworkBase {
     parameters:
+        int deviceCount = default(1);
         double returnDelay @unit(s) = default(10ms);
         double extraDelay @unit(s) = default(0s);
         double reportA @unit(s) = default(10ms);
@@ -86,8 +96,9 @@ network LiveSchcNetwork extends NetworkBase {
         visualizer.typename = "";
     submodules:
         radioMedium: RadioMedium;
-        device[1]: LiveDevice { mac.firstChannel = 0; }
+        device[deviceCount]: LiveDevice { mac.firstChannel = 0; }
         source: StandardHost;
+        source2: StandardHost if deviceCount > 1;
         destination: StandardHost;
         gatewayA: LoRaGateway { forwarder.gatewayId = 0; forwarder.serverAddress = "server%ppp0"; forwarder.clockOffset = parent.offsetA; }
         gatewayB: LoRaGateway { forwarder.gatewayId = 1; forwarder.serverAddress = "server%ppp1"; forwarder.clockOffset = parent.offsetB; }
@@ -95,6 +106,8 @@ network LiveSchcNetwork extends NetworkBase {
     connections:
         source.pppg$o++ --> ned.DatarateChannel { datarate = 100Mbps; } --> device[0].ipIn;
         source.pppg$i++ <-- ned.DatarateChannel { datarate = 100Mbps; } <-- device[0].ipOut;
+        source2.pppg$o++ --> ned.DatarateChannel { datarate = 100Mbps; } --> device[1].ipIn if deviceCount > 1;
+        source2.pppg$i++ <-- ned.DatarateChannel { datarate = 100Mbps; } <-- device[1].ipOut if deviceCount > 1;
         destination.pppg$o++ --> ned.DatarateChannel { datarate = 100Mbps; } --> server.ipIn;
         destination.pppg$i++ <-- ned.DatarateChannel { datarate = 100Mbps; } <-- server.ipOut;
         gatewayA.pppg$o++ --> ned.DatarateChannel { datarate = 100Mbps; delay = parent.reportA - 6400ns; } --> server.pppg$i++;

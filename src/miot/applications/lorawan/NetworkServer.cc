@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "Backhaul.h"
 #include <list>
+#include <deque>
 
 namespace inet::lorawan {
 
@@ -54,6 +55,7 @@ struct Session {
     Bytes last, requested;
     int attempts = 0, replies = 0;
     bool awaitingAck = false, commandsSent = false;
+    uint64_t generation = 0;
 };
 
 struct Collection {
@@ -67,6 +69,18 @@ class LoRaNetworkServer : public Backhaul {
     std::map<uint32_t, Session> sessions;
     std::optional<Session> pending;
     std::list<Collection> groups;
+    struct Queued {
+        int port;
+        Bytes bytes;
+        bool confirmed;
+        simtime_t expires;
+    };
+    struct Opportunity { Collection collection; uint64_t generation; uint32_t counter; bool used = false; };
+    std::map<uint32_t, std::deque<Queued>> applicationQueues;
+    std::map<uint32_t, Opportunity> opportunities;
+    uint64_t generation = 0;
+    cMessage *expiryTimer = nullptr;
+    int applicationExpired = 0, applicationDropped = 0, applicationScheduled = 0;
 
     struct Gateway {
         simtime_t offset, returnDelay, busyStart, busyEnd, free;
@@ -106,8 +120,14 @@ class LoRaNetworkServer : public Backhaul {
             if (g.duty < 0 || g.duty > 1 || g.returnDelay < 0 || g.busyEnd < g.busyStart)
                 throw cRuntimeError("Invalid gateway budget or timing");
         }
+        if (par("applicationDownlink").boolValue()) {
+            if (par("applicationQueueLifetime").doubleValue() <= 0 || par("applicationQueueLimit").intValue() < 1)
+                throw cRuntimeError("Invalid application queue configuration");
+            expiryTimer = new cMessage("application queue expiry");
+        }
         for (int i = 0; i < par("devices").intValue(); ++i) {
             Session &s = sessions[base + i];
+            s.generation = ++generation;
             s.keys = {uint32_t(par("networkKey").intValue()), uint32_t(par("applicationKey").intValue())};
             s.nextUp = par("nextUp").intValue();
             s.nextDown = par("nextDown").intValue();
@@ -220,6 +240,14 @@ class LoRaNetworkServer : public Backhaul {
             f = Frame::decode(wire, pending->keys, copy.dr, false, 0);
             if (f) {
                 sessions[base] = *pending;
+                sessions[base].generation = ++generation;
+                if (par("applicationDownlink").boolValue()) {
+                    opportunities.erase(base);
+                    EV_INFO << "Session replacement address=" << base << " generation=" << sessions[base].generation
+                            << " discarded=" << applicationQueues[base].size() << endl;
+                    applicationDropped += applicationQueues[base].size();
+                    applicationQueues.erase(base);
+                }
                 pending.reset();
                 ++confirmedSessions;
             }
@@ -250,7 +278,10 @@ class LoRaNetworkServer : public Backhaul {
             s.awaitingAck = false;
             if (f->port > 0) {
                 ++readings;
-                send(new PortData(f->port, f->payload, f->confirmed, f->counter), "applicationOut");
+                auto data = new PortData(f->port, f->payload, f->confirmed, f->counter);
+                data->deviceAddress = address;
+                data->sessionGeneration = s.generation;
+                send(data, "applicationOut");
             }
             if (!s.requested.empty()) {
                 // Commit only settings for which the expected answers arrived.
@@ -267,10 +298,17 @@ class LoRaNetworkServer : public Backhaul {
         ++s.attempts;
         EV_INFO << "Validated up=" << f->counter << " attempt=" << s.attempts << " copies=" << c.copies.size()
                 << " options=" << hex(f->options) << " ack=" << f->ack << endl;
+        if (par("applicationDownlink").boolValue()) {
+            Collection snapshot = c;
+            snapshot.timer = nullptr;
+            opportunities.insert_or_assign(address, Opportunity{snapshot, s.generation, f->counter, false});
+        }
         bool respond = s.replies > 0;
         bool ack = f->confirmed && par("acknowledge").boolValue();
-        if ((!respond && !ack && !f->adrAckReq) || s.nextDown >= counterLimit)
+        if ((!respond && !ack && !f->adrAckReq) || s.nextDown >= counterLimit) {
+            tryApplication(address);
             return;
+        }
         Frame down;
         down.down = true;
         down.address = address;
@@ -297,6 +335,7 @@ class LoRaNetworkServer : public Backhaul {
         // Build once at the largest profile limit. Each candidate slot is
         // checked again at its own rate before a counter is consumed.
         if (reserve(c, s.settings, down.encode(s.keys, 5), false)) {
+            if (par("applicationDownlink").boolValue()) opportunities.at(address).used = true;
             ++s.nextDown;
             s.awaitingAck = down.confirmed;
             if (respond) {
@@ -307,11 +346,73 @@ class LoRaNetworkServer : public Backhaul {
                     s.requested = sent;
             }
         }
+        tryApplication(address);
+    }
+
+    void expireApplications()
+    {
+        simtime_t earliest = SIMTIME_MAX;
+        for (auto &entry : applicationQueues) {
+            auto &q = entry.second;
+            while (!q.empty() && q.front().expires <= simTime()) {
+                EV_INFO << "Application expired address=" << entry.first << " at=" << simTime() << endl;
+                q.pop_front(); ++applicationExpired;
+            }
+            if (!q.empty()) earliest = std::min(earliest, q.front().expires);
+        }
+        if (expiryTimer->isScheduled()) cancelEvent(expiryTimer);
+        if (earliest != SIMTIME_MAX) scheduleAt(earliest, expiryTimer);
+    }
+
+    void tryApplication(uint32_t address)
+    {
+        if (!par("applicationDownlink").boolValue()) return;
+        expireApplications();
+        auto o = opportunities.find(address);
+        auto s = sessions.find(address);
+        auto &q = applicationQueues[address];
+        if (o == opportunities.end() || s == sessions.end() || q.empty() || o->second.used ||
+            o->second.generation != s->second.generation || s->second.nextDown >= counterLimit) return;
+        const auto &data = q.front();
+        Frame down;
+        down.down = true; down.address = address; down.counter = s->second.nextDown;
+        down.port = data.port; down.payload = data.bytes; down.confirmed = data.confirmed;
+        if (reserve(o->second.collection, s->second.settings, down.encode(s->second.keys, 5), false)) {
+            EV_INFO << "Application downlink address=" << address << " session=" << s->second.generation
+                    << " uplink=" << o->second.counter << " downlink=" << down.counter << endl;
+            o->second.used = true;
+            ++s->second.nextDown;
+            s->second.awaitingAck = down.confirmed;
+            q.pop_front(); ++applicationScheduled;
+            expireApplications();
+        }
     }
 
     void handleMessage(cMessage *msg) override
     {
-        if (msg->isSelfMessage()) {
+        if (msg == expiryTimer) { expireApplications(); }
+        else if (msg->arrivedOn("applicationIn")) {
+            auto data = check_and_cast<PortData *>(msg);
+            // Expiry at this instant frees capacity even if the arrival
+            // precedes the queue timer in the event queue.
+            if (expiryTimer)
+                expireApplications();
+            auto s = sessions.find(data->deviceAddress);
+            if (!par("applicationDownlink").boolValue() || s == sessions.end() ||
+                s->second.generation != data->sessionGeneration || data->port <= 0 || data->port > 223 || data->bytes.empty() ||
+                8 + data->bytes.size() > size_t(Settings::macLimit(5)))
+                ++applicationDropped;
+            else if (applicationQueues[data->deviceAddress].size() >= size_t(par("applicationQueueLimit").intValue()))
+                ++applicationDropped;
+            else {
+                auto &q = applicationQueues[data->deviceAddress];
+                q.push_back({data->port, std::move(data->bytes), data->confirmed,
+                             simTime() + simtime_t(par("applicationQueueLifetime"))});
+                tryApplication(data->deviceAddress);
+            }
+            delete data;
+        }
+        else if (msg->isSelfMessage()) {
             auto &c = *static_cast<Collection *>(msg->getContextPointer());
             c.timer = nullptr;
             delete msg;
@@ -322,6 +423,11 @@ class LoRaNetworkServer : public Backhaul {
 
     void finish() override
     {
+        if (par("applicationDownlink").boolValue()) {
+            recordScalar("applicationScheduled", applicationScheduled);
+            recordScalar("applicationExpired", applicationExpired);
+            recordScalar("applicationDropped", applicationDropped);
+        }
         recordScalar("reports", reports);
         recordScalar("decisions", decisions);
         recordScalar("lateCopies", lateCopies);
@@ -345,6 +451,7 @@ class LoRaNetworkServer : public Backhaul {
   public:
     ~LoRaNetworkServer() override
     {
+        cancelAndDelete(expiryTimer);
         for (auto &c : groups)
             cancelAndDelete(c.timer);
     }

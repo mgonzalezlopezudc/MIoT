@@ -15,7 +15,9 @@ now use a configurable subset of the descriptor operations with
 serialized packets and [live INET sockets](../../../examples/schc/README.md#live-ipv6-endpoints).
 The [environmental sensor](../../../showcases/lorawan/environment/README.md)
 compares the same reading with native and uncompressed baselines.
-Live downlinks, fragmentation and CoAP compression remain proposed.
+The [S3 example](../../../examples/schc/README.md#return-a-udp-sample-through-class-a)
+returns a UDP echo in RX1 or RX2. Fragmentation and CoAP compression
+remain proposed.
 
 ## Work through the first uplink
 
@@ -80,12 +82,12 @@ beside the network server, after LoRaWAN duplicate handling. It owns
 one reassembly context per device, direction and fragmentation rule.
 Use the reverse radio path only when an uplink opens a receive window.
 
-| Boundary | Proposed change |
+| Boundary | Implemented behavior and remaining work |
 | --- | --- |
-| [Device and server](../../../src/miot/applications/lorawan/LoRaNodes.ned) | Add an IPv6-capable device variant and a server-side point-to-point SCHC interface. Keep the existing non-IP device and the UDP/IPv4 gateway backhaul. Use configured addresses and routes on the virtual link. Exclude Ethernet framing, neighbor discovery and unrelated IPv6 control traffic from this initial link. |
-| [PortData](../../../src/miot/linklayer/lorawan/PortData.h) | Requests now support an optional ID and MAC result alongside the port, bytes, confirmation flag and counter. Introduce a server-side envelope with device identity and session generation. Never infer identity from the port or a counter shared by many devices. |
+| [Device and server](../../../examples/schc/LiveSchcNetwork.ned) | The live example connects IPv6 hosts to SCHC over point-to-point links with configured routes. It retains the UDP/IPv4 gateway backhaul. Each device uses a distinct IPv6 source address. |
+| [PortData](../../../src/miot/linklayer/lorawan/PortData.h) | Requests support an optional ID and MAC result. A server-side message carries the device address and session generation so devices can share UDP ports and starting counters. |
 | [ClassAMac](../../../src/miot/linklayer/lorawan/ClassAMac.cc) | The MAC now checks the current budget after rate selection and options and reports size rejection or completion on request. Add tile deferral when no tile fits. Preserve the native oversize and queue behavior. |
-| [NetworkServer](../../../src/miot/applications/lorawan/NetworkServer.cc) | Add an application return path and per-device downlink queue. The current server schedules a configured reply in the same event that sends the uplink to its sink. An application handling that message later cannot influence the decision already made. |
+| [NetworkServer](../../../src/miot/applications/lorawan/NetworkServer.cc) | An optional bounded queue accepts asynchronous application replies. The server tries each available receive window, expires stale data and discards queued replies and opportunities when the session changes. Native replies take priority. |
 
 ## Implementation sequence
 
@@ -143,6 +145,10 @@ remain, so the former exact fit must be reconsidered. Derive the
 current budget from the MAC. Never reuse a previous frame's limit.
 
 ### S3. Return data through a Class A opportunity
+
+The [ten return-path checks](../../../tests/check-schc-downlinks.py)
+exercise the unfragmented UDP profile below. They include two devices
+and a session change. SCHC control traffic will first appear in S4.
 
 Retain a bounded response opportunity after validating an uplink.
 Associate it with the device, session and uplink counter. Accept an

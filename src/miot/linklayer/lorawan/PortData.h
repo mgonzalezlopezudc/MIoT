@@ -10,6 +10,9 @@ class PortData : public omnetpp::cMessage {
     Bytes bytes;
     bool confirmed;
     uint32_t counter;
+    // Server-side identity is explicit; counters and ports are not identities.
+    uint32_t deviceAddress = 0;
+    uint64_t sessionGeneration = 0;
     bool requestStatus = false;
     uint64_t requestId = 0;
 

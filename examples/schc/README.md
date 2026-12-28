@@ -1,7 +1,13 @@
-# A single compressed IPv6 UDP uplink
+# Carry IPv6 and UDP over LoRaWAN with SCHC
 
 Static Context Header Compression (SCHC) lets the two endpoints agree on
-header fields in advance. This example sends a serialized IPv6/UDP
+header fields in advance. Start with one uplink, then try
+[live UDP sockets](#live-ipv6-endpoints) and a
+[Class A echo](#return-a-udp-sample-through-class-a).
+
+## Send one compressed uplink
+
+The first example sends a serialized IPv6/UDP
 datagram through a Class A device, two radio gateways and a network
 server. The sensor compresses the packet. The sink checks the entire
 reconstructed datagram, including its UDP checksum, against configured
@@ -51,8 +57,9 @@ length, target, matching operator and action. The default rule is 30. Its
 uplink matches the addresses, ports and fixed fields in the
 [plan](../../doc/project/plans/schc.md). Its downlink swaps the wire
 positions of the device and application and transmits the Hop Limit.
-The example modules currently use the uplink direction. A context can be
-provided to both modules with their `rules` string parameter. Each line is
+The single-uplink cases use the uplink rule. The live echo cases use both
+directions. Supply the same context at each end with the `rules` string
+parameter. Each line is
 `port field length occurrence direction target match action`, with direction
 `up` or `down`, target as left-aligned hexadecimal or `-`, match `equal` or
 `ignore`, and action `not-sent`, `value-sent` or `compute-length`. All
@@ -75,7 +82,7 @@ IPv6 host, the Class A MAC, both gateways and the network server to a second
 IPv6 host and UDP socket. The adapter strips the host's local PPP framing
 before compression and reconstructs it for the receiver. The radio carries only the LoRaWAN frame. Configured addresses and point-to-point routes provide
 the virtual link. The adapter drops unrelated IPv6 control packets and the
-reverse local path. Both UDP
+reverse local path unless the asynchronous downlink is enabled. Both UDP
 endpoints compute and check their checksums. Inspect `Live IPv6 input`,
 `Live IPv6 output`, both gateway reports and `Verified live UDP delivery`.
 The input and output datagrams should match, including checksum `a4c8`.
@@ -101,10 +108,59 @@ done
 grep -E 'Live IPv6|Verified live|SCHC MAC result' "$out"/*/log
 ```
 
-The live path has no extension headers, fragmentation, CoAP or reverse UDP
-delivery. The source requests MAC results with an ID, a budget and
+The live path has no extension headers, fragmentation or CoAP.
+The source requests MAC results with an ID, a budget and
 a size-rejection flag. Completion records the end of attempts and
 receive windows. Check the destination socket separately for delivery.
 In `LiveNoMatch` the UDP payload arrives by 6 s, but the second window
 would close after the run ends. A stalled join or exhausted frame
 counter may also leave a request unresolved.
+
+## Return a UDP sample through Class A
+
+In `LiveEcho` the destination UDP socket echoes the sample. The server
+can still reserve a transmission after the uplink has reached the
+application. In the first receive window (RX1), the source gets its
+original 12 bytes back. A 1 s processing delay moves the reply to the
+second window (RX2).
+
+The [SCHC adapter](../../src/miot/linklayer/schc/SchcLive.cc) learns the
+device address and session generation from an uplink and looks them up
+by the IPv6 destination of the reply. Each device needs a distinct IPv6
+source address. The [network server](../../src/miot/applications/lorawan/NetworkServer.cc)
+keeps a bounded queue per device. It can reserve at most one downlink
+per uplink. Native acknowledgements, MAC commands and configured replies
+take priority. These examples disable configured replies. Fragmentation
+control is outside this profile.
+
+| Configuration | Observation |
+| --- | --- |
+| `LiveEcho`, `LiveEchoRx2` | Gateway A transmits the echo in RX1 or RX2 according to application delay. |
+| `LiveEchoMiss` | Both windows close before the reply is ready. The queued reply expires. |
+| `LiveEchoDeferred` | A later uplink opens a new opportunity before the queued reply expires. |
+| `LiveEchoTwoDevices` | Both devices receive echoes while sharing UDP ports and starting counters. |
+| `LiveEchoSessionReplacement` | A new over-the-air session replaces a preconfigured session at the same device address. The server discards the old queue and opportunities. |
+
+### How late can a reply arrive?
+
+The four boundary cases disable gateway B's downlink budget. For this
+DR0 run the 12-byte echo occupies 15 bytes after compression and 28
+bytes in the complete radio frame. The 83-byte backhaul packet takes
+6.64 µs to serialize at 100 Mbit/s. Add 9.99448 ms of propagation and
+10 ms of gateway preparation. Subtracting the total of 20.00112 ms
+from each target transmit time gives the last feasible server decision.
+
+| Window | Gateway A target | Server deadline | At the deadline | 1 ps later |
+| --- | ---: | ---: | --- | --- |
+| RX1 | 3.64659736 s | 3.62659624 s | `LiveEchoRx1Deadline` uses RX1 | `LiveEchoRx1Late` uses RX2 |
+| RX2 | 4.64659736 s | 4.62659624 s | `LiveEchoRx2Deadline` uses RX2 | `LiveEchoRx2Late` has no reservation through 10 s |
+
+Changing the reply length or link delays changes the deadlines.
+Run the [ten checks](../../tests/check-schc-downlinks.py) from the
+repository root after building release. The checker prints the directory
+containing the logs and results.
+
+```bash
+source setenv
+python3 tests/check-schc-downlinks.py --mode release
+```
