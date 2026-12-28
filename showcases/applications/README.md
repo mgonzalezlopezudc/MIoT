@@ -15,6 +15,9 @@ to distinguish a packet crossing a switch from a new application message.
 
 | Experiment | Question |
 | --- | --- |
+| [The broken mountain link](alpine) | Can a gust reach the valley display after a relay link fails? |
+| [The midnight ramen counter](ramen) | Why do six orders produce twelve bowls? |
+| [A window for meteors](observatory) | Will a command survive until a sleeping controller wakes? |
 | [Fireworks on the harbour](fireworks) | Should a returning display play every cue it missed? |
 | [Manta after dark](manta) | Can a tracker lose the ray even when every update arrives? |
 | [The photo finish](finish) | Who asks again when the first photo request disappears? |
@@ -31,6 +34,26 @@ to distinguish a packet crossing a switch from a new application message.
 | [Bike computer](cadence) | Can a Bluetooth LE cadence sensor capture a two-second sprint? |
 | [Espresso by weight](espresso) | How much coffee flows while the machine waits for the next Bluetooth LE reading? |
 | [Baggage reader](baggage) | Can an active scanner learn the tag name before the bag leaves? |
+
+## From sunset to the meteor shower
+
+Watch [MIoT after dark](replay/after-dark.mp4), a 24-second tour of
+the three comparisons, or play them at your own pace.
+
+Start with [the mountain replay](replay/index.html#alpine). Step through
+reading 11 after the link fails. At [the ramen counter](replay/index.html#ramen),
+count the tickets for order 1. In [the observatory](replay/index.html#observatory),
+watch the deadline pass while the controller sleeps. Each comparison uses
+one pair of recorded runs. The guides explain how the replay turns those
+events into wind speeds, bowls of ramen and a moving dome.
+
+Run all six configurations with a release build from the repository root.
+
+```bash
+source setenv
+output=$(mktemp -d)
+python3 showcases/applications/run.py alpine ramen observatory --output "$output"
+```
 
 ## When is a late packet still useful?
 
@@ -103,4 +126,4 @@ these workloads and seed 0.
 After reviewing an intentional change, regenerate all saved measurements
 with `python3 showcases/applications/run.py --refresh`. Reopen the gallery
 and repeat the check. The replay uses seconds internally and expands brief
-intervals such as the round trip in the photo finish.
+intervals such as the two radio hops in the mountain scene.

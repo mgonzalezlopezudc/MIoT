@@ -117,6 +117,11 @@ both runs where the outcomes begin to differ. The
 [experiment guide](showcases/applications) explains how to reproduce
 both runs of each comparison.
 
+Follow a wind report over [a broken mountain link](showcases/applications/replay/index.html#alpine),
+[split six ramen orders between two cooks](showcases/applications/replay/index.html#ramen)
+or [open an observatory for a meteor shower](showcases/applications/replay/index.html#observatory).
+Use **Timing** to see which message made the difference.
+
 See when a late message still helps. Replay [a harbour fireworks show](showcases/applications/replay/index.html#fireworks),
 [track a manta ray](showcases/applications/replay/index.html#manta) or
 [retrieve a photo finish](showcases/applications/replay/index.html#finish).

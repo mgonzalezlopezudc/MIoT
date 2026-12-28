@@ -234,16 +234,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **680**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
+Files with a [per-file review](quality/reviews.csv) · **683**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 286 | 625 |
-| Regression | 559 | 730 |
+| Regression | 562 | 733 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **930** | **1355** |
+| **Total** | **933** | **1358** |
 
 ## Open claims
 
@@ -260,6 +260,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`examples/dtls`](#examplesdtls) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`examples/lorawan`](#exampleslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications`](#showcasesapplications) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`showcases/applications/alpine`](#showcasesapplicationsalpine) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/baggage`](#showcasesapplicationsbaggage) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/blackout`](#showcasesapplicationsblackout) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/cadence`](#showcasesapplicationscadence) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -272,8 +273,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/firmware`](#showcasesapplicationsfirmware) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`showcases/applications/greenhouse`](#showcasesapplicationsgreenhouse) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/manta`](#showcasesapplicationsmanta) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`showcases/applications/observatory`](#showcasesapplicationsobservatory) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/parking`](#showcasesapplicationsparking) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/port`](#showcasesapplicationsport) | 2 | 0 | 2 | 0 | 0 | 0 |
+| [`showcases/applications/ramen`](#showcasesapplicationsramen) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -333,6 +336,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [run.py](../showcases/applications/run.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Each application comparison yields two finite, ordered timelines and check mode reproduces the saved gallery. |
+
+### `showcases/applications/alpine`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [scenario.py](../showcases/applications/alpine/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With 24 scheduled readings, the fixed route delivers 0–9 via A. The adaptive run also delivers 11–23 via B and records a switch to B between the fault and reading 11. |
 
 ### `showcases/applications/baggage`
 
@@ -410,6 +419,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [scenario.py](../showcases/applications/manta/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Both runs deliver 40 readings. One arrives within 250 ms in Hopping and all 40 do in Adaptive. |
 
+### `showcases/applications/observatory`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [scenario.py](../showcases/applications/observatory/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The wake before the original deadline yields one success and one queue wait. The late wake yields one expiration, one discard and no success. |
+
 ### `showcases/applications/parking`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
@@ -422,6 +437,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [omnetpp.ini](../showcases/applications/port/omnetpp.ini) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The monitoring subscriber uses the City MQTT client with connection and delivery measurements. |
 | [scenario.py](../showcases/applications/port/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The persistent subscriber recovers a spike sent during its observed disconnection. The retained-only case receives just the later update after reconnect. |
+
+### `showcases/applications/ramen`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [scenario.py](../showcases/applications/ramen/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | For six order handoffs, both ordinary subscribers receive numbers 1–6. The shared subscribers receive 1, 3, 5 and 2, 4, 6 respectively. |
 
 ### `showcases/applications/river`
 

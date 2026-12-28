@@ -2,6 +2,27 @@
 // Keep measured traffic separate from scheduled inputs and replay decisions.
 const violet='#c5a6ff';
 const tracks={
+  alpine:r=>[
+    ['Sensor sends',mint,r.samples.map(d=>d.sent)],
+    ['Link fails',gold,[r.fault]],
+    ['Parent changes',mint,r.switch_time===null?[]:[r.switch_time]],
+    ['Via relay A',mint,r.samples.filter(d=>d.relay==='A').map(d=>d.relay_received)],
+    ['Via relay B',mint,r.samples.filter(d=>d.relay==='B').map(d=>d.relay_received)],
+    ['Valley receives',mint,r.samples.filter(d=>d.received!==null).map(d=>d.received)],
+    ['Gust starts',gold,[r.gust]]],
+  ramen:r=>[
+    ['Orders sent',mint,r.orders.map(o=>o.sent)],
+    ...[1,2].map(n=>['At station '+n,mint,r.orders.flatMap(o=>o.deliveries.filter(d=>d.station===n).map(d=>d.received))]),
+    ['Cooking starts',violet,r.orders.flatMap(o=>o.deliveries.map(d=>d.cook_start))],
+    ['Bowls ready',violet,r.orders.flatMap(o=>o.deliveries.map(d=>d.cook_end))]],
+  observatory:r=>[
+    ['Registered',mint,[r.registration]],
+    ['Write due',gold,[r.queued]],
+    ['Original expiry',gold,[r.expiry]],
+    ['Update sent',mint,[r.wake]],
+    ['Write arrives',mint,r.action===null?[]:[r.action]],
+    ['Reply arrives',mint,r.result===null?[]:[r.result]],
+    ['Shower bounds',gold,[r.meteor_start,r.meteor_end]]],
   fireworks:r=>[
     ['Cues sent',mint,r.cues.map(c=>c.sent)],
     ['Stop / restart',gold,[r.offline,r.restart]],

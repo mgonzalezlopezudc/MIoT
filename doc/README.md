@@ -18,8 +18,10 @@ to verify the recorded data and open the local replay to check the visuals.
 
 | Model | Experiment |
 | --- | --- |
-| MQTT 5 | [Fireworks after a disconnect](../showcases/applications/fireworks) |
+| RPL | [A broken radio link above the valley](../showcases/applications/alpine) |
+| MQTT 5 | [Two cooks sharing a stream of orders](../showcases/applications/ramen) and [fireworks after a disconnect](../showcases/applications/fireworks) |
 | 6TiSCH | [Tracking a manta ray](../showcases/applications/manta) |
+| LwM2M | [A sleeping observatory controller](../showcases/applications/observatory) |
 | Bluetooth LE | [Bike computer](../showcases/applications/cadence), [espresso scale](../showcases/applications/espresso) and [baggage reader](../showcases/applications/baggage) |
 | LoRaWAN | [Water meters, refrigeration and waste collection](../showcases/lorawan/doc/index.rst) |
 | CoAP | [When does the temperature arrive?](../showcases/coap/doc/index.rst) and [the photo finish](../showcases/applications/finish) |

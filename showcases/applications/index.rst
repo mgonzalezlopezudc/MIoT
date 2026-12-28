@@ -30,6 +30,26 @@ to move both clocks, then choose **Scene** to inspect the outcome. The
 count at the right includes simultaneous events even when their marks
 overlap.
 
+From sunset to the meteor shower
+--------------------------------
+
+Watch the `24-second film <replay/after-dark.mp4>`_, then try the
+three replays. Use **Key moment** to pause at the turning point.
+
+At sunset, the :doc:`mountain station <alpine/README>` loses a radio
+link. Follow reading 11 over a different relay. At the
+:doc:`ramen counter <ramen/README>`, follow order 1 to two cooks and
+decide how many bowls the customer should get. At the
+:doc:`observatory <observatory/README>`, both controllers wake before
+the first meteor. Only one still has a command waiting for it.
+
+.. toctree::
+   :maxdepth: 1
+
+   alpine/README
+   ramen/README
+   observatory/README
+
 When is a late packet still useful?
 -----------------------------------
 

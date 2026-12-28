@@ -1,4 +1,34 @@
 const catalog = {
+  alpine: {
+    title:'The broken mountain link', protocol:'RPL  /  6LoWPAN', still:11.2, key:10.45, posterRun:1,
+    question:'A radio link fails just before a gust. What wind speed reaches the valley?',
+    captures:[
+      ['alpine','Adaptive','Reading 11 takes two radio hops. Node 3 transmits at #4836 and relay B, node 2, forwards it at #4864. Each event lists three other radios. Check the event record for the successful receptions at B and the valley.']
+    ],
+    watch:'At 9 s the summit loses its link to A. The replay slows down for the first reading that makes it through B. Look at the strip below each mountain. Each square marks one report. Green means delivered, amber means waiting and red means still missing after half a second.',
+    limits:'The radio network measures routes and packet times. The illustrated wind jumps from 8 to 24 m/s at 10 s. The valley holds the value from the most recent delivery. The scenery and cable cars have no effect on the radio links.',
+    // Expand 14 ms around reading 11, including both radio hops.
+    playback:[[0,0],[2,4],[7,9],[8,9.499],[11,9.513],[13,10.5],[19,18]]
+  },
+  ramen: {
+    title:'The midnight ramen counter', protocol:'MQTT 5  /  Shared subscriptions', still:8.8, key:11.1,
+    question:'Six customers order ramen. Why do the two cooks make twelve bowls?',
+    captures:[
+      ['ramen','Shared','Follow the first two orders on ramen/orders. At #426 the switch forwards the first order to station[0]. At #497 it forwards the second to station[1]. Each set of four hops carries one order from the terminal through the broker to a cook.']
+    ],
+    watch:'Each coloured ticket marks an order that reached that cook. Watch ticket 1 light up twice in A. In B, the broker gives each order to one member of a shared group. At 11.1 s the group has finished all six bowls. Both independent cooks are still busy.',
+    limits:'The one-byte order numbers and arrival times come from MQTT clients. Each cook takes 2.2 s per ticket in arrival order. That kitchen rule and the resulting bowls are illustrations. Both runs keep the two clients connected at QoS 0.'
+  },
+  observatory: {
+    title:'A window for meteors', protocol:'LwM2M  /  Queue Mode', still:330, key:330, posterRun:1,
+    question:'Both controllers wake before the meteor shower. Why does only one dome open?',
+    captures:[
+      ['observatory','Timely','The controller sends an Update at #54. The server answers at #81 and releases the waiting Write at #84. Follow message ID 57043 to the reply at #115. The response code 2.04 means Changed.']
+    ],
+    watch:'The server queues a Write at 121 s. The original registration runs out at 301 s unless the device renews it. In A the controller wakes ten seconds late. In B it wakes ten seconds early and the server sends the command. Watch the shutters part before the first meteor.',
+    limits:'The simulation measures one wired management exchange. A successful Write of 1 to a local resource triggers the illustrated dome. The eight-second opening and the shower from 320 to 340 s are scripted. The deadline marker stays at the original expiry time in both panels.',
+    playback:[[0,0],[3,121],[7,290],[9,295],[13,320],[18,340],[19,350]]
+  },
   fireworks: {
     title:'Fireworks on the harbour', protocol:'MQTT 5  /  Message expiry', still:8.68, key:8.68,
     question:'The display comes back online. Should it play every cue it missed?',
@@ -176,7 +206,7 @@ function gallery() {
       '<div class="copy"><h2>'+data.title+'</h2><p>'+data.question+'</p></div>'+
       '<div class="tag">'+data.protocol+'<span aria-hidden="true">↗</span></div>';
     $('grid').append(tile);
-    const run=traces[id][id==='greenhouse'||id==='firmware'?1:0];
+    const run=traces[id][data.posterRun??(id==='greenhouse'||id==='firmware'?1:0)];
     render(tile.querySelector('canvas'),id,run,data.still,true);
   });
 }

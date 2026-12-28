@@ -12,7 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 SCENES = ("stadium", "fire", "port", "conveyor", "greenhouse", "drone", "blackout",
           "firmware", "river", "parking", "cadence", "espresso", "baggage",
-          "fireworks", "manta", "finish")
+          "alpine", "ramen", "observatory", "fireworks", "manta", "finish")
 
 
 class Run:
