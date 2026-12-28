@@ -1,20 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="346" viewBox="0 0 900 346" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="406" viewBox="0 0 900 406" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#193956">
   <title id="title">Which device still knows about the peak?</title>
-  <rect width="900" height="346" fill="#fffaf0"/>
+  <desc id="desc">The first row loses the peak at the probe, the second at the controller and the third at the office. Follow each row from left to right.</desc>
   <defs>
-    <g id="peak"><path d="M-78 15H-22V-17H25V20H78" fill="none" stroke="#006d68" stroke-width="5"/><circle cy="-17" r="6" fill="#006d68"/></g>
-    <g id="gap" stroke="#a44a16" stroke-width="4"><path d="M-78 15H-47M47 20H78M-11 -11L11 11M-11 11L11 -11"/></g>
-  </defs>
-  <g fill="#123847" font-family="DejaVu Sans,sans-serif" font-size="20">
-    <text x="26" y="40" font-weight="bold">What went wrong?</text>
-    <g text-anchor="middle" font-weight="bold">
-      <text x="352" y="40">Probe</text><text x="557" y="40">Controller</text><text x="771" y="40">Office log</text>
+    <g id="peak">
+      <path d="M-78 15H-22V-17H25V20H78" fill="none" stroke="#087466" stroke-width="5" stroke-linejoin="round"/>
+      <circle cy="-17" r="6" fill="#087466"/>
     </g>
-    <path d="M25 57H875M25 134H875M25 211H875M25 288H875" stroke="#cbcdbf"/>
-    <text x="26" y="103">No sample</text><text x="26" y="180">Late poll</text><text x="26" y="257">Office offline</text>
-    <use href="#gap" x="352" y="95"/><use href="#gap" x="557" y="95"/><use href="#gap" x="771" y="95"/>
-    <use href="#peak" x="352" y="172"/><use href="#gap" x="557" y="172"/><use href="#gap" x="771" y="172"/>
-    <use href="#peak" x="352" y="249"/><use href="#peak" x="557" y="249"/><use href="#gap" x="771" y="249"/>
-    <text x="26" y="325" fill="#006d68">Step · the device saw the peak</text><text x="452" y="325" fill="#a44a16">Cross · the peak is missing</text>
+    <g id="gap" stroke="#ab4916" stroke-width="4" stroke-linecap="round">
+      <path d="M-78 15H-47M47 20H78M-10-10 10 10M-10 10 10-10"/>
+    </g>
+  </defs>
+  <rect width="900" height="406" rx="18" fill="#f2f7fc"/>
+  <rect x="12" y="12" width="876" height="382" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <image href="../../../../images/miot/temperature_vl.png" x="322" y="18" width="60" height="60"/>
+  <image href="../../icons/controller.svg" x="527" y="18" width="60" height="60"/>
+  <image href="../../icons/queue.svg" x="741" y="18" width="60" height="60"/>
+  <text x="34" y="101" font-weight="bold">What went wrong?</text>
+  <g text-anchor="middle" font-weight="bold" fill="#235aab">
+    <text x="352" y="101">Probe</text><text x="557" y="101">Controller</text><text x="771" y="101">Office log</text>
   </g>
+  <g stroke="#86a8c4" fill="none" stroke-width="3" stroke-linejoin="round">
+    <path d="M404 49H497m-11-9 11 9-11 9M611 49H704m-11-9 11 9-11 9"/>
+  </g>
+  <path d="M28 117H872M28 194H872M28 271H872M28 348H872" stroke="#cddfe9"/>
+  <text x="34" y="163">No sample</text><text x="34" y="240">Late poll</text><text x="34" y="317">Office offline</text>
+  <g fill="#ffefdb">
+    <rect x="258" y="125" width="188" height="61" rx="10"/>
+    <rect x="463" y="202" width="188" height="61" rx="10"/>
+    <rect x="677" y="279" width="188" height="61" rx="10"/>
+  </g>
+  <use href="#gap" x="352" y="155"/><use href="#gap" x="557" y="155"/><use href="#gap" x="771" y="155"/>
+  <use href="#peak" x="352" y="232"/><use href="#gap" x="557" y="232"/><use href="#gap" x="771" y="232"/>
+  <use href="#peak" x="352" y="309"/><use href="#peak" x="557" y="309"/><use href="#gap" x="771" y="309"/>
+  <text x="34" y="380" fill="#087466" font-size="18">Step · the device saw the peak</text>
+  <text x="415" y="380" fill="#9b430f" font-size="18">Shading marks the first missing peak.</text>
 </svg>

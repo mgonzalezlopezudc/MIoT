@@ -34,19 +34,26 @@ a new route? At which step can the **gateway** say that route worked?
 .. raw:: html
 
    <div id="route-replay" hidden>
-     <svg viewBox="0 0 640 244" role="img" aria-label="Sensor at left, gateway at right. Relay A above, B below. The highlighted path changes with the selected event.">
-       <path d="M92 122L320 40 548 122 320 204Z" stroke="#b1c6c5" stroke-width="4" fill="none"/>
-       <path id="route-path" stroke="#006d68" stroke-width="7" stroke-linecap="round" fill="none" pathLength="1"/>
-       <path id="route-break" d="M194 69l24 24m0-24l-24 24" stroke="#b03f0e" stroke-width="8"/>
-       <g fill="#123847">
-         <rect x="11" y="95" width="154" height="54" rx="8"/>
-         <rect x="475" y="95" width="154" height="54" rx="8"/>
-         <rect x="245" y="13" width="150" height="54" rx="8"/>
-         <rect x="245" y="177" width="150" height="54" rx="8"/>
+     <svg viewBox="0 -42 640 332" role="img" aria-label="Sensor at left, gateway at right. Relay A above, B below. The highlighted path changes with the selected event.">
+       <path d="M92 122L320 40 548 122 320 204Z" stroke="#bbcfdf" stroke-width="4" fill="none"/>
+       <path id="route-path" stroke="#00796b" stroke-width="7" stroke-linecap="round" fill="none" pathLength="1"/>
+       <g id="route-break">
+         <circle cx="206" cy="81" r="20" fill="#ffefdb" stroke="#b03f0e" stroke-width="2"/>
+         <path d="M197 72l18 18m0-18-18 18" stroke="#b03f0e" stroke-linecap="round" stroke-width="5"/>
        </g>
-       <g font-size="24" font-weight="bold" text-anchor="middle" fill="white">
-         <text x="88" y="130">Sensor</text><text x="552" y="130">Gateway</text>
-         <text x="320" y="48">Relay A</text><text x="320" y="212">Relay B</text>
+       <g stroke="white" stroke-width="4">
+         <circle cx="92" cy="122" r="51" fill="#e1efff"/>
+         <circle cx="548" cy="122" r="51" fill="#ebe4fc"/>
+         <circle cx="320" cy="40" r="46" fill="#e1efff"/>
+         <circle cx="320" cy="204" r="46" fill="#d9f6ec"/>
+       </g>
+       <image href="../_static/icons/radio.svg" x="55" y="85" width="74" height="74"/>
+       <image href="../_static/icons/gateway.svg" x="511" y="85" width="74" height="74"/>
+       <image href="../_static/icons/router.svg" x="285" y="5" width="70" height="70"/>
+       <image href="../_static/icons/router.svg" x="285" y="169" width="70" height="70"/>
+       <g font-size="23" font-weight="bold" text-anchor="middle" fill="#193956">
+         <text x="92" y="202">Sensor</text><text x="548" y="202">Gateway</text>
+         <text x="320" y="-15">Relay A</text><text x="320" y="278">Relay B</text>
        </g>
      </svg>
      <div class="route-controls">

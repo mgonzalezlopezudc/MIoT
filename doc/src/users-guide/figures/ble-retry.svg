@@ -1,37 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 423" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="506" viewBox="0 0 800 506" role="img" aria-labelledby="title description" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" fill="#193956">
   <title id="title">One sample in two connection events</title>
   <desc id="description">The Central misses the first reply. The Peripheral receives the same sequence number again, so it only delivers one sample.</desc>
   <defs>
-    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#00685f"/></marker>
+    <marker id="tx" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#235aab"/></marker>
+    <marker id="rx" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#087466"/></marker>
   </defs>
-  <rect width="760" height="423" rx="14" fill="#f3f7f9"/>
-  <g font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" fill="#14324a">
-    <g font-weight="bold" font-size="19">
-      <text x="116" y="33">Central</text><text x="644" y="33">Peripheral</text>
-    </g>
-    <text x="116" y="56">Sensor</text><text x="644" y="56">Subscriber</text>
-    <path d="M116 71V401M644 71V401" stroke="#92a9b5" stroke-dasharray="5 4" stroke-width="2"/>
-    <g font-weight="bold">
-      <text x="380" y="89">Event 16 · Channel 21</text>
-      <text x="380" y="259">Event 17 · Channel 10</text>
-    </g>
-    <g stroke="#00685f" stroke-width="3" marker-end="url(#arrow)">
-      <path d="M116 137H644"/>
-      <path d="M116 307H644"/>
-      <path d="M644 381H116"/>
-    </g>
-    <text x="380" y="124">Sample 01 · SN 0</text>
-    <text x="380" y="294">Same sample · SN 0</text>
-    <text x="380" y="368">Empty reply · NESN 1</text>
-    <path d="M644 211H141" stroke="#ac4226" stroke-dasharray="7 5" stroke-width="3"/>
-    <path d="M106 201L126 221M126 201L106 221" stroke="#ac4226" stroke-width="4"/>
-    <text x="380" y="198" fill="#97361e">Empty reply · NESN 1</text>
-    <g font-weight="bold" font-size="16">
-      <rect x="538" y="146" width="211" height="32" fill="#d4ebe6" rx="8"/>
-      <text x="644" y="168" fill="#04554e">Deliver sample</text>
-      <rect x="538" y="316" width="211" height="32" fill="#dce8f2" rx="8"/>
-      <text x="644" y="338">Discard duplicate</text>
-      <text x="57" y="216" fill="#97361e">Lost</text>
-    </g>
+  <rect width="800" height="506" rx="18" fill="#f3f8fc"/>
+  <rect x="12" y="12" width="776" height="482" rx="14" fill="white" stroke="#d4e1ed"/>
+  <rect x="28" y="26" width="214" height="72" rx="12" fill="#e3efff"/>
+  <rect x="558" y="26" width="214" height="72" rx="12" fill="#d9f6ec"/>
+  <image href="../../../../images/miot/temperature_vl.png" x="40" y="34" width="56" height="56"/>
+  <image href="../../icons/display.svg" x="570" y="34" width="56" height="56"/>
+  <g font-weight="bold" font-size="20">
+    <text x="163" y="56" fill="#235aab">Central</text>
+    <text x="697" y="56" fill="#087466">Peripheral</text>
+  </g>
+  <text x="163" y="82">Sensor</text><text x="697" y="82">Subscriber</text>
+  <path d="M135 98V477M665 98V477" stroke="#afc6db" stroke-dasharray="6 5" stroke-width="2"/>
+  <path d="M35 292H765" stroke="#d4e1ed" stroke-width="2"/>
+  <g font-weight="bold">
+    <text x="400" y="131">Event 16 · Channel 21</text>
+    <text x="400" y="325">Event 17 · Channel 10</text>
+  </g>
+  <g stroke="#235aab" stroke-width="3" marker-end="url(#tx)">
+    <path d="M135 183H665"/><path d="M135 377H665"/>
+  </g>
+  <path d="M665 463H135" stroke="#087466" stroke-width="3" marker-end="url(#rx)"/>
+  <text x="400" y="170" fill="#235aab">Sample 01 · SN 0</text>
+  <text x="400" y="364" fill="#235aab">Same sample · SN 0</text>
+  <text x="400" y="450" fill="#087466">Empty reply · NESN 1</text>
+  <path d="M665 259H155" stroke="#ac4226" stroke-dasharray="7 5" stroke-width="3"/>
+  <path d="M125 249l20 20m0-20-20 20" stroke="#ac4226" stroke-width="5" stroke-linecap="round"/>
+  <text x="400" y="246" fill="#97361e">Empty reply · NESN 1</text>
+  <g font-weight="bold" font-size="16">
+    <rect x="549" y="194" width="222" height="38" fill="#d9f6ec" rx="8"/>
+    <image href="../../icons/check.svg" x="562" y="197" width="32" height="32"/>
+    <text x="678" y="219" fill="#075a50">Deliver sample</text>
+    <rect x="549" y="388" width="222" height="38" fill="#e7eef6" rx="8"/>
+    <text x="660" y="413">Discard duplicate</text>
+    <text x="72" y="265" fill="#97361e">Lost</text>
   </g>
 </svg>

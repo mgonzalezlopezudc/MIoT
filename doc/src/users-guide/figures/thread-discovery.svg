@@ -1,29 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, Arial, sans-serif">
-<title id="title">A delayed parent response belongs to the old search</title>
-<desc id="desc">The child starts search A and then search B. A response echoing A arrives during the second search and is stale. A response echoing B is shown as a hypothetical match, but the example Leader rejects the second request.</desc>
-<defs><marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#235aab"/></marker><marker id="orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a44a16"/></marker><marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087466"/></marker></defs>
-<rect width="900" height="500" rx="18" fill="#f4f8fc"/><rect x="12" y="12" width="876" height="476" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
-<text x="38" y="48" font-size="22" fill="#235aab" font-weight="bold">A response can arrive during the wrong search</text>
-<g transform="translate(151 64) scale(0.58)" stroke="#203c57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M50 44 31 90h38ZM26 90h48M40 68l22 14M60 68 38 82" fill="#c0deec"/>
-  <path d="M24 7a37 37 0 0 0 0 54M76 7a37 37 0 0 1 0 54M32 16a25 25 0 0 0 0 36M68 16a25 25 0 0 1 0 36" fill="none" stroke="#2867a7" stroke-width="5"/>
-  <circle cx="50" cy="34" r="10" fill="#ffab51"/>
-</g><g transform="translate(673 64) scale(0.58)" stroke="#203c57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M8 29v42c0 25 84 25 84 0V29" fill="#3c728f"/>
-  <ellipse cx="50" cy="29" rx="42" ry="19" fill="#8ad7d2"/>
-  <path d="M21 29h19l-7-6m7 6-7 6m46-6H60l7-6m-7 6 7 6" fill="none"/>
-  <path d="M22 64l17 4" stroke="#c7e9f9"/>
-  <path d="M63 68h1m11-3h1" stroke="#88ffcb" stroke-width="6"/>
-</g>
-<text x="180" y="145" text-anchor="middle" font-size="20" fill="#123847" font-weight="bold">Child</text><text x="702" y="145" text-anchor="middle" font-size="20" fill="#123847" font-weight="bold">Leader</text>
-<path d="M180 159V419 M702 159V419" stroke="#9db6c6" stroke-width="2" stroke-dasharray="6 6"/>
-<path d="M163 165h-14v78h14" fill="none" stroke="#235aab" stroke-width="4"/><text x="141" y="205" text-anchor="end" font-size="17" fill="#235aab" font-weight="bold">A window</text>
-<path d="M163 251h-14v161h14" fill="none" stroke="#087466" stroke-width="4"/><text x="141" y="316" text-anchor="end" font-size="17" fill="#087466" font-weight="bold">B window</text>
-<path d="M185 188L695 211" fill="none" stroke="#235aab" stroke-width="3" marker-end="url(#blue)"/><text x="439" y="185" text-anchor="middle" font-size="18" fill="#235aab">Request · challenge A</text>
-<path d="M185 257L695 273" fill="none" stroke="#235aab" stroke-width="3" marker-end="url(#blue)"/><text x="438" y="251" text-anchor="middle" font-size="18" fill="#235aab">Request · challenge B</text>
-<path d="M697 297L187 327" fill="none" stroke="#a44a16" stroke-width="3" marker-end="url(#orange)"/><rect x="309" y="297" width="265" height="25" fill="white"/><text x="442" y="316" text-anchor="middle" font-size="18" fill="#a44a16" font-weight="bold">Delayed reply · echoes A</text>
-<text x="199" y="354" font-size="17" fill="#a44a16" font-weight="bold">A ≠ B · reject as stale</text>
-<path d="M697 348L187 389" fill="none" stroke="#087466" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#green)"/><rect x="337" y="354" width="240" height="25" fill="white"/><text x="457" y="373" text-anchor="middle" font-size="18" fill="#087466">Hypothetical reply · echoes B</text>
-<text x="451" y="450" text-anchor="middle" font-size="17" fill="#496680">In DelayedReply the Leader rejects request B, so the dashed reply is not sent.</text>
-<text x="451" y="474" text-anchor="middle" font-size="17" fill="#496680">Time runs down the page. Only search B is active when the reply arrives.</text>
+  <title id="title">A delayed parent response belongs to the old search</title>
+  <desc id="desc">The child starts search A and then search B. A response echoing A arrives during the second search and is stale. A response echoing B is shown as a hypothetical match, but the example Leader rejects the second request.</desc>
+  <defs>
+    <marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#235aab"/>
+    </marker>
+    <marker id="orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#a44a16"/>
+    </marker>
+    <marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#087466"/>
+    </marker>
+  </defs>
+  <rect width="900" height="500" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="476" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <text x="38" y="48" font-size="22" fill="#235aab" font-weight="bold">A response can arrive during the wrong search</text>
+  <rect x="139" y="58" width="82" height="67" rx="16" fill="#e3efff"/>
+  <rect x="661" y="58" width="82" height="67" rx="16" fill="#d9f6ec"/>
+  <image href="../../icons/radio.svg" x="151" y="64" width="58" height="58"/>
+  <image href="../../icons/router.svg" x="673" y="64" width="58" height="58"/>
+  <text x="180" y="145" text-anchor="middle" font-size="20" fill="#123847" font-weight="bold">Child</text>
+  <text x="702" y="145" text-anchor="middle" font-size="20" fill="#123847" font-weight="bold">Leader</text>
+  <path d="M180 159V419 M702 159V419" stroke="#9db6c6" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M163 165h-14v78h14" fill="none" stroke="#235aab" stroke-width="4"/>
+  <text x="141" y="205" text-anchor="end" font-size="17" fill="#235aab" font-weight="bold">A window</text>
+  <path d="M163 251h-14v161h14" fill="none" stroke="#087466" stroke-width="4"/>
+  <text x="141" y="316" text-anchor="end" font-size="17" fill="#087466" font-weight="bold">B window</text>
+  <path d="M185 188L695 211" fill="none" stroke="#235aab" stroke-width="3" marker-end="url(#blue)"/>
+  <text x="439" y="185" text-anchor="middle" font-size="18" fill="#235aab">Request · challenge A</text>
+  <path d="M185 257L695 273" fill="none" stroke="#235aab" stroke-width="3" marker-end="url(#blue)"/>
+  <text x="438" y="251" text-anchor="middle" font-size="18" fill="#235aab">Request · challenge B</text>
+  <path d="M697 297L187 327" fill="none" stroke="#a44a16" stroke-width="3" marker-end="url(#orange)"/>
+  <rect x="309" y="297" width="265" height="25" fill="white"/>
+  <text x="442" y="316" text-anchor="middle" font-size="18" fill="#a44a16" font-weight="bold">Delayed reply · echoes A</text>
+  <text x="194" y="349" font-size="16" fill="#a44a16" font-weight="bold">A ≠ B · reject as stale</text>
+  <path d="M697 348L187 389" fill="none" stroke="#087466" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#green)"/>
+  <rect x="318" y="354" width="277" height="26" fill="white"/>
+  <text x="457" y="373" text-anchor="middle" font-size="18" fill="#087466">Hypothetical reply · echoes B</text>
+  <text x="451" y="450" text-anchor="middle" font-size="17" fill="#496680">In DelayedReply the Leader rejects request B, so the dashed reply is not sent.</text>
+  <text x="451" y="474" text-anchor="middle" font-size="17" fill="#496680">Time runs down the page. Only search B is active when the reply arrives.</text>
 </svg>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="414" viewBox="0 0 920 414" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#14373f">
   <title id="title">Two bins overlap for just under six milliseconds</title>
   <desc id="desc">The transmission by bin 8 lasts from 423.655 to 629.479 milliseconds after second 10801. Bin 9 starts at 623.564 milliseconds, before bin 8 finishes. Both use 868.3 MHz at DR3.</desc>
-  <rect width="920" height="414" rx="14" fill="#f3f8f7"/>
+  <rect width="920" height="414" rx="14" fill="#f4f8fc"/>
   <text x="28" y="39" font-size="22" font-weight="bold">FleetBurst · 868.3 MHz · DR3</text>
   <text x="890" y="39" text-anchor="end">Milliseconds after 10,801 s</text>
   <!-- 400 to 850 ms at 1.6 pixels per ms. -->
@@ -12,8 +12,10 @@
     <text x="140" y="73">400</text><text x="300" y="73">500</text><text x="460" y="73">600</text>
     <text x="620" y="73">700</text><text x="780" y="73">800</text>
   </g>
-  <text x="30" y="118" font-weight="bold">Bin 8</text>
-  <text x="30" y="180" font-weight="bold">Bin 9</text>
+  <image href="../../../doc/src/icons/radio.svg" x="25" y="88" width="35" height="35"/>
+  <text x="68" y="118" font-weight="bold">Bin 8</text>
+  <image href="../../../doc/src/icons/radio.svg" x="25" y="150" width="35" height="35"/>
+  <text x="68" y="180" font-weight="bold">Bin 9</text>
   <rect x="177.848" y="90" width="329.318" height="42" rx="4" fill="#275f9a"/>
   <rect x="497.702" y="152" width="329.318" height="42" rx="4" fill="#006657"/>
   <rect x="497.702" y="84" width="9.464" height="116" fill="#c14b1a"/>

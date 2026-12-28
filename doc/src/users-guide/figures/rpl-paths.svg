@@ -1,41 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, Arial, sans-serif">
-<title id="title">A diamond changes its route to the gateway</title>
-<desc id="desc">Initially the sensor sends via relay A. When the sensor to A link fails, the new route goes through relay B to the gateway.</desc>
-<defs><marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#235aab"/></marker><marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087466"/></marker></defs>
-<rect width="900" height="440" rx="18" fill="#f4f8fc"/><rect x="12" y="12" width="876" height="416" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
-<text x="38" y="49" font-size="22" fill="#235aab" font-weight="bold">A reading takes one relay at a time</text>
-<path d="M160 205L365 130 M530 130L740 205" stroke="#235aab" stroke-width="5" fill="none" stroke-dasharray="10 7" marker-end="url(#blue)"/>
-<path d="M160 255L365 330 M530 330L740 255" stroke="#087466" stroke-width="6" fill="none" marker-end="url(#green)"/>
-<g transform="translate(48 177) scale(0.9)" stroke="#203c57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M50 44 31 90h38ZM26 90h48M40 68l22 14M60 68 38 82" fill="#c0deec"/>
-  <path d="M24 7a37 37 0 0 0 0 54M76 7a37 37 0 0 1 0 54M32 16a25 25 0 0 0 0 36M68 16a25 25 0 0 1 0 36" fill="none" stroke="#2867a7" stroke-width="5"/>
-  <circle cx="50" cy="34" r="10" fill="#ffab51"/>
-</g><g transform="translate(397 95) scale(0.9)" stroke="#203c57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M8 29v42c0 25 84 25 84 0V29" fill="#3c728f"/>
-  <ellipse cx="50" cy="29" rx="42" ry="19" fill="#8ad7d2"/>
-  <path d="M21 29h19l-7-6m7 6-7 6m46-6H60l7-6m-7 6 7 6" fill="none"/>
-  <path d="M22 64l17 4" stroke="#c7e9f9"/>
-  <path d="M63 68h1m11-3h1" stroke="#88ffcb" stroke-width="6"/>
-</g><g transform="translate(397 280) scale(0.9)" stroke="#203c57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M8 29v42c0 25 84 25 84 0V29" fill="#3c728f"/>
-  <ellipse cx="50" cy="29" rx="42" ry="19" fill="#8ad7d2"/>
-  <path d="M21 29h19l-7-6m7 6-7 6m46-6H60l7-6m-7 6 7 6" fill="none"/>
-  <path d="M22 64l17 4" stroke="#c7e9f9"/>
-  <path d="M63 68h1m11-3h1" stroke="#88ffcb" stroke-width="6"/>
-</g><g transform="translate(763 177) scale(0.9)" stroke="#203c57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M23 55V31M77 55V31" stroke-width="6"/>
-  <path d="M9 35Q-5 21 9 7M91 35q14-14 0-28M15 29q-8-8 0-16M85 29q8-8 0-16" stroke="#2474b5" fill="none"/>
-  <circle cx="23" cy="21" r="5" fill="#67d5d4"/>
-  <circle cx="77" cy="21" r="5" fill="#67d5d4"/>
-  <path d="m6 63 13-16h62l13 16" fill="#beddf0"/>
-  <rect x="5" y="60" width="90" height="30" rx="7" fill="#45678b"/>
-  <path d="M16 74h24" stroke="#aed5f1"/>
-  <path d="M62 75h1m10 0h1m9 0h1" stroke="#82f7cd" stroke-width="6"/>
-</g>
-<g font-size="20" font-weight="bold" text-anchor="middle" fill="#123847"><text x="94" y="296">Sensor</text><text x="442" y="90">Relay A</text><text x="442" y="398">Relay B</text><text x="808" y="296">Gateway</text></g>
-<path d="M255 152l30 30m0-30l-30 30" stroke="#a44a16" stroke-width="7" stroke-linecap="round"/>
-<text x="240" y="126" fill="#a44a16" font-size="18" font-weight="bold" text-anchor="middle">Link fails</text>
-<text x="600" y="108" fill="#235aab" font-size="18" font-weight="bold">Earlier route via A</text>
-<text x="593" y="369" fill="#087466" font-size="18" font-weight="bold">New route via B</text>
-<text x="450" y="420" fill="#496680" font-size="17" text-anchor="middle">A later arrival at the gateway confirms that the new path carried a reading.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="466" viewBox="0 0 900 466" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, Arial, sans-serif">
+  <title id="title">A diamond changes its route to the gateway</title>
+  <desc id="desc">Initially the sensor sends via relay A. When the sensor to A link fails, the new route goes through relay B to the gateway.</desc>
+  <defs>
+    <marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#235aab"/>
+    </marker>
+    <marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#087466"/>
+    </marker>
+  </defs>
+  <rect width="900" height="466" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="442" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <text x="38" y="49" font-size="22" fill="#235aab" font-weight="bold">A reading takes one relay at a time</text>
+  <circle cx="93" cy="221" r="58" fill="#e3efff"/>
+  <circle cx="442" cy="140" r="57" fill="#e3efff"/>
+  <circle cx="442" cy="325" r="57" fill="#d9f6ec"/>
+  <circle cx="808" cy="221" r="58" fill="#e8e2f5"/>
+  <g stroke="#235aab" stroke-width="5" fill="none" stroke-dasharray="10 7" marker-end="url(#blue)">
+    <path d="M160 205L365 130"/>
+    <path d="M517 130L740 205"/>
+  </g>
+  <g stroke="#087466" stroke-width="5" fill="none" marker-end="url(#green)">
+    <path d="M160 255L365 330"/>
+    <path d="M517 330L740 255"/>
+  </g>
+  <image href="../../icons/radio.svg" x="48" y="177" width="90" height="90"/>
+  <image href="../../icons/router.svg" x="397" y="95" width="90" height="90"/>
+  <image href="../../icons/router.svg" x="397" y="280" width="90" height="90"/>
+  <image href="../../icons/gateway.svg" x="763" y="177" width="90" height="90"/>
+  <g font-size="20" font-weight="bold" text-anchor="middle" fill="#123847">
+    <text x="94" y="305">Sensor</text>
+    <text x="442" y="79">Relay A</text>
+    <text x="442" y="405">Relay B</text>
+    <text x="808" y="305">Gateway</text>
+  </g>
+  <path d="M255 152l30 30m0-30l-30 30" stroke="#a44a16" stroke-width="7" stroke-linecap="round"/>
+  <text x="240" y="126" fill="#a44a16" font-size="18" font-weight="bold" text-anchor="middle">Link fails</text>
+  <text x="600" y="108" fill="#235aab" font-size="18" font-weight="bold">Earlier route via A</text>
+  <text x="593" y="369" fill="#087466" font-size="18" font-weight="bold">New route via B</text>
+  <text x="450" y="437" fill="#496680" font-size="17" text-anchor="middle">A later arrival at the gateway confirms that the new path carried a reading.</text>
 </svg>

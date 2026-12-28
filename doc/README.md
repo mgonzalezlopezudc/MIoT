@@ -138,7 +138,8 @@ the [vector icons](src/icons/) for roles such as the broker and gateway.
 Use a relative path from the diagram, for example
 `<image href="../../icons/broker.svg" x="30" y="20" width="64" height="64"/>`
 in a guide's `figures/` directory. The build embeds these images in
-the guide and protocol showcase diagrams for offline viewing.
+guide and showcase SVGs for offline viewing. For interactive diagrams
+in a guide's HTML, use paths such as `../_static/icons/gateway.svg`.
 For a detailed diagram, label each panel and explain the relationship
 between panels in the caption. Include an alternative description with
 the result a reader should take from the drawing.

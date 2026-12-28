@@ -1,41 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="435" viewBox="0 0 900 435" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="524" viewBox="0 0 900 524" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" font-size="19" text-anchor="middle" fill="#193956">
   <title id="title">Two local decisions, one office record</title>
   <desc id="desc">The controllers and event logs are inside each building. Two separate paths lead to a common office broker. Each can fail without isolating the local vent.</desc>
   <defs>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#cdf2ea"/><stop offset="1" stop-color="#f7fcfa"/>
+    </linearGradient>
     <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#006d68"/></marker>
     <g id="local">
-      <path d="M12 53L220 10 428 53V191H12Z" stroke="#88ac9c" stroke-width="2.5" fill="#e1f1e7"/>
+      <path d="M22 58L218 9 414 58V237H22Z" stroke="#579b92" stroke-width="2.5" fill="url(#glass)"/>
+      <path d="M22 58H414M64 58L109 36M327 36L372 58" fill="none" stroke="#8ac4b8" stroke-width="2"/>
+      <path d="M14 60L218 9 422 60M19 238H417" fill="none" stroke="#347d7d" stroke-width="6" stroke-linecap="round"/>
       <g fill="none" stroke="#006d68" marker-end="url(#arrow)" stroke-width="3">
-        <path d="M90 105H145"/><path d="M285 105H331"/><path d="M215 121V145"/>
+        <path d="M116 107H177"/><path d="M258 107H318"/><path d="M218 174V188"/>
       </g>
-      <rect x="145" y="82" width="140" height="44" rx="8" fill="#006d68"/>
-      <text x="215" y="111" fill="white">Controller</text>
-      <rect x="145" y="146" width="140" height="34" rx="4" fill="white"/>
-      <text x="215" y="170">Event log</text>
-      <image href="../../../../images/miot/temperature_vl.png" x="30" y="69" height="64" width="64"/>
-      <image href="../../../../images/miot/fan_vl.png" x="333" y="69" height="64" width="64"/>
-      <text x="62" y="160">Probe</text><text x="365" y="151">Vent</text>
+      <rect x="125" y="188" width="186" height="41" rx="8" fill="#e1e9fa"/>
+      <image href="../../icons/queue.svg" x="143" y="191" width="35" height="35"/>
+      <text x="243" y="215">Event log</text>
+      <image href="../../../../images/miot/temperature_vl.png" x="45" y="75" height="66" width="66"/>
+      <image href="../../icons/controller.svg" x="184" y="74" height="68" width="68"/>
+      <image href="../../../../images/miot/fan_vl.png" x="325" y="75" height="66" width="66"/>
+      <text x="78" y="166">Probe</text><text x="218" y="166" fill="#07695d" font-weight="bold">Controller</text><text x="358" y="166">Vent</text>
+    </g>
+    <g id="failure" stroke="#ab4610" stroke-width="5" stroke-linecap="round">
+      <circle r="20" fill="#fff0d9" stroke-width="2"/>
+      <path d="M-9-9 9 9M-9 9 9-9"/>
     </g>
   </defs>
-  <rect width="900" height="435" fill="#fffaf0"/>
-  <g font-family="DejaVu Sans, sans-serif" font-size="20" text-anchor="middle" fill="#123847">
-    <use href="#local" y="4"/><use href="#local" y="220"/>
-    <text x="220" y="59" font-weight="bold">Greenhouse A</text>
-    <text x="220" y="275" font-weight="bold">Greenhouse B</text>
-    <rect x="610" y="25" width="275" height="385" rx="12" fill="#e2edf0"/>
-    <text x="748" y="64" font-weight="bold">Office</text>
-    <image href="../../icons/broker.svg" x="628" y="167" width="80" height="80"/>
-    <text x="668" y="271">Broker</text>
-    <image href="../../icons/display.svg" x="769" y="94" width="70" height="70"/>
-    <text x="804" y="189">Display</text>
-    <image href="../../icons/queue.svg" x="769" y="258" width="70" height="70"/>
-    <text x="804" y="353">Recorder</text>
-    <g fill="none" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)">
-      <path d="M285 167H456L622 201"/><path d="M285 383H456L622 225"/>
-      <path d="M708 198L763 140"/><path d="M708 220L763 286"/>
-    </g>
-    <path d="M496 156l34 42m0-42l-34 42M499 305l34 42m0-42l-34 42" stroke="#ac4912" stroke-width="6"/>
-    <text x="516" y="240" fill="#913a0b" font-weight="bold">Office link</text>
-    <text x="516" y="266" fill="#913a0b">unavailable</text>
+  <rect width="900" height="524" rx="18" fill="#f3f8fc"/>
+  <use href="#local" y="6"/><use href="#local" y="265"/>
+  <g font-weight="bold">
+    <text x="218" y="55">Greenhouse A</text><text x="218" y="314">Greenhouse B</text>
   </g>
+  <rect x="606" y="22" width="274" height="480" rx="12" fill="white" stroke="#a9c5e1" stroke-width="2"/>
+  <path d="M606 76H880" stroke="#d4e1ed" stroke-width="2"/>
+  <text x="743" y="58" font-weight="bold" fill="#235aab" font-size="23">Office</text>
+  <image href="../../icons/broker.svg" x="623" y="202" width="84" height="84"/>
+  <text x="665" y="310">Broker</text>
+  <image href="../../icons/display.svg" x="761" y="107" width="80" height="80"/>
+  <text x="801" y="211">Display</text>
+  <image href="../../icons/queue.svg" x="761" y="333" width="80" height="80"/>
+  <text x="801" y="440">Recorder</text>
+  <g fill="none" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M311 214H469L612 230"/><path d="M311 473H469L612 270"/>
+    <path d="M709 228L755 163"/><path d="M709 262L755 350"/>
+  </g>
+  <use href="#failure" x="501" y="218"/><use href="#failure" x="501" y="428"/>
+  <text x="502" y="284" fill="#9d430d" font-weight="bold">Office link</text>
+  <text x="502" y="310" fill="#9d430d">unavailable</text>
 </svg>

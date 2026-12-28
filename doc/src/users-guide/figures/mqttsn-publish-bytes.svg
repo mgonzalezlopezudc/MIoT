@@ -1,28 +1,33 @@
-<?xml version="1.0" ?>
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="262" viewBox="0 0 900 262">
-  <rect width="900" height="262" rx="14" fill="#fffaf0"/>
-  <style>text{font-family:Arial,sans-serif;fill:#123847} .title{font-size:26px;font-weight:bold} .label{font-size:20px;font-weight:bold} .small{font-size:19px} .white{fill:#fffaf0}</style>
-  <text x="28" y="42" class="title">An 11-byte MQTT-SN publication</text>
-  <text x="28" y="76" class="small">The registered topic number replaces the full topic name on this leg.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#193956">
+  <title id="title">An 11-byte MQTT-SN publication</title>
+  <desc id="desc">Length, type and flags use one byte each. The topic and message IDs use two each. The remaining four bytes carry 23.5.</desc>
+  <rect width="900" height="320" rx="18" fill="#f3f8fc"/>
+  <rect x="12" y="12" width="876" height="296" rx="14" fill="white" stroke="#d4e1ed"/>
+  <image href="../../../../images/miot/temperature_vl.png" x="35" y="23" width="63" height="63"/>
+  <image href="../../icons/gateway.svg" x="802" y="23" width="63" height="63"/>
+  <text x="450" y="55" font-weight="bold" font-size="24" text-anchor="middle">An 11-byte MQTT-SN publication</text>
+  <path d="M118 74H779m-12-8 12 8-12 8" stroke="#087466" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <!-- Eleven bytes at 76 units per byte, in wire order. -->
   <g text-anchor="middle">
-    <rect x="28" y="112" width="90" height="64" rx="5" fill="#123847"/>
-    <rect x="121" y="112" width="90" height="64" rx="5" fill="#123847"/>
-    <rect x="214" y="112" width="90" height="64" rx="5" fill="#123847"/>
-    <rect x="307" y="112" width="145" height="64" rx="5" fill="#006d68"/>
-    <rect x="455" y="112" width="145" height="64" rx="5" fill="#006d68"/>
-    <rect x="603" y="112" width="269" height="64" rx="5" fill="#a44a16"/>
-    <text x="73" y="137" class="small white">length</text>
-    <text x="73" y="162" class="small white">1 B</text>
-    <text x="166" y="137" class="small white">type</text>
-    <text x="166" y="162" class="small white">1 B</text>
-    <text x="259" y="137" class="small white">flags</text>
-    <text x="259" y="162" class="small white">1 B</text>
-    <text x="379" y="137" class="small white">topic ID</text>
-    <text x="379" y="162" class="small white">2 B</text>
-    <text x="527" y="137" class="small white">message ID</text>
-    <text x="527" y="162" class="small white">2 B</text>
-    <text x="737" y="137" class="small white">payload “23.5”</text>
-    <text x="737" y="162" class="small white">4 B</text>
+    <rect x="32" y="107" width="228" height="85" rx="8" fill="#e3efff"/>
+    <path d="M108 107v85m76-85v85" stroke="white" stroke-width="3"/>
+    <rect x="260" y="107" width="152" height="85" rx="8" fill="#fff0d9"/>
+    <rect x="412" y="107" width="152" height="85" rx="8" fill="#efe9ff"/>
+    <rect x="564" y="107" width="304" height="85" rx="8" fill="#d9f6ec"/>
+    <g font-size="17" font-weight="bold" fill="#235aab">
+      <text x="70" y="140">length</text><text x="146" y="140">type</text><text x="222" y="140">flags</text>
+      <text x="336" y="140" fill="#99430c">topic ID</text><text x="488" y="140" fill="#7047a1">message ID</text>
+      <text x="716" y="140" fill="#087466">payload “23.5”</text>
+    </g>
+    <text x="70" y="173">1 B</text><text x="146" y="173">1 B</text><text x="222" y="173">1 B</text>
+    <text x="336" y="173">2 B</text><text x="488" y="173">2 B</text><text x="716" y="173">4 B</text>
   </g>
-  <text x="28" y="222" class="small">The topic ID selects the topic. The message ID identifies the exchange.</text>
+  <path d="M336 193v22H196v15" fill="none" stroke="#bb681c" stroke-width="2"/>
+  <path d="M488 193v22H682v15" fill="none" stroke="#8c6bc5" stroke-width="2"/>
+  <image href="../../icons/tag.svg" x="49" y="238" width="47" height="47"/>
+  <text x="111" y="255" fill="#99430c" font-weight="bold">Which topic?</text>
+  <text x="111" y="281">Replaces the registered name.</text>
+  <image href="../../icons/packet.svg" x="469" y="238" width="47" height="47"/>
+  <text x="531" y="255" fill="#7047a1" font-weight="bold">Which exchange?</text>
+  <text x="531" y="281">Identifies this publication.</text>
 </svg>

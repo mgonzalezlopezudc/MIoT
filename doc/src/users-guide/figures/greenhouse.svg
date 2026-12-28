@@ -1,27 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="370" viewBox="0 0 900 370" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" fill="#193956" font-size="20">
   <title id="title">The hot spell between two polls</title>
   <desc id="desc">The temperature input rises from 24 to 30 degrees at 6.1 seconds and falls to 23 at 8.2 seconds. Both polls miss the 28 degree threshold crossing.</desc>
-  <rect width="900" height="370" fill="#fffaf0"/>
-  <g font-family="DejaVu Sans, sans-serif" fill="#123847" font-size="21">
-    <text x="34" y="41" font-weight="bold">Temperature at the probe (°C)</text>
-    <path d="M352 63H604V287H352Z" fill="#fbe4ca"/>
-    <path d="M100 92H820M100 212H820M100 272H820" stroke="#d7d9ca" stroke-width="1.5"/>
-    <path d="M100 152H820" stroke="#a44a16" stroke-dasharray="7 6" stroke-width="2"/>
-    <g text-anchor="end">
-      <text x="84" y="99">30</text><text x="84" y="159" fill="#a44a16">28</text>
-      <text x="84" y="219">26</text><text x="84" y="279">24</text>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#b6def9"/><stop offset="1" stop-color="#eefbf6"/>
+    </linearGradient>
+    <linearGradient id="heat" x2="0" y2="1">
+      <stop stop-color="#ffd791"/><stop offset="1" stop-color="#fff5df"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="900" height="440" rx="18"/></clipPath>
+    <g id="vine">
+      <path d="M0 0V-28" fill="none" stroke="#1b735d" stroke-width="3"/>
+      <path d="M0-6q-18 1-17-15Q0-21 0-6M0-18q0-16 14-16Q14-20 0-18" fill="#268567"/>
+      <circle cx="6" cy="-9" r="5" fill="#f57b43"/>
     </g>
-    <path d="M100 272H352V92H604V302H820" stroke="#006d68" stroke-width="6" fill="none" stroke-linejoin="round"/>
-    <path d="M352 152V92H604V152" stroke="#a44a16" stroke-width="6" fill="none"/>
-    <text x="478" y="131" text-anchor="middle" fill="#913c0d" font-weight="bold">2.1 s above 28 °C</text>
-    <text x="811" y="141" fill="#913c0d" text-anchor="end">Open the vent</text>
-    <g stroke="#123847" stroke-width="2" stroke-dasharray="4 5"><path d="M220 235V320M700 266V320M352 278V320M604 306V320"/></g>
-    <g text-anchor="middle">
-      <text x="220" y="224" font-weight="bold">Poll · 24 °C</text><text x="700" y="254" font-weight="bold">Poll · 23 °C</text>
-      <circle cx="220" cy="272" r="10"/><circle cx="700" cy="302" r="10"/>
-      <text x="220" y="348">5 s</text><text x="352" y="348">6.1 s</text><text x="604" y="348">8.2 s</text><text x="700" y="348">9 s</text>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="900" height="440" fill="url(#sky)"/>
+    <circle cx="617" cy="51" r="42" fill="#fff3cd"/><circle cx="617" cy="51" r="33" fill="#ffd26f"/>
+    <path d="M0 78Q157 42 310 78T630 74Q795 31 900 60V112H0" fill="#98d7c4"/>
+    <path d="M0 103Q170 64 310 96T670 93Q795 58 900 81V126H0" fill="#65b69b"/>
+    <g stroke="#376c80" stroke-linejoin="round" stroke-width="3">
+      <path d="M645 103V46L710 12H801L862 46V103Z" fill="#d4f5f4"/>
+      <path d="M645 46H862M710 12l60 34v57M755 12l60 34v56M710 46v56" fill="none"/>
+      <path d="M665 59l-12 14m28-14-26 30M828 80l19-21" stroke="white" stroke-width="5"/>
     </g>
-    <path d="M100 320H820" stroke="#123847" stroke-width="2"/>
-    <text x="820" y="348" text-anchor="end">Time</text>
+    <use href="#vine" x="689" y="99"/><use href="#vine" x="723" y="99"/><use href="#vine" x="762" y="99"/>
+    <use href="#vine" x="798" y="99"/><use href="#vine" x="840" y="99"/>
+    <image href="../../../../images/miot/fan_vl.png" x="688" y="22" width="44" height="44"/>
+    <path d="M0 99H900V440H0Z" fill="#f3f8fc"/>
   </g>
+  <image href="../../../../images/miot/temperature_vl.png" x="25" y="14" width="65" height="65"/>
+  <text x="104" y="56" font-weight="bold" font-size="26">Temperature at the probe (°C)</text>
+  <rect x="12" y="111" width="876" height="317" rx="14" fill="white" stroke="#cfdfeb"/>
+  <!-- One second spans 120 units. The poll markers sit on the measured trace. -->
+  <path d="M352 139H604V373H352Z" fill="url(#heat)"/>
+  <path d="M100 153H820M100 273H820M100 333H820" stroke="#d5e4ed" stroke-width="1.5"/>
+  <path d="M100 213H820" stroke="#c36022" stroke-dasharray="7 6" stroke-width="2"/>
+  <g text-anchor="end">
+    <text x="84" y="160">30</text><text x="84" y="220" font-weight="bold" fill="#a44a16">28</text>
+    <text x="84" y="280">26</text><text x="84" y="340">24</text>
+  </g>
+  <path d="M100 333H352V153H604V363H820" stroke="#00766b" stroke-width="6" fill="none" stroke-linejoin="round"/>
+  <path d="M352 213V153H604V213" stroke="#cd5915" stroke-width="6" fill="none" stroke-linejoin="round"/>
+  <text x="478" y="193" text-anchor="middle" fill="#883708" font-weight="bold">2.1 s above 28 °C</text>
+  <text x="812" y="201" fill="#983e0d" font-weight="bold" text-anchor="end">Open the vent</text>
+  <path d="M220 310V381M700 340V381M352 339V381M604 369V381" stroke="#516c83" stroke-width="2" stroke-dasharray="4 5"/>
+  <g text-anchor="middle">
+    <rect x="131" y="264" width="178" height="45" rx="12" fill="#e2effd"/>
+    <rect x="611" y="294" width="178" height="45" rx="12" fill="#e2effd"/>
+    <image href="../../icons/controller.svg" x="140" y="269" width="35" height="35"/>
+    <image href="../../icons/controller.svg" x="620" y="299" width="35" height="35"/>
+    <text x="238" y="293" font-weight="bold" font-size="18">Poll · 24 °C</text>
+    <text x="718" y="323" font-weight="bold" font-size="18">Poll · 23 °C</text>
+    <g stroke="white" stroke-width="3"><circle cx="220" cy="333" r="11"/><circle cx="700" cy="363" r="11"/></g>
+    <text x="220" y="411">5 s</text><text x="352" y="411">6.1 s</text><text x="604" y="411">8.2 s</text><text x="700" y="411">9 s</text>
+  </g>
+  <path d="M100 381H820" stroke="#193956" stroke-width="2"/>
+  <text x="820" y="411" text-anchor="end">Time</text>
 </svg>

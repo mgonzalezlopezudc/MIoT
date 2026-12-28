@@ -1,24 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-label="A queued 775-byte packet no longer fits after the application limit falls from 778 to 770 bytes. The engine reports a packet error.">
-<title>A queued 775-byte packet no longer fits after the application limit falls from 778 to 770 bytes. The engine reports a packet error.</title>
-<defs>
-<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-<path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/></marker>
-</defs>
-<rect width="900" height="340" fill="#fffaf0"/>
-<g font-family="Arial, sans-serif">
-<text x="30" y="38" font-size="20" fill="#006d68" font-weight="bold" text-anchor="start">A QUEUED SEND MEETS A SMALLER PATH LIMIT</text>
-<rect x="30" y="88" width="195" height="105" rx="12" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="127" y="126" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Application</text>
-<text x="127" y="160" font-size="21" fill="#123847" font-weight="normal" text-anchor="middle">sample 775 B</text>
-<line x1="225" y1="140" x2="302" y2="140" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-<rect x="310" y="88" width="230" height="105" rx="12" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="425" y="126" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">DTLS engine</text>
-<text x="425" y="160" font-size="20" fill="#006d68" font-weight="normal" text-anchor="middle">owns the sample</text>
-<line x1="540" y1="140" x2="616" y2="140" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-<rect x="624" y="88" width="246" height="105" rx="12" fill="#f9ead9" stroke="#a44a16" stroke-width="2"/>
-<text x="747" y="126" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Application limit</text>
-<text x="747" y="160" font-size="21" fill="#a44a16" font-weight="bold" text-anchor="middle">778 B → 770 B</text>
-<text x="30" y="245" font-size="23" fill="#a44a16" font-weight="bold" text-anchor="start">775 B no longer fits</text>
-<text x="30" y="281" font-size="20" fill="#123847" font-weight="normal" text-anchor="start">sendError identifies the packet. The association can stay open.</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="385" viewBox="0 0 900 385" role="img" aria-label="A queued 775-byte packet no longer fits after the application limit falls from 778 to 770 bytes. The engine reports a packet error.">
+  <title>A queued 775-byte packet no longer fits after the application limit falls from 778 to 770 bytes. The engine reports a packet error.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#087466"/>
+    </marker>
+  </defs>
+  <rect width="900" height="385" rx="18" fill="#f1f7fb"/>
+  <rect x="12" y="12" width="876" height="361" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="33" y="48" font-size="22" fill="#087466" font-weight="bold">A queued send meets a smaller path limit</text>
+    <image href="../../../icons/packet.svg" x="92" y="66" width="70" height="70"/>
+    <image href="../../../icons/queue.svg" x="390" y="66" width="70" height="70"/>
+    <image href="../../../icons/tag.svg" x="712" y="66" width="70" height="70"/>
+    <g transform="translate(0 60)">
+      <rect x="30" y="88" width="195" height="105" rx="12" fill="#e3efff"/>
+      <text x="127" y="126" font-size="22" fill="#193956" font-weight="bold" text-anchor="middle">Application</text>
+      <text x="127" y="160" font-size="21" fill="#193956" font-weight="normal" text-anchor="middle">sample 775 B</text>
+      <line x1="225" y1="140" x2="302" y2="140" stroke="#087466" stroke-width="3" marker-end="url(#arrow)"/>
+      <rect x="310" y="88" width="230" height="105" rx="12" fill="#dff5ee"/>
+      <text x="425" y="126" font-size="22" fill="#193956" font-weight="bold" text-anchor="middle">DTLS engine</text>
+      <text x="425" y="160" font-size="20" fill="#087466" font-weight="normal" text-anchor="middle">owns the sample</text>
+      <line x1="540" y1="140" x2="616" y2="140" stroke="#087466" stroke-width="3" marker-end="url(#arrow)"/>
+      <rect x="624" y="88" width="246" height="105" rx="12" fill="#fff0d9"/>
+      <text x="747" y="126" font-size="22" fill="#193956" font-weight="bold" text-anchor="middle">Application limit</text>
+      <text x="747" y="160" font-size="21" fill="#a64b13" font-weight="bold" text-anchor="middle">778 B → 770 B</text>
+      <text x="30" y="245" font-size="23" fill="#a64b13" font-weight="bold" text-anchor="start">775 B no longer fits</text>
+      <text x="30" y="281" font-size="20" fill="#193956" font-weight="normal" text-anchor="start">sendError identifies the packet. The association can stay open.</text>
+    </g>
+  </g>
 </svg>

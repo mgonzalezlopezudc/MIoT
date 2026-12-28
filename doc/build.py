@@ -54,8 +54,8 @@ def stage_manual(source):
         if folder == "showcases":
             ignored.append("*.md")
         shutil.copytree(ROOT / folder, source / folder, ignore=shutil.ignore_patterns(*ignored))
-    for figure in (ROOT / "showcases").glob("*/doc/*.svg"):
-        (source / figure.relative_to(ROOT)).write_text(embed_icons(figure))
+    for figure in (source / "showcases").rglob("*.svg"):
+        figure.write_text(embed_icons(ROOT / figure.relative_to(source)))
     # MyST treats relative file links as downloads. The browser needs to open
     # the replay in place so that the neighbouring scripts and styles load.
     def replay_links(markdown):
@@ -159,6 +159,8 @@ def build_manual(work, source, api):
                           str(source), str(result)])
     if status:
         return status
+    # Inline lab diagrams can load shared icons directly from the HTML page.
+    shutil.copytree(DOC / "src/icons", result / "_static/icons", dirs_exist_ok=True)
     field = Path("showcases/lorawan/replay")
     shutil.copytree(source / field, result / field, dirs_exist_ok=True)
     field_page = result / field / "index.html"

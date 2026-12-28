@@ -1,25 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="355" viewBox="0 0 900 355" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="415" viewBox="0 0 900 415" role="img" aria-labelledby="title desc">
   <title id="title">Which message carried the reading?</title>
   <desc id="desc">The gateway sends CONNACK to the sensor. The sensor sends a PUBLISH to the gateway. Only the PUBLISH contains both the IPv6 addresses and the payload of interest.</desc>
   <defs>
-    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#006d68"/></marker>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#087466"/></marker>
   </defs>
-  <rect width="900" height="355" fill="#fffaf0"/>
-  <g font-family="DejaVu Sans, sans-serif" fill="#123847" font-size="21">
+  <rect width="900" height="415" rx="18" fill="#edf5fa"/>
+  <rect x="12" y="12" width="876" height="391" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <image href="../../../../images/miot/temperature_vl.png" x="73" y="21" width="54" height="54"/>
+  <image href="../../icons/gateway.svg" x="733" y="21" width="54" height="54"/>
+  <g transform="translate(0 60)" font-family="DejaVu Sans, sans-serif" fill="#193956" font-size="21">
     <text x="100" y="46" font-weight="bold" text-anchor="middle">Sensor</text>
     <text x="760" y="46" font-weight="bold" text-anchor="middle">Gateway</text>
-    <path d="M100 63V318M760 63V318" stroke="#71959b" stroke-width="2" stroke-dasharray="6 4"/>
-    <g fill="none" stroke="#006d68" stroke-width="4" marker-end="url(#arrow)">
+    <path d="M100 63V318M760 63V318" stroke="#b9cddd" stroke-width="2" stroke-dasharray="6 4"/>
+    <g fill="none" stroke="#087466" stroke-width="4" marker-end="url(#arrow)">
       <path d="M760 116H100"/><path d="M100 235H760"/>
     </g>
     <g text-anchor="middle">
       <text x="430" y="94">CONNACK · the gateway accepts the connection</text>
-      <rect x="144" y="149" width="572" height="68" rx="6" fill="#fbe4ca"/>
-      <text x="430" y="177" fill="#903c0a" font-weight="bold">Inspect this PUBLISH</text>
+      <rect x="144" y="149" width="572" height="68" rx="6" fill="#fff0d9"/>
+      <text x="430" y="177" fill="#a64b13" font-weight="bold">Inspect this PUBLISH</text>
       <text x="430" y="203">IPv6 source and destination · payload bytes</text>
       <text x="430" y="304">Application receives the expected bytes</text>
     </g>
-    <circle cx="760" cy="296" r="13" fill="#006d68"/>
+    <circle cx="760" cy="296" r="13" fill="#087466"/>
     <path d="M753 295l5 6 9-10" fill="none" stroke="white" stroke-width="3"/>
   </g>
 </svg>

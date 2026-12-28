@@ -1,22 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="468" viewBox="0 0 900 468" role="img" aria-labelledby="title desc">
   <title id="title">One IPv6 UDP reading compressed for LoRaWAN</title>
   <desc id="desc">The original 60-byte datagram has a 40-byte IPv6 header, an 8-byte UDP header and a 12-byte reading. The 27-byte radio frame has 12 bytes of other LoRaWAN fields, a one-byte port selecting rule 30, a two-byte UDP checksum and the 12-byte reading. The receiver uses the shared rule to reconstruct the original datagram.</desc>
-  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#006d68"/></marker></defs>
-  <rect width="900" height="468" fill="#fffaf0"/>
-  <g font-family="DejaVu Sans, sans-serif" font-size="20" fill="#123847">
-    <text x="30" y="37" font-weight="bold">Before compression · IPv6 UDP datagram · 60 bytes</text>
-    <g stroke="#123847" stroke-width="2"><rect x="30" y="58" width="280" height="69" fill="#dcefeb"/><rect x="310" y="58" width="240" height="69" fill="#fbe4ca"/><rect x="550" y="58" width="320" height="69" fill="#edf1da"/></g>
-    <g text-anchor="middle"><text x="170" y="86">IPv6 header</text><text x="170" y="112">40 bytes</text><text x="430" y="86">UDP header</text><text x="430" y="112">8 bytes</text><text x="710" y="86">Reading</text><text x="710" y="112">12 bytes</text></g>
-    <path d="M170 139V175H455" fill="none" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-    <text x="478" y="166" fill="#006d68">Shared rule restores omitted fields</text>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#087466"/>
+    </marker>
+  </defs>
+  <rect width="900" height="468" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="444" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="20" fill="#173b55">
+    <image href="../../icons/packet.svg" x="825" y="17" width="36" height="36"/>
+    <text x="30" y="44" font-weight="bold">Before compression · IPv6 UDP datagram · 60 bytes</text>
+    <g stroke="white" stroke-width="4">
+      <rect x="30" y="58" width="280" height="69" fill="#e3efff"/>
+      <rect x="310" y="58" width="240" height="69" fill="#fff0d9"/>
+      <rect x="550" y="58" width="320" height="69" fill="#d9f6ec"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="170" y="86">IPv6 header</text>
+      <text x="170" y="112">40 bytes</text>
+      <text x="430" y="86">UDP header</text>
+      <text x="430" y="112">8 bytes</text>
+      <text x="710" y="86">Reading</text>
+      <text x="710" y="112">12 bytes</text>
+    </g>
+    <path d="M170 139V175H455" fill="none" stroke="#087466" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="478" y="166" fill="#087466">Shared rule restores omitted fields</text>
+    <image href="../../icons/radio.svg" x="821" y="185" width="44" height="44"/>
     <text x="30" y="219" font-weight="bold">On the radio · LoRaWAN frame · 27 bytes</text>
-    <g stroke="#123847" stroke-width="2"><rect x="30" y="238" width="247" height="90" fill="#e6ece9"/><rect x="277" y="238" width="140" height="90" fill="#fbe4ca"/><rect x="417" y="238" width="193" height="90" fill="#fbe4ca"/><rect x="610" y="238" width="260" height="90" fill="#edf1da"/></g>
-    <g text-anchor="middle"><text x="153" y="269">Other LoRaWAN</text><text x="153" y="296">fields · 12 B</text><text x="347" y="269">Port 30</text><text x="347" y="296">1 B</text><text x="513" y="269">UDP checksum</text><text x="513" y="296">2 B</text><text x="740" y="269">Reading</text><text x="740" y="296">12 B</text></g>
-    <path d="M417 338H870M417 332V344M870 332V344" stroke="#123847" stroke-width="2" fill="none"/>
+    <g stroke="white" stroke-width="4">
+      <rect x="30" y="238" width="247" height="90" fill="#eff4f9"/>
+      <rect x="277" y="238" width="140" height="90" fill="#fff0d9"/>
+      <rect x="417" y="238" width="193" height="90" fill="#fff0d9"/>
+      <rect x="610" y="238" width="260" height="90" fill="#d9f6ec"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="153" y="269">Other LoRaWAN</text>
+      <text x="153" y="296">fields · 12 B</text>
+      <text x="347" y="269">Port 30</text>
+      <text x="347" y="296">1 B</text>
+      <text x="513" y="269">UDP checksum</text>
+      <text x="513" y="296">2 B</text>
+      <text x="740" y="269">Reading</text>
+      <text x="740" y="296">12 B</text>
+    </g>
+    <path d="M417 338H870M417 332V344M870 332V344" stroke="#173b55" stroke-width="2" fill="none"/>
     <text x="645" y="369" text-anchor="middle">14-byte application payload</text>
-    <path d="M347 332V391H394" stroke="#a44a16" stroke-width="3" fill="none" marker-end="url(#orange)"/>
+    <path d="M347 332V391H394" stroke="#a64b13" stroke-width="3" fill="none" marker-end="url(#orange)"/>
     <text x="414" y="399" fill="#913c0d">Port 30 selects the shared rule</text>
-    <text x="30" y="441">The sink rebuilds the 60-byte datagram and checks it.</text>
+    <image href="../../icons/check.svg" x="30" y="408" width="44" height="44"/>
+    <text x="90" y="438">The sink rebuilds the 60-byte datagram and checks it.</text>
   </g>
-  <defs><marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a44a16"/></marker></defs>
+  <defs>
+    <marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#a64b13"/>
+    </marker>
+  </defs>
 </svg>

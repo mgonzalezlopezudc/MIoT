@@ -1,38 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-label="Sensor and gateway exchange MQTT-SN over UDP. The gateway and observer each use MQTT over TCP to the broker. The sensor outgoing link experiences an error burst in one run.">
-<title>Sensor and gateway exchange MQTT-SN over UDP. The gateway and observer each use MQTT over TCP to the broker. The sensor outgoing link experiences an error burst in one run.</title>
-<defs>
-<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-<path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/></marker>
-</defs>
-<rect width="900" height="340" fill="#fffaf0"/>
-<g font-family="Arial, sans-serif">
-<text x="30" y="38" font-size="20" fill="#006d68" font-weight="bold" text-anchor="start">A READING CROSSES AN MQTT-SN GATEWAY</text>
-<rect x="30.0" y="80" width="150" height="103" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="105" y="120" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Sensor</text>
-<text x="105" y="154" font-size="19" fill="#006d68" font-weight="normal" text-anchor="middle">two readings</text>
-<rect x="260.0" y="80" width="150" height="103" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="335" y="120" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Gateway</text>
-<text x="335" y="154" font-size="19" fill="#006d68" font-weight="normal" text-anchor="middle">topic mapping</text>
-<rect x="490.0" y="80" width="150" height="103" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="565" y="120" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Broker</text>
-<text x="565" y="154" font-size="19" fill="#006d68" font-weight="normal" text-anchor="middle">topic matching</text>
-<rect x="720.0" y="80" width="150" height="103" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="795" y="120" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Observer</text>
-<text x="795" y="154" font-size="19" fill="#006d68" font-weight="normal" text-anchor="middle">subscriber</text>
-<line x1="180" y1="130" x2="252" y2="130" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-<line x1="410" y1="130" x2="482" y2="130" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-<line x1="640" y1="130" x2="712" y2="130" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-<text x="216" y="104" font-size="19" fill="#123847" font-weight="bold" text-anchor="middle">UDP</text>
-<text x="446" y="104" font-size="19" fill="#123847" font-weight="bold" text-anchor="middle">TCP</text>
-<text x="676" y="104" font-size="19" fill="#123847" font-weight="bold" text-anchor="middle">TCP</text>
-<text x="216" y="207" font-size="18" fill="#006d68" font-weight="bold" text-anchor="middle">MQTT-SN</text>
-<text x="446" y="207" font-size="18" fill="#006d68" font-weight="bold" text-anchor="middle">MQTT</text>
-<text x="676" y="207" font-size="18" fill="#006d68" font-weight="bold" text-anchor="middle">MQTT</text>
-<rect x="30" y="218" width="840" height="46" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="46" y="247" font-size="18" fill="#006d68" font-weight="bold" text-anchor="start">FIXED</text>
-<text x="125" y="247" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Same application schedule and Ethernet topology</text>
-<rect x="30" y="274" width="840" height="46" rx="10" fill="#f9ead9" stroke="#a44a16" stroke-width="2"/>
-<text x="46" y="303" font-size="18" fill="#a44a16" font-weight="bold" text-anchor="start">CHANGE</text>
-<text x="137" y="303" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Sensor outgoing link  ·  clear or 1.15–1.35 s error burst</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" role="img" aria-label="Sensor and gateway exchange MQTT-SN over UDP. The gateway and observer each use MQTT over TCP to the broker. The sensor outgoing link experiences an error burst in one run.">
+  <title>Sensor and gateway exchange MQTT-SN over UDP. The gateway and observer each use MQTT over TCP to the broker. The sensor outgoing link experiences an error burst in one run.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/>
+    </marker>
+  </defs>
+  <rect width="900" height="370" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="346" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="33" y="48" font-size="22" fill="#087466" font-weight="bold">A reading crosses an MQTT-SN gateway</text>
+    <image href="../../../images/miot/temperature_vl.png" x="71" y="70" width="68" height="68"/>
+    <text x="105" y="165" font-size="20" fill="#193956" font-weight="bold" text-anchor="middle">Sensor</text>
+    <text x="105" y="190" font-size="17" fill="#087466" font-weight="normal" text-anchor="middle">two readings</text>
+    <image href="../../../doc/src/icons/gateway.svg" x="301" y="70" width="68" height="68"/>
+    <text x="335" y="165" font-size="20" fill="#193956" font-weight="bold" text-anchor="middle">Gateway</text>
+    <text x="335" y="190" font-size="17" fill="#087466" font-weight="normal" text-anchor="middle">topic mapping</text>
+    <image href="../../../doc/src/icons/broker.svg" x="531" y="70" width="68" height="68"/>
+    <text x="565" y="165" font-size="20" fill="#193956" font-weight="bold" text-anchor="middle">Broker</text>
+    <text x="565" y="190" font-size="17" fill="#087466" font-weight="normal" text-anchor="middle">topic matching</text>
+    <image href="../../../doc/src/icons/display.svg" x="761" y="70" width="68" height="68"/>
+    <text x="795" y="165" font-size="20" fill="#193956" font-weight="bold" text-anchor="middle">Observer</text>
+    <text x="795" y="190" font-size="17" fill="#087466" font-weight="normal" text-anchor="middle">subscriber</text>
+    <line x1="180" y1="130" x2="252" y2="130" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="410" y1="130" x2="482" y2="130" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="640" y1="130" x2="712" y2="130" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="216" y="104" font-size="19" fill="#123847" font-weight="bold" text-anchor="middle">UDP</text>
+    <text x="446" y="104" font-size="19" fill="#123847" font-weight="bold" text-anchor="middle">TCP</text>
+    <text x="676" y="104" font-size="19" fill="#123847" font-weight="bold" text-anchor="middle">TCP</text>
+    <text x="216" y="160" font-size="18" fill="#006d68" font-weight="bold" text-anchor="middle">MQTT-SN</text>
+    <text x="446" y="160" font-size="18" fill="#006d68" font-weight="bold" text-anchor="middle">MQTT</text>
+    <text x="676" y="160" font-size="18" fill="#006d68" font-weight="bold" text-anchor="middle">MQTT</text>
+    <rect x="30" y="248" width="840" height="46" rx="10" fill="#e6f5f1"/>
+    <text x="46" y="277" font-size="18" fill="#006d68" font-weight="bold" text-anchor="start">Fixed</text>
+    <text x="156" y="277" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Same application schedule and Ethernet topology</text>
+    <rect x="30" y="304" width="840" height="46" rx="10" fill="#fff0dd"/>
+    <text x="46" y="333" font-size="18" fill="#a44a16" font-weight="bold" text-anchor="start">Change</text>
+    <text x="156" y="333" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Sensor outgoing link  ·  clear or 1.15–1.35 s error burst</text>
+  </g>
 </svg>

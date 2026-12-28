@@ -1,25 +1,32 @@
-<?xml version="1.0" ?>
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="312" viewBox="0 0 900 312">
-  <rect width="900" height="312" rx="14" fill="#fffaf0"/>
-  <style>text{font-family:Arial,sans-serif;fill:#123847} .title{font-size:26px;font-weight:bold} .label{font-size:20px;font-weight:bold} .small{font-size:19px} .white{fill:#fffaf0}</style>
-  <text x="28" y="42" class="title">Records arrive out of order</text>
-  <text x="28" y="75" class="small">A replay window can accept a late unseen record and reject a duplicate.</text>
-  <text x="28" y="127" class="label">Arrival</text>
-  <text x="28" y="218" class="label">Result</text>
-  <g text-anchor="middle">
-    <rect x="180" y="92" width="135" height="52" rx="7" fill="#006d68"/>
-    <rect x="350" y="92" width="135" height="52" rx="7" fill="#006d68"/>
-    <rect x="520" y="92" width="135" height="52" rx="7" fill="#006d68"/>
-    <rect x="690" y="92" width="135" height="52" rx="7" fill="#a44a16"/>
-    <text x="247" y="126" class="label white">7</text>
-    <text x="417" y="126" class="label white">9</text>
-    <text x="587" y="126" class="label white">8</text>
-    <text x="757" y="126" class="label white">9 again</text>
-    <path d="M247 152v31 M417 152v31 M587 152v31 M757 152v31" stroke="#123847" stroke-width="3"/>
-    <text x="247" y="219" class="small">deliver 7</text>
-    <text x="417" y="219" class="small">deliver 9</text>
-    <text x="587" y="219" class="small">deliver 8</text>
-    <text x="757" y="219" class="small">drop duplicate</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="336" viewBox="0 0 900 336" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#193956">
+  <title id="title">Records arrive out of order</title>
+  <desc id="desc">The receiver accepts 7, 9 and the late record 8. The second copy of 9 is a duplicate.</desc>
+  <defs>
+    <image id="record" href="../../icons/packet.svg" width="55" height="55"/>
+    <image id="accept" href="../../icons/check.svg" width="40" height="40"/>
+  </defs>
+  <rect width="900" height="336" rx="18" fill="#f3f8fc"/>
+  <rect x="12" y="12" width="876" height="312" rx="14" fill="white" stroke="#d4e1ed"/>
+  <text x="35" y="52" font-weight="bold" font-size="24">Records arrive out of order</text>
+  <path d="M423 44H844m-12-8 12 8-12 8" fill="none" stroke="#8da8be" stroke-width="3"/>
+  <g font-weight="bold"><text x="35" y="119">Arrival</text><text x="35" y="225">Result</text></g>
+  <rect x="155" y="78" width="162" height="166" rx="12" fill="#edf5fe"/>
+  <rect x="334" y="78" width="162" height="166" rx="12" fill="#edf5fe"/>
+  <rect x="513" y="78" width="162" height="166" rx="12" fill="#daf6ec"/>
+  <rect x="692" y="78" width="175" height="166" rx="12" fill="#ffefdb"/>
+  <use href="#record" x="187" y="84"/><use href="#record" x="366" y="84"/>
+  <use href="#record" x="545" y="84"/><use href="#record" x="705" y="84"/>
+  <g font-weight="bold" font-size="24">
+    <text x="255" y="120">7</text><text x="434" y="120">9</text><text x="613" y="120">8</text>
+    <text x="766" y="119" font-size="20" fill="#a24a10">9 again</text>
   </g>
-  <text x="28" y="276" class="small">A display needs a sample time or sequence number to keep the newest value.</text>
+  <use href="#accept" x="216" y="147"/><use href="#accept" x="395" y="147"/><use href="#accept" x="574" y="147"/>
+  <circle cx="780" cy="167" r="16" stroke="#9e400c" stroke-width="2" fill="#ffd3b4"/>
+  <path d="M773 160l14 14m0-14-14 14" stroke="#9e400c" stroke-width="4" stroke-linecap="round"/>
+  <g text-anchor="middle" font-weight="bold" font-size="18" fill="#086459">
+    <text x="236" y="224">Deliver 7</text><text x="415" y="224">Deliver 9</text><text x="594" y="224">Deliver 8</text>
+    <text x="780" y="224" fill="#9e400c">Drop duplicate</text>
+  </g>
+  <image href="../../icons/display.svg" x="36" y="259" width="51" height="51"/>
+  <text x="103" y="291" font-size="18">A display needs a sample time or sequence number to keep the newest value.</text>
 </svg>
