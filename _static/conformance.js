@@ -20,6 +20,10 @@
   link(snapshot, "Qualification " + data.qualification, pages + data.qualification + "/README.md");
   snapshot.append(" · Tested revision ");
   add(snapshot, "a", data.revision.slice(0, 7)).href = files.replace("blob/main/", "tree/" + data.revision);
+  if (data.latestRegister && Number(data.latestRegister) > Number(data.qualification)) {
+    snapshot.append(" · Updated since this audit in ");
+    link(snapshot, "review " + data.latestRegister, pages + data.latestRegister + "/README.md");
+  }
   const claims = Object.values(data.claims);
   const examples = data.catalog.filter(row => row.examples);
   const hasClearExample = r => ids(r.examples).some(id => !data.claims[id].finding);
@@ -90,10 +94,18 @@
       add(body, "p", row.evidence || "No example assigned.");
     }));
   const challenged = topics.filter(row => row.flagged);
-  const peers = data.peers.map(row => entry(row.protocol, "offline", row.observation, row.reference,
+  const peers = data.peers.map(row => entry(row.protocol, row.method || "offline", row.observation, row.reference,
     false, row, body => {
       add(body, "p", row.limit);
       source(body, row);
+      if (row.harness) source(body, {file: row.harness});
+    }));
+  const questions = (data.questions || []).map(row => entry(row.edition, "design prompt", row.trigger,
+    row.focus + " · " + row.role, false, row, body => {
+      add(body, "strong", "Counterexample to investigate");
+      add(body, "p", row.counterexample);
+      add(body, "p", row.qualification);
+      link(body, "How to check the original text", "doc/project/evidence/conformance/README.md");
     }));
   const views = {
     "Requirements": [topics, "Protocol or edition", "Examples link to reviewed claims. A flag means at least one linked claim needs follow-up."],
@@ -102,7 +114,8 @@
     "Profile gaps": [topics.filter(r => r.state !== "example"), "Protocol or edition", "These decisions have no direct example. Open each row for the implementation limitation, exclusion or remaining question."],
     "Test claims": [evidence, "Test area", "Choose regression for local behavior. Use the review flags view for independent challenges."],
     "Review flags": [evidence.filter(r => r.flagged).sort((a, b) => a.priority - b.priority), "Test area", "Search P1 for findings that leave a requirement without unchallenged evidence. P2 has other direct evidence, P3 affects supporting claims and P4 affects regressions."],
-    "Packet comparisons": [peers, "Protocol", "These are offline wire comparisons. Open each one for its limits and native results."],
+    "Packet comparisons": [peers, "Protocol", "Offline comparisons use recorded packets. Loopback exchanges use a running peer. Build results refer to the native fixture."],
+    "Test design": [questions, "Edition", "Select an edition for a proposed trigger and counterexample. These prompts include excluded operations and do not count as evidence."],
     "Clause index": [byClause, "Protocol and edition", "Screening only. Rows group modal occurrences by clause and proposed scope. Check conditions in the original text."],
     "MQTT 5 statements": [mqtt, "Owner", "Static scope decisions for printed OASIS identifiers. Implemented describes a code path. Open a row for the next check."]
   };
