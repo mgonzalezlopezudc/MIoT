@@ -278,3 +278,58 @@ envelope retains simulated integrity. The
 [OpenThread resolver](https://github.com/openthread/openthread/blob/main/src/core/thread/address_resolver.cpp)
 and [MPL option format](https://www.rfc-editor.org/rfc/rfc7731.html#section-6.1)
 are design references. The experiments establish local model behavior.
+
+## Recover after a parent change
+
+In [Reparent](recovery.ini), a child changes parent at the edge of a
+three-router network. Router 3 can still reach both routers. The question
+is how long it takes to reach the **same child** again.
+
+Router 3 sends a non-confirmable CoAP GET to the child's `/parent`
+resource at 9 s. This warms the cache and establishes that the child is
+reachable. At 12 s the radio model switches the child's usable link from
+router 1 to router 2. The client sends 60 more GETs at odd seconds from
+13 through 131. Each has a distinct token. The child returns the parent
+locator it sees when processing the request.
+
+| Time in the seed-zero run | Observation |
+| --- | --- |
+| 9.142 s | The warm-up reply names router 1, locator `0x0400`. |
+| 20.983 s | Three unsuccessful Child Update attempts trigger rediscovery. |
+| 21.746 s | The child attaches to router 2. Its short address changes from `0x0401` to `0x0801`. |
+| 33.022 s | After the old registration expires, the GET issued at 33 s elicits an ICMPv6 no-route error. Router 3 removes the stale mapping. |
+| 35.116 s | The GET issued at 35 s has triggered a new lookup. Router 3 matches the reply through router 2. |
+
+Recovery took **23.116 s from the cut**. A reply to a GET issued before
+reattachment cannot count as recovery. At 132 s, 49 of 60 measured GETs
+had replies and 11 were unanswered. Some requests can still be pending
+at that cutoff. In `Unbroken` all 60 measured GETs had replies. Both
+runs also answered the warm-up GET and admitted every request without
+exhausting the CoAP request table.
+
+### Why the old route matters
+
+The child can retire its short address while its former parent still
+has a registration. The adaptation layer drops a packet whose short
+next hop is no longer assigned. Once the registration expires, the
+former parent has no IPv6 route to the endpoint and sends Destination
+Unreachable, code 0. The resolver checks the incoming interface, outer
+locators and quoted IPv6 addresses before invalidating that endpoint.
+It can cache several mappings while resolving one target at a time.
+
+In `StaleMapping`, router 3 sends through the old binding at 45 s. Its
+next GET at 47 s uses a fresh lookup. A different child still uses its
+cached mapping to router 1. In `IdReuse`, another child has already
+acquired `0x0401` when the stale GET goes out at 61 s. It serves only
+the request addressed to its own endpoint. These tests use scheduled
+changes in link availability and fixed router positions. Router 2 offsets
+its advertisements by 100 ms to avoid a simultaneous start with the
+periodic GETs.
+
+Run the [four checks](../../tests/check-thread-recovery.py) from the
+repository root. They use serialized run 1 with seed 0.
+
+```bash
+source setenv
+python3 tests/check-thread-recovery.py --mode release
+```

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/routing/rpl/RplMessage.h"
+#include "miot/routing/thread/ThreadDiscovery.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/common/packet/Message.h"
 #include "inet/networklayer/contract/ipv6/Ipv6Consts.h"
 #include "inet/networklayer/icmpv6/Icmpv6.h"
@@ -26,6 +28,13 @@ class LowpanIcmpv6 : public Icmpv6
         auto unreachable = dynamicPtrCast<const Icmpv6DestUnreachableMsg>(header);
         bool sourceRouteError = gate("rplOut")->isConnected() && unreachable &&
                 unreachable->getCode() == rpl::SOURCE_ROUTE_ERROR;
+        auto mle = dynamic_cast<thread::ThreadDiscovery *>(getParentModule()->getParentModule()->getSubmodule("app", 0));
+        if (mle && mle->isThreadRouter() && unreachable && unreachable->getCode() == 0 && verifyChecksum(packet)) {
+            // Observers inspect the intact, checksum-verified error and its quote.
+            // Ordinary ICMP dispatch still delivers it to the transport layer.
+            static simsignal_t threadNoRoute = registerSignal("threadNoRoute");
+            emit(threadNoRoute, packet);
+        }
         if (header->getType() != ICMPv6_RPL && !sourceRouteError)
             Icmpv6::processICMPv6Message(packet);
         else if (gate("rplOut")->isConnected() && verifyChecksum(packet)) {
@@ -66,8 +75,27 @@ class LowpanIcmpv6 : public Icmpv6
 
     using Icmpv6::sendToIP;
     virtual void sendToIP(Packet *packet) override {
-        if (packet->peekAtFront<Icmpv6Header>()->getType() == ICMPv6_PARAMETER_PROBLEM)
+        auto header = packet->peekAtFront<Icmpv6Header>();
+        if (header->getType() == ICMPv6_PARAMETER_PROBLEM)
             setProblemPointer(packet);
+        auto mle = dynamic_cast<thread::ThreadDiscovery *>(getParentModule()->getParentModule()->getSubmodule("app", 0));
+        if (mle && mle->isThreadRouter() && header->getType() == ICMPv6_DESTINATION_UNREACHABLE &&
+                packet->getDataLength() >= header->getChunkLength() + B(40)) {
+            try {
+                auto request = packet->findTag<L3AddressReq>();
+                auto quoted = packet->peekDataAt<Ipv6Header>(header->getChunkLength(), B(40));
+                if (quoted->getVersion() == 6 && mle->routerLocator() && !(mle->routerLocator() & 0x3ff) && request &&
+                        quoted->getSrcAddress().getPrefix(112) == Ipv6Address("fd12:3456:789a:1:0:ff:fe00:0") &&
+                        request->getDestAddress() == quoted->getSrcAddress()) {
+                    auto source = Ipv6Address(UINT64_C(0xfd123456789a0001),
+                            UINT64_C(0x000000fffe000000) | mle->routerLocator());
+                    packet->addTagIfAbsent<L3AddressReq>()->setSrcAddress(source);
+                }
+            }
+            catch (const cRuntimeError&) {
+                // Leave an unparseable quote to ordinary ICMP handling.
+            }
+        }
         // INET 4.8 budgets the whole minimum MTU for an ICMPv6 error.
         // Leave space for IPv6 before it computes the final checksum.
         const auto limit = B(IPv6_MIN_MTU) - IPv6_HEADER_BYTES;

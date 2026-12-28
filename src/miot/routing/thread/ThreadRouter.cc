@@ -41,7 +41,8 @@ void ThreadDiscovery::startRouting()
 {
     auto q = par("inboundQuality").stdstringValue();
     if (q.size() != 3 || !std::all_of(q.begin(), q.end(), [](char c) { return c >= '0' && c <= '3'; }) ||
-            (parentRole && !idOf(locator)) || par("advertiseUntil").doubleValue() < 0)
+            (parentRole && !idOf(locator)) || par("advertiseUntil").doubleValue() < 0 ||
+            par("advertisementOffset").doubleValue() < 0)
         throw cRuntimeError("Invalid Thread routing profile");
     dataVersion = stableVersion = parentRole && locator == 1024 ? 2 : 1;
     if (parentRole && locator == 1024) {
@@ -52,7 +53,7 @@ void ThreadDiscovery::startRouting()
     if (parentRole) {
         int id = idOf(locator);
         scheduleAfter(SimTime(0.15 * id), requestLinks);
-        scheduleAfter(SimTime(0.7 + 0.15 * id), advertise);
+        scheduleAfter(SimTime(0.7 + 0.15 * id) + SimTime(par("advertisementOffset").doubleValue()), advertise);
     }
 }
 
@@ -68,6 +69,7 @@ void ThreadDiscovery::stopRouting()
         for (int id = 1; id <= 3; ++id) {
             uint16_t final = id * 1024;
             if (final != locator) {
+                routerRoute(final, false);
                 layer(radioInterface)->clearThreadRoute(final);
                 domain->removeDynamicNeighbor(radioInterface->getId(), rloc(final), this);
             }
@@ -202,16 +204,21 @@ void ThreadDiscovery::updatePaths()
         if (current == paths.end()) {
             layer(radioInterface)->clearThreadRoute(target);
             domain->removeDynamicNeighbor(radioInterface->getId(), rloc(target), this);
-            if (old.count(target)) EV_INFO << "Thread route expired final=" << target << endl;
+            if (old.count(target)) {
+                routerRoute(target, false);
+                EV_INFO << "Thread route expired final=" << target << endl;
+            }
             continue;
         }
         LowpanAddress final(LowpanAddress::SHORT, target);
         if (!domain->contains(final) || !domain->installDynamicNeighbor(radioInterface->getId(), rloc(target), final, current->second.until, this)) {
             paths.erase(current);
+            if (old.count(target)) routerRoute(target, false);
             layer(radioInterface)->clearThreadRoute(target);
             continue;
         }
         layer(radioInterface)->setThreadRoute(target, current->second.next, current->second.until);
+        if (!old.count(target)) routerRoute(target, true);
         if (!old.count(target) || old[target].next != current->second.next || old[target].cost != current->second.cost)
             EV_INFO << "Thread route final=" << target << " next=" << current->second.next
                     << " cost=" << current->second.cost << " until=" << current->second.until << endl;
@@ -246,6 +253,26 @@ bool ThreadDiscovery::learnData(const DiscoveryMessage& message, bool stable)
     EV_INFO << "Thread Network Data learned version=" << int(dataVersion) << " stable=" << int(stableVersion)
             << " stableOnly=" << stable << endl;
     return true;
+}
+
+void ThreadDiscovery::routerRoute(uint16_t target, bool add)
+{
+    auto routingTable = table(this);
+    auto address = rloc(target);
+    for (int i = routingTable->getNumRoutes() - 1; i >= 0; --i) {
+        auto route = routingTable->getRoute(i);
+        if (route->getSource() == this && route->getDestPrefix() == address && route->getPrefixLength() == 128) {
+            routingTable->purgeDestCacheEntriesToNeighbour(address, radioInterface->getInterfaceId());
+            routingTable->deleteRoute(route);
+        }
+    }
+    if (add) {
+        auto route = new Ipv6Route(address, 128, IRoute::MANET2);
+        route->setSource(this);
+        route->setInterface(radioInterface);
+        route->setMetric(1);
+        routingTable->addRoute(route);
+    }
 }
 
 void ThreadDiscovery::childRoute(uint64_t iid, bool add)

@@ -12,6 +12,7 @@ simple LowpanIcmpv6 extends Icmpv6
 {
     parameters:
         @class(LowpanIcmpv6);
+        @signal[threadNoRoute](type=inet::Packet);
     gates:
         input rplIn @loose;
         output rplOut @loose;

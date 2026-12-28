@@ -30,7 +30,8 @@ void ThreadDiscovery::startAttachment()
     auto identity = radioInterface->getProtocolData<Ieee802154InterfaceData>();
     if (lifetime < 3 || capacity < 0 || capacity > 511 || par("endpointId").intValue() <= 0 ||
         par("probeTargetId").intValue() <= 0 || par("minLinkMargin").intValue() < 0 ||
-        par("minLinkMargin").intValue() > 255 || identity->getPanId() != domain->getPanId() ||
+        par("minLinkMargin").intValue() > 255 || par("updateRetries").intValue() < 1 ||
+        par("updateRetryInterval").doubleValue() <= 0 || identity->getPanId() != domain->getPanId() ||
         (parentRole && (!locator || locator >= 0xfc00 || (locator & 0x3ff) ||
                 identity->getShortAddress().getShort() != locator)))
         throw cRuntimeError("Invalid Thread parent, endpoint, timeout or PAN configuration");
@@ -61,6 +62,8 @@ void ThreadDiscovery::stopAttachment()
     for (const auto& entry : lastCounter)
         domain->removeDynamicNeighbor(radioInterface->getId(), entry.first, this);
     domain->removeDynamicNeighbor(radioInterface->getId(), probeTarget, this);
+    if (candidate)
+        domain->removeDynamicNeighbor(radioInterface->getId(), rloc(candidate->locator), this);
     children.clear();
     offers.clear();
     updatePending = false;
@@ -219,6 +222,10 @@ bool ThreadDiscovery::handleAttachment(const Ipv6Address& source, const Discover
     if (routing && !learnData(message, true))
         return false;
     updatePending = false;
+    if (par("reattach").boolValue()) {
+        cancelEvent(update);
+        scheduleAfter(SimTime(lifetime) / 2, update);
+    }
     ++updates;
     return true;
 }
@@ -247,6 +254,12 @@ void ThreadDiscovery::handleAdapterSetConfirm(Ieee802154MacServiceRequestId id, 
         phase = DETACHED;
         candidate.reset();
         locator = 0;
+        if (par("reattach").boolValue() && par("maintain").boolValue()) {
+            attempts = 0;
+            updatePending = false;
+            EV_INFO << "Restarting parent discovery after Child Update failure" << endl;
+            scheduleAfter(SIMTIME_ZERO, timer);
+        }
         return;
     }
     radioInterface->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(rloc(locator), false, 0, 0);
@@ -261,19 +274,26 @@ void ThreadDiscovery::handleAdapterSetConfirm(Ieee802154MacServiceRequestId id, 
 
 void ThreadDiscovery::sendUpdate()
 {
-    if (updatePending || (!par("maintain").boolValue() && updates)) {
+    bool retry = par("reattach").boolValue() && updatePending &&
+                 updateAttempts < par("updateRetries").intValue();
+    if ((updatePending && !retry) || (!par("maintain").boolValue() && updates)) {
         EV_INFO << "Retiring child locator=" << locator << " pending=" << updatePending << endl;
         radioInterface->getProtocolDataForUpdate<Ipv6InterfaceData>()->removeAddress(rloc(locator));
         domain->removeDynamicNeighbor(radioInterface->getId(), probeTarget, this);
+        domain->removeDynamicNeighbor(radioInterface->getId(), rloc(candidate->locator), this);
         domain->removeDynamicNeighbor(radioInterface->getId(), peer, this);
         phase = CLEAR_ADDRESS;
         setAttempts = 0;
         submitAddress();
         return;
     }
+    if (!updatePending)
+        updateAttempts = 0;
+    ++updateAttempts;
     auto until = simTime() + SimTime(lifetime);
     LowpanAddress router(LowpanAddress::SHORT, candidate->locator);
     if (!domain->contains(router) || !bindPeer(peer, until) ||
+        !domain->installDynamicNeighbor(radioInterface->getId(), rloc(candidate->locator), router, until, this) ||
         !domain->installDynamicNeighbor(radioInterface->getId(), probeTarget, router, until, this))
         throw cRuntimeError("Thread parent binding unavailable");
     DiscoveryMessage request{DiscoveryMessage::CHILD_UPDATE_REQUEST, 0, 0, 0, locator};
@@ -281,7 +301,8 @@ void ThreadDiscovery::sendUpdate()
     request.endpoint = par("endpointId").intValue();
     transmit(peer, request);
     updatePending = true;
-    scheduleAfter(par("maintain").boolValue() ? SimTime(lifetime) / 2 : SimTime(lifetime), update);
+    scheduleAfter(par("reattach").boolValue() ? SimTime(par("updateRetryInterval").doubleValue()) :
+            (par("maintain").boolValue() ? SimTime(lifetime) / 2 : SimTime(lifetime)), update);
 }
 
 void ThreadDiscovery::sendProbe(const Ipv6Address& destination)

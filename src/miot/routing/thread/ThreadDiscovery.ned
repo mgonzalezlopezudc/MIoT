@@ -34,8 +34,12 @@ simple ThreadDiscovery like IApp
         bool routing = default(false); // Three configured router IDs with learned paths.
         string inboundQuality = default("333"); // Link qualities from routers 1, 2 and 3.
         double advertiseUntil @unit(s) = default(1e6s);
+        double advertisementOffset @unit(s) = default(0s);
         int routedSourceId = default(4);
         bool maintain = default(true);
+        bool reattach = default(false); // Restart discovery after failed Child Update retries.
+        int updateRetries = default(3); // Number of transmissions per update.
+        double updateRetryInterval @unit(s) = default(1s);
     gates:
         input socketIn @labels(UdpCommand/up);
         output socketOut @labels(UdpCommand/down);

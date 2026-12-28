@@ -7,6 +7,8 @@
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/common/NextHopAddressTag_m.h"
+#include "inet/networklayer/icmpv6/Icmpv6.h"
+#include "inet/networklayer/ipv6/Ipv6Header.h"
 #include <sstream>
 
 namespace inet::thread {
@@ -55,15 +57,22 @@ bool pathMatches(const CoapHeader& header, const std::string& path)
 
 // Keep the TMF CoAP endpoint independent of the MLE and data sockets.
 // This profile holds up to eight datagrams for one target at a time.
-class ThreadResolver : public CoapEndpointBase
+class ThreadResolver : public CoapEndpointBase, public cListener
 {
     ThreadDiscovery *mle = nullptr;
     NetworkInterface *nic = nullptr;
     UdpSocket data;
     uint64_t target = 0;
-    uint16_t cached = 0;
-    simtime_t cacheUntil, lookupUntil;
-    uint32_t lastAge = 0;
+    struct Mapping {
+        uint16_t parent = 0;
+        simtime_t until;
+        uint32_t age = 0;
+    };
+    std::map<uint64_t, Mapping> cache;
+    simtime_t lookupUntil;
+    struct Get { simtime_t at; uint64_t iid; };
+    std::vector<Get> gets;
+    int admitted = 0, responses = 0, invalidations = 0;
     std::vector<int> sizes;
     size_t produced = 0;
     std::deque<Packet *> waiting;
@@ -96,13 +105,36 @@ class ThreadResolver : public CoapEndpointBase
         }
         if (!input.eof() || sizes.empty())
             throw cRuntimeError("Invalid Thread probe sizes");
-        produced = cached = 0;
-        if (par("firstProbe").doubleValue() >= 0)
+        cache.clear();
+        produced = 0;
+        gets.clear();
+        std::istringstream schedule(par("getSchedule").stdstringValue());
+        double start, spacing;
+        int count, iid;
+        while (schedule >> std::ws && !schedule.eof()) {
+            if (!(schedule >> start >> iid >> count >> spacing) || start < 0 || iid <= 0 ||
+                    count <= 0 || spacing < 0 || gets.size() + count > 255)
+                throw cRuntimeError("Expected groups of start, endpoint, count and spacing for up to 255 GETs");
+            for (int i = 0; i < count; ++i) {
+                simtime_t at = SimTime(start) + SimTime(spacing) * i;
+                if (!gets.empty() && at <= gets.back().at)
+                    throw cRuntimeError("Thread GETs must have increasing times");
+                gets.push_back({at, uint64_t(iid)});
+            }
+        }
+        if (!gets.empty()) {
+            if (par("firstProbe").doubleValue() >= 0)
+                throw cRuntimeError("Choose either UDP probes or a CoAP GET schedule");
+            getParentModule()->subscribe("threadNoRoute", this);
+            scheduleAt(gets.front().at, sample);
+        }
+        else if (par("firstProbe").doubleValue() >= 0)
             scheduleAfter(par("firstProbe"), sample);
     }
 
     void clearLookup()
     {
+        unsubscribeAll();
         for (auto event : {sample, timeout, notify})
             cancelEvent(event);
         for (auto packet : waiting)
@@ -115,6 +147,12 @@ class ThreadResolver : public CoapEndpointBase
 
     void sendCoapPacket(Packet *packet, const L3Address& destination, int port) override
     {
+        if (port == 5683 && !gets.empty()) {
+            if (destination != Ipv6Address(PREFIX, target))
+                throw cRuntimeError("Unexpected Thread GET destination");
+            resolve(packet);
+            return;
+        }
         packet->addTag<L3AddressReq>()->setSrcAddress(rloc(mle->routerLocator()));
         packet->addTag<InterfaceReq>()->setInterfaceId(nic->getInterfaceId());
         if (!destination.isMulticast())
@@ -155,44 +193,135 @@ class ThreadResolver : public CoapEndpointBase
                 << Ipv6Address(PREFIX, iid) << " peer=" << peer.address << " age=" << age << endl;
     }
 
+    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override
+    {
+        auto packet = dynamic_cast<Packet *>(object);
+        if (!packet)
+            return;
+        auto incoming = packet->findTag<InterfaceInd>();
+        auto addresses = packet->findTag<L3AddressInd>();
+        auto own = rloc(mle->routerLocator());
+        if (!incoming || incoming->getInterfaceId() != nic->getInterfaceId() || !addresses ||
+                addresses->getDestAddress() != own)
+            return;
+        // The ICMP module has verified the checksum. Validate the code, source
+        // locator and quoted flow before removing exactly one endpoint binding.
+        Ptr<const Ipv6Header> quote;
+        try {
+            auto error = packet->peekAtFront<Icmpv6DestUnreachableMsg>();
+            if (error->getCode() != 0 || packet->getDataLength() < error->getChunkLength() + B(40))
+                return;
+            quote = packet->peekDataAt<Ipv6Header>(error->getChunkLength(), B(40));
+        }
+        catch (const cRuntimeError&) {
+            return;
+        }
+        if (quote->getVersion() != 6 || quote->getSrcAddress() != own)
+            return;
+        for (auto it = cache.begin(); it != cache.end(); ++it) {
+            const auto& binding = it->second;
+            if (binding.parent && simTime() < binding.until && addresses->getSrcAddress() == rloc(binding.parent) &&
+                    quote->getDestAddress() == Ipv6Address(PREFIX, it->first)) {
+                EV_INFO << "Thread no route code=0 from=" << addresses->getSrcAddress() << " to=" << own
+                        << " quoted=" << quote->getDestAddress() << " interface=" << nic->getInterfaceName()
+                        << " at=" << simTime() << endl;
+                ++invalidations;
+                cache.erase(it);
+                return;
+            }
+        }
+    }
+
     void release(Packet *packet)
     {
-        int sequence = packet->peekDataAsBytes()->getBytes().front();
+        auto parent = cache.at(target).parent;
         packet->addTag<InterfaceReq>()->setInterfaceId(nic->getInterfaceId());
-        packet->addTag<L3AddressReq>()->setSrcAddress(mle->meshEndpoint());
-        packet->addTag<NextHopAddressReq>()->setNextHopAddress(rloc(cached));
+        packet->addTag<NextHopAddressReq>()->setNextHopAddress(rloc(parent));
         ++released;
-        EV_INFO << "Release sequence=" << sequence << " parent=" << cached << " target=" << Ipv6Address(PREFIX, target)
-                << " bytes=" << packet->getByteLength() << endl;
-        data.sendTo(packet, Ipv6Address(PREFIX, target), DATA_PORT);
+        if (!gets.empty()) {
+            auto token = packet->peekAtFront<CoapHeader>()->getToken(0);
+            packet->addTag<L3AddressReq>()->setSrcAddress(rloc(mle->routerLocator()));
+            EV_INFO << "Route GET token=" << int(token) << " target=" << target << " parent=" << parent
+                    << " at=" << simTime() << endl;
+            CoapEndpointBase::sendCoapPacket(packet, Ipv6Address(PREFIX, target), 5683);
+        }
+        else {
+            int sequence = packet->peekDataAsBytes()->getBytes().front();
+            packet->addTag<L3AddressReq>()->setSrcAddress(mle->meshEndpoint());
+            EV_INFO << "Release sequence=" << sequence << " parent=" << parent << " target=" << Ipv6Address(PREFIX, target)
+                    << " bytes=" << packet->getByteLength() << endl;
+            data.sendTo(packet, Ipv6Address(PREFIX, target), DATA_PORT);
+        }
+    }
+
+    void resolve(Packet *packet)
+    {
+        auto& binding = cache[target];
+        if (binding.parent && simTime() < binding.until && mle->hasPath(binding.parent)) {
+            ++hits;
+            release(packet);
+            return;
+        }
+        if (waiting.size() == 8) {
+            delete packet;
+            throw cRuntimeError("Thread pending datagram capacity exceeded");
+        }
+        waiting.push_back(packet);
+        if (!timeout->isScheduled()) {
+            binding = {};
+            lookupUntil = simTime() + par("lookupLifetime").doubleValue();
+            scheduleAt(lookupUntil, timeout);
+            post(true, target);
+        }
     }
 
     void offer()
     {
-        Bytes bytes(sizes.at(produced++));
-        for (size_t i = 0; i < bytes.size(); ++i)
-            bytes[i] = uint8_t(produced + i);
-        auto packet = new Packet("RoutedProbe");
-        packet->insertAtBack(makeShared<BytesChunk>(bytes));
-        if (cached && simTime() < cacheUntil && mle->hasPath(cached)) {
-            ++hits;
-            release(packet);
+        if (gets.empty()) {
+            Bytes bytes(sizes.at(produced++));
+            for (size_t i = 0; i < bytes.size(); ++i)
+                bytes[i] = uint8_t(produced + i);
+            auto packet = new Packet("RoutedProbe");
+            packet->insertAtBack(makeShared<BytesChunk>(bytes));
+            resolve(packet);
+            if (produced < sizes.size())
+                scheduleAfter(par("probeInterval"), sample);
+            return;
         }
-        else {
-            if (waiting.size() == 8) {
-                delete packet;
-                throw cRuntimeError("Thread pending datagram capacity exceeded");
-            }
-            waiting.push_back(packet);
-            if (!timeout->isScheduled()) {
-                cached = 0;
-                lookupUntil = simTime() + par("lookupLifetime").doubleValue();
-                scheduleAt(lookupUntil, timeout);
-                post(true, target);
-            }
-        }
-        if (produced < sizes.size())
-            scheduleAfter(par("probeInterval"), sample);
+        auto get = gets.at(produced++);
+        if (!waiting.empty() && get.iid != target)
+            throw cRuntimeError("Thread resolver supports one outstanding target");
+        target = get.iid;
+        CoapPeerEndpoint peer{Ipv6Address(PREFIX, target), 5683};
+        Bytes token{uint8_t(produced)};
+        uint64_t id;
+        if (!registerPendingRequest(peer, false, false, COAP_CODE_GET, token, id))
+            throw cRuntimeError("Thread GET capacity exhausted");
+        auto header = makeShared<CoapHeader>();
+        header->setVersion(1);
+        header->setMessageType(COAP_TYPE_NON);
+        header->setCode(COAP_CODE_GET);
+        header->setTokenArraySize(1);
+        header->setToken(0, token[0]);
+        addCoapOptionString(header, COAP_OPT_URI_PATH, "parent");
+        if (!submitOutboundMessage(peer, false, false, true, id, token, "ParentGet", header, {}))
+            throw cRuntimeError("Thread GET outbound queue full");
+        ++admitted;
+        EV_INFO << "Admitted GET token=" << produced << " target=" << target << " at=" << simTime() << endl;
+        if (produced < gets.size())
+            scheduleAt(gets[produced].at, sample);
+    }
+
+    void onRequestCompleted(uint64_t, const CoapPeerEndpoint& peer, const Ptr<const CoapHeader>& response,
+            const Bytes& payload) override
+    {
+        if (response->getCode() != COAP_CODE_CONTENT || response->getTokenArraySize() != 1 || payload.size() != 2)
+            throw cRuntimeError("Invalid response to Thread parent GET");
+        auto token = response->getToken(0);
+        auto& get = gets.at(token - 1);
+        ++responses;
+        EV_INFO << "Matched GET token=" << int(token) << " peer=" << peer.address << " parent=" << read(payload, 0, 2)
+                << " issued=" << get.at << " received=" << simTime() << endl;
     }
 
     void handleSubclassSelfMessage(cMessage *msg) override
@@ -236,24 +365,23 @@ class ThreadResolver : public CoapEndpointBase
             scheduleAfter(par("notifyDelay"), notify);
             return;
         }
+        auto& binding = cache[target];
         if (multicast || header->getMessageType() != COAP_TYPE_CON || !pathMatches(*header, "/a/an") ||
                 iid != target || body.size() != 38 || body[18] != 3 || body[19] != 8 || read(body, 20, 8) != iid ||
                 body[28] != 2 || body[29] != 2 || read(body, 30, 2) != sender || body[32] != 6 || body[33] != 4 ||
-                (waiting.empty() ? !cached || simTime() >= cacheUntil : simTime() >= lookupUntil))
+                (waiting.empty() ? !binding.parent || simTime() >= binding.until : simTime() >= lookupUntil))
             return;
         uint32_t age = read(body, 34, 4);
         sendEmptyMessageAndCacheDuplicate(COAP_TYPE_ACK, header->getMessageId(), peer);
-        if (cached && age >= lastAge) {
+        if (binding.parent && age >= binding.age) {
             ++older;
-            EV_INFO << "Keep fresher registration parent=" << cached << " ignored=" << sender << " age=" << age << endl;
+            EV_INFO << "Keep fresher registration parent=" << binding.parent << " ignored=" << sender << " age=" << age << endl;
             return;
         }
         ++accepted;
-        cached = sender;
-        lastAge = age;
-        cacheUntil = simTime() + par("cacheLifetime").doubleValue();
+        binding = {sender, simTime() + par("cacheLifetime").doubleValue(), age};
         cancelEvent(timeout);
-        EV_INFO << "Resolved target=" << Ipv6Address(PREFIX, target) << " parent=" << cached << " age=" << age << endl;
+        EV_INFO << "Resolved target=" << Ipv6Address(PREFIX, target) << " parent=" << binding.parent << " age=" << age << endl;
         while (!waiting.empty()) {
             release(waiting.front());
             waiting.pop_front();
@@ -262,6 +390,7 @@ class ThreadResolver : public CoapEndpointBase
 
     void onOutboundItemAcknowledged(uint64_t) override { ++acks; }
 
+    using cListener::finish;
     void finish() override
     {
         recordScalar("addressQueries", queries);
@@ -270,7 +399,13 @@ class ThreadResolver : public CoapEndpointBase
         recordScalar("acceptedNotifications", accepted);
         recordScalar("olderNotifications", older);
         recordScalar("cacheHits", hits);
-        recordScalar("lastSelectedParent", cached);
+        recordScalar("lastSelectedParent", cache.count(target) ? cache.at(target).parent : 0);
+        if (!gets.empty()) {
+            recordScalar("admittedGets", admitted);
+            recordScalar("matchedGets", responses);
+            recordScalar("unansweredGets", admitted - responses);
+            recordScalar("noRouteInvalidations", invalidations);
+        }
         recordScalar("expiredDatagrams", expired);
         recordScalar("releasedDatagrams", released);
         recordScalar("pendingDatagrams", waiting.size());
@@ -282,6 +417,7 @@ class ThreadResolver : public CoapEndpointBase
                        notify(new cMessage("sendNotification")) {}
     ~ThreadResolver() override
     {
+        unsubscribeAll();
         for (auto event : {sample, timeout, notify})
             cancelAndDelete(event);
         for (auto packet : waiting)

@@ -21,4 +21,15 @@ simple ThreadResolver extends CoapEndpointBase
         double notifyDelay @unit(s) = default(80ms);
         int scriptedAge = default(-1); // Seconds, negative reads the live child entry.
         int dataHopLimit = default(32);
+        string getSchedule = default(""); // Groups of start (s), endpoint ID, count and spacing (s).
+}
+
+// A minimal CoAP resource on a mobile child.
+simple ThreadResource extends CoapEndpointBase
+{
+    parameters:
+        @class(ThreadResource);
+        localPort = 5683;
+        string mleModule = default("^.app[0]");
+        string interfaceModule = default("^.wlan[0]");
 }

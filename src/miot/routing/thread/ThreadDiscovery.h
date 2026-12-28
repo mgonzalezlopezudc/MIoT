@@ -59,6 +59,7 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     bool learnData(const DiscoveryMessage& message, bool stable);
     void recordRouting();
     void childRoute(uint64_t iid, bool add);
+    void routerRoute(uint16_t target, bool add);
     struct Offer {
         uint64_t challenge;
         simtime_t until;
@@ -78,7 +79,7 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     Ipv6Address endpoint, probeTarget;
     uint16_t locator = 0;
     uint32_t lifetime = 0;
-    int capacity = 0, setAttempts = 0;
+    int capacity = 0, setAttempts = 0, updateAttempts = 0;
     int selections = 0, eligible = 0, idRequests = 0, idResponses = 0, lost = 0;
     int updates = 0, expirations = 0, full = 0, probes = 0, echoes = 0, blocked = 0;
     bool updatePending = false;
@@ -115,6 +116,8 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
 
   public:
     uint16_t routerLocator() const { return locator; }
+    bool isThreadRouter() const { return routing && parentRole; }
+    uint16_t parentRloc() const { return !parentRole && phase == ATTACHED && candidate ? candidate->locator : 0; }
     Ipv6Address meshEndpoint() const { return endpoint; }
     bool hasPath(uint16_t target) const;
     std::optional<uint32_t> childAge(const Ipv6Address& target) const;

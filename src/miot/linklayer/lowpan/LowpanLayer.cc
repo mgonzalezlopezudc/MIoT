@@ -565,12 +565,19 @@ void LowpanLayer::processUpperPacket(Packet *packet)
             destination.getMode() == LowpanAddress::SHORT) {
         auto next = threadNextHop(destination);
         if (next && *next != destination) {
-            if (link->acceptsDestination(*next) || !native->getLinkDomain()->contains(*next)) {
+            if (link->acceptsDestination(*next)) {
                 dropLowpanPacket(packet, LOWPAN_MESH_NO_ROUTE);
                 return;
             }
             destination = *next;
             threadEncapsulate = true;
+        }
+        // A child can retire its address before the old parent's registration
+        // expires. Do not hand the MAC an unassigned short destination.
+        if (!native->getLinkDomain()->contains(destination)) {
+            EV_INFO << "Thread next hop no longer assigned address=" << destination << endl;
+            dropLowpanPacket(packet, LOWPAN_MESH_NO_ROUTE);
+            return;
         }
     }
     if (meshUnder && !destination.isBroadcast()) {
