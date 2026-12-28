@@ -9,8 +9,9 @@ at the sender and sink separately, then add their costs.
 The radio profiles use stock INET 4.8.0. The optional
 [E3 example](../../../examples/energy/README.md#whole-device-illustration-e3)
 adds illustrative processor and sensor loads to 6TiSCH and reports
-energy per timely reading. It uses ideal storage. Depletion, recharge
-and harvesting are later experiments.
+energy per timely reading. It uses ideal storage. The [E4 example](../../../examples/energy/README.md#depletion-and-recharge-illustration-e4)
+uses a finite store and a delayed generator to measure shutdown, restart
+and spilled harvest on a separate Wi-Fi network.
 
 ## What the first experiment can tell us
 

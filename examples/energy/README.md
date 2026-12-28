@@ -263,3 +263,43 @@ sum agreed with its storage integral. A matched radio-only Fixed run
 had the same packet send and receive timestamps, sequence order and
 exported traffic metrics as Fixed with the additional loads. This
 comparison covers only Fixed at seed 0.
+
+## Depletion and recharge illustration (E4)
+
+In [Depletion](lifecycle.ini), a sender starts with 1 J, draws 100 mW
+while powered and shuts down at 0.2 J. That leaves 0.8 J to spend, so
+the threshold crossing is at 8 s. The INET energy manager checks one
+simulation tick later. Both shutdown initiation and completion appear
+at 8.000000000001 s in the seed-zero run.
+
+The [network](LifecycleNetwork.ned) uses two INET ad hoc Wi-Fi hosts.
+The sender has a SimpleEpEnergyStorage store and SimpleEpEnergyManagement
+manager. These synthetic loads isolate the lifecycle behavior. They
+exclude battery chemistry and aging.
+
+| Configuration | Observation through 24 s |
+| --- | --- |
+| `Depletion` | UDP frame 7 starts at 7.997 s. The radio logs an abort during shutdown. INET reports that it cannot withdraw the signal already on air. The receiver gets frame 7 at 8.005704003336 s. The sender starts no further transmissions. |
+| `TransmissionControl` | A 10 J store keeps the sender up. Frame 7 finishes normally and reaches the receiver at the same time. |
+| `Harvest` | The [generator](../../src/miot/power/DelayedEpEnergyGenerator.cc) starts at 12 s. At 300 mW it replenishes 0.5 J in about 1.667 s. The node restarts at 13.666666666668 s after about 5.667 s unavailable. |
+| `RetryPending` | A confirmable CoAP GET to an unanswered port at 7 s leaves a retry pending. Shutdown aborts the exchange. The client issues no new request after restart during this run. |
+| `RetryControl` | With 10 J the client remains up and retransmits at 14.118129343144 s. |
+
+In Harvest the generator offers 3.6 J. About 1.767 J spills once the
+store reaches capacity. The remaining 1.833 J offsets consumption of
+1.833 J, leaving 1 J at 24 s. The [summary](lifecycle_summary.py)
+integrates power through the last interval even if the final storage
+sample precedes the cutoff. It reports radio-off time separately from
+node unavailability, measured from shutdown initiation to restart
+completion. All 19 readings produced met the inclusive 250 ms deadline.
+This denominator excludes readings never produced during downtime.
+
+Run all [five checks](../../tests/check-energy-lifecycle.py) from the repository
+root with a release build. The checker creates the output directory.
+
+```bash
+source setenv
+out=$(mktemp -d "$MIOT_ROOT/out/lifecycle-XXXXXXXX")
+python3 tests/check-energy-lifecycle.py --mode release --out "$out/runs"
+python3 examples/energy/lifecycle_summary.py "$out/runs/Harvest"
+```
