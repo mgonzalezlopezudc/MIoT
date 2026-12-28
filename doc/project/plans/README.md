@@ -10,9 +10,9 @@ outside the checked examples.
 
 | Plan | Runnable profile | Next milestone |
 | --- | --- | --- |
-| [Energy consumption](energy.md) | [E1 and E2](../../../examples/energy/README.md) measure radio loads for TSCH, LoRaWAN and BLE. | Add CPU and sensor loads, then storage depletion. |
-| [SCHC over LoRaWAN](schc.md) | [S1 and S2](../../../examples/schc/README.md) compress IPv6/UDP with configured rules, check frame budgets and deliver to an INET UDP socket. | Return application data in a Class A receive window. |
-| [Thread](thread.md) | [TH1 and TH2 examples](../../../examples/thread/README.md) select a parent, install a child address, refresh or expire it and verify an echo. | Extend the one-hop control and data paths to router forwarding. |
+| [Energy consumption](energy.md) | E1 and E2 measure radio loads for TSCH, LoRaWAN and BLE. [E3](../../../examples/energy/README.md#whole-device-illustration-e3) adds optional CPU and sensor loads to the 6TiSCH comparison. | E4 measures shutdown and recovery as storage depletes and recharges. |
+| [SCHC over LoRaWAN](schc.md) | S1 and S2 compress IPv6/UDP, check frame budgets and deliver to an INET socket. [S3](../../../examples/schc/README.md#return-a-udp-sample-through-class-a) returns an echo through a Class A receive window. | S4 recovers a fragmented uplink. |
+| [Thread](thread.md) | TH1 and TH2 select a parent and maintain a child registration. [TH3](../../../examples/thread/README.md#find-a-child-across-three-routers) discovers the parent across three routers and forwards probes to the child. | TH4 measures recovery after a parent change. |
 
 The [environmental reading showcase](../../../showcases/lorawan/environment/README.md)
 combines the LoRaWAN power profile and SCHC. Each representation
@@ -21,14 +21,17 @@ the same number of symbol groups, while the full IPv6 packet takes more
 than twice as long on air.
 
 The [Thread readiness review](thread-review.md) records the gaps found
-before implementation. The example uses explicit next hops for its
-control and probe sockets. General routing, error propagation, mobility
-and sleepy-child queues remain open.
+before implementation. The one-hop attachment examples use explicit
+next hops. The routed example resolves a single target for the probe
+sender. General application routing, error propagation, mobility and
+sleepy-child queues remain open.
 
-Run the [ten initial cases](../../../tests/check-iot-profiles.py) and
-[23 further cases](../../../tests/check-iot-extensions.py) from the
-repository root after building both modes. The
-[SCHC datagrams](../../../tests/unit/SchcDatagrams.test) and
+After building both modes, run the [ten initial cases](../../../tests/check-iot-profiles.py),
+[23 extensions](../../../tests/check-iot-extensions.py) and the checks for
+[device energy](../../../tests/check-device-energy.py),
+[SCHC downlinks](../../../tests/check-schc-downlinks.py) and
+[Thread routing](../../../tests/check-thread-routing.py) from the repository root.
+The [SCHC datagrams](../../../tests/unit/SchcDatagrams.test) and
 [Thread MLE messages](../../../tests/unit/ThreadMleMessages.test)
 also have fixed byte examples that exercise the codecs in isolation.
 These are local regression checks. They use no external protocol peer.
@@ -38,6 +41,9 @@ source setenv
 for mode in debug release; do
     python3 tests/check-iot-profiles.py --mode "$mode" || exit 1
     python3 tests/check-iot-extensions.py --mode "$mode" || exit 1
+    python3 tests/check-device-energy.py --mode "$mode" || exit 1
+    python3 tests/check-schc-downlinks.py --mode "$mode" || exit 1
+    python3 tests/check-thread-routing.py --mode "$mode" || exit 1
     MODE="$mode" tests/run-test tests/unit/SchcDatagrams.test tests/unit/ThreadMleMessages.test || exit 1
 done
 ```
