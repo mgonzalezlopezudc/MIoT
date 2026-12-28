@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [47 · Suite audit and qualification, 28 December 2026](black-box/47/README.md) | 923 files and 1,338 claims at `eed9b6b` | All [803 fixtures](black-box/47/native.csv) passed both builds. [130 claims challenged](black-box/47/findings.csv). [540 of 604 decisions](black-box/47/coverage.csv) retain an unchallenged example. |
 | [46 · Live codec exchanges](black-box/46/README.md) | Five MQTT and CoAP requests and a DTLS ClientHello | MIoT decoded the loopback replies in debug and release. |
 | [45 · Standards boundaries](black-box/45/README.md) | Ten native fixtures and seven additional register entries | Both builds passed. A first-octet discard check also supplies a direct example for a previously open decision. |
 | [44 · Remaining regression findings](black-box/44/README.md) | 19 MQTT, MQTT-SN, CoAP and IEEE 802.15.4 fixtures | Both builds passed. All 165 challenges from review 36 now have individual dispositions. |

@@ -1,5 +1,20 @@
 # MIoT test status
 
+[Qualification 47](reports/black-box/47/README.md) reviewed 1,338 claims
+across all 923 files at `eed9b6b`. All 803 native fixtures passed both
+builds. Reviewers challenged [130 claims](reports/black-box/47/findings.csv).
+Of 604 decisions, [540 retained an unchallenged example](reports/black-box/47/coverage.csv).
+
+Use the [standards register](STANDARDS.md) for current examples and the
+[dashboard](https://mgonzalezlopezudc.github.io/MIoT/developers-guide/conformance.html)
+for the latest complete audit. A supported claim in the current inventory
+can still have an [independent challenge](reports/black-box/47/findings.csv)
+in the pinned audit. Compare the file revision and the specific observation
+before relying on the result.
+
+<details>
+<summary>Earlier reviews and counts at the time of each review</summary>
+
 [Review 46](reports/black-box/46/README.md) records loopback exchanges with
 Mosquitto, Paho, aiocoap and OpenSSL in both builds.
 
@@ -193,6 +208,8 @@ review refined the [initial standards audit](reports/black-box/02/README.md).
 The **Supported** count describes what a test checks. It is independent of
 whether the simulator passed.
 
+</details>
+
 Use the [file inventory](#file-inventory) to find a fixture and the
 [open claims](#open-claims) to see which conclusions need another check.
 The [claim register](quality/claims.csv) records the observation behind
@@ -217,6 +234,14 @@ the open verdict, with weak taking precedence. A **mixed** file combines
 supported and regression claims without an open finding.
 
 ## Execution evidence
+
+The [latest complete runs](reports/black-box/47/native.csv) pair each
+source hash with debug and release outcomes. See the [scenario
+results](reports/black-box/47/scenarios.csv) for application checks,
+peer exchanges and deliberate faults. The [report index](reports/README.md)
+lists later focused reruns separately.
+
+### Initial execution evidence
 
 The [initial 26 December 2026 results](reports/black-box/01/native.csv) combine
 local runs and focused reruns using OMNeT++ 6.5.0 and INET 4.8.0.

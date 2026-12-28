@@ -1,0 +1,321 @@
+mode,source,case,result
+debug,tests/check-examples.py,mqtt/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,mqttsn/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,coap/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,dtls/omnetpp.ini Basic #0,PASS
+debug,tests/check-examples.py,coapdtls/omnetpp.ini PskBasic #0,PASS
+debug,tests/check-examples.py,lowpan/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,lowpan/route.ini General #0,PASS
+debug,tests/check-examples.py,lowpan/telemetry.ini Gateway #0,PASS
+debug,tests/check-examples.py,lowpan/telemetry.ini AssociatedGateway #1,PASS
+debug,tests/check-examples.py,lowpan/secure.ini AssociatedGateway #1,PASS
+debug,tests/check-examples.py,lowpan/omnetpp.ini Managed #1,PASS
+debug,tests/check-examples.py,lowpan/omnetpp.ini Expired #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini General #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini Associated #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini Associated #1,PASS
+debug,tests/check-examples.py,lowpan/secure.ini Legacy #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #1,PASS
+debug,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #1,PASS
+debug,tests/check-protocols.py,check_mqtt,PASS
+debug,tests/check-protocols.py,check_tsch,PASS
+debug,tests/check-protocols.py,check_sixtisch,PASS
+debug,tests/check-protocols.py,check_rpl,PASS
+debug,tests/check-protocols.py,check_lwm2m,PASS
+debug,examples/ble/check.py,discovery,PASS
+debug,examples/ble/check.py,connections,PASS
+debug,examples/ble/check.py,attributes,PASS
+debug,examples/ble/check.py,delivery,PASS
+debug,examples/lorawan/verify.py,Duplex,PASS
+debug,examples/lorawan/verify.py,Blocking,PASS
+debug,examples/lorawan/verify.py,SecondWindow,PASS
+debug,examples/lorawan/verify.py,FirstWindow,PASS
+debug,examples/lorawan/verify.py,TooLate,PASS
+debug,examples/lorawan/verify.py,AtFirst,PASS
+debug,examples/lorawan/verify.py,PastFirst,PASS
+debug,examples/lorawan/verify.py,AtSecond,PASS
+debug,examples/lorawan/verify.py,PastSecond,PASS
+debug,examples/lorawan/verify.py,Reordered,PASS
+debug,examples/lorawan/verify.py,Refused,PASS
+debug,examples/lorawan/verify.py,Busy,PASS
+debug,examples/lorawan/verify.py,Straggler,PASS
+debug,examples/lorawan/verify.py,NoBudget,PASS
+debug,examples/lorawan/verify.py,TooLarge,PASS
+debug,examples/lorawan/verify.py,PoolThree,PASS
+debug,examples/lorawan/verify.py,PoolTwo,PASS
+debug,examples/lorawan/verify.py,SameRate,PASS
+debug,examples/lorawan/verify.py,CrossRate,PASS
+debug,examples/lorawan/verify.py,Independent,PASS
+debug,examples/lorawan/verify.py,BeforeLock,PASS
+debug,examples/lorawan/verify.py,AfterLock,PASS
+debug,examples/lorawan/verify.py,ForeignThenGood,PASS
+debug,examples/lorawan/verify.py,BadThenGood,PASS
+debug,examples/lorawan/verify.py,Options,PASS
+debug,examples/lorawan/verify.py,BothLocations,PASS
+debug,examples/lorawan/verify.py,PortZero,PASS
+debug,examples/lorawan/verify.py,Queued,PASS
+debug,examples/lorawan/verify.py,Backoff,PASS
+debug,examples/lorawan/verify.py,Reuse,PASS
+debug,examples/lorawan/verify.py,JoinBad,PASS
+debug,examples/lorawan/verify.py,JoinLost,PASS
+debug,examples/lorawan/verify.py,Confirmed,PASS
+debug,examples/lorawan/verify.py,Retry,PASS
+debug,examples/lorawan/verify.py,NoAck,PASS
+debug,examples/lorawan/verify.py,Unconfirmed,PASS
+debug,examples/lorawan/verify.py,Timeout,PASS
+debug,examples/lorawan/verify.py,Identical,PASS
+debug,examples/lorawan/verify.py,Restart,PASS
+debug,examples/lorawan/verify.py,DownAck,PASS
+debug,examples/lorawan/verify.py,Exhaustion,PASS
+debug,examples/lorawan/verify.py,Replay,PASS
+debug,examples/lorawan/verify.py,Fresh,PASS
+debug,examples/lorawan/verify.py,Fixed,PASS
+debug,examples/lorawan/verify.py,Adaptive,PASS
+debug,examples/lorawan/verify.py,Join,PASS
+debug,examples/lorawan/verify.py,JoinSecond,PASS
+debug,examples/lorawan/verify.py,NonceLimit,PASS
+debug,examples/lorawan/verify.py,OldSession,PASS
+debug,examples/lorawan/verify.py,Excess,PASS
+debug,examples/lorawan/verify.py,Sticky,PASS
+debug,examples/lorawan/verify.py,JoinRestart,PASS
+debug,examples/lorawan/verify.py,Settings,PASS
+debug,examples/lorawan/verify.py,Negative,PASS
+debug,examples/lorawan/verify.py,InvalidRate,PASS
+debug,tests/validation/lorawan/check_uplinks.py,confirmed,PASS
+debug,tests/validation/lorawan/check_uplinks.py,ordinary,PASS
+debug,tests/validation/lorawan/check_uplinks.py,adr,PASS
+debug,examples/dtls/verify.py,native Basic,PASS
+debug,examples/dtls/verify.py,native Certificate,PASS
+debug,examples/dtls/verify.py,native Fragmentation,PASS
+debug,examples/dtls/verify.py,native LossyHandshake,PASS
+debug,examples/dtls/verify.py,native ProcessingCost,PASS
+debug,examples/dtls/verify.py,native Ipv6,PASS
+debug,examples/dtls/verify.py,native Reconnect,PASS
+debug,examples/dtls/verify.py,native EarlyData,PASS
+debug,examples/dtls/verify.py,native Migration,PASS
+debug,examples/dtls/verify.py,native DeferredAuthentication,PASS
+debug,examples/dtls/verify.py,native AlgorithmCost,PASS
+debug,examples/dtls/verify.py,native PathMtu,PASS
+debug,examples/dtls/verify.py,native Legacy,PASS
+debug,examples/dtls/verify.py,native MixedVersions,PASS
+debug,examples/dtls/verify.py,native LegacyReconnect,PASS
+debug,examples/dtls/verify.py,native LegacyMigration,PASS
+debug,examples/dtls/verify.py,serialized Basic,PASS
+debug,examples/dtls/verify.py,serialized Certificate,PASS
+debug,examples/dtls/verify.py,serialized Fragmentation,PASS
+debug,examples/dtls/verify.py,serialized LossyHandshake,PASS
+debug,examples/dtls/verify.py,serialized ProcessingCost,PASS
+debug,examples/dtls/verify.py,serialized Ipv6,PASS
+debug,examples/dtls/verify.py,serialized Reconnect,PASS
+debug,examples/dtls/verify.py,serialized EarlyData,PASS
+debug,examples/dtls/verify.py,serialized Migration,PASS
+debug,examples/dtls/verify.py,serialized DeferredAuthentication,PASS
+debug,examples/dtls/verify.py,serialized AlgorithmCost,PASS
+debug,examples/dtls/verify.py,serialized PathMtu,PASS
+debug,examples/dtls/verify.py,serialized Legacy,PASS
+debug,examples/dtls/verify.py,serialized MixedVersions,PASS
+debug,examples/dtls/verify.py,serialized LegacyReconnect,PASS
+debug,examples/dtls/verify.py,serialized LegacyMigration,PASS
+debug,showcases/lorawan/verify.py,"water meters, refrigerator and bin survey (six runs)",PASS
+debug,tests/validation/ieee802154/check_managed_example.py,General 0 and 1 (12 scalars),PASS
+debug,showcases/coap/omnetpp.ini,Delayed #0,completed
+debug,showcases/coap/omnetpp.ini,Immediate #0,completed
+debug,showcases/dtls/omnetpp.ini,WithId #0,completed
+debug,showcases/dtls/omnetpp.ini,WithoutId #0,completed
+debug,showcases/lowpan/omnetpp.ini,Compressed #0,completed
+debug,showcases/lowpan/omnetpp.ini,FullHeader #0,completed
+debug,showcases/ieee802154/omnetpp.ini,Poll #0,completed
+debug,showcases/ieee802154/omnetpp.ini,Poll #1,completed
+debug,showcases/ieee802154/omnetpp.ini,ReservedSlots #0,completed
+debug,showcases/ieee802154/omnetpp.ini,ReservedSlots #1,completed
+debug,showcases/mqtt/omnetpp.ini,KeepSession #0,completed
+debug,showcases/mqtt/omnetpp.ini,CleanSession #0,completed
+debug,showcases/mqttsn/omnetpp.ini,ErrorBurst #0,completed
+debug,showcases/mqttsn/omnetpp.ini,ClearLink #0,completed
+release,tests/check-examples.py,mqtt/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,mqttsn/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,coap/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,dtls/omnetpp.ini Basic #0,PASS
+release,tests/check-examples.py,coapdtls/omnetpp.ini PskBasic #0,PASS
+release,tests/check-examples.py,lowpan/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,lowpan/route.ini General #0,PASS
+release,tests/check-examples.py,lowpan/telemetry.ini Gateway #0,PASS
+release,tests/check-examples.py,lowpan/telemetry.ini AssociatedGateway #1,PASS
+release,tests/check-examples.py,lowpan/secure.ini AssociatedGateway #1,PASS
+release,tests/check-examples.py,lowpan/omnetpp.ini Managed #1,PASS
+release,tests/check-examples.py,lowpan/omnetpp.ini Expired #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini General #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini Associated #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini Associated #1,PASS
+release,tests/check-examples.py,lowpan/secure.ini Legacy #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #1,PASS
+release,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #1,PASS
+release,tests/check-protocols.py,check_mqtt,PASS
+release,tests/check-protocols.py,check_tsch,PASS
+release,tests/check-protocols.py,check_sixtisch,PASS
+release,tests/check-protocols.py,check_rpl,PASS
+release,tests/check-protocols.py,check_lwm2m,PASS
+release,examples/ble/check.py,discovery,PASS
+release,examples/ble/check.py,connections,PASS
+release,examples/ble/check.py,attributes,PASS
+release,examples/ble/check.py,delivery,PASS
+release,examples/lorawan/verify.py,Blocking,PASS
+release,examples/lorawan/verify.py,Duplex,PASS
+release,examples/lorawan/verify.py,SecondWindow,PASS
+release,examples/lorawan/verify.py,FirstWindow,PASS
+release,examples/lorawan/verify.py,TooLate,PASS
+release,examples/lorawan/verify.py,AtFirst,PASS
+release,examples/lorawan/verify.py,PastFirst,PASS
+release,examples/lorawan/verify.py,AtSecond,PASS
+release,examples/lorawan/verify.py,PastSecond,PASS
+release,examples/lorawan/verify.py,Reordered,PASS
+release,examples/lorawan/verify.py,Refused,PASS
+release,examples/lorawan/verify.py,Busy,PASS
+release,examples/lorawan/verify.py,Straggler,PASS
+release,examples/lorawan/verify.py,NoBudget,PASS
+release,examples/lorawan/verify.py,TooLarge,PASS
+release,examples/lorawan/verify.py,PoolThree,PASS
+release,examples/lorawan/verify.py,SameRate,PASS
+release,examples/lorawan/verify.py,PoolTwo,PASS
+release,examples/lorawan/verify.py,CrossRate,PASS
+release,examples/lorawan/verify.py,Independent,PASS
+release,examples/lorawan/verify.py,AfterLock,PASS
+release,examples/lorawan/verify.py,BeforeLock,PASS
+release,examples/lorawan/verify.py,ForeignThenGood,PASS
+release,examples/lorawan/verify.py,BadThenGood,PASS
+release,examples/lorawan/verify.py,BothLocations,PASS
+release,examples/lorawan/verify.py,Options,PASS
+release,examples/lorawan/verify.py,Backoff,PASS
+release,examples/lorawan/verify.py,PortZero,PASS
+release,examples/lorawan/verify.py,Queued,PASS
+release,examples/lorawan/verify.py,Reuse,PASS
+release,examples/lorawan/verify.py,JoinBad,PASS
+release,examples/lorawan/verify.py,JoinLost,PASS
+release,examples/lorawan/verify.py,Confirmed,PASS
+release,examples/lorawan/verify.py,Retry,PASS
+release,examples/lorawan/verify.py,NoAck,PASS
+release,examples/lorawan/verify.py,Unconfirmed,PASS
+release,examples/lorawan/verify.py,Timeout,PASS
+release,examples/lorawan/verify.py,Restart,PASS
+release,examples/lorawan/verify.py,Identical,PASS
+release,examples/lorawan/verify.py,Exhaustion,PASS
+release,examples/lorawan/verify.py,DownAck,PASS
+release,examples/lorawan/verify.py,Fresh,PASS
+release,examples/lorawan/verify.py,Replay,PASS
+release,examples/lorawan/verify.py,Fixed,PASS
+release,examples/lorawan/verify.py,Adaptive,PASS
+release,examples/lorawan/verify.py,Join,PASS
+release,examples/lorawan/verify.py,NonceLimit,PASS
+release,examples/lorawan/verify.py,JoinSecond,PASS
+release,examples/lorawan/verify.py,OldSession,PASS
+release,examples/lorawan/verify.py,Excess,PASS
+release,examples/lorawan/verify.py,Sticky,PASS
+release,examples/lorawan/verify.py,JoinRestart,PASS
+release,examples/lorawan/verify.py,Settings,PASS
+release,examples/lorawan/verify.py,Negative,PASS
+release,examples/lorawan/verify.py,InvalidRate,PASS
+release,tests/validation/lorawan/check_uplinks.py,confirmed,PASS
+release,tests/validation/lorawan/check_uplinks.py,ordinary,PASS
+release,tests/validation/lorawan/check_uplinks.py,adr,PASS
+release,examples/dtls/verify.py,native Basic,PASS
+release,examples/dtls/verify.py,native Certificate,PASS
+release,examples/dtls/verify.py,native Fragmentation,PASS
+release,examples/dtls/verify.py,native LossyHandshake,PASS
+release,examples/dtls/verify.py,native ProcessingCost,PASS
+release,examples/dtls/verify.py,native Ipv6,PASS
+release,examples/dtls/verify.py,native Reconnect,PASS
+release,examples/dtls/verify.py,native EarlyData,PASS
+release,examples/dtls/verify.py,native Migration,PASS
+release,examples/dtls/verify.py,native DeferredAuthentication,PASS
+release,examples/dtls/verify.py,native AlgorithmCost,PASS
+release,examples/dtls/verify.py,native PathMtu,PASS
+release,examples/dtls/verify.py,native Legacy,PASS
+release,examples/dtls/verify.py,native MixedVersions,PASS
+release,examples/dtls/verify.py,native LegacyReconnect,PASS
+release,examples/dtls/verify.py,native LegacyMigration,PASS
+release,examples/dtls/verify.py,serialized Basic,PASS
+release,examples/dtls/verify.py,serialized Certificate,PASS
+release,examples/dtls/verify.py,serialized Fragmentation,PASS
+release,examples/dtls/verify.py,serialized LossyHandshake,PASS
+release,examples/dtls/verify.py,serialized ProcessingCost,PASS
+release,examples/dtls/verify.py,serialized Ipv6,PASS
+release,examples/dtls/verify.py,serialized Reconnect,PASS
+release,examples/dtls/verify.py,serialized EarlyData,PASS
+release,examples/dtls/verify.py,serialized Migration,PASS
+release,examples/dtls/verify.py,serialized DeferredAuthentication,PASS
+release,examples/dtls/verify.py,serialized AlgorithmCost,PASS
+release,examples/dtls/verify.py,serialized PathMtu,PASS
+release,examples/dtls/verify.py,serialized Legacy,PASS
+release,examples/dtls/verify.py,serialized MixedVersions,PASS
+release,examples/dtls/verify.py,serialized LegacyReconnect,PASS
+release,examples/dtls/verify.py,serialized LegacyMigration,PASS
+release,showcases/lorawan/verify.py,"water meters, refrigerator and bin survey (six runs)",PASS
+release,tests/validation/ieee802154/check_managed_example.py,General 0 and 1 (12 scalars),PASS
+release,showcases/coap/omnetpp.ini,Delayed #0,completed
+release,showcases/coap/omnetpp.ini,Immediate #0,completed
+release,showcases/dtls/omnetpp.ini,WithId #0,completed
+release,showcases/dtls/omnetpp.ini,WithoutId #0,completed
+release,showcases/lowpan/omnetpp.ini,Compressed #0,completed
+release,showcases/lowpan/omnetpp.ini,FullHeader #0,completed
+release,showcases/ieee802154/omnetpp.ini,Poll #0,completed
+release,showcases/ieee802154/omnetpp.ini,Poll #1,completed
+release,showcases/ieee802154/omnetpp.ini,ReservedSlots #0,completed
+release,showcases/ieee802154/omnetpp.ini,ReservedSlots #1,completed
+release,showcases/mqtt/omnetpp.ini,KeepSession #0,completed
+release,showcases/mqtt/omnetpp.ini,CleanSession #0,completed
+release,showcases/mqttsn/omnetpp.ini,ErrorBurst #0,completed
+release,showcases/mqttsn/omnetpp.ini,ClearLink #0,completed
+release,showcases/applications/run.py,stadium/Immediate,matched
+release,showcases/applications/run.py,stadium/Timed,matched
+release,showcases/applications/run.py,fire/Simultaneous,matched
+release,showcases/applications/run.py,fire/Staggered,matched
+release,showcases/applications/run.py,port/Latest,matched
+release,showcases/applications/run.py,port/Persistent,matched
+release,showcases/applications/run.py,conveyor/Poll,matched
+release,showcases/applications/run.py,conveyor/ReservedSlots,matched
+release,showcases/applications/run.py,greenhouse/Poll,matched
+release,showcases/applications/run.py,greenhouse/Observe,matched
+release,showcases/applications/run.py,drone/Discovery,matched
+release,showcases/applications/run.py,drone/Connectionless,matched
+release,showcases/applications/run.py,blackout/ShortKeepAlive,matched
+release,showcases/applications/run.py,blackout/LongKeepAlive,matched
+release,showcases/applications/run.py,firmware/SmallBlocks,matched
+release,showcases/applications/run.py,firmware/LargeBlocks,matched
+release,showcases/applications/run.py,river/Periodic,matched
+release,showcases/applications/run.py,river/Adaptive,matched
+release,showcases/applications/run.py,parking/Periodic,matched
+release,showcases/applications/run.py,parking/EventDriven,matched
+release,showcases/applications/run.py,cadence/EveryThreeSeconds,matched
+release,showcases/applications/run.py,cadence/EverySecond,matched
+release,showcases/applications/run.py,espresso/OneHertz,matched
+release,showcases/applications/run.py,espresso/TenHertz,matched
+release,showcases/applications/run.py,baggage/SlowTags,matched
+release,showcases/applications/run.py,baggage/FastTags,matched
+release,tests/runner/check_controls.py,alarm outside the sensor set,detected
+release,tests/runner/check_controls.py,spike received during disconnection,detected
+release,tests/runner/check_controls.py,repeated drone data,detected
+release,tests/runner/check_controls.py,repeated firmware data,detected
+release,tests/runner/check_controls.py,repeated greenhouse data,detected
+release,tests/runner/check_controls.py,Reconnect callbacks on one endpoint,detected
+release,tests/runner/check_controls.py,Migration callbacks on one endpoint,detected
+release,tests/runner/check_probe.py,wrong assertion,detected
+release,tests/runner/check_mutations.py,duplicate UDP delivery,detected
+release,tests/runner/check_mutations.py,wrong quoted identifier,detected
+release,tests/runner/check_mutations.py,timeout one tick late,detected
+release,tests/runner/check_mutations.py,malformed ICMP pointer,detected
+release,tests/runner/check_mutations.py,missing reassembly callback,detected
+release,tests/runner/check_mutations.py,unacknowledged cell allocation,detected
+release,tests/runner/check_mutations.py,missing relocation commit,detected
+release,tests/runner/check_model_mutations.py,late IPv6 expiry,detected
+release,tests/runner/check_model_mutations.py,accept zero UDP checksum,detected
+release,tests/runner/check_model_mutations.py,duplicate local UDP delivery,detected
+release,tests/runner/check_model_mutations.py,wrong ICMPv6 pointer,detected
+release,tests/runner/check_model_mutations.py,wrong 6P conflict response,detected
+release,tests/runner/check_model_mutations.py,wrong MQTT 5 reason,detected
+release,tests/runner/check_model_mutations.py,omit immediate ACK,detected
+debug,tests/interop/exchange.py,"MQTT 3.1.1 and 5.0, CoAP and DTLS 1.2 loopback",PASS
+release,tests/interop/exchange.py,"MQTT 3.1.1 and 5.0, CoAP and DTLS 1.2 loopback",PASS
