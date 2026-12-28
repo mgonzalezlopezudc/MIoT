@@ -5,6 +5,7 @@ import argparse
 import collections
 import csv
 import hashlib
+import json
 import re
 from itertools import islice
 from pathlib import Path
@@ -19,16 +20,38 @@ parser.add_argument(
     "--register", type=Path, default=Path("tests/quality/requirements.csv")
 )
 parser.add_argument("output", type=Path, help="Directory for regenerated CSVs")
+parser.add_argument(
+    "--worksheet",
+    action="store_true",
+    help="Write local source context, including blocks without modal verbs. Keep this output private.",
+)
 args = parser.parse_args()
 root = args.output
 root.mkdir(parents=True, exist_ok=True)
 corpus = args.corpus
 srcs = []
+here = Path(__file__).parent
+with (here / "questions.csv").open() as stream:
+    questions = list(csv.DictReader(stream))
+with (here / "sources.csv").open() as stream:
+    manifest = {row["edition"]: row for row in csv.DictReader(stream)}
+if [row["edition"] for row in questions] != list(manifest):
+    parser.error("Expected one review question per source in manifest order")
+project = here.resolve().parents[3]
+if (
+    args.worksheet
+    and root.resolve().is_relative_to(project)
+    and not root.resolve().is_relative_to(project / "out")
+):
+    parser.error("Use a private output directory for the worksheet")
 
 
 def load(path, edition):
     data = path.read_bytes()
-    srcs.append((edition, path.name, hashlib.sha256(data).hexdigest()))
+    digest = hashlib.sha256(data).hexdigest()
+    if args.worksheet and manifest[edition]["sha256"] != digest:
+        parser.error(f"{path} differs from the published extraction for {edition}")
+    srcs.append((edition, path.name, digest))
     return data.decode("cp1252" if path.name == "mqtt5.html" else "utf-8-sig")
 
 
@@ -407,11 +430,51 @@ for row in register:
     for key in locators(row):
         leads[key].add(row["requirement"])
 
+def mqtt311_markers(text):
+    # Both sections use two nonstandard separators. Keep those printed
+    # identifiers intact. The DUP marker alone has two printed spellings.
+    lines = text.split("\n")
+    found = collections.defaultdict(list)
+    for i, line in enumerate(lines):
+        if "MQTT-" not in line:
+            continue
+        tail = re.sub(r"^\d+ +", "", lines[i + 1]) if i + 1 < len(lines) else ""
+        for match in re.finditer(r"\[(MQTT-\d[\d.-]+)\]", line + tail):
+            if match.start() < len(line):
+                key = match[1].replace("3.3.1.-1", "3.3.1-1")
+                found[key].append({"line": i + 1, "context": lines[max(0, i - 8):i + 3]})
+    return found
+
+
+def mqtt_contexts(document):
+    yield "mqtt.txt", "requirement", mqtt311, markers
+
+    # In 5.0 the red markers belong to the body, while Appendix B repeats
+    # the identifiers in black. One body marker has a truncated prefix.
+    found = collections.defaultdict(list)
+    for span in document.select("span[style]"):
+        if "color:red" not in re.sub(r"\s+", "", span["style"]):
+            continue
+        marker = span.get_text()
+        if "T-3.2.2-8]" in marker:
+            marker = "[MQTT-3.2.2-8]"
+        for key in re.findall(r"MQTT-\d+(?:\.\d+)+-\d+", marker):
+            block = span.find_parent(["p", "li"])
+            found[key].append({"context": normalize(block.get_text(" "))})
+    found["MQTT-4.2.0-1"] = found["MQTT-4.2-1"]
+    yield "mqtt5.html", "statement", statements, found
+
+
 # OASIS publishes its own statement identifiers. Keep those stable keys
 # instead of numbering modal verbs, which can occur in compound rules.
 mqtt = load(corpus / "mqtt.txt", "OASIS MQTT 3.1.1")
-ids = set(re.findall(r"MQTT-[0-9.]+-\d+(?=\])", mqtt.replace("3.3.1.-1]", "3.3.1-1]")))
-assert ids == {r["requirement"] for r in register if r["catalog"] == "mqtt311"}
+body, appendix = mqtt.split("This Appendix is non-normative and is provided as a convenient summary")
+markers = mqtt311_markers(body)
+mqtt311 = [r for r in register if r["catalog"] == "mqtt311"]
+for origin, inventory in (("Appendix", mqtt311_markers(appendix)), ("register", {r["requirement"] for r in mqtt311})):
+    difference = markers.keys() ^ inventory
+    if difference:
+        parser.error(f"MQTT 3.1.1 {origin} differs from body: {sorted(difference)}")
 mqtt5 = BeautifulSoup(load(corpus / "mqtt5.html", "OASIS MQTT 5.0"), "lxml")
 ids = set(re.findall(r"MQTT-\d+(?:\.\d+)+-\d+", mqtt5.get_text()))
 with Path(__file__).with_name("mqtt5.csv").open() as stream:
@@ -422,6 +485,35 @@ assert ids == {r["statement"] for r in statements}, ids ^ {
 assert {k for r in statements for k in r["evidence"].split()} <= {
     r["requirement"] for r in register
 }
+if args.worksheet:
+    for name, field, inventory, contexts in mqtt_contexts(mqtt5):
+        missing = {row[field] for row in inventory} ^ contexts.keys()
+        if missing:
+            parser.error(f"Missing or unexpected body markers in {name}: {sorted(missing)}")
+        with (root / (name + ".jsonl")).open("w", encoding="utf-8") as stream:
+            for row in inventory:
+                item = {"entry": row, "occurrences": contexts[row[field]]}
+                print(json.dumps(item, ensure_ascii=False), file=stream)
+
+
+# A clause is a unit of navigation. Keep the original text together so a
+# split negation, table header or adjacent exception can be inspected.
+def worksheet(edition, sections, prompts):
+    question = next(row for row in questions if row["edition"] == edition)
+    name = manifest[edition]["input"] + ".jsonl"
+    with (root / name).open("w", encoding="utf-8") as stream:
+        for section, blocks in sections.items():
+            entry = {
+                "edition": edition,
+                "clause": section,
+                "edition_example": question,
+                "leads": sorted(leads[edition, section]),
+                "occurrences": prompts[section],
+                "blocks": blocks,
+            }
+            print(json.dumps(entry, ensure_ascii=False), file=stream)
+
+
 dest = root / "locations.csv"
 with dest.open("w") as stream:
     w = csv.writer(stream, lineterminator="\n")
@@ -444,6 +536,8 @@ with dest.open("w") as stream:
     for prof, ed, path, reader in refs:
         doc = load(path, ed)
         counter = collections.Counter()
+        sections = collections.defaultdict(list)
+        prompts = collections.defaultdict(list)
         words = r"MUST NOT|MUST|SHALL NOT|SHALL|SHOULD NOT|SHOULD|NOT RECOMMENDED|RECOMMENDED|REQUIRED|OPTIONAL|MAY"
         if reader in [ieee, bluetooth]:
             words = "SHALL NOT|SHALL|SHOULD NOT|SHOULD|MAY"
@@ -454,6 +548,8 @@ with dest.open("w") as stream:
         )
         pattern = re.compile(r"\b(" + words + r")\b", 0 if sensitive else re.IGNORECASE)
         for n, line, text in reader(doc):
+            if args.worksheet:
+                sections[n].append({"line": line or None, "text": text})
             if reader == rfc and (
                 "key words" in text.lower()
                 or re.search(
@@ -470,6 +566,16 @@ with dest.open("w") as stream:
                 )
                 scope, boundary = classify(profile, ed, n, text)
                 counter[n] += 1
+                if args.worksheet:
+                    prompts[n].append({
+                        "ordinal": counter[n],
+                        "block": len(sections[n]) - 1,
+                        "offset": match.start(),
+                        "force": match[0],
+                        "owner": owner(profile, ed, n),
+                        "scope": scope,
+                        "boundary": boundary,
+                    })
                 w.writerow(
                     (
                         profile,
@@ -490,7 +596,11 @@ with dest.open("w") as stream:
                         else "check applicability and find or add evidence",
                     )
                 )
+        if args.worksheet:
+            worksheet(ed, sections, prompts)
         print(ed, sum(counter.values()), len(counter))
+if [row[0] for row in srcs] != list(manifest):
+    parser.error("Source list or order differs from sources.csv")
 with (root / "sources.csv").open("w") as f:
     w = csv.writer(f, lineterminator="\n")
     w.writerow(["edition", "input", "sha256"])

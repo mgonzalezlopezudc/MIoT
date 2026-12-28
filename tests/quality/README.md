@@ -167,6 +167,40 @@ network, INI file, vector, generator, test runner or library does not
 automatically invalidate its consumers. Review affected expectations and
 update their claims whenever the meaning changes.
 
+## Repeat the suite audit
+
+Repeat the independent audit at least quarterly and when a change to
+shared test infrastructure could affect the meaning of many existing
+claims. The weekly CI run exercises native fixtures and fault controls.
+It cannot decide whether a passing assertion supports its description.
+
+1. Choose a clean Git revision. Record the full commit hash, tool versions,
+   test inventory, file hashes, claim rows and requirement register before
+   starting. Keep working files in `out/`. Include helpers, captures,
+   workflow files and the Python runners in the inventory.
+2. Partition the inventory into disjoint batches by protocol. Assign each
+   batch to a fresh independent reviewer. Supply the pinned sources,
+   dependencies and original editions. Collect an observation and limit
+   for each file before revealing its claims. Then ask for one assessment
+   per claim, with a specific counterexample for each challenge.
+3. Reconcile the exact path and ID sets, hashes and review contexts.
+   Resolve discrepancies with the reviewer. Report any remaining challenge
+   against each directly linked requirement, including when another
+   unchallenged example survives. Keep indirect leads separate.
+4. Run all native files in both modes, check selected run counts and record
+   failures and exceptions. Record scenario and peer results separately.
+   Preserve the source revision, audit, findings, coverage and execution
+   tables in the next numbered [report](../reports/README.md).
+   Write `revision.txt` only for a complete qualification. The manual uses
+   that file to select the latest snapshot.
+5. Link the report from the report index and [test status](../STATUS.md).
+   Rebuild the dashboard and verify that the displayed revision, counts,
+   findings and links match the tables. Keep fixes in subsequent reports.
+   The per-file review rule still applies to every changed test or claim.
+
+A batch assessment is historical evidence. It never replaces a per-file
+approval or extends the review baseline.
+
 ## Before pushing
 
 Inspect `git config --get core.hooksPath` and the current hooks directory.

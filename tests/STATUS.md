@@ -1,5 +1,9 @@
 # MIoT test status
 
+[Review 48](reports/black-box/48/README.md) adds two MQTT 3.1.1 identifiers
+missed by the original scan. The register now has 606 decisions, including
+582 with direct examples. Both additions passed in debug and release.
+
 [Qualification 47](reports/black-box/47/README.md) reviewed 1,338 claims
 across all 923 files at `eed9b6b`. All 803 native fixtures passed both
 builds. Reviewers challenged [130 claims](reports/black-box/47/findings.csv).
@@ -263,12 +267,12 @@ Files with a [per-file review](quality/reviews.csv) · **689**. Files matching t
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 286 | 625 |
+| Supported | 286 | 627 |
 | Regression | 568 | 763 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **939** | **1388** |
+| **Total** | **939** | **1390** |
 
 ## Open claims
 
@@ -1241,7 +1245,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [Mqtt311Admission.test](protocol/mqtt/Mqtt311Admission.test) | gpt-6.2-sol | Supported | 11 | 0 | 0 | For one alphanumeric ClientId at each length 1 through 23, the broker starts the TCP response with a successful CONNACK. |
+| [Mqtt311Admission.test](protocol/mqtt/Mqtt311Admission.test) | gpt-6.2-sol | Supported | 13 | 0 | 0 | For one alphanumeric ClientId at each length 1 through 23, the broker starts the TCP response with a successful CONNACK. |
 | [Mqtt311ClientStream.test](protocol/mqtt/Mqtt311ClientStream.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The client opens a single TCP connection and sends CONNECT first, setting CleanSession for a configured empty ClientId. |
 | [Mqtt311Delivery.test](protocol/mqtt/Mqtt311Delivery.test) | gpt-6.2-sol | Supported | 12 | 0 | 0 | For SUBSCRIBE 41 with a/#, a/+ and b, the broker returns one SUBACK with identifier 41 and the ordered grants 1, 2 and 0, and applies all three filters. |
 | [Mqtt311FirstPing.test](protocol/mqtt/Mqtt311FirstPing.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The first idle PINGREQ must be sent within the one-second Keep Alive interval measured from CONNECT, including the time spent waiting for CONNACK. |

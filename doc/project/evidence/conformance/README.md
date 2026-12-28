@@ -21,9 +21,15 @@ Core and Transport dated 13 June 2024.
 
 ### MQTT
 
-For 3.1.1, filter the register on `mqtt311`. Its 139 identifiers match the
-edition after normalizing the extra dot in MQTT-3.3.1.-1. The body also gives
-the canonical form of the appendix misprint MQTT-3-8.3-4. The owner is the
+For 3.1.1, filter the register on `mqtt311`. The body and the summary
+appendix independently yield the same 141 identifiers after normalizing
+the extra dot in `MQTT-3.3.1.-1`. Two identifiers break the usual pattern.
+Both texts print `MQTT-3.1.2.7` for the retained-message rule in §3.1.2.4
+and `MQTT-3-8.3-4` for the SUBSCRIBE rule in §3.8.3. Read the latter
+across the line break in the body. The printed ID alone cannot reliably
+supply the clause number.
+
+The owner is the
 MQTT implementation under `src/miot/applications/mqtt`. Each example names
 claims with an observation and limits. For rows without an example the basis
 records the reason and the behavior to investigate.
@@ -73,6 +79,57 @@ rules, figures, unscanned annexes and referenced documents need separate
 review. The work queue remains open until those semantics and each candidate
 have been checked against the original. It cannot supply a whole-standard
 coverage percentage.
+
+## Design a discriminating check
+
+The [review questions](questions.csv) give one worked starting point for each
+of the 74 inputs. Filter by edition. The focus names the relevant section
+for that question, the role identifies who acts, and the trigger defines a
+situation to construct. The counterexample describes a result worth trying
+to provoke. Read the qualification before treating it as a violation.
+These are test design prompts. Some illustrate excluded operations.
+
+For example, consider the two four-bit UDP port suffixes in RFC 6282
+§4.3. If both suffixes are 3, a decoder that swaps the two ports gives
+the expected answer. Use 3 and 9 instead. Pass the decoder bytes formed
+independently of the encoder, since an encoder with the same swap could
+hide the defect. This distinguishes the order of the nibbles in that
+encoding. It leaves the choice of compression mode and checksum handling
+open.
+
+To work from the original text, generate a **private worksheet** using the
+command below. The 72 documents without OASIS statement IDs yield 4,985
+numbered sections in these extractions. Of these, 2,114 have no matched
+modal expression. Include them when checking field definitions, enumerated
+values, diagrams and tables. Look back at the original when text
+extraction loses the layout.
+
+~~~sh
+dir=doc/project/evidence/conformance
+uv run --no-project --with beautifulsoup4 --with lxml python "$dir/locate.py" /path/to/corpus out/standards --worksheet
+jq 'select(.clause == "4.3")' out/standards/rfc6282.txt.jsonl
+~~~
+
+For these 72 inputs each JSON line groups the extracted blocks in one numbered section.
+The occurrence's zero-based block index and character offset point at
+the exact spelling in the local text. Ordinals in the public index start
+at one. Read surrounding blocks for conditions, negation and exceptions.
+The example question applies only to its stated focus. A section with
+no matched words has an empty occurrences list. For MQTT, each line instead pairs an inventory entry with the occurrences
+of its printed identifier. The 3.1.1 worksheet includes nearby PDF lines
+and the 5.0 worksheet uses the enclosing paragraph or list item. Check
+the original section for conditions outside that excerpt. The two
+identifiers for the ordered stream rule share one paragraph.
+
+~~~sh
+jq 'select(.entry.statement == "MQTT-3.1.2-20")' out/standards/mqtt5.html.jsonl
+jq 'select(.entry.requirement == "MQTT-3-8.3-4")' out/standards/mqtt.txt.jsonl
+~~~
+
+Keep the worksheet under ignored `out/` or outside the repository. It
+includes original text and must stay local. The generator checks the
+source fingerprints before using the extracts. To review a different
+edition, keep its decisions and fingerprints separate.
 
 ## Rebuild the index
 

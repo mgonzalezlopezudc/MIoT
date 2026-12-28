@@ -36,7 +36,8 @@ def render(target):
     # the most recent assessment available at the time of each review.
     catalog = {}
     history = []
-    for path in sorted(REPORTS.glob("[0-9][0-9]/requirements.csv")):
+    registers = sorted(REPORTS.glob("[0-9][0-9]/requirements.csv"))
+    for path in registers:
         if path.parent.name > audit.name:
             break
         for row in rows(path):
@@ -87,9 +88,13 @@ def render(target):
             locations[key] = {name: row[name] for name in fields}
             locations[key]["count"] = 0
         locations[key]["count"] += 1
+    questions = indexed(INDEX / "questions.csv", "edition")
+    if questions.keys() != indexed(INDEX / "sources.csv", "edition").keys():
+        raise ValueError("Review questions and source editions differ")
     data = {
         "revision": revision,
         "qualification": audit.name,
+        "latestRegister": registers[-1].parent.name,
         "catalog": list(catalog.values()),
         "history": history,
         "claims": claims,
@@ -97,6 +102,7 @@ def render(target):
         "locations": list(locations.values()),
         "mqtt": rows(INDEX / "mqtt5.csv"),
         "peers": rows(peers),
+        "questions": list(questions.values()),
     }
     # No fetch requests. Offline copies must work directly via file://.
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")

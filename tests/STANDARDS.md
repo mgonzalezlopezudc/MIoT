@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**580 of 604 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**582 of 606 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -21,7 +21,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [lorawan104](#lorawan104) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
 | [lwm2m122](#lwm2m122) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [mqtt-sn-v1.2](#mqtt-sn-v12) | 21 | 0 | 0 | 0 | 0 | 0 | 21 |
-| [mqtt311](#mqtt311) | 129 | 0 | 0 | 3 | 7 | 0 | 139 |
+| [mqtt311](#mqtt311) | 131 | 0 | 0 | 3 | 7 | 0 | 141 |
 | [mqtt5](#mqtt5) | 38 | 0 | 0 | 0 | 0 | 0 | 38 |
 | [rfc4944](#rfc4944) | 19 | 0 | 0 | 1 | 0 | 0 | 20 |
 | [rfc5246](#rfc5246) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
@@ -46,7 +46,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rpl](#rpl) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [sixtisch](#sixtisch) | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 580 | 2 | 0 | 10 | 12 | 0 | 604 |
+| All | 582 | 2 | 0 | 10 | 12 | 0 | 606 |
 
 ## Change since each review
 
@@ -78,7 +78,8 @@ The running total uses the last available row for each requirement through that 
 | [41](reports/black-box/41/requirements.csv) | 572 | 597 |
 | [44](reports/black-box/44/requirements.csv) | 572 | 597 |
 | [45](reports/black-box/45/requirements.csv) | 580 | 604 |
-| Current | 580 | 604 |
+| [48](reports/black-box/48/requirements.csv) | 582 | 606 |
+| Current | 582 | 606 |
 
 **Gained since the last snapshot** — none.
 
@@ -406,6 +407,8 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTT-7.0.0-2 | 7.0.0 | No dependency on extra protocol extensions | [gk-H-broker-stream](../tests/protocol/mqtt/Mqtt311Admission.test) |
 | MQTT-7.1.1-1 | 7.1.1 | Server transport support | [gk-H-broker-stream](../tests/protocol/mqtt/Mqtt311Admission.test) |
 | MQTT-7.1.2-1 | 7.1.2 | Client transport support | [gk-H-client-connect](../tests/protocol/mqtt/Mqtt311ClientStream.test) |
+| MQTT-3.1.2.7 | 3.1.2.4 | Retained data survives session end | [sz-mqtt311-retained](../tests/protocol/mqtt/Mqtt311Admission.test) |
+| MQTT-3-8.3-4 | 3.8.3 | Malformed Requested QoS in SUBSCRIBE | [sz-mqtt311-options](../tests/protocol/mqtt/Mqtt311Admission.test) |
 
 ### mqtt5
 

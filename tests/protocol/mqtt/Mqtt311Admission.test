@@ -32,6 +32,13 @@ class AdmissionPeer : public TcpTestApp {
         Enter_Method("sendWire");
         mainSocket.send(new Packet("control", makeShared<BytesChunk>(data)));
     }
+    void verifyReplay() {
+        const Bytes ackFirst{0x90,3,0,7,0, 0x31,4,0,1,'v','z'};
+        const Bytes valueFirst{0x31,4,0,1,'v','z', 0x90,3,0,7,0};
+        if (response != ackFirst && response != valueFirst)
+            throw cRuntimeError("Expected SUBACK and the retained value after session end (got %zu bytes)", response.size());
+        response.clear();
+    }
     void verify(const std::string& scenario, const Bytes& expected) {
         if (response != expected)
             throw cRuntimeError("%s received unexpected MQTT bytes (got %zu, expected %zu)",
@@ -140,6 +147,42 @@ Define_ProtocolTestProgram()
         send(request);
         closed(name, {});
     }
+    // A QoS 1 retained value must survive the end of the publisher's
+    // clean session. A different client requests delivery at QoS 0.
+    accepted("writer");
+    send({0x33,6,0,1,'v',0,9,'z'});
+    test.act(action().after(0.1).run<AdmissionPeer>(path, [](auto& app) {
+        app.verify("stored value", {0x40,2,0,9});
+    }));
+    disconnect();
+    accepted("reader");
+    send({0x82,6,0,7,0,1,'v',0});
+    test.act(action().after(0.6).run<AdmissionPeer>(path, [](auto& app) {
+        // MQTT 3.1.1 permits delivery before SUBACK.
+        app.verifyReplay();
+    }));
+    disconnect();
+
+    // Change only the Requested QoS octet. Require an active connection
+    // before each case so a failed CONNECT cannot look like rejection.
+    for (int value = 0; value < 256; ++value) {
+        accepted("options");
+        auto qos = uint8_t(value);
+        send({0x82,6,0,7,0,1,'x',qos});
+        auto label = "SUBSCRIBE option " + std::to_string(value);
+        if (value > 2)
+            closed(label, {});
+        else {
+            test.act(action().after(0.1).run<AdmissionPeer>(path, [label, qos](auto& app) {
+                app.verify(label, {0x90,3,0,7,qos});
+                app.sendWire({0xc0,0});
+            })).act(action().after(0.1).run<AdmissionPeer>(path, [label](auto& app) {
+                app.verify(label + " continued", {0xd0,0});
+            }));
+            disconnect();
+        }
+    }
+
     // Establish the QoS 2 exchange first so the PUBREL identifier is valid.
     for (bool valid : {true, false}) {
         accepted("a");
@@ -174,7 +217,7 @@ simple AdmissionPeer extends TcpTestApp {
 [General]
 network = miot.tests.mqtt.MqttTestNetwork
 seed-set = 0
-sim-time-limit = 30s
+sim-time-limit = 150s
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
 *.broker.app[0].connectTimeout = 5s

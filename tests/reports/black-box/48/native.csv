@@ -1,0 +1,2 @@
+file,sha256,debug,release
+tests/protocol/mqtt/Mqtt311Admission.test,c59a57bf7d5d192a9b7164d3d45bd176e29276125e75acd2a5e8e8ae7e99f560,PASS,PASS
