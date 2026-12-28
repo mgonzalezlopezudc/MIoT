@@ -108,7 +108,8 @@ done
 grep -E 'Live IPv6|Verified live|SCHC MAC result' "$out"/*/log
 ```
 
-The live path has no extension headers, fragmentation or CoAP.
+The single-frame live configurations have no extension headers or CoAP.
+The opt-in uplink fragmentation cases are described below.
 The source requests MAC results with an ID, a budget and
 a size-rejection flag. Completion records the end of attempts and
 receive windows. Check the destination socket separately for delivery.
@@ -130,8 +131,7 @@ by the IPv6 destination of the reply. Each device needs a distinct IPv6
 source address. The [network server](../../src/miot/applications/lorawan/NetworkServer.cc)
 keeps a bounded queue per device. It can reserve at most one downlink
 per uplink. Native acknowledgements, MAC commands and configured replies
-take priority. These examples disable configured replies. Fragmentation
-control is outside this profile.
+take priority. These examples disable configured replies. These echo cases do not use fragmentation control.
 
 | Configuration | Observation |
 | --- | --- |
@@ -163,4 +163,64 @@ containing the logs and results.
 ```bash
 source setenv
 python3 tests/check-schc-downlinks.py --mode release
+```
+
+## Recover a fragmented uplink
+
+`LiveFragment` sends a 50-byte reading through the same IPv6 sockets. The
+53-byte SCHC packet consists of rule 30, the UDP checksum and the reading.
+The device fragments it on port 20. A regular fragment contains five
+10-byte tiles, and an All-1 fragment contains the remaining three bytes
+and a CRC-32 reassembly check sequence (RCS). The gateway checks that
+sequence before delivering the datagram. The first regular frame takes
+2.793472 s on air. At 1% band duty the two transmissions begin at
+1.0000084 s and 280.3472084 s. The extra 8.4 µs before the first
+transmission is serialization on the local link to the device. Both
+gateways forward each uplink, and the server deduplicates their copies
+before reassembly.
+
+The sender first requests transmission without fragmentation. If the
+MAC rejects it for size, the reported current budget determines the
+fragment sizes. This rejection consumes no airtime or frame counter.
+Each later fragment is checked against the current MAC budget again. The
+regular fragments can be split when that budget shrinks. If an All-1
+or a single tile cannot fit, this example stops the transfer. The sender permits one
+fragmented uplink at a time. It discards another datagram while
+that transfer is active. Reassembly is keyed by device address and
+session generation.
+
+| Configuration | What to look for |
+| --- | --- |
+| `LiveFragment` | A 300 s run with the 1% band duty limit and one verified UDP delivery. |
+| `LiveFragmentRepair` | The second regular fragment is discarded after gateway deduplication. The bitmap identifies five missing tiles. The sender retransmits them and sends an empty ACK request. |
+| `LiveFragmentWindow`, `LiveFragmentWindowRepair` | A 700-byte reading spans two windows. Both endpoints enable feedback after each full window. The latter also repairs the missing tiles before continuing. |
+| `LiveFragmentWindowEnd`, `LiveFragmentWindowEndRepair` | The same two-window reading requests feedback at the end of the datagram, with and without a lost fragment. |
+| `LiveFragmentLostAck`, `LiveFragmentAbort` | Drop one or eight positive acknowledgments. The receiver delivers once. After eight attempts without feedback the sender sends Sender-Abort. |
+| `LiveFragmentTimerInsideWindow` | A 200 ms retransmission timer expires during the Class A exchange. The sender waits for the receive windows, and an acknowledgment can cancel the retry. |
+| `LiveFragmentBadRcs`, `LiveFragmentExpiry` | A failed RCS check with all tiles present triggers Sender-Abort (ff). Inactivity triggers Receiver-Abort (ffff). Neither run delivers a verified UDP datagram. |
+| `LiveFragmentReuse`, `LiveFragmentAbortReuse`, `LiveFragmentExpiryReuse` | A later reading uses the same rule after successful completion, sender abort, or receiver expiry. |
+
+The default retransmission and inactivity timers are 12 hours.
+`LiveFragmentFast` and its descendants relax the band duty limit and
+use a 6 s retransmission timer and a 300 s inactivity timer unless
+overridden. The expiry cases reduce inactivity to 1 s. The reuse case
+restores 300 s for the next transfer.
+
+The retransmission timer starts at MAC transmission. If it expires
+during the exchange, the sender waits for the receive windows to finish.
+An acknowledgment can still cancel the retry. SCHC control and application
+replies share a first-in, first-out downlink queue behind native server
+traffic. LoRaWAN confirmations remain separate.
+
+This profile supports four windows of 63 tiles with no datagram tag.
+It places the last tile only in All-1. A data-bearing All-0 carries ten
+bytes after the header. An empty acknowledgment request has the same
+header and no tile bytes.
+
+Run the fixed-seed checks after building. Each configuration has its own
+result directory, and the checker reports that directory.
+
+```bash
+source setenv
+python3 tests/check-schc-uplink.py --mode debug
 ```

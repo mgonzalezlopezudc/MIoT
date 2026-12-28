@@ -14,6 +14,10 @@ simple LiveSensor
     parameters:
         @class(::inet::schc::LiveSensor);
         bool uncompressed = default(false);
+        bool fragmentation = default(false);
+        bool ackEachWindow = default(false);
+        double retransmissionTime @unit(s) = default(12h);
+        int dropFinalAcks = default(0);
         bool downlink = default(false);
         string rules = default("");
     gates:
@@ -26,6 +30,12 @@ simple LiveSink
 {
     parameters:
         @class(::inet::schc::LiveSink);
+        bool fragmentation = default(false);
+        bool ackEachWindow = default(false);
+        double inactivityTime @unit(s) = default(12h);
+        double inactivityAfterExpiry @unit(s) = default(0s);
+        int dropRegular = default(0);
+        bool corruptRcs = default(false);
         bool downlink = default(false);
         string rules = default("");
     gates:

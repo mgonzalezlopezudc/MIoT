@@ -17,6 +17,7 @@ class ClassAMac : public cSimpleModule, public cListener {
         Bytes bytes;
         bool confirmed;
         bool requestStatus;
+        bool requestStart;
         uint64_t requestId;
     };
 
@@ -158,6 +159,8 @@ class ClassAMac : public cSimpleModule, public cListener {
         if (joined) {
             ++attempt;
             ++attempts;
+            if (attempt == 1 && request.requestStart)
+                send(new PortDataStarted(request.requestId), "appOut");
             EV_INFO << "Uplink counter=" << current.counter << " attempt=" << attempt << " ack=" << current.ack
                     << " options=" << hex(current.options) << endl;
         }
@@ -319,7 +322,7 @@ class ClassAMac : public cSimpleModule, public cListener {
             if (request->port < 1 || request->port > 223 || request->bytes.empty() ||
                 queue.size() >= size_t(par("queueCapacity").intValue()))
                 throw cRuntimeError("Invalid LoRaWAN request or queue full");
-            queue.push_back({request->port, request->bytes, request->confirmed, request->requestStatus, request->requestId});
+            queue.push_back({request->port, request->bytes, request->confirmed, request->requestStatus, request->requestStart, request->requestId});
             delete request;
             requestSend();
         } else

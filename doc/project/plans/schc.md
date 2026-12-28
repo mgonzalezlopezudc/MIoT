@@ -16,7 +16,8 @@ serialized packets and [live INET sockets](../../../examples/schc/README.md#live
 The [environmental sensor](../../../showcases/lorawan/environment/README.md)
 compares the same reading with native and uncompressed baselines.
 The [S3 example](../../../examples/schc/README.md#return-a-udp-sample-through-class-a)
-returns a UDP echo in RX1 or RX2. Fragmentation and CoAP compression
+returns a UDP echo in RX1 or RX2. The [S4 example](../../../examples/schc/README.md#recover-a-fragmented-uplink)
+recovers fragmented uplinks. Downlink fragmentation and CoAP compression
 remain proposed.
 
 ## Work through the first uplink
@@ -148,7 +149,7 @@ current budget from the MAC. Never reuse a previous frame's limit.
 
 The [ten return-path checks](../../../tests/check-schc-downlinks.py)
 exercise the unfragmented UDP profile below. They include two devices
-and a session change. SCHC control traffic will first appear in S4.
+and a session change. S4 adds SCHC feedback through the same Class A queue.
 
 Retain a bounded response opportunity after validating an uplink.
 Associate it with the device, session and uplink counter. Accept an
