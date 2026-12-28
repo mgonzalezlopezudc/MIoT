@@ -8,7 +8,7 @@ unaware of the peak.
 
 Start with the :doc:`greenhouse <greenhouse/README>` and ask what a
 sensor must report, when it must report it, and how the controller can
-act on the information. The other twelve experiments carry those
+act on the information. The other experiments carry those
 questions into moving devices, shared radio links, interrupted
 connections and scheduled actions. Each compares two recorded MIoT
 runs. The `interactive gallery <replay/index.html>`_ works offline, and
@@ -29,6 +29,26 @@ Switch to **Timing** to see a row for each kind of event. Select a mark
 to move both clocks, then choose **Scene** to inspect the outcome. The
 count at the right includes simultaneous events even when their marks
 overlap.
+
+When is a late packet still useful?
+-----------------------------------
+
+Watch the `30-second film <replay/three-stories.mp4>`_, then use
+**Previous event** in each replay to find the packet that changed the
+outcome.
+
+At the :doc:`harbour <fireworks/README>`, five old cues can light up
+the sky together. In the :doc:`aquarium <manta/README>`, every packet
+arrives but a tracker can still trail the ray by more than a second.
+Now try the :doc:`photo finish <finish/README>`. A late reply works
+perfectly for the timing desk because the camera kept the frame.
+
+.. toctree::
+   :maxdepth: 1
+
+   fireworks/README
+   manta/README
+   finish/README
 
 Read a packet exchange in Qtenv
 -------------------------------

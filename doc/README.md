@@ -11,16 +11,18 @@ the diagrams and text alone, use the [manual preview](#previewing-changes).
 
 ## Showcases
 
-The [application gallery](../showcases/applications/README.md) compares 13
-pairs of runs. Each scene uses its own README as the manual page. After
+The [application gallery](../showcases/applications/README.md) compares pairs
+of runs. Each scene uses its own README as the manual page. After
 editing an experiment, use `python3 showcases/applications/run.py --check`
 to verify the recorded data and open the local replay to check the visuals.
 
 | Model | Experiment |
 | --- | --- |
+| MQTT 5 | [Fireworks after a disconnect](../showcases/applications/fireworks) |
+| 6TiSCH | [Tracking a manta ray](../showcases/applications/manta) |
 | Bluetooth LE | [Bike computer](../showcases/applications/cadence), [espresso scale](../showcases/applications/espresso) and [baggage reader](../showcases/applications/baggage) |
 | LoRaWAN | [Water meters, refrigeration and waste collection](../showcases/lorawan/doc/index.rst) |
-| CoAP | [When does the temperature arrive?](../showcases/coap/doc/index.rst) |
+| CoAP | [When does the temperature arrive?](../showcases/coap/doc/index.rst) and [the photo finish](../showcases/applications/finish) |
 | DTLS | [How much room is left for a sample?](../showcases/dtls/doc/index.rst) |
 | MQTT | [Which readings survive a disconnect?](../showcases/mqtt/doc/index.rst) |
 | MQTT-SN | [Who retries a lost publication?](../showcases/mqttsn/doc/index.rst) |

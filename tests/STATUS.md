@@ -234,16 +234,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **677**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
+Files with a [per-file review](quality/reviews.csv) · **680**. Files matching the [initial batch audit](quality/baseline.sha256) · **250**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 286 | 625 |
-| Regression | 556 | 727 |
+| Regression | 559 | 730 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **927** | **1352** |
+| **Total** | **930** | **1355** |
 
 ## Open claims
 
@@ -266,9 +266,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/conveyor`](#showcasesapplicationsconveyor) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/drone`](#showcasesapplicationsdrone) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/espresso`](#showcasesapplicationsespresso) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`showcases/applications/finish`](#showcasesapplicationsfinish) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/fire`](#showcasesapplicationsfire) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`showcases/applications/fireworks`](#showcasesapplicationsfireworks) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/firmware`](#showcasesapplicationsfirmware) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`showcases/applications/greenhouse`](#showcasesapplicationsgreenhouse) | 2 | 0 | 2 | 0 | 0 | 0 |
+| [`showcases/applications/manta`](#showcasesapplicationsmanta) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/parking`](#showcasesapplicationsparking) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/port`](#showcasesapplicationsport) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -368,11 +371,23 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [scenario.py](../showcases/applications/espresso/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | At both scale rates the cup records a stop command at the first displayed reading of at least 36 g. The recorded closure time and final mass reflect a 120 ms delay. |
 
+### `showcases/applications/finish`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [scenario.py](../showcases/applications/finish/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After one request at 3 s the non-confirmable run records no camera traffic or frame delivery. The confirmable run retries after 3.5 s and delivers one FINISH-FRAME. |
+
 ### `showcases/applications/fire`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [scenario.py](../showcases/applications/fire/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The staggered run delivers an alarm named for each of the twelve sensors. |
+
+### `showcases/applications/fireworks`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [scenario.py](../showcases/applications/fireworks/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Both runs resume the display session. History delivers cues 1–9 with 2–6 together on return. FreshOnly records four expiries and delivers 1 and 6–9. |
 
 ### `showcases/applications/firmware`
 
@@ -388,6 +403,12 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [omnetpp.ini](../showcases/applications/greenhouse/omnetpp.ini) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Both showcase configurations request delivered octet vectors for client.app[0]. |
 | [scenario.py](../showcases/applications/greenhouse/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Observe delivers the configured sequence and sees each hot period. Polling misses one hot period. |
+
+### `showcases/applications/manta`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [scenario.py](../showcases/applications/manta/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Both runs deliver 40 readings. One arrives within 250 ms in Hopping and all 40 do in Adaptive. |
 
 ### `showcases/applications/parking`
 

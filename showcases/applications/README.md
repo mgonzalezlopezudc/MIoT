@@ -4,7 +4,7 @@ Open [the gallery](replay/index.html) in a browser and start the stadium
 replay. Choose **Key moment**. Half the wristbands on the left have
 changed colour. On the right, every wristband is waiting for the beat.
 Step through the deliveries to see how the same messages produce two
-different light shows. All 13 comparisons work offline.
+different light shows. All comparisons work offline.
 
 Open **Packet exchange in Qtenv** under the measurements to inspect
 the packets from run 0. Select a capture for the full-size view.
@@ -15,6 +15,9 @@ to distinguish a packet crossing a switch from a new application message.
 
 | Experiment | Question |
 | --- | --- |
+| [Fireworks on the harbour](fireworks) | Should a returning display play every cue it missed? |
+| [Manta after dark](manta) | Can a tracker lose the ray even when every update arrives? |
+| [The photo finish](finish) | Who asks again when the first photo request disappears? |
 | [Stadium light show](stadium) | Can different receivers change colour together? |
 | [Wildfire alarms](fire) | How many simultaneous alarms reach the gateway? |
 | [Refrigerated container](port) | Does the monitor learn about a spike during an outage? |
@@ -28,6 +31,24 @@ to distinguish a packet crossing a switch from a new application message.
 | [Bike computer](cadence) | Can a Bluetooth LE cadence sensor capture a two-second sprint? |
 | [Espresso by weight](espresso) | How much coffee flows while the machine waits for the next Bluetooth LE reading? |
 | [Baggage reader](baggage) | Can an active scanner learn the tag name before the bag leaves? |
+
+## When is a late packet still useful?
+
+Start with the [30-second film](replay/three-stories.mp4), then step
+through each replay.
+
+Watch the [harbour display](replay/index.html#fireworks) play five cues
+at once. Then follow the [manta tracker](replay/index.html#manta) as old
+positions arrive. At the [finish line](replay/index.html#finish), the
+camera can wait. A second request still retrieves the same photo.
+
+Run those six configurations from the project root with a release build.
+
+```bash
+source setenv
+output=$(mktemp -d)
+python3 showcases/applications/run.py fireworks manta finish --output "$output"
+```
 
 ## Run just the Bluetooth LE experiments
 
@@ -55,15 +76,15 @@ The diagram groups discovery messages and omits empty radio packets.
 
 ## Repeat the experiments
 
-After [building the release library](../../README.md), check all 13
-pairs from the project root.
+After [building the release library](../../README.md), check every
+pair from the project root.
 
 ```bash
 source setenv
 python3 showcases/applications/run.py --check
 ```
 
-The check runs 26 simulations and compares their outcomes and extracted
+The check runs both configurations and compares their outcomes and extracted
 traces with [the gallery data](replay/traces.js). To keep the event logs,
 scalars, vectors and extracted JSON for just the drone and firmware
 experiments, choose a fresh directory.
@@ -82,4 +103,4 @@ these workloads and seed 0.
 After reviewing an intentional change, regenerate all saved measurements
 with `python3 showcases/applications/run.py --refresh`. Reopen the gallery
 and repeat the check. The replay uses seconds internally and expands brief
-intervals in the stadium, firmware and espresso scenes.
+intervals such as the round trip in the photo finish.

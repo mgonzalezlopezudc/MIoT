@@ -1,4 +1,37 @@
 const catalog = {
+  fireworks: {
+    title:'Fireworks on the harbour', protocol:'MQTT 5  /  Message expiry', still:8.68, key:8.68,
+    question:'The display comes back online. Should it play every cue it missed?',
+    captures:[
+      ['fireworks-history','History','At 8.006052 s the broker accepts the returning display. At its application boundary, event #789 sends one connection acknowledgement (type 2) and five publications (type 3). The switch can carry several publications in one TCP segment.'],
+      ['fireworks-fresh','FreshOnly','At #793 the broker forwards just cue 6. The MQTT packet identifier is 2 on this connection. The number 6 is in the delivered payload. The broker starts delivery before expiry, even though the cue reaches the display after its one-second lifetime.']
+    ],
+    watch:'Look at the numbered lights. Gold rings mark sent cues still waiting for delivery. Crossed numbers have expired. At 8.21 s five colours burst together in A. In B, just the rose cue survives the wait.',
+    limits:'Both displays resume a saved MQTT session after the same six-second interruption. Only B puts a one-second expiry on each publication. Each received byte triggers a digital firework. The sky and ferry are illustrations.',
+    playback:[[0,0],[3,2],[6,7.9],[7,8.2],[10,9.1],[16,15]]
+  },
+  manta: {
+    title:'Manta after dark', protocol:'6TiSCH  /  Radio scheduling', still:4.55, key:6.78,
+    question:'Every update arrives. Why does one tracker lose sight of the manta ray?',
+    captures:[
+      ['manta-retry','Hopping','Follow the second update. At #569 and #570 two radios send towards node 1 almost simultaneously. The camera, node 0, tries again one slotframe later at #654. Node 1 acknowledges at #665. The display gets the update 336 ms after sampling.'],
+      ['manta-cell','Adaptive','With extra scheduled cells, node 0 sends the second update earlier, at 1.272120 s. Its acknowledgement starts at 1.275040 s. The display receives the update at 1.276288 s, just 76 ms after sampling.']
+    ],
+    watch:'The finder jumps to the position in the latest delivered update. Each square marks one reading. Grey means in flight, green means it arrived within 250 ms and amber means late. Both networks hop between channels. B also negotiates dedicated time slots.',
+    limits:'A camera above the tank reports every 200 ms. A third radio sends competing traffic. The replay maps packet numbers to positions on a scripted path, which stops at the last sample. The 250 ms target is a choice for this tracking display.',
+    playback:[[0,0],[1,1],[13,8.8],[16,11.5],[17,18]]
+  },
+  finish: {
+    title:'The photo finish', protocol:'CoAP  /  Retransmission', still:2.96, key:5.82,
+    question:'Two cars cross the line together. Can the timing desk recover the missing photo?',
+    captures:[
+      ['finish-non','NonConfirmable','At 3 s the desk sends a non-confirmable GET. The first Ethernet link corrupts it, so there is no corresponding hop from the switch to the server. No second request follows.'],
+      ['finish-get','Confirmable','Find message ID 45891. After the failed attempt at #7, the desk sends the same GET at #16. The switch forwards it at #23. The camera returns the content in an acknowledgement at #34, which the switch forwards at #41.']
+    ],
+    watch:'At 3 s the camera freezes the race. Both requests fail. Restoring the link at 3.5 s leaves both desk screens blank. Watch B send the GET again at 5.646 s. The replay slows down for the two-millisecond round trip.',
+    limits:'The camera serves a fixed 12-byte marker for the stored photo. The cars and image are illustrative. Both runs use the same scripted one-way outage. The replay shows eight seconds. The simulation checks for delivery through 25 s.',
+    playback:[[0,0],[3,2.7],[5,3],[8,5.6458],[12,5.648],[15,8]]
+  },
   stadium: {
     title:'The stadium light show', protocol:'MQTT', still:2.646, key:2.651,
     question:'If every wristband receives the cue, why does the crowd light up in a wave?',
@@ -261,9 +294,9 @@ function details(id) {
   });
   times=[...new Set(pair.flatMap(r=>r.events.map(e=>e[0])))].sort((a,b)=>a-b);
   // Wall seconds → simulation seconds. Stretch short cue bursts equally on both sides.
-  knots=id==='stadium'?[[0,0],[1,1.10],[4,1.26],[5,2.6],[8,2.76],[9,4.1],[12,4.26],[13,5]]:
+  knots=data.playback??(id==='stadium'?[[0,0],[1,1.10],[4,1.26],[5,2.6],[8,2.76],[9,4.1],[12,4.26],[13,5]]:
         id==='espresso'?[[0,0],[7,24.5],[14,26.5],[15,duration]]:
-        id==='firmware'?[[0,0],[1,.2],[14,.48],[15,duration]]:[[0,0],[id==='conveyor'?22:15,duration]];
+        id==='firmware'?[[0,0],[1,.2],[14,.48],[15,duration]]:[[0,0],[id==='conveyor'?22:15,duration]]);
   jump(reduced?data.key:0);
   if(!reduced) play();
 }

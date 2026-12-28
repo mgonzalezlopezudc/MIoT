@@ -1,0 +1,3 @@
+<resources>
+    <resource path="/finish/photo" methods="GET" contentFormat="0" maxAge="60" title="Stored finish photo">FINISH-FRAME</resource>
+</resources>
