@@ -6,9 +6,11 @@ experiment](../../../examples/sixtisch/comparison.md). Keep the offered
 traffic, interferer and observation interval fixed. Measure electricity
 at the sender and sink separately, then add their costs.
 
-This plan starts with radio energy on stock INET 4.8.0. Whole-device
-power, depletion and harvesting need additional models. Each stage is
-opt-in so an existing network keeps its original timing and results.
+The radio profiles use stock INET 4.8.0. The optional
+[E3 example](../../../examples/energy/README.md#whole-device-illustration-e3)
+adds illustrative processor and sensor loads to 6TiSCH and reports
+energy per timely reading. It uses ideal storage. Depletion, recharge
+and harvesting are later experiments.
 
 ## What the first experiment can tell us
 

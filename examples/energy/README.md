@@ -1,11 +1,12 @@
-# Radio energy in the 6TiSCH scheduling comparison
+# Energy per timely reading in the 6TiSCH scheduling comparison
 
 This example adds a synthetic electrical load to the sender (node 0) and
 sink (node 1) of the [6TiSCH comparison](../sixtisch/comparison.md). Node 2
 is an interferer and is outside the energy budget. The traffic, schedules
 and 18 s run duration come from the existing comparison configuration.
+Start with the two radios below or [include the processors and sensor](#whole-device-illustration-e3).
 
-In five runs per schedule with seeds 0–4, Hopping and Adaptive both
+In five radio-only runs per schedule with seeds 0–4, Hopping and Adaptive both
 delivered every reading. Adaptive spent an extra 4.376 mJ per run across
 the pair and brought 195 more readings within the deadline across all runs.
 
@@ -181,3 +182,84 @@ lost acknowledgment changes their RX/TX time but barely changes this
 particular energy estimate because the chosen RX and TX draws are similar.
 It does not establish a general cost for retransmissions. Inspect the event
 logs and radio vectors when choosing a different run or turnaround model.
+
+## Whole-device illustration (E3)
+
+In the seed 0 run, Adaptive spent 123.965 mJ across the two devices
+and delivered all 40 readings on time. Fixed spent less at 108.997 mJ,
+but only one reading met the deadline. The cost per timely reading was
+3.099 mJ for Adaptive and 108.997 mJ for Fixed.
+
+[device.ini](device.ini) adds three loads to the E1 radio profile.
+The powers and durations are **illustrative assumptions**. Each event
+starts an interval at the active power shown below.
+
+| Component | Trigger | Idle | Active | Duration |
+| --- | --- | ---: | ---: | ---: |
+| Sender CPU | UDP send | 1 mW | 20 mW | 10 ms |
+| Sender sensor | UDP send | 0 mW | 5 mW | 5 ms |
+| Sink CPU | UDP receive | 1 mW | 20 mW | 10 ms |
+
+The example takes the UDP send time as the production time. The sensor
+load starts at that event, so it cannot tell us how long a physical
+sensor took to sample before transmission. The intervals add electrical
+load without delaying packet processing. There is no actuator.
+
+Each component has one [consumer](../../src/miot/power/OperationEpEnergyConsumer.ned)
+on its node's ideal storage. Overlapping intervals on the same component
+count once. Different components can draw power simultaneously. The
+summary integrates each power vector up to 18 s and compares the sum
+with the storage load. Adding that storage integral to the sum would
+count the same energy twice.
+
+Run from the repository root with a release build.
+
+```bash
+source setenv
+out=$(mktemp -d "$MIOT_ROOT/out/energy-device-XXXXXXXX")
+cd "$MIOT_ROOT/examples/energy"
+for cfg in Fixed Hopping Adaptive EmptyFixed OverlapFixed; do
+    dir="$out/$cfg-0"
+    mkdir "$dir"
+    miot --release -u Cmdenv -f device.ini -c "$cfg" -r 0 \
+        --result-dir="$dir" >"$dir/log" 2>&1 || exit 1
+done
+python3 device_summary.py --output "$out/device.csv" "$out"/*/
+```
+
+`EmptyFixed` keeps the schedule, interferer and 18 s observation period.
+With no readings each processor consumes 18 mJ at idle. The radios
+still spend energy on background activity.
+
+`OverlapFixed` extends the sender CPU interval to 250 ms. Sends occur
+every 200 ms, so the 40 intervals from 1.0 s through 8.8 s keep the CPU
+active until 9.05 s. The resulting 8.05 s of activity costs
+18 s × 1 mW + 8.05 s × 19 mW = 170.95 mJ. The ordinary 10 ms
+intervals yield 25.6 mJ. The 40 sensor intervals yield 1 mJ in both runs.
+
+[device_summary.py](device_summary.py) matches the first sink delivery
+of each sequence number to its send timestamp. It counts repeats
+separately. A reading received exactly 250 ms after send is timely.
+At 18 s, delivered readings equal timely plus late readings, and
+offered readings equal delivered plus outstanding readings. The summary
+checks log identities against packet vectors in order. This example
+covers a direct path. A gateway that forwards stored readings would
+also have to preserve their original identities and timestamps.
+
+The table reports one release run with seed 0. Both ratios include all
+energy drawn by the pair during the run, including idle draw. A ratio
+with zero qualifying readings is undefined.
+
+| Configuration | Offered | Delivered | Timely | Late | Outstanding | Pair mJ | mJ per delivered | mJ per timely |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed | 40 | 20 | 1 | 19 | 20 | 108.997 | 5.450 | 108.997 |
+| Hopping | 40 | 40 | 1 | 39 | 0 | 118.881 | 2.972 | 118.881 |
+| Adaptive | 40 | 40 | 40 | 0 | 0 | 123.965 | 3.099 | 3.099 |
+| EmptyFixed | 0 | 0 | 0 | 0 | 0 | 48.195 | undefined | undefined |
+| OverlapFixed | 40 | 20 | 1 | 19 | 20 | 254.347 | 12.717 | 254.347 |
+
+All five runs had zero duplicate deliveries. Each node's component
+sum agreed with its storage integral. A matched radio-only Fixed run
+had the same packet send and receive timestamps, sequence order and
+exported traffic metrics as Fixed with the additional loads. This
+comparison covers only Fixed at seed 0.
