@@ -14,6 +14,8 @@ and radio models. **MIoT** adds the IoT devices and protocols. You can
 also [play the recorded comparisons](showcases/applications)
 in a browser before installing anything.
 
+For live CoAP servers, open the standalone [Qt CoAP Browser](tools/coap-browser/).
+
 ## Build on Linux
 
 Start with Bash and a built OMNeT++ 6.5.0 installation. Use the same
