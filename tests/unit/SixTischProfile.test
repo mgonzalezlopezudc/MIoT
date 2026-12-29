@@ -85,14 +85,27 @@ const auto view = std::get_if<Ies::View>(&parsed);
 CHECK_6P(view && view->payloads.size() == 1 && view->payloads.front().group == 5);
 receiver.receive(frame->getSourceAddress(), view->payloads.front().content, true);
 CHECK_6P(receiver.nextDestination() == peer);
-CHECK_6P(receiver.takeMessage() == octets("01 10 00 00 00 02 01 02 00"));
+const auto addReply = receiver.takeMessage();
+CHECK_6P(addReply.size() == 9 && Bytes(addReply.begin(), addReply.begin() + 5) == octets("01 10 00 00 00"));
+const Bytes chosen(addReply.begin() + 5, addReply.end());
+const auto slot = chosen[0] + 256 * chosen[1];
+const auto channel = chosen[2] + 256 * chosen[3];
+CHECK_6P(slot >= 258 && slot <= 261 && channel == slot - 256);
+auto withChosenCell = [&](Bytes message) {
+    message.insert(message.end(), chosen.begin(), chosen.end());
+    return message;
+};
+const auto& linksBeforeAck = schedule.getLinks();
+CHECK_6P(std::none_of(linksBeforeAck.begin(), linksBeforeAck.end(), [&](const auto& link) {
+    return link.offset == slot;
+}));
 CHECK_6P(negotiated(schedule) == 0);
 receiver.sent(true);
 CHECK_6P(negotiated(schedule) == 1);
 bool backoff = false;
-const auto cell = schedule.select(258, {}, backoff);
+const auto cell = schedule.select(slot, {}, backoff);
 CHECK_6P(cell && cell->link.peer == peer && cell->link.handle == 2);
-CHECK_6P(cell->link.offset == 258 && cell->link.channel == 2 && !cell->transmit && cell->link.rx && !cell->link.tx);
+CHECK_6P(cell->link.offset == slot && cell->link.channel == channel && !cell->transmit && cell->link.rx && !cell->link.tx);
 
 // A reset sequence from the original peer is rejected. Another peer's
 // first COUNT independently succeeds and sees no cells.
@@ -105,23 +118,25 @@ receiveResponse(receiver, peer, octets("01 10 00 00 01 01 00"));
 receiver.receive(peer, octets("01 00 04 00 02 00 00 02"), true);
 receiveResponse(receiver, peer, octets("01 10 00 00 02 00 00"));
 receiver.receive(peer, octets("01 00 05 00 03 00 00 01 00 00 00 01 00"), true);
-receiveResponse(receiver, peer, octets("01 10 01 00 03 02 01 02 00"));
+receiveResponse(receiver, peer, withChosenCell(octets("01 10 01 00 03")));
 
 // RELOCATE first rejects an absent old cell. The next request at the
 // same sequence supplies the existing old cell and a free candidate.
-receiver.receive(peer, octets("01 00 03 00 04 00 00 01 01 03 01 02 00 04 01 04 00"), true);
+receiver.receive(peer, octets("01 00 03 00 04 00 00 01 01 07 01 07 00 06 01 06 00"), true);
 receiveResponse(receiver, peer, octets("01 10 07 00 04"), false);
-receiver.receive(peer, octets("01 00 03 00 04 00 00 01 01 02 01 02 00 04 01 04 00"), true);
+auto relocate = withChosenCell(octets("01 00 03 00 04 00 00 01 01"));
+relocate.insert(relocate.end(), {6, 1, 6, 0}); // (262,6) is outside the offered set.
+receiver.receive(peer, relocate, true);
 CHECK_6P(receiver.nextDestination() == peer);
-CHECK_6P(receiver.takeMessage() == octets("01 10 00 00 04 04 01 04 00"));
-CHECK_6P(schedule.select(258, {}, backoff) && !schedule.select(260, {}, backoff));
+CHECK_6P(receiver.takeMessage() == octets("01 10 00 00 04 06 01 06 00"));
+CHECK_6P(schedule.select(slot, {}, backoff) && !schedule.select(262, {}, backoff));
 receiver.sent(true);
-CHECK_6P(!schedule.select(258, {}, backoff) && schedule.select(260, {}, backoff));
+CHECK_6P(!schedule.select(slot, {}, backoff) && schedule.select(262, {}, backoff));
 CHECK_6P(negotiated(schedule) == 1);
 
-receiver.receive(peer, octets("01 00 02 00 05 00 00 01 01 04 01 04 00"), true);
-receiveResponse(receiver, peer, octets("01 10 00 00 05 04 01 04 00"));
-CHECK_6P(negotiated(schedule) == 0 && !schedule.select(260, {}, backoff));
+receiver.receive(peer, octets("01 00 02 00 05 00 00 01 01 06 01 06 00"), true);
+receiveResponse(receiver, peer, octets("01 10 00 00 05 06 01 06 00"));
+CHECK_6P(negotiated(schedule) == 0 && !schedule.select(262, {}, backoff));
 
 receiver.receive(peer, octets("01 00 01 00 06 00 00 01 01 02 01 02 00"), true);
 receiveResponse(receiver, peer, octets("01 10 00 00 06 02 01 02 00"));

@@ -59,8 +59,8 @@ for (int octet = 0; octet < 256; ++octet) {
     auto bytes = start;
     bytes.push_back(octet);
     if (octet != 255) {
-        // Zero extensions and enough bytes for a two-octet length of 269.
-        bytes.resize(bytes.size() + 271, 0);
+        // Even EF and FE have room for two 2-byte extensions and 269 value bytes.
+        bytes.resize(bytes.size() + 273, 0);
     }
     reject(bytes); // FF alone would leave the payload marker with no payload
 }

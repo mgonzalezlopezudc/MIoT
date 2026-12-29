@@ -126,6 +126,15 @@ class ContextCheck : public cSimpleModule, public cListener
         bool atCompressionCutoff = index < 2;
         ASSERT(scenario == 2 && simTime() == (atCompressionCutoff ? cutoff : receiveCutoff));
         ASSERT(completed == atCompressionCutoff && receiveProbeOutcomes[index] == 0);
+        if (completed) {
+            // CID 5 applies to the source alone. The destination is link-local.
+            const std::vector<uint8_t> expected{
+                0x60,0,0,0,0,8,59,64,
+                0x20,1,0x0d,0xb8,0,1,0,0, 2,0x11,0x22,0x33,0x44,0x55,0x66,5,
+                0xfe,0x80,0,0,0,0,0,0, 2,0x11,0x22,0x33,0x44,0x55,0x66,1,
+                1,2,3,4,5,6,7,8};
+            ASSERT(packet->peekDataAsBytes()->getBytes() == expected);
+        }
         receiveProbeOutcomes[index]++;
         return true;
     }

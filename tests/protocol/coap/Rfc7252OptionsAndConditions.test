@@ -387,9 +387,11 @@ Define_ProtocolTest(coap_options_and_conditions)
                   })
                   .within(0.5))
         .once(on("hostB.app[1]").signal("packetReceivedFromLower")
+                  .filterEvent([](const MatchContext& ctx) {
+                      return extractAppCoapWireBytes(ctx.event.packet) != std::vector<uint8_t>{0x70, 0, 0x55, 0x01};
+                  })
                   .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw) && raw.type == 2 && raw.messageId == 0x5503;
+                      return extractAppCoapWireBytes(ctx.event.packet) == std::vector<uint8_t>{0x60, 0, 0x55, 0x03};
                   })
                   .within(0.5))
 

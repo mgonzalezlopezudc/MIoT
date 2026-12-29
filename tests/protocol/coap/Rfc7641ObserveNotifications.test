@@ -42,7 +42,7 @@ class NotifyTestClient : public CoapClient
                 droppedToken = raw.token;
                 droppedEtag = getRawOptionValues(raw, COAP_OPT_ETAG);
                 if (raw.code != COAP_CODE_CONTENT || rawPayloadString(raw) != "inf1" ||
-                        obs.size() != 1 || droppedToken.empty() || droppedEtag.size() != 1 ||
+                        obs.size() != 1 || obs[0].size() > 3 || droppedToken.empty() || droppedEtag.size() != 1 ||
                         droppedEtag.front().empty() || droppedEtag.front().size() > 8)
                     throw cRuntimeError("Missing original inf1 notification identity");
                 droppedObs = coapDecodedUint(obs[0]);
@@ -138,7 +138,7 @@ Define_ProtocolTest(coap_observe_notifications)
                               && raw.messageId == cli->droppedMid
                               && cli->dropNextNotifs == 0 && raw.token == cli->droppedToken
                               && getRawOptionValues(raw, COAP_OPT_ETAG) == cli->droppedEtag
-                              && obs.size() == 1 && coapDecodedUint(obs[0]) > cli->droppedObs
+                              && obs.size() == 1 && obs[0].size() <= 3 && coapDecodedUint(obs[0]) > cli->droppedObs
                               && rawPayloadString(raw) == "inf1";
                   }).within(4.0))
         // The next matched notification must carry que3.

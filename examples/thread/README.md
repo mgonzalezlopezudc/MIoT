@@ -375,6 +375,13 @@ on the seed. The checker verifies the event order in each run.
 * In `SleepyMultiple`, two probes wait for separate polls while another
   child receives its direct probe. With the per-child limit reduced from
   eight to one in `SleepyCapacity`, only the first sleepy probe is admitted.
+* In `SleepyConcurrent`, both children sleep and each can have one
+  frame pending. The parent submits two probes for the child polling
+  every 1.5 s and one for the child polling every second. One frame
+  waits for each child, and the faster poller receives its echo first.
+  In `SleepyConcurrentExpiry`, the same queues have only 80 persistence
+  units (1.2288 s). The faster child still retrieves its frame, while
+  the slower child's frame expires before it polls again.
 * In `SleepyPollAckLoss`, the child misses the acknowledgment of its
   request but receives the data. Its MAC repeats the request and finds
   the queue empty. A poll can therefore report no data even when the
@@ -395,8 +402,9 @@ on the seed. The checker verifies the event order in each run.
   The child retrieves the echo before the old transaction would have
   expired, so expiry alone cannot explain the empty first poll.
 
-These runs stop at 7.5 s. They check simulated delivery and receiver
+The two concurrent cases stop at 5 s and the other runs at 7.5 s. They check simulated delivery and receiver
 state, without measuring energy or establishing Thread conformance.
 [Review 49](../../tests/reports/black-box/49/README.md) covers the first
 eight scenarios. [Review 50](../../tests/reports/black-box/50/README.md)
-adds poll exhaustion and locator reuse.
+adds poll exhaustion and locator reuse. [Review 53](../../tests/reports/black-box/53/README.md)
+covers the two concurrent queues.

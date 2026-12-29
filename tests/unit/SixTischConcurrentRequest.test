@@ -24,16 +24,29 @@ schedule.addLink({0, 0, 0, true, true, true, {}});
 SixTop receiver(schedule, local, 100, 256, SimTime(1), 3, "");
 
 const auto initial = schedule.getLinks();
+auto checkLinks = [&]() {
+    // RFC 8480 §3.4.7. Compare every link field independently of link order.
+    const auto& links = schedule.getLinks();
+    bool unchanged = std::is_permutation(initial.begin(), initial.end(), links.begin(), links.end(),
+        [](const auto& a, const auto& b) {
+            return a.handle == b.handle && a.offset == b.offset && a.channel == b.channel &&
+                a.tx == b.tx && a.rx == b.rx && a.shared == b.shared &&
+                a.peer == b.peer && a.negotiated == b.negotiated;
+        });
+    CHECK_6P(unchanged);
+};
 // A version-zero COUNT requesting TX cells. No message is dequeued or
 // reported sent before the peer delivers the second Request.
 receiver.receive(peer, {1, 0, 4, 0, 0, 0, 0, 1}, true);
 CHECK_6P(receiver.nextDestination() == peer);
 // A same-direction ADD offers five candidates for one TX cell.
-// Use SeqNum 2 to distinguish it from both COUNTs.
-receiver.receive(peer, {1, 0, 1, 0, 2, 0, 0, 1, 1,
+// Both requests use the initial sequence so a mismatch cannot explain RC_RESET.
+receiver.receive(peer, {1, 0, 1, 0, 0, 0, 0, 1, 1,
                         0x02, 0x01, 2, 0, 0x03, 0x01, 3, 0,
                         0x04, 0x01, 1, 0, 0x05, 0x01, 2, 0,
                         0x06, 0x01, 3, 0}, true);
+
+checkLinks();
 
 bool completedFirst = false;
 bool rejectedSecond = false;
@@ -41,31 +54,22 @@ for (int response = 0; response < 2; ++response) {
     CHECK_6P(receiver.nextDestination() == peer);
     const auto reply = receiver.takeMessage();
     CHECK_6P(reply.size() >= 5);
-    if (reply.at(4) == 0) {
+    if (reply.at(2) == 0) {
         CHECK_6P(!completedFirst && reply == Bytes({1, 0x10, 0, 0, 0, 0, 0}));
         completedFirst = true;
     }
     else {
-        if (reply != Bytes({1, 0x10, 3, 0, 2}))
+        if (reply != Bytes({1, 0x10, 3, 0, 0}))
             throw cRuntimeError("RFC 8480 3.4.3 expected RC_RESET (3), got return code %u, SeqNum %u",
                     unsigned(reply.at(2)), unsigned(reply.at(4)));
         CHECK_6P(!rejectedSecond);
         rejectedSecond = true;
     }
     receiver.sent(true);
+    checkLinks();
 }
 CHECK_6P(completedFirst && rejectedSecond);
 CHECK_6P(receiver.nextDestination().isNone());
-// RFC 8480 §3.4.7. Compare every link field independently of link order.
-const auto& links = schedule.getLinks();
-bool unchanged = std::is_permutation(initial.begin(), initial.end(), links.begin(), links.end(),
-    [](const auto& a, const auto& b) {
-        return a.handle == b.handle && a.offset == b.offset && a.channel == b.channel &&
-            a.tx == b.tx && a.rx == b.rx && a.shared == b.shared &&
-            a.peer == b.peer && a.negotiated == b.negotiated;
-    });
-CHECK_6P(unchanged);
-
 // Only the first COUNT completed. The neighbor can still use SeqNum one,
 // and no candidate from the rejected ADD must appear in this reply.
 receiver.receive(peer, {1, 0, 4, 0, 1, 0, 0, 1}, true);

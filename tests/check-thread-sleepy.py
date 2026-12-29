@@ -9,7 +9,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ('SleepyDelivery', 'SleepyExpiry', 'AlwaysListening', 'SleepyMultiple',
-         'SleepyPollAckLoss', 'SleepyDataAckLoss', 'SleepyRemoval', 'SleepyCapacity', 'SleepyPollExhaustion', 'SleepyReuse')
+         'SleepyPollAckLoss', 'SleepyDataAckLoss', 'SleepyRemoval', 'SleepyCapacity', 'SleepyPollExhaustion', 'SleepyReuse',
+         'SleepyConcurrent', 'SleepyConcurrentExpiry')
 CHILD = 'node[0].app[0]'
 MAC = 'node[1].wlan[0].mac'
 PREFIX = 'fd12:3456:789a:1::'
@@ -26,8 +27,9 @@ def one(label, rows):
 
 
 def check(directory, config, run):
+    concurrent = config in ('SleepyConcurrent', 'SleepyConcurrentExpiry')
     limited = config == 'SleepyCapacity'
-    multiple = limited or config == 'SleepyMultiple'
+    multiple = concurrent or limited or config == 'SleepyMultiple'
     reuse = config == 'SleepyReuse'
     exhausted = config == 'SleepyPollExhaustion'
     removal = config == 'SleepyRemoval' or reuse
@@ -45,7 +47,7 @@ def check(directory, config, run):
         expect('result identity', lines[:2], ['version 3', 'run ' + run_id])
     for key, value in {'configname': config, 'runnumber': run, 'seedset': 0, 'inifile': 'omnetpp.ini'}.items():
         expect(key, [s for s in scalars if s.startswith(f'attr {key} ')], [f'attr {key} {value}'])
-    expect('limit', re.findall(r'Simulation time limit reached -- at t=(\S+),', log), ['7.5s'])
+    expect('limit', re.findall(r'Simulation time limit reached -- at t=(\S+),', log), ['5s' if concurrent else '7.5s'])
     expect('normal finish', log.rstrip().endswith('\nEnd.') and f'Calling finish() at end of Run #{run}...' in log, True)
     expect('errors', re.findall('undisposed object:|<!> Error:', log), [])
 
@@ -88,14 +90,72 @@ def check(directory, config, run):
                [(str(i + 1), PREFIX + '2', PREFIX + str(endpoint)) for i in range(count)])
         return [r[0] for r in received]
 
-    received = deliveries(0, 1, 0 if expiry or removal else frames)
     polls = events(MAC, r'Thread child poll child=(\S+) pending=(\d+)')
     admissions = events(MAC, r'Thread indirect admission id=(\d+) child=(\S+) expires=([\d.]+) persistence=(\d+)')
     completed = events(MAC, r'Indirect completion id=(\d+) (\w+)=(\d+)')
     expect('MAC queue admission vector', series(MAC, 'threadIndirectAdmission'),
            [(time, int(token)) for time, token, *_ in admissions])
+    if concurrent:
+        expect('MAC poll vector', series(MAC, 'threadChildPoll'),
+               [(t, int(peer.split(':')[1], 16) + (65536 if int(count) else 0)) for t, peer, count in polls])
+        # The second endpoint is also sleepy. Both queues must be occupied
+        # before either child can retrieve a frame.
+        units = 80 if config == 'SleepyConcurrentExpiry' else 128
+        deadline = sent + units * Decimal('0.01536')
+        value(MAC, 'threadPendingPerChild', 1)
+        value(MAC, 'threadTransactionPersistenceTime', units, 'scalar')
+        value('node[1].app[0]', 'sleepyProbeFrames', 2)
+        value('node[1].app[0]', 'directProbeEndpointId', 1)
+        expect('concurrent admissions', len(admissions), 2)
+        expect('distinct transaction IDs', len({r[1] for r in admissions}), 2)
+        expect('two terminal results', len(completed), 2)
+        expect('all parent polls', len(polls), 7)
+        peers = set()
+        delivery_order = []
+        for node, endpoint, period, cycles in [(0, 1, '1', 4), (2, 3, '1.5', 3)]:
+            app = f'node[{node}].app[0]'
+            wlan = f'node[{node}].wlan[0].radio'
+            value(app, 'sleepy', 'true')
+            value(app, 'pollPeriod', period + 's')
+            value(wlan, 'sendRawBytes', str(bool(run)).lower())
+            joined, short = one('child attachment', events(app,
+                rf'Child attached locator=(\d+) endpoint={PREFIX}{endpoint} .*'))
+            peer = f'short:{int(short):04x}'
+            peers.add(peer)
+            admitted, token, _, end, persistence = one('admission for ' + peer, [r for r in admissions if r[2] == peer])
+            expect('admission and lifetime', (admitted, Decimal(end), int(persistence)), (sent, deadline, units))
+            terminal, _, kind, status = one('completion for ' + peer, [r for r in completed if r[1] == token])
+            expires = node == 2 and units == 80
+            expect('terminal status', (kind, status), ('status', '7' if expires else '0'))
+            starts = series(app, 'threadPoll')
+            expect('poll cadence', [t for t, _ in starts],
+                   [joined + Decimal('0.1') + i * Decimal(period) for i in range(cycles)])
+            expect('unique child poll IDs', len({i for _, i in starts}), cycles)
+            callbacks = events(app, r'Thread poll (\d+) result=(-?\d+)')
+            expect('matching callbacks', [int(i) for _, i, _ in callbacks], [i for _, i in starts])
+            arrivals = [r for r in polls if r[1] == peer]
+            expect('child poll count', len(arrivals), cycles)
+            modes = series(wlan, 'radioMode')
+            expect('sleeping at enqueue', [v for t, v in modes if t <= sent][-1], 0)
+            expect('queued between polls', callbacks[0][0] < sent < starts[1][0], True)
+            for i, ((start, _), (arrival, _, pending), (finish, _, result)) in enumerate(zip(starts, arrivals, callbacks)):
+                success = i == 1 and not expires
+                expect('child queue and result', (pending, result), ('1', '0') if success else ('0', '25'))
+                expect('poll interval', start < arrival < finish < start + Decimal(period), True)
+            echoes = deliveries(node, endpoint, 0 if expires else 1)
+            if expires:
+                expect('slow queue expiry', completed[0][0] < terminal == deadline < starts[1][0], True)
+            else:
+                delivery_order.append(echoes[0])
+                expect('delivery on own poll', arrivals[1][0] < echoes[0] <= terminal < min(deadline, starts[2][0]), True)
+                expect('fast child completes first', completed[0][1] == token, node == 0)
+        expect('different child locators', len(peers), 2)
+        if units == 128:
+            expect('fast child receives first', delivery_order[0] < delivery_order[1], True)
+        return sent - attach
     expect('MAC poll vector', series(MAC, 'threadChildPoll'),
            [(time, int(locator) + (65536 if int(count) else 0)) for time, peer, count in polls])
+    received = deliveries(0, 1, 0 if expiry or removal else frames)
     if direct:
         value(CHILD, 'sleepyPolls', 0, 'scalar')
         expect('indirect activity', polls + admissions + completed, [])

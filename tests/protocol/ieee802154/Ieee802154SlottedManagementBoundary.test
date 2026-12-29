@@ -711,7 +711,13 @@ class ManagedBoundaryExercise : public cSimpleModule, public cListener, public I
             if (name == "IEEE802154-ACK") pollAckEnd = tx->getEndTime();
             else if (name == "IEEE802154-DATA") quickDataStart = tx->getStartTime();
         }
-        if (std::string(tx->getPacket()->getName()) == "IEEE802154-periodic-beacon") {
+        if (scenario == 0) {
+            auto frame = Ieee802154FrameCodec::decode(tx->getPacket()->peekDataAsBytes()->getBytes());
+            ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK);
+            if (frame->getFrameType() == 0)
+                beacons.push_back(tx->getStartTime());
+        }
+        else if (std::string(tx->getPacket()->getName()) == "IEEE802154-periodic-beacon") {
             beacons.push_back(tx->getStartTime());
             if (scenario >= 9 && scenario <= 16) beaconClockAnchor = check_and_cast<IClock *>(getModuleByPath("^.rootClock"))->getClockTime();
         }

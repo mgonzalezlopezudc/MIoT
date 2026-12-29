@@ -4,6 +4,8 @@ Check both allowed topic forms and the QoS 0 MQTT uplink to a subscriber.
 
 %includes:
 #include "MqttSnPacketChecks.h"
+#include "inet/networklayer/common/L3AddressResolver.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
 #include "miot/applications/mqtt/MqttPacket_m.h"
 
 %global:
@@ -38,7 +40,9 @@ Define_ProtocolTestProgram() {
                    p->getPayload(1) == payload[1] && p->getPayload(2) == payload[2];
         };
         test.once(sentBy(sensor, bytes).within(0.8));
-        test.once(receivedBy(gateway, bytes).within(0.05));
+        test.once(receivedBy(gateway, bytes).assertEvent([](const MatchContext& c) {
+            return c.event.packet->getTag<L3AddressInd>()->getDestAddress() == L3AddressResolver().resolve("gateway");
+        }).within(0.05));
         test.once(on(gateway).signal("packetSentToLower").assertEvent(forwarded).within(0.05));
         test.once(on(broker).signal("packetReceivedFromLower").assertEvent(forwarded).within(0.05));
         test.once(on(broker).signal("packetSentToLower").assertEvent(forwarded).within(0.05));

@@ -297,8 +297,10 @@ directly before drawing conclusions about energy.
 delivery, expiry, loss, concurrent traffic, capacity and removal checks.
 [Review 50](../../../tests/reports/black-box/50/README.md) adds exhaustion
 of a poll's MAC retries and reuse of a retired short address before the
-old transaction deadline. Delayed bridge callbacks and concurrent queues
-for multiple sleepy children remain open.
+old transaction deadline. [Review 53](../../../tests/reports/black-box/53/README.md) checks two
+sleepy children with staggered polls, a per-child limit and a deadline
+between polls. Delayed bridge callbacks after retirement and simultaneous
+polls remain open.
 
 ## Standards and release checks
 

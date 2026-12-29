@@ -37,6 +37,14 @@ Define_Module(TestInjectCoapServer);
 
 Define_ProtocolTest(coap_malformed_datagrams)
 {
+    // A rejected NON can be discarded or answered with its own Empty Reset.
+    auto unexpectedReply = [](uint16_t mid) {
+        return on("hostA.app[0]").signal("packetReceivedFromLower")
+            .filterEvent([mid](const MatchContext& ctx) {
+                return extractAppCoapWireBytes(ctx.event.packet) !=
+                       std::vector<uint8_t>{0x70, 0, uint8_t(mid >> 8), uint8_t(mid)};
+            }).within(0.1);
+    };
     auto expectEmptyReset = [](uint16_t messageId) {
         return on("hostA.app[0]").signal("packetReceivedFromLower")
             .assertEvent([messageId](const MatchContext& ctx) {
@@ -81,7 +89,7 @@ Define_ProtocolTest(coap_malformed_datagrams)
         }))
         .once(expectEmptyReset(0x1003))
 
-        // 6. 0xFF with no trailing payload in CON -> RST; in NON -> silent ignore.
+        // 6. 0xFF with no trailing payload in CON -> RST; in NON -> optional Empty Reset.
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x40, 0x01, 0x10, 0x04, 0xFF}, "TrailingMarkerCon");
         }))
@@ -90,14 +98,14 @@ Define_ProtocolTest(coap_malformed_datagrams)
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x50, 0x01, 0x10, 0x05, 0xFF}, "TrailingMarkerNon");
         }))
-        .never(on("hostA.app[0]").signal("packetReceivedFromLower").within(0.1))
+        .never(unexpectedReply(0x1005))
 
-        // 7. Empty NON (0.00 NON) and Non-empty RST (2.05 RST) -> silent ignore, NO reply.
+        // 7. Empty NON (0.00 NON) permits a Reset. Non-empty RST (2.05 RST) gets no reply.
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x50, 0x00, 0x10, 0x06}, "EmptyNon");
             peer.sendRawNow("hostB", 5683, {0x70, 0x45, 0x10, 0x07}, "NonEmptyRst");
         }))
-        .never(on("hostA.app[0]").signal("packetReceivedFromLower").within(0.1))
+        .never(unexpectedReply(0x1006))
 
         // 8. Option nibble 15 in CON -> Empty RST.
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
@@ -105,7 +113,7 @@ Define_ProtocolTest(coap_malformed_datagrams)
         }))
         .once(expectEmptyReset(0x1008))
 
-        // 9. Unrecognized critical option 99 in CON -> 4.02 Bad Option; in NON -> silent ignore.
+        // 9. Unrecognized critical option 99 in CON -> 4.02 Bad Option; in NON -> optional Empty Reset.
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             RawCoapMessage conCrit;
             conCrit.version = 1;
@@ -136,7 +144,7 @@ Define_ProtocolTest(coap_malformed_datagrams)
             nonCrit.options.push_back({99, {0x01}});
             peer.sendRawNow("hostB", 5683, encodeRawCoap(nonCrit), "UnknownCriticalNon");
         }))
-        .never(on("hostA.app[0]").signal("packetReceivedFromLower").within(0.1))
+        .never(unexpectedReply(0x100A))
 
         // 10. Direct typed malformed CoapHeader (version=2) delivered to server -> silent ignore, NO crash.
         .act(action().after(0.01).run<TestInjectCoapServer>("hostB.app[0]", [](TestInjectCoapServer& srv) {

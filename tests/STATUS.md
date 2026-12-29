@@ -1,5 +1,11 @@
 # MIoT test status
 
+[Review 53](reports/black-box/53/README.md) addresses all 16 priority-one
+findings from qualification 52 and one additional GTS finding. The
+[16 targeted fixtures](reports/black-box/53/native.csv) passed in both
+builds. All [48 Thread runs](reports/black-box/53/scenarios.csv) passed,
+including concurrent queues and expiry for two sleepy children.
+
 [Qualification 52](reports/black-box/52/README.md) covers revision
 `68a1675`. All [805 native fixtures](reports/black-box/52/native.csv)
 passed in debug and release. Independent reviewers challenged
@@ -293,11 +299,11 @@ Files with a [per-file review](quality/reviews.csv) · **741**. Files matching t
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 284 | 627 |
-| Regression | 569 | 776 |
+| Regression | 569 | 777 |
 | Mixed | 87 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **940** | **1403** |
+| **Total** | **940** | **1404** |
 
 ## Open claims
 
@@ -532,7 +538,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-schc-uplink.py](check-schc-uplink.py) | gpt-6.2-sol | Regression | 0 | 7 | 0 | LiveFragment carries a 50-byte reading in two port-20 frames and reports one verified UDP delivery. |
 | [check-thread-recovery.py](check-thread-recovery.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | In Reparent, the child retries Child Update and reattaches from locator 0x0401 at router 1 to 0x0801 at router 2. Router 1 later expires the original registration. Unbroken stays with router 1. |
 | [check-thread-routing.py](check-thread-routing.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | In RouterLine the third router reports a cost-three path through router 2. Two probes reach the child of router 1 with IPv6 Hop Limit 31. |
-| [check-thread-sleepy.py](check-thread-sleepy.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | A frame queued 100 ms after an empty poll reaches the sleepy child after the following poll at persistence 128 and expires before the parent sees that poll at 32. |
+| [check-thread-sleepy.py](check-thread-sleepy.py) | gpt-6.2-sol | Regression | 0 | 10 | 0 | A frame queued 100 ms after an empty poll reaches the sleepy child after the following poll at persistence 128 and expires before the parent sees that poll at 32. |
 | [integration-tests.txt](integration-tests.txt) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The integration list selects 36 native fixture paths including seven protocol subdirectories. |
 | [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Each fixture is generated and run in a separate temporary directory. |
 
@@ -736,7 +742,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanExtendedHostRegistration.test](protocol/6lowpan/LowpanExtendedHostRegistration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Automatic registration follows the tested transaction sequence and recovery paths. |
 | [LowpanExtendedRegistration.test](protocol/6lowpan/LowpanExtendedRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The updated router returns the registered IPv6 address in the Target Address of the solicited NA and includes an EARO with the T flag set and the tested transaction ID. |
 | [LowpanExtendedRegistrationRaces.test](protocol/6lowpan/LowpanExtendedRegistrationRaces.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After a routed Moved EDAC for TID 240, the old registration is absent at the sampled checks despite a delayed Success for the same TID with a changed lifetime. In the case with a pending TID 241, its subsequent Success establishes reachability. |
-| [LowpanExtensionNhc.test](protocol/6lowpan/LowpanExtensionNhc.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The literal EID 7, NH 0 encoding expands to nested IPv6. The two tested Routing headers that exceed first-fragment capacity use an inline IPv6 Next Header. |
+| [LowpanExtensionNhc.test](protocol/6lowpan/LowpanExtensionNhc.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The literal EID 7, NH 0 encoding expands to nested IPv6. The two tested Routing headers that exceed first-fragment capacity use an inline IPv6 Next Header. |
 | [LowpanFragmentForwarding.test](protocol/6lowpan/LowpanFragmentForwarding.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested two-PAN UDP route, the router starts forwarding before the source submits its last fragment. With a registered accepting policy hook, the router completes reassembly before or at the first outbound fragment submission. |
 | [LowpanFragmentForwardingLifecycle.test](protocol/6lowpan/LowpanFragmentForwardingLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In the tested stop or crash and restart sequences the receiver records no old UDP delivery and one fresh delivery. |
 | [LowpanFragmentForwardingMtu.test](protocol/6lowpan/LowpanFragmentForwardingMtu.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Forwarding MTU uses original length and reacts to a changed path. |
@@ -1500,7 +1506,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LoRaWanOptionLengths.test](unit/LoRaWanOptionLengths.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | FOptsLen represents zero through fifteen octets. Nonempty FOpts exclude FPort zero. A nonempty application payload has a port after the options. |
 | [LoRaWanPeerPackets.test](unit/LoRaWanPeerPackets.test) | gpt-6.1-terra | Mixed | 6 | 3 | 0 | The Join-Request codec writes and reads FType 000, distinct 64-bit JoinEUI and DevEUI and a two-octet DevNonce in wire order. |
 | [LowpanDatagramTags.test](unit/LowpanDatagramTags.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The tag allocator blocks reuse until the guard expires even across wrap. |
-| [LowpanDispatchAndIid.test](unit/LowpanDispatchAndIid.test) | gpt-6.1-terra | Supported | 4 | 0 | 0 | The prefix parser preserves page one across a second dispatch, restores page zero on F0, starts a new packet on zero and distinguishes IPHC 7F from ESC 40. |
+| [LowpanDispatchAndIid.test](unit/LowpanDispatchAndIid.test) | gpt-6.2-sol | Supported | 4 | 0 | 0 | The prefix parser preserves page one across a second dispatch, restores page zero on F0, starts a new packet on zero and distinguishes IPHC 7F from ESC 40. |
 | [LowpanExtensionNhcWire.test](unit/LowpanExtensionNhcWire.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Selected extension NHC encodings preserve their EID and body bytes. The tested length boundary encodes a 255-octet body and rejects a 256-octet body. |
 | [LowpanFragmentation.test](unit/LowpanFragmentation.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested sizes and modeled budgets, fragment plans cover the original datagram contiguously, align nonfinal ends, and fit the calculated wire budget. |
 | [LowpanIphc.test](unit/LowpanIphc.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The selected stateless IPHC encodings recover traffic class, flow label and link-local addresses. |

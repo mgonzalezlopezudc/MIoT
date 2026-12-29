@@ -12,7 +12,7 @@ outside the checked examples.
 | --- | --- | --- |
 | [Energy consumption](energy.md) | E1 and E2 measure radio loads for TSCH, LoRaWAN and BLE. [E3](../../../examples/energy/README.md#whole-device-illustration-e3) adds optional CPU and sensor loads to the 6TiSCH comparison. [E4](../../../examples/energy/README.md#depletion-and-recharge-illustration-e4) measures shutdown and recharge on a Wi-Fi node. | Validate load profiles against measured devices before estimating lifetime. |
 | [SCHC over LoRaWAN](schc.md) | S1 and S2 compress IPv6/UDP, check frame budgets and deliver to an INET socket. [S3](../../../examples/schc/README.md#return-a-udp-sample-through-class-a) returns an echo through a Class A receive window. [S4](../../../examples/schc/README.md#recover-a-fragmented-uplink) repairs missing uplink tiles. | S5 recovers a fragmented downlink. |
-| [Thread](thread.md) | TH1 and TH2 select a parent and maintain a child registration. [TH3](../../../examples/thread/README.md#find-a-child-across-three-routers) discovers the parent across three routers and forwards probes to the child. [TH4](../../../examples/thread/README.md#recover-after-a-parent-change) measures CoAP recovery after a parent change. [TH5](../../../examples/thread/README.md#deliver-to-a-sleepy-child) queues frames until a sleepy child polls. | Check delayed callbacks after child removal and concurrent queues for multiple sleepy children. |
+| [Thread](thread.md) | TH1 and TH2 select a parent and maintain a child registration. [TH3](../../../examples/thread/README.md#find-a-child-across-three-routers) discovers the parent across three routers and forwards probes to the child. [TH4](../../../examples/thread/README.md#recover-after-a-parent-change) measures CoAP recovery after a parent change. [TH5](../../../examples/thread/README.md#deliver-to-a-sleepy-child) queues frames until a sleepy child polls. | Check delayed callbacks after child removal and simultaneous polls. |
 
 The [environmental reading showcase](../../../showcases/lorawan/environment/README.md)
 combines the LoRaWAN power profile and SCHC. Each representation
@@ -23,8 +23,8 @@ than twice as long on air.
 The [Thread readiness review](thread-review.md) records the gaps found
 before implementation. The one-hop attachment examples use explicit
 next hops. The recovery example uses scheduled link changes and handles
-no-route errors for the probe sender. The sleepy-child examples exercise a single
-sleepy child per parent. General application routing remains open.
+no-route errors for the probe sender. Two sleepy children can queue traffic at the same parent and retrieve it
+on staggered polls. General application routing remains open.
 
 After building both modes, run the [ten initial cases](../../../tests/check-iot-profiles.py),
 [23 extensions](../../../tests/check-iot-extensions.py) and the checks for

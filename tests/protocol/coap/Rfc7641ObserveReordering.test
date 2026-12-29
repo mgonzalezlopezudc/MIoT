@@ -1,8 +1,8 @@
 %description:
 
 RFC 7641 Section 3.4 -- Client Observe 24-bit serial arithmetic ordering,
-stale CON notification ACK without state delivery, exact-MID duplicate suppression,
-24-bit boundary wrap (16777210 -> 5), and strict T2 > T1 + 128s elapsed-time rule.
+stale CON notification ACK without state delivery,
+24-bit boundary wrap (16777200 -> 5), and strict T2 > T1 + 128s elapsed-time rule.
 
 %includes:
 #include "miot/applications/coap/CoapClient.h"
@@ -37,6 +37,13 @@ Define_Module(OrderTestClient);
 
 Define_ProtocolTest(coap_observe_reordering)
 {
+    auto emptyAck = [](uint16_t mid) {
+        return on("hostB.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([mid](const MatchContext& ctx) {
+                return extractAppCoapWireBytes(ctx.event.packet) ==
+                       std::vector<uint8_t>{0x60, 0, uint8_t(mid >> 8), uint8_t(mid)};
+            });
+    };
     return ProtocolTest("coap_observe_reordering")
         // Client subscribes at t=1.0s to peer hostB.app[0]; peer replies V=10 (maxAge=1000s so no refresh)
         .act(action().at(1.0).run<OrderTestClient>("hostA.app[0]", [](OrderTestClient& cli) {
@@ -69,7 +76,7 @@ Define_ProtocolTest(coap_observe_reordering)
                       peer->sendRawNow(last.srcAddr, last.srcPort,
                               makeNotif(2, req.messageId, 10U, "v10"), "NotifInit10");
 
-                      // t=+0.1s: Stale CON V=9 (fresh MID=0x6001) -> MUST receive Empty ACK, but MUST NOT update state!
+                      // t=+0.1s: Stale CON V=9 (fresh MID=0x6001) requires an ACK without a state update. Expect an Empty ACK here.
                       peer->scheduleRawSend(simTime() + 0.1, last.srcAddr.str(), last.srcPort,
                               makeNotif(0, 0x6001, 9U, "stale9"), "StaleCon9");
 
@@ -91,44 +98,14 @@ Define_ProtocolTest(coap_observe_reordering)
                       return true;
                   }).within(0.5))
         // Expect Empty ACK to stale CON 0x6001!
-        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw)
-                              && raw.type == 2 && raw.code == COAP_CODE_EMPTY && raw.messageId == 0x6001;
-                  }).within(0.5))
+        .once(emptyAck(0x6001).within(0.5))
         // Expect Empty ACKs to accepted CONs 0x6002, 0x6003, 0x6004
-        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw)
-                              && raw.type == 2 && raw.code == COAP_CODE_EMPTY && raw.messageId == 0x6002;
-                  }).within(0.5))
-        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw)
-                              && raw.type == 2 && raw.code == COAP_CODE_EMPTY && raw.messageId == 0x6003;
-                  }).within(0.5))
-        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw)
-                              && raw.type == 2 && raw.code == COAP_CODE_EMPTY && raw.messageId == 0x6004;
-                  }).within(0.5))
+        .once(emptyAck(0x6002).within(0.5))
+        .once(emptyAck(0x6003).within(0.5))
+        .once(emptyAck(0x6004).within(0.5))
         // Expect Empty ACK to 0x6005 (stale at exact 128s) and 0x6006 (accepted after 128s)
-        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw)
-                              && raw.type == 2 && raw.code == COAP_CODE_EMPTY && raw.messageId == 0x6005;
-                  }).within(130.0))
-        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw)
-                              && raw.type == 2 && raw.code == COAP_CODE_EMPTY && raw.messageId == 0x6006;
-                  }).within(1.0))
+        .once(emptyAck(0x6005).within(130.0))
+        .once(emptyAck(0x6006).within(1.0))
         .act(action().after(0.05).run<OrderTestClient>("hostA.app[0]", [](OrderTestClient& cli) {
             // Expected accepted sequence: "v10", "mid", "high", "wrap-v05", "after-128" (5 notifications)
             std::vector<std::string> got;

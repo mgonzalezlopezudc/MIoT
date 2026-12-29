@@ -77,7 +77,8 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
     std::optional<simtime_t> firstAnchor;
     int dataFrames = 0, deliveries = 0, accesses = 0, invalidConfirms = 0;
     bool measuringData = false;
-    bool reuseShort = false, reuseDenied = false;
+    bool reuseShort = false, reuseDenied = false, reuseGranted = false;
+    uint64_t reuseId = 0, retryId = 0;
     bool observeRemoval = false, removalBeacon = false, unchangedBeacon = false, sawRemovedDescriptor = false, sawRelocation = false;
     physicallayer::Ieee802154PhyChannel channel() const { return {physicallayer::Ieee802154PhyChannel::Phy::O_QPSK,physicallayer::Ieee802154PhyChannel::Band::MHZ_2450,20}; }
     void set(IIeee802154MacServiceProvider *p,const char *name,const Ieee802154MacPibValue& value) { ASSERT(p->submitSet(++nextId,{name,value}) == Admission::ACCEPTED); }
@@ -93,8 +94,10 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
             getModuleByPath("^.host[0].nic.slottedAccess")->subscribe("backoffSlots",this);
             getModuleByPath("^.host[0].nic.access")->subscribe("backoffSlots",this);
         }
-        if (scenario == 10)
+        if (scenario == 10) {
             getModuleByPath("^.host[1].nic.mac")->subscribe(packetSentToLowerSignal,this);
+            getModuleByPath("^.host[1].nic.radio")->subscribe(transmissionStartedSignal,this);
+        }
         if (scenario == 9) {
             getModuleByPath("^.host[1].nic.radio")->subscribe(transmissionStartedSignal,this);
             getModuleByPath("^.host[1].nic.radio")->subscribe(receptionStartedSignal,this);
@@ -247,13 +250,17 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
             for (int ticks = 0; ticks < 80 && associations < 3; ++ticks) wait(SimTime(10,SIMTIME_MS));
             ASSERT(associations == 3);
             Ieee802154MacGtsRequest request{{2,Ieee802154GtsDirection::DEVICE_TRANSMIT,true}};
-            ASSERT(management->submitGts(++nextId,request) == Admission::ACCEPTED);
+            reuseId = ++nextId;
+            auto admission = management->submitGts(reuseId,request);
+            ASSERT(admission == Admission::ACCEPTED);
             for (int ticks = 0; ticks < 65 && !reuseDenied; ++ticks) wait(SimTime(10,SIMTIME_MS));
             ASSERT(reuseDenied && grants == 3);
             wait(SimTime(650,SIMTIME_MS));
-            ASSERT(management->submitGts(++nextId,request) == Admission::ACCEPTED);
-            for (int ticks = 0; ticks < 65 && grants < 4; ++ticks) wait(SimTime(10,SIMTIME_MS));
-            ASSERT(grants == 4);
+            retryId = ++nextId;
+            admission = management->submitGts(retryId,request);
+            ASSERT(admission == Admission::ACCEPTED);
+            for (int ticks = 0; ticks < 65 && !reuseGranted; ++ticks) wait(SimTime(10,SIMTIME_MS));
+            ASSERT(reuseGranted && grants == 4);
             emit(registerSignal("verificationComplete"),1L); return;
         }
         if (scenario == 7) {
@@ -284,6 +291,12 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
         }
         if (signal == transmissionStartedSignal) {
             auto transmission = check_and_cast<const physicallayer::ITransmission *>(object);
+            if (scenario == 10 && source == getModuleByPath("^.host[1].nic.radio")) {
+                auto frame = Ieee802154FrameCodec::decode(transmission->getPacket()->peekDataAsBytes()->getBytes());
+                ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK);
+                ASSERT(!oversizedId || frame->getFrameType() != 1);
+                return;
+            }
             auto name = std::string(transmission->getPacket()->getName());
             if (name == "IEEE802154-periodic-beacon") rootAnchor = transmission->getStartTime();
             if ((scenario == 0 || scenario == 10) && name == "IEEE802154-periodic-beacon") {
@@ -402,7 +415,37 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
     void handleSyncLossIndication(const Ieee802154MacSyncLossIndication&) override { ASSERT(false); }
     void handleRxEnableConfirm(uint64_t,const Ieee802154MacRxEnableConfirm&) override { ASSERT(false); }
     void handleRxEnableIndication(const Ieee802154MacRxEnableIndication&) override { ASSERT(false); }
-    void handleGtsConfirm(uint64_t id,const Ieee802154MacGtsConfirm& c) override { Enter_Method("handleGtsConfirm"); if (scenario == 11 && std::find(invalidIds.begin(),invalidIds.end(),id) != invalidIds.end()) { ASSERT(c.result == Ieee802154MacServiceResult(Status::INVALID_PARAMETER)); ++invalidConfirms; return; } if (scenario == 8 && c.characteristics.allocate && c.result == Ieee802154MacServiceResult(Status::DENIED)) { reuseDenied = true; return; } auto result = !c.characteristics.allocate && scenario == 6 ? Ieee802154MacServiceResult(Ieee802154MacServiceAbortReason::RESET) : Ieee802154MacServiceResult(!c.characteristics.allocate && scenario == 2 ? Status::NO_ACK : Status::SUCCESS); ASSERT(c.result == result); if (c.characteristics.allocate) ++grants; else { ++confirms; if (scenario == 5 || scenario == 6) terminalOrder.push_back(1); if (scenario == 5) ASSERT(root->submitReset(++nextId,{false}) == Admission::ACCEPTED); } }
+    void handleGtsConfirm(uint64_t id, const Ieee802154MacGtsConfirm& c) override {
+        Enter_Method("handleGtsConfirm");
+        if (scenario == 11 && std::find(invalidIds.begin(), invalidIds.end(), id) != invalidIds.end()) {
+            ASSERT(c.result == Ieee802154MacServiceResult(Status::INVALID_PARAMETER));
+            ++invalidConfirms;
+            return;
+        }
+        if (scenario == 8 && reuseId && id == reuseId) {
+            ASSERT(!reuseDenied && c.characteristics.allocate && c.result == Ieee802154MacServiceResult(Status::DENIED));
+            reuseDenied = true;
+            return;
+        }
+        auto result = !c.characteristics.allocate && scenario == 6 ? Ieee802154MacServiceResult(Ieee802154MacServiceAbortReason::RESET) :
+                Ieee802154MacServiceResult(!c.characteristics.allocate && scenario == 2 ? Status::NO_ACK : Status::SUCCESS);
+        ASSERT(c.result == result);
+        if (c.characteristics.allocate) {
+            if (scenario == 8 && reuseId) {
+                ASSERT(retryId && id == retryId && !reuseGranted);
+                reuseGranted = true;
+            }
+            ++grants;
+        }
+        else {
+            ++confirms;
+            if (scenario == 5 || scenario == 6) terminalOrder.push_back(1);
+            if (scenario == 5) {
+                auto admission = root->submitReset(++nextId, {false});
+                ASSERT(admission == Admission::ACCEPTED);
+            }
+        }
+    }
     void handleGtsIndication(const Ieee802154MacGtsIndication& i) override { auto caller = getSimulation()->getContextModule(); Enter_Method("handleGtsIndication");
         if (i.characteristics.allocate && (scenario == 0 || scenario == 10)) {
             ASSERT(caller == getModuleByPath(par("rootModule")) && i.characteristics.length == 2);

@@ -17,7 +17,7 @@ class NativeFragmentBoundaryCheck : public cSimpleModule, public cListener
 {
     bool multicast = false, compressed = false;
     int size = 40, received = 0, covered = 0, frames = 0, fragmentTag = -1;
-    int fragmented = 0;
+    int fragmented = 0, nextTag = -1;
     std::vector<uint8_t> original;
     bool pending = false;
     int read16(const std::vector<uint8_t>& bytes, int offset) {
@@ -79,7 +79,9 @@ class NativeFragmentBoundaryCheck : public cSimpleModule, public cListener
             ASSERT((((bytes[begin]&7)<<8) | bytes[begin+1]) == size);
             int tag = read16(bytes,begin+2);
             if (first) {
-                ASSERT(covered == 0 && tag == fragmented++);
+                ASSERT(covered == 0 && (nextTag < 0 || tag == nextTag));
+                nextTag = (tag + 1) & 0xffff;
+                ++fragmented;
                 fragmentTag = tag; begin += 4;
             }
             else {

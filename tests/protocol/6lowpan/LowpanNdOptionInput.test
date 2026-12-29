@@ -108,7 +108,9 @@ class OptionInput : public cSimpleModule, public cListener
                 0x20,1,0x0d,0xb8,0,uint8_t(prefix),0,0,0,0,0,0,0,0,0,0});
         }
         else {
-            ra.insert(ra.end(), {34,2,64,0x15,0,0,0,uint8_t(minutes),0x20,1,0x0d,0xb8,0,5,0,0});
+            // The two advertisements in case 3 must remain distinguishable even if processing is delayed.
+            uint8_t cid = scenario == 3 && !abro ? 6 : 5;
+            ra.insert(ra.end(), {34,2,64,uint8_t(0x10 | cid),0,0,0,uint8_t(minutes),0x20,1,0x0d,0xb8,0,cid,0,0});
             if (abro)
                 ra.insert(ra.end(), {35,3,0,1,0,0,0,2,0x20,1,0x0d,0xb8,0,0,0,0,0,0,0,0,0,0,0,10});
         }
@@ -151,6 +153,11 @@ class OptionInput : public cSimpleModule, public cListener
         if (result)
             ASSERT(*result == LowpanAddress("0011223344556602"));
         return result;
+    }
+
+    bool hasUnversionedContext() {
+        auto c = layer->getCompressionContext(6);
+        return c && c->validUntil > simTime();
     }
 
     bool validContext() {
@@ -250,11 +257,11 @@ class OptionInput : public cSimpleModule, public cListener
         if (scenario == 3) {
             if (step == 0) advertise(false, 2);
             if (step == 1) {
-                ASSERT(!validContext() && versions.empty());
+                ASSERT(!validContext() && !hasUnversionedContext() && versions.empty());
                 advertise(true, 2);
             }
             if (step == 2)
-                ASSERT(validContext());
+                ASSERT(validContext() && !hasUnversionedContext());
         }
         if (scenario == 4) {
             if (step == 0) solicit(false);
@@ -356,7 +363,7 @@ class OptionInput : public cSimpleModule, public cListener
             ASSERT(!data->hasAddress(onLinkAddress) && !data->hasAddress(wrongLengthAddress));
         }
         if (scenario == 3)
-            ASSERT(injected.size() == 2 && validContext());
+            ASSERT(injected.size() == 2 && validContext() && !hasUnversionedContext());
         if (scenario == 4)
             ASSERT(injected.size() == 2 && versions.size() >= 2 && versions.back() == versions.front() + 1);
         if (scenario == 5) {

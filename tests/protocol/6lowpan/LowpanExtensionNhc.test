@@ -66,8 +66,14 @@ class ExtensionNhcCheck : public cSimpleModule, public cListener
     void receiveSignal(cComponent *,simsignal_t signal,cObject *object,cObject *) override {
         if (signal==registerSignal("packetDropped")) {dropped++;return;}
         auto bytes=check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
+        ASSERT(bytes.size() > 23);
         if ((bytes[21]&0xf8)==0xc0) {
-            ASSERT(bytes[21]==0xc1 && (bytes[22]==52 || bytes[22]==44) && bytes[25]==0x7a && bytes[26]==0x33 && bytes[27]==43);
+            ASSERT(bytes.size() >= 30 && bytes[21]==0xc1 && bytes[22] == (fallbackFirst == 0 ? 52 : 44));
+            // RFC 6282 §3.1.1. Inline Next Header follows CID and the TF fields.
+            ASSERT((bytes[25] & 0xe4) == 0x60);
+            const size_t tfBytes[] = {4, 3, 1, 0};
+            size_t nh = 27 + (bytes[26] >> 7) + tfBytes[(bytes[25] >> 3) & 3];
+            ASSERT(nh < bytes.size() - 2 && bytes[nh] == 43);
             fallbackFirst++;return;
         }
         if ((bytes[21]&0xf8)==0xe0) {fallbackTail++;return;}
