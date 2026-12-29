@@ -52,6 +52,9 @@ video{display:block;width:100%;max-height:68vh;background:#10292e;margin-top:16p
 .deadline button{font-size:14px;padding:4px 10px}
 @media(max-width:740px){.study-tools{gap:5px}.study-tools button{padding:5px 8px}.deadline label{width:100%}.watch{grid-template-columns:1fr}.art{display:none}.values{gap:4px 10px}.hero h1{letter-spacing:-.7px}}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
+.campaign{border-left:4px solid #17847a}
+.campaign a{color:#075e56;font-weight:600;text-underline-offset:3px}
+.campaign .downloads{display:flex;gap:8px 20px;flex-wrap:wrap}
 </style>
 <main>
 <header><b>MIoT / Field studies</b><span>47 simulations · Release</span></header>
@@ -88,6 +91,22 @@ const clips=[
  ["factory","The adaptive schedule","Adaptive","Follow the source and sink as the first readings enter the network. The deadline comparison uses the full trace across 18 simulated seconds."],
  ["building","From publisher to broker","General","Follow the MQTT messages on the wired network. The subscriber count above covers all 100 publications in the workload."]
 ];
+const campaigns=[
+ ["home","With a 60 s lease and the first reply suppressed, the controller retries once. The light detects the duplicate and toggles only once. Compare shorter leases and the same loss with retries disabled."],
+ ["agriculture","For the compressed reading, airtime falls from 1,318.912 ms at DR0 to 51.456 ms at DR5. Compare the three encodings at each data rate."],
+ ["city","Six distances from each receiver expose the limits of these particular radio configurations. Each cell offers one report. A successful delivery at one distance cannot establish a coverage radius."],
+ ["industry","At a 100 ms offer interval under multicast load, the adaptive schedule meets 75% of the 250 ms deadlines. Hopping meets 2.5%. Both percentages repeat across ten seeds. Compare all four load and interval combinations."],
+ ["building","For 20 reads, caching reduces the origin count to one at a 1 s interval, five at 20 s and all 20 at 75 s. The polling interval determines how often the cached answer is still fresh."]
+];
+function research(i){
+ const [study,summary]=campaigns[i];
+ const links=[[study+".csv","Run data"]];
+ if(study==="industry")links.push(["industry-packets.csv","Packet times"],["industry-uncertainty.csv","Seed comparisons"]);
+
+ return `<article class="campaign"><small>RESEARCH CAMPAIGN · SEPARATE RUNS</small>
+ <h2>What changes across configurations?</h2><p>${summary}</p>
+ <div class="downloads">${links.map(([file,label])=>`<a download href="campaign/data/${file}">${label}</a>`).join("")}<a href="campaign/data/inputs.json" target="_blank" rel="noopener">View all inputs</a></div></article>`;
+}
 function deadlines(){
  const runs=results.filter(r=>r.directory==="sixtisch");
  const choices=["All seeds",...new Set(runs.map(r=>r.seed))];
@@ -146,6 +165,7 @@ function show(i){
  }
  const [file,heading,config,caption]=clips[i];
  panel.insertAdjacentHTML("beforeend",`<article class="watch"><div><h2>${heading}</h2><p>${caption}</p><small>Qtenv · ${config} · Run 0</small></div><video controls muted playsinline preload="metadata" aria-label="${heading}" src="clips/${file}.mp4"></video></article>`);
+ panel.insertAdjacentHTML("beforeend",research(i));
  if(name==="Industry")panel.querySelector(".hero").after(deadlines());
 }
 studies.forEach(([name],i)=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>location.hash=clips[i][0];nav.append(b)});

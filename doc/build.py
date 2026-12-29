@@ -85,7 +85,7 @@ def stage_manual(source):
         text = text.replace("](showcases/field/)", f"]({REPO}/tree/main/showcases/field/)")
         text = text.replace("](showcases/applications)", "](showcases/applications/index.rst)")
         text = re.sub(rf"\]\({re.escape(SITE)}([\w/-]+)\.html\)", r"](\1.rst)", text)
-        text = re.sub(r"\]\(((?:examples/|tests/|src/|doc/|LICENSE.md|COPYING)[^)]*)\)", repository_link, text)
+        text = re.sub(r"\]\(((?:examples/|tests/|src/|doc/|showcases/field/campaign/|LICENSE.md|COPYING)[^)]*)\)", repository_link, text)
         (source / name).write_text(text)
 
 
@@ -165,7 +165,7 @@ def build_manual(work, source, api):
     # Inline lab diagrams can load shared icons directly from the HTML page.
     shutil.copytree(DOC / "src/icons", result / "_static/icons", dirs_exist_ok=True)
     studies = result / "_static/field"
-    for asset in ("index.html", "results.js", "clips"):
+    for asset in ("index.html", "results.js", "clips", "campaign/data"):
         path = source / "showcases/field" / asset
         studies.mkdir(exist_ok=True)
         if path.is_dir():
@@ -177,9 +177,16 @@ def build_manual(work, source, api):
     page = studies / "index.html"
     page.write_text(page.read_text().replace("../../images/miot/", ""))
     field = Path("showcases/lorawan/replay")
-    shutil.copytree(source / field, result / field, dirs_exist_ok=True)
-    field_page = result / field / "index.html"
-    field_page.write_text(field_page.read_text().replace('data-guide="rst"', 'data-guide="html"'))
+    assets = result / "_static/lorawan"
+    shutil.copytree(source / field, assets, dirs_exist_ok=True, ignore=shutil.ignore_patterns("index.html"))
+    prefix = "../../../_static/lorawan/"
+    html = (source / field / "index.html").read_text().replace('data-guide="rst"', 'data-guide="html"')
+    for asset in ("field.css", "traces.js", "field.js"):
+        html = html.replace(f'"{asset}"', f'"{prefix}{asset}"')
+    (result / field).mkdir(parents=True, exist_ok=True)
+    (result / field / "index.html").write_text(html)
+    script = assets / "field.js"
+    script.write_text(script.read_text().replace('"packets/', f'"{prefix}packets/'))
     replay = Path("showcases/applications/replay")
     if (result / replay).exists():
         shutil.rmtree(result / replay)
