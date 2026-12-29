@@ -217,6 +217,9 @@ simple AdmissionPeer extends TcpTestApp {
 [General]
 network = miot.tests.mqtt.MqttTestNetwork
 seed-set = 0
+# The verdict goes to stdout independently of Cmdenv event logging.
+**.cmdenv-log-level = warn
+cmdenv-event-banners = false
 sim-time-limit = 150s
 *.broker.numApps = 1
 *.broker.app[0].typename = "MqttBroker"
