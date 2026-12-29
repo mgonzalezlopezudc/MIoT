@@ -313,16 +313,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **755**. Files matching the [initial batch audit](quality/baseline.sha256) · **188**.
+Files with a [per-file review](quality/reviews.csv) · **756**. Files matching the [initial batch audit](quality/baseline.sha256) · **188**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 283 | 626 |
-| Regression | 573 | 796 |
+| Regression | 574 | 799 |
 | Mixed | 87 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **943** | **1422** |
+| **Total** | **944** | **1425** |
 
 ## Open claims
 
@@ -359,7 +359,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 18 | 0 | 18 | 0 | 0 | 0 |
+| [`tests`](#tests) | 19 | 0 | 19 | 0 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -553,6 +553,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-examples.py](check-examples.py) | Baseline | Regression | 0 | 2 | 0 | The selected example runs produce the expected application and link counts in the chosen build. |
 | [check-iot-extensions.py](check-iot-extensions.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | Ten seed-0 cases reproduce per-radio energy for Class A windows, BLE scanning and notifications, and TSCH schedules. |
 | [check-iot-profiles.py](check-iot-profiles.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In seed 0 Hopping and Adaptive both deliver 40 readings. One and 40 respectively meet the 250 ms deadline under the illustrative two-radio profile. |
+| [check-matter.py](check-matter.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Light records four ordered OnOff reports and completes seven interactions for each radio representation. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
 | [check-schc-downlinks.py](check-schc-downlinks.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | At seed zero LiveEcho delivers one verified 12-byte echo in RX1 and LiveEchoRx2 delivers one in RX2 with a configured 1 s processing delay. The network server and device MAC each advance their downlink counter once. |
 | [check-schc-fragmented-downlinks.py](check-schc-fragmented-downlinks.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | LiveDownlink returns a 49-byte UDP echo in two RX1 fragments on port 21. LiveDownlinkReuse repeats the exchange twice in total. |
