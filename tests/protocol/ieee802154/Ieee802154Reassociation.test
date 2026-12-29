@@ -27,7 +27,7 @@ Define_ProtocolTestProgram()
                 auto fcs = Ieee802154FrameCodec::calculateFcs(bytes); bytes.push_back(fcs & 255); bytes.push_back(fcs >> 8);
                 packet->eraseAll(); packet->insertAtBack(makeShared<BytesChunk>(bytes));
             }).describe("late response outside association context; preserve physical length"));
-    if (scenario == 3)
+    if (scenario == 2 || scenario == 3)
         test.once(on("host[1].nic.mac").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
             auto frame = Ieee802154FrameCodec::decode(c.event.packet->peekDataAsBytes()->getBytes());
             return !c.event.packet->hasBitError() && frame->getDecodeStatus() == Ieee802154FrameCodec::OK &&

@@ -25,8 +25,8 @@ FAULTS = [
      "{ if (position != 2) received.push_back(bytes); }", "received == inputs"),
     ("unacknowledged cell allocation", SIX, "receiver.sent(true);\nCHECK_6P(negotiated(schedule) == 1);",
      "receiver.sent(false);\nCHECK_6P(negotiated(schedule) == 1);", "negotiated(schedule) == 1"),
-    ("missing relocation commit", SIX, "receiver.sent(true);\nCHECK_6P(!schedule.select(258",
-     "/* still waiting for completion */\nCHECK_6P(!schedule.select(258", "!schedule.select(258"),
+    ("missing relocation commit", SIX, "receiver.sent(true);\nCHECK_6P(!schedule.select(slot",
+     "/* still waiting for completion */\nCHECK_6P(!schedule.select(slot", "!schedule.select(slot"),
 ]
 
 

@@ -1,5 +1,18 @@
 # MIoT test status
 
+[Review 56](reports/black-box/56/README.md) revisits nine findings from
+[qualification 55](reports/black-box/55/README.md), including the five
+IDs also challenged in qualification 52. The [five revised native fixtures](reports/black-box/56/native.csv)
+passed in both builds. The [follow-up controls](reports/black-box/56/checks.csv)
+cover 44 Thread replays and 14 detected faults.
+
+[Qualification 55](reports/black-box/55/README.md) covers revision
+`997ad463`. All [805 native fixtures](reports/black-box/55/native.csv)
+passed in both builds. Of 1,422 claims, [77 drew challenges](reports/black-box/55/findings.csv).
+Among the 606 selected requirements, [558 have an unchallenged example](reports/black-box/55/coverage.csv),
+23 have only challenged examples and 25 lack a direct example.
+The two mutation jobs required the corrections in review 56.
+
 [Review 54](reports/black-box/54/README.md) revisits the remaining
 [43 findings](reports/black-box/54/resolution.csv) from qualification 52.
 All [41 targeted native fixtures](reports/black-box/54/native.csv) passed

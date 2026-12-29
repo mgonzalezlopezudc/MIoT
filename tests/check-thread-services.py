@@ -147,6 +147,15 @@ def check(directory, case, run):
         expect('old transaction', (peer, status), ('0401', 'abort=4'))
         expired, = one('child expiry', events(1, MLE, r'Expired child \S+ locator=1025'))
         expect('old and replacement polls', [p[1:] for p in polls()], [('0401', '0'), ('0401', '1')] * len(entries))
+        # Both occupants use 0401. Correlate each pair with its own local poll handles.
+        for index, node in enumerate([0, 2] if reuse else [0]):
+            issued = series(node, MLE, 'threadPoll')
+            callbacks = events(node, MLE, r'Thread poll (\d+) result=(-?\d+)')
+            expect('poll count', len(issued), 2)
+            expect('poll outcomes', [(int(handle), int(result)) for _, handle, result in callbacks],
+                   [(issued[0][1], 25), (issued[1][1], 0)])
+            for (sent, _), (arrival, *_), (callback, *_) in zip(issued, polls()[2 * index:2 * index + 2], callbacks):
+                expect('child poll exchange', sent < arrival < callback, True)
         poll = polls()[1][0]
         signal = one('downlink signal in flight', [t for t in times(0, 'wlan[0].radio', 'IEEE802154-DATA') if poll < t < abort])
         ack = one('late ACK signal', [t for t in times(1, 'wlan[0].radio', 'IEEE802154-ACK') if abort < t < abort + Decimal('.01')])

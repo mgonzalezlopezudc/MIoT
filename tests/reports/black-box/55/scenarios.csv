@@ -1,0 +1,511 @@
+mode,source,case,result
+release,tests/check-examples.py,mqtt/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,mqttsn/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,coap/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,dtls/omnetpp.ini Basic #0,PASS
+release,tests/check-examples.py,coapdtls/omnetpp.ini PskBasic #0,PASS
+release,tests/check-examples.py,lowpan/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,lowpan/route.ini General #0,PASS
+release,tests/check-examples.py,lowpan/telemetry.ini Gateway #0,PASS
+release,tests/check-examples.py,lowpan/telemetry.ini AssociatedGateway #1,PASS
+release,tests/check-examples.py,lowpan/secure.ini AssociatedGateway #1,PASS
+release,tests/check-examples.py,lowpan/omnetpp.ini Managed #1,PASS
+release,tests/check-examples.py,lowpan/omnetpp.ini Expired #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini General #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini Associated #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini Associated #1,PASS
+release,tests/check-examples.py,lowpan/secure.ini Legacy #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #1,PASS
+release,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #1,PASS
+release,tests/check-protocols.py,check_mqtt,PASS
+release,tests/check-protocols.py,check_tsch,PASS
+release,tests/check-protocols.py,check_sixtisch,PASS
+release,tests/check-protocols.py,check_rpl,PASS
+release,tests/check-protocols.py,check_lwm2m,PASS
+release,examples/ble/check.py,discovery,PASS
+release,examples/ble/check.py,connections,PASS
+release,examples/ble/check.py,attributes,PASS
+release,examples/ble/check.py,delivery,PASS
+release,examples/lorawan/verify.py,Blocking,PASS
+release,examples/lorawan/verify.py,Duplex,PASS
+release,examples/lorawan/verify.py,FirstWindow,PASS
+release,examples/lorawan/verify.py,SecondWindow,PASS
+release,examples/lorawan/verify.py,TooLate,PASS
+release,examples/lorawan/verify.py,AtFirst,PASS
+release,examples/lorawan/verify.py,PastFirst,PASS
+release,examples/lorawan/verify.py,AtSecond,PASS
+release,examples/lorawan/verify.py,PastSecond,PASS
+release,examples/lorawan/verify.py,Reordered,PASS
+release,examples/lorawan/verify.py,Refused,PASS
+release,examples/lorawan/verify.py,Busy,PASS
+release,examples/lorawan/verify.py,Straggler,PASS
+release,examples/lorawan/verify.py,NoBudget,PASS
+release,examples/lorawan/verify.py,TooLarge,PASS
+release,examples/lorawan/verify.py,PoolThree,PASS
+release,examples/lorawan/verify.py,PoolTwo,PASS
+release,examples/lorawan/verify.py,SameRate,PASS
+release,examples/lorawan/verify.py,CrossRate,PASS
+release,examples/lorawan/verify.py,BeforeLock,PASS
+release,examples/lorawan/verify.py,Independent,PASS
+release,examples/lorawan/verify.py,AfterLock,PASS
+release,examples/lorawan/verify.py,BadThenGood,PASS
+release,examples/lorawan/verify.py,ForeignThenGood,PASS
+release,examples/lorawan/verify.py,BothLocations,PASS
+release,examples/lorawan/verify.py,Options,PASS
+release,examples/lorawan/verify.py,PortZero,PASS
+release,examples/lorawan/verify.py,Queued,PASS
+release,examples/lorawan/verify.py,Backoff,PASS
+release,examples/lorawan/verify.py,JoinLost,PASS
+release,examples/lorawan/verify.py,Reuse,PASS
+release,examples/lorawan/verify.py,JoinBad,PASS
+release,examples/lorawan/verify.py,Confirmed,PASS
+release,examples/lorawan/verify.py,NoAck,PASS
+release,examples/lorawan/verify.py,Retry,PASS
+release,examples/lorawan/verify.py,Timeout,PASS
+release,examples/lorawan/verify.py,Unconfirmed,PASS
+release,examples/lorawan/verify.py,Restart,PASS
+release,examples/lorawan/verify.py,Identical,PASS
+release,examples/lorawan/verify.py,Exhaustion,PASS
+release,examples/lorawan/verify.py,DownAck,PASS
+release,examples/lorawan/verify.py,Fresh,PASS
+release,examples/lorawan/verify.py,Replay,PASS
+release,examples/lorawan/verify.py,Fixed,PASS
+release,examples/lorawan/verify.py,Adaptive,PASS
+release,examples/lorawan/verify.py,Join,PASS
+release,examples/lorawan/verify.py,JoinSecond,PASS
+release,examples/lorawan/verify.py,NonceLimit,PASS
+release,examples/lorawan/verify.py,Excess,PASS
+release,examples/lorawan/verify.py,OldSession,PASS
+release,examples/lorawan/verify.py,JoinRestart,PASS
+release,examples/lorawan/verify.py,Settings,PASS
+release,examples/lorawan/verify.py,Sticky,PASS
+release,examples/lorawan/verify.py,Negative,PASS
+release,examples/lorawan/verify.py,InvalidRate,PASS
+release,tests/validation/lorawan/check_uplinks.py,release confirmed,PASS
+release,tests/validation/lorawan/check_uplinks.py,release ordinary,PASS
+release,tests/validation/lorawan/check_uplinks.py,release adr,PASS
+release,showcases/lorawan/verify.py,"water meters, refrigerator and bin survey",PASS
+release,examples/dtls/verify.py,Basic native,PASS
+release,examples/dtls/verify.py,Certificate native,PASS
+release,examples/dtls/verify.py,Fragmentation native,PASS
+release,examples/dtls/verify.py,LossyHandshake native,PASS
+release,examples/dtls/verify.py,ProcessingCost native,PASS
+release,examples/dtls/verify.py,Ipv6 native,PASS
+release,examples/dtls/verify.py,Reconnect native,PASS
+release,examples/dtls/verify.py,EarlyData native,PASS
+release,examples/dtls/verify.py,Migration native,PASS
+release,examples/dtls/verify.py,DeferredAuthentication native,PASS
+release,examples/dtls/verify.py,AlgorithmCost native,PASS
+release,examples/dtls/verify.py,PathMtu native,PASS
+release,examples/dtls/verify.py,Legacy native,PASS
+release,examples/dtls/verify.py,MixedVersions native,PASS
+release,examples/dtls/verify.py,LegacyReconnect native,PASS
+release,examples/dtls/verify.py,LegacyMigration native,PASS
+release,examples/dtls/verify.py,Basic serialized,PASS
+release,examples/dtls/verify.py,Certificate serialized,PASS
+release,examples/dtls/verify.py,Fragmentation serialized,PASS
+release,examples/dtls/verify.py,LossyHandshake serialized,PASS
+release,examples/dtls/verify.py,ProcessingCost serialized,PASS
+release,examples/dtls/verify.py,Ipv6 serialized,PASS
+release,examples/dtls/verify.py,Reconnect serialized,PASS
+release,examples/dtls/verify.py,EarlyData serialized,PASS
+release,examples/dtls/verify.py,Migration serialized,PASS
+release,examples/dtls/verify.py,DeferredAuthentication serialized,PASS
+release,examples/dtls/verify.py,AlgorithmCost serialized,PASS
+release,examples/dtls/verify.py,PathMtu serialized,PASS
+release,examples/dtls/verify.py,Legacy serialized,PASS
+release,examples/dtls/verify.py,MixedVersions serialized,PASS
+release,examples/dtls/verify.py,LegacyReconnect serialized,PASS
+release,examples/dtls/verify.py,LegacyMigration serialized,PASS
+release,tests/check-energy-lifecycle.py,E4 lifecycle and controls passed,PASS
+release,tests/check-schc-uplink.py,LiveFragment,PASS
+release,tests/check-schc-uplink.py,LiveFragmentFast,PASS
+release,tests/check-schc-uplink.py,LiveFragmentRepair,PASS
+release,tests/check-schc-uplink.py,LiveFragmentLostAck,PASS
+release,tests/check-schc-uplink.py,LiveFragmentTimerInsideWindow,PASS
+release,tests/check-schc-uplink.py,LiveFragmentAbort,PASS
+release,tests/check-schc-uplink.py,LiveFragmentBadRcs,PASS
+release,tests/check-schc-uplink.py,LiveFragmentReuse,PASS
+release,tests/check-schc-uplink.py,LiveFragmentExpiry,PASS
+release,tests/check-schc-uplink.py,LiveFragmentWindow,PASS
+release,tests/check-schc-uplink.py,LiveFragmentWindowRepair,PASS
+release,tests/check-schc-uplink.py,LiveFragmentWindowEnd,PASS
+release,tests/check-schc-uplink.py,LiveFragmentWindowEndRepair,PASS
+release,tests/check-schc-uplink.py,LiveFragmentAbortReuse,PASS
+release,tests/check-schc-uplink.py,LiveFragmentExpiryReuse,PASS
+release,tests/check-thread-recovery.py,Reparent,PASS
+release,tests/check-thread-recovery.py,Unbroken,PASS
+release,tests/check-thread-recovery.py,StaleMapping,PASS
+release,tests/check-thread-recovery.py,IdReuse,PASS
+release,tests/check-thread-sleepy.py,SleepyDelivery 0,PASS
+release,tests/check-thread-sleepy.py,SleepyExpiry 0,PASS
+release,tests/check-thread-sleepy.py,AlwaysListening 0,PASS
+release,tests/check-thread-sleepy.py,SleepyMultiple 0,PASS
+release,tests/check-thread-sleepy.py,SleepyPollAckLoss 0,PASS
+release,tests/check-thread-sleepy.py,SleepyDataAckLoss 0,PASS
+release,tests/check-thread-sleepy.py,SleepyRemoval 0,PASS
+release,tests/check-thread-sleepy.py,SleepyCapacity 0,PASS
+release,tests/check-thread-sleepy.py,SleepyPollExhaustion 0,PASS
+release,tests/check-thread-sleepy.py,SleepyReuse 0,PASS
+release,tests/check-thread-sleepy.py,SleepyConcurrent 0,PASS
+release,tests/check-thread-sleepy.py,SleepyConcurrentExpiry 0,PASS
+release,tests/check-thread-sleepy.py,SleepyDelivery 1,PASS
+release,tests/check-thread-sleepy.py,SleepyExpiry 1,PASS
+release,tests/check-thread-sleepy.py,AlwaysListening 1,PASS
+release,tests/check-thread-sleepy.py,SleepyMultiple 1,PASS
+release,tests/check-thread-sleepy.py,SleepyPollAckLoss 1,PASS
+release,tests/check-thread-sleepy.py,SleepyDataAckLoss 1,PASS
+release,tests/check-thread-sleepy.py,SleepyRemoval 1,PASS
+release,tests/check-thread-sleepy.py,SleepyCapacity 1,PASS
+release,tests/check-thread-sleepy.py,SleepyPollExhaustion 1,PASS
+release,tests/check-thread-sleepy.py,SleepyReuse 1,PASS
+release,tests/check-thread-sleepy.py,SleepyConcurrent 1,PASS
+release,tests/check-thread-sleepy.py,SleepyConcurrentExpiry 1,PASS
+release,tests/check-iot-profiles.py,All ten profile runs passed.,PASS
+release,tests/check-iot-extensions.py,energy,PASS
+release,tests/check-iot-extensions.py,schc,PASS
+release,tests/check-iot-extensions.py,thread,PASS
+release,tests/check-device-energy.py,device energy,PASS
+release,tests/check-schc-downlinks.py,LiveEcho,PASS
+release,tests/check-schc-downlinks.py,LiveEchoRx2,PASS
+release,tests/check-schc-downlinks.py,LiveEchoMiss,PASS
+release,tests/check-schc-downlinks.py,LiveEchoDeferred,PASS
+release,tests/check-schc-downlinks.py,LiveEchoTwoDevices,PASS
+release,tests/check-schc-downlinks.py,LiveEchoSessionReplacement,PASS
+release,tests/check-schc-downlinks.py,LiveEchoRx1Deadline,PASS
+release,tests/check-schc-downlinks.py,LiveEchoRx1Late,PASS
+release,tests/check-schc-downlinks.py,LiveEchoRx2Deadline,PASS
+release,tests/check-schc-downlinks.py,LiveEchoRx2Late,PASS
+release,tests/check-thread-routing.py,RouterLine,PASS
+release,tests/check-thread-routing.py,UnknownEndpoint,PASS
+release,tests/check-thread-routing.py,ExpiredLookup,PASS
+release,tests/check-thread-routing.py,AgedRoute,PASS
+release,tests/check-thread-routing.py,OlderFirst,PASS
+release,tests/check-thread-routing.py,FresherFirst,PASS
+release,tests/check-thread-routing.py,PayloadSweep,PASS
+release,tests/check-thread-routing.py,ExtendedMeshBudget,PASS
+release,tests/check-thread-routing.py,MissingFragment,PASS
+release,tests/check-thread-routing.py,ShortMeshBudget,PASS
+release,tests/check-thread-routing.py,ShortIpBudget,PASS
+release,tests/check-thread-routing.py,ShortQueryBudget,PASS
+release,tests/check-thread-services.py,SleepySimultaneousPolls 0,PASS
+release,tests/check-thread-services.py,SleepyRemovalInFlight 0,PASS
+release,tests/check-thread-services.py,SleepyReuseInFlight 0,PASS
+release,tests/check-thread-services.py,SleepyDelayedCallback 0,PASS
+release,tests/check-thread-services.py,SleepyReparent 0,PASS
+release,tests/check-thread-services.py,SleepyExpiryBefore 0,PASS
+release,tests/check-thread-services.py,SleepyExpiryBoundary 0,PASS
+release,tests/check-thread-services.py,SleepyExpiryAfter 0,PASS
+release,tests/check-thread-services.py,ThreadUdp 0,PASS
+release,tests/check-thread-services.py,ThreadUdpSleepy 0,PASS
+release,tests/check-thread-services.py,ThreadUdpUnknown 0,PASS
+release,tests/check-thread-services.py,SleepySimultaneousPolls 1,PASS
+release,tests/check-thread-services.py,SleepyRemovalInFlight 1,PASS
+release,tests/check-thread-services.py,SleepyReuseInFlight 1,PASS
+release,tests/check-thread-services.py,SleepyDelayedCallback 1,PASS
+release,tests/check-thread-services.py,SleepyReparent 1,PASS
+release,tests/check-thread-services.py,SleepyExpiryBefore 1,PASS
+release,tests/check-thread-services.py,SleepyExpiryBoundary 1,PASS
+release,tests/check-thread-services.py,SleepyExpiryAfter 1,PASS
+release,tests/check-thread-services.py,ThreadUdp 1,PASS
+release,tests/check-thread-services.py,ThreadUdpSleepy 1,PASS
+release,tests/check-thread-services.py,ThreadUdpUnknown 1,PASS
+release,tests/check-energy-calibration.py,thread Reading,PASS
+release,tests/check-energy-calibration.py,thread Empty,PASS
+release,tests/check-energy-calibration.py,thread NoMeter,PASS
+release,tests/check-energy-calibration.py,thread Listening,PASS
+release,tests/check-energy-calibration.py,thread ListeningEmpty,PASS
+release,tests/check-energy-calibration.py,ble Reading,PASS
+release,tests/check-energy-calibration.py,ble Empty,PASS
+release,tests/check-energy-calibration.py,ble NoMeter,PASS
+release,tests/check-energy-calibration.py,sixtisch Reading,PASS
+release,tests/check-energy-calibration.py,sixtisch Empty,PASS
+release,tests/check-energy-calibration.py,sixtisch NoMeter,PASS
+release,tests/check-energy-calibration.py,lorawan Reading,PASS
+release,tests/check-energy-calibration.py,lorawan Empty,PASS
+release,tests/check-energy-calibration.py,lorawan NoMeter,PASS
+release,tests/check-schc-fragmented-downlinks.py,LiveDownlink,PASS
+release,tests/check-schc-fragmented-downlinks.py,LiveDownlinkRetry,PASS
+release,tests/check-schc-fragmented-downlinks.py,LiveDownlinkAbort,PASS
+release,tests/check-schc-fragmented-downlinks.py,LiveDownlinkBadRcs,PASS
+release,tests/check-schc-fragmented-downlinks.py,LiveDownlinkLostFinal,PASS
+release,tests/check-schc-fragmented-downlinks.py,LiveDownlinkReuse,PASS
+debug,tests/check-examples.py,mqtt/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,mqttsn/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,coap/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,dtls/omnetpp.ini Basic #0,PASS
+debug,tests/check-examples.py,coapdtls/omnetpp.ini PskBasic #0,PASS
+debug,tests/check-examples.py,lowpan/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,lowpan/route.ini General #0,PASS
+debug,tests/check-examples.py,lowpan/telemetry.ini Gateway #0,PASS
+debug,tests/check-examples.py,lowpan/telemetry.ini AssociatedGateway #1,PASS
+debug,tests/check-examples.py,lowpan/secure.ini AssociatedGateway #1,PASS
+debug,tests/check-examples.py,lowpan/omnetpp.ini Managed #1,PASS
+debug,tests/check-examples.py,lowpan/omnetpp.ini Expired #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini General #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini Associated #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini Associated #1,PASS
+debug,tests/check-examples.py,lowpan/secure.ini Legacy #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #1,PASS
+debug,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #1,PASS
+debug,tests/check-protocols.py,check_mqtt,PASS
+debug,tests/check-protocols.py,check_tsch,PASS
+debug,tests/check-protocols.py,check_sixtisch,PASS
+debug,tests/check-protocols.py,check_rpl,PASS
+debug,tests/check-protocols.py,check_lwm2m,PASS
+debug,examples/ble/check.py,discovery,PASS
+debug,examples/ble/check.py,connections,PASS
+debug,examples/ble/check.py,attributes,PASS
+debug,examples/ble/check.py,delivery,PASS
+debug,examples/lorawan/verify.py,Blocking,PASS
+debug,examples/lorawan/verify.py,Duplex,PASS
+debug,examples/lorawan/verify.py,FirstWindow,PASS
+debug,examples/lorawan/verify.py,SecondWindow,PASS
+debug,examples/lorawan/verify.py,TooLate,PASS
+debug,examples/lorawan/verify.py,AtFirst,PASS
+debug,examples/lorawan/verify.py,PastFirst,PASS
+debug,examples/lorawan/verify.py,AtSecond,PASS
+debug,examples/lorawan/verify.py,PastSecond,PASS
+debug,examples/lorawan/verify.py,Reordered,PASS
+debug,examples/lorawan/verify.py,Refused,PASS
+debug,examples/lorawan/verify.py,Busy,PASS
+debug,examples/lorawan/verify.py,Straggler,PASS
+debug,examples/lorawan/verify.py,NoBudget,PASS
+debug,examples/lorawan/verify.py,TooLarge,PASS
+debug,examples/lorawan/verify.py,PoolThree,PASS
+debug,examples/lorawan/verify.py,PoolTwo,PASS
+debug,examples/lorawan/verify.py,SameRate,PASS
+debug,examples/lorawan/verify.py,CrossRate,PASS
+debug,examples/lorawan/verify.py,Independent,PASS
+debug,examples/lorawan/verify.py,AfterLock,PASS
+debug,examples/lorawan/verify.py,BeforeLock,PASS
+debug,examples/lorawan/verify.py,ForeignThenGood,PASS
+debug,examples/lorawan/verify.py,BadThenGood,PASS
+debug,examples/lorawan/verify.py,BothLocations,PASS
+debug,examples/lorawan/verify.py,Options,PASS
+debug,examples/lorawan/verify.py,PortZero,PASS
+debug,examples/lorawan/verify.py,Backoff,PASS
+debug,examples/lorawan/verify.py,Queued,PASS
+debug,examples/lorawan/verify.py,Reuse,PASS
+debug,examples/lorawan/verify.py,JoinLost,PASS
+debug,examples/lorawan/verify.py,JoinBad,PASS
+debug,examples/lorawan/verify.py,Confirmed,PASS
+debug,examples/lorawan/verify.py,Retry,PASS
+debug,examples/lorawan/verify.py,NoAck,PASS
+debug,examples/lorawan/verify.py,Unconfirmed,PASS
+debug,examples/lorawan/verify.py,Timeout,PASS
+debug,examples/lorawan/verify.py,Restart,PASS
+debug,examples/lorawan/verify.py,Identical,PASS
+debug,examples/lorawan/verify.py,Exhaustion,PASS
+debug,examples/lorawan/verify.py,DownAck,PASS
+debug,examples/lorawan/verify.py,Replay,PASS
+debug,examples/lorawan/verify.py,Fresh,PASS
+debug,examples/lorawan/verify.py,Adaptive,PASS
+debug,examples/lorawan/verify.py,Fixed,PASS
+debug,examples/lorawan/verify.py,Join,PASS
+debug,examples/lorawan/verify.py,JoinSecond,PASS
+debug,examples/lorawan/verify.py,NonceLimit,PASS
+debug,examples/lorawan/verify.py,Excess,PASS
+debug,examples/lorawan/verify.py,OldSession,PASS
+debug,examples/lorawan/verify.py,JoinRestart,PASS
+debug,examples/lorawan/verify.py,Sticky,PASS
+debug,examples/lorawan/verify.py,Negative,PASS
+debug,examples/lorawan/verify.py,Settings,PASS
+debug,examples/lorawan/verify.py,InvalidRate,PASS
+debug,tests/validation/lorawan/check_uplinks.py,debug confirmed,PASS
+debug,tests/validation/lorawan/check_uplinks.py,debug ordinary,PASS
+debug,tests/validation/lorawan/check_uplinks.py,debug adr,PASS
+debug,showcases/lorawan/verify.py,"water meters, refrigerator and bin survey",PASS
+debug,examples/dtls/verify.py,Basic native,PASS
+debug,examples/dtls/verify.py,Certificate native,PASS
+debug,examples/dtls/verify.py,Fragmentation native,PASS
+debug,examples/dtls/verify.py,LossyHandshake native,PASS
+debug,examples/dtls/verify.py,ProcessingCost native,PASS
+debug,examples/dtls/verify.py,Ipv6 native,PASS
+debug,examples/dtls/verify.py,Reconnect native,PASS
+debug,examples/dtls/verify.py,EarlyData native,PASS
+debug,examples/dtls/verify.py,Migration native,PASS
+debug,examples/dtls/verify.py,DeferredAuthentication native,PASS
+debug,examples/dtls/verify.py,AlgorithmCost native,PASS
+debug,examples/dtls/verify.py,PathMtu native,PASS
+debug,examples/dtls/verify.py,Legacy native,PASS
+debug,examples/dtls/verify.py,MixedVersions native,PASS
+debug,examples/dtls/verify.py,LegacyReconnect native,PASS
+debug,examples/dtls/verify.py,LegacyMigration native,PASS
+debug,examples/dtls/verify.py,Basic serialized,PASS
+debug,examples/dtls/verify.py,Certificate serialized,PASS
+debug,examples/dtls/verify.py,Fragmentation serialized,PASS
+debug,examples/dtls/verify.py,LossyHandshake serialized,PASS
+debug,examples/dtls/verify.py,ProcessingCost serialized,PASS
+debug,examples/dtls/verify.py,Ipv6 serialized,PASS
+debug,examples/dtls/verify.py,Reconnect serialized,PASS
+debug,examples/dtls/verify.py,EarlyData serialized,PASS
+debug,examples/dtls/verify.py,Migration serialized,PASS
+debug,examples/dtls/verify.py,DeferredAuthentication serialized,PASS
+debug,examples/dtls/verify.py,AlgorithmCost serialized,PASS
+debug,examples/dtls/verify.py,PathMtu serialized,PASS
+debug,examples/dtls/verify.py,Legacy serialized,PASS
+debug,examples/dtls/verify.py,MixedVersions serialized,PASS
+debug,examples/dtls/verify.py,LegacyReconnect serialized,PASS
+debug,examples/dtls/verify.py,LegacyMigration serialized,PASS
+debug,tests/check-energy-lifecycle.py,E4 lifecycle and controls passed,PASS
+debug,tests/check-schc-uplink.py,LiveFragment,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentFast,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentRepair,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentLostAck,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentTimerInsideWindow,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentAbort,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentBadRcs,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentReuse,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentExpiry,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentWindow,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentWindowRepair,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentWindowEnd,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentWindowEndRepair,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentAbortReuse,PASS
+debug,tests/check-schc-uplink.py,LiveFragmentExpiryReuse,PASS
+debug,tests/check-thread-recovery.py,Reparent,PASS
+debug,tests/check-thread-recovery.py,Unbroken,PASS
+debug,tests/check-thread-recovery.py,StaleMapping,PASS
+debug,tests/check-thread-recovery.py,IdReuse,PASS
+debug,tests/check-thread-sleepy.py,SleepyDelivery 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyExpiry 0,PASS
+debug,tests/check-thread-sleepy.py,AlwaysListening 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyMultiple 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyPollAckLoss 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyDataAckLoss 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyRemoval 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyCapacity 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyPollExhaustion 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyReuse 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyConcurrent 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyConcurrentExpiry 0,PASS
+debug,tests/check-thread-sleepy.py,SleepyDelivery 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyExpiry 1,PASS
+debug,tests/check-thread-sleepy.py,AlwaysListening 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyMultiple 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyPollAckLoss 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyDataAckLoss 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyRemoval 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyCapacity 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyPollExhaustion 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyReuse 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyConcurrent 1,PASS
+debug,tests/check-thread-sleepy.py,SleepyConcurrentExpiry 1,PASS
+debug,tests/check-iot-profiles.py,All ten profile runs passed.,PASS
+debug,tests/check-iot-extensions.py,energy,PASS
+debug,tests/check-iot-extensions.py,schc,PASS
+debug,tests/check-iot-extensions.py,thread,PASS
+debug,tests/check-device-energy.py,device energy,PASS
+debug,tests/check-schc-downlinks.py,LiveEcho,PASS
+debug,tests/check-schc-downlinks.py,LiveEchoRx2,PASS
+debug,tests/check-schc-downlinks.py,LiveEchoMiss,PASS
+debug,tests/check-schc-downlinks.py,LiveEchoDeferred,PASS
+debug,tests/check-schc-downlinks.py,LiveEchoTwoDevices,PASS
+debug,tests/check-schc-downlinks.py,LiveEchoSessionReplacement,PASS
+debug,tests/check-schc-downlinks.py,LiveEchoRx1Deadline,PASS
+debug,tests/check-schc-downlinks.py,LiveEchoRx1Late,PASS
+debug,tests/check-schc-downlinks.py,LiveEchoRx2Deadline,PASS
+debug,tests/check-schc-downlinks.py,LiveEchoRx2Late,PASS
+debug,tests/check-thread-routing.py,RouterLine,PASS
+debug,tests/check-thread-routing.py,UnknownEndpoint,PASS
+debug,tests/check-thread-routing.py,ExpiredLookup,PASS
+debug,tests/check-thread-routing.py,AgedRoute,PASS
+debug,tests/check-thread-routing.py,OlderFirst,PASS
+debug,tests/check-thread-routing.py,FresherFirst,PASS
+debug,tests/check-thread-routing.py,PayloadSweep,PASS
+debug,tests/check-thread-routing.py,ExtendedMeshBudget,PASS
+debug,tests/check-thread-routing.py,MissingFragment,PASS
+debug,tests/check-thread-routing.py,ShortMeshBudget,PASS
+debug,tests/check-thread-routing.py,ShortIpBudget,PASS
+debug,tests/check-thread-routing.py,ShortQueryBudget,PASS
+debug,tests/check-thread-services.py,SleepySimultaneousPolls 0,PASS
+debug,tests/check-thread-services.py,SleepyRemovalInFlight 0,PASS
+debug,tests/check-thread-services.py,SleepyReuseInFlight 0,PASS
+debug,tests/check-thread-services.py,SleepyDelayedCallback 0,PASS
+debug,tests/check-thread-services.py,SleepyReparent 0,PASS
+debug,tests/check-thread-services.py,SleepyExpiryBefore 0,PASS
+debug,tests/check-thread-services.py,SleepyExpiryBoundary 0,PASS
+debug,tests/check-thread-services.py,SleepyExpiryAfter 0,PASS
+debug,tests/check-thread-services.py,ThreadUdp 0,PASS
+debug,tests/check-thread-services.py,ThreadUdpSleepy 0,PASS
+debug,tests/check-thread-services.py,ThreadUdpUnknown 0,PASS
+debug,tests/check-thread-services.py,SleepySimultaneousPolls 1,PASS
+debug,tests/check-thread-services.py,SleepyRemovalInFlight 1,PASS
+debug,tests/check-thread-services.py,SleepyReuseInFlight 1,PASS
+debug,tests/check-thread-services.py,SleepyDelayedCallback 1,PASS
+debug,tests/check-thread-services.py,SleepyReparent 1,PASS
+debug,tests/check-thread-services.py,SleepyExpiryBefore 1,PASS
+debug,tests/check-thread-services.py,SleepyExpiryBoundary 1,PASS
+debug,tests/check-thread-services.py,SleepyExpiryAfter 1,PASS
+debug,tests/check-thread-services.py,ThreadUdp 1,PASS
+debug,tests/check-thread-services.py,ThreadUdpSleepy 1,PASS
+debug,tests/check-thread-services.py,ThreadUdpUnknown 1,PASS
+debug,tests/check-energy-calibration.py,thread Reading,PASS
+debug,tests/check-energy-calibration.py,thread Empty,PASS
+debug,tests/check-energy-calibration.py,thread NoMeter,PASS
+debug,tests/check-energy-calibration.py,thread Listening,PASS
+debug,tests/check-energy-calibration.py,thread ListeningEmpty,PASS
+debug,tests/check-energy-calibration.py,ble Reading,PASS
+debug,tests/check-energy-calibration.py,ble Empty,PASS
+debug,tests/check-energy-calibration.py,ble NoMeter,PASS
+debug,tests/check-energy-calibration.py,sixtisch Reading,PASS
+debug,tests/check-energy-calibration.py,sixtisch Empty,PASS
+debug,tests/check-energy-calibration.py,sixtisch NoMeter,PASS
+debug,tests/check-energy-calibration.py,lorawan Reading,PASS
+debug,tests/check-energy-calibration.py,lorawan Empty,PASS
+debug,tests/check-energy-calibration.py,lorawan NoMeter,PASS
+debug,tests/check-schc-fragmented-downlinks.py,LiveDownlink,PASS
+debug,tests/check-schc-fragmented-downlinks.py,LiveDownlinkRetry,PASS
+debug,tests/check-schc-fragmented-downlinks.py,LiveDownlinkAbort,PASS
+debug,tests/check-schc-fragmented-downlinks.py,LiveDownlinkBadRcs,PASS
+debug,tests/check-schc-fragmented-downlinks.py,LiveDownlinkLostFinal,PASS
+debug,tests/check-schc-fragmented-downlinks.py,LiveDownlinkReuse,PASS
+release,showcases/applications/run.py,38 replay traces,PASS
+release,tests/runner/check_controls.py,application controls,PASS
+release,tests/runner/check_probe.py,assertion controls,PASS
+release,tests/runner/check_mutations.py,mutations controls,FAIL
+release,tests/runner/check_model_mutations.py,model controls,FAIL
+debug,tests/interop/exchange.py,"Mosquitto, Paho, aiocoap and OpenSSL with local broker binary",PASS
+debug,tests/validation/ieee802154/check_managed_example.py,Managed PAN scalar comparison for two runs,PASS
+release,tests/interop/exchange.py,"Mosquitto, Paho, aiocoap and OpenSSL with local broker binary",PASS
+release,tests/validation/ieee802154/check_managed_example.py,Managed PAN scalar comparison for two runs,PASS
+debug,showcases/coap,Delayed runs 1,PASS
+debug,showcases/coap,Immediate runs 1,PASS
+debug,showcases/dtls,WithId runs 1,PASS
+debug,showcases/dtls,WithoutId runs 1,PASS
+debug,showcases/lowpan,Compressed runs 1,PASS
+debug,showcases/lowpan,FullHeader runs 1,PASS
+debug,showcases/ieee802154,Poll runs 2,PASS
+debug,showcases/ieee802154,ReservedSlots runs 2,PASS
+debug,showcases/mqtt,KeepSession runs 1,PASS
+debug,showcases/mqtt,CleanSession runs 1,PASS
+debug,showcases/mqttsn,ErrorBurst runs 1,PASS
+debug,showcases/mqttsn,ClearLink runs 1,PASS
+release,showcases/coap,Delayed runs 1,PASS
+release,showcases/coap,Immediate runs 1,PASS
+release,showcases/dtls,WithId runs 1,PASS
+release,showcases/dtls,WithoutId runs 1,PASS
+release,showcases/lowpan,Compressed runs 1,PASS
+release,showcases/lowpan,FullHeader runs 1,PASS
+release,showcases/ieee802154,Poll runs 2,PASS
+release,showcases/ieee802154,ReservedSlots runs 2,PASS
+release,showcases/mqtt,KeepSession runs 1,PASS
+release,showcases/mqtt,CleanSession runs 1,PASS
+release,showcases/mqttsn,ErrorBurst runs 1,PASS
+release,showcases/mqttsn,ClearLink runs 1,PASS
+external,tests/interop,ble.txt,PASS
+external,tests/interop,coap.txt,PASS
+external,tests/interop,headers.txt,PASS
+external,tests/interop,lorawan.txt,PASS
+external,tests/interop,paho.txt,PASS
+external,tests/interop,rpl.txt,PASS
+external,tests/interop,mesh/rpl.pcap,PASS
+external,tests/interop,mesh/sixtisch.pcap,PASS
+external,tests/interop,mesh/tsch.pcap,PASS
+external,tests/serializer/tools,four byte-identical regenerated captures,PASS
+external,tests/validation/ieee802154/check_captures.py,two Scapy vector comparisons,PASS
