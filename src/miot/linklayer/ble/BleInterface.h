@@ -10,7 +10,8 @@ namespace inet::ble {
 // fragments. Neither the handle nor the event number is serialized.
 struct BleMessage : omnetpp::cMessage {
     enum Type { ADVERTISE, PASSIVE, ACTIVE, INITIATE, DISCONNECT, UPDATE, SEND,
-                COMPLETE, REPORT, CONNECTED, EVENT_END, RECEIVE, CLOSED };
+                COMPLETE, REPORT, CONNECTED, EVENT_END, RECEIVE, CLOSED,
+                NETWORK_SEND, NETWORK_RECEIVE, NETWORK_READY, NETWORK_CLOSED };
     Type type;
     int handle;
     Bytes bytes;

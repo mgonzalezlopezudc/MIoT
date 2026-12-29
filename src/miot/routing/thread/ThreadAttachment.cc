@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/routing/thread/ThreadDiscovery.h"
 
+#include <algorithm>
+
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
@@ -115,6 +117,7 @@ void ThreadDiscovery::expireChildren()
 
 bool ThreadDiscovery::registerChild(const Ipv6Address& source, const DiscoveryMessage& message)
 {
+    if (message.activeTimestamp > activeTimestamp) return false;
     auto offer = offers.find(source);
     if (offer == offers.end() || offer->second.until <= simTime() || offer->second.challenge != message.response ||
         mesh(message.endpoint) == endpoint || message.timeout < 3)
@@ -150,6 +153,15 @@ bool ThreadDiscovery::registerChild(const Ipv6Address& source, const DiscoveryMe
     check_and_cast<Ieee802154StandardMac *>(radioInterface->getSubmodule("mac"))->setThreadSleepyChild(address, !(message.mode & 0x08));
     expireChildren();
     DiscoveryMessage reply{DiscoveryMessage::CHILD_ID_RESPONSE, 0, 0, 0, locator};
+    if (message.activeTimestamp < activeTimestamp)
+        reply.networkName = networkName;
+    if (pendingTimestamp && pendingDeadline > simTime()) {
+        reply.pendingTimestamp = pendingTimestamp;
+        reply.pendingActiveTimestamp = pendingActiveTimestamp;
+        reply.pendingNetworkName = pendingNetworkName;
+        // Round up so encoding in milliseconds cannot activate earlier than the parent.
+        reply.pendingDelayMs = checked_int_cast<uint32_t>((pendingDeadline - simTime()).inUnit(SIMTIME_MS) + 1);
+    }
     reply.assigned = address;
     reply.endpoint = message.endpoint;
     if (routing)
@@ -205,9 +217,29 @@ bool ThreadDiscovery::handleAttachment(const Ipv6Address& source, const Discover
         if (phase != WAIT_ID || simTime() >= deadline)
             return false;
         if (discardIdResponse()) return true;
+        if (message.activeTimestamp < activeTimestamp ||
+                (message.activeTimestamp > activeTimestamp) != !message.networkName.empty())
+            return false;
         if (routing && !learnData(message, true))
             return false;
         cancelEvent(timer);
+        if (!message.networkName.empty()) {
+            activeTimestamp = message.activeTimestamp;
+            networkName = message.networkName;
+            ++datasetUpdates;
+            EV_INFO << "Installed active dataset network=" << std::string(networkName.begin(), networkName.end())
+                    << " seconds=" << (activeTimestamp >> 16) << endl;
+        }
+        if (message.pendingTimestamp > pendingTimestamp && message.pendingActiveTimestamp > activeTimestamp) {
+            pendingTimestamp = message.pendingTimestamp;
+            pendingActiveTimestamp = message.pendingActiveTimestamp;
+            pendingNetworkName = message.pendingNetworkName;
+            pendingDeadline = simTime() + SimTime(message.pendingDelayMs, SIMTIME_MS);
+            cancelEvent(pendingActivation);
+            scheduleAt(pendingDeadline, pendingActivation);
+            EV_INFO << "Installed pending dataset seconds=" << (pendingTimestamp >> 16)
+                    << " activation=" << pendingDeadline << endl;
+        }
         locator = message.assigned;
         phase = SET_ADDRESS;
         setAttempts = 0;
@@ -239,7 +271,7 @@ void ThreadDiscovery::submitAddress()
     // The confirmation may arrive before submitSet returns.
     ++setAttempts;
     auto result = restoreRxPending ? adapter->submitSet(this, {"macRxOnWhenIdle", true}) :
-            adapter->submitSet(this, {"macShortAddress", uint64_t(phase == SET_ADDRESS ? locator : 0xffff)});
+            adapter->submitSet(this, {"macShortAddress", uint64_t(phase == SET_ADDRESS || phase == PROMOTING ? locator : 0xffff)});
     if (result == Ieee802154MacServiceAdmission::BUSY && setAttempts < 20)
         scheduleAfter(SimTime(5, SIMTIME_MS), timer);
     else if (result != Ieee802154MacServiceAdmission::ACCEPTED)
@@ -269,11 +301,34 @@ void ThreadDiscovery::handleAdapterSetConfirm(Ieee802154MacServiceRequestId id, 
         }
         return;
     }
-    if (phase != SET_ADDRESS && phase != CLEAR_ADDRESS)
+    if (phase != SET_ADDRESS && phase != CLEAR_ADDRESS && phase != PROMOTING && phase != DEMOTING)
         return;
     auto status = std::get_if<Ieee802154MacStatus>(&confirm.result);
     if (confirm.attribute != "macShortAddress" || !status || *status != Ieee802154MacStatus::SUCCESS)
         throw cRuntimeError("Thread address SET failed");
+    if (phase == PROMOTING) {
+        radioInterface->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(rloc(locator), false, 0, 0);
+        parentRole = true;
+        phase = DETACHED;
+        if (!par("autoRouterRoles").boolValue())
+            socket.joinMulticastGroup(Ipv6Address::ALL_ROUTERS_2, radioInterface->getInterfaceId());
+        startRouting();
+        emit(registerSignal("threadRoleChanged"), 1L);
+        ++roleChanges;
+        EV_INFO << "Promoted Thread router locator=" << locator << endl;
+        if (!par("autoRouterRoles").boolValue() && par("demoteAt").doubleValue() >= 0)
+            scheduleAt(std::max(simTime(), SimTime(par("demoteAt").doubleValue())), roleChange);
+        return;
+    }
+    if (phase == DEMOTING) {
+        locator = 0;
+        phase = DETACHED;
+        attempts = 0;
+        ++roleChanges;
+        EV_INFO << "Demoted Thread router; restarting discovery" << endl;
+        scheduleAfter(SIMTIME_ZERO, timer);
+        return;
+    }
     if (phase == CLEAR_ADDRESS) {
         if (receiverSleeping) {
             restoreRxPending = true;

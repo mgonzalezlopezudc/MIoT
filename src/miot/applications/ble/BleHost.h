@@ -2,6 +2,8 @@
 #pragma once
 
 #include <optional>
+#include <map>
+#include <deque>
 #include "miot/linklayer/ble/BleInterface.h"
 
 namespace inet::ble {
@@ -23,6 +25,35 @@ class BleHost : public omnetpp::cSimpleModule
     int configuration = 0, nextSample = -1, confirm = -1, silent = -1;
     int service = 0, last = 0, characteristic = 0, descriptor = 0;
     Bytes value = {0}, partial;
+    bool creditProfile = false, ipv6Profile = false, networkProfile = false;
+    int ipv6Datagrams = 0, creditSdus = 0;
+    int enhancedOpened = 0, enhancedRefused = 0, reconfigured = 0, reconfigureFailed = 0;
+    int pendingEnhanced = 0, pendingReconfigure = 0;
+    bool enhanced = false;
+    bool awaitingAdmission = false, queueFull = false;
+    int admissionDeferrals = 0;
+    std::deque<std::pair<int, Bytes>> outgoingFragments;
+    void submitFragment(int llid, const Bytes& part);
+    void pumpFragments();
+    struct CreditChannel {
+        int localCid = 0, peerCid = 0, peerMps = 0, peerMtu = 0, receiveMps = 23;
+        int txCredits = 0, rxCredits = 0, expectedSdu = -1;
+        int requestId = 0;
+        bool open = false, disconnecting = false;
+        size_t txOffset = 0;
+        Bytes tx, rx;
+        std::deque<Bytes> queued;
+    };
+    std::map<int, CreditChannel> creditChannels;
+    void sendL2cap(int cid, const Bytes& pdu);
+    void enhancedSignal(const Bytes& pdu);
+    void disconnectCredit(CreditChannel& channel);
+    void creditSignal(const Bytes& pdu);
+    void creditData(int cid, const Bytes& pdu);
+    void creditPump(CreditChannel& channel);
+    void networkReady();
+    Bytes encodeIpv6Udp();
+    void receiveIpv6Udp(const Bytes& data);
     std::optional<Bytes> queuedIndication;
     void start();
     void connected();

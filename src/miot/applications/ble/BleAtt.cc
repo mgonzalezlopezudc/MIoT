@@ -12,16 +12,44 @@ void BleHost::sendAtt(const Bytes& pdu)
     if (pdu.empty() || pdu.size() > size_t(mtu))
         throw cRuntimeError("ATT PDU exceeds negotiated MTU");
     EV_INFO << "BLE att-tx handle=" << handle << " bytes=" << hex(pdu) << endl;
+    sendL2cap(4, pdu);
+}
+
+void BleHost::sendL2cap(int cid, const Bytes& pdu)
+{
     Bytes frame;
     append(frame, pdu.size(), 2);
-    append(frame, 4, 2);
+    append(frame, cid, 2);
     frame.insert(frame.end(), pdu.begin(), pdu.end());
     for (size_t i = 0; i < frame.size(); i += 27) {
         Bytes part(frame.begin() + i, frame.begin() + std::min(frame.size(), i + 27));
+        submitFragment(i ? 1 : 2, part);
+    }
+}
+
+void BleHost::submitFragment(int llid, const Bytes& part)
+{
+    if (enhanced) {
+        outgoingFragments.emplace_back(llid, part);
+        pumpFragments();
+    }
+    else {
         auto msg = new M(M::SEND, handle, part);
-        msg->llid = i ? 1 : 2;
+        msg->llid = llid;
         send(msg, "controllerOut");
     }
+}
+
+void BleHost::pumpFragments()
+{
+    // A burst across five channels can fill the controller midway through
+    // a K-frame. Keep that fragment at the head until admission succeeds.
+    if (awaitingAdmission || queueFull || outgoingFragments.empty()) return;
+    auto& fragment = outgoingFragments.front();
+    auto msg = new M(M::SEND, handle, fragment.second);
+    msg->llid = fragment.first;
+    awaitingAdmission = true;
+    send(msg, "controllerOut");
 }
 
 void BleHost::fragment(const M& msg)
@@ -32,9 +60,15 @@ void BleHost::fragment(const M& msg)
         if (!partial.empty())
             EV_INFO << "BLE truncated size=" << partial.size() << endl;
         partial.clear();
-        if (msg.bytes.size() < 4 || read(msg.bytes, 2, 2) != 4 ||
-                !read(msg.bytes, 0, 2) || read(msg.bytes, 0, 2) > unsigned(mtu)) {
-            EV_INFO << "BLE invalid-header" << endl;
+        if (msg.bytes.size() < 4 || !read(msg.bytes, 0, 2) ||
+                (read(msg.bytes, 2, 2) == 4 ? read(msg.bytes, 0, 2) > unsigned(mtu) :
+                 !creditProfile || (read(msg.bytes, 2, 2) != 5 && !creditChannels.count(read(msg.bytes, 2, 2))) ||
+                 read(msg.bytes, 0, 2) > (read(msg.bytes, 2, 2) == 5 ? 23u : 1282u))) {
+            EV_INFO << "BLE invalid-header";
+            if (msg.bytes.size() >= 4)
+                EV_INFO << " cid=" << read(msg.bytes, 2, 2) << " length=" << read(msg.bytes, 0, 2)
+                        << " creditProfile=" << creditProfile << " channels=" << creditChannels.size();
+            EV_INFO << endl;
             return;
         }
     }
@@ -45,8 +79,13 @@ void BleHost::fragment(const M& msg)
     partial.insert(partial.end(), msg.bytes.begin(), msg.bytes.end());
     auto expected = read(partial, 0, 2) + 4;
     if (partial.size() >= expected) {
-        if (partial.size() == expected)
-            att(Bytes(partial.begin() + 4, partial.end()));
+        if (partial.size() == expected) {
+            int cid = read(partial, 2, 2);
+            Bytes pdu(partial.begin() + 4, partial.end());
+            if (cid == 4) att(pdu);
+            else if (cid == 5) creditSignal(pdu);
+            else creditData(cid, pdu);
+        }
         else
             EV_INFO << "BLE overflow" << endl;
         partial.clear();

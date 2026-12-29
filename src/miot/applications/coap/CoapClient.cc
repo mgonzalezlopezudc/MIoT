@@ -128,7 +128,8 @@ CoapParsedUri CoapClient::parseCoapUri(const std::string& uriStr, bool dtlsMode)
 
     std::string rest = uriStr;
     size_t schemeSep = rest.find("://");
-    if (schemeSep != std::string::npos) {
+    // A URI inside a query value (for example an RD base) has its own scheme.
+    if (schemeSep < rest.find_first_of("/?#")) {
         std::string scheme = rest.substr(0, schemeSep);
         bool schemeOk = dtlsMode ? equalsIgnoreCase(scheme, "coaps") : equalsIgnoreCase(scheme, "coap");
         if (!schemeOk)

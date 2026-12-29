@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIoT · Field studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5ef;color:#143238;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1100px,93%);margin:26px auto 60px}
+header,nav,.hero,.row,.title{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:20px;font-size:14px}
+header b{font-size:21px;letter-spacing:-.7px}
+nav{justify-content:start;flex-wrap:wrap;gap:6px;margin:16px 0}
+button{color:inherit;border:1px solid #cdd9d3;border-radius:20px;padding:8px 18px;font:inherit;cursor:pointer;background:transparent}
+button[aria-pressed=true],button:hover{background:#123a3d;color:white}
+.hero{background:#123a3d;color:#eef6e7;border-radius:20px;padding:36px 44px;min-height:230px;overflow:hidden}
+.hero section{max-width:680px}
+.hero small{font-weight:bold;letter-spacing:2px;color:#bce78f}
+h1{font-size:clamp(29px,4vw,47px);line-height:1.09;letter-spacing:-1.6px;margin:12px 0}
+p{margin:10px 0;color:#426068}
+.hero p{color:#c6dcdb;margin:0}
+.art{flex:none;width:180px;height:180px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#eff9cc 0 42%,#9cca9e44 43% 54%,transparent 55% 60%,#9cca9e55 61% 62%,transparent 63% 68%,#9cca9e77 69% 71%,transparent 72%)}
+.art img{width:98px}
+article{background:white;border:1px solid #dae1d9;padding:22px 28px;border-radius:17px;margin-top:16px}
+h2{font-size:21px;margin:0;letter-spacing:-.5px}
+.row{display:grid;grid-template-columns: minmax(178px,1fr) 1.1fr 1.5fr;gap:22px;border-top:1px solid #e8ede8;padding:12px 0}
+.track{background:#ecf0ea;height:11px;border-radius:8px;overflow:hidden}
+.fill{background:#168679;height:100%;border-radius:8px}
+.values{font-size:14px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:4px 14px}
+.values span:first-child{color:#006d62;font-weight:650}
+summary{cursor:pointer;font-size:14px;color:#36636a}
+code{overflow-wrap:anywhere;display:block;margin:6px 0}
+details{margin-top:12px}
+footer{font-size:14px;margin:22px 4px;color:#476368}
+@media(max-width:740px){.hero{padding:24px}.art{display:none}article{padding:18px}.row{grid-template-columns:1fr;gap:6px}header{font-size:12px}button{padding:6px 12px;font-size:14px}.title{flex-wrap:wrap}}
+</style>
+<main>
+<header><b>MIoT / Field studies</b><span>OMNeT++ · Run 0 · Release</span></header>
+<nav aria-label="Study"></nav>
+<div id="study" aria-live="polite"></div>
+<footer>These are separate simulations with different workloads and time limits. Each bar shows the first displayed metric on the scale named above it. Expand a panel to inspect the run IDs and seeds.</footer>
+</main>
+<script src="results.js"></script>
+<script>
+const studies=[
+["Building","bulb","Can the light still respond?","Follow Matter commands across a routed Thread network, then inspect two other wireless links in separate runs.",
+ ["Wired controller and Thread light","Controller completions on a scale of 3. The first run reads, toggles and reads. The retry run toggles and reads after a lost reply. An expired registration leaves the controller without an address.",[26,27,28],"Completed",3],
+ ["Matter over Thread","Controller completions on a scale of 3. The first two runs schedule 2 exchanges and the recovery run schedules 3. Each light records one command. The runs use different command schedules.",[0,1,2],"Completed",3],
+ ["HaLow wake windows","Echoes reaching UDP out of 6. The sender application stops at 3 s. Check its own receive count before interpreting a late echo as a radio loss.",[3],"Echoes at UDP",6],
+ ["Bluetooth Mesh","Deliveries at node 1 out of 1 in the single-source case. A separate relay also advertises the message.",[17],"Delivered",1]],
+["Farm","soilmoisture","What does one report cost?","One 40-byte report at 1 s. The estimate integrates four seconds of device radio modes. Identical results at two distances do not establish maximum range.",
+ ...[100,1000].map((d,i)=>[d+" m from the receiver","Estimated radio energy on a 100 mJ scale. The illustrative power budget uses 50 mW transmitting, 20 mW listening or switching and 0.01 mW asleep. Protocol defaults, gateway counts and propagation models differ.",[4,5,6,7].map(n=>n+i*4),"Estimated mJ",100])],
+["Factory","motor","Which readings arrive on time?","A reading that arrives after the control deadline still counts as a delivery. Compare both outcomes under a scheduled interferer.",
+ ["6TiSCH scheduling","Readings received within 250 ms out of 40 offered. These runs share the same traffic and seed.",[12,13,14],"By 250 ms",40],
+ ["RPL routes","Receptions at node 3 on a scale of 68. The failover run has a second sink. The multicast run uses a single group.",[15,16],"At node 3",68],
+ ["Bluetooth Mesh segmentation","Reassembled 32-byte messages out of 1. The second and third runs omit the middle segment. The last run disables retries.",[29,30,31],"Delivered",1],
+ ["Bluetooth Mesh interference","Deliveries at the configured destination on a scale of 1. The second profile synchronizes two sources and disables relaying, so two settings change together.",[17,18],"Delivered",1]],
+["Telemetry","broker","How much traffic reaches the origin?","A proxy can answer repeat reads locally. Compare origin requests while holding the number of completed reads fixed.",
+ ["CoAP reverse proxy","Packets received at the origin per 100 reads of the same resource.",[19,20],"At origin",100],
+ ["Publish and subscribe","Subscriber deliveries out of 100 publications, spaced 50 ms apart. MQTT-SN traffic passes through a gateway.",[21,22],"Delivered",100],
+ ["LwM2M sleeping clients","Successful commands out of 2. Compare a timely wake with registration expiry.",[23,24,25],"Succeeded",2]]
+];
+const nav=document.querySelector("nav"), panel=document.querySelector("#study");
+function show(i){
+ const [name,icon,title,text,...groups]=studies[i];
+ [...nav.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ panel.innerHTML=`<div class="hero"><section><small>0${i+1} / ${name.toUpperCase()}</small><h1>${title}</h1><p>${text}</p></section><div class="art"><img alt="" src="../../images/miot/${icon}_vl.png"></div></div>`;
+ for(const [heading,description,ids,key,max] of groups){
+ const runs=ids.map(n=>results[n]);
+ panel.innerHTML+=`<article><h2>${heading}</h2><p>${description}</p>${runs.map(r=>`<div class="row"><strong>${r.label}</strong><div class="track"><div class="fill" style="width:${100*r.metrics[key]/max}%"></div></div><div class="values">${[key,...Object.keys(r.metrics).filter(k=>k!==key)].map(k=>`<span>${k} · ${r.metrics[k]}</span>`).join("")}</div></div>`).join("")}<details><summary>Run details</summary>${runs.map(r=>`<code>${r.directory} / ${r.run} · seed ${r.seed} · ${r.seconds} s</code>`).join("")}</details></article>`;
+ }
+}
+studies.forEach(([name],i)=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>show(i);nav.append(b)});
+show(0);
+</script>
+</html>

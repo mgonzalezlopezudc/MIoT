@@ -313,16 +313,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **756**. Files matching the [initial batch audit](quality/baseline.sha256) · **188**.
+Files with a [per-file review](quality/reviews.csv) · **760**. Files matching the [initial batch audit](quality/baseline.sha256) · **188**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 283 | 626 |
-| Regression | 574 | 799 |
+| Regression | 578 | 815 |
 | Mixed | 87 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **944** | **1425** |
+| **Total** | **948** | **1441** |
 
 ## Open claims
 
@@ -359,7 +359,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 19 | 0 | 19 | 0 | 0 | 0 |
+| [`tests`](#tests) | 23 | 0 | 23 | 0 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -547,13 +547,17 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
 | [build-protocol-lib](build-protocol-lib) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol harness stages and patches its own copy of the INET support sources. |
+| [check-access.py](check-access.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | NbIot, LteM and Coverage each record 48 collector deliveries, with 96, 48 and 96 uplink grants respectively. |
+| [check-credit-and-paging.py](check-credit-and-paging.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In the four enhanced examples the first four logged LLID 2 frames match the configured connection and reconfiguration byte sequences. The limited case opens two channels and refuses three. The reduction case records one reconfiguration failure on each peer. |
 | [check-device-energy.py](check-device-energy.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Over 18 s at seed 0, Fixed, Hopping, Adaptive, EmptyFixed and OverlapFixed offer 40, 40, 40, 0 and 40 readings, deliver 20, 40, 40, 0 and 20 unique readings and deliver 1, 1, 40, 0 and 1 within 250 ms, respectively. All record zero duplicates. |
 | [check-energy-calibration.py](check-energy-calibration.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | In the seed-zero six-second comparison, each of the five single-reading runs offers a 16-byte uplink at 2 s and delivers it within 250 ms without duplicates. The five matched empty controls offer and deliver none. |
 | [check-energy-lifecycle.py](check-energy-lifecycle.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | In the seed-zero run the 100 mW sender shuts down at 8.000000000001 s. With harvest it restarts at 13.666666666668 s. |
 | [check-examples.py](check-examples.py) | Baseline | Regression | 0 | 2 | 0 | The selected example runs produce the expected application and link counts in the chosen build. |
+| [check-field-delivery.py](check-field-delivery.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | In both AutoRole runs node 0 records two role changes and finishes attached. |
 | [check-iot-extensions.py](check-iot-extensions.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | Ten seed-0 cases reproduce per-radio energy for Class A windows, BLE scanning and notifications, and TSCH schedules. |
 | [check-iot-profiles.py](check-iot-profiles.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In seed 0 Hopping and Adaptive both deliver 40 readings. One and 40 respectively meet the 250 ms deadline under the illustrative two-radio profile. |
 | [check-matter.py](check-matter.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Light records four ordered OnOff reports and completes seven interactions for each radio representation. |
+| [check-packet-profiles.py](check-packet-profiles.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | In run zero S1gRetry and NbHarq each record one retry, six acknowledgements, one duplicate and six sink receptions. NbHarq records seven grants. LteRadio records six grants, one PSM entry and six receptions. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
 | [check-schc-downlinks.py](check-schc-downlinks.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | At seed zero LiveEcho delivers one verified 12-byte echo in RX1 and LiveEchoRx2 delivers one in RX2 with a configured 1 s processing delay. The network server and device MAC each advance their downlink counter once. |
 | [check-schc-fragmented-downlinks.py](check-schc-fragmented-downlinks.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | LiveDownlink returns a 49-byte UDP echo in two RX1 fragments on port 21. LiveDownlinkReuse repeats the exchange twice in total. |

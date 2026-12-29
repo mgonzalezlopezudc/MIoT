@@ -74,6 +74,72 @@ particular fault schedule only.
 | `VersionRepair` | Keep the links up and advance the root's version from 255 to 0 at 7 s. |
 | `Suppression` | Use a Trickle redundancy constant of one with the links up. |
 
+## Two roots on one channel
+
+`TwoRoots` places roots at nodes 0 and 3, with nodes 1 and 2 between
+them. Both roots advertise instance 0. Each intermediate node sets
+`dodagId` to its chosen root's global address and sends UDP readings to
+that root. The filter keeps advertisements from the other DODAG from
+claiming the node before its selected root is heard. Run the example
+with `-c TwoRoots` and inspect the parent changes and both sinks' packet
+counts. Without `dodagId`, a node joins the first acceptable DODAG it
+hears. If all of that DODAG's neighbors expire and no parent remains,
+the node discards its old routes and solicits a new DODAG. `RootFailover`
+illustrates this policy: node 1 starts near root 0, the link to root 0 fails
+at 7 s, and node 2 advertises root 3's DODAG. After neighbor expiry,
+node 1 can join root 3 and its UDP readings can reach that root. Recovery
+is driven by neighbor expiry, not a comparison of simultaneously available
+roots; a configured `dodagId` remains pinned through an outage. DODAG
+selection is implementation and objective-function dependent under
+[RFC 6550 §8.4](https://www.rfc-editor.org/rfc/rfc6550.html#section-8.4);
+this first-acceptable policy and the expiry trigger are local choices. This
+scenario models loss of a link to a root. `RootCrash` instead crashes node 0
+at 7 s and leaves the radio links intact, exercising recovery from a root
+lifecycle event. Neither scenario establishes recovery in topologies with
+stale descendant routes.
+
+`ConcurrentInstances` uses the same topology with two instances on each
+node. Instance 0 leads to node 0 and instance 1 to node 3. Data uses the
+instance associated with its root destination; incoming RPL Packet
+Information identifies the instance at each relay. Concurrent instances use
+distinct instance IDs and root destinations. `ConcurrentDownward` adds
+storing-mode downward routes to the same topology. Every node sets
+`ipv6.rplDownwardOwner` to the instance responsible for advertising its own
+address, so a destination has one owner even though routers participate in
+both instances. The two roots send to targets across an intermediate router
+whose own address belongs to the other instance. Conflicting target claims
+are rejected because the IPv6 routing table has no selector for choosing
+between overlapping instance-specific routes. This bounded profile does not
+support concurrent multicast or proxy leaf registrations, and it does not
+provide traffic-class selection between multiple routes to the same target.
+
+`MulticastTree` configures mode 3 and the same realm-local group on all
+routers. A listener advertises the group to its preferred parent with a DAO;
+intermediate routers retain a separate expiring branch for each child and
+advertise the aggregated interest upstream. The source sends UDP from node 0
+to the listener at node 3. Each router copies the packet to interested child
+branches and, for traffic sourced below the root, to its preferred parent;
+the ingress branch is excluded. This follows the tree construction described
+in [RFC 6550 §12](https://www.rfc-editor.org/rfc/rfc6550.html#section-12),
+within a bounded profile: one configured group, one preferred parent, no
+external multicast forwarding and no alternate-parent retry. Membership is
+sampled at the maintenance interval, so joins and leaves take effect after
+that delay. Set the same `rpl.multicastGroup` on every router and join it on
+listeners; only realm-local `ff03::/16` groups are accepted.
+
+`MulticastFlood` sends UDP from node 3 to a realm-local multicast group
+joined by node 0. Relays forward once per source and MPL sequence number,
+regardless of group membership; only subscribers deliver locally. Set the
+same `ipv6.ipv6.rplMplGroup` on every participating router, and choose a
+realm-local `ff03::/16` group. This opt-in profile uses the MPL option with
+an implicit IPv6 source seed and one transmission per relay. It has a
+256-entry duplicate cache with 60-second retention, so a source must not
+wrap its eight-bit sequence while a previous value remains cached. It is
+a bounded flood using the option format in [RFC 7731 §6.1](https://www.rfc-editor.org/rfc/rfc7731.html#section-6.1),
+not RPL's multicast DAO tree or a full MPL implementation. It does not
+prune branches without listeners or implement MPL's Trickle retransmissions
+and seed sequence window.
+
 ## How a request reaches the sensor
 
 The chain places the same four routers 10 m apart. The only radio path is
@@ -261,10 +327,10 @@ These are model choices for a single preferred parent. Watch the
 `parentChanged` signal for each node. A send counter records a handoff
 to ICMPv6, which can precede a radio failure.
 
-The profile covers one global instance, one interface per router,
-one root, a single /128 target per DAO, unicast UDP applications and
+The profile covers one interface per router, one selected root per instance,
+a single /128 target per DAO, unicast UDP applications and
 non-secure control traffic. It does not cover arbitrary RPL option
-combinations, multicast routing, concurrent roots, external Internet
+combinations, overlapping concurrent downward destinations, external Internet
 traffic, arbitrary tunneling or full RFC interoperability. The
 experiments demonstrate specific forwarding paths and failure schedules.
 They do not establish scalability or mobile-network performance.

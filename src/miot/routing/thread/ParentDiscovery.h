@@ -34,9 +34,16 @@ struct DiscoveryMessage
     std::array<uint8_t, 3> paths{};
     uint8_t dataVersion = 1, stableVersion = 1;
     Bytes networkData{};
+    uint64_t activeTimestamp = 0x10000;
+    Bytes networkName{}; // MeshCoP Network Name inside the Active Operational Dataset
+    uint64_t pendingTimestamp = 0, pendingActiveTimestamp = 0;
+    uint32_t pendingDelayMs = 0;
+    Bytes pendingNetworkName{};
+    uint32_t partition = 1;
+    uint8_t weight = 64, leader = 1;
 
     Bytes encode(uint32_t context) const;
-    static std::optional<DiscoveryMessage> decode(const Bytes& wire, uint32_t context);
+    static std::optional<DiscoveryMessage> decode(const Bytes& wire, uint32_t context, bool dynamicLeader = false);
 };
 
 } // namespace inet::thread

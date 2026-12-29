@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/routing/thread/ThreadDiscovery.h"
 
+#include <algorithm>
 #include <memory>
 
 #include "inet/common/ModuleAccess.h"
@@ -31,10 +32,55 @@ void ThreadDiscovery::initialize(int stage)
         par("responseWindow").doubleValue() <= 0)
         throw cRuntimeError("Invalid MLE discovery parameters");
     attach = par("attach");
+    if (par("waitForProvisioning").boolValue() && (parentRole || !attach))
+        throw cRuntimeError("Provisioning wait requires a child with attachment enabled");
     routing = par("routing");
+    formPartitions = par("formPartitions");
+    if (formPartitions && (!routing || par("leaderWeight").intValue() < 0 ||
+            par("leaderWeight").intValue() > 255 || par("leaderTimeout").doubleValue() <= 2))
+        throw cRuntimeError("Partition formation needs routing, an 8-bit weight and timeout above 2s");
+    auto name = par("networkName").stdstringValue();
+    auto seconds = par("activeSeconds").intValue();
+    if (seconds < 1 || seconds >= (1LL << 48) || (!formPartitions && seconds != 1) ||
+            name.empty() || name.size() > 16 || !std::all_of(name.begin(), name.end(),
+                [](unsigned char c) { return c >= 32 && c <= 126; }))
+        throw cRuntimeError("Invalid Thread active timestamp or network name");
+    activeTimestamp = uint64_t(seconds) << 16;
+    networkName.assign(name.begin(), name.end());
+    auto pendingSeconds = par("pendingSeconds").intValue();
+    auto pendingActiveSeconds = par("pendingActiveSeconds").intValue();
+    auto pendingName = par("pendingNetworkName").stdstringValue();
+    double pendingDelay = par("pendingDelay").doubleValue();
+    if (pendingSeconds || pendingActiveSeconds || !pendingName.empty() || pendingDelay != 0) {
+        if (!formPartitions || !parentRole || pendingSeconds < 1 || pendingSeconds >= (1LL << 48) ||
+                pendingActiveSeconds <= seconds || pendingActiveSeconds >= (1LL << 48) ||
+                pendingDelay < 0.001 || pendingDelay > 4294967 || pendingName.empty() || pendingName.size() > 16 ||
+                !std::all_of(pendingName.begin(), pendingName.end(), [](unsigned char c) { return c >= 32 && c <= 126; }))
+            throw cRuntimeError("Invalid staged Thread dataset");
+        pendingTimestamp = uint64_t(pendingSeconds) << 16;
+        pendingActiveTimestamp = uint64_t(pendingActiveSeconds) << 16;
+        pendingNetworkName.assign(pendingName.begin(), pendingName.end());
+    }
+    pendingActivation = new cMessage("pendingDatasetActivation");
     if (routing && !attach)
         throw cRuntimeError("Thread routing requires attachment");
-    if (routing && parentRole) {
+    auto promotion = par("promoteAt").doubleValue();
+    auto demotion = par("demoteAt").doubleValue();
+    bool automatic = par("autoRouterRoles").boolValue();
+    if ((promotion >= 0 || automatic) && (parentRole || !routing || par("sleepy").boolValue() ||
+            par("routerLocator").intValue() < 1024 || par("routerLocator").intValue() > 3072 ||
+            par("routerLocator").intValue() % 1024 || (demotion >= 0 && demotion <= promotion)))
+        throw cRuntimeError("Invalid bounded Thread role transition");
+    if (automatic && (promotion >= 0 || demotion >= 0 || par("promoteBelowRouters").intValue() < 1 ||
+            par("demoteAtRouters").intValue() < par("promoteBelowRouters").intValue() ||
+            par("demoteAtRouters").intValue() > 2 || par("roleCheckInterval").doubleValue() <= 0 ||
+            par("roleHoldTime").doubleValue() <= 0 ||
+            par("routerObservationWindow").doubleValue() < par("roleCheckInterval").doubleValue()))
+        throw cRuntimeError("Invalid autonomous Thread role thresholds");
+    if (promotion < 0 && demotion >= 0)
+        throw cRuntimeError("Thread demotion requires a scheduled promotion");
+    if (promotion >= 0 || automatic) roleChange = new cMessage("threadRoleChange");
+    if (routing && (parentRole || roleChange)) {
         requestLinks = new cMessage("linkRequest");
         acceptLink = new cMessage("linkAccept");
         advertise = new cMessage("advertise");
@@ -52,6 +98,15 @@ void ThreadDiscovery::initialize(int stage)
 
 void ThreadDiscovery::handleStartOperation(LifecycleOperation *)
 {
+    if (pendingTimestamp) {
+        if (pendingDeadline < SIMTIME_ZERO)
+            pendingDeadline = simTime() + SimTime(par("pendingDelay").doubleValue());
+        scheduleAt(std::max(simTime(), pendingDeadline), pendingActivation);
+    }
+    if (roleChange) {
+        if (par("autoRouterRoles").boolValue()) scheduleAfter(par("roleCheckInterval"), roleChange);
+        else scheduleAt(std::max(simTime(), SimTime(par("promoteAt").doubleValue())), roleChange);
+    }
     if (attach)
         startAttachment();
     if (routing)
@@ -61,18 +116,38 @@ void ThreadDiscovery::handleStartOperation(LifecycleOperation *)
     socket.bind(MLE_PORT);
     socket.setTimeToLive(255);
     socket.setMulticastLoop(false);
-    if (parentRole)
+    if (parentRole || par("autoRouterRoles").boolValue())
         socket.joinMulticastGroup(Ipv6Address::ALL_ROUTERS_2, radioInterface->getInterfaceId());
-    else {
+    if (!parentRole) {
         socket.setMulticastOutputInterface(radioInterface->getInterfaceId());
         attempts = 0;
-        scheduleAfter(par("startDelay"), timer);
+        if (!par("waitForProvisioning").boolValue())
+            scheduleAfter(par("startDelay"), timer);
     }
+}
+
+bool ThreadDiscovery::installProvisioned(uint32_t newContext, uint64_t timestamp, const Bytes& name)
+{
+    Enter_Method("installProvisioned");
+    if (parentRole || !attach || !par("waitForProvisioning").boolValue() || phase != DETACHED ||
+            timer->isScheduled() || !newContext || !timestamp || (timestamp & 0xffff) ||
+            name.empty() || name.size() > 16 || (!formPartitions && timestamp != 0x10000) ||
+            !std::all_of(name.begin(), name.end(), [](uint8_t c) { return c >= 32 && c <= 126; }))
+        return false;
+    context = newContext;
+    activeTimestamp = timestamp;
+    networkName = name;
+    attempts = 0;
+    scheduleAfter(par("startDelay"), timer);
+    EV_INFO << "Installed commissioning context=" << context << " activeSeconds=" << (timestamp >> 16) << endl;
+    return true;
 }
 
 void ThreadDiscovery::handleStopOperation(LifecycleOperation *)
 {
     cancelEvent(timer);
+    cancelEvent(pendingActivation);
+    if (roleChange) cancelEvent(roleChange);
     if (poll) cancelEvent(poll);
     if (routing)
         stopRouting();
@@ -99,6 +174,10 @@ void ThreadDiscovery::transmit(const Ipv6Address& destination, DiscoveryMessage 
     if (nextCounter > UINT32_MAX)
         throw cRuntimeError("MLE frame counter exhausted");
     message.counter = nextCounter++;
+    message.activeTimestamp = activeTimestamp;
+    message.partition = partition;
+    message.weight = weight;
+    message.leader = leader;
     if (!parentRole && par("sleepy").boolValue())
         message.mode = 0x04;
     const auto& local = radioInterface->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress();
@@ -140,7 +219,7 @@ void ThreadDiscovery::onTimer()
         challenge.reset();
         return;
     }
-    if (phase == SET_ADDRESS || phase == CLEAR_ADDRESS) {
+    if (phase == SET_ADDRESS || phase == CLEAR_ADDRESS || phase == PROMOTING || phase == DEMOTING) {
         submitAddress();
         return;
     }
@@ -172,7 +251,23 @@ void ThreadDiscovery::onTimer()
 
 void ThreadDiscovery::handleMessageWhenUp(cMessage *msg)
 {
-    if (msg == poll)
+    if (msg == roleChange) {
+        if (par("autoRouterRoles").boolValue()) evaluateRole();
+        else changeRole();
+    }
+    else if (msg == pendingActivation) {
+        if (pendingActiveTimestamp > activeTimestamp) {
+            activeTimestamp = pendingActiveTimestamp;
+            networkName = pendingNetworkName;
+            ++datasetUpdates;
+            EV_INFO << "Activated pending dataset network=" << std::string(networkName.begin(), networkName.end())
+                    << " seconds=" << (activeTimestamp >> 16) << endl;
+        }
+        pendingTimestamp = pendingActiveTimestamp = 0;
+        pendingNetworkName.clear();
+        pendingDeadline = -1;
+    }
+    else if (msg == poll)
         sendPoll();
     else if (msg == requestLinks || msg == advertise || msg == acceptLink)
         routingTimer(msg);
@@ -205,12 +300,16 @@ void ThreadDiscovery::socketDataArrived(UdpSocket *incoming, Packet *packet)
         ++rejected;
         return;
     }
-    auto message = DiscoveryMessage::decode(packet->peekDataAsBytes()->getBytes(), context);
+    auto message = DiscoveryMessage::decode(packet->peekDataAsBytes()->getBytes(), context, formPartitions);
     bool routerCommand = message && message->command < DiscoveryMessage::PARENT_REQUEST;
     bool request = message && (message->command == DiscoveryMessage::PARENT_REQUEST ||
         message->command == DiscoveryMessage::LINK_REQUEST || message->command == DiscoveryMessage::ADVERTISEMENT);
+    bool childAdvertisement = message && message->command == DiscoveryMessage::ADVERTISEMENT && !parentRole &&
+            par("autoRouterRoles").boolValue();
+    if (message && routerCommand && !parentRole && par("autoRouterRoles").boolValue() && !childAdvertisement)
+        return;
     if (!message || target != (request ? Ipv6Address::ALL_ROUTERS_2 : local) ||
-        (routerCommand ? (!routing || !parentRole) : parentRole != (message->command % 2 == 1)) || (!attach && message->command > DiscoveryMessage::PARENT_RESPONSE)) {
+        (routerCommand ? (!routing || (!parentRole && !childAdvertisement)) : parentRole != (message->command % 2 == 1)) || (!attach && message->command > DiscoveryMessage::PARENT_RESPONSE)) {
         ++rejected;
         EV_WARN << "Rejected MLE message or context from " << source << endl;
         return;
@@ -221,9 +320,19 @@ void ThreadDiscovery::socketDataArrived(UdpSocket *incoming, Packet *packet)
         ++rejected;
         return;
     }
-    if (routerCommand) {
-        if (handleRouterMessage(address, *message))
+    if (childAdvertisement) {
+        if (message->locator >= 1024 && message->locator <= 3072 && !(message->locator & 0x3ff) &&
+                par("inboundQuality").stdstringValue().at(message->locator / 1024 - 1) != '0') {
+            heardRouters[message->locator] = simTime() + SimTime(par("routerObservationWindow").doubleValue());
             lastCounter[address] = message->counter;
+        }
+    }
+    else if (routerCommand) {
+        if (handleRouterMessage(address, *message)) {
+            lastCounter[address] = message->counter;
+            if (par("autoRouterRoles").boolValue() && message->command == DiscoveryMessage::ADVERTISEMENT)
+                heardRouters[message->locator] = simTime() + SimTime(par("routerObservationWindow").doubleValue());
+        }
         else
             ++rejected;
     }
@@ -306,6 +415,11 @@ void ThreadDiscovery::finish()
         recordAttachment();
     if (routing)
         recordRouting();
+    if (roleChange) recordScalar("roleChanges", roleChanges);
+    if (formPartitions) {
+        recordScalar("activeSeconds", activeTimestamp >> 16);
+        recordScalar("datasetUpdates", datasetUpdates);
+    }
     recordScalar("sleepyPolls", pollCount);
     recordScalar("sleepyEmptyPolls", emptyPollCount);
     recordScalar("parentRequestsSent", requestsSent);

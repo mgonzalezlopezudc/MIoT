@@ -7,6 +7,7 @@
 
 #include "inet/networklayer/ipv6/Ipv6Route.h"
 #include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
+#include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "miot/linklayer/lowpan/LowpanLayer.h"
 
 namespace inet::thread {
@@ -37,6 +38,80 @@ void addPrefix(Bytes& data, uint64_t prefix, int cid, bool stable)
 }
 }
 
+void ThreadDiscovery::formPartition()
+{
+    leader = idOf(locator);
+    weight = par("leaderWeight").intValue();
+    // Disjoint low bits prevent collisions among the three provisioned router IDs.
+    partition = (uint32_t(intuniform(0, 0x3fffffff)) << 2) | leader;
+    EV_INFO << "Formed partition=" << partition << " leader=" << int(leader) << endl;
+}
+
+void ThreadDiscovery::evaluateRole()
+{
+    for (auto it = heardRouters.begin(); it != heardRouters.end(); )
+        if (it->second <= simTime()) it = heardRouters.erase(it);
+        else ++it;
+    const int count = heardRouters.size();
+    bool eligible = parentRole ? count >= par("demoteAtRouters").intValue() :
+                                phase == ATTACHED && count < par("promoteBelowRouters").intValue();
+    if (!eligible)
+        roleConditionSince = -1;
+    else {
+        if (roleConditionSince < SIMTIME_ZERO) roleConditionSince = simTime();
+        if (simTime() - roleConditionSince >= SimTime(par("roleHoldTime").doubleValue())) {
+            EV_INFO << "Thread role eligibility router=" << parentRole << " heard=" << count << endl;
+            roleConditionSince = -1;
+            changeRole();
+        }
+    }
+    scheduleAfter(par("roleCheckInterval"), roleChange);
+}
+
+void ThreadDiscovery::changeRole()
+{
+    auto data = radioInterface->getProtocolDataForUpdate<Ipv6InterfaceData>();
+    if (!parentRole) {
+        auto reserved = checked_int_cast<uint16_t>(par("routerLocator").intValue());
+        if (phase != ATTACHED || domain->contains(LowpanAddress(LowpanAddress::SHORT, reserved))) {
+            EV_WARN << "Promotion skipped: child is detached or reserved router locator is in use" << endl;
+            return;
+        }
+        cancelEvent(update);
+        cancelEvent(timer);
+        data->removeAddress(rloc(locator));
+        domain->removeDynamicNeighbor(radioInterface->getId(), rloc(candidate->locator), this);
+        domain->removeDynamicNeighbor(radioInterface->getId(), peer, this);
+        candidate.reset();
+        updatePending = false;
+        locator = reserved;
+        phase = PROMOTING;
+    }
+    else {
+        expireChildren();
+        if (!children.empty()) {
+            EV_WARN << "Demotion skipped while children are registered" << endl;
+            return;
+        }
+        cancelEvent(timer);
+        cancelEvent(expiry);
+        challenge.reset();
+        offers.clear();
+        stopRouting();
+        // A child receives the stable subset, whose version need not equal
+        // the former router's full Network Data version.
+        dataVersion = stableVersion = 1;
+        if (!par("autoRouterRoles").boolValue())
+            socket.leaveMulticastGroup(Ipv6Address::ALL_ROUTERS_2);
+        data->removeAddress(rloc(locator));
+        parentRole = false;
+        emit(registerSignal("threadRoleChanged"), 0L);
+        phase = DEMOTING;
+    }
+    setAttempts = 0;
+    submitAddress();
+}
+
 void ThreadDiscovery::startRouting()
 {
     auto q = par("inboundQuality").stdstringValue();
@@ -44,8 +119,9 @@ void ThreadDiscovery::startRouting()
             (parentRole && !idOf(locator)) || par("advertiseUntil").doubleValue() < 0 ||
             par("advertisementOffset").doubleValue() < 0)
         throw cRuntimeError("Invalid Thread routing profile");
-    dataVersion = stableVersion = parentRole && locator == 1024 ? 2 : 1;
-    if (parentRole && locator == 1024) {
+    if (formPartitions && parentRole) formPartition();
+    dataVersion = stableVersion = parentRole && locator == leader * 1024 ? 2 : 1;
+    if (parentRole && locator == leader * 1024) {
         DiscoveryMessage own{DiscoveryMessage::ADVERTISEMENT, 0, 0};
         populateData(own, false);
         if (!learnData(own, false)) throw cRuntimeError("Invalid local Thread Network Data");
@@ -101,7 +177,11 @@ void ThreadDiscovery::routingTimer(cMessage *msg)
     }
     else if (msg == advertise) {
         updatePaths();
-        if (locator == 1024 && simTime() >= 5 && dataVersion == 2) {
+        if (formPartitions && locator != leader * 1024 && simTime() >= leaderExpiry) {
+            formPartition();
+            ++partitionChanges;
+        }
+        if (locator == leader * 1024 && simTime() >= 5 && dataVersion == 2) {
             dataVersion = 3;
             DiscoveryMessage own{DiscoveryMessage::ADVERTISEMENT, 0, 0};
             populateData(own, false);
@@ -169,7 +249,30 @@ bool ThreadDiscovery::handleRouterMessage(const Ipv6Address& source, const Disco
     if (message.command != DiscoveryMessage::ADVERTISEMENT) return false;
     auto found = links.find(message.locator);
     if (found == links.end() || found->second.until <= simTime() || found->second.address != source) return false;
-    if (!message.networkData.empty() && locator != 1024 && !learnData(message, false)) return false;
+    if (formPartitions) {
+        // With three routers a valid two-hop report comes from a direct
+        // neighbor of the Leader. Never renew a lease via a reflected route.
+        auto route = message.paths[message.leader - 1];
+        bool direct = message.leader == id;
+        if (message.leader != own && (direct || ((route >> 6) && (route & 0x30) && (route & 15)))) {
+            auto incoming = std::make_pair(message.weight, message.partition);
+            auto current = std::make_pair(weight, partition);
+            if (incoming > current || (incoming == current && leader == message.leader)) {
+                if (message.networkData.empty() || !learnData(message, false)) return false;
+                if (incoming > current) {
+                    ++partitionChanges;
+                    partition = message.partition;
+                    leader = message.leader;
+                    weight = message.weight;
+                    EV_INFO << "Joined partition=" << partition << " leader=" << int(leader) << endl;
+                }
+                leaderExpiry = simTime() + par("leaderTimeout");
+            }
+        }
+        if (partition != message.partition || leader != message.leader || weight != message.weight)
+            return false;
+    }
+    else if (!message.networkData.empty() && locator != 1024 && !learnData(message, false)) return false;
     found->second.paths = message.paths;
     found->second.pathsUntil = simTime() + 5;
     EV_INFO << "Thread advertisement from=" << message.locator << " routes=" << int(message.paths[0] & 15)
@@ -248,6 +351,11 @@ bool ThreadDiscovery::learnData(const DiscoveryMessage& message, bool stable)
         uint64_t temporary = message.dataVersion == 3 ? 0xfd123456789a0003ULL : 0xfd123456789a0002ULL;
         lowpan->setCompressionContext(1, Ipv6Address(temporary, 0), 64, true, SIMTIME_MAX);
     }
+    if (formPartitions && !parentRole) {
+        partition = message.partition;
+        weight = message.weight;
+        leader = message.leader;
+    }
     dataVersion = message.dataVersion;
     stableVersion = message.stableVersion;
     EV_INFO << "Thread Network Data learned version=" << int(dataVersion) << " stable=" << int(stableVersion)
@@ -315,7 +423,14 @@ void ThreadDiscovery::recordRouting()
 {
     recordScalar("linksAccepted", acceptedLinks);
     recordScalar("advertisements", advertisements);
-    auto route = paths.find(1024);
+    if (formPartitions) {
+        // An unattached child does not belong to the default wire partition.
+        bool member = parentRole || phase == ATTACHED;
+        recordScalar("partitionId", member ? partition : 0);
+        recordScalar("leaderId", member ? leader : 0);
+        recordScalar("partitionChanges", partitionChanges);
+    }
+    auto route = paths.find(leader * 1024);
     recordScalar("routeToLeader", route != paths.end() && route->second.until > simTime() ? route->second.next : 0);
     recordScalar("networkDataVersion", dataVersion);
     recordScalar("stableDataVersion", stableVersion);

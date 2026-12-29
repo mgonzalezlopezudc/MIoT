@@ -50,6 +50,11 @@ class INET_API Rpl : public OperationalBase, public cListener
     std::map<Ipv6Address, Neighbor> neighbors;
     std::map<Ipv6Address, Path> paths;
     std::map<Ipv6Address, Leaf> leaves;
+    struct MulticastBranch { uint8_t sequence; simtime_t expires; bool active; };
+    std::map<Ipv6Address, MulticastBranch> multicastBranches;
+    Ipv6Address multicastGroup;
+    bool multicastAdvertised = false;
+    uint8_t multicastSequence = 240;
     struct DaoResult {
         uint8_t sequence, status;
         Ipv6Address target;
@@ -57,7 +62,8 @@ class INET_API Rpl : public OperationalBase, public cListener
     std::map<Ipv6Address, DaoResult> lastDao;
     std::map<uint8_t, Pending> pending;
     Ipv6Address local, global, dodag, preferred;
-    bool root = false, mrhof = false;
+    Ipv6Address configuredDodag;
+    bool root = false, mrhof = false, advertiseSelf = true;
     int rank = INFINITE_RANK, minHop = 256, consistent = 0;
     uint8_t configurationFlags = 0, cleanupSequence = 240;
     int lifetimeUnit = 1;
@@ -93,6 +99,8 @@ class INET_API Rpl : public OperationalBase, public cListener
     void announce(const Ipv6Address& target, uint8_t pathSeq, int lifetime);
     void scheduleRetry();
     void expirePaths();
+    void maintainMulticast();
+    bool processMulticastDao(const RplMessage& dao, const Ipv6Address& source);
     bool processCleanup(const RplMessage& dco, const Ipv6Address& source);
     void completeLeaf(const RplMessage& dao, uint8_t status, bool cleanup);
     bool process(Packet *packet);
@@ -111,7 +119,11 @@ class INET_API Rpl : public OperationalBase, public cListener
     uint8_t getRpiType() const { return (configurationFlags & 0x10) ? 0x23 : 0x63; }
     int getRank() const { return rank; }
     int getMinHopRankIncrease() const { return minHop; }
+    uint8_t getInstanceId() const { return instance; }
     std::vector<Ipv6Address> getEligibleParents() const;
+    const NetworkInterface *getInterface() const { return interface; }
+    bool handlesMulticast(const Ipv6Address& group) const;
+    std::vector<Ipv6Address> getMulticastNextHops(const Ipv6Address& group) const;
     bool receiveData(Packet *packet, const NetworkInterface *&out, Ipv6Address& next, bool fromHL);
     void prepareData(Packet *packet, const Ipv6Address& next);
 };

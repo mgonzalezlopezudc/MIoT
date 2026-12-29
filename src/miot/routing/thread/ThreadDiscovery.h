@@ -34,7 +34,7 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
 
     // Discovery-only configurations stop at the candidate. Attachment runs
     // collect all eligible responses until the search window closes.
-    enum Phase { DETACHED, SEARCHING, WAIT_ID, SET_ADDRESS, ATTACHED, CLEAR_ADDRESS };
+    enum Phase { DETACHED, SEARCHING, WAIT_ID, SET_ADDRESS, ATTACHED, CLEAR_ADDRESS, PROMOTING, DEMOTING };
     Phase phase = DETACHED;
     bool attach = false;
     bool routing = false;
@@ -49,12 +49,31 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     std::map<uint16_t, Link> links;
     std::map<uint16_t, Path> paths;
     cMessage *requestLinks = nullptr, *advertise = nullptr, *acceptLink = nullptr;
+    cMessage *roleChange = nullptr;
+    int roleChanges = 0;
+    std::map<uint16_t, simtime_t> heardRouters;
+    simtime_t roleConditionSince = -1;
     Ipv6Address linkRequester;
     std::optional<DiscoveryMessage> linkReply;
     std::optional<uint64_t> linkChallenge;
     simtime_t linkDeadline;
     int advertisements = 0, acceptedLinks = 0, delivered = 0;
     uint8_t dataVersion = 1, stableVersion = 1;
+    bool formPartitions = false;
+    uint64_t activeTimestamp = 0x10000;
+    Bytes networkName;
+    int datasetUpdates = 0;
+    cMessage *pendingActivation = nullptr;
+    uint64_t pendingTimestamp = 0, pendingActiveTimestamp = 0;
+    Bytes pendingNetworkName;
+    simtime_t pendingDeadline = -1;
+    uint32_t partition = 1;
+    uint8_t leader = 1, weight = 64;
+    simtime_t leaderExpiry;
+    int partitionChanges = 0;
+    void formPartition();
+    void changeRole();
+    void evaluateRole();
     void startRouting();
     void stopRouting();
     void routingTimer(cMessage *msg);
@@ -140,6 +159,7 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     void socketClosed(UdpSocket *) override {}
 
   public:
+    bool installProvisioned(uint32_t newContext, uint64_t timestamp, const Bytes& name);
     uint16_t routerLocator() const { return locator; }
     bool isThreadRouter() const { return routing && parentRole; }
     uint16_t parentRloc() const { return !parentRole && phase == ATTACHED && candidate ? candidate->locator : 0; }
@@ -148,7 +168,7 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     std::optional<uint32_t> childAge(const Ipv6Address& target) const;
     ~ThreadDiscovery() override
     {
-        for (auto event : {timer, expiry, update, requestLinks, advertise, acceptLink, poll})
+        for (auto event : {timer, expiry, update, requestLinks, advertise, acceptLink, poll, pendingActivation, roleChange})
             cancelAndDelete(event);
     }
 };

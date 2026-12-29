@@ -244,5 +244,177 @@ event, with a final acknowledgment when the Peripheral terminates. The
 fixed database supports the discovery requests used here and one request
 and one indication at a time. The experiments exclude calibration, adjacent
 channels, other radio technologies, extended advertising, privacy, bonding,
-encryption, other PHYs, mesh and IP. They do not establish Bluetooth
+encryption, other PHYs, full mesh and IP stacks. They do not establish Bluetooth
 qualification or predict discovery rates in a specific deployment.
+
+## Credit-based channel and an IPv6 compression vector
+
+`CreditChannel` establishes one dynamic LE L2CAP channel using example SPSM
+`0x0080`, CID `0x0040`, MTU 1280 and MPS 23. The initiating host sends a
+32-byte SDU in two K-frames. The first K-frame includes the two-octet SDU
+length; the receiver returns one credit after consuming each K-frame. Look for
+`credit-open`, `credit-tx`, `credit-grant` and `credit-sdu` in the log. This
+is a small scripted endpoint: it does not discover the example SPSM through
+GATT, provide general error recovery or expose a socket API. The controller's eight-fragment queue remains unchanged.
+The frame and signaling formats follow Core 5.4 Vol 3 A §§3.4 and 4.22–4.24.
+
+`Ipv6Compressed` builds an IPv6/UDP datagram and transmits it over SPSM
+`0x0023` (IPSP). `udpSourcePort`, `udpDestinationPort` and the hexadecimal
+`udpPayload` configure the datagram. The sender derives both link-local IPv6
+addresses from the configured Bluetooth addresses, computes the mandatory UDP
+checksum and encodes the IPv6 header using LOWPAN_IPHC. The receiver derives
+the addresses independently, validates the UDP length and checksum, and logs
+the reconstructed IPv6 packet and UDP payload. `Ipv6Segmented` uses a 32-byte
+payload to exercise multiple K-frames. The supported encoding elides
+the link-local addresses, traffic class and flow label, uses hop limit 64, and
+uses LOWPAN_NHC to elide the UDP length while carrying the ports and checksum. The example's addresses are
+`fe80::1234:56ff:fe78:9002` and `fe80::1234:56ff:fe78:9001`. See
+[RFC 6282 §3.1](https://www.rfc-editor.org/rfc/rfc6282.html#section-3.1)
+and [RFC 7668 §§3.2.2, 3.2.4](https://www.rfc-editor.org/rfc/rfc7668.html#section-3.2.2).
+The receiver supports only this IPHC form; the example has no IPSS service
+discovery, neighbor discovery, UDP socket API, general IP interface or full
+IPSP/IPv6 stack. The configured peer address must match the peer controller.
+
+## Modeled Mesh advertising and flooding
+
+`ManagedFlood` sends a modeled Network PDU from node 1 across a three-node
+line. The Network PDU contains IVI/NID, CTL/TTL, sequence, source and
+destination fields, a configurable lower-transport PDU, and a four-byte
+simulated security marker. It is placed in a Mesh Message AD structure. Each
+node schedules three advertisements at 20 ms intervals, including the first;
+`transmitCount` and `retransmitInterval` change these settings. The model
+accounts for the LE 1M airtime of a legacy advertisement and each explicit
+link adds 1 ms. Node 2 relays the first accepted copy, node 3 delivers it,
+and subsequent copies are suppressed. A unicast destination never relays a
+packet addressed to itself.
+
+`FloodLocalDestination` addresses node 2, which delivers the message without
+relaying it to node 3. `FloodGroup` addresses group `0xc001`, to which node 3
+subscribes; group delivery does not prevent relaying. `FloodTtlZero` limits
+propagation to one hop. `FloodTtlOne` shows that an originating node suppresses
+TTL 1, which is reserved for a relayed PDU at the advertising output. Run any
+configuration with the same command as above, changing `-c` to its name. The
+packet layout and bearer choice follow the [Mesh Protocol 1.1 specification](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/MshPRT_v1.1/out/en/index-en.html),
+sections 3.4 and 3.3.
+
+This is a bounded simulation model, not an interoperable Bluetooth Mesh stack.
+The Network PDU is plaintext and its four-byte `MIOT` marker is neither a
+cryptographic NetMIC nor authentication; there is no encryption, privacy
+obfuscation, key management, provisioning or access model. The bounded segmentation illustration is described below. The
+lower-transport PDU is opaque and must be 1–16 bytes. The deterministic
+retransmission interval does not model advertising randomization, channel
+rotation or collisions; ideal explicit links stand in for the radio medium.
+Replay state keeps only the greatest sequence number per source and does not
+model IV indexes or persistence. These experiments therefore cannot establish
+interoperability, realistic radio performance or Bluetooth qualification.
+
+
+`CreditMultiple` opens two concurrent channels, each with its own local and
+remote CID, credits, SDU reassembly and transmit offset. After each received
+SDU the receiver sends an L2CAP Disconnection Request and both endpoints
+release the corresponding channel after the exchange. The example sends the
+same configured SDU on each channel. It permits one through four outgoing
+channels, and still omits signaling timeouts and general recovery from
+malformed frames. `creditSduReceived` counts completed SDUs per host.
+
+### Negotiate several channels in one exchange
+
+`EnhancedChannels` uses a single Enhanced Credit Based Flow Control
+connection request. The scanner asks for five channels using identifiers
+64 through 68. The advertiser returns identifiers 80 through 84 in the
+corresponding positions. Keeping the two ranges separate makes direction
+visible in the log. The scanner then requests a change in its receive
+maximum PDU payload size (MPS) from 64 to 96 octets. The advertiser still
+accepts 64 octets per frame, so the 80-byte SDU sent to it takes two
+frames. The first carries a two-byte SDU length and 62 payload bytes.
+The second carries the remaining 18 bytes.
+
+| Configuration | Observation in debug and release run 0 |
+| --- | --- |
+| `EnhancedChannels` | Five channels open, both peers report one successful reconfiguration and all five 80-byte SDUs arrive intact. |
+| `EnhancedLimited` | Only two slots are available. The final three destination IDs are zero and two SDUs arrive. |
+| `EnhancedReduction` | The request reduces the receive MPS from 96 to 64 on all five channels. The response carries result 2. Both peers record one failed reconfiguration and five SDUs arrive. |
+| `EnhancedQueue` | A one-fragment controller queue causes 25 deferred submissions at the scanner. All five SDUs still arrive. |
+
+The host retains an unaccepted Link Layer fragment until a later
+connection event. This matters when an L2CAP frame spans several radio
+packets. Losing a continuation would otherwise leave a partially
+assembled frame when the next channel starts. The
+[signaling formats](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-54/out/en/host/logical-link-control-and-adaptation-protocol-specification.html)
+are in Core 5.4 Vol 3 Part A §§4.25–4.28. This scripted service allows
+one setup and one reconfiguration at a time. It omits security negotiation,
+pending-result timeout handling and simultaneous procedures from both peers.
+The receive limit is bounded at 1280 octets in this implementation.
+
+`MeshRadio` carries the same modeled Mesh advertisements over the INET scalar
+radio medium. The source and receiver use channel 37 and the receiver logs
+`Mesh deliver`; the third node can relay, subject to half-duplex operation and
+co-channel overlap. Packets have LE 1M airtime, and the radio rejects overlapping
+co-channel receptions. Each node listens continuously when it is not transmitting.
+This profile deliberately uses one advertising channel, fixed retransmission
+timing and no scan windows or radio switching delay, so it is not a complete
+Mesh advertising bearer or a deployment performance prediction. The plaintext
+network PDU and simulated security marker have the limitations above.
+
+`MeshSegmented` sends a 32-byte modeled lower-transport payload as three
+segments, each with a separate Network SEQ and a shared 13-bit SeqZero; the
+receiver logs `Mesh deliver-segmented` after assembling all three. The model
+uses the segmented access header layout in Mesh Protocol 1.1 section 3.5.2.2,
+but carries plaintext data without a transport MIC.
+
+`MeshRadioSegments` enables separate segment acknowledgments over channel
+37. The receiver reports a cumulative bit mask after each segment.
+`MeshRadioRecovery` omits segment 1 of 0, 1 and 2 at the source. When
+the retry timer fires, the sender assigns a fresh network sequence number
+to the missing segment while preserving SeqZero. `MeshRadioIncomplete`
+removes the retry budget so an incomplete assembly can expire. The 80 ms
+retry and 500 ms expiry are illustrative. This profile supports one
+outstanding unicast transfer per sender, with a preconfigured peer and
+no overlapping SeqZero reuse, delayed acknowledgment policy or transport
+authentication.
+
+`InetIpv6` is an experimental INET integration profile. Its `StandardHost`
+nodes contain a registered point-to-point `BleNetworkInterface` and an INET
+IPv6 stack. The adapter passes IPv6 packets through a credit-based channel,
+sets the interface indication and dispatch tags on reception, and exposes
+carrier state from channel establishment. It buffers up to 32 packets before
+the channel opens; the host has a separate 32-SDU limit after it opens. The
+modeled interface carries one peer and has an IPv6 MTU of 1280 bytes.
+
+The adapter uses the shared LOWPAN_IPHC and next-header codecs. It
+derives the link-local interface identifier by inserting FF:FE in the
+configured Bluetooth address and preserving the universal/local bit.
+The two adapters must be configured with matching peer addresses. INET
+provides ordinary IPv6 Neighbor Discovery. Bluetooth-specific registration,
+context distribution, privacy address rotation and full IPSP service
+discovery are outside the profile.
+
+In a release run with seed 0, the INET stacks sent duplicate-address-detection
+Neighbor Solicitations across the channel and both completed DAD. The ping
+application sent five requests and received five replies before the 12 s
+horizon. Both adapters reported nine compressed packets sent and nine
+decoded with zero rejections. The profile uses computed ICMPv6 checksums because serialization
+cannot preserve INET's declared-correct checksum marker as a valid checksum.
+
+`MeshRadioCollision` starts two sources together on channel 37, with their
+three advertising copies at the same times. The co-located third radio sees
+overlapping signals and the receiver rejects both; `MeshRadio` provides a
+single-source comparison. The modeled receiver deliberately has no capture
+for co-channel overlap, and this result is not an estimate of collision rates
+in a deployed network.
+
+`MeshFriendPoll` illustrates a prearranged Friend and Low Power node over the
+radio medium. Node 2 stores a unicast packet for node 3 in a bounded queue;
+node 3 normally keeps its receiver off, transmits one modeled poll at 35 ms,
+and listens for a response during a 5 ms window. The poll and queue management
+are deliberately simplified local protocol messages. They do not implement
+Bluetooth Mesh Friendship establishment, Friend credentials, sequence and
+subscription management, retransmission, timeout, or the specified Friend
+control-message formats, so this profile is not an interoperable Friendship.
+
+`MeshProvision` illustrates an admission gate: node 2 ignores ordinary Mesh
+traffic until it receives node 1's modeled invite, then sends a modeled
+completion message. The exchange uses a preassigned address and carries no
+keys, authentication, public-key exchange, bearer link procedure or actual
+Bluetooth Mesh provisioning PDUs. It is an abstract admission example and must
+not be used to study provisioning interoperability or security.

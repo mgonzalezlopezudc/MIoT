@@ -90,6 +90,21 @@ class ThreadAddressService : public CoapEndpointBase, public cListener, public N
             throw cRuntimeError("Invalid Thread resolver parameters");
         cache.clear();
         getParentModule()->subscribe("threadNoRoute", this);
+        mle->subscribe("threadRoleChanged", this);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t router, cObject *) override
+    {
+        Enter_Method_Silent();
+        cancelEvent(timeout);
+        cancelEvent(notify);
+        for (auto packet : waiting) discard(packet);
+        waiting.clear();
+        cache.clear();
+        if (router)
+            socket.joinMulticastGroup(Ipv6Address("ff03::2"), nic->getInterfaceId());
+        else
+            socket.leaveMulticastGroup(Ipv6Address("ff03::2"));
     }
 
     void onEndpointStart() override

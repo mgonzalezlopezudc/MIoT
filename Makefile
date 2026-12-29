@@ -33,6 +33,7 @@ check-iot-smoke: all
 	python3 tests/check-matter.py --mode $(MODE)
 
 check-iot: check-iot-smoke
+	python3 tests/check-access.py --mode $(MODE)
 	python3 tests/check-iot-profiles.py --mode $(MODE)
 	python3 tests/check-iot-extensions.py --mode $(MODE)
 	python3 tests/check-device-energy.py --mode $(MODE)

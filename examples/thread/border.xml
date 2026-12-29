@@ -1,0 +1,7 @@
+<config>
+  <interface hosts="node[1]" names="eth0" address="2001:db8:1::1"/>
+  <interface hosts="backbone" names="eth0" address="2001:db8:1::2"/>
+  <route hosts="backbone" destination="fd12:3456:789a:1::/64" gateway="2001:db8:1::1" interface="eth0"/>
+  <route hosts="node[1]" destination="2001:db8:1::2/128" interface="eth0"/>
+  <route hosts="node[0]" destination="2001:db8:1::/64" gateway="fd12:3456:789a:1:0:ff:fe00:400" interface="wlan0"/>
+</config>

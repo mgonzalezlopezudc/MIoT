@@ -6,6 +6,10 @@ example guides describe the implemented profiles, measured runs and limits.
 The milestone IDs identify design steps. Some acceptance cases remain
 outside the checked examples.
 
+The [field-study evidence](../evidence/field-studies.md) covers Thread TH6
+through TH13, the companion radio and routing profiles, their executable
+checks and the remaining implementation limits.
+
 ## Energy, SCHC and Thread
 
 | Plan | Runnable profile | Next milestone |

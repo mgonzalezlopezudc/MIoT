@@ -35,8 +35,62 @@ void Rpl::initialize(int stage)
         return int(n);
     };
     root = par("root");
+    const char *selectedDodag = par("dodagId");
+    if (*selectedDodag) {
+        configuredDodag = Ipv6Address(selectedDodag);
+        if (!configuredDodag.isGlobal())
+            throw cRuntimeError("RPL dodagId must be a global IPv6 address");
+    }
     instance = parameter("instanceId", 0, 127);
-    mode = parameter("mode", 0, 2);
+    mode = parameter("mode", 0, 3);
+    const char *group = par("multicastGroup");
+    if (*group) {
+        multicastGroup = Ipv6Address(group);
+        if (mode != 3 || (multicastGroup.words()[0] >> 16) != 0xff03)
+            throw cRuntimeError("RPL multicastGroup requires mode 3 and a realm-local multicast address");
+    }
+    auto network = getParentModule();
+    int extra = network->hasPar("numExtraRpl") ? network->par("numExtraRpl").intValue() : 0;
+    if (extra && !network->par("enableRpl").boolValue())
+        throw cRuntimeError("Concurrent RPL instances require the primary instance");
+    if (extra) {
+        bool downward = network->getSubmodule("rpl")->par("mode").intValue() != 0;
+        for (int i = 0; i < extra; ++i)
+            downward |= network->getSubmodule("rplExtra", i)->par("mode").intValue() != 0;
+        if (downward) {
+            int owner = network->par("rplDownwardOwner").intValue();
+            cModule *ownerModule = nullptr;
+            auto inspectOwner = [&](cModule *peer) {
+                if (peer->par("mode").intValue() == 3 || peer->par("proxyEdar").boolValue())
+                    throw cRuntimeError("Concurrent downward RPL does not support multicast or proxy registration");
+                if (peer->par("instanceId").intValue() == owner)
+                    ownerModule = peer;
+                if (peer->par("root").boolValue() && peer->par("instanceId").intValue() != owner)
+                    throw cRuntimeError("A concurrent RPL root must own its node's address");
+            };
+            inspectOwner(network->getSubmodule("rpl"));
+            for (int i = 0; i < extra; ++i)
+                inspectOwner(network->getSubmodule("rplExtra", i));
+            if (!ownerModule || !ownerModule->par("mode").intValue())
+                throw cRuntimeError("rplDownwardOwner must select a downward-capable instance");
+            advertiseSelf = owner == instance;
+        }
+        if (configuredDodag.isUnspecified())
+            throw cRuntimeError("Concurrent RPL instances require distinct configured dodagId addresses");
+        auto checkPeer = [&](cModule *other) {
+            if (other == this)
+                return;
+            if (other->par("instanceId").intValue() == instance)
+                throw cRuntimeError("Concurrent RPL instance IDs must be distinct");
+            const char *selected = other->par("dodagId");
+            if (!*selected || Ipv6Address(selected) == configuredDodag)
+                throw cRuntimeError("Concurrent RPL instances require distinct configured dodagId addresses");
+        };
+        auto primary = network->getSubmodule("rpl");
+        checkPeer(primary);
+        for (int i = 0; i < extra; ++i)
+            checkPeer(network->getSubmodule("rplExtra", i));
+    }
     version = parameter("initialVersion", 0, 255);
     mrhof = !strcmp(par("objective"), "MRHOF");
     if (!mrhof && strcmp(par("objective"), "OF0"))
@@ -151,6 +205,8 @@ void Rpl::handleMessageWhenUp(cMessage *msg)
             throw cRuntimeError("RPL requires both link-local and routable IPv6 addresses");
         data->joinMulticastGroup(ALL_RPL_NODES);
         if (root) {
+            if (!configuredDodag.isUnspecified() && configuredDodag != global)
+                throw cRuntimeError("RPL root dodagId must match its global address");
             dodag = global;
             rank = minHop;
             emit(registerSignal("rankChanged"), rank);
@@ -224,11 +280,37 @@ void Rpl::maintain()
             ++it;
     }
     selectParent("neighbor expiry");
+    maintainMulticast();
+    // An unpinned node may join another DODAG after all advertisements
+    // for the old one have expired. Keep a configured DODAG pinned even
+    // during an outage. A new DODAG must not inherit routes or registrations
+    // learned under the old root.
+    if (!root && configuredDodag.isUnspecified() && !dodag.isUnspecified() &&
+            preferred.isUnspecified() && neighbors.empty()) {
+        for (const auto& [id, transaction] : pending)
+            if (transaction.message.external)
+                completeLeaf(transaction.message, 0x80, false);
+        clearRoutes();
+        while (!leaves.empty()) {
+            auto entry = *leaves.begin();
+            RplMessage withdrawn(DAO);
+            withdrawn.target = entry.first;
+            withdrawn.rovr = entry.second.rovr;
+            withdrawn.pathSequence = entry.second.tid;
+            completeLeaf(withdrawn, 0x80, true);
+        }
+        dodag = Ipv6Address();
+        configurationFlags = 0;
+        lifetimeUnit = par("lifetimeUnit");
+        beginInterval(minimum);
+        EV_INFO << "RPL lost its DODAG; soliciting a new root" << endl;
+    }
     if (!root && preferred.isUnspecified())
         sendControl(RplMessage(DIS), ALL_RPL_NODES);
     if (!preferred.isUnspecified() && mode && simTime() >= refresh) {
         pathSequence = advance(pathSequence);
-        announce(global, pathSequence, par("lifetime"));
+        if (advertiseSelf)
+            announce(global, pathSequence, par("lifetime"));
         refresh = simTime() + par("lifetime").intValue() * lifetimeUnit / 3.0;
     }
     scheduleAfter(par("probeInterval"), maintenance);
@@ -239,7 +321,7 @@ void Rpl::expirePaths()
     simtime_t earliest = SimTime::getMaxTime();
     for (auto it = paths.begin(); it != paths.end();) {
         if (it->second.expires <= simTime()) {
-            if (mode == 2)
+            if (mode == 2 || mode == 3)
                 setRoute(it->first, {});
             it = paths.erase(it);
         }
@@ -274,6 +356,8 @@ void Rpl::clearRoutes()
     }
     cancelEvent(expiry);
     paths.clear();
+    multicastBranches.clear();
+    multicastAdvertised = false;
     pending.clear();
     lastDao.clear();
     cancelEvent(retry);
@@ -385,8 +469,14 @@ void Rpl::selectParent(const char *cause)
     event.interfaceId = interface->getInterfaceId();
     event.instance = instance;
     event.cause = cause;
-    if (!preferred.isUnspecified() && mode == 2 && strcmp(cause, "global repair")) {
-        announce(global, pathSequence, 0);
+    if (!preferred.isUnspecified() && (mode == 2 || mode == 3) && strcmp(cause, "global repair")) {
+        if (multicastAdvertised) {
+            multicastSequence = advance(multicastSequence);
+            announce(multicastGroup, multicastSequence, 0);
+            multicastAdvertised = false;
+        }
+        if (advertiseSelf)
+            announce(global, pathSequence, 0);
         for (auto& [target, path] : paths)
             announce(target, path.sequence, 0);
     }
@@ -397,9 +487,10 @@ void Rpl::selectParent(const char *cause)
     emit(registerSignal("parentChanged"), this, &event);
     if (mode && !preferred.isUnspecified()) {
         pathSequence = advance(pathSequence);
-        announce(global, pathSequence, par("lifetime"));
+        if (advertiseSelf)
+            announce(global, pathSequence, par("lifetime"));
         refresh = simTime() + par("lifetime").intValue() * lifetimeUnit / 3.0;
-        if (mode == 2)
+        if (mode == 2 || mode == 3)
             for (auto& [target, path] : paths)
                 announce(target, path.sequence, std::max(1, int((path.expires - simTime()).dbl() / lifetimeUnit)));
     }
@@ -536,7 +627,8 @@ bool Rpl::process(Packet *packet)
 
 bool Rpl::processDio(const RplMessage& dio, const Ipv6Address& source)
 {
-    if (!dio.dodag.isGlobal() || (!dodag.isUnspecified() && dodag != dio.dodag) ||
+    if (!dio.dodag.isGlobal() || (!configuredDodag.isUnspecified() && configuredDodag != dio.dodag) ||
+            (!dodag.isUnspecified() && dodag != dio.dodag) ||
             dio.ocp != mrhof || dio.minHop != minHop || dio.mode != mode || dio.rank < minHop ||
             dio.intervalMin != par("intervalMin").intValue() || dio.doublings != par("intervalDoublings").intValue() ||
             dio.redundancy != par("redundancy").intValue() || dio.lifetime != par("lifetime").intValue())
@@ -584,11 +676,106 @@ bool Rpl::processDio(const RplMessage& dio, const Ipv6Address& source)
     return true;
 }
 
+bool Rpl::handlesMulticast(const Ipv6Address& group) const
+{
+    return isUp() && mode == 3 && !multicastGroup.isUnspecified() && multicastGroup == group;
+}
+
+std::vector<Ipv6Address> Rpl::getMulticastNextHops(const Ipv6Address& group) const
+{
+    std::vector<Ipv6Address> result;
+    if (!handlesMulticast(group) || start->isScheduled() || rank == INFINITE_RANK)
+        return result;
+    if (!preferred.isUnspecified())
+        result.push_back(preferred);
+    for (const auto& [child, branch] : multicastBranches)
+        if (branch.active && branch.expires > simTime())
+            result.push_back(child);
+    return result;
+}
+
+void Rpl::maintainMulticast()
+{
+    if (mode != 3 || multicastGroup.isUnspecified())
+        return;
+    for (auto it = multicastBranches.begin(); it != multicastBranches.end();)
+        if (it->second.expires <= simTime())
+            it = multicastBranches.erase(it);
+        else
+            ++it;
+    auto data = interface->findProtocolData<Ipv6InterfaceData>();
+    bool active = std::any_of(multicastBranches.begin(), multicastBranches.end(),
+            [](const auto& entry) { return entry.second.active; }) ||
+            (data && data->isMemberOfMulticastGroup(multicastGroup));
+    if (!root && !preferred.isUnspecified() && (active || multicastAdvertised)) {
+        multicastSequence = advance(multicastSequence);
+        announce(multicastGroup, multicastSequence, active ? par("lifetime").intValue() : 0);
+        multicastAdvertised = active;
+    }
+}
+
+bool Rpl::processMulticastDao(const RplMessage& dao, const Ipv6Address& source)
+{
+    if (!handlesMulticast(dao.target) || start->isScheduled() || rank == INFINITE_RANK || !source.isLinkLocal() || source == preferred ||
+            !dao.parent.isUnspecified() || dao.external || !dao.rovr.empty() || dao.proxy ||
+            (!dao.dodag.isUnspecified() && dao.dodag != dodag))
+        return false;
+    auto acknowledge = [&](uint8_t status) {
+        if (dao.ack) {
+            RplMessage reply(DAO_ACK);
+            reply.instance = instance;
+            reply.sequence = dao.sequence;
+            reply.status = status;
+            sendControl(reply, source);
+        }
+    };
+    auto last = lastDao.find(source);
+    if (last != lastDao.end() && !newer(dao.sequence, last->second.sequence)) {
+        if (last->second.sequence != dao.sequence || last->second.target != dao.target)
+            return false;
+        acknowledge(last->second.status);
+        return true;
+    }
+    auto branch = multicastBranches.find(source);
+    if ((branch == multicastBranches.end() &&
+            multicastBranches.size() >= size_t(par("maxTargets").intValue())) ||
+            (last == lastDao.end() && lastDao.size() >= size_t(par("maxTargets").intValue()))) {
+        acknowledge(128);
+        return false;
+    }
+    if (branch != multicastBranches.end() && dao.pathSequence != branch->second.sequence &&
+            !newer(dao.pathSequence, branch->second.sequence)) {
+        lastDao[source] = {dao.sequence, 0, dao.target};
+        acknowledge(0);
+        return true;
+    }
+    // Keep a bounded No-Path tombstone to reject an older path sequence
+    // arriving later in a fresh DAO transaction.
+    if (!dao.lifetime)
+        multicastBranches[source] = {dao.pathSequence, simTime() + par("lifetime").intValue() * lifetimeUnit, false};
+    else {
+        auto expires = dao.lifetime == 255 ? SimTime::getMaxTime() : simTime() + dao.lifetime * lifetimeUnit;
+        if (branch != multicastBranches.end() && branch->second.sequence == dao.pathSequence) {
+            if (!branch->second.active) {
+                lastDao[source] = {dao.sequence, 0, dao.target};
+                acknowledge(0);
+                return true;
+            }
+            expires = std::min(expires, branch->second.expires);
+        }
+        multicastBranches[source] = {dao.pathSequence, expires, true};
+    }
+    lastDao[source] = {dao.sequence, 0, dao.target};
+    acknowledge(0);
+    return true;
+}
+
 bool Rpl::registerLeaf(const Ipv6Address& target, const std::vector<uint8_t>& rovr, uint8_t tid, int lifetimeMinutes,
         bool refresh)
 {
     Enter_Method("registerLeaf");
-    if (!isUp() || start->isScheduled() || root || mode != 1 || preferred.isUnspecified() ||
+    if ((getParentModule()->hasPar("numExtraRpl") && getParentModule()->par("numExtraRpl").intValue()) ||
+            !isUp() || start->isScheduled() || root || mode != 1 || preferred.isUnspecified() ||
             !target.isGlobal() || target == global || target == dodag || lifetimeMinutes < 0 || lifetimeMinutes > 65535 ||
             rovr.empty() || rovr.size() > 32 || rovr.size() % 8 ||
             (!leaves.count(target) && leaves.size() >= size_t(par("maxTargets").intValue())))
@@ -650,7 +837,9 @@ bool Rpl::processCleanup(const RplMessage& dco, const Ipv6Address& source)
 
 bool Rpl::processDao(const RplMessage& dao, const Ipv6Address& source)
 {
-    bool storing = mode == 2;
+    if (mode == 3 && dao.target.isMulticast())
+        return processMulticastDao(dao, source);
+    bool storing = mode == 2 || mode == 3;
     if (rank == INFINITE_RANK || !dao.target.isGlobal() || dao.target == global || dao.target == dodag ||
             (!dao.dodag.isUnspecified() && dao.dodag != dodag) ||
             (storing && (!source.isLinkLocal() || source == preferred || !dao.parent.isUnspecified() || dao.external)) ||
@@ -667,6 +856,25 @@ bool Rpl::processDao(const RplMessage& dao, const Ipv6Address& source)
             sendControl(reply, source);
         }
     };
+    // A destination can belong to only one concurrent instance in this
+    // profile: the IPv6 routing table has no instance selector.
+    auto network = getParentModule();
+    int extra = network->hasPar("numExtraRpl") ? network->par("numExtraRpl").intValue() : 0;
+    auto conflicts = [&](cModule *module) {
+        auto peer = dynamic_cast<Rpl *>(module);
+        if (!peer || peer == this)
+            return false;
+        auto existing = peer->paths.find(dao.target);
+        return peer->dodag == dao.target ||
+                (existing != peer->paths.end() && existing->second.expires > simTime());
+    };
+    bool collision = extra && conflicts(network->getSubmodule("rpl"));
+    for (int i = 0; i < extra; ++i)
+        collision |= conflicts(network->getSubmodule("rplExtra", i));
+    if (collision) {
+        acknowledge(128);
+        return false;
+    }
     auto last = lastDao.find(source);
     if (last != lastDao.end() && !newer(dao.sequence, last->second.sequence)) {
         if (last->second.sequence != dao.sequence || last->second.target != dao.target)

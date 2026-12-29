@@ -51,10 +51,38 @@ From the project root, run `python3 tests/check-matter.py` to check the
 three configurations in both radio representations. Add `--mode debug`
 after building the debug library to exercise that build.
 
+## Route to a light through the mesh
+
+`RoutedLight` puts the controller at router 3 and the light at a child of
+router 1 in the [three-router line](../thread/README.md#find-a-child-across-three-routers).
+The controller sends Toggle followed by Read. Both endpoints set
+`resolvePeer = true`, allowing the Thread address service to choose the next
+hop. Router 3 must resolve the child's mesh-local endpoint, whereas the child
+returns traffic through its attached parent to router 3's routing locator.
+In both packet modes the controller completes the two exchanges and the
+report is `on=1 version=1`.
+
+`RoutedSleepyLight` uses the same exchange with the light's receiver off
+between polls. The retry timeout is 2 s so a normal one-second poll can
+retrieve the request. `RoutedReparent` reads at 9 s, changes the child's
+available parent link at 12 s, and sends Toggle after the old registration
+has expired. Its long-lived cache makes the first send exercise stale-binding
+invalidation; subsequent retries can resolve the replacement parent. A final
+Read checks the resulting state. Both packet modes complete all three
+exchanges, with one retry. These scenarios use the same plaintext,
+preconfigured session as `Light`; no commissioning or discovery takes place.
+
+Run a configuration in each packet representation, for example:
+
+```bash
+miot --release -u Cmdenv -f omnetpp.ini -c RoutedLight -r 0
+miot --release -u Cmdenv -f omnetpp.ini -c RoutedLight -r 1
+```
+
 ## Scope of the model
 
 The [endpoint](../../src/miot/applications/matter/MatterEndpoint.ned)
-models one preconfigured operational session between direct neighbors.
+models one preconfigured operational session between two peers.
 Each peer's outgoing session ID must match its partner's local ID.
 The default application endpoint is 1, independent of the IPv6 address.
 The [codec](../../src/miot/applications/matter/MatterTlv.cc) handles a
@@ -78,3 +106,12 @@ Commissioning, fabric management, PASE and CASE handshakes, discovery,
 access control, subscriptions and writes are outside this example. Use
 it for simulated packet delivery and state changes. It cannot communicate
 with a production Matter device or establish protocol conformance.
+
+## Discover the light across Ethernet
+
+From `examples/thread`, run `miot --release -u Cmdenv -f border.ini -c BorderMatter`.
+The wired controller waits for a local browser to resolve the service before
+sending the first Read. The IPv6 routes carry the interaction through the
+Ethernet border router to the attached Thread child. Compare the
+[expired registration and lost reply controls](../thread/#discover-a-thread-light-from-ethernet)
+to distinguish failure to discover a peer from failure to receive a reply.

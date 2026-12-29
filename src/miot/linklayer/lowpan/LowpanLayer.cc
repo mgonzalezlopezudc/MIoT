@@ -537,19 +537,25 @@ void LowpanLayer::processUpperPacket(Packet *packet)
     auto explicitRequest = packet->findTag<LowpanAddressReq>();
     auto native = dynamic_cast<LowpanNativeBoundary *>(link);
     bool multicast = packet->peekAtFront<Ipv6Header>()->getDestAddress().isMulticast();
+    auto nextHop = packet->findTag<NextHopAddressReq>();
+    auto unicastNext = nextHop && nextHop->getNextHopAddress().getType() == L3Address::IPv6 &&
+            !nextHop->getNextHopAddress().toIpv6().isMulticast() &&
+            !nextHop->getNextHopAddress().toIpv6().isUnspecified() ?
+            link->resolveNeighbor(nextHop->getNextHopAddress().toIpv6()) : nullptr;
     if (explicitRequest != nullptr && native != nullptr) {
         destination = explicitRequest->getDestAddress();
         if (explicitRequest->getSrcAddress() != link->getLinkAddress() ||
                 explicitRequest->getSrcPanId() != link->getPanId() || explicitRequest->getDestPanId() != link->getPanId() ||
-                (multicast ? !destination.isBroadcast() : !native->getLinkDomain()->contains(destination))) {
+                (multicast ? (!destination.isBroadcast() && (!unicastNext || destination != *unicastNext)) :
+                        !native->getLinkDomain()->contains(destination))) {
             dropLowpanPacket(packet, LOWPAN_MALFORMED);
             return;
         }
     }
-    else if (multicast)
+    else if (multicast && !unicastNext)
         destination = LowpanAddress("ffff");
     else {
-        auto nextHop = packet->findTag<NextHopAddressReq>();
+
         auto neighbor = nextHop != nullptr && nextHop->getNextHopAddress().getType() == L3Address::IPv6 ?
             link->resolveNeighbor(nextHop->getNextHopAddress().toIpv6()) : nullptr;
         if (neighbor == nullptr) {
