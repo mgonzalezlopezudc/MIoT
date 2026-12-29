@@ -291,6 +291,9 @@ void LowpanManagedMac::finishThreadFrame(uint64_t correlation, bool success, boo
     auto found = threadSubmissions.find(correlation);
     if (found == threadSubmissions.end()) return;
     auto packet = found->second.original;
+    if (found->second.lease)
+        EV_INFO << "Thread bridge completion correlation=" << correlation << " lease=" << found->second.lease
+                << " success=" << success << endl;
     threadSubmissions.erase(found);
     bool previous = completing;
     completing = true;
@@ -317,6 +320,9 @@ void LowpanManagedMac::handleLowerPacket(Packet *packet)
         delete packet;
         if (threadIndirectSupport) {
             auto found = threadSubmissions.find(copy.correlation);
+            if (copy.confirm)
+                EV_INFO << "Thread bridge confirmation id=" << copy.requestId << " correlation=" << copy.correlation
+                        << " matched=" << (found != threadSubmissions.end() && found->second.handle == copy.msduHandle) << endl;
             if (found == threadSubmissions.end() || found->second.handle != copy.msduHandle) return;
             if (copy.admission == Ieee802154MacServiceAdmission::BUSY) {
                 found->second.waiting = false;

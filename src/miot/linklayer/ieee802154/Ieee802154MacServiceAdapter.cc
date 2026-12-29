@@ -77,7 +77,7 @@ void Ieee802154MacServiceAdapter::handleDataConfirm(Ieee802154MacServiceRequestI
     }
     tag->msduHandle = confirm.msduHandle;
     tag->confirm = confirm;
-    send(packet, "upperLayerOut");
+    sendDelayed(packet, par("dataConfirmDelay"), "upperLayerOut");
 }
 
 void Ieee802154MacServiceAdapter::prepareIndication(Packet *packet)

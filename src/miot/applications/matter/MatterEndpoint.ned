@@ -18,7 +18,10 @@ simple MatterEndpoint like IApp
         string role @enum("controller","light");
         string localAddress;
         string peerAddress;
+        string discoveryModule = default(""); // DNS-SD browser, with peerAddress set to ::
+        bool routeViaIp = default(false); // Let IPv6 select the egress interface for routed peers.
         string nextHopAddress = default(peerAddress); // Thread children send through their parent locator.
+        bool resolvePeer = default(false); // Let the Thread address service choose the next hop.
         string interfaceModule = default("^.wlan[0]");
         int localSessionId = default(1);
         int peerSessionId = default(1);

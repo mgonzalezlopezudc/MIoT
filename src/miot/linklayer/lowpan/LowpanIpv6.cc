@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h"
 #include "miot/linklayer/lowpan/LowpanAddressValidity.h"
 #include "miot/linklayer/lowpan/LowpanIpv6.h"
 #include "miot/routing/rpl/Rpl.h"
@@ -60,6 +61,34 @@ bool threadMplSequenceOf(const Packet *packet, uint8_t& sequence)
     }
     catch (const cRuntimeError&) { return false; }
 }
+
+bool rplMplSequenceOf(const Packet *packet, const Ipv6Address& group, uint8_t& sequence)
+{
+    try {
+        auto ip = packet->peekAtFront<Ipv6Header>();
+        if (ip->getDestAddress() != group || !ip->getSrcAddress().isGlobal() ||
+                ip->getProtocolId() != IP_PROT_IPv6EXT_HOP || packet->getDataLength() < B(56))
+            return false;
+        auto hop = packet->peekDataAt<Ipv6HopByHopOptionsHeader>(B(40), B(8));
+        if (hop->isIncorrect() || hop->getChunkLength() != B(8) || hop->getNextHeaderProtocol() != IP_PROT_UDP)
+            return false;
+        auto& options = hop->getTlvOptions();
+        auto index = options.findByType(0x6d);
+        if (index < 0 || options.findByType(0x6d, index + 1) >= 0)
+            return false;
+        for (size_t i = 0; i < options.getTlvOptionArraySize(); ++i) {
+            int type = options.getTlvOption(i)->getType();
+            if (type != 0 && type != 1 && type != 0x6d)
+                return false;
+        }
+        auto option = dynamic_cast<const TlvOptionRaw *>(options.getTlvOption(index));
+        if (!option || option->getBytesArraySize() != 2 || uint8_t(option->getBytes(0)) != 0)
+            return false;
+        sequence = uint8_t(option->getBytes(1));
+        return true;
+    }
+    catch (const cRuntimeError&) { return false; }
+}
 }
 
 bool LowpanIpv6::isThreadMplInterface(const NetworkInterface *interface) const
@@ -81,10 +110,95 @@ bool LowpanIpv6::rememberThreadMpl(const Ipv6Address& source, uint8_t sequence)
     return true;
 }
 
+bool LowpanIpv6::rememberRplMpl(const Ipv6Address& source, uint8_t sequence)
+{
+    for (auto it = rplMplSeen.begin(); it != rplMplSeen.end(); ) {
+        if (it->second <= simTime()) it = rplMplSeen.erase(it);
+        else ++it;
+    }
+    auto key = std::make_pair(source, sequence);
+    if (rplMplSeen.count(key) || rplMplSeen.size() >= 256) return false;
+    rplMplSeen.emplace(key, simTime() + SimTime(60));
+    return true;
+}
+
 void LowpanIpv6::routeMulticastPacket(Packet *packet, const NetworkInterface *destIE,
         const NetworkInterface *fromIE, bool fromHL)
 {
+    auto destination = packet->peekAtFront<Ipv6Header>()->getDestAddress();
+    auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl"));
+    auto rplInterface = routing ? routing->getInterface() : nullptr;
+    if (routing && routing->handlesMulticast(destination) && rplInterface &&
+            (fromHL || fromIE == rplInterface)) {
+        auto ip = packet->peekAtFront<Ipv6Header>();
+        auto hopLimit = ip->getHopLimit();
+        auto ingress = packet->findTag<LowpanAddressInd>();
+        auto boundary = dynamic_cast<LowpanNativeBoundary *>(rplInterface->getSubmodule("boundary"));
+        auto data = rplInterface->findProtocolData<Ipv6InterfaceData>();
+        if (!fromHL && data && data->isMemberOfMulticastGroup(destination)) {
+            auto local = packet->dup();
+            numLocalDeliver++;
+            localDeliver(local);
+        }
+        if (fromHL || (rt->isRouter() && hopLimit > 1)) {
+            for (const auto& next : routing->getMulticastNextHops(destination)) {
+                auto link = boundary ? boundary->resolveNeighbor(next) : nullptr;
+                if (!link || (ingress && *link == ingress->getSrcAddress()))
+                    continue;
+                auto copy = packet->dup();
+                if (!fromHL) {
+                    copy->trim();
+                    auto header = removeNetworkProtocolHeader<Ipv6Header>(copy);
+                    header->setHopLimit(hopLimit - 1);
+                    insertNetworkProtocolHeader(copy, Protocol::ipv6, header);
+                }
+                copy->addTagIfAbsent<NextHopAddressReq>()->setNextHopAddress(next);
+                resolveMACAddressAndSendPacket(copy, rplInterface->getInterfaceId(), next, fromHL);
+            }
+        }
+        delete packet;
+        return;
+    }
     uint8_t sequence;
+    const char *groupText = par("rplMplGroup");
+    if (!fromHL && fromIE && fromIE->getProtocol() == &lowpanProtocol && *groupText) {
+        Ipv6Address group(groupText);
+        if ((group.words()[0] >> 16) != 0xff03)
+            throw cRuntimeError("rplMplGroup must be an IPv6 realm-local multicast address (ff03::/16)");
+        if (rplMplSequenceOf(packet, group, sequence)) {
+            auto ip = packet->peekAtFront<Ipv6Header>();
+            auto source = ip->getSrcAddress();
+            auto hopLimit = ip->getHopLimit();
+            if (!rememberRplMpl(source, sequence)) {
+                delete packet;
+                return;
+            }
+            auto data = fromIE->findProtocolData<Ipv6InterfaceData>();
+            if (rt->isLocalAddress(group) || (data && data->isMemberOfMulticastGroup(group))) {
+                auto local = packet->dup();
+                local->trim();
+                auto header = removeNetworkProtocolHeader<Ipv6Header>(local);
+                local->eraseAtFront(B(8));
+                header->setProtocolId(IP_PROT_UDP);
+                header->setPayloadLength(header->getPayloadLength() - B(8));
+                insertNetworkProtocolHeader(local, Protocol::ipv6, header);
+                numLocalDeliver++;
+                localDeliver(local);
+            }
+            if (!rt->isRouter() || hopLimit <= 1) {
+                delete packet;
+                return;
+            }
+            ip = nullptr;
+            packet->trim();
+            auto header = removeNetworkProtocolHeader<Ipv6Header>(packet);
+            header->setHopLimit(hopLimit - 1);
+            insertNetworkProtocolHeader(packet, Protocol::ipv6, header);
+            EV_INFO << "RPL MPL relay source=" << source << " sequence=" << int(sequence) << "\n";
+            fragmentPostRouting(packet, fromIE, group.mapToMulticastMacAddress(), false);
+            return;
+        }
+    }
     if (fromHL || !isThreadMplInterface(fromIE) || !threadMplSequenceOf(packet, sequence)) {
         Ipv6::routeMulticastPacket(packet, destIE, fromIE, fromHL);
         return;
@@ -212,6 +326,7 @@ void LowpanIpv6::flush()
 {
     clearAssemblies();
     threadMplSeen.clear();
+    rplMplSeen.clear();
     Ipv6::flush();
 }
 
@@ -421,7 +536,25 @@ bool LowpanIpv6::isNativeSourceUsable(NetworkInterface *interface, const Ipv6Add
 void LowpanIpv6::routePacket(Packet *packet, const NetworkInterface *destIE, const NetworkInterface *fromIE,
         Ipv6Address nextHop, bool fromHL)
 {
-    if (auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl"))) {
+    std::vector<rpl::Rpl *> instances;
+    if (auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl")))
+        instances.push_back(routing);
+    int extra = getParentModule()->hasPar("numExtraRpl") ? getParentModule()->par("numExtraRpl").intValue() : 0;
+    for (int i = 0; i < extra; ++i)
+        instances.push_back(check_and_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rplExtra", i)));
+    int incomingInstance = -1;
+    auto header = packet->peekAtFront<Ipv6Header>();
+    if (extra && !fromHL && header->getProtocolId() == IP_PROT_IPv6EXT_HOP &&
+            header->getPayloadLength() >= B(8) && packet->getDataLength() >= B(48)) {
+        auto option = packet->peekDataAt<BytesChunk>(B(40), B(8))->getBytes();
+        if (option[2] == 0x63 || option[2] == 0x23)
+            incomingInstance = option[5];
+    }
+    bool matched = incomingInstance < 0 || instances.empty();
+    for (auto routing : instances) {
+        if (incomingInstance >= 0 && incomingInstance != routing->getInstanceId())
+            continue;
+        matched = true;
         if (!routing->receiveData(packet, destIE, nextHop, fromHL)) {
             PacketDropDetails details;
             details.setReason(OTHER_PACKET_DROP);
@@ -430,6 +563,14 @@ void LowpanIpv6::routePacket(Packet *packet, const NetworkInterface *destIE, con
             delete packet;
             return;
         }
+    }
+    if (!matched) {
+        PacketDropDetails details;
+        details.setReason(OTHER_PACKET_DROP);
+        emit(packetDroppedSignal, packet, &details);
+        numDropped++;
+        delete packet;
+        return;
     }
     Ipv6::routePacket(packet, destIE, fromIE, nextHop, fromHL);
 }
@@ -445,6 +586,20 @@ void LowpanIpv6::fragmentAndSend(Packet *packet)
             emit(packetDroppedSignal, packet, &details);
             numDropped++;
             delete packet;
+            return;
+        }
+    }
+    // Pinned local multicast bypasses routeMulticastPacket. Hand it to the
+    // RPL tree once; replicated copies carry a unicast next-hop request.
+    if (!packet->findTag<InterfaceInd>()) {
+        auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl"));
+        auto request = packet->findTag<NextHopAddressReq>();
+        auto destination = packet->peekAtFront<Ipv6Header>()->getDestAddress();
+        bool unicastNext = request && request->getNextHopAddress().getType() == L3Address::IPv6 &&
+                !request->getNextHopAddress().toIpv6().isMulticast() &&
+                !request->getNextHopAddress().toIpv6().isUnspecified();
+        if (routing && routing->getInterface() == interface && routing->handlesMulticast(destination) && !unicastNext) {
+            routeMulticastPacket(packet, interface, nullptr, true);
             return;
         }
     }
@@ -474,9 +629,37 @@ void LowpanIpv6::fragmentAndSend(Packet *packet)
                     << " hopLimit=" << int(header->getHopLimit()) << "\n";
         }
     }
-    if (auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl"))) {
-        if (auto request = packet->findTag<NextHopAddressReq>())
+    const char *groupText = par("rplMplGroup");
+    if (*groupText && interface->getProtocol() == &lowpanProtocol && !packet->findTag<InterfaceInd>()) {
+        Ipv6Address group(groupText);
+        if ((group.words()[0] >> 16) != 0xff03)
+            throw cRuntimeError("rplMplGroup must be an IPv6 realm-local multicast address (ff03::/16)");
+        auto ip = packet->peekAtFront<Ipv6Header>();
+        if (ip->getDestAddress() == group && ip->getProtocolId() == IP_PROT_UDP) {
+            if (!ip->getSrcAddress().isGlobal())
+                throw cRuntimeError("RPL MPL requires a global unicast source address");
+            auto source = ip->getSrcAddress();
+            auto sequence = rplMplSequence++;
+            if (!rememberRplMpl(source, sequence)) {
+                delete packet;
+                return;
+            }
+            ip = nullptr;
+            packet->trim();
+            auto header = removeNetworkProtocolHeader<Ipv6Header>(packet);
+            packet->insertAtFront(makeShared<BytesChunk>(std::vector<uint8_t>{IP_PROT_UDP, 0, 0x6d, 2, 0, sequence, 1, 0}));
+            header->setProtocolId(IP_PROT_IPv6EXT_HOP);
+            header->setPayloadLength(header->getPayloadLength() + B(8));
+            insertNetworkProtocolHeader(packet, Protocol::ipv6, header);
+            EV_INFO << "RPL MPL source=" << source << " sequence=" << int(sequence) << "\n";
+        }
+    }
+    if (auto request = packet->findTag<NextHopAddressReq>()) {
+        if (auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl")))
             routing->prepareData(packet, request->getNextHopAddress().toIpv6());
+        int extra = getParentModule()->hasPar("numExtraRpl") ? getParentModule()->par("numExtraRpl").intValue() : 0;
+        for (int i = 0; i < extra; ++i)
+            check_and_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rplExtra", i))->prepareData(packet, request->getNextHopAddress().toIpv6());
     }
     // A DTLS path probe must measure unfragmented delivery. Apply this
     // after routing, including reinjection, with the same MTU as INET 4.8.

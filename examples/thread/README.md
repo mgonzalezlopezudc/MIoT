@@ -408,3 +408,263 @@ state, without measuring energy or establishing Thread conformance.
 eight scenarios. [Review 50](../../tests/reports/black-box/50/README.md)
 adds poll exhaustion and locator reuse. [Review 53](../../tests/reports/black-box/53/README.md)
 covers the two concurrent queues.
+
+## Follow a transaction across a change of state
+
+The [additional examples](services.ini) distinguish three events that
+can be separated in time. A parent decides whether a frame is pending
+when it processes a poll. Its MAC later reports the transaction outcome,
+and the bridge uses the confirmation to release the corresponding
+original packet. A child address alone cannot identify that packet
+because another child may have acquired the address in the meantime.
+
+| Configuration | What to look for |
+| --- | --- |
+| `SleepySimultaneousPolls` | Both children start a poll at the same instant, with one frame waiting for each. Channel access separates their requests and both make progress. |
+| `SleepyRemovalInFlight` | A DATA signal reaches the old child before the registration expires, while the ACK arrives at the parent after expiry. The parent records one abort even though the transmission is already under way. |
+| `SleepyReuseInFlight` | A replacement at the same short address finds an empty queue, submits its own probe and receives its own echo. |
+| `SleepyDelayedCallback` | The adapter delays confirmations generated between 4 and 5 s by 1.6 s. The old abort reaches the bridge while the replacement's frame is waiting. Compare request IDs, bridge correlations and child leases. |
+| `SleepyReparent` | The first parent queues a packet during a link outage. The second parent delivers a new packet to the same endpoint. The old registration times out later, aborting its queued packet. |
+| `SleepyExpiryBefore`, `SleepyExpiryBoundary`, `SleepyExpiryAfter` | The second poll reaches the parent one microsecond before, exactly at or one microsecond after the 983.04 ms persistence interval ends. Only the early poll sees a pending frame. Even then there is too little time left to complete delivery. |
+
+The timing offsets reproduce specific event orders at seed 0. For
+example, the simultaneous polls exercise contention without forcing a
+collision. The [checker](../../tests/check-thread-services.py) reads the
+poll times and outcomes from each run, so a change in timing that removes
+a boundary condition also fails the check.
+
+## Use ordinary UDP applications
+
+In `ThreadUdp`, an INET `UdpBasicApp` on router 3 sends two 12-byte
+datagrams to the child's mesh-local endpoint, `fd12:3456:789a:1::1`.
+The child runs INET's `UdpEchoApp`. Both use port 30001, the same port
+used by the earlier examples for their own probes. To run this example
+and the transaction checks above in both packet modes, use the following
+command from the repository root.
+
+```bash
+source setenv
+python3 tests/check-thread-services.py --mode release
+```
+
+[ThreadMle](../../src/miot/routing/thread/ThreadDiscovery.ned) occupies
+`app[0]` and maintains the attachment and router tables.
+[ThreadAddressService](../../src/miot/routing/thread/ThreadResolver.ned)
+occupies `app[1]`. It intercepts locally generated mesh-local unicast
+datagrams at IPv6's local output hook. On a child, it selects the
+attached parent. On a router, it uses the local child table first.
+For a remote child, IPv6 holds the first datagram while the router
+multicasts an Address Query. Once the parent responds, the service sets
+the interface and next hop and asks IPv6 to resume the datagram.
+The second send uses the cached binding.
+
+The example binds the sender to its routing locator so that the child
+can return the echo through its parent and the routers' learned routes.
+The application in `app[2]` supplies no next-hop tag. To see the cost of
+sleeping, compare the echo times with `ThreadUdpSleepy`, where both
+downlinks wait for polls. In `ThreadUdpUnknown`, the destination changes
+to an unregistered endpoint. Each lookup expires after 750 ms without a
+reply.
+
+This profile supports one outstanding lookup with up to eight datagrams
+for that target. The resolver drops an additional unresolved target or
+an excess datagram and records `refusedDatagrams`. It leaves explicit
+next hops, other interfaces and traffic outside the configured profile's
+mesh-local prefix alone. The examples exercise router-to-child UDP and
+the reply path through a router locator. They do not establish general
+child-to-child resolution or application multicast support.
+
+## Form a partition and replace a missing Leader
+
+Run `miot --release -u Cmdenv -f formation.ini -c Formation -r 0` here,
+then repeat with `-r 1` for serialized radio frames. The routers start
+independently, each advertising its own partition ID, weight and Leader
+router ID in the MLE Leader Data TLV. The middle router hears both ends
+of the line. It adopts the stronger partition and advertises the selection
+to the other end. In this example router 3 has weight 90 and the others
+have weight 64. Compare `partitionId` and `leaderId` across nodes, then
+check the UDP replies at node 3. A shared ID alone cannot demonstrate
+that the child is reachable.
+
+In `LostLeader`, router 3 stops advertising after 6 s. The other routers
+check for expired Leader information at each advertisement opportunity.
+When the lease expires they form new partitions. Router 1 wins the next
+comparison with weight 80. The silent router remains active and still
+believes it is Leader, so the final state has two partitions. This is
+a control-plane failure experiment, not a radio outage.
+
+`ActiveDataset` gives the routers a newer Active Timestamp than the
+child. The Child ID Response carries the updated network name inside an
+Active Operational Dataset TLV. The timestamp travels separately, as in
+[OpenThread's MLE encoder](https://github.com/openthread/openthread/blob/fa9767c48286cbc10dd7560454ee86c4bc753ba7/src/core/thread/mle.cpp#L4026-L4063).
+Inspect `activeSeconds` and `datasetUpdates` on the child. In
+`StaleParent`, the parent declines to register a child whose timestamp
+is newer than its own. This is a conservative local policy.
+
+The optional `formPartitions` model keeps the three provisioned router
+IDs, link-quality inputs, PAN, channel, mesh prefix and key context.
+It ranks partitions by weight and then ID, accepts reports from a
+Leader or its direct neighbor, and uses a seven-second default timeout.
+These are bounded simulation choices. The dataset carries only an
+ASCII network name and a whole-second timestamp. Router promotion,
+full dataset reconciliation, commissioning, infrastructure border
+routing and service discovery remain outside these experiments.
+
+## Stage a dataset for an attaching child
+
+In `PendingDataset`, router 1 starts with active timestamp 7 and name
+`orchard`. It is provisioned with pending timestamp 9, a replacement active
+timestamp of 8, name `grove`, and an eight-second delay. During attachment it
+includes the pending timestamp and dataset in the Child ID Response. The
+delay sent to the child is the remaining time rounded up to milliseconds;
+radio delivery adds a further small delay. In both packet representations,
+the parent activates at 8 s and the child at approximately 8.011 s. Compare `activeSeconds`,
+`datasetUpdates` and the activation log entries at both nodes.
+
+The [Thread 1.1.1 specification](https://hacksterio.s3.amazonaws.com/uploads/attachments/774805/final_3669thread_1_1_1_specification_UcxB2FRIR4.pdf#page=71)
+describes the MLE Pending Operational Dataset and separate Pending Timestamp
+TLVs. The [OpenThread dataset definitions](https://github.com/openthread/openthread/blob/main/include/openthread/dataset.h)
+identify the Active Timestamp, Delay Timer and Network Name sub-TLVs. This
+model carries only those three values and uses a fixed sub-TLV order. It is
+not a complete operational dataset: it does not distribute changes among
+routers, request missing datasets, persist state, or reconcile partitions.
+The other routers in this example retain `orchard`; the name is descriptive
+and changing it does not alter radio connectivity. The preconfigured pending
+data is a simulation input, not a Commissioner transaction.
+
+## Register and browse a service
+
+`ServiceDiscovery` puts a provider on the child, a registrar on router 1,
+and a browser on router 3. At 5 s the provider sends an unsigned DNS UPDATE
+containing its AAAA record. The registrar checks that the address in the
+record matches the UDP source and retains it for the record TTL. At 7 s the
+browser queries the registrar for `_matter._tcp.default.service.arpa`.
+The registrar answers with a configured instance's PTR, SRV and empty TXT
+records and the registered AAAA record. The browser parses the records and
+logs the address and port it discovered. Inspect `registrations`, `answers`,
+`discoveries` and `rejected` to distinguish registration from discovery. In
+both packet modes the registrar records one registration and one answer,
+and the browser records one discovery without rejecting a message. In
+`ServiceExpired`, registration succeeds but its one-second TTL expires
+before the query, so the browser discovers nothing. `ServiceUnregistered`
+also discovers nothing because its provider does not send before the run
+ends. Both controls produce the same outcomes in each packet mode.
+
+The UPDATE and DNS-SD message formats are based on [RFC 2136](https://www.rfc-editor.org/rfc/rfc2136.html)
+and [RFC 6763](https://www.rfc-editor.org/rfc/rfc6763.html), respectively.
+This is a narrow, unsigned exchange over unicast UDP port 5353: it supports
+one configured instance, no name compression, no renewal, no conflict
+resolution, and no negative answers. The registrar supplies the service
+metadata from its configuration rather than receiving it in the update. It
+does not implement [SRP's authenticated registration](https://www.rfc-editor.org/rfc/rfc9665.html)
+in this profile. For multicast discovery and control, use the border
+examples below.
+
+## Connect a wired IPv6 host
+
+`BorderUdp` connects router 1's Ethernet interface to a wired host. The
+host sends UDP to the attached child, and the router forwards between
+Ethernet and IEEE 802.15.4. The child echoes the datagrams along a static
+route through its parent. `BorderService` instead has the child register at
+the router's wired address and the wired host browse that registrar. Both
+use [the explicit routes](border.xml), including a route on the wired host
+for the mesh-local prefix. These configurations demonstrate packet forwarding
+and a bounded service exchange; they do not implement Thread Border Router
+prefix advertisement, discovery proxying, NAT64, or automatic infrastructure
+route configuration. The mesh-local prefix is exposed to the wired host as
+a local experiment choice. In both packet modes `BorderUdp` returns two
+echoes, while `BorderService` records one registration and one discovery.
+
+## Change an attached child's role
+
+`RoleTransition` reserves locator `0x0c00` for node 0. After attaching as a
+child, it changes its MAC short address at 8 s and becomes a router only
+after the MAC confirms the change. It joins the router multicast groups,
+starts link discovery and advertisements, and changes the address service's
+multicast membership. At 18 s it gives up the router locator, leaves the
+groups, and restarts child discovery, provided it has no registered children.
+In both packet modes the router establishes a link and the child reattaches
+at approximately 18.763 s, with `roleChanges = 2`. The old parent can retain
+the former child registration until its normal timeout. In `RoleOccupied` and
+`RoleDetached`, the promotion is skipped and `roleChanges` remains zero. In
+`RoleHasChild`, the promoted router accepts a child and skips demotion, so
+the count remains one. Both packet modes show these outcomes.
+
+`AutoRole` replaces the fixed schedule with a local observation rule. The
+node retains each directly heard router advertisement for five seconds,
+checks the count every second and requires the applicable condition to hold
+for two seconds. It promotes when fewer than two routers are heard and
+demotes when at least two are heard, subject to the same locator and child
+guards. The radio model blocks router 2 from 8 to 18 s, then restores it.
+In both modes the count falls to one and triggers promotion; after the count
+returns to two, the node demotes and reattaches at approximately 26.761 s.
+The count boundaries and hold time prevent an immediate reversal when the
+observations change briefly. They are local experiment parameters, not
+the Thread-specified router selection policy.
+
+The schedule and reserved router ID are experiment inputs. This bounded
+model does not allocate router IDs, implement the Thread router upgrade and
+downgrade policy, transfer children, or coordinate an occupied-ID conflict.
+Promotion is skipped if the chosen ID is already in use or the node is not
+attached; demotion is skipped while children remain registered. It does not
+exercise a sleepy child's role change.
+
+## Provision a waiting child
+
+`ProvisionedAttach` starts a child with MLE discovery paused and simulation
+context 99, while the parent uses context 1. At 300 ms the joiner sends a
+link-local multicast request containing its configured identifier and a
+fresh challenge. The commissioner matches the identifier and returns a
+grant containing the challenge, simulation context, active timestamp and
+network name. The joiner installs those values and starts MLE discovery;
+attachment and the existing UDP probe then exercise the supplied context.
+`UnknownJoiner` changes the identifier, so no grant is issued and the child
+does not start discovery. Inspect `requests`, `grants`, `accepted`, and the
+attachment scalars in both packet representations. In the seed-zero runs,
+the provisioned child attaches at approximately 2.069 s in both modes; the
+unknown joiner receives no grant and remains detached.
+
+This is a fictional UDP provisioning protocol, not the Thread Mesh
+Commissioning Protocol. The identifier and challenge provide correlation,
+not authentication or confidentiality; there is no DTLS, credential
+verification, Joiner Router encapsulation, persistent dataset, retries, or
+network key exchange. The radios already share a PAN, channel, and simulated
+MAC key. The experiment demonstrates the dependency between provisioning and
+attachment without claiming secure commissioning or interoperability.
+
+To run any of the later configurations in both packet representations, use
+the appropriate INI file from this directory. For example:
+
+```bash
+miot --release -u Cmdenv -f routing.ini -c AutoRole -r 0
+miot --release -u Cmdenv -f routing.ini -c AutoRole -r 1
+miot --release -u Cmdenv -f services.ini -c ServiceDiscovery -r 1
+miot --release -u Cmdenv -f border.ini -c BorderUdp -r 1
+miot --release -u Cmdenv -f commissioning.ini -c ProvisionedAttach -r 1
+```
+
+## Discover a Thread light from Ethernet
+
+Run `miot --release -u Cmdenv -f border.ini -c BorderMatter`. The provider
+registers its mesh-local address with the border router. The wired browser
+queries `_matter._tcp.local` at ff02::fb on UDP port 5353. The router
+answers after a random delay of 20 to 120 ms with a PTR and associated
+SRV, TXT and AAAA records. The browser checks the records and emits the
+address to the controller on the same host. The controller starts with
+an unspecified peer, so discovery is necessary before it can send a read.
+
+| Configuration | Observations in both packet representations |
+| --- | --- |
+| `BorderMdns` | One registration and one discovery of light.local at fd12:3456:789a:1::1 on port 5540. |
+| `BorderMdnsExpired` | A one-second lease expires before the browse. No answer or discovery is recorded. |
+| `BorderMatter` | Read, Toggle and Read complete. The light changes state once. |
+| `BorderMatterRetry` | Suppressing the first Toggle reply causes one retry and one duplicate at the light. The light finishes on. |
+| `BorderMatterExpired` | The controller learns no address and completes no exchanges. The light stays off. |
+
+The multicast query and reply use ID zero, hop limit 255 and an explicit
+Ethernet interface. [RFC 6762 §§5–6 and 18](https://www.rfc-editor.org/rfc/rfc6762.html)
+describe the general querying, response and message rules. These examples
+use one known service type and instance, a single browser and one responder.
+Name probing, conflict resolution, known-answer suppression, DNS compression,
+authenticated SRP and Matter commissioning remain outside this exchange.
+The [Matter endpoint](../matter/) uses preconfigured session identifiers.

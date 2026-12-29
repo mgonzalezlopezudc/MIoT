@@ -60,7 +60,7 @@ Bytes frame(const Interaction& interaction, uint16_t session, uint32_t counter,
 }
 } // namespace
 
-class MatterEndpoint : public ApplicationBase, public UdpSocket::ICallback
+class MatterEndpoint : public ApplicationBase, public UdpSocket::ICallback, public cListener
 {
     UdpSocket socket;
     Ipv6Address local, peer, nextHop;
@@ -75,6 +75,17 @@ class MatterEndpoint : public ApplicationBase, public UdpSocket::ICallback
     int commands = 0, duplicates = 0, rejected = 0;
     Bytes request, response;
 
+    bool discover = false;
+    using cListener::finish;
+    void receiveSignal(cComponent *, simsignal_t, const char *address, cObject *) override {
+        Enter_Method_Silent();
+        if (!discover || !peer.isUnspecified() || index == actions.size()) return;
+        Ipv6Address candidate(address);
+        if (candidate.isUnspecified() || candidate.isMulticast() || candidate == local) return;
+        peer = candidate;
+        EV_INFO << "Matter controller discovered " << peer << endl;
+        scheduleAt(std::max(simTime(), SimTime(par("startTime"))), timer);
+    }
     void initialize(int stage) override;
     void handleStartOperation(LifecycleOperation *) override;
     void handleStopOperation(LifecycleOperation *) override;
@@ -104,12 +115,15 @@ void MatterEndpoint::initialize(int stage)
     peer = Ipv6Address(par("peerAddress").stringValue());
     nextHop = Ipv6Address(par("nextHopAddress").stringValue());
     controller = par("role").stdstringValue() == "controller";
+    discover = *par("discoveryModule").stringValue();
+    if (discover && (!controller || !peer.isUnspecified() || !par("resolvePeer").boolValue()))
+        throw cRuntimeError("Discovery requires a controller with peer :: and route resolution");
     localSession = checked_int_cast<uint16_t>(par("localSessionId").intValue());
     peerSession = checked_int_cast<uint16_t>(par("peerSessionId").intValue());
     endpoint = checked_int_cast<uint16_t>(par("endpoint").intValue());
     if (!localSession || !peerSession || !endpoint || endpoint == 0xffff || local == peer ||
-        local.isUnspecified() || peer.isUnspecified() || local.isMulticast() || peer.isMulticast() ||
-        nextHop.isUnspecified() || nextHop.isMulticast() || nextHop == local ||
+        local.isUnspecified() || (!discover && peer.isUnspecified()) || local.isMulticast() || peer.isMulticast() ||
+        (!discover && nextHop.isUnspecified()) || nextHop.isMulticast() || nextHop == local ||
         (!controller && par("role").stdstringValue() != "light"))
         throw cRuntimeError("Invalid Matter role, peer addresses, endpoint or session IDs");
     on = par("initiallyOn");
@@ -138,7 +152,9 @@ void MatterEndpoint::handleStartOperation(LifecycleOperation *)
     socket.setOutputGate(gate("socketOut"));
     socket.setCallback(this);
     socket.bind(PORT);
-    if (controller && index < actions.size())
+    if (discover)
+        getModuleFromPar<cModule>(par("discoveryModule"), this)->subscribe(registerSignal("matterServiceAddress"), this);
+    else if (controller && index < actions.size())
         scheduleAt(std::max(simTime(), SimTime(par("startTime"))), timer);
     else if (!controller)
         emit(registerSignal("onOff"), on);
@@ -148,6 +164,10 @@ void MatterEndpoint::handleStopOperation(LifecycleOperation *)
 {
     if (timer)
         cancelEvent(timer);
+    if (discover) {
+        getModuleFromPar<cModule>(par("discoveryModule"), this)->unsubscribe(registerSignal("matterServiceAddress"), this);
+        peer = Ipv6Address();
+    }
     socket.destroy();
 }
 
@@ -156,8 +176,10 @@ void MatterEndpoint::transmit(const Bytes& bytes)
     auto packet = new Packet(controller ? "MatterRequest" : "MatterResponse");
     packet->insertAtBack(makeShared<BytesChunk>(bytes));
     packet->addTag<L3AddressReq>()->setSrcAddress(local);
-    packet->addTag<InterfaceReq>()->setInterfaceId(nic->getInterfaceId());
-    packet->addTag<NextHopAddressReq>()->setNextHopAddress(nextHop);
+    if (!par("routeViaIp").boolValue())
+        packet->addTag<InterfaceReq>()->setInterfaceId(nic->getInterfaceId());
+    if (!par("resolvePeer").boolValue())
+        packet->addTag<NextHopAddressReq>()->setNextHopAddress(nextHop);
     emit(packetSentSignal, packet);
     socket.sendTo(packet, peer, PORT);
 }

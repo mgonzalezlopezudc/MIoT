@@ -11,7 +11,8 @@ namespace {
 enum Field : uint8_t {
     SOURCE_ADDRESS = 0, MODE = 1, TIMEOUT = 2, CHALLENGE = 3, RESPONSE = 4,
     LINK_COUNTER = 5, ROUTE = 9, MLE_COUNTER = 8, ADDRESS16 = 10, LEADER_DATA = 11, NETWORK_DATA = 12, REQUEST = 13,
-    SCAN_MASK = 14, CONNECTIVITY = 15, LINK_MARGIN = 16, VERSION = 18, REGISTRATION = 19, TIMESTAMP = 22
+    SCAN_MASK = 14, CONNECTIVITY = 15, LINK_MARGIN = 16, VERSION = 18, REGISTRATION = 19, TIMESTAMP = 22,
+    PENDING_TIMESTAMP = 23, ACTIVE_DATASET = 24, PENDING_DATASET = 25
 };
 
 void append(Bytes& wire, uint64_t value, size_t width)
@@ -57,8 +58,8 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
     };
     auto sourceAndLeader = [&]() {
         field(SOURCE_ADDRESS, 2, locator);
-        // Fixed partition 1, weight 64, Leader router ID 1.
-        field(LEADER_DATA, 8, 0x0000000140000001ULL | (uint64_t(dataVersion) << 16) | (uint64_t(stableVersion) << 8));
+        field(LEADER_DATA, 8, (uint64_t(partition) << 32) | (uint64_t(weight) << 24) |
+              (uint64_t(dataVersion) << 16) | (uint64_t(stableVersion) << 8) | leader);
     };
     auto data = [&]() {
         wire.insert(wire.end(), {NETWORK_DATA, uint8_t(networkData.size())});
@@ -111,11 +112,25 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
         field(VERSION, 2, 5);
         registration();
         field(REQUEST, 2, (ADDRESS16 << 8) | NETWORK_DATA);
-        field(TIMESTAMP, 8, 0x10000);
+        field(TIMESTAMP, 8, activeTimestamp);
         break;
     case CHILD_ID_RESPONSE:
         sourceAndLeader();
-        field(TIMESTAMP, 8, 0x10000);
+        field(TIMESTAMP, 8, activeTimestamp);
+        if (!networkName.empty()) {
+            wire.insert(wire.end(), {ACTIVE_DATASET, uint8_t(2 + networkName.size()), 3, uint8_t(networkName.size())});
+            wire.insert(wire.end(), networkName.begin(), networkName.end());
+        }
+        if (pendingTimestamp) {
+            field(PENDING_TIMESTAMP, 8, pendingTimestamp);
+            wire.insert(wire.end(), {PENDING_DATASET, uint8_t(18 + pendingNetworkName.size()),
+                    14, 8});
+            append(wire, pendingActiveTimestamp, 8);
+            wire.insert(wire.end(), {52, 4});
+            append(wire, pendingDelayMs, 4);
+            wire.insert(wire.end(), {3, uint8_t(pendingNetworkName.size())});
+            wire.insert(wire.end(), pendingNetworkName.begin(), pendingNetworkName.end());
+        }
         field(ADDRESS16, 2, assigned);
         data();
         registration();
@@ -134,7 +149,7 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
     return wire;
 }
 
-std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint32_t context)
+std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint32_t context, bool dynamicLeader)
 {
     if (wire.size() < 16 || wire[0] != 0 || wire[1] != 0x15 ||
         read(&wire[6], 4) != 0 || wire[10] != 1 ||
@@ -148,11 +163,13 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
     for (int i = 0; i < 4; ++i)
         counter |= uint32_t(wire[2 + i]) << (8 * i);
     // Check widths and duplicates before reading fields in any order.
-    static constexpr std::array<int, TIMESTAMP + 1> lengths{
-        2, 1, 4, 8, 8, 4, -1, -1, 4, -1, 2, 8, 0, 2, 1, 7, 1, -1, 2, 9, -1, -1, 8};
-    std::array<std::optional<uint64_t>, TIMESTAMP + 1> fields;
+    static constexpr std::array<int, PENDING_DATASET + 1> lengths{
+        2, 1, 4, 8, 8, 4, -1, -1, 4, -1, 2, 8, 0, 2, 1, 7, 1, -1, 2, 9, -1, -1, 8, 8, -1, -1};
+    std::array<std::optional<uint64_t>, PENDING_DATASET + 1> fields;
     std::array<uint8_t, 3> paths{};
-    Bytes networkData;
+    Bytes networkData, networkName, pendingName;
+    uint64_t pendingActive = 0;
+    uint32_t pendingDelay = 0;
     size_t count = 0;
     for (size_t pos = 12; pos < end; ) {
         if (end - pos < 2)
@@ -161,6 +178,33 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
         uint8_t length = wire[pos++];
         if (type >= fields.size() || fields[type] || length > end - pos)
             return {};
+        if (type == PENDING_DATASET) {
+            if (!dynamicLeader || length < 19 || length > 34 || wire[pos] != 14 || wire[pos + 1] != 8 ||
+                    wire[pos + 10] != 52 || wire[pos + 11] != 4 || wire[pos + 16] != 3 ||
+                    wire[pos + 17] != length - 18)
+                return {};
+            pendingActive = read(&wire[pos + 2], 8);
+            pendingDelay = read(&wire[pos + 12], 4);
+            pendingName.assign(wire.begin() + pos + 18, wire.begin() + pos + length);
+            if (!pendingActive || (pendingActive & 0xffff) || !pendingDelay ||
+                    !std::all_of(pendingName.begin(), pendingName.end(), [](uint8_t c) { return c >= 32 && c <= 126; }))
+                return {};
+            fields[type] = 0;
+            pos += length;
+            ++count;
+            continue;
+        }
+        if (type == ACTIVE_DATASET) {
+            if (!dynamicLeader || length < 3 || length > 18 || wire[pos] != 3 || wire[pos + 1] != length - 2)
+                return {};
+            networkName.assign(wire.begin() + pos + 2, wire.begin() + pos + length);
+            if (!std::all_of(networkName.begin(), networkName.end(), [](uint8_t c) { return c >= 32 && c <= 126; }))
+                return {};
+            fields[type] = 0;
+            pos += length;
+            ++count;
+            continue;
+        }
         if (type == NETWORK_DATA || type == ROUTE) {
             if (type == ROUTE) {
                 if (length != 12 || wire[pos] != 1 || read(&wire[pos + 1], 8) != 0x7000000000000000ULL)
@@ -195,15 +239,26 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
     };
     if ((fields[MODE] && fields[MODE] != 0x0c && fields[MODE] != 0x04) || (fields[VERSION] && fields[VERSION] != 5) ||
         (fields[MLE_COUNTER] && fields[MLE_COUNTER] != counter) || fields[TIMEOUT] == 0 ||
-        fields[REGISTRATION] == 0 || (fields[TIMESTAMP] && fields[TIMESTAMP] != 0x10000) ||
-        (fields[LEADER_DATA] && (*fields[LEADER_DATA] & ~0xffff00ULL) != 0x0000000140000001ULL))
+        fields[REGISTRATION] == 0 || (fields[TIMESTAMP] && (!*fields[TIMESTAMP] ||
+            (*fields[TIMESTAMP] & 0xffff) || (!dynamicLeader && fields[TIMESTAMP] != 0x10000))) ||
+        (!dynamicLeader && fields[LEADER_DATA] && (*fields[LEADER_DATA] & ~0xffff00ULL) != 0x0000000140000001ULL))
         return {};
     DiscoveryMessage msg{Command(wire[11]), counter, fields[CHALLENGE].value_or(0),
         fields[RESPONSE].value_or(0), uint16_t(fields[SOURCE_ADDRESS].value_or(0))};
     if (fields[LEADER_DATA]) {
+        msg.partition = *fields[LEADER_DATA] >> 32;
+        msg.weight = *fields[LEADER_DATA] >> 24;
+        msg.leader = *fields[LEADER_DATA];
+        if (!msg.partition || !msg.leader || msg.leader > 3) return {};
         msg.dataVersion = *fields[LEADER_DATA] >> 16;
         msg.stableVersion = *fields[LEADER_DATA] >> 8;
     }
+    if (fields[TIMESTAMP]) msg.activeTimestamp = *fields[TIMESTAMP];
+    msg.networkName = std::move(networkName);
+    msg.pendingTimestamp = fields[PENDING_TIMESTAMP].value_or(0);
+    msg.pendingActiveTimestamp = pendingActive;
+    msg.pendingDelayMs = pendingDelay;
+    msg.pendingNetworkName = std::move(pendingName);
     msg.networkData = std::move(networkData);
     msg.paths = paths;
     msg.endpoint = fields[REGISTRATION].value_or(0);
@@ -241,7 +296,11 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
             return {};
         break;
     case CHILD_ID_RESPONSE:
-        if (!router || !exact({SOURCE_ADDRESS, LEADER_DATA, TIMESTAMP, ADDRESS16, NETWORK_DATA, REGISTRATION}))
+        if (!router || !(exact({SOURCE_ADDRESS, LEADER_DATA, TIMESTAMP, ADDRESS16, NETWORK_DATA, REGISTRATION}) ||
+                exact({SOURCE_ADDRESS, LEADER_DATA, TIMESTAMP, ACTIVE_DATASET, ADDRESS16, NETWORK_DATA, REGISTRATION}) ||
+                exact({SOURCE_ADDRESS, LEADER_DATA, TIMESTAMP, PENDING_TIMESTAMP, PENDING_DATASET, ADDRESS16, NETWORK_DATA, REGISTRATION}) ||
+                exact({SOURCE_ADDRESS, LEADER_DATA, TIMESTAMP, ACTIVE_DATASET, PENDING_TIMESTAMP, PENDING_DATASET, ADDRESS16, NETWORK_DATA, REGISTRATION})) ||
+                (fields[PENDING_TIMESTAMP] && (!*fields[PENDING_TIMESTAMP] || (*fields[PENDING_TIMESTAMP] & 0xffff))))
             return {};
         msg.assigned = *fields[ADDRESS16];
         if (msg.assigned <= msg.locator || msg.assigned > msg.locator + 511)

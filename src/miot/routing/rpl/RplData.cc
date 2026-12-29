@@ -246,7 +246,7 @@ bool Rpl::receiveData(Packet *packet, const NetworkInterface *&out, Ipv6Address&
     bool down = ext[4] & DOWN;
     bool returned = ext[4] & FORWARDING_ERROR;
     if (returned) {
-        if (!down || mode != 2)
+        if (!down || (mode != 2 && mode != 3))
             return false;
         // A report from a former child must never remove its replacement.
         auto child = paths.find(destination);
@@ -328,7 +328,7 @@ bool Rpl::receiveData(Packet *packet, const NetworkInterface *&out, Ipv6Address&
         ext.insert(ext.end(), routing.begin(), routing.end());
     }
     else if (!localDelivery && down && !paths.count(destination)) {
-        if (mode != 2 || !par("recoverStaleRoutes").boolValue() || preferred.isUnspecified())
+        if ((mode != 2 && mode != 3) || !par("recoverStaleRoutes").boolValue() || preferred.isUnspecified())
             return false;
         // Forward the error to the actual ingress parent. This profile
         // maintains one upward path, so a failed return ends locally.

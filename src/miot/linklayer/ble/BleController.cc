@@ -8,7 +8,7 @@ namespace inet::ble {
 
 Define_Module(BleController);
 
-static const Protocol bleProtocol("miotBle", "Bluetooth LE");
+extern const Protocol bleProtocol("miotBle", "Bluetooth LE");
 static simtime_t us(int value) { return SimTime(value, SIMTIME_US); }
 static simtime_t airtime(const Bytes& bytes) { return us(8 * bytes.size()); }
 

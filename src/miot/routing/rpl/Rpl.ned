@@ -12,7 +12,9 @@ simple Rpl extends SimpleModule
         string interfaceName = default("wlan0");
         bool root = default(false);
         int instanceId = default(0);
-        int mode = default(0); // 0 upward only, 1 non-storing, 2 storing
+        string dodagId = default(""); // Optional root address to select when several advertise the instance
+        int mode = default(0); // 0 upward only, 1 non-storing, 2 storing, 3 storing with multicast
+        string multicastGroup = default(""); // one configured realm-local multicast group
         string objective = default("OF0"); // OF0 or MRHOF
         bool recoverStaleRoutes = default(false); // storing mode forwarding errors
         bool use6LoRH = default(false); // root setting, propagated in DIO

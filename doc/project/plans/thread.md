@@ -97,18 +97,16 @@ flowchart TD
     MAC <--> Radio[IEEE 802.15.4 radio]
 ```
 
-Add the control plane under `src/miot/routing/thread/` and the interface
-and adapter under `src/miot/linklayer/thread/`. Use the existing
-[managed interface](../../../src/miot/linklayer/ieee802154/Ieee802154StandardInterface.ned)
-as the composition template. Retain the unslotted access procedure,
-radio, DATA service and acknowledgments. Disable TSCH, superframes,
-RPL and automatic static route installation. Provisioning a dataset and
-completing MLE attachment replace the scan-and-associate example's
-startup sequence.
+The [control plane](../../../src/miot/routing/thread/) uses the existing
+[managed interface](../../../src/miot/linklayer/ieee802154/Ieee802154StandardInterface.ned),
+including its unslotted access procedure, radio, DATA service and
+acknowledgments. The examples leave TSCH, superframes, RPL and automatic
+static route installation disabled. Both radios start on the configured
+PAN and MLE establishes the parent relationship.
 
 | Existing boundary | Change for Thread |
 | --- | --- |
-| [LowpanIpv6NetworkLayer](../../../src/miot/linklayer/lowpan/LowpanIpv6NetworkLayer.ned) | Add a selectable per-interface resolver. Before attachment admit link-local control traffic, including multicast and replies to learned extended addresses. Keep ordinary application traffic gated. Prevent generic neighbor discovery or registration from supplying Thread mappings. |
+| [LowpanIpv6NetworkLayer](../../../src/miot/linklayer/lowpan/LowpanIpv6NetworkLayer.ned) | The optional ThreadAddressService registers an IPv6 local output hook for mesh-local unicast. Before attachment it drops child traffic in this scope while allowing link-local control messages to follow their existing path. |
 | [LowpanNativeBoundary](../../../src/miot/linklayer/lowpan/LowpanNativeBoundary.cc) | Today the boundary obtains the local address and resolves neighbors from the [static domain](../../../src/miot/linklayer/lowpan/LowpanNativeLinkDomain.ned). Keep radio identity, PAN checks and propagation bounds there. In Thread mode select the local address and resolve peers from each node's own attachment state. |
 | [LowpanManagedMac](../../../src/miot/linklayer/lowpan/LowpanManagedMac.cc) | The existing bridge sends extended unicast and checks static peers on reception. Provide a Thread adapter that accepts the appropriate extended or short address for each phase, validates the PAN and tracks the selected peer through DATA confirmation. |
 | [LowpanNativeMacBase](../../../src/miot/linklayer/lowpan/LowpanNativeMacBase.cc) | Replace static request validation and the fixed payload limit in the Thread path. Calculate the frame budget from both address modes and actual security overhead. Recheck the binding and budget before transmitting a queued frame, especially after reattachment. |
@@ -299,8 +297,24 @@ delivery, expiry, loss, concurrent traffic, capacity and removal checks.
 of a poll's MAC retries and reuse of a retired short address before the
 old transaction deadline. [Review 53](../../../tests/reports/black-box/53/README.md) checks two
 sleepy children with staggered polls, a per-child limit and a deadline
-between polls. Delayed bridge callbacks after retirement and simultaneous
-polls remain open.
+between polls. The [transaction boundary examples](../../../examples/thread/README.md#follow-a-transaction-across-a-change-of-state)
+add simultaneous poll starts, retirement before an ACK, reuse during a
+delayed confirmation, a change of parent and polls on either side of the
+MAC deadline. They distinguish aborting a submission at the parent from
+preventing reception of a signal already on the air.
+
+### Use the services from an INET application
+
+The [UDP examples](../../../examples/thread/README.md#use-ordinary-udp-applications)
+separate the reusable `ThreadMle` and `ThreadAddressService` modules from
+the probes and fault injection in `ThreadDiscovery` and `ThreadResolver`.
+The sender addresses a child by its stable endpoint and binds to its
+own router locator for return traffic. IPv6 holds an unresolved outgoing
+datagram until a notification supplies the parent or the lookup expires.
+For [both packet modes](../../../tests/check-thread-services.py), follow
+the first query and the subsequent cache hit through the relay to the
+child. Compare the direct and polled deliveries and repeat with an
+unknown endpoint to check the timeout path.
 
 ## Standards and release checks
 

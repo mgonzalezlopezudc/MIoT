@@ -16,6 +16,8 @@ simple LowpanIcmpv6 extends Icmpv6
     gates:
         input rplIn @loose;
         output rplOut @loose;
+        input rplExtraIn[] @loose;
+        output rplExtraOut[] @loose;
 }
 
 // LoWPAN composition with optional native registration; MIPv6, IPsec and MLD are outside this composition.
@@ -23,6 +25,8 @@ module LowpanIpv6NetworkLayer like INetworkLayer
 {
     parameters:
         bool enableRpl = default(false);
+        int numExtraRpl = default(0); // Additional RPL instances
+        int rplDownwardOwner = default(-1); // Instance advertising this node's address, when downward instances coexist
         bool forwarding = default(false);
         bool multicastForwarding = default(false);
         string interfaceTableModule = default("");
@@ -53,6 +57,9 @@ module LowpanIpv6NetworkLayer like INetworkLayer
         rpl: Rpl if enableRpl {
             @display("p=660,200");
         }
+        rplExtra[numExtraRpl]: Rpl {
+            @display("p=730,200");
+        }
         icmpv6: LowpanIcmpv6 {
             @display("p=550,200");
         }
@@ -75,6 +82,10 @@ module LowpanIpv6NetworkLayer like INetworkLayer
         if enableRpl {
             rpl.out --> icmpv6.rplIn;
             icmpv6.rplOut --> rpl.in;
+        }
+        for i=0..numExtraRpl-1 {
+            rplExtra[i].out --> icmpv6.rplExtraIn++;
+            icmpv6.rplExtraOut++ --> rplExtra[i].in;
         }
         icmpv6.ipv6Out --> lp.in++;
         icmpv6.ipv6In <-- lp.out++;

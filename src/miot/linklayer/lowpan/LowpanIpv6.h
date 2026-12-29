@@ -35,6 +35,9 @@ class INET_API LowpanIpv6 : public Ipv6
     Ipv6Address fragmentNextHop;
     uint8_t threadMplSequence = 0;
     std::map<std::pair<Ipv6Address, uint8_t>, simtime_t> threadMplSeen;
+    std::map<std::pair<Ipv6Address, uint8_t>, simtime_t> rplMplSeen;
+    uint8_t rplMplSequence = 0;
+    bool rememberRplMpl(const Ipv6Address& source, uint8_t sequence);
     bool rememberThreadMpl(const Ipv6Address& source, uint8_t sequence);
     bool isThreadMplInterface(const NetworkInterface *interface) const;
     virtual void routeMulticastPacket(Packet *packet, const NetworkInterface *destIE,

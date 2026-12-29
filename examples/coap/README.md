@@ -42,3 +42,77 @@ paths, methods, formats and initial values are in [resources.xml](resources.xml)
 The [CoAP chapter](../../doc/src/users-guide/ch-coap.rst) explains the
 message ID and token. To keep the resource and change the transport,
 continue with [CoAP over DTLS](../coapdtls/README.md).
+
+## Proxy, group and directory profiles
+
+Four additional configurations exercise narrow UDP profiles built on the CoAP
+exchange layer. `ReverseProxyCache` sends two GETs through `updater` to the
+server. The first is forwarded; while its response remains fresh, the second is
+answered by the proxy. `ReverseProxyWrite` adds a PUT between the reads, so
+the second read returns the updated value. `ForwardProxyCache` does the same using Proxy-Uri,
+where the client supplies the target URI; `ForwardProxyWrite` adds the PUT.
+The proxy uses independent tokens and
+message IDs on its two legs and acknowledges a confirmable downstream request
+before returning a separate response. It caches 2.05 responses until Max-Age
+expires (60 seconds when absent), reduces Max-Age on a hit, and bounds the
+number of entries with `maxCacheEntries`.
+
+The proxy forwards GET, POST, PUT and DELETE. Reverse mode accepts path
+and query options. Forward mode uses Proxy-Uri. A write invalidates all
+cached variants both when it starts and when it succeeds. A generation
+counter prevents earlier reads from restoring an invalidated value.
+In `Revalidate`, the proxy sends the stale entry's ETag upstream. A matching
+2.03 Valid response lets the proxy renew freshness and return the saved body.
+
+`ProxyDownload` forwards four Block2 responses and `ProxyUpload` forwards
+three Block1 requests. The two legs preserve block boundaries, Size options
+and Request-Tag. Partial representations bypass the cache. Each request body
+must fit the configured preferred block size. `ProxyObserve` retains the
+mapping between client and upstream tokens for subsequent notifications.
+The example records two client notifications. `ForwardDownload`,
+`ForwardUpload` and `ForwardObserve` exercise the same operations using
+Proxy-Uri. Each block transfer completes once and the forward observation
+also produces two client notifications. Concurrent requests are
+independent. The model omits block resizing, shared subscriptions, general
+client preconditions, authentication and encrypted forwarding. Use trusted
+simulation peers.
+
+`GroupGet` sends one non-confirmable multicast GET to two servers. Each member
+joins the configured group, suppresses unsupported requests and waits for a
+random interval up to `leisure` before sending its unicast response. The client
+counts one response per endpoint while retaining the token for the exchange
+lifetime. `GroupPut` sets the same resource on both servers and receives
+two 2.04 Changed replies. `GroupPost` appends to the log on each server and receives two Changed
+responses. `GroupDelete` removes the log and receives two Deleted responses. The
+example uses one Ethernet LAN and a one-second leisure. It omits group
+security, blockwise multicast, Observe and multicast routing across domains.
+
+`ResourceDirectory` registers an absolute link using POST `/rd?ep=sensor&lt=60`
+and retrieves stored links from `/rd-lookup/res`. A successful registration
+returns its location as Location-Path. POST to that location refreshes its
+lifetime and DELETE removes it. Re-registering the same endpoint from the
+same source replaces its links at the existing location. The directory
+expires entries when it next receives a request.
+
+`DirectoryDiscovery` advertises registration, resource lookup and endpoint
+lookup via `/.well-known/core?rt=core.rd*`. `DirectoryFilter` selects resources
+by endpoint name and `DirectoryExpired` queries after lease expiry.
+`DirectoryPage` registers three root-relative links against a coap:// base.
+Filtering for `rt=temp` before applying `page=1&count=1` returns the second
+temperature resource, `<coap://sensor.example/inside>;rt=temp`.
+`DirectoryEndpoints` selects `rt=water` and returns `</rd/1>;ep="sensor"`.
+`DirectorySector` tests the combined endpoint, sector, interface, resource
+type and resolved target filters. A trailing asterisk selects a prefix,
+and each term in a quoted resource type list is compared separately.
+The 59-byte match disappears when the caller uses the wrong sector in
+`DirectoryOtherSector`. A trailing comma followed only by whitespace
+invalidates the entire registration in `DirectoryBadLink`.
+The parser handles a subset of link-format attributes. Request freshness,
+arbitrary relative URI resolution and authenticated ownership remain open. The example uses the
+source address and port for ownership.
+
+The designs draw on [RFC 7252](https://www.rfc-editor.org/rfc/rfc7252.html)
+for CoAP exchanges, proxying and freshness,
+[RFC 7390](https://www.rfc-editor.org/rfc/rfc7390.html) for group communication,
+and [RFC 9176](https://www.rfc-editor.org/rfc/rfc9176.html) for directory
+operations. The limitations above define the implemented subset.

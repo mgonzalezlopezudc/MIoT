@@ -23,6 +23,16 @@ void BleHost::initialize()
     localMtu = par("localMtu");
     if (localMtu < 23 || localMtu > 64 || par("sampleSize").intValue() < 1 || par("sampleSize").intValue() > 512)
         throw cRuntimeError("Unsupported ATT MTU or sample size");
+    ipv6Profile = par("application").stdstringValue() == "ipv6";
+    networkProfile = par("application").stdstringValue() == "network";
+    creditProfile = networkProfile || ipv6Profile || par("application").stdstringValue() == "credit";
+    enhanced = par("enhancedCredits");
+    if (enhanced && (!creditProfile || ipv6Profile || networkProfile ||
+            par("enhancedMps").intValue() < 64 || par("enhancedMps").intValue() > 1280 ||
+            par("enhancedCapacity").intValue() < 0 || par("enhancedCapacity").intValue() > 5 ||
+            (par("reconfigureMps").intValue() && (par("reconfigureMps").intValue() < 64 ||
+                    par("reconfigureMps").intValue() > 1280))))
+        throw cRuntimeError("Enhanced credits need a scripted channel and valid receive limits");
     sensor = par("application").stdstringValue() == "sensor";
     subscriber = par("application").stdstringValue() == "subscriber";
     start();
@@ -53,9 +63,43 @@ void BleHost::connected()
     std::istringstream input(par("fragments").stdstringValue());
     std::string token;
     while (input >> token) {
-        auto fragment = new M(M::SEND, handle, parseHex(token.substr(2)));
-        fragment->llid = std::stoi(token.substr(0, 1));
-        send(fragment, "controllerOut");
+        submitFragment(std::stoi(token.substr(0, 1)), parseHex(token.substr(2)));
+    }
+    creditChannels.clear();
+    pendingEnhanced = pendingReconfigure = 0;
+    if (creditProfile && par("role").stdstringValue() == "initiate") {
+        Bytes data = networkProfile ? Bytes{} : ipv6Profile ? encodeIpv6Udp() : parseHex(par("creditSdu").stdstringValue());
+        if (!networkProfile && (data.empty() || data.size() > 1280))
+            throw cRuntimeError("Credit example SDU must contain 1..1280 octets");
+        int psm = par("creditPsm"), count = par("creditChannels");
+        if ((psm != 0x80 && psm != 0x23) || count < 1 || count > (enhanced ? 5 : 4))
+            throw cRuntimeError("Unsupported SPSM or channel count");
+        Bytes bundle;
+        if (enhanced) {
+            pendingEnhanced = 1;
+            bundle = {0x17, 1, uint8_t(8 + 2 * count), 0};
+            append(bundle, psm, 2);
+            append(bundle, 1280, 2);
+            append(bundle, par("enhancedMps").intValue(), 2);
+            append(bundle, 1, 2);
+        }
+        for (int i = 0; i < count; ++i) {
+            int cid = 0x40 + i, id = i + 1;
+            auto& channel = creditChannels[cid];
+            channel.localCid = cid;
+            channel.requestId = id;
+            channel.rxCredits = 1;
+            channel.tx = data;
+            if (enhanced) {
+                channel.requestId = pendingEnhanced;
+                channel.receiveMps = par("enhancedMps");
+                append(bundle, cid, 2);
+                continue;
+            }
+            sendL2cap(5, {0x14, uint8_t(id), 10, 0, uint8_t(psm), 0,
+                          uint8_t(cid), 0, uint8_t(networkProfile ? 1 : 0), 5, 23, 0, 1, 0});
+        }
+        if (enhanced) sendL2cap(5, bundle);
     }
     if (subscriber) {
         if (localMtu > 23)
@@ -63,6 +107,11 @@ void BleHost::connected()
         else
             startSubscription();
     }
+}
+
+void BleHost::networkReady()
+{
+    if (networkProfile) send(new M(M::NETWORK_READY), "networkOut");
 }
 
 void BleHost::startSubscription()
@@ -103,8 +152,33 @@ void BleHost::handleMessage(cMessage *message)
         return;
     }
     std::unique_ptr<M> msg(check_and_cast<M *>(message));
-    if (msg->type == M::COMPLETE) {
-        if (!msg->success)
+    if (msg->type == M::NETWORK_SEND && networkProfile) {
+        if (msg->bytes.empty() || msg->bytes.size() > 1281) return;
+        for (auto& entry : creditChannels) {
+            auto& channel = entry.second;
+            if (channel.open && !channel.disconnecting) {
+                if (msg->bytes.size() > size_t(channel.peerMtu)) { EV_WARN << "BLE peer MTU exceeded" << endl; return; }
+                if (channel.queued.size() >= 32) { EV_WARN << "BLE network queue full" << endl; return; }
+                channel.queued.push_back(msg->bytes);
+                creditPump(channel);
+                return;
+            }
+        }
+        EV_WARN << "BLE network packet dropped: channel closed" << endl;
+    }
+    else if (msg->type == M::COMPLETE) {
+        if (enhanced && msg->handle == handle && msg->bytes.at(0) == M::SEND && awaitingAdmission) {
+            awaitingAdmission = false;
+            if (msg->success) {
+                outgoingFragments.pop_front();
+                pumpFragments();
+            }
+            else {
+                ++admissionDeferrals;
+                queueFull = true;
+            }
+        }
+        else if (!msg->success)
             EV_WARN << "BLE rejected command=" << int(msg->bytes.at(0)) << endl;
     }
     else if (msg->type == M::REPORT)
@@ -118,13 +192,20 @@ void BleHost::handleMessage(cMessage *message)
             EV_INFO << "BLE host event=" << msg->event << " llid=" << msg->llid << " bytes=" << hex(msg->bytes) << endl;
             fragment(*msg);
         }
-        else if (msg->type == M::EVENT_END)
+        else if (msg->type == M::EVENT_END) {
+            queueFull = false;
+            pumpFragments();
             eventEnd(msg->event);
+        }
         else if (msg->type == M::CLOSED) {
             cancelEvent(requestTimer);
             cancelEvent(indicationTimer);
             if (!partial.empty())
                 EV_INFO << "BLE discard partial=" << partial.size() << endl;
+            creditChannels.clear();
+            outgoingFragments.clear();
+            awaitingAdmission = queueFull = false;
+            if (networkProfile) send(new M(M::NETWORK_CLOSED), "networkOut");
             configuration = 0;
             partial.clear();
             queuedIndication.reset();
@@ -146,6 +227,17 @@ void BleHost::finish()
     recordScalar("samples", samples);
     recordScalar("transactionFailures", failures);
     recordScalar("connections", connections);
+    if (enhanced) {
+        recordScalar("admissionDeferrals", admissionDeferrals);
+        recordScalar("enhancedOpened", enhancedOpened);
+        recordScalar("enhancedRefused", enhancedRefused);
+        recordScalar("reconfigured", reconfigured);
+        recordScalar("reconfigureFailed", reconfigureFailed);
+    }
+    if (creditProfile)
+        recordScalar("creditSduReceived", creditSdus);
+    if (ipv6Profile)
+        recordScalar("ipv6Datagrams", ipv6Datagrams);
 }
 
 } // namespace inet::ble

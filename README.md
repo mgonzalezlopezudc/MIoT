@@ -134,7 +134,20 @@ In [LoRaWAN in the field](showcases/lorawan/doc/index.rst), investigate a
 possible leak, a refrigerator alarm and a morning waste collection route.
 Open `showcases/lorawan/replay/index.html` to compare all three pairs offline.
 
+## Compare four field studies
+
+Open [the offline gallery](showcases/field/index.html) locally to compare
+32 runs. Follow a wired controller discovering a Thread light, estimate
+radio energy for an agricultural sensor, inspect industrial delivery
+deadlines or measure how caching changes origin traffic. The
+[reproduction guide](showcases/field/) explains the measurements and
+the [evidence table](doc/project/evidence/field-studies.md) lists the
+protocol assumptions and remaining gaps.
+
 ## Choose your next experiment
+
+The [protocol experiment guide](examples/README.md) lists the configurations,
+observed outcomes and limits of the access, mesh, routing and CoAP examples.
 
 For a guided experiment, start with the [CoAP laboratory](https://mgonzalezlopezudc.github.io/MIoT/users-guide/lab-coap.html)
 or the [guide to repeating a run](https://mgonzalezlopezudc.github.io/MIoT/users-guide/reproduce.html).
@@ -160,6 +173,11 @@ instructions for additional runs.
 | How much IPv6 data fits in a LoRaWAN uplink? | [SCHC compression](examples/schc/) |
 | Can a child recognize a reply to an old search? | [Thread parent discovery](examples/thread/) |
 | Does a repeated Toggle switch a light twice? | [Matter over Thread](examples/matter/) |
+| How long does a report wait for channel access? | [NB-IoT, LTE-M and Wi-Fi HaLow access models](examples/access/) |
+| Which router becomes Leader after a partition merge? | [Thread formation and active dataset exchange](examples/thread/#form-a-partition-and-replace-a-missing-leader) |
+| Can two routing instances share a relay? | [RPL roots, instances and multicast](examples/rpl/) |
+| How do BLE credits and Mesh relays affect delivery? | [L2CAP, IPv6 and managed flooding](examples/ble/) |
+| When does a write invalidate a cached reading? | [CoAP proxies, multicast and resource directories](examples/coap/) |
 | How much radio energy buys a timely reading? | [Energy and 6TiSCH scheduling](examples/energy/) |
 
 See the [implementation plans](doc/project/plans/README.md) for proposed

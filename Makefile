@@ -33,11 +33,13 @@ check-iot-smoke: all
 	python3 tests/check-matter.py --mode $(MODE)
 
 check-iot: check-iot-smoke
+	python3 tests/check-access.py --mode $(MODE)
 	python3 tests/check-iot-profiles.py --mode $(MODE)
 	python3 tests/check-iot-extensions.py --mode $(MODE)
 	python3 tests/check-device-energy.py --mode $(MODE)
 	python3 tests/check-schc-downlinks.py --mode $(MODE)
 	python3 tests/check-thread-routing.py --mode $(MODE)
+	python3 tests/check-thread-services.py --mode $(MODE)
 
 # Match the debug default of tests/run-test for local integration runs.
 check-integration: MODE = debug

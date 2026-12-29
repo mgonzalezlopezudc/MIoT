@@ -162,7 +162,7 @@ class INET_API CoapClient : public CoapEndpointBase
     uint64_t submitCoapRequest(const L3Address& destAddr, int destPort, uint8_t methodCode,
             bool isConfirmable, const std::string& uriStr, const std::vector<uint8_t>& body,
             int reqContentFormat = -1, int reqAccept = -1, const std::vector<CoapOption>& extraOptions = {});
-    uint64_t submitConfiguredRequest();
+    virtual uint64_t submitConfiguredRequest();
 
     static CoapClientObserveCacheKey buildObserveCacheKey(const CoapPeerEndpoint& peer,
             const CoapParsedUri& parsedUri, int reqAccept, const std::vector<CoapOption>& extraOptions);
