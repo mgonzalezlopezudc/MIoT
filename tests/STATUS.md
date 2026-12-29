@@ -268,11 +268,11 @@ Files with a [per-file review](quality/reviews.csv) · **689**. Files matching t
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 286 | 627 |
-| Regression | 568 | 764 |
+| Regression | 568 | 765 |
 | Mixed | 85 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **939** | **1391** |
+| **Total** | **939** | **1392** |
 
 ## Open claims
 
@@ -508,7 +508,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-thread-recovery.py](check-thread-recovery.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | In Reparent, the child retries Child Update and reattaches from locator 0x0401 at router 1 to 0x0801 at router 2. Router 1 later expires the original registration. Unbroken stays with router 1. |
 | [check-thread-routing.py](check-thread-routing.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | In RouterLine the third router reports a cost-three path through router 2. Two probes reach the child of router 1 with IPv6 Hop Limit 31. |
 | [integration-tests.txt](integration-tests.txt) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The integration list selects 36 native fixture paths including seven protocol subdirectories. |
-| [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Each fixture is generated and run in a separate temporary directory. |
+| [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 6 | 0 | Each fixture is generated and run in a separate temporary directory. |
 
 ### `tests/interop`
 
