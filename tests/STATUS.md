@@ -1,5 +1,12 @@
 # MIoT test status
 
+[Review 57](reports/black-box/57/README.md) follows up on the remaining
+[68 findings](reports/black-box/57/resolution.csv) from qualification 55.
+All [805 native fixtures](reports/black-box/57/native.csv) passed both
+builds during integration. The [coverage register](reports/black-box/57/requirements.csv)
+links 581 of 610 selected requirements to direct examples. The
+[gap analysis](reports/black-box/57/gaps.csv) explains the remaining 29.
+
 [Review 56](reports/black-box/56/README.md) revisits nine findings from
 [qualification 55](reports/black-box/55/README.md), including the five
 IDs also challenged in qualification 52. The [five revised native fixtures](reports/black-box/56/native.csv)
