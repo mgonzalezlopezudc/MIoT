@@ -17,6 +17,7 @@ simple OperationEpEnergyConsumer like IApp
         @class(power::OperationEpEnergyConsumer);
         @signal[powerConsumptionChanged](type=double);
         @statistic[powerConsumption](source=powerConsumptionChanged; record=vector; interpolationmode=sample-hold; unit=W);
+        @display("i=block/cogwheel");
     gates:
         input socketIn;
         output socketOut;

@@ -48,7 +48,7 @@ network DroneNetwork extends NetworkBase
             @display("p=259,240;i=misc/drone");
         }
         sensor[5]: AdhocHost {
-            @display("p=379,312;i=miot/soilmoisture");
+            @display("p=${379 + index * 120},${240 + (index % 2 == 0 ? 1 : -1) * (4 + index) * 18};i=miot/soilmoisture");
         }
         scene: <default(firstAvailableOrEmpty("SceneCanvasVisualizer"))> like ISceneVisualizer if typename != "" {
             @display("p=100,300;i=block/app;is=s");

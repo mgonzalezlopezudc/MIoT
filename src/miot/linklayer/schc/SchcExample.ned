@@ -12,6 +12,7 @@ simple SchcSensor like ILoRaSensor
         string nextDatagram = default("");
         double interval @unit(s) = default(8s);
         string rules = default("");
+        @display("i=block/source");
     gates:
         input in;
         output out;
@@ -22,6 +23,7 @@ simple SchcSink like ILoRaSink
         @class(schc::SchcSink);
         string expected;
         string rules = default("");
+        @display("i=block/sink");
     gates:
         input in;
 }

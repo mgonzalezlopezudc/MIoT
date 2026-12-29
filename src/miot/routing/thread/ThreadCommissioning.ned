@@ -16,6 +16,7 @@ simple ThreadCommissioning like IApp
         int activeSeconds = default(1);
         string networkName = default("MIoT");
         double startTime @unit(s) = default(300ms);
+        @display("i=block/control");
     gates:
         input socketIn @labels(UdpCommand/up);
         output socketOut @labels(UdpCommand/down);

@@ -20,6 +20,7 @@ simple CellularAccess
         double grantDuration @unit(s) = default(narrowband ? 8ms : 1ms);
         int repetitions = default(1);
         int queueCapacity = default(8);
+        @display("i=miot/gateway");
     gates:
         input in[];
         output out;

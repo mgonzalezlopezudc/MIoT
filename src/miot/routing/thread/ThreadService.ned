@@ -19,6 +19,7 @@ simple ThreadService like IApp
         int servicePort = default(5540);
         double startTime @unit(s) = default(5s);
         double lease @unit(s) = default(60s);
+        @display("i=block/app");
     gates:
         input socketIn @labels(UdpCommand/up);
         output socketOut @labels(UdpCommand/down);

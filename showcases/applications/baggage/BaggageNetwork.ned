@@ -22,6 +22,6 @@ network BaggageNetwork
     submodules:
         radioMedium: ScalarRadioMedium { @display("p=72,50;is=s"); }
         scene: SceneCanvasVisualizer { @display("p=1015,50;is=s"); }
-        tag[6]: BleEndpoint { @display("p=121,215;i=miot/beacon;is=s"); }
+        tag[6]: BleEndpoint { @display("p=${133 + 66 * index},215;i=miot/beacon;is=s"); }
         reader: BleEndpoint { @display("p=529,95;i=miot/gateway"); }
 }

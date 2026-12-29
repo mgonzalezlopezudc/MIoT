@@ -16,4 +16,5 @@ simple LowpanManagedMac extends MacProtocolBase like IMacProtocol
         @signal[lowpanUnicastAttempt](type=bool); // ACK received, original queued frame in details.
         @statistic[packetSentToLower](source=packetSentToLower; record=count);
         @statistic[packetDropped](source=packetDropped; record=count);
+        @display("i=block/mac");
 }

@@ -38,7 +38,7 @@ module LowpanIpv6NetworkLayer like INetworkLayer
         *.icmpv6Module = default(absPath(".icmpv6"));
         *.mipv6Module = "";
         *.mldModule = "";
-        @display("i=block/fork");
+        @display("i=block/fork;bgb=${790 + 130 * (numExtraRpl > 1 ? numExtraRpl - 1 : 0)},480,#F8FBFC");
     gates:
         input ifIn;
         output ifOut;
@@ -46,19 +46,19 @@ module LowpanIpv6NetworkLayer like INetworkLayer
         output transportOut;
     submodules:
         configurator: <default("Ipv6NodeConfigurator")> like IIpv6NodeConfigurator if typename != "" {
-            @display("p=100,50;is=s");
+            @display("p=95,65;is=s");
         }
         routingTable: Ipv6RoutingTable {
-            @display("p=100,100;is=s");
+            @display("p=95,205;is=s");
         }
         up: MessageDispatcher {
             @display("p=400,100;b=500,5");
         }
         rpl: Rpl if enableRpl {
-            @display("p=660,200");
+            @display("p=690,${parent.numExtraRpl == 0 ? 200 : 150}");
         }
         rplExtra[numExtraRpl]: Rpl {
-            @display("p=730,200");
+            @display("p=690,250,row,130");
         }
         icmpv6: LowpanIcmpv6 {
             @display("p=550,200");

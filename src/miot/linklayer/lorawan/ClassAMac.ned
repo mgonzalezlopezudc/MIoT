@@ -29,6 +29,7 @@ simple ClassAMac
         int detectionSymbols = default(5);
         double restartAt @unit(s) = default(-1s); // Warm restart between attempts
         int queueCapacity = default(32);
+        @display("i=block/mac");
     gates:
         input appIn;
         output appOut;

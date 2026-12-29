@@ -13,6 +13,7 @@ simple HalowRaw
         int mcs = default(0);
         int retryLimit = default(7);
         int queueCapacity = default(8);
+        @display("i=miot/gateway");
     gates:
         input in[];
         output out;

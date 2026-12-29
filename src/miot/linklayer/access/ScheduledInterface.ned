@@ -62,6 +62,7 @@ module ScheduledInterface extends NetworkInterface like IWirelessInterface
         double bitrate @unit(bps) = default(s1g ? (mcs == 10 ? 150kbps : 300kbps) : resourceBlocks * 120kbps / repetitions);
         *.interfaceTableModule = default(absPath(this.interfaceTableModule));
         *.energySourceModule = default(absPath(this.energySourceModule));
+        @display("bgb=410,375,#F8FBFC");
     gates:
         input upperLayerIn;
         output upperLayerOut;
@@ -69,6 +70,7 @@ module ScheduledInterface extends NetworkInterface like IWirelessInterface
     submodules:
         queue: DropTailQueue {
             packetCapacity = default(64);
+            @display("p=265,95");
         }
         mac: ScheduledMac {
             technology = parent.technology;
@@ -93,6 +95,7 @@ module ScheduledInterface extends NetworkInterface like IWirelessInterface
             handoverAt = default(-1s);
             targetCell = default(2);
             loseFirstAck = default(false);
+            @display("p=265,195;i=block/mac");
         }
         radio: AccessRadio {
             symbolBits = parent.s1g ? (parent.mcs == 10 ? 6 : 12) : 0;
@@ -106,6 +109,7 @@ module ScheduledInterface extends NetworkInterface like IWirelessInterface
             receiver.energyDetection = default(-110dBm);
             receiver.snirThreshold = default(6dB);
             antenna.mobilityModule = default("^.^.^.mobility");
+            @display("p=265,295;i=miot/radio");
         }
     connections:
         upperLayerIn --> queue.in;
