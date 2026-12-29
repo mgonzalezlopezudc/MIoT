@@ -51,15 +51,53 @@ jobs:
           repository: inet-framework/inet
           ref: d32fbda99f64004f9797f40da6626b1b390cf033 # 4.8.0
           path: inet
-      - name: Build OMNeT++ and INET
+      - name: Install build dependencies
         run: |
           COVERAGE=false HIT=false SNAPSHOT="$RUNNER_TEMP/apt" inet/_scripts/github/install-packages.sh install
           sudo apt-get install -y --no-install-recommends patch ripgrep
+      - name: Identify framework build inputs
+        id: framework-key
+        shell: bash
+        run: |
+          # Configured framework files contain absolute paths. Include the installed
+          # package versions as well as the image and compiler to avoid stale binaries.
+          fingerprint=$( {
+            printf '%s\n' "$GITHUB_WORKSPACE" "$ImageOS" "$ImageVersion" "$RUNNER_ARCH" "$MODE"
+            git -C "$OMNETPP_ROOT" rev-parse HEAD
+            git -C "$INET_ROOT" rev-parse HEAD
+            sha256sum miot/.github/workflows/verification.yml
+            clang++ --version
+            ld.lld --version
+            dpkg-query -W -f='${binary:Package}=${Version}\n' | LC_ALL=C sort
+          } | sha256sum | cut -d ' ' -f 1)
+          echo "key=framework-v1-$fingerprint" >> "$GITHUB_OUTPUT"
+      - name: Restore framework builds
+        id: framework-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/frameworks.tar
+          key: ${{ steps.framework-key.outputs.key }}
+      - name: Unpack framework builds
+        if: steps.framework-cache.outputs.cache-hit == 'true'
+        run: tar -xf "$RUNNER_TEMP/frameworks.tar"
+      - name: Build OMNeT++ and INET
+        if: steps.framework-cache.outputs.cache-hit != 'true'
+        run: |
           source "$INET_ROOT/_scripts/github/build-omnetpp.sh"
           cd "$INET_ROOT"
           source ./setenv -q
           opp_featuretool enable -f VisualizationOsg
           make -j"$(nproc)" MODE="$MODE"
+      - name: Pack framework builds
+        if: steps.framework-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        # Keep checkout credentials and intermediate objects out of the archive.
+        run: tar --exclude=.git --exclude=inet/out --exclude=omnetpp/out -cf "$RUNNER_TEMP/frameworks.tar" omnetpp inet
+      - name: Save framework builds
+        if: steps.framework-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/frameworks.tar
+          key: ${{ steps.framework-key.outputs.key }}
       - name: Build MIoT and check examples
         working-directory: miot
         run: |
