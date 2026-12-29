@@ -78,6 +78,12 @@ first run builds the manual. Later runs reuse Sphinx's saved work and
 link to the last full build's NED and C++ pages. The preview has its
 own output directory, so you can keep serving `doc/_build/html`.
 
+When only the contents of existing stylesheets or scripts in `doc/_static/`
+change, run `make preview-assets` and hard-refresh the preview in your
+browser. This copies those files into the existing preview without rebuilding
+the HTML or changing its asset version strings. Use the normal preview build
+for other edits.
+
 Use `make docs` to see API changes and before publishing. The preview
 updates in place and may keep old pages or navigation after a file
 removal, heading change or failed build. Delete `doc/_build/preview`
