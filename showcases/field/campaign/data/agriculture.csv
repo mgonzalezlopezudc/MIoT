@@ -1,0 +1,10 @@
+case,configuration,data_rate,seed,run_id,seconds,offered,delivered,phy_bytes,airtime_ms,radio_mj_0_to_8s
+agriculture-009,EnvironmentalNative,0,0,EnvironmentalNative-0-20261230-00:34:33-2639338,8.0,1,1,16,1318.912,409.688
+agriculture-010,EnvironmentalUdp,0,0,EnvironmentalUdp-0-20261230-00:34:36-2639548,8.0,1,1,64,2793.472,847.631
+agriculture-011,EnvironmentalSchc,0,0,EnvironmentalSchc-0-20261230-00:34:37-2639672,8.0,1,1,18,1318.912,409.688
+agriculture-012,EnvironmentalNative,2,0,EnvironmentalNative-0-20261230-00:34:39-2640003,8.0,1,1,16,329.728,109.218
+agriculture-013,EnvironmentalUdp,2,0,EnvironmentalUdp-0-20261230-00:34:41-2640125,8.0,1,1,64,698.368,218.704
+agriculture-014,EnvironmentalSchc,2,0,EnvironmentalSchc-0-20261230-00:34:44-2640312,8.0,1,1,18,329.728,109.218
+agriculture-015,EnvironmentalNative,5,0,EnvironmentalNative-0-20261230-00:34:44-2640469,8.0,1,1,16,51.456,24.623
+agriculture-016,EnvironmentalUdp,5,0,EnvironmentalUdp-0-20261230-00:34:48-2640719,8.0,1,1,64,118.016,44.391
+agriculture-017,EnvironmentalSchc,5,0,EnvironmentalSchc-0-20261230-00:34:47-2640762,8.0,1,1,18,51.456,24.623

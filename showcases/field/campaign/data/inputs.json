@@ -1,0 +1,1971 @@
+{
+  "git_head": "aee98c65d2e54d9d7009753ce54204ae91e863f9",
+  "miot_release_sha256": "58851d9956aa77c6f0c415ea589af0068a4e1096d35c5ddfd13db39407badcdc",
+  "runs": [
+    {
+      "case": "home-000",
+      "study": "home",
+      "directory": "thread",
+      "configuration": "BorderMatter",
+      "run_number": 0,
+      "options": {
+        "*.node[0].app[2].lease": "1s",
+        "*.node[0].app[3].dropFirstResponse": "false",
+        "*.backbone.app[1].actions": "\"toggle read\"",
+        "*.backbone.app[1].maxRetries": 2
+      }
+    },
+    {
+      "case": "home-001",
+      "study": "home",
+      "directory": "thread",
+      "configuration": "BorderMatter",
+      "run_number": 0,
+      "options": {
+        "*.node[0].app[2].lease": "1s",
+        "*.node[0].app[3].dropFirstResponse": "true",
+        "*.backbone.app[1].actions": "\"toggle read\"",
+        "*.backbone.app[1].maxRetries": 2
+      }
+    },
+    {
+      "case": "home-002",
+      "study": "home",
+      "directory": "thread",
+      "configuration": "BorderMatter",
+      "run_number": 0,
+      "options": {
+        "*.node[0].app[2].lease": "2s",
+        "*.node[0].app[3].dropFirstResponse": "false",
+        "*.backbone.app[1].actions": "\"toggle read\"",
+        "*.backbone.app[1].maxRetries": 2
+      }
+    },
+    {
+      "case": "home-003",
+      "study": "home",
+      "directory": "thread",
+      "configuration": "BorderMatter",
+      "run_number": 0,
+      "options": {
+        "*.node[0].app[2].lease": "2s",
+        "*.node[0].app[3].dropFirstResponse": "true",
+        "*.backbone.app[1].actions": "\"toggle read\"",
+        "*.backbone.app[1].maxRetries": 2
+      }
+    },
+    {
+      "case": "home-004",
+      "study": "home",
+      "directory": "thread",
+      "configuration": "BorderMatter",
+      "run_number": 0,
+      "options": {
+        "*.node[0].app[2].lease": "3s",
+        "*.node[0].app[3].dropFirstResponse": "false",
+        "*.backbone.app[1].actions": "\"toggle read\"",
+        "*.backbone.app[1].maxRetries": 2
+      }
+    },
+    {
+      "case": "home-005",
+      "study": "home",
+      "directory": "thread",
+      "configuration": "BorderMatter",
+      "run_number": 0,
+      "options": {
+        "*.node[0].app[2].lease": "3s",
+        "*.node[0].app[3].dropFirstResponse": "true",
+        "*.backbone.app[1].actions": "\"toggle read\"",
+        "*.backbone.app[1].maxRetries": 2
+      }
+    },
+    {
+      "case": "home-006",
+      "study": "home",
+      "directory": "thread",
+      "configuration": "BorderMatter",
+      "run_number": 0,
+      "options": {
+        "*.node[0].app[2].lease": "60s",
+        "*.node[0].app[3].dropFirstResponse": "false",
+        "*.backbone.app[1].actions": "\"toggle read\"",
+        "*.backbone.app[1].maxRetries": 2
+      }
+    },
+    {
+      "case": "home-007",
+      "study": "home",
+      "directory": "thread",
+      "configuration": "BorderMatter",
+      "run_number": 0,
+      "options": {
+        "*.node[0].app[2].lease": "60s",
+        "*.node[0].app[3].dropFirstResponse": "true",
+        "*.backbone.app[1].actions": "\"toggle read\"",
+        "*.backbone.app[1].maxRetries": 2
+      }
+    },
+    {
+      "case": "home-008",
+      "study": "home",
+      "directory": "thread",
+      "configuration": "BorderMatter",
+      "run_number": 0,
+      "options": {
+        "*.node[0].app[2].lease": "60s",
+        "*.node[0].app[3].dropFirstResponse": "true",
+        "*.backbone.app[1].actions": "\"toggle read\"",
+        "*.backbone.app[1].maxRetries": 0
+      }
+    },
+    {
+      "case": "agriculture-009",
+      "study": "agriculture",
+      "directory": "environment",
+      "configuration": "EnvironmentalNative",
+      "run_number": 0,
+      "options": {
+        "*.device[0].mac.dataRate": 0
+      }
+    },
+    {
+      "case": "agriculture-010",
+      "study": "agriculture",
+      "directory": "environment",
+      "configuration": "EnvironmentalUdp",
+      "run_number": 0,
+      "options": {
+        "*.device[0].mac.dataRate": 0
+      }
+    },
+    {
+      "case": "agriculture-011",
+      "study": "agriculture",
+      "directory": "environment",
+      "configuration": "EnvironmentalSchc",
+      "run_number": 0,
+      "options": {
+        "*.device[0].mac.dataRate": 0
+      }
+    },
+    {
+      "case": "agriculture-012",
+      "study": "agriculture",
+      "directory": "environment",
+      "configuration": "EnvironmentalNative",
+      "run_number": 0,
+      "options": {
+        "*.device[0].mac.dataRate": 2
+      }
+    },
+    {
+      "case": "agriculture-013",
+      "study": "agriculture",
+      "directory": "environment",
+      "configuration": "EnvironmentalUdp",
+      "run_number": 0,
+      "options": {
+        "*.device[0].mac.dataRate": 2
+      }
+    },
+    {
+      "case": "agriculture-014",
+      "study": "agriculture",
+      "directory": "environment",
+      "configuration": "EnvironmentalSchc",
+      "run_number": 0,
+      "options": {
+        "*.device[0].mac.dataRate": 2
+      }
+    },
+    {
+      "case": "agriculture-015",
+      "study": "agriculture",
+      "directory": "environment",
+      "configuration": "EnvironmentalNative",
+      "run_number": 0,
+      "options": {
+        "*.device[0].mac.dataRate": 5
+      }
+    },
+    {
+      "case": "agriculture-016",
+      "study": "agriculture",
+      "directory": "environment",
+      "configuration": "EnvironmentalUdp",
+      "run_number": 0,
+      "options": {
+        "*.device[0].mac.dataRate": 5
+      }
+    },
+    {
+      "case": "agriculture-017",
+      "study": "agriculture",
+      "directory": "environment",
+      "configuration": "EnvironmentalSchc",
+      "run_number": 0,
+      "options": {
+        "*.device[0].mac.dataRate": 5
+      }
+    },
+    {
+      "case": "city-018",
+      "study": "city",
+      "directory": "lorawan",
+      "configuration": "FirstWindow",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.gateway*.mobility.initialX": "100m",
+        "*.device[0].sensor.startTime": "1s",
+        "*.device[0].sensor.payload": "\"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627\"",
+        "*.server.networkServer.replyCount": 0,
+        "**.vector-recording": "true"
+      }
+    },
+    {
+      "case": "city-019",
+      "study": "city",
+      "directory": "access",
+      "configuration": "NbRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "100m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-020",
+      "study": "city",
+      "directory": "access",
+      "configuration": "LteRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "100m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-021",
+      "study": "city",
+      "directory": "access",
+      "configuration": "S1g",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "100m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-022",
+      "study": "city",
+      "directory": "lorawan",
+      "configuration": "FirstWindow",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.gateway*.mobility.initialX": "1000m",
+        "*.device[0].sensor.startTime": "1s",
+        "*.device[0].sensor.payload": "\"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627\"",
+        "*.server.networkServer.replyCount": 0,
+        "**.vector-recording": "true"
+      }
+    },
+    {
+      "case": "city-023",
+      "study": "city",
+      "directory": "access",
+      "configuration": "NbRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "1000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-024",
+      "study": "city",
+      "directory": "access",
+      "configuration": "LteRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "1000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-025",
+      "study": "city",
+      "directory": "access",
+      "configuration": "S1g",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "1000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-026",
+      "study": "city",
+      "directory": "lorawan",
+      "configuration": "FirstWindow",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.gateway*.mobility.initialX": "3000m",
+        "*.device[0].sensor.startTime": "1s",
+        "*.device[0].sensor.payload": "\"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627\"",
+        "*.server.networkServer.replyCount": 0,
+        "**.vector-recording": "true"
+      }
+    },
+    {
+      "case": "city-027",
+      "study": "city",
+      "directory": "access",
+      "configuration": "NbRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "3000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-028",
+      "study": "city",
+      "directory": "access",
+      "configuration": "LteRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "3000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-029",
+      "study": "city",
+      "directory": "access",
+      "configuration": "S1g",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "3000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-030",
+      "study": "city",
+      "directory": "lorawan",
+      "configuration": "FirstWindow",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.gateway*.mobility.initialX": "10000m",
+        "*.device[0].sensor.startTime": "1s",
+        "*.device[0].sensor.payload": "\"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627\"",
+        "*.server.networkServer.replyCount": 0,
+        "**.vector-recording": "true"
+      }
+    },
+    {
+      "case": "city-031",
+      "study": "city",
+      "directory": "access",
+      "configuration": "NbRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "10000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-032",
+      "study": "city",
+      "directory": "access",
+      "configuration": "LteRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "10000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-033",
+      "study": "city",
+      "directory": "access",
+      "configuration": "S1g",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "10000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-034",
+      "study": "city",
+      "directory": "lorawan",
+      "configuration": "FirstWindow",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.gateway*.mobility.initialX": "30000m",
+        "*.device[0].sensor.startTime": "1s",
+        "*.device[0].sensor.payload": "\"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627\"",
+        "*.server.networkServer.replyCount": 0,
+        "**.vector-recording": "true"
+      }
+    },
+    {
+      "case": "city-035",
+      "study": "city",
+      "directory": "access",
+      "configuration": "NbRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "30000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-036",
+      "study": "city",
+      "directory": "access",
+      "configuration": "LteRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "30000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-037",
+      "study": "city",
+      "directory": "access",
+      "configuration": "S1g",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "30000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-038",
+      "study": "city",
+      "directory": "lorawan",
+      "configuration": "FirstWindow",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.gateway*.mobility.initialX": "100000m",
+        "*.device[0].sensor.startTime": "1s",
+        "*.device[0].sensor.payload": "\"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627\"",
+        "*.server.networkServer.replyCount": 0,
+        "**.vector-recording": "true"
+      }
+    },
+    {
+      "case": "city-039",
+      "study": "city",
+      "directory": "access",
+      "configuration": "NbRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "100000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-040",
+      "study": "city",
+      "directory": "access",
+      "configuration": "LteRadio",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "100000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "city-041",
+      "study": "city",
+      "directory": "access",
+      "configuration": "S1g",
+      "run_number": 0,
+      "options": {
+        "sim-time-limit": "6s",
+        "*.device[0].mobility.initialX": "100000m",
+        "*.device[0].app[0].startTime": "1s",
+        "*.device[0].app[0].stopTime": "1100ms"
+      }
+    },
+    {
+      "case": "industry-042",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-043",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-044",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-045",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-046",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-047",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-048",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-049",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-050",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-051",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-052",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-053",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-054",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-055",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-056",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-057",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-058",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-059",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-060",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-061",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-062",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-063",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-064",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-065",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-066",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-067",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-068",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-069",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-070",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-071",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms",
+        "*.node[2].numApps": 0
+      }
+    },
+    {
+      "case": "industry-072",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-073",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-074",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-075",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-076",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-077",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-078",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-079",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-080",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-081",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-082",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-083",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-084",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-085",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-086",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-087",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-088",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-089",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-090",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-091",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-092",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-093",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-094",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-095",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-096",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-097",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-098",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-099",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-100",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-101",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "100ms"
+      }
+    },
+    {
+      "case": "industry-102",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-103",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-104",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-105",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-106",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-107",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-108",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-109",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-110",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-111",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-112",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-113",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-114",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-115",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-116",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-117",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-118",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-119",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-120",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-121",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-122",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-123",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-124",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-125",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-126",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-127",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-128",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-129",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-130",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-131",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "200ms"
+      }
+    },
+    {
+      "case": "industry-132",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-133",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-134",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-135",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-136",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-137",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-138",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-139",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-140",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-141",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Fixed",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-142",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-143",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-144",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-145",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-146",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-147",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-148",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-149",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-150",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-151",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Hopping",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-152",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 0,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-153",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 1,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-154",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 2,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-155",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 3,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-156",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 4,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-157",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 5,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-158",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 6,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-159",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 7,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-160",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 8,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "industry-161",
+      "study": "industry",
+      "directory": "sixtisch",
+      "configuration": "Adaptive",
+      "run_number": 9,
+      "options": {
+        "repeat": 10,
+        "*.node[0].app[0].sendInterval": "400ms"
+      }
+    },
+    {
+      "case": "building-162",
+      "study": "building",
+      "directory": "coap",
+      "configuration": "ReverseProxyCache",
+      "run_number": 0,
+      "options": {
+        "*.client.app[0].numRequests": 20,
+        "*.client.app[0].sendInterval": "1s",
+        "*.updater.app[0].cacheEnabled": "false",
+        "**.vector-recording": "false",
+        "sim-time-limit": "29s"
+      }
+    },
+    {
+      "case": "building-163",
+      "study": "building",
+      "directory": "coap",
+      "configuration": "ReverseProxyCache",
+      "run_number": 0,
+      "options": {
+        "*.client.app[0].numRequests": 20,
+        "*.client.app[0].sendInterval": "1s",
+        "*.updater.app[0].cacheEnabled": "true",
+        "**.vector-recording": "false",
+        "sim-time-limit": "29s"
+      }
+    },
+    {
+      "case": "building-164",
+      "study": "building",
+      "directory": "coap",
+      "configuration": "ReverseProxyCache",
+      "run_number": 0,
+      "options": {
+        "*.client.app[0].numRequests": 20,
+        "*.client.app[0].sendInterval": "20s",
+        "*.updater.app[0].cacheEnabled": "false",
+        "**.vector-recording": "false",
+        "sim-time-limit": "390s"
+      }
+    },
+    {
+      "case": "building-165",
+      "study": "building",
+      "directory": "coap",
+      "configuration": "ReverseProxyCache",
+      "run_number": 0,
+      "options": {
+        "*.client.app[0].numRequests": 20,
+        "*.client.app[0].sendInterval": "20s",
+        "*.updater.app[0].cacheEnabled": "true",
+        "**.vector-recording": "false",
+        "sim-time-limit": "390s"
+      }
+    },
+    {
+      "case": "building-166",
+      "study": "building",
+      "directory": "coap",
+      "configuration": "ReverseProxyCache",
+      "run_number": 0,
+      "options": {
+        "*.client.app[0].numRequests": 20,
+        "*.client.app[0].sendInterval": "75s",
+        "*.updater.app[0].cacheEnabled": "false",
+        "**.vector-recording": "false",
+        "sim-time-limit": "1435s"
+      }
+    },
+    {
+      "case": "building-167",
+      "study": "building",
+      "directory": "coap",
+      "configuration": "ReverseProxyCache",
+      "run_number": 0,
+      "options": {
+        "*.client.app[0].numRequests": 20,
+        "*.client.app[0].sendInterval": "75s",
+        "*.updater.app[0].cacheEnabled": "true",
+        "**.vector-recording": "false",
+        "sim-time-limit": "1435s"
+      }
+    }
+  ]
+}
