@@ -86,9 +86,10 @@ The running total uses the last available row for each requirement through that 
 | [55](reports/black-box/55/requirements.csv) | 581 | 606 |
 | [56](reports/black-box/56/requirements.csv) | 581 | 606 |
 | [57](reports/black-box/57/requirements.csv) | 581 | 610 |
+| [58](reports/black-box/58/requirements.csv) | 583 | 610 |
 | Current | 583 | 610 |
 
-**Gained since the last snapshot** — RFC7641-SUPER-1, RFC9175-PROXY-TAG.
+**Gained since the last snapshot** — none.
 
 **Lost since the last snapshot** — none.
 
