@@ -1,9 +1,6 @@
 %description:
-Production IPv6 echo request/reply over the native adaptation contract and compatibility
-MAC/radio. A second run submits a valid packet exceeding one frame and observes
-RFC 4944 fragmentation/reassembly while the IPv6 MTU remains 1280.
-
-
+One 1280-byte IPv6 echo request and reply cross a compatibility MAC and
+radio. Check the first and subsequent fragments from each sender.
 
 %file: ExchangeCheck.cc
 #include "inet/common/InitStages.h"
@@ -23,11 +20,12 @@ using namespace inet::lowpan;
 namespace LowpanFragmented1280 {
 class ExchangeCheck : public cSimpleModule, public cListener
 {
+    cComponent *radios[2] = {};
+    int tags[2] = {-1,-1};
     int tx = 0;
     int completed = 0;
     int drops = 0;
     int replies = 0;
-    bool oversized = false;
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
     virtual void initialize(int stage) override
     {
@@ -42,16 +40,17 @@ class ExchangeCheck : public cSimpleModule, public cListener
                 Ipv6Address(i == 0 ? "fe80::323:4567:89ab:cdef" : "fe80::a323:4567:89ab:cdef"));
             nic->getSubmodule("lowpan")->subscribe("datagramCompleted", this);
             nic->getSubmodule("lowpan")->subscribe("packetDropped", this);
-            nic->getSubmodule("radio")->subscribe("transmissionStarted", this);
+            radios[i] = nic->getSubmodule("radio");
+            radios[i]->subscribe("transmissionStarted", this);
             if (i == 0) {
                 auto app = node->getSubmodule("app", 0);
-                oversized = app->par("packetSize").intValue() == 1232;
+                ASSERT(app->par("packetSize").intValue() == 1232);
                 app->subscribe("pingRxSeq", this);
             }
         }
     }
     virtual void receiveSignal(cComponent *, simsignal_t, intval_t, cObject *) override { replies++; }
-    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *details) override
+    virtual void receiveSignal(cComponent *origin, simsignal_t signal, cObject *object, cObject *details) override
     {
         if (signal == registerSignal("packetDropped")) {
             auto drop = check_and_cast<LowpanPacketDropDetails *>(details);
@@ -74,17 +73,28 @@ class ExchangeCheck : public cSimpleModule, public cListener
                 return;
             ASSERT(packet->getDataLength() <= B(127));
             auto dispatch = packet->peekDataAt<BytesChunk>(B(23), B(1))->getBytes()[0];
-            ASSERT(oversized ? ((dispatch & 0xf8) == 0xc0 || (dispatch & 0xf8) == 0xe0) : dispatch == 0x41);
+            ASSERT((dispatch & 0xf8) == 0xc0 || (dispatch & 0xf8) == 0xe0);
+            auto& tag = tags[origin == radios[0] ? 0 : 1];
+            auto header = packet->peekDataAt<BytesChunk>(B(23), B(5))->getBytes();
+            ASSERT(((dispatch & 7) << 8 | header[1]) == 1280);
+            int observedTag = header[2] * 256 + header[3];
+            if ((dispatch & 0xf8) == 0xc0) {
+                ASSERT(tag == -1);
+                tag = observedTag;
+            }
+            else
+                ASSERT(tag == observedTag && header[4] != 0);
             tx++;
         }
     }
     virtual void finish() override
     {
+        ASSERT(tags[0] >= 0 && tags[1] >= 0);
         ASSERT(replies == 1);
         ASSERT(completed == 2);
         ASSERT(tx == (28));
         ASSERT(drops == 0);
-        std::cout << (oversized ? "Fragmented IPv6 echo verified\n" : "IPv6 radio echo verified\n");
+        std::cout << "Fragmented IPv6 echo verified\n";
     }
 };
 Define_Module(ExchangeCheck);

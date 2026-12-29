@@ -10,12 +10,28 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static uint32_t message, length;
 return ProtocolTest("rfc9147_fragment_out_of_range")
     .intercept(tap("tap").from("host2").filterPacket("udp.srcPort == 4433").filterPacket([](const Packet *p) { return packetHandshake(p, 11); }).nth(1).mutate([](Packet *p) {
         mutateNestedHeader<inet::dtls::DtlsHandshakeHeader>(p, [](auto& h) { h.setFragmentOffset(h.getMessageLength()); });
     }))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); }).within(2))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) { return handshake(c, 11); })
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            message = h->getMessageSequence();
+            length = h->getMessageLength();
+            return length && h->getFragmentOffset() == length && h->getFragmentLength() > 0;
+        }).within(1))
     .once(on("host1.app[0].dtls").signal("recordDropped").assertValue(1).within(1))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            return h && h->getMessageType() == 11 && h->getMessageSequence() == message &&
+                    h->getMessageLength() == length && h->getFragmentOffset() == 0 &&
+                    h->getFragmentLength() > 0 && h->getFragmentLength() <= length;
+        }).within(3))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.errorCount == 0, "consistent retransmission recovers discarded out-of-range fragment"); }));
 }

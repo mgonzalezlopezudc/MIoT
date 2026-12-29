@@ -27,6 +27,9 @@ class ExchangeCheck : public cSimpleModule, public cListener
 {
     struct Train {
         cComponent *radio = nullptr;
+        cComponent *adaptation = nullptr;
+        uint32_t identification = 0;
+        int ipv6Fragments = 0;
         int tag = -1;
         size_t next = 0;
         bool tail = false;
@@ -53,7 +56,8 @@ class ExchangeCheck : public cSimpleModule, public cListener
             ASSERT(nic->getProtocol() == &lowpanProtocol);
             ASSERT(nic->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress() ==
                 Ipv6Address(i == 0 ? "fe80::323:4567:89ab:cdef" : "fe80::a323:4567:89ab:cdef"));
-            nic->getSubmodule("lowpan")->subscribe("datagramCompleted", this);
+            trains[i].adaptation = nic->getSubmodule("lowpan");
+            trains[i].adaptation->subscribe("datagramCompleted", this);
             nic->getSubmodule("lowpan")->subscribe("packetDropped", this);
             trains[i].radio = nic->getSubmodule("radio");
             nic->getSubmodule("radio")->subscribe("transmissionStarted", this);
@@ -79,6 +83,17 @@ class ExchangeCheck : public cSimpleModule, public cListener
             auto fragment = packet->peekDataAt<Ipv6FragmentHeader>(B(40));
             ASSERT(fragment->getNextHeaderProtocol() == IP_PROT_IPv6_ICMP);
             ASSERT(packet->getDataLength() == B(fragment->getMoreFragments() ? 1280 : 57));
+            auto& receiver = trains[origin == trains[0].adaptation ? 0 : 1];
+            ASSERT(origin == receiver.adaptation && receiver.ipv6Fragments < 2);
+            // The first fragment carries 1280 - 40 - 8 bytes of ICMPv6.
+            bool first = receiver.ipv6Fragments == 0;
+            ASSERT(fragment->getMoreFragments() == first);
+            ASSERT(fragment->getFragmentOffset() == (first ? 0 : 1232));
+            if (first)
+                receiver.identification = fragment->getIdentification();
+            else
+                ASSERT(receiver.identification == fragment->getIdentification());
+            receiver.ipv6Fragments++;
             completed++;
         }
         else {

@@ -24,19 +24,32 @@ return ProtocolTest("datagrams12")
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.receivedMarkers == std::vector<int>{3}, "reverse application datagram is preserved");
         app.sendMarker(7, 0);
-        app.sendMarker(9, 1164);
-        app.sendMarker(10, 1, 999999);
     }))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto h=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); return h && h->getContentType()==23; }).assertEvent([](const MatchContext& c) { return c.event.packet->getByteLength() == 37; }).within(0.1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.sendErrorCount == 2, "oversized and unknown-handle sends are rejected locally");
+        require(app.sendErrorCount == 0, "empty datagram is accepted");
     }).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
         require(app.receivedMarkers == std::vector<int>({2, -1}), "an empty application datagram remains one empty delivery");
     }))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendBits(1); }))
     .meanwhile(never(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto h=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); return h && h->getContentType()==23; }).within(0.01)))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(9, 1164); }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(0.1))
-    .act(action().after(0.02).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.sendErrorCount == 3 && app.errorCount == 0, "one-bit application data is consumed and rejected locally without invalidating the association"); app.sendMarker(11, 1163); }))
+    .act(action().after(0.02).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.sendErrorCount == 1 && app.errorCount == 0, "expected one local send rejection");
+    }))
+    .meanwhile(never(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto h=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); return h && h->getContentType()==23; }).within(0.01)))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(10, 1, 999999); }))
+    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(0.1))
+    .act(action().after(0.02).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.sendErrorCount == 2 && app.errorCount == 0, "expected one local send rejection");
+    }))
+    .meanwhile(never(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto h=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); return h && h->getContentType()==23; }).within(0.01)))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendBits(1); }))
+    .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(0.1))
+    .act(action().after(0.02).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.sendErrorCount == 3 && app.errorCount == 0, "expected one local send rejection");
+    }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(11, 1163); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(0.1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>({2, -1, 11}), "valid data still delivers after an unaligned send is rejected"); }));
 }

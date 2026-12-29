@@ -122,6 +122,31 @@ with two segments. Six traffic indications reach the station. The profile
 omits full TIM bitmaps, standardized target wake time frames, beacon FCS
 assignment and the native INET 802.11 MAC.
 
+`S1gRawAll` and `S1gRawGroup` illustrate a RAW group with two stations,
+whose configured AIDs are 65 and 66. Both associate in each configuration.
+In the second configuration only AID 65 may transmit during the RAW.
+AID 66's uplink stays queued. Compare the stations’ `acknowledged` and `rawGroupExclusions` scalars with the
+all-station configuration. The inclusive AID interval follows the RAW
+Group interpretation in IEEE Std 802.11-2024 §§9.4.2.190 and 10.23.5.1.
+The endpoints must be in the same 2048-AID page. Setting both to zero
+admits all stations, as does the all-zero RAW Group in the standard.
+
+These configurations also enable `sharedRawOffset`. The AP includes the
+same rotating offset proxy in its private beacon control field for every
+receiver, so a station that misses beacons still calculates its slot from
+the offset in the beacon it receives. The mapping `(AID + offset) modulo
+number of slots` follows §10.23.5.3 for a RAW not restricted by TIM bits.
+The standard derives the offset from the low two octets of the beacon frame
+check sequence (FCS). The private beacon uses a rotating value instead.
+
+Only the AP configures the group. The station decodes the final three octets
+of the 40-byte beacon as a two-bit page followed by two 11-bit AID suffixes
+(Figure 9-775). For example, the single-station interval 65–65 on page zero
+produces `04 21 08` in transmission order. This models one RAW Group
+subfield within a private frame. The beacon omits the surrounding Restricted
+Access Window Parameter Set (RPS) element and FCS. Existing configurations
+retain the original per-station offset and unrestricted group by default.
+
 The cellular model exchanges a preamble, response, connection request,
 setup, scheduling request and uplink grant. Each resource block carries
 an assumed 120 bits per millisecond. Repetition lengthens occupancy.
@@ -133,6 +158,27 @@ stop-and-wait retry cost, with no HARQ soft combining, redundancy versions,
 control-channel coding or resource grid. After inactivity the device
 opens periodic receive windows until active time expires, then sleeps.
 A new report can wake it.
+
+The base station sends the subframe count, number of resource blocks and
+repetition count in four bytes of the private grant. The device checks the
+radio settings and uses the received duration for its uplink deadline.
+This lets the experiment change only the base station’s allocation. The
+40-byte application report occupies 99 bytes with the modeled headers,
+or 792 bits. NB-IoT needs seven one-block subframes repeated twice.
+LTE-M needs two six-block subframes without repetition.
+
+| Configuration | Grant per report | Assigned RB·ms over six grants | Used RB·ms | UDP receipts |
+| --- | ---: | ---: | ---: | ---: |
+| `NbExactUplink` | 14 ms | 84 | 84 | 6 |
+| `NbOneShort` | 13 ms | 78 | 0 | 0 |
+| `LteExactUplink` | 2 ms | 72 | 72 | 6 |
+| `LteOneShort` | 1 ms | 36 | 0 | 0 |
+
+A resource-block millisecond (RB·ms) counts one resource block allocated
+for one millisecond. Compare `assignedResourceBlockMs` with
+`resourceBlockMs` to distinguish resources granted from data airtime used.
+The [grant check](../../tests/check-uplink-grants.py) compares aggregate
+counts. It does not measure each transmission’s start and end times.
 
 In `NbPaging` and `LtePaging` a downlink arrives at 760 ms. The base
 derives the next four-millisecond receive window from the release frame,

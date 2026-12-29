@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**581 of 606 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**581 of 610 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -16,7 +16,8 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 
 | Catalog | Example | Implemented | Partial | Unsupported | Outside | Unverified | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [ble54](#ble54) | 14 | 0 | 0 | 0 | 0 | 0 | 14 |
+| [ble54](#ble54) | 14 | 0 | 1 | 0 | 0 | 0 | 15 |
+| [ieee80211-2024](#ieee80211-2024) | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | [ieee802154](#ieee802154) | 96 | 0 | 0 | 1 | 0 | 0 | 97 |
 | [lorawan104](#lorawan104) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
 | [lwm2m122](#lwm2m122) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
@@ -42,11 +43,11 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc8930](#rfc8930) | 6 | 1 | 0 | 0 | 2 | 0 | 9 |
 | [rfc8931](#rfc8931) | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | [rfc9147](#rfc9147) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
-| [rfc9175](#rfc9175) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
-| [rpl](#rpl) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
+| [rfc9175](#rfc9175) | 2 | 0 | 1 | 0 | 0 | 0 | 3 |
+| [rpl](#rpl) | 16 | 0 | 1 | 0 | 0 | 0 | 17 |
 | [sixtisch](#sixtisch) | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 581 | 2 | 1 | 10 | 12 | 0 | 606 |
+| All | 581 | 2 | 5 | 10 | 12 | 0 | 610 |
 
 ## Change since each review
 
@@ -84,7 +85,8 @@ The running total uses the last available row for each requirement through that 
 | [54](reports/black-box/54/requirements.csv) | 581 | 606 |
 | [55](reports/black-box/55/requirements.csv) | 581 | 606 |
 | [56](reports/black-box/56/requirements.csv) | 581 | 606 |
-| Current | 581 | 606 |
+| [57](reports/black-box/57/requirements.csv) | 581 | 610 |
+| Current | 581 | 610 |
 
 **Gained since the last snapshot** — none.
 
@@ -112,6 +114,13 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | BLE54-CONN-MAP-MINIMUM | Vol 6 Part B §§2.3.3.1 and 4.5.8.1 | Minimum used channels in the ACL map | [lr-radio-ble-conn-map-minimum](../tests/unit/BlePeerPackets.test) |
 | BLE54-PACKET-CRC | Vol 6 Part B §3.1.1 | 24-bit BLE CRC initialization and validation | [lr-radio-ble-packet-crc](../tests/unit/BlePeerPackets.test) |
 | BLE54-ACL-DATA-HEADER | Vol 6 Part B §§2.4 and 2.4.1 | ACL empty and continuation PDU header | [lr-radio-ble-acl-data-header](../tests/unit/BlePeerPackets.test) |
+| BLE54-ENHANCED-RTX | Vol 3 Part A §§4.25–4.28 and 6.2 | Response timers for enhanced credit setup and reconfiguration | **partial** — EnhancedTimeout observes unanswered setup. After a Pending response the two additional runs distinguish five scanner opens from ERTX expiry with no opens. They leave the exact timer boundaries and wire encoding as well as reconfiguration expiry unchecked. |
+
+### ieee80211-2024
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| S1G-RAW-GROUP | §9.4.2.190 Figure 9-775 and §10.23.5.1 | Restricted access group membership by page and inclusive AID range | **partial** — S1gRawGroup compares MAC counters for two stations. The example uses a private beacon and does not check the encoded group or a complete RPS element. |
 
 ### ieee802154
 
@@ -184,7 +193,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | IEEE802154-SERVICE-1 | table 8-31 | Oversize MPDUs fail before transmission | [gk-I-oversize](../tests/protocol/ieee802154/Ieee802154Admission.test) |
 | IEEE802154-SERVICE-2 | table 8-31 | Legacy data cannot omit both addresses | [gk-I-addresses](../tests/protocol/ieee802154/Ieee802154Admission.test) |
 | IEEE802154-SERVICE-3 | table 8-31 | Direct retry exhaustion reports NO_ACK | [radio-010](../tests/protocol/ieee802154/Ieee802154DataAck.test), [radio-043](../tests/protocol/ieee802154/Ieee802154SlottedRetry.test) |
-| IEEE802154-SERVICE-4 | table 8-31 | Direct access exhaustion reports CHANNEL_ACCESS_FAILURE | [radio-047](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
+| IEEE802154-SERVICE-4 | 8.3.5, Table 8-31 | Direct access exhaustion reports CHANNEL_ACCESS_FAILURE | [radio-047](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
 | IEEE802154-SERVICE-5 | table 8-32 | Indications expose received DSN when present | [gk-I-ack-indication](../tests/protocol/ieee802154/Ieee802154DataAck.test) |
 | IEEE802154-SERVICE-6 | table 8-32 | AckSent indicates an ACK actually sent | [gk-I-ack-indication](../tests/protocol/ieee802154/Ieee802154DataAck.test) |
 | IEEE802154-SERVICE-7 | 8.3.3 and table 8-32 | O-QPSK service DataRate uses the default selector | [gk-I-rate](../tests/protocol/ieee802154/Ieee802154PhyPib.test) |
@@ -210,7 +219,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | IEEE802154-WIRE-3 | 7.2.2.6 | Legacy single addressing includes its PAN without compression | [radio-legacy-pan](../tests/unit/Ieee802154FrameWire_1.test) |
 | IEEE802154-WIRE-4 | 7.3.3 | Immediate ACKs have the Figure 7-15 layout | [lowpan-043](../tests/unit/LowpanNativeFrame.test), [radio-145](../tests/validation/ieee802154/check_captures.py), [lr-wire-ack](../tests/unit/PeerHeaders.test) |
 | IEEE802154-WIRE-5 | 7.3.2.3 | A data payload preserves the supplied octets | [radio-014](../tests/protocol/ieee802154/Ieee802154EnhancedData.test), [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test), [radio-130](../tests/module/Ieee802154NativeGate_1.test) |
-| IEEE802154-WIRE-6 | table 8-30 | LegacyTx selects version 1 data | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
+| IEEE802154-WIRE-6 | 8.3.4, Table 8-29 | LegacyTx selects version 1 data | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
 | IEEE802154-WIRE-7 | 7.2.2.7 | Legacy frames cannot suppress their sequence number | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
 | IEEE802154-WIRE-8 | 7.2.2.8 | Legacy frames cannot advertise IEs | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
 | IEEE802154-WIRE-9 | 7.2.2.9 | Destination addressing mode must not be reserved | [radio-048](../tests/protocol/ieee802154/Ieee802154UnslottedAccess.test) |
@@ -698,7 +707,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8446-MISPLACED | 4.2, 6.2 | Recognized extension in the wrong message requires alert 47 if sent | [dtls-167](../tests/protocol/dtls/Rfc9147ForbiddenRetryPsk.test) |
 | RFC8446-NEGOTIATION | 4.1 | Offered parameters and compatible selections | [dtls-334](../tests/protocol/dtls/Rfc9147UnsupportedSuite.test), [dtls-335](../tests/protocol/dtls/Rfc9147UnsupportedVersion.test), [dtls-348](../tests/protocol/dtls/Rfc9147VersionNegotiationReject12.test), [dtls-351](../tests/protocol/dtls/Rfc9147VersionNegotiationUnoffered.test) |
 | RFC8446-PROTECTION | 5.2 | Inner type, padding, tag and usage limits | [dtls-inner-bytes](../tests/unit/Rfc9147InnerContent.test) |
-| RFC8446-RETRY | 4.1.4 | One combined HelloRetryRequest | [dtls-138](../tests/protocol/dtls/Rfc9147CookieKeyShareRetry.test), [dtls-141](../tests/protocol/dtls/Rfc9147CookieWrongRandom.test), [dtls-321](../tests/protocol/dtls/Rfc9147SecondRetrySequence.test) |
+| RFC8446-RETRY | 4.1.4 | One combined HelloRetryRequest | [dtls-138](../tests/protocol/dtls/Rfc9147CookieKeyShareRetry.test), [dtls-321](../tests/protocol/dtls/Rfc9147SecondRetrySequence.test) |
 | RFC8446-UNSOLICITED | 4.1.4, 4.2, 6.2 | Alert code for an unsolicited extension in HelloRetryRequest | [dtls-unsolicited-retry](../tests/protocol/dtls/Rfc9147ForbiddenRetryPsk.test) |
 | RFC8446-UPDATE | 4.6.3 | KeyUpdate request/response flags | [dtls-209](../tests/protocol/dtls/Rfc9147KeyUpdateInvalidFlag.test), [dtls-269](../tests/protocol/dtls/Rfc9147PeerRequestedUpdate.test), [dtls-328](../tests/protocol/dtls/Rfc9147SimultaneousUpdates.test) |
 
@@ -798,6 +807,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | --- | --- | --- | --- |
 | RFC9175-RTAG-1 | 3 | Request-Tag 292 and separation of concurrent bodies | [coap-overlong-tag](../tests/protocol/coap/CoapBlock1ElectiveOptions.test), [radio-083](../tests/protocol/coap/Rfc9175RequestTag.test), [radio-084](../tests/protocol/coap/Rfc9175RequestTag.test), [radio-098](../tests/protocol/coapdtls/Rfc7959DtlsBlockwise.test) |
 | RFC9175-TOKEN-1 | 4 | Token reuse across secure exchanges | [gk-G-tokens](../tests/protocol/coapdtls/Rfc7252DtlsReliabilityAndRekey.test) |
+| RFC9175-PROXY-TAG | §3.5.3 | Client-unique Request-Tag as an option for separating proxied block-wise requests | **partial** — ConcurrentProxyUploads checks dispatcher codes and the peer replay reads back two bodies. Neither directly observes the proxy-added Request-Tag option. |
 
 ### rpl
 
@@ -819,6 +829,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RPL-COUNTER-WINDOW | RFC 6550 (March 2012) §7.2 rule 3 | RPL counter ordering changes at the 16-step boundary across regions. | [lr-mesh-rpl-counter-window](../tests/unit/RplControlProfile.test) |
 | RPL-SRH-6LORH | RFC 8138 (April 2017) §§3.2.2, 5.1 | The 6LoRH parser locates both ordered compressed hops in a two-entry type-0 source route. | [lr-mesh-rpl-srh-6lorh](../tests/unit/RplControlProfile.test) |
 | RPL-RPI-6LORH | RFC 8138 (April 2017) §§6.1–6.3 | The RPI-6LoRH parser reads explicit instance and rank and reconstructs the zero components when elided. | [lr-mesh-rpl-rpi-6lorh](../tests/unit/RplControlProfile.test) |
+| RPL-DODAG-CHOICE | RFC 6550 §8.4 | DODAG choice after parent loss | **partial** — RankedRootFailover checks a local rank policy in one topology. The logs do not establish bidirectional quality checks or recovery latency. |
 
 ### sixtisch
 

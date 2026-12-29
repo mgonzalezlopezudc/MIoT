@@ -10,7 +10,9 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static int ccs=0, finished=0, requests=0, done=0, certificates=0;
+static int unchecked = 0;
 auto observe=[](const MatchContext& c) {
+    ++unchecked;
     auto h=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
     require(h && !findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet), "all wire records use the 1.2 header");
     if (h->getContentType()==20) { require(h->getEpoch()==0 && h->getLength()==1, "CCS remains in the old epoch"); ++ccs; }
@@ -22,6 +24,7 @@ auto observe=[](const MatchContext& c) {
         if (hs->getMessageType()==11) ++certificates;
         if (hs->getMessageType()==20) { require(h->getEpoch()==1 && hs->getMessageLength()==12, "Finished uses epoch one and twelve verification bytes"); ++finished; }
     }
+    --unchecked;
     return false;
 };
 auto expectDatagram = [](const char *receiver, int marker, int length) {
@@ -38,13 +41,13 @@ return ProtocolTest("rfc6347_handshake")
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3), on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount==1 && app.errorCount==0 && app.maximumDatagramSize()==1163, "the client exposes the actual 37-byte overhead");
-        require(ccs==2 && finished==2 && requests==1 && done==1 && certificates==0, "one cookie exchange and one full handshake without spurious recovery");
+        require(!unchecked && ccs==2 && finished==2 && requests==1 && done==1 && certificates==0, "one cookie exchange and one full handshake without spurious recovery");
         app.sendMarker(101,1100);
     }))
     .once(expectDatagram("host2.app[0].driver", 101, 1100))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers==std::vector<int>{101} && app.establishedCount==1 && app.errorCount==0, "one original forward datagram delivers"); app.sendMarker(102,700); }))
     .once(expectDatagram("host1.app[0].driver", 102, 700))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers==std::vector<int>{102} && app.errorCount==0, "the reverse datagram delivers"); }));
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!unchecked && app.receivedMarkers==std::vector<int>{102} && app.errorCount==0, "the reverse datagram delivers"); }));
 }
 %activity:
 EV << "DTLS 1.2 full handshake compiled\n";

@@ -23,7 +23,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnScriptedPeer"
-*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><expect type='12' messageId='1'/><send type='15' messageId='1'/><expect type='16' messageId='1'/><send type='24'/><expect type='4' flags='0'/><send type='5'/><expect type='16' messageId='1'/><send type='14' messageId='1'/></script>")
+*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><expect type='12' messageId='1' qos='2'/><send type='15' messageId='1'/><expect type='16' messageId='1'/><send type='24'/><expect type='4' flags='0'/><send type='5'/><expect type='16' messageId='1'/><send type='14' messageId='1'/></script>")
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].gatewayAddress = "gateway"

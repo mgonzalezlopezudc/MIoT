@@ -12,12 +12,16 @@ Define_Module(BleHost);
 
 BleHost::~BleHost()
 {
+    cancelAndDelete(setupDecision);
+    cancelAndDelete(enhancedTimer);
     cancelAndDelete(requestTimer);
     cancelAndDelete(indicationTimer);
 }
 
 void BleHost::initialize()
 {
+    setupDecision = new cMessage("Enhanced L2CAP setup decision");
+    enhancedTimer = new cMessage("Enhanced L2CAP signaling timeout");
     requestTimer = new cMessage("ATT request timeout");
     indicationTimer = new cMessage("ATT indication timeout");
     localMtu = par("localMtu");
@@ -27,7 +31,7 @@ void BleHost::initialize()
     networkProfile = par("application").stdstringValue() == "network";
     creditProfile = networkProfile || ipv6Profile || par("application").stdstringValue() == "credit";
     enhanced = par("enhancedCredits");
-    if (enhanced && (!creditProfile || ipv6Profile || networkProfile ||
+    if (enhanced && (par("setupDecisionDelay").doubleValue() < 0 || !creditProfile || ipv6Profile || networkProfile ||
             par("enhancedMps").intValue() < 64 || par("enhancedMps").intValue() > 1280 ||
             par("enhancedCapacity").intValue() < 0 || par("enhancedCapacity").intValue() > 5 ||
             (par("reconfigureMps").intValue() && (par("reconfigureMps").intValue() < 64 ||
@@ -99,7 +103,11 @@ void BleHost::connected()
             sendL2cap(5, {0x14, uint8_t(id), 10, 0, uint8_t(psm), 0,
                           uint8_t(cid), 0, uint8_t(networkProfile ? 1 : 0), 5, 23, 0, 1, 0});
         }
-        if (enhanced) sendL2cap(5, bundle);
+        if (enhanced) {
+            sendL2cap(5, bundle);
+            extendedWait = false;
+            scheduleAfter(1, enhancedTimer);
+        }
     }
     if (subscriber) {
         if (localMtu > 23)
@@ -142,6 +150,22 @@ void BleHost::report(const Bytes& data)
 
 void BleHost::handleMessage(cMessage *message)
 {
+    if (message == setupDecision) {
+        enhancedSignal(deferredSetup, true);
+        deferredSetup.clear();
+        return;
+    }
+    if (message == enhancedTimer) {
+        // No signaling retransmissions in this profile. Close only the
+        // locally requested channels, leaving independent ATT traffic alone.
+        ++enhancedTimeouts;
+        EV_WARN << "Enhanced L2CAP " << (extendedWait ? "ERTX" : "RTX")
+                << " expired for identifier " << (pendingEnhanced ? pendingEnhanced : pendingReconfigure) << endl;
+        for (int i = 0; i < par("creditChannels").intValue(); ++i)
+            creditChannels.erase(0x40 + i);
+        pendingEnhanced = pendingReconfigure = 0;
+        return;
+    }
     if (message->isSelfMessage()) {
         blocked = true;
         outstanding = 0;
@@ -198,6 +222,9 @@ void BleHost::handleMessage(cMessage *message)
             eventEnd(msg->event);
         }
         else if (msg->type == M::CLOSED) {
+            cancelEvent(setupDecision);
+            deferredSetup.clear();
+            cancelEvent(enhancedTimer);
             cancelEvent(requestTimer);
             cancelEvent(indicationTimer);
             if (!partial.empty())
@@ -229,6 +256,8 @@ void BleHost::finish()
     recordScalar("connections", connections);
     if (enhanced) {
         recordScalar("admissionDeferrals", admissionDeferrals);
+        recordScalar("pendingResponses", pendingResponses);
+        recordScalar("enhancedTimeouts", enhancedTimeouts);
         recordScalar("enhancedOpened", enhancedOpened);
         recordScalar("enhancedRefused", enhancedRefused);
         recordScalar("reconfigured", reconfigured);

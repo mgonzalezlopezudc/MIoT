@@ -90,6 +90,7 @@ Define_ProtocolTestProgram()
     rekeyCompleted = 0;
 
     struct AttemptTrace {
+        bool requestSelected = false, responseSelected = false;
         std::vector<std::vector<uint8_t>> requests;
         std::vector<simtime_t> times;
     };
@@ -103,14 +104,20 @@ Define_ProtocolTestProgram()
                 return true;
             }).within(5.0)))
         .intercept(tap("tap").from("host1").filterPacket("udp.destPort == 5684")
-            .filterPacket([](const Packet *p) {
-                return findChunk<inet::dtls::DtlsCiphertextHeader>(p) != nullptr
-                        && std::string(p->getName()) == "CoapRequest";
+            .filterPacket([trace](const Packet *p) {
+                if (trace->requestSelected || trace->requests.size() != 1 ||
+                        !findChunk<inet::dtls::DtlsCiphertextHeader>(p) || std::string(p->getName()) != "CoapRequest")
+                    return false;
+                trace->requestSelected = true;
+                return true;
             }).nth(1).drop())
         .intercept(tap("tap").from("host2").filterPacket("udp.srcPort == 5684")
-            .filterPacket([](const Packet *p) {
-                return findChunk<inet::dtls::DtlsCiphertextHeader>(p) != nullptr
-                        && std::string(p->getName()) == "CoapResponse";
+            .filterPacket([trace](const Packet *p) {
+                if (trace->responseSelected || trace->requests.size() != 2 ||
+                        !findChunk<inet::dtls::DtlsCiphertextHeader>(p) || std::string(p->getName()) != "CoapResponse")
+                    return false;
+                trace->responseSelected = true;
+                return true;
             }).nth(1).drop())
         .meanwhile(anyNumberOfTimes(
             on("host1.app[0].coap").signal("retransmission").filterEvent([](const MatchContext&) {
@@ -153,6 +160,8 @@ Define_ProtocolTestProgram()
         // Phase 1: CON PUT survives dropped 1st request + dropped 1st ACK, executes once on server, receives cached ACK.
         .once(on("host1.app[0].coap").signal("requestCompleted").within(5.0))
         .act(action().run<CoapClient>("host1.app[0].coap", [trace](CoapClient& cli) {
+            if (!trace->requestSelected || !trace->responseSelected)
+                throw cRuntimeError("Expected tap drops on the initial PUT and the reply to its first retry");
             const auto& times = trace->times;
             const auto& requests = trace->requests;
             RawCoapMessage raw;

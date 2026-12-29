@@ -20,3 +20,15 @@ network RplNetwork
         configurator: Ipv6NetworkConfigurator { @display("p=88,215;is=s"); }
         monitor: CollectionMonitor { @display("p=88,295;is=s"); }
 }
+
+// Five nodes expose two alternative DODAGs at different advertised ranks.
+network RplRankedNetwork
+{
+    submodules:
+        radioMedium: Ieee802154NarrowbandScalarRadioMedium;
+        domain: LowpanNativeLinkDomain;
+        node[5]: StandardHost;
+        configurator: Ipv6NetworkConfigurator;
+        monitor: CollectionMonitor;
+        scenario: inet.common.scenario.ScenarioManager;
+}

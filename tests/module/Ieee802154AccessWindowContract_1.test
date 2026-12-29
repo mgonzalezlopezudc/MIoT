@@ -148,6 +148,9 @@ class AccessWindowExercise : public cSimpleModule, public cListener, public IIee
     virtual void handleCcaRequest(uint64_t id) override { Enter_Method("handleCcaRequest"); ++ccaRequests; unslotted->handleCcaResult(id,true); }
     virtual void finish() override {
         ASSERT(confirmations == 3);
+        int scenario = par("scenario");
+        ASSERT(nativeConfirms == 1 && nativeResets == (scenario == 5 ? 1 : 0));
+        ASSERT(nativeTransmissions == (scenario == 0 ? 1 : 0));
     }
     virtual void handleAccessConfirm(uint64_t id, const Ieee802154MacServiceResult& result, uint8_t, std::optional<simtime_t> startAt) override {
         Enter_Method("handleAccessConfirm");

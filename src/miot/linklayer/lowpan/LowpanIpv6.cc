@@ -703,6 +703,27 @@ void LowpanIpv6::sendDatagramToOutput(Packet *packet, const NetworkInterface *de
     packet->removeTagIfPresent<MacAddressReq>();
     if (!fragmentNextHop.isUnspecified())
         packet->addTagIfAbsent<NextHopAddressReq>()->setNextHopAddress(fragmentNextHop);
+    // A next-hop hint alone does not turn IPv6 multicast into link unicast.
+    // Request an explicit link destination only for a replicated RPL branch,
+    // after fragmentation so each fragment carries the same address request.
+    auto destination = packet->peekAtFront<Ipv6Header>()->getDestAddress();
+    if (destination.isMulticast() && !fragmentNextHop.isUnspecified() && !fragmentNextHop.isMulticast()) {
+        auto routing = dynamic_cast<rpl::Rpl *>(getParentModule()->getSubmodule("rpl"));
+        if (routing && routing->getInterface() == destIE && routing->handlesMulticast(destination)) {
+            auto boundary = check_and_cast<LowpanNativeBoundary *>(destIE->getSubmodule("boundary"));
+            auto next = boundary->resolveNeighbor(fragmentNextHop);
+            if (!next) {
+                ++numDropped;
+                delete packet;
+                return;
+            }
+            auto request = packet->addTagIfAbsent<LowpanAddressReq>();
+            request->setSrcAddress(boundary->getLinkAddress());
+            request->setDestAddress(*next);
+            request->setSrcPanId(boundary->getPanId());
+            request->setDestPanId(boundary->getPanId());
+        }
+    }
     packet->addTagIfAbsent<InterfaceReq>()->setInterfaceId(destIE->getInterfaceId());
     packet->addTagIfAbsent<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);
     packet->addTagIfAbsent<DispatchProtocolInd>()->setProtocol(&Protocol::ipv6);

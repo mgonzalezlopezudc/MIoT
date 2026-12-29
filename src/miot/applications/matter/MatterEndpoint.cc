@@ -67,13 +67,19 @@ class MatterEndpoint : public ApplicationBase, public UdpSocket::ICallback, publ
     NetworkInterface *nic = nullptr;
     bool controller = false, on = false;
     uint16_t localSession = 0, peerSession = 0, endpoint = 0;
-    uint32_t sentCounter = 0, receivedCounter = 0, version = 0;
+    struct Session {
+        Ipv6Address peer, nextHop;
+        uint16_t localId, peerId;
+        uint32_t sentCounter = 0, receivedCounter = 0;
+        Bytes request, response;
+    };
+    std::vector<Session> sessions;
+    uint32_t version = 0;
     std::vector<Interaction> actions;
     size_t index = 0;
     cMessage *timer = nullptr;
     int attempts = 0, completed = 0, retries = 0, timeouts = 0;
-    int commands = 0, duplicates = 0, rejected = 0;
-    Bytes request, response;
+    int commands = 0, duplicates = 0, rejected = 0, responsesCreated = 0;
 
     bool discover = false;
     using cListener::finish;
@@ -83,6 +89,7 @@ class MatterEndpoint : public ApplicationBase, public UdpSocket::ICallback, publ
         Ipv6Address candidate(address);
         if (candidate.isUnspecified() || candidate.isMulticast() || candidate == local) return;
         peer = candidate;
+        sessions[0].peer = candidate;
         EV_INFO << "Matter controller discovered " << peer << endl;
         scheduleAt(std::max(simTime(), SimTime(par("startTime"))), timer);
     }
@@ -94,9 +101,9 @@ class MatterEndpoint : public ApplicationBase, public UdpSocket::ICallback, publ
     void socketDataArrived(UdpSocket *, Packet *packet) override;
     void socketErrorArrived(UdpSocket *, Indication *error) override { delete error; }
     void socketClosed(UdpSocket *) override {}
-    void transmit(const Bytes& bytes);
-    bool receiveFrame(const Bytes& bytes);
-    void serve(const Interaction& action, uint16_t exchange);
+    void transmit(const Bytes& bytes, const Session& session);
+    bool receiveFrame(const Bytes& bytes, Session& session);
+    void serve(const Interaction& action, uint16_t exchange, Session& session);
     void finish() override;
 
   public:
@@ -126,6 +133,23 @@ void MatterEndpoint::initialize(int stage)
         (!discover && nextHop.isUnspecified()) || nextHop.isMulticast() || nextHop == local ||
         (!controller && par("role").stdstringValue() != "light"))
         throw cRuntimeError("Invalid Matter role, peer addresses, endpoint or session IDs");
+    sessions.push_back({peer, nextHop, localSession, peerSession});
+    std::istringstream extra(par("additionalSessions").stringValue());
+    std::string address, hop;
+    unsigned localId, peerId;
+    while (extra >> address) {
+        if (controller || !(extra >> localId >> peerId >> hop) || !localId || localId > UINT16_MAX ||
+            !peerId || peerId > UINT16_MAX || sessions.size() >= 16)
+            throw cRuntimeError("Invalid additional Matter session");
+        Ipv6Address remote(address.c_str()), via(hop.c_str());
+        if (remote.isUnspecified() || remote.isMulticast() || remote == local ||
+            via.isUnspecified() || via.isMulticast() || via == local)
+            throw cRuntimeError("Invalid additional Matter session address");
+        for (const auto& session : sessions)
+            if (session.peer == remote || session.localId == localId)
+                throw cRuntimeError("Matter peers and local session IDs must be unique");
+        sessions.push_back({remote, via, uint16_t(localId), uint16_t(peerId)});
+    }
     on = par("initiallyOn");
     if (controller) {
         if (par("startTime").doubleValue() < 0 || par("interval").doubleValue() < 0 ||
@@ -167,11 +191,12 @@ void MatterEndpoint::handleStopOperation(LifecycleOperation *)
     if (discover) {
         getModuleFromPar<cModule>(par("discoveryModule"), this)->unsubscribe(registerSignal("matterServiceAddress"), this);
         peer = Ipv6Address();
+        sessions[0].peer = peer;
     }
     socket.destroy();
 }
 
-void MatterEndpoint::transmit(const Bytes& bytes)
+void MatterEndpoint::transmit(const Bytes& bytes, const Session& session)
 {
     auto packet = new Packet(controller ? "MatterRequest" : "MatterResponse");
     packet->insertAtBack(makeShared<BytesChunk>(bytes));
@@ -179,9 +204,9 @@ void MatterEndpoint::transmit(const Bytes& bytes)
     if (!par("routeViaIp").boolValue())
         packet->addTag<InterfaceReq>()->setInterfaceId(nic->getInterfaceId());
     if (!par("resolvePeer").boolValue())
-        packet->addTag<NextHopAddressReq>()->setNextHopAddress(nextHop);
+        packet->addTag<NextHopAddressReq>()->setNextHopAddress(session.nextHop);
     emit(packetSentSignal, packet);
-    socket.sendTo(packet, peer, PORT);
+    socket.sendTo(packet, session.peer, PORT);
 }
 
 void MatterEndpoint::handleMessageWhenUp(cMessage *msg)
@@ -190,8 +215,9 @@ void MatterEndpoint::handleMessageWhenUp(cMessage *msg)
         socket.processMessage(msg);
         return;
     }
+    auto& session = sessions[0];
     if (!attempts)
-        request = frame(actions[index], peerSession, ++sentCounter, uint16_t(index + 1));
+        session.request = frame(actions[index], session.peerId, ++session.sentCounter, uint16_t(index + 1));
     else if (attempts > par("maxRetries").intValue()) {
         ++timeouts;
         EV_WARN << "Matter exchange " << index + 1 << " timed out, stopping script" << endl;
@@ -201,7 +227,7 @@ void MatterEndpoint::handleMessageWhenUp(cMessage *msg)
     else
         ++retries;
     ++attempts;
-    transmit(request);
+    transmit(session.request, session);
     scheduleAfter(par("retryTimeout"), timer);
 }
 
@@ -210,31 +236,35 @@ void MatterEndpoint::socketDataArrived(UdpSocket *, Packet *packet)
     std::unique_ptr<Packet> owner(packet);
     emit(packetReceivedSignal, packet);
     auto addresses = packet->getTag<L3AddressInd>();
-    if (addresses->getSrcAddress() != peer || addresses->getDestAddress() != local ||
+    auto session = std::find_if(sessions.begin(), sessions.end(), [&](const Session& candidate) {
+        return addresses->getSrcAddress() == candidate.peer;
+    });
+    if (session == sessions.end() || addresses->getDestAddress() != local ||
         packet->getTag<L4PortInd>()->getSrcPort() != PORT ||
         packet->getTag<InterfaceInd>()->getInterfaceId() != nic->getInterfaceId() ||
-        !receiveFrame(packet->peekDataAsBytes()->getBytes()))
+        !receiveFrame(packet->peekDataAsBytes()->getBytes(), *session))
         ++rejected;
 }
 
-bool MatterEndpoint::receiveFrame(const Bytes& bytes)
+bool MatterEndpoint::receiveFrame(const Bytes& bytes, Session& session)
 {
     size_t offset = HEADER + (controller ? 4 : 0);
-    if (bytes.size() <= offset + TRAILER || bytes[0] || readLittle(bytes, 1, 2) != localSession ||
+    if (bytes.size() <= offset + TRAILER || bytes[0] || readLittle(bytes, 1, 2) != session.localId ||
         bytes[3] || bytes[8] != (controller ? REPLY : REQUEST) || readLittle(bytes, 12, 2) != 1)
         return false;
     auto counter = readLittle(bytes, 4, 4);
     auto exchange = uint16_t(readLittle(bytes, 10, 2));
-    if (!counter || counter < receivedCounter || !exchange)
+    if (!counter || counter < session.receivedCounter || !exchange)
         return false;
-    // Only one exchange can be outstanding. Replay the cached response for
+    // Only one exchange per peer can be outstanding. Replay the cached response for
     // a byte-identical retry, without applying a Toggle a second time.
-    if (!controller && bytes == request) {
+    if (!controller && bytes == session.request) {
         ++duplicates;
-        transmit(response);
+        EV_INFO << "Matter duplicate from " << session.peer << endl;
+        transmit(session.response, session);
         return true;
     }
-    if (counter == receivedCounter)
+    if (counter == session.receivedCounter)
         return false;
     auto action = decode(Op(bytes[9]), Bytes(bytes.begin() + offset, bytes.end() - TRAILER));
     if (!action || action->endpoint != endpoint)
@@ -242,12 +272,12 @@ bool MatterEndpoint::receiveFrame(const Bytes& bytes)
     if (!controller) {
         if (action->op != Op::Read && action->op != Op::Invoke)
             return false;
-        receivedCounter = counter;
-        request = bytes;
-        serve(*action, exchange);
+        session.receivedCounter = counter;
+        session.request = bytes;
+        serve(*action, exchange, session);
         return true;
     }
-    if (!attempts || index >= actions.size() || exchange != index + 1 || readLittle(bytes, HEADER, 4) != sentCounter)
+    if (!attempts || index >= actions.size() || exchange != index + 1 || readLittle(bytes, HEADER, 4) != session.sentCounter)
         return false;
     const auto& expected = actions[index];
     if (expected.op == Op::Read ? action->op != Op::Report :
@@ -255,7 +285,7 @@ bool MatterEndpoint::receiveFrame(const Bytes& bytes)
         return false;
     if (action->op == Op::Report)
         EV_INFO << "Matter report on=" << int(action->on) << " version=" << action->dataVersion << endl;
-    receivedCounter = counter;
+    session.receivedCounter = counter;
     ++completed;
     cancelEvent(timer);
     attempts = 0;
@@ -264,7 +294,7 @@ bool MatterEndpoint::receiveFrame(const Bytes& bytes)
     return true;
 }
 
-void MatterEndpoint::serve(const Interaction& action, uint16_t exchange)
+void MatterEndpoint::serve(const Interaction& action, uint16_t exchange, Session& session)
 {
     Interaction reply{Op::Report, endpoint, 0, on, version};
     if (action.op == Op::Invoke) {
@@ -275,12 +305,12 @@ void MatterEndpoint::serve(const Interaction& action, uint16_t exchange)
             ++version;
             emit(registerSignal("onOff"), on);
         }
-        EV_INFO << "Matter command=" << int(action.command) << " on=" << int(on) << " version=" << version << endl;
+        EV_INFO << "Matter command=" << int(action.command) << " on=" << int(on) << " version=" << version << " peer=" << session.peer << endl;
         reply = {Op::Response, endpoint, action.command};
     }
-    response = frame(reply, peerSession, ++sentCounter, exchange, receivedCounter);
-    if (sentCounter != 1 || !par("dropFirstResponse").boolValue())
-        transmit(response);
+    session.response = frame(reply, session.peerId, ++session.sentCounter, exchange, session.receivedCounter);
+    if (++responsesCreated != 1 || !par("dropFirstResponse").boolValue())
+        transmit(session.response, session);
 }
 
 void MatterEndpoint::finish()

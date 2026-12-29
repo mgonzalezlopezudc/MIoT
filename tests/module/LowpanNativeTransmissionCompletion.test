@@ -185,10 +185,10 @@ class CompletionCheck : public cSimpleModule, public LifecycleController, public
         if(scenario==5)ASSERT(callbacks==2 && bad==1 && good==1 && transmitted[0]==0 && transmitted[2]==1 && sourceDropReasons==std::vector<int>{CONGESTION});
         if(scenario==6)ASSERT(callbacks==2 && good==2 && reentrant==1 && transmitted[0]==2);
         if(scenario==7)ASSERT(callbacks==1 && bad==1 && boundaryDrops==1 && pulled==0);
-        if(scenario==8)ASSERT(callbacks==0 && layerGood==1 && layerBad==0 && layerResults==std::set<int64_t>{layerOriginal} && received[1]==1);
+        if(scenario==8)ASSERT(CompletionPacket::deleted.count(layerOriginal) && callbacks==0 && layerGood==1 && layerBad==0 && layerResults==std::set<int64_t>{layerOriginal} && received[1]==1);
         if(scenario==9)ASSERT(callbacks==0 && fragmentIds.size()>2 && layerResults==fragmentIds && layerGood==int(fragmentIds.size()) && layerBad==0 && received[1]==1);
         if(scenario==10)ASSERT(layerGood+layerBad==0 && layerDrops==1 && pulled==0);
-        if(scenario==11 || scenario==12 || scenario==16 || scenario==17)ASSERT(layerResults==std::set<int64_t>{restartOriginal} && layerGood==1 && layerBad==0 && received[1]==1 && fragmentIds.size()>2 && (scenario==11||scenario==16||probed));
+        if(scenario==11 || scenario==12 || scenario==16 || scenario==17)ASSERT(CompletionPacket::deleted.count(restartOriginal) && layerResults==std::set<int64_t>{restartOriginal} && layerGood==1 && layerBad==0 && received[1]==1 && fragmentIds.size()>2 && (scenario==11||scenario==16||probed));
         if(scenario==13){ASSERT(callbacks==0 && offered.size()==2 && transmitted[0]==0);for(const auto& item:offered)ASSERT(CompletionPacket::deleted.count(item.first));}
         if(scenario==14)ASSERT(callbacks==3 && bad==3 && reentrant==1 && transmitted[0]==0);
         if(scenario==15)ASSERT(layerGood+layerBad==0 && callbacks==0 && received[1]==1 && transmitted[0]>=1);

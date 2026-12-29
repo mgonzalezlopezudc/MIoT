@@ -8,13 +8,14 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static int responses = 0;
+static int responses = 0, validResponses = 0;
 return establish("rfc9147_cid_zero_response")
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         if (handshake(c, 10)) {
+            ++responses;
             auto body = findChunk<inet::dtls::DtlsNewConnectionId>(c.event.packet);
             require(body && body->getUsage() == 1 && body->getConnectionIdsArraySize() == 0, "bounded server supplies zero spare CIDs");
-            ++responses;
+            ++validResponses;
         }
         return false;
     }).within(5)))
@@ -22,7 +23,7 @@ return establish("rfc9147_cid_zero_response")
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.requestCids(1); app.activateCid(); app.sendMarker(9); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.cidResults == std::vector<bool>({true,true,false}) && responses == 2 && app.errorCount == 0, "empty spare response fulfills requests without inventing usable IDs");
+        require(app.cidResults == std::vector<bool>({true,true,false}) && responses == 2 && validResponses == 2 && app.errorCount == 0, "empty spare response fulfills requests without inventing usable IDs");
     }));
 }
 %activity:

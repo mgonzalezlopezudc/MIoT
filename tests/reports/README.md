@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [57 · Protocol evidence and recovery](black-box/57/README.md) | [68 remaining findings](black-box/57/resolution.csv) from qualification 55 and [29 coverage gaps](black-box/57/gaps.csv) | [805 native fixtures](black-box/57/native.csv) passed both builds. [324 additional checks](black-box/57/checks.csv) include external inputs and fault controls. |
 | [56 · Evidence follow-up](black-box/56/README.md) | Nine findings from qualification 55 | [Five native fixtures](black-box/56/native.csv) passed both builds. [44 Thread replays and 14 fault checks](black-box/56/checks.csv) passed. |
 | [55 · Full qualification](black-box/55/README.md) | [943 files](black-box/55/audit.csv) and [1,422 claims](black-box/55/claims.csv) | [77 findings](black-box/55/findings.csv). All [805 native fixtures](black-box/55/native.csv) passed both builds. Two mutation jobs needed follow-up. |
 | [54 · Protocol evidence and application services](black-box/54/README.md) | [43 remaining findings](black-box/54/resolution.csv) from qualification 52 | [41 native fixtures](black-box/54/native.csv) passed in both builds, with [258 Thread, SCHC and energy runs](black-box/54/scenarios.csv). |

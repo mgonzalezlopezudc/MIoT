@@ -119,6 +119,7 @@ class RegistrationCheck : public cSimpleModule, public cListener
         ordinarySolicitation(300,false);ordinarySolicitation(320,true);ordinarySolicitation(340,true,true);
         ordinarySolicitation(360,false,true);ordinarySolicitation(380,true,true,true);
         solicitation(60120,1,1,1);solicitation(60150,1,1,1);solicitation(60180,1,1,1);
+        scheduleAt(SimTime(60110,SIMTIME_MS)-SimTime::fromRaw(1),new cMessage("last live tick",-100));
         for (size_t i=0;i<checkTimes.size();i++) scheduleAt(SimTime(checkTimes[i],SIMTIME_MS),new cMessage("verify-registration",-1-i));
     }
     void receiveSignal(cComponent *,simsignal_t,long value,cObject *) override {counts.push_back(value);}
@@ -131,6 +132,11 @@ class RegistrationCheck : public cSimpleModule, public cListener
             if (kind>=0) {
                 auto packet=new Packet("literal-aro",makeShared<BytesChunk>(frames.at(kind)));
                 sendDirect(packet,interface->getSubmodule("mac")->gate("lowerLayerIn")->getPathStartGate());injected++;return;
+            }
+            if (kind==-100) {
+                checkBinding(2,true);
+                ASSERT(hasRoute(2));
+                return;
             }
             int ms=checkTimes.at(-1-kind);
             if (ms==65 || ms==95) {

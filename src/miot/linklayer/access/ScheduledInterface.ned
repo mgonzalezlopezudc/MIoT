@@ -16,6 +16,9 @@ module ScheduledMac extends AckingMac
         int stationId;
         int cellId;
         int rawSlots;
+        bool sharedRawOffset;
+        int rawGroupStart;
+        int rawGroupEnd;
         int twtPeriod;
         int timSegments;
         int maxRetries;
@@ -82,6 +85,9 @@ module ScheduledInterface extends NetworkInterface like IWirelessInterface
             stationId = default(1);
             cellId = default(1);
             rawSlots = default(4);
+            sharedRawOffset = default(false);
+            rawGroupStart = default(0);
+            rawGroupEnd = default(0);
             twtPeriod = default(1);
             timSegments = default(1);
             maxRetries = default(3);

@@ -1,0 +1,325 @@
+mode,source,case,result
+release,tests/check-access.py,default invocation,PASS
+release,tests/check-coap-peer.py,default invocation,PASS
+release,tests/check-credit-and-paging.py,default invocation,PASS
+release,tests/check-device-energy.py,default invocation,PASS
+release,tests/check-energy-calibration.py,default invocation,PASS
+release,tests/check-energy-lifecycle.py,default invocation,PASS
+release,tests/check-examples.py,default invocation,PASS
+release,tests/check-field-delivery.py,default invocation,PASS
+release,tests/check-iot-extensions.py,default invocation,PASS
+release,tests/check-iot-profiles.py,default invocation,PASS
+release,tests/check-matter.py,default invocation,PASS
+release,tests/check-packet-profiles.py,default invocation,PASS
+release,tests/check-protocol-recovery.py,default invocation,PASS
+release,tests/check-protocols.py,default invocation,PASS
+release,tests/check-schc-downlinks.py,default invocation,PASS
+release,tests/check-schc-fragmented-downlinks.py,default invocation,PASS
+release,tests/check-schc-uplink.py,default invocation,PASS
+release,tests/check-thread-recovery.py,default invocation,PASS
+release,tests/check-thread-routing.py,default invocation,PASS
+release,tests/check-thread-services.py,default invocation,PASS
+release,tests/check-thread-sleepy.py,default invocation,PASS
+release,tests/check-uplink-grants.py,default invocation,PASS
+release,tests/validation/lorawan/check_uplinks.py,confirmed,PASS
+release,tests/validation/lorawan/check_uplinks.py,ordinary,PASS
+release,tests/validation/lorawan/check_uplinks.py,adr,PASS
+release,tests/validation/lorawan/check_uplinks.py,unanswered,PASS
+release,examples/lorawan/verify.py,Blocking,PASS
+release,examples/lorawan/verify.py,Duplex,PASS
+release,examples/lorawan/verify.py,FirstWindow,PASS
+release,examples/lorawan/verify.py,SecondWindow,PASS
+release,examples/lorawan/verify.py,TooLate,PASS
+release,examples/lorawan/verify.py,AtFirst,PASS
+release,examples/lorawan/verify.py,PastFirst,PASS
+release,examples/lorawan/verify.py,AtSecond,PASS
+release,examples/lorawan/verify.py,PastSecond,PASS
+release,examples/lorawan/verify.py,Reordered,PASS
+release,examples/lorawan/verify.py,Refused,PASS
+release,examples/lorawan/verify.py,Busy,PASS
+release,examples/lorawan/verify.py,Straggler,PASS
+release,examples/lorawan/verify.py,NoBudget,PASS
+release,examples/lorawan/verify.py,TooLarge,PASS
+release,examples/lorawan/verify.py,PoolThree,PASS
+release,examples/lorawan/verify.py,PoolTwo,PASS
+release,examples/lorawan/verify.py,SameRate,PASS
+release,examples/lorawan/verify.py,CrossRate,PASS
+release,examples/lorawan/verify.py,Independent,PASS
+release,examples/lorawan/verify.py,BeforeLock,PASS
+release,examples/lorawan/verify.py,AfterLock,PASS
+release,examples/lorawan/verify.py,BadThenGood,PASS
+release,examples/lorawan/verify.py,ForeignThenGood,PASS
+release,examples/lorawan/verify.py,BothLocations,PASS
+release,examples/lorawan/verify.py,Options,PASS
+release,examples/lorawan/verify.py,PortZero,PASS
+release,examples/lorawan/verify.py,Backoff,PASS
+release,examples/lorawan/verify.py,Queued,PASS
+release,examples/lorawan/verify.py,Reuse,PASS
+release,examples/lorawan/verify.py,JoinLost,PASS
+release,examples/lorawan/verify.py,JoinBad,PASS
+release,examples/lorawan/verify.py,Confirmed,PASS
+release,examples/lorawan/verify.py,Retry,PASS
+release,examples/lorawan/verify.py,NoAck,PASS
+release,examples/lorawan/verify.py,Unconfirmed,PASS
+release,examples/lorawan/verify.py,Timeout,PASS
+release,examples/lorawan/verify.py,Identical,PASS
+release,examples/lorawan/verify.py,Restart,PASS
+release,examples/lorawan/verify.py,Exhaustion,PASS
+release,examples/lorawan/verify.py,DownAck,PASS
+release,examples/lorawan/verify.py,Replay,PASS
+release,examples/lorawan/verify.py,Fresh,PASS
+release,examples/lorawan/verify.py,Fixed,PASS
+release,examples/lorawan/verify.py,Adaptive,PASS
+release,examples/lorawan/verify.py,Join,PASS
+release,examples/lorawan/verify.py,JoinSecond,PASS
+release,examples/lorawan/verify.py,NonceLimit,PASS
+release,examples/lorawan/verify.py,Excess,PASS
+release,examples/lorawan/verify.py,OldSession,PASS
+release,examples/lorawan/verify.py,JoinRestart,PASS
+release,examples/lorawan/verify.py,Sticky,PASS
+release,examples/lorawan/verify.py,Settings,PASS
+release,examples/lorawan/verify.py,Negative,PASS
+release,examples/lorawan/verify.py,InvalidRate,PASS
+release,examples/ble/check.py,default checks without --paired,PASS
+release,tests/validation/ieee802154/check_managed_example.py,two runs,PASS
+release,tests/interop/exchange.py,"Mosquitto, Paho, aiocoap and OpenSSL",PASS
+release,showcases/lorawan/verify.py,default cases,PASS
+release,showcases/coap,Delayed run 0,PASS
+release,showcases/coap,Immediate run 0,PASS
+release,showcases/dtls,WithId run 0,PASS
+release,showcases/dtls,WithoutId run 0,PASS
+release,showcases/lowpan,Compressed run 0,PASS
+release,showcases/lowpan,FullHeader run 0,PASS
+release,showcases/ieee802154,Poll runs 0 and 1,PASS
+release,showcases/ieee802154,ReservedSlots runs 0 and 1,PASS
+release,showcases/mqtt,CleanSession run 0,PASS
+release,showcases/mqtt,KeepSession run 0,PASS
+release,showcases/mqttsn,ClearLink run 0,PASS
+release,showcases/mqttsn,ErrorBurst run 0,PASS
+release,examples/dtls/verify.py,serialized Basic,PASS
+release,examples/dtls/verify.py,serialized Certificate,PASS
+release,examples/dtls/verify.py,serialized Fragmentation,PASS
+release,examples/dtls/verify.py,serialized LossyHandshake,PASS
+release,examples/dtls/verify.py,serialized ProcessingCost,PASS
+release,examples/dtls/verify.py,serialized Ipv6,PASS
+release,examples/dtls/verify.py,serialized Reconnect,PASS
+release,examples/dtls/verify.py,serialized EarlyData,PASS
+release,examples/dtls/verify.py,serialized Migration,PASS
+release,examples/dtls/verify.py,serialized DeferredAuthentication,PASS
+release,examples/dtls/verify.py,serialized AlgorithmCost,PASS
+release,examples/dtls/verify.py,serialized PathMtu,PASS
+release,examples/dtls/verify.py,serialized Legacy,PASS
+release,examples/dtls/verify.py,serialized MixedVersions,PASS
+release,examples/dtls/verify.py,serialized LegacyReconnect,PASS
+release,examples/dtls/verify.py,serialized LegacyMigration,PASS
+release,examples/dtls/verify.py,callbacks Basic,PASS
+release,examples/dtls/verify.py,callbacks Certificate,PASS
+release,examples/dtls/verify.py,callbacks Fragmentation,PASS
+release,examples/dtls/verify.py,callbacks LossyHandshake,PASS
+release,examples/dtls/verify.py,callbacks ProcessingCost,PASS
+release,examples/dtls/verify.py,callbacks Ipv6,PASS
+release,examples/dtls/verify.py,callbacks Reconnect,PASS
+release,examples/dtls/verify.py,callbacks EarlyData,PASS
+release,examples/dtls/verify.py,callbacks Migration,PASS
+release,examples/dtls/verify.py,callbacks DeferredAuthentication,PASS
+release,examples/dtls/verify.py,callbacks AlgorithmCost,PASS
+release,examples/dtls/verify.py,callbacks PathMtu,PASS
+release,examples/dtls/verify.py,callbacks Legacy,PASS
+release,examples/dtls/verify.py,callbacks MixedVersions,PASS
+release,examples/dtls/verify.py,callbacks LegacyReconnect,PASS
+release,examples/dtls/verify.py,callbacks LegacyMigration,PASS
+debug,tests/check-access.py,default invocation,PASS
+debug,tests/check-coap-peer.py,default invocation,PASS
+debug,tests/check-credit-and-paging.py,default invocation,PASS
+debug,tests/check-device-energy.py,default invocation,PASS
+debug,tests/check-energy-calibration.py,default invocation,PASS
+debug,tests/check-energy-lifecycle.py,default invocation,PASS
+debug,tests/check-examples.py,default invocation,PASS
+debug,tests/check-field-delivery.py,default invocation,PASS
+debug,tests/check-iot-extensions.py,default invocation,PASS
+debug,tests/check-iot-profiles.py,default invocation,PASS
+debug,tests/check-matter.py,default invocation,PASS
+debug,tests/check-packet-profiles.py,default invocation,PASS
+debug,tests/check-protocol-recovery.py,default invocation,PASS
+debug,tests/check-protocols.py,default invocation,PASS
+debug,tests/check-schc-downlinks.py,default invocation,PASS
+debug,tests/check-schc-fragmented-downlinks.py,default invocation,PASS
+debug,tests/check-schc-uplink.py,default invocation,PASS
+debug,tests/check-thread-recovery.py,default invocation,PASS
+debug,tests/check-thread-routing.py,default invocation,PASS
+debug,tests/check-thread-services.py,default invocation,PASS
+debug,tests/check-thread-sleepy.py,default invocation,PASS
+debug,tests/check-uplink-grants.py,default invocation,PASS
+debug,tests/validation/lorawan/check_uplinks.py,confirmed,PASS
+debug,tests/validation/lorawan/check_uplinks.py,ordinary,PASS
+debug,tests/validation/lorawan/check_uplinks.py,adr,PASS
+debug,tests/validation/lorawan/check_uplinks.py,unanswered,PASS
+debug,examples/lorawan/verify.py,Blocking,PASS
+debug,examples/lorawan/verify.py,Duplex,PASS
+debug,examples/lorawan/verify.py,FirstWindow,PASS
+debug,examples/lorawan/verify.py,SecondWindow,PASS
+debug,examples/lorawan/verify.py,TooLate,PASS
+debug,examples/lorawan/verify.py,AtFirst,PASS
+debug,examples/lorawan/verify.py,PastFirst,PASS
+debug,examples/lorawan/verify.py,AtSecond,PASS
+debug,examples/lorawan/verify.py,PastSecond,PASS
+debug,examples/lorawan/verify.py,Reordered,PASS
+debug,examples/lorawan/verify.py,Refused,PASS
+debug,examples/lorawan/verify.py,Busy,PASS
+debug,examples/lorawan/verify.py,Straggler,PASS
+debug,examples/lorawan/verify.py,NoBudget,PASS
+debug,examples/lorawan/verify.py,TooLarge,PASS
+debug,examples/lorawan/verify.py,PoolThree,PASS
+debug,examples/lorawan/verify.py,PoolTwo,PASS
+debug,examples/lorawan/verify.py,SameRate,PASS
+debug,examples/lorawan/verify.py,CrossRate,PASS
+debug,examples/lorawan/verify.py,Independent,PASS
+debug,examples/lorawan/verify.py,BeforeLock,PASS
+debug,examples/lorawan/verify.py,AfterLock,PASS
+debug,examples/lorawan/verify.py,BadThenGood,PASS
+debug,examples/lorawan/verify.py,ForeignThenGood,PASS
+debug,examples/lorawan/verify.py,BothLocations,PASS
+debug,examples/lorawan/verify.py,Options,PASS
+debug,examples/lorawan/verify.py,PortZero,PASS
+debug,examples/lorawan/verify.py,Backoff,PASS
+debug,examples/lorawan/verify.py,Queued,PASS
+debug,examples/lorawan/verify.py,Reuse,PASS
+debug,examples/lorawan/verify.py,JoinLost,PASS
+debug,examples/lorawan/verify.py,JoinBad,PASS
+debug,examples/lorawan/verify.py,Confirmed,PASS
+debug,examples/lorawan/verify.py,Retry,PASS
+debug,examples/lorawan/verify.py,NoAck,PASS
+debug,examples/lorawan/verify.py,Unconfirmed,PASS
+debug,examples/lorawan/verify.py,Timeout,PASS
+debug,examples/lorawan/verify.py,Identical,PASS
+debug,examples/lorawan/verify.py,Restart,PASS
+debug,examples/lorawan/verify.py,Exhaustion,PASS
+debug,examples/lorawan/verify.py,DownAck,PASS
+debug,examples/lorawan/verify.py,Replay,PASS
+debug,examples/lorawan/verify.py,Fresh,PASS
+debug,examples/lorawan/verify.py,Fixed,PASS
+debug,examples/lorawan/verify.py,Adaptive,PASS
+debug,examples/lorawan/verify.py,Join,PASS
+debug,examples/lorawan/verify.py,JoinSecond,PASS
+debug,examples/lorawan/verify.py,NonceLimit,PASS
+debug,examples/lorawan/verify.py,Excess,PASS
+debug,examples/lorawan/verify.py,OldSession,PASS
+debug,examples/lorawan/verify.py,JoinRestart,PASS
+debug,examples/lorawan/verify.py,Sticky,PASS
+debug,examples/lorawan/verify.py,Settings,PASS
+debug,examples/lorawan/verify.py,Negative,PASS
+debug,examples/lorawan/verify.py,InvalidRate,PASS
+debug,examples/ble/check.py,default checks without --paired,PASS
+debug,tests/validation/ieee802154/check_managed_example.py,two runs,PASS
+debug,tests/interop/exchange.py,"Mosquitto, Paho, aiocoap and OpenSSL",PASS
+debug,showcases/lorawan/verify.py,default cases,PASS
+debug,showcases/coap,Delayed run 0,PASS
+debug,showcases/coap,Immediate run 0,PASS
+debug,showcases/dtls,WithId run 0,PASS
+debug,showcases/dtls,WithoutId run 0,PASS
+debug,showcases/lowpan,Compressed run 0,PASS
+debug,showcases/lowpan,FullHeader run 0,PASS
+debug,showcases/ieee802154,Poll runs 0 and 1,PASS
+debug,showcases/ieee802154,ReservedSlots runs 0 and 1,PASS
+debug,showcases/mqtt,CleanSession run 0,PASS
+debug,showcases/mqtt,KeepSession run 0,PASS
+debug,showcases/mqttsn,ClearLink run 0,PASS
+debug,showcases/mqttsn,ErrorBurst run 0,PASS
+debug,examples/dtls/verify.py,serialized Basic,PASS
+debug,examples/dtls/verify.py,serialized Certificate,PASS
+debug,examples/dtls/verify.py,serialized Fragmentation,PASS
+debug,examples/dtls/verify.py,serialized LossyHandshake,PASS
+debug,examples/dtls/verify.py,serialized ProcessingCost,PASS
+debug,examples/dtls/verify.py,serialized Ipv6,PASS
+debug,examples/dtls/verify.py,serialized Reconnect,PASS
+debug,examples/dtls/verify.py,serialized EarlyData,PASS
+debug,examples/dtls/verify.py,serialized Migration,PASS
+debug,examples/dtls/verify.py,serialized DeferredAuthentication,PASS
+debug,examples/dtls/verify.py,serialized AlgorithmCost,PASS
+debug,examples/dtls/verify.py,serialized PathMtu,PASS
+debug,examples/dtls/verify.py,serialized Legacy,PASS
+debug,examples/dtls/verify.py,serialized MixedVersions,PASS
+debug,examples/dtls/verify.py,serialized LegacyReconnect,PASS
+debug,examples/dtls/verify.py,serialized LegacyMigration,PASS
+external,tests/interop,ble.txt,PASS
+external,tests/interop,coap.txt,PASS
+external,tests/interop,headers.txt,PASS
+external,tests/interop,lorawan.txt,PASS
+external,tests/interop,paho.txt,PASS
+external,tests/interop,rpl.txt,PASS
+external,tests/interop,mesh/rpl.pcap,PASS
+external,tests/interop,mesh/sixtisch.pcap,PASS
+external,tests/interop,mesh/tsch.pcap,PASS
+external,tests/validation/ieee802154/check_captures.py,ieee802154-m1-no-fcs.pcap,PASS
+external,tests/validation/ieee802154/check_captures.py,ieee802154-m1-with-fcs.pcap,PASS
+external,tests/serializer/tools,four byte-identical regenerated captures,PASS
+release,showcases/applications/run.py,38 matching traces,PASS
+release,tests/runner/check_probe.py,release assertion control,PASS
+release,tests/runner/check_controls.py,alarm outside the sensor set,detected
+release,tests/runner/check_controls.py,spike received during disconnection,detected
+release,tests/runner/check_controls.py,repeated drone data,detected
+release,tests/runner/check_controls.py,repeated firmware data,detected
+release,tests/runner/check_controls.py,repeated greenhouse data,detected
+release,tests/runner/check_controls.py,Reconnect callbacks on one endpoint,detected
+release,tests/runner/check_controls.py,Migration callbacks on one endpoint,detected
+release,tests/runner/check_model_mutations.py,late IPv6 expiry,detected
+release,tests/runner/check_model_mutations.py,accept zero UDP checksum,detected
+release,tests/runner/check_model_mutations.py,duplicate local UDP delivery,detected
+release,tests/runner/check_model_mutations.py,wrong ICMPv6 pointer,detected
+release,tests/runner/check_model_mutations.py,wrong 6P conflict response,detected
+release,tests/runner/check_model_mutations.py,wrong MQTT 5 reason,detected
+release,tests/runner/check_model_mutations.py,omit immediate ACK,detected
+release,tests/runner/check_mutations.py,duplicate UDP delivery,detected
+release,tests/runner/check_mutations.py,wrong quoted identifier,detected
+release,tests/runner/check_mutations.py,timeout one tick late,detected
+release,tests/runner/check_mutations.py,malformed ICMP pointer,detected
+release,tests/runner/check_mutations.py,missing reassembly callback,detected
+release,tests/runner/check_mutations.py,unacknowledged cell allocation,detected
+release,tests/runner/check_mutations.py,missing relocation commit,detected
+release,showcases/field/run.py,matter RoutedLight-0-20261229-23:32:12-2302599,PASS
+release,showcases/field/run.py,matter RoutedSleepyLight-0-20261229-23:32:14-2302800,PASS
+release,showcases/field/run.py,matter RoutedReparent-0-20261229-23:32:18-2303104,PASS
+release,showcases/field/run.py,access S1gWake-0-20261229-23:32:21-2303818,PASS
+release,showcases/field/run.py,lorawan FirstWindow-0-20261229-23:32:24-2304081,PASS
+release,showcases/field/run.py,access NbRadio-0-20261229-23:32:27-2304520,PASS
+release,showcases/field/run.py,access LteRadio-0-20261229-23:32:30-2304819,PASS
+release,showcases/field/run.py,access S1g-0-20261229-23:32:32-2305182,PASS
+release,showcases/field/run.py,lorawan FirstWindow-0-20261229-23:32:35-2305423,PASS
+release,showcases/field/run.py,access NbRadio-0-20261229-23:32:40-2306038,PASS
+release,showcases/field/run.py,access LteRadio-0-20261229-23:32:42-2306513,PASS
+release,showcases/field/run.py,access S1g-0-20261229-23:32:46-2306950,PASS
+release,showcases/field/run.py,sixtisch Fixed-0-20261229-23:32:49-2307255,PASS
+release,showcases/field/run.py,sixtisch Hopping-0-20261229-23:33:01-2308181,PASS
+release,showcases/field/run.py,sixtisch Adaptive-0-20261229-23:33:15-2309323,PASS
+release,showcases/field/run.py,rpl RootFailover-0-20261229-23:33:29-2310869,PASS
+release,showcases/field/run.py,rpl MulticastTree-0-20261229-23:33:31-2311103,PASS
+release,showcases/field/run.py,ble MeshRadio-0-20261229-23:33:34-2311395,PASS
+release,showcases/field/run.py,ble MeshRadioCollision-0-20261229-23:33:36-2311607,PASS
+release,showcases/field/run.py,coap ReverseProxyCache-0-20261229-23:33:37-2311824,PASS
+release,showcases/field/run.py,coap ReverseProxyCache-0-20261229-23:33:40-2311969,PASS
+release,showcases/field/run.py,mqtt General-0-20261229-23:33:43-2312154,PASS
+release,showcases/field/run.py,mqttsn General-0-20261229-23:33:45-2312387,PASS
+release,showcases/field/run.py,lwm2m AlwaysReachable-0-20261229-23:33:48-2312493,PASS
+release,showcases/field/run.py,lwm2m TimelyWake-0-20261229-23:33:50-2312581,PASS
+release,showcases/field/run.py,lwm2m Expired-0-20261229-23:33:52-2312676,PASS
+release,showcases/field/run.py,thread BorderMatter-0-20261229-23:33:55-2312791,PASS
+release,showcases/field/run.py,thread BorderMatterRetry-0-20261229-23:33:57-2312900,PASS
+release,showcases/field/run.py,thread BorderMatterExpired-0-20261229-23:33:59-2312967,PASS
+release,showcases/field/run.py,ble MeshRadioSegments-0-20261229-23:34:00-2313054,PASS
+release,showcases/field/run.py,ble MeshRadioRecovery-0-20261229-23:34:02-2313082,PASS
+release,showcases/field/run.py,ble MeshRadioIncomplete-0-20261229-23:34:04-2313134,PASS
+release,showcases/field/run.py,environment EnvironmentalNative-0-20261229-23:34:05-2313168,PASS
+release,showcases/field/run.py,environment EnvironmentalUdp-0-20261229-23:34:07-2313205,PASS
+release,showcases/field/run.py,environment EnvironmentalSchc-0-20261229-23:34:08-2313231,PASS
+release,showcases/field/run.py,sixtisch Fixed-1-20261229-23:32:51-2307467,PASS
+release,showcases/field/run.py,sixtisch Hopping-1-20261229-23:33:05-2308398,PASS
+release,showcases/field/run.py,sixtisch Adaptive-1-20261229-23:33:18-2309399,PASS
+release,showcases/field/run.py,sixtisch Fixed-2-20261229-23:32:53-2307575,PASS
+release,showcases/field/run.py,sixtisch Hopping-2-20261229-23:33:07-2308666,PASS
+release,showcases/field/run.py,sixtisch Adaptive-2-20261229-23:33:21-2309835,PASS
+release,showcases/field/run.py,sixtisch Fixed-3-20261229-23:32:56-2307680,PASS
+release,showcases/field/run.py,sixtisch Hopping-3-20261229-23:33:10-2308918,PASS
+release,showcases/field/run.py,sixtisch Adaptive-3-20261229-23:33:24-2310201,PASS
+release,showcases/field/run.py,sixtisch Fixed-4-20261229-23:32:58-2307906,PASS
+release,showcases/field/run.py,sixtisch Hopping-4-20261229-23:33:13-2309131,PASS
+release,showcases/field/run.py,sixtisch Adaptive-4-20261229-23:33:26-2310531,PASS

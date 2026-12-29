@@ -4,6 +4,7 @@ DTLS production-path variant CookieWrongSource: valid envelope carrying a specif
 The mutated production ClientHello traverses UDP; the test requires the specified alert.
 
 %includes:
+#include "inet/transportlayer/common/L4PortTag_m.h"
 #include "DtlsTestUtils.h"
 
 %global:
@@ -15,6 +16,15 @@ Define_ProtocolTestProgram()
 return ProtocolTest("rfc9147_cookie_wrong_source")
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1) && findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence() == 1; }).within(2))
     .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").nth(1).mutate([](Packet *p) { require(mutateHeader<UdpHeader>(p, [](auto& h) { h.setSrcPort(4499); }), "retry source changed at UDP"); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower")
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            auto header = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            if (!hello || !header || header->getMessageType() != 1 || header->getMessageSequence() != 1)
+                return false;
+            auto ports = c.event.packet->findTag<L4PortInd>();
+            return ports && ports->getSrcPort() == 4499;
+        }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 47;
     }).within(1))

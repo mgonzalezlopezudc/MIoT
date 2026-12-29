@@ -49,6 +49,11 @@ Define_ProtocolTestProgram() {
     };
 
     ProtocolTest test("MqttSnDiscovery");
+    test.meanwhile(exactlyTimes(search ? 0 : 1, on("gateway.app[0]").signal("packetSentToLower")
+        .filterEvent([](const MatchContext& c) {
+            auto sn = dynamicPtrCast<const mqttsn::MqttSnPacket>(c.event.packet->peekAtFront<Chunk>());
+            return sn && sn->getType() == 0;
+        }).within(2.5)));
     for (auto app : {"observer.app[0]", "sensor.app[0]"})
         test.meanwhile(exactlyTimes(1, on(app).signal("packetSentToUpper").within(2.5)));
     test.meanwhile(exactlyTimes(search ? 1 : 0, on("sensor.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {

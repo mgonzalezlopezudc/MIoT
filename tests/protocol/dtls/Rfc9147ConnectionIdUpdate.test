@@ -33,11 +33,19 @@ return establish("rfc9147_connection_id_update")
         if (handshake(c, 10)) {
             ++updates;
             auto body = findChunk<inet::dtls::DtlsNewConnectionId>(c.event.packet);
-            if (body && body->getConnectionIdsArraySize() >= 9) {
-                std::vector<uint8_t> cid;
-                for (size_t i = 1; i <= 8; ++i) cid.push_back(body->getConnectionIds(i));
-                (body->getUsage() == 0 ? immediateCid : spareCid) = cid;
+            require(body && body->getUsage() <= 1, "expected a typed CID update with known usage");
+            std::vector<std::vector<uint8_t>> ids;
+            size_t size = body->getConnectionIdsArraySize();
+            for (size_t i = 0; i < size; ) {
+                size_t length = body->getConnectionIds(i++);
+                require(length <= size - i, "truncated CID");
+                auto& cid = ids.emplace_back();
+                for (size_t end = i + length; i < end; ++i)
+                    cid.push_back(body->getConnectionIds(i));
             }
+            bool immediate = body->getUsage() == 0;
+            require(ids.size() == (immediate ? 1u : 2u), "unexpected CID count for this exchange");
+            (immediate ? immediateCid : spareCid) = ids.front();
         }
         --incomplete;
         return false;

@@ -134,12 +134,14 @@ In [LoRaWAN in the field](showcases/lorawan/doc/index.rst), investigate a
 possible leak, a refrigerator alarm and a morning waste collection route.
 Open `showcases/lorawan/replay/index.html` to compare all three pairs offline.
 
-## Compare four field studies
+## Compare five field studies
 
 Open [the offline gallery](showcases/field/index.html) locally to compare
-32 runs. Follow a wired controller discovering a Thread light, estimate
-radio energy for an agricultural sensor, inspect industrial delivery
-deadlines or measure how caching changes origin traffic. The
+47 runs. Follow a wired controller discovering a Thread light, measure the
+airtime of a compressed farm reading, compare four city access technologies,
+or explore industrial deadlines across five seeds. The connected building
+study follows readings through a broker and commands to sleeping devices.
+Each study includes a Qtenv recording. The
 [reproduction guide](showcases/field/) explains the measurements and
 the [evidence table](doc/project/evidence/field-studies.md) lists the
 protocol assumptions and remaining gaps.

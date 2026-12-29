@@ -24,6 +24,8 @@ using namespace inet::lowpan;
 namespace LowpanNative1280 {
 class ExchangeCheck : public cSimpleModule, public cListener
 {
+    cComponent *radios[2] = {};
+    int tags[2] = {-1,-1};
     int tx = 0;
     int completed = 0;
     int drops = 0;
@@ -48,7 +50,8 @@ class ExchangeCheck : public cSimpleModule, public cListener
                 Ipv6Address(i == 0 ? "fe80::323:4567:89ab:cdef" : "fe80::a323:4567:89ab:cdef"));
             nic->getSubmodule("lowpan")->subscribe("datagramCompleted", this);
             nic->getSubmodule("lowpan")->subscribe("packetDropped", this);
-            nic->getSubmodule("radio")->subscribe("transmissionStarted", this);
+            radios[i] = nic->getSubmodule("radio");
+            radios[i]->subscribe("transmissionStarted", this);
             if (i == 0) {
                 auto app = node->getSubmodule("app", 0);
                 app->subscribe("pingRxSeq", this);
@@ -56,7 +59,7 @@ class ExchangeCheck : public cSimpleModule, public cListener
         }
     }
     virtual void receiveSignal(cComponent *, simsignal_t, intval_t, cObject *) override { replies++; }
-    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *details) override
+    virtual void receiveSignal(cComponent *origin, simsignal_t signal, cObject *object, cObject *details) override
     {
         if (signal == registerSignal("packetDropped")) {
             auto drop = check_and_cast<LowpanPacketDropDetails *>(details);
@@ -91,11 +94,22 @@ class ExchangeCheck : public cSimpleModule, public cListener
                 auto bytes = packet->peekDataAt<BytesChunk>(B(25), B(expected.size()))->getBytes();
                 ASSERT(bytes == expected);
             }
+            auto& tag = tags[origin == radios[0] ? 0 : 1];
+            auto header = packet->peekDataAt<BytesChunk>(B(21), B(5))->getBytes();
+            ASSERT(((dispatch & 7) << 8 | header[1]) == 1280);
+            int observedTag = header[2] * 256 + header[3];
+            if ((dispatch & 0xf8) == 0xc0) {
+                ASSERT(tag == -1);
+                tag = observedTag;
+            }
+            else
+                ASSERT(tag == observedTag && header[4] != 0);
             tx++;
         }
     }
     virtual void finish() override
     {
+        ASSERT(tags[0] >= 0 && tags[1] >= 0);
         ASSERT(replies == 1);
         ASSERT(completed == 2);
         ASSERT(tx == (26));

@@ -34,6 +34,7 @@ simple ThreadMle like IApp, IIeee802154ManagementServiceClient
         int linkMargin = default(40); // Advertised dB for the local selection experiment.
         int minLinkMargin = default(10);
         int routerLocator = default(1024);
+        bool allocateRouterId = default(false); // Select a free ID from the local three-router model on promotion.
         int childCapacity = default(1);
         int childTimeout @unit(s) = default(12s);
         int endpointId = default(1); // Low bits of the mesh-local endpoint address.
