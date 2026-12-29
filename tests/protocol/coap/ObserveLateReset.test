@@ -1,0 +1,115 @@
+%description:
+Exercise a local sub-millisecond retry timer. Update the reading before
+the first retry, then reject the original MID after replacement.
+
+%includes:
+#include "miot/applications/coap/CoapServer.h"
+#include "CoapChecks.h"
+#include "CoapTestPeer.cc"
+#include "ProtocolTest.h"
+
+%global:
+using namespace inet;
+using namespace inet::coap;
+using namespace inet::protocoltest;
+
+static void readValue(CoapTestPeer& peer, bool observe)
+{
+    RawCoapMessage get;
+    get.type = 0;
+    get.code = 1;
+    get.token = {uint8_t(observe ? 1 : 2)};
+    get.messageId = observe ? 10 : 11;
+    if (observe)
+        get.options.push_back({6, {}});
+    get.options.push_back({11, asciiBytes("t")});
+    peer.sendRawNow("hostB", 5683, encodeRawCoap(get));
+}
+
+static RawCoapMessage received(CoapTestPeer& peer, size_t i, const char *value)
+{
+    RawCoapMessage msg;
+    const auto& d = peer.getReceivedDatagrams().at(i);
+    if (!decodeRawCoap(d.bytes, msg) || msg.version != 1 || msg.code != 69 ||
+        d.srcPort != 5683 || d.destPort != 16000 || rawPayloadString(msg) != value ||
+        msg.type != (i == 0 || i == 5 ? 2 : 0) || msg.token != std::vector<uint8_t>{uint8_t(i == 5 ? 2 : 1)})
+        throw cRuntimeError("Unexpected response at %zu", i);
+    return msg;
+}
+
+static uint32_t observeValue(const RawCoapMessage& msg)
+{
+    auto values = getRawOptionValues(msg, 6);
+    uint32_t value;
+    if (values.size() != 1 || !rawDecodeUint(values[0], value, 3))
+        throw cRuntimeError("Missing or invalid Observe option");
+    return value;
+}
+
+Define_ProtocolTest(observe_late_reset)
+{
+    return ProtocolTest("observe_late_reset")
+        .act(action().at(1).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            readValue(peer, true);
+        }))
+        .act(action().at(1.5001).run<CoapServer>("hostB.app[0]", [](CoapServer& s) {
+            s.updateResourceValue("/t", asciiBytes("21"));
+        }))
+        .act(action().at(1.5002).run<CoapServer>("hostB.app[0]", [](CoapServer& s) {
+            s.updateResourceValue("/t", asciiBytes("22"));
+        }))
+        .act(action().at(1.502).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            auto initial = received(peer, 0, "20");
+            observeValue(initial);
+            auto first = received(peer, 1, "21");
+            auto replacement = received(peer, 4, "22");
+            if (initial.messageId != 10 || peer.getReceivedDatagrams().size() != 5 ||
+                    first.messageId == replacement.messageId ||
+                    ((observeValue(replacement) - observeValue(first)) & 0xffffffU) != 1)
+                throw cRuntimeError("Expected new MID and next millisecond serial");
+            for (size_t i : {2, 3}) {
+                auto retry = received(peer, i, "21");
+                if (retry.messageId != first.messageId || observeValue(retry) != observeValue(first))
+                    throw cRuntimeError("Expected retry within the original tick");
+            }
+            RawCoapMessage reset;
+            reset.type = 3;
+            reset.messageId = first.messageId;
+            peer.sendRawNow("hostB", 5683, encodeRawCoap(reset));
+        }))
+        .act(action().at(1.5028).run<CoapServer>("hostB.app[0]", [](CoapServer& s) {
+            s.updateResourceValue("/t", asciiBytes("23"));
+        }))
+        .act(action().at(1.52).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            readValue(peer, false);
+        }))
+        .act(action().at(1.6).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            auto reply = received(peer, 5, "23");
+            if (reply.messageId != 11 || !getRawOptionValues(reply, 6).empty() || peer.getReceivedDatagrams().size() != 6)
+                throw cRuntimeError("Expected only the unobserved GET reply after reset");
+        }));
+}
+
+%activity:
+EV << "observe_late_reset compiled\n";
+
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.coap.CoapPairNetwork
+sim-time-limit = 2s
+seed-set = 0
+*.tester.testName = "observe_late_reset"
+*.hostA.numApps = 1
+*.hostA.app[0].typename = "CoapTestPeer"
+*.hostA.app[0].localPort = 16000
+*.hostB.numApps = 1
+*.hostB.app[0].typename = "CoapServer"
+*.hostB.app[0].localPort = 5683
+*.hostB.app[0].supersedeOnTimeout = true
+*.hostB.app[0].ackTimeout = 200us
+*.hostB.app[0].ackRandomFactor = 1
+*.hostB.app[0].maxRetransmit = 4
+*.hostB.app[0].resources = xml("<resources><resource path='/t' methods='GET' contentFormat='0' obs='true'>20</resource></resources>")
+
+%contains: stdout
+PROTOCOLTEST observe_late_reset: PASS

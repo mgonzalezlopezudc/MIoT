@@ -747,6 +747,14 @@ void CoapEndpointBase::processConfirmableRetransmissions(simtime_t now)
         if (it == activeExchanges.end())
             continue;
 
+        // RFC 7641 section 4.5.2 retains the congestion slot and backoff.
+        // Re-key the exchange so a late ACK for the old MID cannot finish it.
+        if (it->second.retransmitCount < maxRetransmit && it->second.refreshObserveOnRetry
+                && supersedeNotification(it->second)) {
+            auto node = activeExchanges.extract(it);
+            node.key().second = node.mapped().messageId;
+            it = activeExchanges.insert(std::move(node)).position;
+        }
         CoapOutboundExchange& ex = it->second;
         if (ex.retransmitCount < maxRetransmit) {
             ex.retransmitCount += 1;

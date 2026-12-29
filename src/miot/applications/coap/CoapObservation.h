@@ -8,6 +8,7 @@
 #define __INET_COAPOBSERVATION_H
 
 #include <cstdint>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -84,6 +85,8 @@ struct INET_API CoapServerObserverRelation
     uint64_t lastSentTick = 0;
     bool hasPendingNotification = false;
     CoapPendingNotification pending;
+    // RST can still reject a superseded CON until its MID reservation expires.
+    std::map<uint16_t, simtime_t> supersededMids;
 };
 
 struct INET_API CoapClientObserveCacheKey

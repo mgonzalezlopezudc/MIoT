@@ -78,3 +78,30 @@ the same requests again and checks the replies using the MIoT decoders.
 Python owns the sockets, timing and message order. These results concern
 packet handling. They do not measure simulated connection state, timeout
 behavior or cryptographic interoperability.
+
+## Replay two proxy uploads against aiocoap
+
+From the repository root, install TShark and activate the MIoT build.
+The [capture helper](../check-coap-peer.py) also supports the existing
+libcoap experiment. For the aiocoap run, only TShark and the Python
+dependency are needed in addition to the simulator.
+
+```bash
+source setenv
+for mode in release debug; do
+    uv run --no-project --with aiocoap==0.4.18 python tests/check-coap-aiocoap.py --mode "$mode" || break
+done
+```
+
+The [replay](../check-coap-aiocoap.py) takes the six PUTs recorded at
+the server and sends the UDP payloads in capture order to one loopback
+endpoint. Both clients originally used the same Request-Tag. The
+[profile checker](../check-profile-boundaries.py) separately compares
+the tags and block bytes on each side of the proxy.
+
+The peer returns four Continue replies while the callback history stays
+empty. After each of the last two PUTs, the Changed reply accompanies a
+new complete body in the callback history, first 178 bytes and then 173.
+The comparison covers every byte, message ID and token for the selected
+observations. The loopback replies never enter the simulation. The
+experiment leaves persistent storage and live retransmission untested.
