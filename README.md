@@ -39,6 +39,34 @@ OMNeT++ Network Description language (NED). Source `setenv` in each new
 shell. For debug builds,
 build both projects with `MODE=debug` and use `miot --debug`.
 
+## Compatibility and distribution
+
+| Component | Configuration used here |
+| --- | --- |
+| Host | Linux x86-64, Bash, GNU Make, Git and Python 3.14.4 |
+| Simulator | OMNeT++ 6.5.0 with Cmdenv, Qtenv for interactive inspection |
+| Framework | Stock INET 4.8.0 with matching compiler and build mode |
+| Release | `libINET.so` and `libMIoT.so` |
+| Debug | `libINET_dbg.so` and `libMIoT_dbg.so` |
+| Optional peer experiments | TShark, aiocoap 0.4.18, Paho MQTT 2.1.0, Mosquitto and libcoap as described in the [peer guide](tests/interop/README.md) |
+
+Use the [release downloads](https://github.com/mgonzalezlopezudc/MIoT/releases)
+for the source archive, offline gallery and SHA-256 manifest. When all
+three files are in one directory, run `sha256sum -c SHA256SUMS`. Extract
+the gallery ZIP and open `index.html` in a browser. The videos and
+campaign tables are included.
+
+For an extracted source archive, run `git init -q` inside the extracted
+directory before following the Linux build instructions above. The
+quality checker uses Git to enumerate test inputs. A regular Git clone
+is already initialized. The [integration notes](INTEGRATION.md) explain
+how the simulator and framework fit together.
+
+Maintainers can run `bin/miot-dist HEAD` from a checkout to recreate
+the distribution in a fresh directory under `out/`. The command checks
+the committed test inventory and packages files from the specified
+revision. It excludes local edits and simulation output.
+
 ## Run the first example
 
 Two hosts share a radio link. One host has a client that asks twice
@@ -145,6 +173,16 @@ Each study includes a Qtenv recording. The
 [reproduction guide](showcases/field/) explains the measurements and
 the [evidence table](doc/project/evidence/field-studies.md) lists the
 protocol assumptions and remaining gaps.
+
+## Reproduce the research campaigns
+
+The [five research campaigns](showcases/field/campaign/README.md) extend
+the gallery with 168 additional runs. Download the run tables from each
+panel or repeat a study from its input settings. The
+[LoRaWAN link budget](examples/energy/link-budget/README.md) compares
+timing, received power and transmission energy with calculations across
+27 settings. The [population sweep](examples/scalability/README.md)
+measures events, wall time and memory for 10 to 1,000 devices.
 
 ## Choose your next experiment
 

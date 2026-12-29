@@ -38,6 +38,15 @@ operation of every technology on one site.
   and MQTT-SN paths each deliver 100 publications to a subscriber. For
   LwM2M the expiring registration loses one of two commands.
 
+## Explore the sensitivity studies
+
+Each panel ends with a separate [research campaign](campaign/README.md).
+The 168 additional runs vary registration lifetime, data rate, distance,
+industrial workload and polling interval. The CSV downloads keep the
+run identifiers. The industrial packet table retains missing readings,
+and the uncertainty table compares matched seeds. The interactive
+deadline slider above still uses the original five-seed experiment.
+
 ## Reading the evidence
 
 Each Qtenv clip shows an excerpt of a separate release run. The event log
@@ -46,9 +55,9 @@ of events. For the home, farm, city, factory and building respectively,
 open run 0 of `BorderMatterRetry`, `EnvironmentalSchc`, `NbRadio`,
 `Adaptive` or MQTT `General` with the corresponding options in
 [run.py](run.py). The city clip uses 100 m and the MQTT clip uses 100
-publications. The charts use completed Cmdenv runs. On closely spaced
-networks the Qtenv icons can overlap, so use the module names in the log
-to identify the transmitting node.
+publications. The charts use completed Cmdenv runs. The clips use a reduced
+zoom to show the full network. Use the event log to identify each sender,
+since labels can overlap and brief exchanges may pass between frames.
 
 The industrial comparison matches each received sequence number to its
 offer time. A delay of exactly 250 ms counts as on time. A missing reading

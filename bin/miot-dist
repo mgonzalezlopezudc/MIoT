@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-3.0-or-later
+# Package the committed tree, including the recorded field studies.
+set -euo pipefail
+export LC_ALL=C
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+revision=$(git rev-parse --verify "${1:-HEAD}^{commit}")
+label=$(git describe --exact-match --tags "$revision" 2>/dev/null || git rev-parse --short=12 "$revision")
+if [[ ! "$label" =~ ^[[:alnum:]][[:alnum:]+._-]*$ ]]; then
+    echo "Use a revision with a filename-safe release tag" >&2
+    exit 2
+fi
+python3 -I tests/quality/report.py --revision "$revision"
+mkdir -p out
+dest=$(mktemp -d "$root/out/source.XXXXXXXX")
+trap 'rm -rf -- "$dest"' EXIT
+name="MIoT-$label"
+git archive --prefix="$name/" "$revision" | gzip -n >"$dest/$name.tar.gz"
+(
+    cd "$dest"
+    tar -xzf "$name.tar.gz" "$name/showcases/field" "$name/images/miot" "$name/COPYING" "$name/LICENSE.md"
+    cd "$name"
+    python3 - "$dest/$name-field-studies.zip" <<'PY'
+from pathlib import Path
+import sys
+import zipfile
+
+base = Path("showcases/field")
+page = (base / "index.html").read_text().replace("../../images/miot/", "")
+with zipfile.ZipFile(sys.argv[1], "w", compression=zipfile.ZIP_DEFLATED) as archive:
+    def add(name, data):
+        info = zipfile.ZipInfo(name)
+        info.external_attr = 0o100644 << 16
+        archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
+
+    for license_name in ("COPYING", "LICENSE.md"):
+        add(license_name, Path(license_name).read_bytes())
+    add("index.html", page.encode())
+    add("results.js", (base / "results.js").read_bytes())
+    for path in sorted(Path("images/miot").glob("*_vl.png")):
+        add(path.name, path.read_bytes())
+    for data in sorted((base / "campaign/data").glob("*")):
+        add(data.relative_to(base).as_posix(), data.read_bytes())
+    for clip in sorted(base.glob("clips/*.mp4")):
+        add(clip.relative_to(base).as_posix(), clip.read_bytes())
+PY
+    cd "$dest"
+    sha256sum "$name.tar.gz" "$name-field-studies.zip" > SHA256SUMS
+)
+output=$(mktemp -d "$root/out/dist.XXXXXXXX")
+mv "$dest/"{*.tar.gz,*.zip,SHA256SUMS} "$output"
+echo "$output"
