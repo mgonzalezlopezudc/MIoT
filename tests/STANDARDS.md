@@ -79,11 +79,12 @@ The running total uses the last available row for each requirement through that 
 | [44](reports/black-box/44/requirements.csv) | 572 | 597 |
 | [45](reports/black-box/45/requirements.csv) | 580 | 604 |
 | [48](reports/black-box/48/requirements.csv) | 582 | 606 |
+| [52](reports/black-box/52/requirements.csv) | 581 | 606 |
 | Current | 581 | 606 |
 
 **Gained since the last snapshot** — none.
 
-**Lost since the last snapshot** — RFC7641-SUPER-1.
+**Lost since the last snapshot** — none.
 
 ## Evidence by requirement
 

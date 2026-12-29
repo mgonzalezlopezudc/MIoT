@@ -1,5 +1,12 @@
 # MIoT test status
 
+[Qualification 52](reports/black-box/52/README.md) covers revision
+`68a1675`. All [805 native fixtures](reports/black-box/52/native.csv)
+passed in debug and release. Independent reviewers challenged
+[60 of 1,403 claims](reports/black-box/52/findings.csv). Of the
+606 selected requirements, [557 retain an unchallenged example](reports/black-box/52/coverage.csv),
+24 have only challenged examples and 25 lack a direct example.
+
 [Review 51](reports/black-box/51/README.md) follows up on all 97 lower-priority
 findings from qualification 47. All [805 native fixtures](reports/black-box/51/native.csv)
 passed locally in debug and release, and the 74 affected fixtures passed
