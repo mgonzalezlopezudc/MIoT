@@ -340,7 +340,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [verification.yml](../.github/workflows/verification.yml) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Verification requests the native selection in both build modes after checking the review register. Scheduled and full manual jobs request all fixtures. |
+| [verification.yml](../.github/workflows/verification.yml) | gpt-6.2-sol | Regression | 0 | 2 | 0 | After the review checks pass both modes request the native selection unless the push or PR comparison establishes a manual-only change. Scheduled and full manual jobs request all fixtures. |
 
 ### `examples/ble`
 
