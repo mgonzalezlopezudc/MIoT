@@ -59,16 +59,16 @@ module BleEndpoint
 {
     parameters:
         @networkNode;
-        @display("i=miot/beacon");
         host.runExampleActions = false;
         controller.threeChannels = true;
+        @display("i=miot/beacon;bgb=415,330,#F8FBFC");
     gates:
         input radioIn @directIn;
     submodules:
-        mobility: <default("StationaryMobility")> like IMobility;
-        host: <> like IBleApplication;
-        controller: BleController;
-        radio: BleRadio;
+        mobility: <default("StationaryMobility")> like IMobility { @display("p=95,85"); }
+        host: <> like IBleApplication { @display("p=265,55"); }
+        controller: BleController { @display("p=265,155"); }
+        radio: BleRadio { @display("p=265,255;i=miot/radio"); }
     connections:
         host.controllerOut --> controller.hostIn;
         host.controllerIn <-- controller.hostOut;

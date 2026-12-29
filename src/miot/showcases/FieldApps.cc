@@ -51,7 +51,7 @@ class FieldSensor : public cSimpleModule
         if (hasGUI()) {
             auto& display = getParentModule()->getDisplayString();
             display.setTagArg("i", 0, port == WATER ? "miot/valve" : port == FRIDGE ? "miot/temperature" : "miot/radio");
-            display.updateWith("p=205,65,matrix,3,100,108;is=s");
+            display.setTagArg("is", 0, "s");
         }
     }
 

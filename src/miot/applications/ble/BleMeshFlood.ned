@@ -35,7 +35,7 @@ simple BleMeshFlood
         bool relay = default(true);
         double startTime @unit(s) = default(10ms);
         double relayDelay @unit(s) = default(1ms);
-        @display("i=device/sensor");
+        @display("i=miot/beacon");
     gates:
         input radioIn @loose;
         output radioOut @loose;

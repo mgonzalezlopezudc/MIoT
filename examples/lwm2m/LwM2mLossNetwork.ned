@@ -9,5 +9,5 @@ import miot.examples.coapdtls.CoapDtlsNetwork;
 network LwM2mLossNetwork extends CoapDtlsNetwork
 {
     submodules:
-        scenarioManager: ScenarioManager;
+        scenarioManager: ScenarioManager { @display("p=88,275;i=block/control;is=s"); }
 }

@@ -24,6 +24,7 @@ simple LiveSensor
         bool fragmentDownlink = default(false);
         double gatewayInactivity @unit(s) = default(36h);
         string rules = default("");
+        @display("i=block/source");
     gates:
         input in;
         output out;
@@ -47,6 +48,7 @@ simple LiveSink
         bool fragmentDownlink = default(false);
         double gatewayInactivity @unit(s) = default(36h);
         string rules = default("");
+        @display("i=block/sink");
     gates:
         input in;
         output out;
@@ -68,18 +70,22 @@ simple LiveUdp like IApp {
         int peerPort;
         string payload = default("000102030405060708090a0b");
         double startTime @unit(s) = default(1s);
+        @display("i=block/socket");
     gates: input socketIn; output socketOut;
 }
 module LiveDevice {
-    parameters: @networkNode;
+    parameters:
+        @networkNode;
+        @display("i=miot/temperature;bgb=445,330,#F8FBFC");
     gates: input ipIn; output ipOut;
     submodules:
-        mobility: StationaryMobility;
-        sensor: LiveSensor;
-        mac: ClassAMac;
+        mobility: StationaryMobility { @display("p=95,85"); }
+        sensor: LiveSensor { @display("p=295,55"); }
+        mac: ClassAMac { @display("p=295,155"); }
         radio: LoRaRadio {
             initialRadioMode = "sleep";
             switchingTimes = default("ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0");
+            @display("p=295,255;i=miot/radio");
         }
     connections allowunconnected:
         ipIn --> sensor.ipIn;
@@ -92,9 +98,9 @@ module LiveDevice {
 module LiveServer extends StandardHost {
     gates: input ipIn; output ipOut;
     submodules:
-        networkServer: LoRaNetworkServer;
-        joinService: LoRaJoinService;
-        sink: LiveSink;
+        networkServer: LoRaNetworkServer { @display("p=855,70"); }
+        joinService: LoRaJoinService { @display("p=125,200;is=s"); }
+        sink: LiveSink { @display("p=680,70"); }
     connections allowunconnected:
         networkServer.socketOut --> at.in++;
         networkServer.socketIn <-- at.out++;
@@ -113,15 +119,19 @@ network LiveSchcNetwork extends NetworkBase {
         double offsetA @unit(s) = default(0s);
         double offsetB @unit(s) = default(0s);
         visualizer.typename = "";
+        @display("bgb=970,420,#F8FBFC");
+        @figure[divider](type=line; points=195,25,195,395; lineColor=#BCD0DB; zIndex=-1);
+        @figure[field](type=rectangle; pos=215,38; size=245,344; cornerRadius=16; fillColor=#E5F3EE; lineColor=#C6E3D8; zIndex=-2);
+        @figure[backhaul](type=rectangle; pos=540,38; size=395,344; cornerRadius=16; fillColor=#E6F0F8; lineColor=#CBDDEB; zIndex=-2);
     submodules:
-        radioMedium: RadioMedium;
-        device[deviceCount]: LiveDevice { mac.firstChannel = 0; }
-        source: StandardHost;
-        source2: StandardHost if deviceCount > 1;
-        destination: StandardHost;
-        gatewayA: LoRaGateway { forwarder.gatewayId = 0; forwarder.serverAddress = "server%ppp0"; forwarder.clockOffset = parent.offsetA; }
-        gatewayB: LoRaGateway { forwarder.gatewayId = 1; forwarder.serverAddress = "server%ppp1"; forwarder.clockOffset = parent.offsetB; }
-        server: LiveServer { networkServer.returnA = parent.returnDelay; networkServer.returnB = parent.returnDelay; networkServer.offsetA = parent.offsetA; networkServer.offsetB = parent.offsetB; }
+        radioMedium: RadioMedium { @display("p=100,155;is=s"); }
+        device[deviceCount]: LiveDevice { mac.firstChannel = 0; @display("p=410,120,col,160;i=miot/temperature"); }
+        source: StandardHost { @display("p=275,120;i=miot/display"); }
+        source2: StandardHost if deviceCount > 1 { @display("p=275,280;i=miot/display"); }
+        destination: StandardHost { @display("p=870,200;i=miot/display"); }
+        gatewayA: LoRaGateway { forwarder.gatewayId = 0; forwarder.serverAddress = "server%ppp0"; forwarder.clockOffset = parent.offsetA; @display("p=605,120;i=miot/gateway"); }
+        gatewayB: LoRaGateway { forwarder.gatewayId = 1; forwarder.serverAddress = "server%ppp1"; forwarder.clockOffset = parent.offsetB; @display("p=605,280;i=miot/gateway"); }
+        server: LiveServer { networkServer.returnA = parent.returnDelay; networkServer.returnB = parent.returnDelay; networkServer.offsetA = parent.offsetA; networkServer.offsetB = parent.offsetB; @display("p=745,200;i=miot/broker"); }
     connections:
         source.pppg$o++ --> ned.DatarateChannel { datarate = 100Mbps; } --> device[0].ipIn;
         source.pppg$i++ <-- ned.DatarateChannel { datarate = 100Mbps; } <-- device[0].ipOut;

@@ -13,6 +13,7 @@ simple BleNetworkAdapter extends LayeredProtocolBase
         @lifecycleSupport;
         string address = default("auto");
         int peerAddress;
+        @display("i=block/ifcard");
     gates:
         input upperLayerIn;
         output upperLayerOut;
@@ -25,19 +26,22 @@ module BleNetworkInterface extends NetworkInterface
 {
     parameters:
         string interfaceTableModule;
+        @display("bgb=410,410,#F8FBFC");
     gates:
         input upperLayerIn;
         output upperLayerOut;
         input radioIn @directIn;
     submodules:
-        adapter: BleNetworkAdapter;
+        adapter: BleNetworkAdapter { @display("p=265,50"); }
         host: BleHost {
             application = "network";
             creditPsm = 35;
+            @display("p=265,140");
         }
-        controller: BleController;
+        controller: BleController { @display("p=265,230"); }
         radio: BleRadio {
             antenna.mobilityModule = "^.^.^.mobility";
+            @display("p=265,320;i=miot/radio");
         }
     connections:
         upperLayerIn --> adapter.upperLayerIn;

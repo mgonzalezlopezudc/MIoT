@@ -23,6 +23,7 @@ simple LoRaApplication like ILoRaSink
 {
     parameters:
         @class(LoRaApplication);
+        @display("i=block/app");
     gates:
         input in;
 }
@@ -45,15 +46,16 @@ module LoRaDevice
 {
     parameters:
         @networkNode;
-        @display("i=miot/temperature");
+        @display("i=miot/temperature;bgb=445,330,#F8FBFC");
     submodules:
-        mobility: StationaryMobility;
-        energyStorage: <default("")> like IEnergyStorage if typename != "";
-        sensor: <default("LoRaSensor")> like ILoRaSensor;
-        mac: ClassAMac;
+        mobility: StationaryMobility { @display("p=95,85"); }
+        energyStorage: <default("")> like IEnergyStorage if typename != "" { @display("p=95,210"); }
+        sensor: <default("LoRaSensor")> like ILoRaSensor { @display("p=295,55"); }
+        mac: ClassAMac { @display("p=295,155"); }
         radio: LoRaRadio {
             initialRadioMode = "sleep";
             switchingTimes = default("ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0");
+            @display("p=295,255;i=miot/radio");
         }
     connections allowunconnected:
         sensor.out --> mac.appIn;
@@ -69,6 +71,7 @@ simple LoRaSource
         string script; // Repeated tuples of start time, Hz, DR and hex PHYPayload
         double power @unit(dBm) = default(16dBm);
         bool downlink = default(true);
+        @display("i=block/source");
     gates:
         output out;
 }
@@ -77,10 +80,11 @@ module LoRaPeer
 {
     parameters:
         @networkNode;
+        @display("i=miot/radio;bgb=415,235,#F8FBFC");
     submodules:
-        mobility: StationaryMobility;
-        source: LoRaSource;
-        radio: LoRaRadio { initialRadioMode = "transmitter"; }
+        mobility: StationaryMobility { @display("p=90,100"); }
+        source: LoRaSource { @display("p=280,55"); }
+        radio: LoRaRadio { initialRadioMode = "transmitter"; @display("p=280,155;i=miot/radio"); }
     connections allowunconnected:
         source.out --> radio.upperLayerIn;
 }
@@ -101,6 +105,7 @@ simple LoRaForwarder
         int fadeCommand = default(0); // One-based downlink ordinal, zero disables
         int corruptCommand = default(0);
         int loseReport = default(0);
+        @display("i=block/dispatch");
     gates:
         input radioIn[];
         output radioOut;
@@ -113,12 +118,14 @@ module LoRaGateway extends StandardHost
     parameters:
         int chains = default(3);
         mobility.typename = "StationaryMobility";
-        @display("i=device/antennatower");
+        @display("i=miot/gateway;bgb=1450,1125");
+        @figure[receivers](type=rectangle; pos=1270,12; size=160,550; cornerRadius=16; fillColor=#E6F0F8; lineColor=#CBDDEB; zIndex=-1);
     submodules:
         radio[chains]: LoRaRadio {
             initialRadioMode = "transceiver";
+            @display("p=1350,90,col,135;i=miot/radio");
         }
-        forwarder: LoRaForwarder;
+        forwarder: LoRaForwarder { @display("p=1150,70"); }
     connections allowunconnected:
         for i=0..chains-1 {
             radio[i].upperLayerOut --> forwarder.radioIn++;
@@ -140,6 +147,7 @@ simple LoRaJoinService
         int delay = default(1);
         int rx2Rate = default(0);
         string channelList = default("");
+        @display("i=block/control");
 }
 
 simple LoRaNetworkServer
@@ -182,6 +190,7 @@ simple LoRaNetworkServer
         double busyEndB @unit(s) = default(0s);
         double dutyA = default(1);
         double dutyB = default(1);
+        @display("i=block/server");
     gates:
         input socketIn;
         output socketOut;
@@ -192,9 +201,9 @@ simple LoRaNetworkServer
 module LoRaServer extends StandardHost
 {
     submodules:
-        networkServer: LoRaNetworkServer;
-        joinService: LoRaJoinService;
-        sink: <default("LoRaApplication")> like ILoRaSink;
+        networkServer: LoRaNetworkServer { @display("p=855,70"); }
+        joinService: LoRaJoinService { @display("p=125,200;is=s"); }
+        sink: <default("LoRaApplication")> like ILoRaSink { @display("p=680,70"); }
     connections allowunconnected:
         networkServer.socketOut --> at.in++;
         networkServer.socketIn <-- at.out++;

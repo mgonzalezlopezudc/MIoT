@@ -51,17 +51,21 @@ network CoapNetwork
 //
 network CoapIpv6Network
 {
+    parameters:
+        @display("bgb=690,235,#F8FBFC");
+        @figure[divider](type=line; points=175,25,175,210; lineColor=#BCD0DB; zIndex=-1);
+        @figure[endpoints](type=rectangle; pos=210,44; size=440,147; cornerRadius=16; fillColor=#E6F0F8; lineColor=#CBDDEB; zIndex=-2);
     submodules:
         configurator: Ipv6FlatNetworkConfigurator {
-            @display("p=80,50");
+            @display("p=88,108;is=s");
         }
         client: StandardHost {
-            @display("p=150,150");
+            @display("p=300,108;i=miot/display");
             hasIpv4 = false;
             hasIpv6 = true;
         }
         server: StandardHost {
-            @display("p=400,150");
+            @display("p=560,108;i=miot/broker");
             hasIpv4 = false;
             hasIpv6 = true;
         }

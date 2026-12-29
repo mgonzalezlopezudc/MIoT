@@ -37,23 +37,31 @@ module Ieee802154StandardInterface extends NetworkInterface like IWirelessInterf
         bridge.interfaceTableModule = default(absPath(this.interfaceTableModule));
         double ccaDuration @unit(s) = default(128us);
         @class(NetworkInterface);
+        @display("bgb=940,515,#F8FBFC");
+        @figure[services](type=rectangle; pos=480,28; size=425,455; cornerRadius=16; fillColor=#E6F0F8; lineColor=#CBDDEB; zIndex=-2);
+        @figure[data](type=rectangle; pos=160,28; size=305,455; cornerRadius=16; fillColor=#E5F3EE; lineColor=#C6E3D8; zIndex=-2);
     gates:
         input upperLayerIn;
         output upperLayerOut;
         input radioIn @labels(IWirelessSignal);
     submodules:
-        lowpan: LowpanLayer if enableLowpan;
+        lowpan: LowpanLayer if enableLowpan { @display("p=235,83"); }
         boundary: LowpanNativeBoundary if enableLowpan {
             macModule = "^.bridge";
+            @display("p=235,193");
         }
         queue: PacketQueue if enableLowpan {
             packetCapacity = default(100);
+            displayStringTextFormat = default("%p pk (%l)\ndropped %d");
+            @display("p=370,193");
         }
-        bridge: LowpanManagedMac if enableLowpan;
+        bridge: LowpanManagedMac if enableLowpan { @display("p=370,300"); }
         adapter: Ieee802154MacServiceAdapter {
             serviceModule = "^.mac";
             upperProtocol = parent.upperProtocol;
+            @display("p=${parent.enableLowpan ? 370 : 310},${parent.enableLowpan ? 412 : 225}");
         }
+        // INET stacks gateless services at 100-pixel intervals during initialization.
         mac: <default("Ieee802154StandardMac")> like IIeee802154MacServiceProvider {
             clientModule = default("^.adapter");
             extendedAddress = parent.extendedAddress;
@@ -72,24 +80,29 @@ module Ieee802154StandardInterface extends NetworkInterface like IWirelessInterf
             enhancedAckHeaderIes = dup(parent.enhancedAckHeaderIes);
             enhancedAckPayloadIes = dup(parent.enhancedAckPayloadIes);
             enhancedAckPayload = dup(parent.enhancedAckPayload);
+            @display("p=580,100;i=block/mac");
         }
         access: Ieee802154UnslottedAccess if enableRadio {
             clientModule = "^.mac";
+            @display("p=580,200");
         }
         slottedAccess: Ieee802154SlottedAccess if enableSuperframe {
             clientModule = "^.mac";
             clockModule = parent.clockModule;
+            @display("p=580,300");
         }
         superframeController: Ieee802154SuperframeController if enableSuperframe {
             clientModule = "^.mac";
             clockModule = parent.clockModule;
+            @display("p=580,400");
         }
         phy: Ieee802154PhyService if enableRadio {
             clientModule = "^.mac";
             radioModule = "^.radio";
             ccaDuration = parent.ccaDuration;
+            @display("p=785,200");
         }
-        radio: Ieee802154StandardRadio if enableRadio;
+        radio: Ieee802154StandardRadio if enableRadio { @display("p=785,330;i=miot/radio"); }
     connections allowunconnected:
         if !enableLowpan {
             upperLayerIn --> adapter.upperLayerIn;

@@ -6,5 +6,5 @@ import inet.common.scenario.ScenarioManager;
 network RplCrashNetwork extends RplNetwork
 {
     submodules:
-        scenario: ScenarioManager;
+        scenario: ScenarioManager { @display("p=88,375;i=block/control;is=s"); }
 }

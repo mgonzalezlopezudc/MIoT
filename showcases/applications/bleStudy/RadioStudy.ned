@@ -9,17 +9,20 @@ import miot.showcases.applications.baggage.BaggageNetwork;
 network BikeStudy extends BikeNetwork
 {
     submodules:
-        noise: NoiseSource;
+        noise: NoiseSource { @display("p=742,95;i=miot/radio"); }
 }
 
 network EspressoStudy extends EspressoNetwork
 {
     submodules:
-        noise: NoiseSource;
+        noise: NoiseSource { @display("p=70,230;i=miot/radio"); }
 }
 
 network BaggageStudy extends BaggageNetwork
 {
+    parameters:
+        noise.mobility.updateDisplayString = false;
+        noise.mobility.updateFromDisplayString = false;
     submodules:
-        noise: NoiseSource;
+        noise: NoiseSource { @display("p=735,65;i=miot/radio"); }
 }

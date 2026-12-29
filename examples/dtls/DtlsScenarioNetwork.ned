@@ -7,5 +7,5 @@ import inet.common.scenario.ScenarioManager;
 network DtlsScenarioNetwork extends DtlsNetwork
 {
     submodules:
-        scenarioManager: ScenarioManager;
+        scenarioManager: ScenarioManager { @display("p=100,100;i=block/control;is=s"); }
 }

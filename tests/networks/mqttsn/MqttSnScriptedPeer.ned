@@ -9,6 +9,7 @@ simple MqttSnScriptedPeer like inet.applications.contract.IApp
         int remotePort = default(1884);
         xml script = default(xml("<script/>"));
         @signal[scenarioComplete](type=long);
+        @display("i=block/app");
     gates:
         input socketIn;
         output socketOut;
