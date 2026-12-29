@@ -138,3 +138,28 @@ for CoAP exchanges, proxying and freshness,
 [RFC 7390](https://www.rfc-editor.org/rfc/rfc7390.html) for group communication,
 and [RFC 9176](https://www.rfc-editor.org/rfc/rfc9176.html) for directory
 operations. The limitations above define the implemented subset.
+
+## When a newer temperature overtakes an outstanding notification
+
+By default the server retries the outstanding representation and queues
+the latest state. For a confirmable Observe relationship, setting
+`supersedeOnTimeout = true` selects the optional policy in
+[RFC 7641 section 4.5.2](https://www.rfc-editor.org/rfc/rfc7641.html#section-4.5.2).
+A timeout with a newer pending representation spends the next retry on
+the latest value. The server chooses a new message ID and retains the
+retry count, congestion slot and doubled timeout. A late acknowledgment
+for the old ID can no longer finish the replacement exchange. With no
+pending update the ordinary retransmission path still applies.
+
+The [scripted peer](../../tests/protocol/coap/Rfc7641ObserveSupersession.test)
+receives 21 at 1.5 s, then withholds the acknowledgment as the temperature
+changes to 22 and 23. With a deterministic two-second initial timeout it
+receives 23 at 3.5 s. At 4 s the peer acknowledges the earlier 21.
+It receives a retry of 23 at 7.5 s. This example checks the peer's
+observation window and cannot establish the exact time at which the
+server removes the observer.
+
+```bash
+source setenv
+MODE=release tests/run-test tests/protocol/coap/Rfc7641ObserveSupersession.test
+```

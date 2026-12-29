@@ -598,6 +598,87 @@ void CoapServer::notifyObserversResourceDeleted(const std::string& pathKey)
     pumpObserverNotifications(simTime());
 }
 
+Ptr<CoapHeader> CoapServer::prepareNotification(CoapServerObserverRelation& obs, CoapPendingNotification& ready,
+        std::vector<uint8_t>& outboundPayload, simtime_t now)
+{
+    auto hdr = makeShared<CoapHeader>();
+    hdr->setVersion(1);
+    hdr->setMessageType(COAP_TYPE_CON);
+    hdr->setCode(ready.responseCode);
+    hdr->setTokenArraySize(obs.key.token.size());
+    for (size_t i = 0; i < obs.key.token.size(); ++i)
+        hdr->setToken(i, obs.key.token[i]);
+
+    if (ready.includeObserve) {
+        uint64_t tick = observe::currentObserveTick(now);
+        obs.lastSentValid = true;
+        obs.lastSentTick = tick;
+        addCoapOptionUint(hdr, COAP_OPT_OBSERVE, observe::toWireObserveValue(tick));
+    }
+    if (!ready.etag.empty())
+        addCoapOption(hdr, COAP_OPT_ETAG, ready.etag);
+    if (ready.contentFormat >= 0)
+        addCoapOptionUint(hdr, COAP_OPT_CONTENT_FORMAT, static_cast<uint32_t>(ready.contentFormat));
+    if (ready.hasMaxAge)
+        addCoapOptionUint(hdr, COAP_OPT_MAX_AGE, ready.maxAge);
+
+    outboundPayload = std::move(ready.payload);
+    if (ready.includeObserve && !ready.terminal) {
+        uint8_t prefSzx = 6;
+        blockwise::szxFromBlockSize(static_cast<uint32_t>(preferredBlockSize), prefSzx);
+        uint8_t outSzx = (obs.block2Szx >= 0) ? std::min(static_cast<uint8_t>(obs.block2Szx), prefSzx) : prefSzx;
+        uint32_t outBlockSize = 1U << (outSzx + 4U);
+        if (obs.block2Szx >= 0 || outboundPayload.size() > outBlockSize) {
+            size_t sliceLen = std::min<size_t>(outboundPayload.size(), outBlockSize);
+            bool more = (sliceLen < outboundPayload.size());
+            blockwise::CoapBlockOption notifB2;
+            notifB2.num = 0;
+            notifB2.more = more;
+            notifB2.szx = outSzx;
+            addCoapOptionUint(hdr, COAP_OPT_BLOCK2, blockwise::encodeCoapBlockValue(notifB2));
+            addCoapOptionUint(hdr, COAP_OPT_SIZE2, static_cast<uint32_t>(outboundPayload.size()));
+            outboundPayload.resize(sliceLen);
+        }
+    }
+    return hdr;
+}
+
+bool CoapServer::supersedeNotification(CoapOutboundExchange& exchange)
+{
+    if (!par("supersedeOnTimeout").boolValue())
+        return false;
+    for (auto& entry : observers) {
+        auto& obs = entry.second;
+        if (!obs.inFlight || obs.inFlightOutboundId != exchange.outboundId)
+            continue;
+        // The retry path also refreshes Observe. A changed representation
+        // must never reuse the tick of the notification it replaces.
+        uint64_t tick = observe::currentObserveTick(simTime());
+        if (obs.lastSentValid && tick <= obs.lastSentTick)
+            return false;
+        obs.lastSentTick = tick;
+        if (!obs.hasPendingNotification || obs.pending.terminal || !obs.pending.includeObserve)
+            return false;
+        uint16_t mid;
+        if (!allocateMessageId(mid, false))
+            return false; // Retry the old representation and keep the pending update.
+        for (auto it = obs.supersededMids.begin(); it != obs.supersededMids.end(); ) {
+            if (it->second <= simTime())
+                it = obs.supersededMids.erase(it);
+            else
+                ++it;
+        }
+        obs.supersededMids[exchange.messageId] = reservedOutgoingMids.at(exchange.messageId);
+        exchange.header = prepareNotification(obs, obs.pending, exchange.payload, simTime());
+        exchange.messageId = mid;
+        exchange.header->setMessageId(mid);
+        obs.hasPendingNotification = false;
+        emit(notificationSentSignal, 1L);
+        return true;
+    }
+    return false;
+}
+
 void CoapServer::pumpObserverNotifications(simtime_t now)
 {
     std::vector<CoapObserverKey> keys;
@@ -624,45 +705,8 @@ void CoapServer::pumpObserverNotifications(simtime_t now)
         CoapPendingNotification ready = std::move(obs.pending);
         obs.hasPendingNotification = false;
 
-        auto hdr = makeShared<CoapHeader>();
-        hdr->setVersion(1);
-        hdr->setMessageType(COAP_TYPE_CON);
-        hdr->setCode(ready.responseCode);
-        hdr->setTokenArraySize(obs.key.token.size());
-        for (size_t i = 0; i < obs.key.token.size(); ++i)
-            hdr->setToken(i, obs.key.token[i]);
-
-        if (ready.includeObserve) {
-            uint64_t tick = observe::currentObserveTick(now);
-            obs.lastSentValid = true;
-            obs.lastSentTick = tick;
-            addCoapOptionUint(hdr, COAP_OPT_OBSERVE, observe::toWireObserveValue(tick));
-        }
-        if (!ready.etag.empty())
-            addCoapOption(hdr, COAP_OPT_ETAG, ready.etag);
-        if (ready.contentFormat >= 0)
-            addCoapOptionUint(hdr, COAP_OPT_CONTENT_FORMAT, static_cast<uint32_t>(ready.contentFormat));
-        if (ready.hasMaxAge)
-            addCoapOptionUint(hdr, COAP_OPT_MAX_AGE, ready.maxAge);
-
-        std::vector<uint8_t> outboundPayload = std::move(ready.payload);
-        if (ready.includeObserve && !ready.terminal) {
-            uint8_t prefSzx = 6;
-            blockwise::szxFromBlockSize(static_cast<uint32_t>(preferredBlockSize), prefSzx);
-            uint8_t outSzx = (obs.block2Szx >= 0) ? std::min(static_cast<uint8_t>(obs.block2Szx), prefSzx) : prefSzx;
-            uint32_t outBlockSize = 1U << (outSzx + 4U);
-            if (obs.block2Szx >= 0 || outboundPayload.size() > outBlockSize) {
-                size_t sliceLen = std::min<size_t>(outboundPayload.size(), outBlockSize);
-                bool more = (sliceLen < outboundPayload.size());
-                blockwise::CoapBlockOption notifB2;
-                notifB2.num = 0;
-                notifB2.more = more;
-                notifB2.szx = outSzx;
-                addCoapOptionUint(hdr, COAP_OPT_BLOCK2, blockwise::encodeCoapBlockValue(notifB2));
-                addCoapOptionUint(hdr, COAP_OPT_SIZE2, static_cast<uint32_t>(outboundPayload.size()));
-                outboundPayload.resize(sliceLen);
-            }
-        }
+        std::vector<uint8_t> outboundPayload;
+        auto hdr = prepareNotification(obs, ready, outboundPayload, now);
 
         uint64_t outboundId = 0;
         bool queued = submitOutboundMessage(obs.key.peer, /*peerIsMulticast=*/false, /*confirmable=*/true,
@@ -685,6 +729,52 @@ void CoapServer::pumpObserverNotifications(simtime_t now)
     }
 
     rescheduleDeadlineTimer();
+}
+
+void CoapServer::retireNotification(CoapServerObserverRelation& obs)
+{
+    if (!obs.inFlight)
+        return;
+
+    const auto id = obs.inFlightOutboundId;
+    obs.inFlight = false;
+    obs.inFlightOutboundId = 0;
+    for (auto it = activeExchanges.begin(); it != activeExchanges.end(); ++it) {
+        if (it->second.outboundId == id) {
+            auto& count = peerCongestion[it->first.first].activeConfirmables;
+            count = std::max(0, count - 1);
+            eraseDtlsInFlight(id, 0);
+            activeExchanges.erase(it);
+            return;
+        }
+    }
+    for (auto it = outboundQueue.begin(); it != outboundQueue.end(); ++it) {
+        if (it->outboundId == id) {
+            outboundQueue.erase(it);
+            return;
+        }
+    }
+}
+
+void CoapServer::handleReset(const CoapPeerEndpoint& peer, uint16_t messageId)
+{
+    // A delayed rejection of the old representation ends the observation
+    // (RFC 7641 section 4.5). A delayed ACK must still match the active MID.
+    for (auto it = observers.begin(); it != observers.end(); ++it) {
+        auto& obs = it->second;
+        if (!(obs.key.peer == peer))
+            continue;
+        auto old = obs.supersededMids.find(messageId);
+        if (old == obs.supersededMids.end() || old->second <= simTime())
+            continue;
+        markPeerReachable(peer);
+        retireNotification(obs);
+        removeObserverAndEmit(it);
+        pumpOutboundQueue(simTime());
+        rescheduleDeadlineTimer();
+        return;
+    }
+    CoapEndpointBase::handleReset(peer, messageId);
 }
 
 void CoapServer::onOutboundItemAcknowledged(uint64_t outboundId)
@@ -1107,6 +1197,13 @@ void CoapServer::handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsM
             bool alreadyPresent = (obsIt != observers.end());
             if (alreadyPresent || static_cast<int>(observers.size()) < maxObservers) {
                 CoapServerObserverRelation& rel = observers[obsKey];
+                // A refreshed registration starts a new retry budget. Retiring
+                // the previous CON also prevents an old RST from canceling it.
+                if (alreadyPresent && par("supersedeOnTimeout").boolValue()) {
+                    retireNotification(rel);
+                    rel.supersededMids.clear();
+                    pumpOutboundQueue(simTime());
+                }
                 rel.key = obsKey;
                 rel.resourcePath = pathKey;
                 rel.pathSegments = entry.pathSegments;

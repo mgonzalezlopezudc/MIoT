@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**581 of 610 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**583 of 610 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -32,7 +32,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc6690](#rfc6690) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | [rfc6775](#rfc6775) | 21 | 0 | 0 | 0 | 1 | 0 | 22 |
 | [rfc7252](#rfc7252) | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
-| [rfc7641](#rfc7641) | 6 | 0 | 1 | 0 | 0 | 0 | 7 |
+| [rfc7641](#rfc7641) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc7959](#rfc7959) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc8025](#rfc8025) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc8066](#rfc8066) | 4 | 0 | 0 | 1 | 2 | 0 | 7 |
@@ -43,11 +43,11 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc8930](#rfc8930) | 6 | 1 | 0 | 0 | 2 | 0 | 9 |
 | [rfc8931](#rfc8931) | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | [rfc9147](#rfc9147) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
-| [rfc9175](#rfc9175) | 2 | 0 | 1 | 0 | 0 | 0 | 3 |
+| [rfc9175](#rfc9175) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | [rpl](#rpl) | 16 | 0 | 1 | 0 | 0 | 0 | 17 |
 | [sixtisch](#sixtisch) | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 581 | 2 | 5 | 10 | 12 | 0 | 610 |
+| All | 583 | 2 | 3 | 10 | 12 | 0 | 610 |
 
 ## Change since each review
 
@@ -86,9 +86,9 @@ The running total uses the last available row for each requirement through that 
 | [55](reports/black-box/55/requirements.csv) | 581 | 606 |
 | [56](reports/black-box/56/requirements.csv) | 581 | 606 |
 | [57](reports/black-box/57/requirements.csv) | 581 | 610 |
-| Current | 581 | 610 |
+| Current | 583 | 610 |
 
-**Gained since the last snapshot** — none.
+**Gained since the last snapshot** — RFC7641-SUPER-1, RFC9175-PROXY-TAG.
 
 **Lost since the last snapshot** — none.
 
@@ -114,13 +114,13 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | BLE54-CONN-MAP-MINIMUM | Vol 6 Part B §§2.3.3.1 and 4.5.8.1 | Minimum used channels in the ACL map | [lr-radio-ble-conn-map-minimum](../tests/unit/BlePeerPackets.test) |
 | BLE54-PACKET-CRC | Vol 6 Part B §3.1.1 | 24-bit BLE CRC initialization and validation | [lr-radio-ble-packet-crc](../tests/unit/BlePeerPackets.test) |
 | BLE54-ACL-DATA-HEADER | Vol 6 Part B §§2.4 and 2.4.1 | ACL empty and continuation PDU header | [lr-radio-ble-acl-data-header](../tests/unit/BlePeerPackets.test) |
-| BLE54-ENHANCED-RTX | Vol 3 Part A §§4.25–4.28 and 6.2 | Response timers for enhanced credit setup and reconfiguration | **partial** — EnhancedTimeout observes unanswered setup. After a Pending response the two additional runs distinguish five scanner opens from ERTX expiry with no opens. They leave the exact timer boundaries and wire encoding as well as reconfiguration expiry unchecked. |
+| BLE54-ENHANCED-RTX | Vol 3 Part A §§4.25–4.28 and 6.2 | Response timers for enhanced credit setup and reconfiguration | **partial** — Setup identifier 1 is matched to Pending and expiry times in these scenarios. Reconfiguration expiry remains untested. |
 
 ### ieee80211-2024
 
 | ID | Clause | Topic | Direct examples or gap |
 | --- | --- | --- | --- |
-| S1G-RAW-GROUP | §9.4.2.190 Figure 9-775 and §10.23.5.1 | Restricted access group membership by page and inclusive AID range | **partial** — S1gRawGroup compares MAC counters for two stations. The example uses a private beacon and does not check the encoded group or a complete RPS element. |
+| S1G-RAW-GROUP | §9.4.2.190 Figure 9-775 and §10.23.5.1 | Restricted access group membership by page and inclusive AID range | **partial** — Private beacon chunks encode the group bounds and page. Two stations exercise the derived slots. Full RPS encoding remains outside this model. |
 
 ### ieee802154
 
@@ -619,7 +619,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC7641-ORDER-1 | 3.4 | Serial number comparison and time fallback | [radio-073](../tests/protocol/coap/Rfc7641ObserveReordering.test) |
 | RFC7641-REG-1 | 3.1, 4.1 | Observation registration | [gk-G-registration](../tests/protocol/coap/Rfc6690ObservableLinks.test) |
 | RFC7641-REG-2 | 4.1 | Repeated registration | [gk-G-refresh](../tests/protocol/coap/Rfc6690ObservableLinks.test) |
-| RFC7641-SUPER-1 | 4.5.2, 4.5 | Superseding a pending notification | **partial** — Retired gk-G-supersede because the serial comparison establishes freshness only. The optional skip from 21 to 23 is a regression observation without a control for ACK causality or the remaining retransmission behavior. |
+| RFC7641-SUPER-1 | 4.5.2, 4.5 | Superseding a pending notification | [observe-timeout-supersession](../tests/protocol/coap/Rfc7641ObserveSupersession.test) |
 
 ### rfc7959
 
@@ -807,7 +807,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | --- | --- | --- | --- |
 | RFC9175-RTAG-1 | 3 | Request-Tag 292 and separation of concurrent bodies | [coap-overlong-tag](../tests/protocol/coap/CoapBlock1ElectiveOptions.test), [radio-083](../tests/protocol/coap/Rfc9175RequestTag.test), [radio-084](../tests/protocol/coap/Rfc9175RequestTag.test), [radio-098](../tests/protocol/coapdtls/Rfc7959DtlsBlockwise.test) |
 | RFC9175-TOKEN-1 | 4 | Token reuse across secure exchanges | [gk-G-tokens](../tests/protocol/coapdtls/Rfc7252DtlsReliabilityAndRekey.test) |
-| RFC9175-PROXY-TAG | §3.5.3 | Client-unique Request-Tag as an option for separating proxied block-wise requests | **partial** — ConcurrentProxyUploads checks dispatcher codes and the peer replay reads back two bodies. Neither directly observes the proxy-added Request-Tag option. |
+| RFC9175-PROXY-TAG | §3.5.3 | Client-unique Request-Tag as an option for separating proxied block-wise requests | [boundary-proxy-tags](../tests/check-profile-boundaries.py) |
 
 ### rpl
 
@@ -829,7 +829,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RPL-COUNTER-WINDOW | RFC 6550 (March 2012) §7.2 rule 3 | RPL counter ordering changes at the 16-step boundary across regions. | [lr-mesh-rpl-counter-window](../tests/unit/RplControlProfile.test) |
 | RPL-SRH-6LORH | RFC 8138 (April 2017) §§3.2.2, 5.1 | The 6LoRH parser locates both ordered compressed hops in a two-entry type-0 source route. | [lr-mesh-rpl-srh-6lorh](../tests/unit/RplControlProfile.test) |
 | RPL-RPI-6LORH | RFC 8138 (April 2017) §§6.1–6.3 | The RPI-6LoRH parser reads explicit instance and rank and reconstructs the zero components when elided. | [lr-mesh-rpl-rpi-6lorh](../tests/unit/RplControlProfile.test) |
-| RPL-DODAG-CHOICE | RFC 6550 §8.4 | DODAG choice after parent loss | **partial** — RankedRootFailover checks a local rank policy in one topology. The logs do not establish bidirectional quality checks or recovery latency. |
+| RPL-DODAG-CHOICE | RFC 6550 §8.4 | DODAG choice after parent loss | **partial** — Two runs time failure, parent installation and delivery. Successful DIO reception in each direction on one link cannot establish a policy for asymmetric links. |
 
 ### sixtisch
 

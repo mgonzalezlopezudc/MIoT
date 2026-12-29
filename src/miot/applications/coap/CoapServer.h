@@ -106,6 +106,11 @@ class INET_API CoapServer : public CoapEndpointBase
     void notifyObserversResourceMutated(const std::string& pathKey, const CoapResourceEntry& resource);
     void notifyObserversResourceDeleted(const std::string& pathKey);
     void pumpObserverNotifications(simtime_t now);
+    Ptr<CoapHeader> prepareNotification(CoapServerObserverRelation& obs, CoapPendingNotification& ready,
+            std::vector<uint8_t>& outboundPayload, simtime_t now);
+    void retireNotification(CoapServerObserverRelation& obs);
+    virtual void handleReset(const CoapPeerEndpoint& peer, uint16_t messageId) override;
+    virtual bool supersedeNotification(CoapOutboundExchange& exchange) override;
     void removeObserverAndEmit(std::map<CoapObserverKey, CoapServerObserverRelation>::iterator it);
 
     void purgeExpiredBlockContexts(simtime_t now);

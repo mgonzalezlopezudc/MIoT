@@ -1,0 +1,126 @@
+%description:
+Subscribe to /t and withhold the first notification ACK through two
+resource changes. Acknowledge the original MID after its replacement.
+Observe the remaining retry budget and probe the resource after expiry.
+
+%includes:
+#include "miot/applications/coap/CoapServer.h"
+#include "CoapChecks.h"
+#include "CoapTestPeer.cc"
+#include "ProtocolTest.h"
+
+%global:
+using namespace inet;
+using namespace inet::coap;
+using namespace inet::protocoltest;
+
+static void readTemperature(CoapTestPeer& peer, bool observe)
+{
+    RawCoapMessage get;
+    get.type = 0;
+    get.code = 1;
+    get.messageId = observe ? 100 : 101;
+    get.token = {uint8_t(observe ? 7 : 8)};
+    if (observe)
+        get.options.push_back({6, {}});
+    get.options.push_back({11, asciiBytes("t")});
+    peer.sendRawNow("hostB", 5683, encodeRawCoap(get));
+}
+
+static RawCoapMessage sample(CoapTestPeer& peer, size_t index, const char *value, simtime_t sent)
+{
+    const auto& d = peer.getReceivedDatagrams().at(index);
+    RawCoapMessage msg;
+    // The pair is directly connected. Allow 10 ms for link transit and ARP.
+    if (d.srcPort != 5683 || d.destPort != 16000 || d.arrivalTime < sent || d.arrivalTime >= sent + SimTime(10, SIMTIME_MS)
+            || !decodeRawCoap(d.bytes, msg) || msg.version != 1 || msg.code != 69
+            || msg.type != (index == 0 || index == 4 ? 2 : 0)
+            || msg.token != std::vector<uint8_t>{uint8_t(index == 4 ? 8 : 7)}
+            || rawPayloadString(msg) != value)
+        throw cRuntimeError("Unexpected temperature response at index %zu", index);
+    return msg;
+}
+
+static uint32_t serial(const RawCoapMessage& msg)
+{
+    auto values = getRawOptionValues(msg, 6);
+    uint32_t value;
+    if (values.size() != 1 || !rawDecodeUint(values[0], value, 3))
+        throw cRuntimeError("Expected one Observe option of at most three bytes");
+    return value;
+}
+
+Define_ProtocolTest(observe_supersession)
+{
+    return ProtocolTest("observe_supersession")
+        .act(action().at(1).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            readTemperature(peer, true);
+        }))
+        .act(action().at(1.5).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            auto initial = sample(peer, 0, "20", 1);
+            serial(initial);
+            if (initial.messageId != 100)
+                throw cRuntimeError("Registration MID mismatch");
+        }).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            server.updateResourceValue("/t", asciiBytes("21"));
+        }))
+        .act(action().at(2).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            server.updateResourceValue("/t", asciiBytes("22"));
+        }))
+        .act(action().at(3).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            server.updateResourceValue("/t", asciiBytes("23"));
+        }))
+        .act(action().at(4).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            auto old = sample(peer, 1, "21", 1.5);
+            auto fresh = sample(peer, 2, "23", 3.5);
+            auto delta = (serial(fresh) - serial(old)) & 0xffffffU;
+            if (peer.getReceivedDatagrams().size() != 3 || fresh.messageId == old.messageId || !delta || delta >= 0x800000U)
+                throw cRuntimeError("Expected the latest representation under a new MID at first timeout");
+            RawCoapMessage ack;
+            ack.type = 2;
+            ack.messageId = old.messageId;
+            peer.sendRawNow("hostB", 5683, encodeRawCoap(ack));
+        }))
+        .act(action().at(8).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            auto fresh = sample(peer, 2, "23", 3.5);
+            auto retry = sample(peer, 3, "23", 7.5);
+            serial(retry);
+            if (peer.getReceivedDatagrams().size() != 4 || retry.messageId != fresh.messageId)
+                throw cRuntimeError("Expected the replacement MID after the doubled interval");
+        }))
+        .act(action().at(16).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            server.updateResourceValue("/t", asciiBytes("24"));
+        }))
+        .act(action().at(16.5).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            readTemperature(peer, false);
+        }))
+        .act(action().at(17).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            auto probe = sample(peer, 4, "24", 16.5);
+            if (peer.getReceivedDatagrams().size() != 5 || probe.messageId != 101 || !getRawOptionValues(probe, 6).empty())
+                throw cRuntimeError("Expected only the independent GET reply after retry exhaustion");
+        }));
+}
+
+%activity:
+EV << "observe_supersession compiled\n";
+
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.coap.CoapPairNetwork
+sim-time-limit = 18s
+seed-set = 0
+*.tester.testName = "observe_supersession"
+*.hostA.numApps = 1
+*.hostA.app[0].typename = "CoapTestPeer"
+*.hostA.app[0].localPort = 16000
+*.hostB.numApps = 1
+*.hostB.app[0].typename = "CoapServer"
+*.hostB.app[0].localPort = 5683
+*.hostB.app[0].supersedeOnTimeout = true
+*.hostB.app[0].ackTimeout = 2s
+*.hostB.app[0].ackRandomFactor = 1
+*.hostB.app[0].maxRetransmit = 2
+*.hostB.app[0].resources = xml("<resources><resource path='/t' methods='GET' contentFormat='0' obs='true'>20</resource></resources>")
+
+%contains: stdout
+PROTOCOLTEST observe_supersession: PASS

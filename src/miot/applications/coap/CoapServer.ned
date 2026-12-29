@@ -15,6 +15,8 @@ simple CoapServer extends CoapEndpointBase
     parameters:
         @class(CoapServer);
         localPort = default(5683);
+        // RFC 7641 section 4.5.2. Replace a timed-out CON with the latest pending representation.
+        bool supersedeOnTimeout = default(false);
         xml resources = default(xml("<resources/>"));
         double responseDelay @unit(s) = default(0s);
         double defaultMaxAge @unit(s) = default(60s);

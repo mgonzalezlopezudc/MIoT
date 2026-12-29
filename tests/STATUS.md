@@ -320,16 +320,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **785**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
+Files with a [per-file review](quality/reviews.csv) · **790**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 283 | 626 |
-| Regression | 582 | 828 |
-| Mixed | 87 | — |
+| Supported | 284 | 628 |
+| Regression | 585 | 835 |
+| Mixed | 88 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **952** | **1454** |
+| **Total** | **957** | **1463** |
 
 ## Open claims
 
@@ -366,7 +366,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 26 | 0 | 26 | 0 | 0 | 0 |
+| [`tests`](#tests) | 28 | 0 | 27 | 1 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -375,7 +375,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol`](#testsprotocol) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 37 | 18 | 18 | 1 | 0 | 0 |
-| [`tests/protocol/coap`](#testsprotocolcoap) | 33 | 17 | 9 | 7 | 0 | 0 |
+| [`tests/protocol/coap`](#testsprotocolcoap) | 36 | 18 | 11 | 7 | 0 | 0 |
 | [`tests/protocol/coap/ned`](#testsprotocolcoapned) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 12 | 2 | 7 | 3 | 0 | 0 |
 | [`tests/protocol/dtls`](#testsprotocoldtls) | 377 | 103 | 244 | 30 | 0 | 0 |
@@ -556,6 +556,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
 | [build-protocol-lib](build-protocol-lib) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol harness stages and patches its own copy of the INET support sources. |
 | [check-access.py](check-access.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | NbIot, LteM and Coverage each record 48 collector deliveries, with 96, 48 and 96 uplink grants respectively. |
+| [check-coap-aiocoap.py](check-coap-aiocoap.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | aiocoap assembles both interleaved proxy uploads byte for byte when the captured requests are replayed in order over one loopback socket. |
 | [check-coap-peer.py](check-coap-peer.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Six captured PUT datagrams with Block1 numbers 0,0,1,1,2,2 replayed through one loopback socket receive four Continue ACKs then Created and Changed ACKs. Separate libcoap reads return the expected 178-byte and 173-byte bodies in order. |
 | [check-credit-and-paging.py](check-credit-and-paging.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In the four enhanced examples the first four logged LLID 2 frames match the configured connection and reconfiguration byte sequences. The limited case opens two channels and refuses three. The reduction case records one reconfiguration failure on each peer. |
 | [check-device-energy.py](check-device-energy.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Over 18 s at seed 0, Fixed, Hopping, Adaptive, EmptyFixed and OverlapFixed offer 40, 40, 40, 0 and 40 readings, deliver 20, 40, 40, 0 and 20 unique readings and deliver 1, 1, 40, 0 and 1 within 250 ms, respectively. All record zero duplicates. |
@@ -567,6 +568,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-iot-profiles.py](check-iot-profiles.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In seed 0 Hopping and Adaptive both deliver 40 readings. One and 40 respectively meet the 250 ms deadline under the illustrative two-radio profile. |
 | [check-matter.py](check-matter.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Light records four ordered OnOff reports and completes seven interactions for each radio representation. |
 | [check-packet-profiles.py](check-packet-profiles.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | In run zero S1gRetry and NbHarq each record one retry, six acknowledgements, one duplicate and six sink receptions. NbHarq records seven grants. LteRadio records six grants, one PSM entry and six receptions. |
+| [check-profile-boundaries.py](check-profile-boundaries.py) | gpt-6.2-sol | Mixed | 1 | 4 | 0 | For two three-block PUTs to the same origin resource configured to start at the same time, the proxy preserves each inbound Request-Tag 01 and appends a different stable tag for each client, producing ordered tag lists 01,01 and 01,02. |
 | [check-protocol-recovery.py](check-protocol-recovery.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | In both Thread packet modes node 0 logs allocation then release of ID 3 and two role changes in DynamicRouterId. DynamicRouterIdExhausted records zero changes and neither event. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
 | [check-schc-downlinks.py](check-schc-downlinks.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | At seed zero LiveEcho delivers one verified 12-byte echo in RX1 and LiveEchoRx2 delivers one in RX2 with a configured 1 s processing delay. The network server and device MAC each advance their downlink counter once. |
@@ -821,6 +823,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [CoapTestPeer.cc](protocol/coap/CoapTestPeer.cc) | Baseline | Regression | 0 | 1 | 0 | The peer records received application bytes separately from outbound send signals. |
 | [CoapTestPeer.h](protocol/coap/CoapTestPeer.h) | Baseline | Regression | 0 | 1 | 0 | Fixtures can compare source, port, time and raw body or schedule malformed traffic. |
 | [Lwm2mPeers.test](protocol/coap/Lwm2mPeers.test) | gpt-6.2-sol | Mixed | 6 | 2 | 0 | The UDP client registers by POST to /rd with version 1.2, lifetime, binding and object links. |
+| [ObserveLateReset.test](protocol/coap/ObserveLateReset.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | For updates 100 microseconds apart the peer receives three copies of 21 with the same MID and Observe value, then 22 with a different MID and a serial increment of one. After sending a reset for the original MID it sees only the ordinary GET reply for 23 through 1.6 s. |
+| [ObserveRefreshDuringRetry.test](protocol/coap/ObserveRefreshDuringRetry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The peer renews token 7 while 21 is outstanding and receives 22 before the original timeout. After sending a reset for the earlier MID and an ACK for 22 it receives a notification for 23. |
 | [Rfc6690ObservableLinks.test](protocol/coap/Rfc6690ObservableLinks.test) | gpt-6.2-sol | Mixed | 7 | 1 | 0 | The discovery GET returns the two configured links as CoRE Link Format. |
 | [Rfc6690ResourceDiscovery.test](protocol/coap/Rfc6690ResourceDiscovery.test) | Baseline | Regression | 0 | 1 | 0 | The discovery listing and selected resource filters return the expected links and errors. |
 | [Rfc7252ConfirmableRetry.test](protocol/coap/Rfc7252ConfirmableRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested IPv4 confirmable requests, the client retains the Message ID on retries and doubles the retransmission interval under sustained loss. |
@@ -840,6 +844,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc7641ObserveNotifications.test](protocol/coap/Rfc7641ObserveNotifications.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The observed confirmable notification retry preserves the dropped notification’s message ID, token, body and ETag while advancing the Observe value in this non-wrapping example. |
 | [Rfc7641ObserveRegistration.test](protocol/coap/Rfc7641ObserveRegistration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Consumers share a server relation and fresh values are available synchronously. |
 | [Rfc7641ObserveReordering.test](protocol/coap/Rfc7641ObserveReordering.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The client acknowledges the six confirmable notifications carrying the observation token and delivers only the scripted sequence that is fresh under the Observe ordering rule. |
+| [Rfc7641ObserveSupersession.test](protocol/coap/Rfc7641ObserveSupersession.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With timeout supersession enabled, the peer receives 23 under a fresh MID at the first timeout instead of 22, then receives one retry of 23 under the replacement MID after the doubled interval. |
 | [Rfc7959Block1Upload.test](protocol/coap/Rfc7959Block1Upload.test) | gpt-6.2-sol | Mixed | 2 | 2 | 0 | The first observed reply to the 160-byte firmware upload carries 2.31 Continue and Block1 NUM zero with M set and SZX two. |
 | [Rfc7959Block2Download.test](protocol/coap/Rfc7959Block2Download.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | In the configured 64-byte Block2 GET for /large, three matched 2.05 Content responses carry 64, 64 and 32 bytes, with M set on the first two and clear on the last. The client exposes one completed 160-byte body at the checkpoint. |
 | [Rfc7959BlockErrorsAndGc.test](protocol/coap/Rfc7959BlockErrorsAndGc.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | For the configured 128-byte limit, two sequential Block1 PUTs without request Size1 exercise the permitted 4.13 rejection of an oversized transfer and the recommended response Size1 giving the maximum acceptable size. |
@@ -1449,7 +1454,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The 610-entry register retains the 606 requirement IDs from review 56 and binds direct examples to supported claims and reviewed file fingerprints. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 610 requirement IDs from review 57 remain in the register, with direct evidence linked to supported claims and file fingerprints. |
 
 ### `tests/runner`
 

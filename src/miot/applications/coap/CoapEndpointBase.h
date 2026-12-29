@@ -354,6 +354,8 @@ class INET_API CoapEndpointBase : public ApplicationBase, public UdpSocket::ICal
     virtual void onOutboundExchangeFailed(uint64_t exchangeId, const CoapPeerEndpoint& peer, uint16_t messageId, const char *reason) {}
     /** Notified when an outbound item submitted with an explicit outboundId receives a matching ACK. */
     virtual void onOutboundItemAcknowledged(uint64_t outboundId) {}
+    /** Return true after replacing a timed-out Observe representation and assigning a fresh MID. */
+    virtual bool supersedeNotification(CoapOutboundExchange& exchange) { return false; }
     /** Notified when an outbound item submitted with an explicit outboundId fails or exhausts retransmissions. */
     virtual void onOutboundItemFailed(uint64_t outboundId, const char *reason) {}
     /** Internal intercept seam allowing derived clients to chain multi-block transfers before reporting one logical completion. */

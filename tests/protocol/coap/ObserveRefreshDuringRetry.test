@@ -1,0 +1,105 @@
+%description:
+Renew a registration while its first CON is unacknowledged. Reject that
+earlier MID after a new resource change and observe the next update.
+
+%includes:
+#include "miot/applications/coap/CoapServer.h"
+#include "CoapChecks.h"
+#include "CoapTestPeer.cc"
+#include "ProtocolTest.h"
+
+%global:
+using namespace inet;
+using namespace inet::coap;
+using namespace inet::protocoltest;
+
+static void subscribe(CoapTestPeer& peer, uint16_t mid)
+{
+    RawCoapMessage msg;
+    msg.type = 0;
+    msg.code = 1;
+    msg.messageId = mid;
+    msg.token = {7};
+    msg.options = {{6, {}}, {11, asciiBytes("t")}};
+    peer.sendRawNow("hostB", 5683, encodeRawCoap(msg));
+}
+
+static uint16_t checkReading(CoapTestPeer& peer, size_t index, const char *value, uint8_t type)
+{
+    RawCoapMessage msg;
+    const auto& d = peer.getReceivedDatagrams().at(index);
+    if (d.srcPort != 5683 || d.destPort != 16000 || !decodeRawCoap(d.bytes, msg)
+            || msg.version != 1 || msg.code != 69 || msg.type != type
+            || msg.token != std::vector<uint8_t>{7} || rawPayloadString(msg) != value)
+        throw cRuntimeError("Unexpected response at %zu", index);
+    auto options = getRawOptionValues(msg, 6);
+    uint32_t serial;
+    if (options.size() != 1 || !rawDecodeUint(options[0], serial, 3))
+        throw cRuntimeError("Expected one Observe option");
+    return msg.messageId;
+}
+
+Define_ProtocolTest(observe_refresh_during_retry)
+{
+    return ProtocolTest("observe_refresh_during_retry")
+        .act(action().at(1).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            subscribe(peer, 100);
+        }))
+        .act(action().at(1.5).run<CoapServer>("hostB.app[0]", [](CoapServer& s) {
+            s.updateResourceValue("/t", asciiBytes("21"));
+        }))
+        .act(action().at(2).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            if (checkReading(peer, 0, "20", 2) != 100 || peer.getReceivedDatagrams().size() != 2)
+                throw cRuntimeError("Expected registration and first CON");
+            checkReading(peer, 1, "21", 0);
+            subscribe(peer, 101);
+        }))
+        .act(action().at(2.5).run<CoapServer>("hostB.app[0]", [](CoapServer& s) {
+            s.updateResourceValue("/t", asciiBytes("22"));
+        }))
+        .act(action().at(3).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            if (peer.getReceivedDatagrams().size() != 4 || checkReading(peer, 2, "21", 2) != 101)
+                throw cRuntimeError("Expected a renewed registration followed by a CON");
+            RawCoapMessage reset;
+            reset.type = 3;
+            reset.messageId = checkReading(peer, 1, "21", 0);
+            RawCoapMessage ack;
+            ack.type = 2;
+            ack.messageId = checkReading(peer, 3, "22", 0);
+            if (reset.messageId == ack.messageId)
+                throw cRuntimeError("Notification MID reused");
+            peer.sendRawNow("hostB", 5683, encodeRawCoap(reset));
+            peer.sendRawNow("hostB", 5683, encodeRawCoap(ack));
+        }))
+        .act(action().at(4).run<CoapServer>("hostB.app[0]", [](CoapServer& s) {
+            s.updateResourceValue("/t", asciiBytes("23"));
+        }))
+        .act(action().at(5).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+            checkReading(peer, 4, "23", 0);
+            if (peer.getReceivedDatagrams().size() != 5)
+                throw cRuntimeError("Expected only the latest update after the delayed reset");
+        }));
+}
+
+%activity:
+EV << "observe_refresh_during_retry compiled\n";
+
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.coap.CoapPairNetwork
+sim-time-limit = 6s
+seed-set = 0
+*.tester.testName = "observe_refresh_during_retry"
+*.hostA.numApps = 1
+*.hostA.app[0].typename = "CoapTestPeer"
+*.hostA.app[0].localPort = 16000
+*.hostB.numApps = 1
+*.hostB.app[0].typename = "CoapServer"
+*.hostB.app[0].localPort = 5683
+*.hostB.app[0].supersedeOnTimeout = true
+*.hostB.app[0].ackTimeout = 2s
+*.hostB.app[0].ackRandomFactor = 1
+*.hostB.app[0].resources = xml("<resources><resource path='/t' methods='GET' contentFormat='0' obs='true'>20</resource></resources>")
+
+%contains: stdout
+PROTOCOLTEST observe_refresh_during_retry: PASS
