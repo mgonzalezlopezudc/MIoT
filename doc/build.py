@@ -80,6 +80,9 @@ def stage_manual(source):
         text = (ROOT / name).read_text().replace(f"]({SITE})", "](index.rst)")
         replay = "showcases/applications/replay/index.html"
         text = replay_links(text.replace(f"]({SITE}{replay})", f"]({replay})"))
+        text = text.replace("[the offline gallery](showcases/field/index.html)",
+                            '<a href="_static/field/index.html">the offline gallery</a>')
+        text = text.replace("](showcases/field/)", f"]({REPO}/tree/main/showcases/field/)")
         text = text.replace("](showcases/applications)", "](showcases/applications/index.rst)")
         text = re.sub(rf"\]\({re.escape(SITE)}([\w/-]+)\.html\)", r"](\1.rst)", text)
         text = re.sub(r"\]\(((?:examples/|tests/|src/|doc/|LICENSE.md|COPYING)[^)]*)\)", repository_link, text)
@@ -161,6 +164,18 @@ def build_manual(work, source, api):
         return status
     # Inline lab diagrams can load shared icons directly from the HTML page.
     shutil.copytree(DOC / "src/icons", result / "_static/icons", dirs_exist_ok=True)
+    studies = result / "_static/field"
+    for asset in ("index.html", "results.js", "clips"):
+        path = source / "showcases/field" / asset
+        studies.mkdir(exist_ok=True)
+        if path.is_dir():
+            shutil.copytree(path, studies / asset, dirs_exist_ok=True)
+        else:
+            shutil.copy2(path, studies / asset)
+    for icon in (ROOT / "images/miot").glob("*_vl.png"):
+        shutil.copy2(icon, studies)
+    page = studies / "index.html"
+    page.write_text(page.read_text().replace("../../images/miot/", ""))
     field = Path("showcases/lorawan/replay")
     shutil.copytree(source / field, result / field, dirs_exist_ok=True)
     field_page = result / field / "index.html"
