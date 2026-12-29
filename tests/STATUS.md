@@ -1,5 +1,9 @@
 # MIoT test status
 
+[Review 58](reports/black-box/58/README.md) adds two direct CoAP examples,
+bringing the total to [583 of 610](reports/black-box/58/requirements.csv).
+Its [targeted checks](reports/black-box/58/checks.csv) passed in both builds.
+
 [Review 57](reports/black-box/57/README.md) follows up on the remaining
 [68 findings](reports/black-box/57/resolution.csv) from qualification 55.
 All [805 native fixtures](reports/black-box/57/native.csv) passed both

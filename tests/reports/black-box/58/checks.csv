@@ -1,0 +1,17 @@
+file,release,debug
+tests/protocol/coap/CoapLifecycle.test,PASS,PASS
+tests/protocol/coap/ObserveLateReset.test,PASS,PASS
+tests/protocol/coap/ObserveRefreshDuringRetry.test,PASS,PASS
+tests/protocol/coap/Rfc6690ObservableLinks.test,PASS,PASS
+tests/protocol/coap/Rfc7641ObserveCancellation.test,PASS,PASS
+tests/protocol/coap/Rfc7641ObserveFreshness.test,PASS,PASS
+tests/protocol/coap/Rfc7641ObserveNotifications.test,PASS,PASS
+tests/protocol/coap/Rfc7641ObserveRegistration.test,PASS,PASS
+tests/protocol/coap/Rfc7641ObserveReordering.test,PASS,PASS
+tests/protocol/coap/Rfc7641ObserveSupersession.test,PASS,PASS
+tests/protocol/coap/Rfc7959ObserveBlock2.test,PASS,PASS
+tests/protocol/coap/Rfc7959ObserveVersionChange.test,PASS,PASS
+tests/protocol/coapdtls/CoapDtlsLifecycle.test,PASS,PASS
+tests/protocol/coapdtls/Rfc7252DtlsHandshakeAndExchange.test,PASS,PASS
+tests/check-coap-aiocoap.py,PASS,PASS
+tests/check-profile-boundaries.py,PASS,PASS

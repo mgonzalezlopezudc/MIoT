@@ -1,0 +1,17 @@
+Proxy PUTs: ingress tags 01 and 01, egress tags 01,01 and 01,02
+EnhancedTimeout: identifier 1 RTX at 1.013464 s
+EnhancedPending: identifier 1 Pending at 0.073672 s, final at 1.573672 s
+EnhancedPendingExpiry: identifier 1 Pending at 0.073672 s, ERTX at 60.073672 s, late final at 61.063672 s
+RPL root 4: crash 7 s, parent loss 7.08358107794 s, installation 11.07143707794 s, first sink delivery 11.255728016678 s
+RPL root 3: crash 7 s, parent loss 7.08166107794 s, installation 11.07143707794 s, first sink delivery 11.261392066712 s
+HaLow RAW: transmitted group 65–65 with matching station access
+HaLow RAW: transmitted group 65–66 with matching station access
+HaLow RAW: transmitted group 66–66 with matching station access
+HaLow RAW: transmitted group 2113–2114 with matching station access
+WARN `--no-project` was provided, but no project was found
+0 2.31 Continue []
+1 2.31 Continue []
+2 2.31 Continue []
+3 2.31 Continue []
+4 2.04 Changed [178]
+5 2.04 Changed [178, 173]
