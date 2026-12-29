@@ -38,6 +38,7 @@ class TestQuality(unittest.TestCase):
             "tests/quality/requirements.csv",
             "showcases/applications/firmware/resources.xml",
             "showcases/applications/drone/omnetpp.ini",
+            "showcases/applications/river/omnetpp.ini",
             "examples/x/check.py",
             "examples/dtls/verify.py",
             "showcases/applications/run.py",

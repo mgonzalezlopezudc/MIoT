@@ -602,12 +602,30 @@ The count boundaries and hold time prevent an immediate reversal when the
 observations change briefly. They are local experiment parameters, not
 the Thread-specified router selection policy.
 
-The schedule and reserved router ID are experiment inputs. This bounded
-model does not allocate router IDs, implement the Thread router upgrade and
-downgrade policy, transfer children, or coordinate an occupied-ID conflict.
-Promotion is skipped if the chosen ID is already in use or the node is not
-attached; demotion is skipped while children remain registered. It does not
-exercise a sleepy child's role change.
+The schedule and reserved router ID are experiment inputs. Alternatively,
+`DynamicRouterId` enables `allocateRouterId`, which selects the lowest free ID
+among the three supported by this routing profile. The selection includes
+other Thread routers and address changes in progress in the same simulated
+link domain, as well as uniquely registered short addresses. The domain lookup
+does not detect multiple non-Thread interfaces already sharing an address.
+The ID remains reserved until the MAC confirms its removal on demotion.
+In `DynamicRouterIdExhausted`, all three IDs are occupied and the child
+skips promotion. A fixed-locator promotion also checks for conflicts with
+other Thread routers and in-progress address changes. Both approaches skip
+promotion when the child is detached, and demotion while children remain.
+
+In `DynamicRouterIdRace`, nodes 0 and 3 have both attached by 8 s. They
+request the last ID at the same simulation time. The event for node 0 runs
+first and takes ID 3. Node 3 stays a child. In `DynamicRouterIdReuse`, node
+0 releases ID 3 at 18 s and node 3 takes it at 20 s. The ordering in this
+example follows the event scheduler and does not model competing radio
+requests.
+
+The allocator uses global simulation state. The three IDs match this
+example’s Route64 profile. Leader allocation messages, partition-specific
+ownership, release delays, Thread upgrade and downgrade policy, child
+transfer and sleepy role changes remain outside the model. The original Thread specification was not available for a
+normative review of these procedures.
 
 ## Provision a waiting child
 

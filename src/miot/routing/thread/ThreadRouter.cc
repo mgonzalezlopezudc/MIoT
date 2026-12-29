@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <string>
 
 #include "inet/networklayer/ipv6/Ipv6Route.h"
@@ -68,15 +69,49 @@ void ThreadDiscovery::evaluateRole()
     scheduleAfter(par("roleCheckInterval"), roleChange);
 }
 
+bool ThreadDiscovery::routerIdInUse(uint16_t address) const
+{
+    // The domain reports a short address only when exactly one interface has it.
+    // Inspect Thread peers as well, so duplicates and in-flight SETs cannot make
+    // an occupied ID appear free. Events execute serially within a simulation.
+    std::function<bool(cModule *)> occupied = [&](cModule *module) {
+        auto other = dynamic_cast<ThreadDiscovery *>(module);
+        if (other && other != this && other->domain == domain) {
+            if (other->phase == PROMOTING || other->phase == DEMOTING) {
+                if (other->locator == address) return true;
+            }
+            else if (other->parentRole) {
+                auto id = other->locator ? other->locator : other->par("routerLocator").intValue();
+                if (id == address) return true;
+            }
+        }
+        for (cModule::SubmoduleIterator it(module); !it.end(); ++it)
+            if (occupied(*it)) return true;
+        return false;
+    };
+    return occupied(getSimulation()->getSystemModule()) ||
+            domain->contains(LowpanAddress(LowpanAddress::SHORT, address));
+}
+
 void ThreadDiscovery::changeRole()
 {
     auto data = radioInterface->getProtocolDataForUpdate<Ipv6InterfaceData>();
     if (!parentRole) {
         auto reserved = checked_int_cast<uint16_t>(par("routerLocator").intValue());
-        if (phase != ATTACHED || domain->contains(LowpanAddress(LowpanAddress::SHORT, reserved))) {
-            EV_WARN << "Promotion skipped: child is detached or reserved router locator is in use" << endl;
+        if (par("allocateRouterId").boolValue()) {
+            reserved = 0;
+            for (int id = 1; id <= 3; ++id)
+                if (!routerIdInUse(id * 1024)) {
+                    reserved = id * 1024;
+                    break;
+                }
+        }
+        if (phase != ATTACHED || !reserved || routerIdInUse(reserved)) {
+            EV_WARN << "Promotion skipped: child is detached or router ID is unavailable" << endl;
             return;
         }
+        if (par("allocateRouterId").boolValue())
+            EV_INFO << "Allocated Thread router ID=" << reserved / 1024 << endl;
         cancelEvent(update);
         cancelEvent(timer);
         data->removeAddress(rloc(locator));

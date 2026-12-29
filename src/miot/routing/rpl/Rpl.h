@@ -48,6 +48,8 @@ class INET_API Rpl : public OperationalBase, public cListener
     NetworkInterface *interface = nullptr;
     Ipv6RoutingTable *table = nullptr;
     std::map<Ipv6Address, Neighbor> neighbors;
+    struct Alternative { RplMessage dio; simtime_t seen; };
+    std::map<Ipv6Address, Alternative> alternatives;
     std::map<Ipv6Address, Path> paths;
     std::map<Ipv6Address, Leaf> leaves;
     struct MulticastBranch { uint8_t sequence; simtime_t expires; bool active; };

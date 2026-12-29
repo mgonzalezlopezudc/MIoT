@@ -219,7 +219,7 @@ def attributes(folder):
     r = trace(folder, "Reassembly")
     expect(r.att(A), [])
     for reason in ("unexpected-continuation", "truncated size=5", "overflow",
-                   "invalid-header", "discard partial=5"):
+                   "invalid-header cid=4 length=24 creditProfile=0 channels=0", "discard partial=5"):
         expect(len(r.select(A, reason)), 1)
     r = trace(folder, "Timeout", "31")
     expect(r.att(S), ["100100ffff0028"])

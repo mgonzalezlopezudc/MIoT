@@ -16,7 +16,7 @@ struct CertificateTrace {
     struct Range {
         uint64_t start, end;
     };
-    std::map<uint64_t, Range> sent;
+    std::map<uint64_t, std::vector<Range>> sent;
     std::vector<Range> acknowledged;
     uint16_t message = 0, number = 0;
     simtime_t firstSend, partialAck;
@@ -24,34 +24,49 @@ struct CertificateTrace {
 
     bool invalidSend(const MatchContext& c)
     {
-        if (!handshake(c, 11))
+        Ptr<const inet::dtls::DtlsCiphertextHeader> record;
+        bool firstInRecord = true;
+        return visitChunks(c.event.packet->peekData(), [&](const Ptr<const Chunk>& chunk) {
+            if (auto h = dynamicPtrCast<const inet::dtls::DtlsCiphertextHeader>(chunk)) {
+                record = h;
+                firstInRecord = true;
+            }
+            auto hs = dynamicPtrCast<const inet::dtls::DtlsHandshakeHeader>(chunk);
+            if (!hs || hs->getMessageType() != 11)
+                return false;
+            if (!record || record->getEpochBits() != 2 || !hs->getFragmentLength())
+                return true;
+            uint64_t offset = hs->getFragmentOffset();
+            Range range{offset, offset + hs->getFragmentLength()};
+            auto sequence = record->getSequenceNumber();
+            if (sent.empty()) {
+                if (offset != 0)
+                    return true;
+                message = hs->getMessageSequence();
+                number = sequence;
+                firstSend = c.event.time;
+            }
+            if (hs->getMessageSequence() != message || (firstInRecord && sent.count(sequence)))
+                return true;
+            firstInRecord = false;
+            sent[sequence].push_back(range);
+            for (auto known : acknowledged)
+                if (range.start < known.end && known.start < range.end)
+                    return true;
             return false;
-        auto hs = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
-        auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
-        if (!h || h->getEpochBits() != 2 || !hs->getFragmentLength())
-            return true;
-        uint64_t offset = hs->getFragmentOffset();
-        Range range{offset, offset + hs->getFragmentLength()};
-        if (sent.empty()) {
-            if (offset != 0)
-                return true;
-            message = hs->getMessageSequence();
-            number = h->getSequenceNumber();
-            firstSend = c.event.time;
-        }
-        if (hs->getMessageSequence() != message || !sent.emplace(h->getSequenceNumber(), range).second)
-            return true;
-        for (auto known : acknowledged)
-            if (range.start < known.end && known.start < range.end)
-                return true;
-        return false;
+        });
     }
 
     bool invalidAck(const MatchContext& c)
     {
-        auto ack = findChunk<inet::dtls::DtlsAck>(c.event.packet);
-        if (!ack)
-            return false;
+        return visitChunks(c.event.packet->peekData(), [&](const Ptr<const Chunk>& chunk) {
+            auto ack = dynamicPtrCast<const inet::dtls::DtlsAck>(chunk);
+            return ack && invalidAckRecord(ack, c.event.time);
+        });
+    }
+
+    bool invalidAckRecord(const Ptr<const inet::dtls::DtlsAck>& ack, simtime_t time)
+    {
         if (ack->getEpochsArraySize() != ack->getSequenceNumbersArraySize())
             return true;
         for (size_t i = 0; i < ack->getEpochsArraySize(); ++i) {
@@ -63,11 +78,11 @@ struct CertificateTrace {
             if (it->first == number)
                 return true;
             if (acknowledged.empty()) {
-                if (!dropped || !it->second.start)
+                if (!dropped || !it->second.front().start)
                     return true;
-                partialAck = c.event.time;
+                partialAck = time;
             }
-            acknowledged.push_back(it->second);
+            acknowledged.insert(acknowledged.end(), it->second.begin(), it->second.end());
         }
         return false;
     }
@@ -103,7 +118,7 @@ return ProtocolTest("rfc9147_selective_ack")
             auto hs = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
             return trace->dropped && !trace->acknowledged.empty() && h && h->getEpochBits() == 2 &&
                     h->getSequenceNumber() != trace->number && hs->getMessageSequence() == trace->message &&
-                    hs->getFragmentLength() == trace->sent.at(trace->number).end &&
+                    hs->getFragmentLength() == trace->sent.at(trace->number).front().end &&
                     c.event.time < trace->firstSend + SimTime(1) && c.event.time <= trace->partialAck + SimTime(100, SIMTIME_MS);
         }).within(0.5))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2));

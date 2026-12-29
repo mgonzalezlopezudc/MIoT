@@ -104,6 +104,7 @@ class NativeReceiveClient : public cSimpleModule, public cListener, public IIeee
     simsignal_t dataSignal, monitorSignal, securitySignal, confirmSignal;
     using Radio = physicallayer::IRadio;
     std::vector<uint8_t> received;
+    bool ackChecked = false;
     bool policyChecked = false;
     bool securityDisabled = false;
     int writes = 0;
@@ -128,6 +129,8 @@ class NativeReceiveClient : public cSimpleModule, public cListener, public IIeee
                     (scenario == 26 && (!mac->par("enableManagement").boolValue() || !mac->par("isPanCoordinator").boolValue())))
                 throw cRuntimeError("Wrong receiver management or coordinator configuration for case %d",scenario);
             mac->subscribe("packetReceivedFromLower", this);
+            if (scenario == 26)
+                mac->subscribe("packetSentToLower", this);
         }
         scheduleAt(SimTime(par("sender").boolValue() ? 1000 : 500, SIMTIME_US), new cMessage("stimulus"));
     }
@@ -186,9 +189,18 @@ class NativeReceiveClient : public cSimpleModule, public cListener, public IIeee
     }
     // Observe the actual input at the MAC, including cases with no response.
     // Check the reflected CRC independently of the mutator.
-    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override {
         Enter_Method_Silent();
         auto packet = check_and_cast<Packet *>(object);
+        if (signal == registerSignal("packetSentToLower")) {
+            auto bytes = packet->peekDataAsBytes();
+            const auto& ack = bytes->getBytes();
+            // The pending bit depends on the coordinator's indirect queue.
+            if (ackChecked || ack.size() != 5 || (ack[0] & 0xef) != 0x02 || ack[1] != 0 || ack[2] != 7)
+                throw cRuntimeError("Expected one immediate ACK with DSN 7");
+            ackChecked = true;
+            return;
+        }
         ASSERT(!packet->hasBitError() && received.empty());
         auto bytes = packet->peekDataAsBytes();
         received = bytes->getBytes();
@@ -224,6 +236,7 @@ class NativeReceiveClient : public cSimpleModule, public cListener, public IIeee
         auto expected = test802154::receiveSecurityCase(scenario);
         if (par("sender").boolValue()) ASSERT(confirmCount == 1 && !dataCount && !monitorCount && !securityCount);
         else {
+            ASSERT(ackChecked == (scenario == 26));
             ASSERT(!received.empty() && securityDisabled);
             ASSERT(dataCount == int(expected.data) && monitorCount == int(expected.monitor) && securityCount == int(expected.security != 0));
         }

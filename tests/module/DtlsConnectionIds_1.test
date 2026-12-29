@@ -25,10 +25,10 @@ class CidAllocatorFixture : public Dtls
         removeConnectionIds(11);
         DTLS_TEST_CHECK(cidIndex.count(first) == 0 && cidIndex.at(second) == 12);
         auto third = allocateConnectionId(13);
-        DTLS_TEST_CHECK(third != first && third != second);
+        DTLS_TEST_CHECK(third.size() == 8 && third != first && third != second);
         cidIndex.clear();
         auto afterClear = allocateConnectionId(14);
-        DTLS_TEST_CHECK(afterClear != first && afterClear != second && afterClear != third);
+        DTLS_TEST_CHECK(afterClear.size() == 8 && afterClear != first && afterClear != second && afterClear != third);
         nextConnectionId = std::numeric_limits<uint64_t>::max();
         DTLS_TEST_CHECK(allocateConnectionId(15).size() == 8 && nextConnectionId == 0);
         DTLS_TEST_CHECK(allocateConnectionId(16).empty());

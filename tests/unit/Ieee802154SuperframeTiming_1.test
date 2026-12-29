@@ -19,6 +19,7 @@ for (unsigned int bo = 0; bo <= 14; ++bo) {
     }
     auto beaconOnly = Ieee802154SuperframeTiming::geometry(bo, 15);
     ASSERT(beaconOnly && beaconOnly->beaconInterval && !beaconOnly->activeDuration && !beaconOnly->slotDuration);
+    ASSERT(*beaconOnly->beaconInterval == 960u * (1u << bo));
     if (bo < 14)
         ASSERT(!Ieee802154SuperframeTiming::geometry(bo, bo + 1));
 }

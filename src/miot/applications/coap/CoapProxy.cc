@@ -33,7 +33,7 @@ void CoapProxy::parseAndValidateParameters()
     forwardMode = par("forwardMode");
     cacheEnabled = par("cacheEnabled");
     maxCacheEntries = par("maxCacheEntries");
-    if (isDtlsMode() || upstreamPort < 1 || upstreamPort > 65535 || maxCacheEntries < 0 || (!forwardMode && upstreamAddress.empty()))
+    if (isDtlsMode() || upstreamPort < 1 || upstreamPort > 65535 || maxCacheEntries < 0 || par("maxUploadClients").intValue() < 1 || (!forwardMode && upstreamAddress.empty()))
         throw cRuntimeError("Invalid CoapProxy configuration; UDP and a valid upstream are required");
 }
 
@@ -91,7 +91,7 @@ void CoapProxy::handleInboundRequest(const CoapPeerEndpoint& peer, bool multicas
 
     std::string proxyUri;
     std::vector<CoapOption> options;
-    bool hasUriOption = false;
+    bool hasUriOption = false, block1 = false;
     for (size_t i = 0; i < header->getOptionsArraySize(); ++i) {
         const auto& opt = header->getOptions(i);
         if (opt.getNumber() == COAP_OPT_PROXY_URI) {
@@ -119,6 +119,7 @@ void CoapProxy::handleInboundRequest(const CoapPeerEndpoint& peer, bool multicas
         else if (opt.getNumber() == COAP_OPT_BLOCK1 || opt.getNumber() == COAP_OPT_BLOCK2 ||
                 opt.getNumber() == COAP_OPT_SIZE1 || opt.getNumber() == COAP_OPT_SIZE2 ||
                 opt.getNumber() == COAP_OPT_REQUEST_TAG) {
+            block1 |= opt.getNumber() == COAP_OPT_BLOCK1;
             downstream.block = true;
             options.push_back(opt);
         }
@@ -174,6 +175,26 @@ void CoapProxy::handleInboundRequest(const CoapPeerEndpoint& peer, bool multicas
     if (!L3AddressResolver().tryResolve(host.c_str(), address) || address.isUnspecified() || address.isMulticast()) {
         reject(COAP_CODE_BAD_GATEWAY);
         return;
+    }
+    // RFC 9175 section 3.5.3. The origin only sees our UDP socket, so two
+    // clients can otherwise overwrite one another's Block1 assembly. Preserve
+    // all existing Request-Tags and append a separate endpoint discriminator.
+    if (block1) {
+        auto client = uploadClients.find(peer);
+        if (client == uploadClients.end()) {
+            if (uploadClients.size() >= size_t(par("maxUploadClients").intValue()) || nextUploadClient == UINT32_MAX) {
+                reject(COAP_CODE_SERVICE_UNAVAILABLE);
+                return;
+            }
+            client = uploadClients.emplace(peer, ++nextUploadClient).first;
+        }
+        CoapOption suffix;
+        suffix.setNumber(COAP_OPT_REQUEST_TAG);
+        auto bytes = encodeCoapUintValue(client->second);
+        suffix.setValueArraySize(bytes.size());
+        for (size_t i = 0; i < bytes.size(); ++i)
+            suffix.setValue(i, bytes[i]);
+        options.push_back(suffix);
     }
     downstream.key = host + "@" + address.str() + ":" + std::to_string(port);
     for (const auto& opt : options) {
@@ -351,6 +372,6 @@ void CoapProxy::onRequestFailed(uint64_t id, const char *, uint8_t)
 }
 
 void CoapProxy::onRequestAborted(uint64_t id) { requests.erase(id); }
-void CoapProxy::onEndpointStop() { requests.clear(); cache.clear(); observations.clear(); }
-void CoapProxy::onEndpointCrash() { requests.clear(); cache.clear(); observations.clear(); }
+void CoapProxy::onEndpointStop() { requests.clear(); cache.clear(); observations.clear(); uploadClients.clear(); }
+void CoapProxy::onEndpointCrash() { requests.clear(); cache.clear(); observations.clear(); uploadClients.clear(); }
 }}

@@ -28,7 +28,8 @@ Follow the [Linux build instructions](../README.md#build-on-linux). Source
 | `make check MODE=release` | Validate reviews, build MIoT and check the receiver scalars in 20 example simulations. |
 | `make check MODE=debug` | Run those same checks with debug libraries. |
 | `make check-iot-smoke MODE=release` | Build MIoT and check device shutdown and recharge, fragmented SCHC uplinks, Thread recovery and sleepy children. |
-| `make check-iot MODE=debug` | Run the smoke checks plus the initial and extended profiles, device energy, SCHC downlinks and Thread routing. Both targets accept either mode. |
+| `make check-iot MODE=debug` | Run the smoke checks plus the initial and extended profiles, device energy, SCHC downlinks, Thread routing and 58 packet, field, credit, paging, grant and recovery runs. Both targets accept either mode. |
+| `python3 tests/check-coap-peer.py --mode release` | Replay captured PUTs against a loopback libcoap server. This optional [peer check](../examples/coap/) requires TShark and the libcoap tools. |
 | `make check-integration` | Validate reviews, build debug MIoT and run the [selected fixtures](integration-tests.txt). |
 | `tests/run-test tests/protocol/mqtt/MqttConnect.test` | Run one fixture using the existing debug build. Supply more paths to run them in order. |
 | `python3 examples/dtls/verify.py --mode release --output "$(mktemp -d)/dtls"` | Check the 16 DTLS scenarios and keep their logs and measurements. |

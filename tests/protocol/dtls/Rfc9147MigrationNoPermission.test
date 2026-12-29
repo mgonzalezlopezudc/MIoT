@@ -1,6 +1,7 @@
 %description:
 Missing permission to probe the changed peer rejects migration without replay poisoning.
 %includes:
+#include "inet/transportlayer/common/L4PortTag_m.h"
 #include "DtlsHeartbeatTestUtils.h"
 %global:
 using namespace inet;
@@ -9,18 +10,38 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static bool active = false;
-static uint16_t rejectedNumber = 0;
+static uint64_t rejectedNumber = 0;
+static int rejectedEpoch = -1;
+static bool edited = false;
 return establish("rfc9147_migration_no_permission")
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.provideCids(1, false); }))
     .once(on("host1.app[0].dtls").signal("connectionIdsReceived").filterValue(1).within(1))
-    .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetApplication(p) && findChunk<BytesChunk>(p)->getByte(0) == 2; }).mutate([](Packet *p) { mutateHeader<inet::dtls::DtlsCiphertextHeader>(p, [](auto& h) { h.setSequenceNumber(rejectedNumber); }); }))
-    .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *) { return active; }).mutate([](Packet *p) {
-        rejectedNumber = findChunk<inet::dtls::DtlsCiphertextHeader>(p)->getSequenceNumber();
+    .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetApplication(p) && findChunk<BytesChunk>(p)->getByte(0) == 2; }).mutate([](Packet *p) { edited = mutateHeader<inet::dtls::DtlsCiphertextHeader>(p, [](auto& h) { h.setSequenceNumber(rejectedNumber); }); }))
+    .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return active && packetApplication(p) && findChunk<BytesChunk>(p)->getByte(0) == 1; }).mutate([](Packet *p) {
+        auto header = findChunk<inet::dtls::DtlsCiphertextHeader>(p);
+        rejectedNumber = header->getSequenceNumber();
+        rejectedEpoch = header->getEpochBits();
         mutateHeader<UdpHeader>(p, [](auto& h) { h.setSrcPort(5534); });
     }))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { active = true; app.rebindPort(4438); app.sendMarker(1); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent(applicationRecord)
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            auto bytes = findChunk<BytesChunk>(c.event.packet);
+            auto ports = c.event.packet->findTag<L4PortInd>();
+            return ports && ports->getSrcPort() == 5534 && h && h->getEpochBits() == rejectedEpoch &&
+                    h->getSequenceNumber() == rejectedNumber && bytes && bytes->getByte(0) == 1;
+        }).within(1))
     .once(on("host2.app[0].dtls").signal("recordDropped").filterValue(5).within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.migrationResults == std::vector<bool>{false}, "local socket movement refuses missing permission despite an available spare"); active = false; app.sendMarker(2); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent(applicationRecord)
+        .assertEvent([](const MatchContext& c) {
+            auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            auto bytes = findChunk<BytesChunk>(c.event.packet);
+            auto ports = c.event.packet->findTag<L4PortInd>();
+            return ports && ports->getSrcPort() == 4434 && edited && h && h->getEpochBits() == rejectedEpoch && h->getSequenceNumber() == rejectedNumber &&
+                    bytes && bytes->getByte(0) == 2;
+        }).within(1))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{2} && app.confirmedPaths.empty() && app.errorCount == 0, "rejected path neither delivers nor poisons its reused record number"); }));
 }

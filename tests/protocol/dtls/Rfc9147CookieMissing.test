@@ -15,6 +15,24 @@ Define_ProtocolTestProgram()
 return ProtocolTest("rfc9147_cookie_missing")
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1) && findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence() == 1; }).within(2))
     .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").nth(1).mutate([](Packet *p) { editClientHello(p, [](auto& h) { editHelloExtension(h, 44, {}, true); }); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower")
+        .assertEvent([](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            auto header = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            if (!hello || !header || header->getMessageType() != 1 || header->getMessageSequence() != 1)
+                return false;
+            size_t size = hello->getExtensionsArraySize();
+            for (size_t i = 0; i < size; ) {
+                if (size - i < 4)
+                    return false;
+                int type = (hello->getExtensions(i) << 8) | hello->getExtensions(i + 1);
+                size_t length = (hello->getExtensions(i + 2) << 8) | hello->getExtensions(i + 3);
+                if (type == 44 || length > size - i - 4)
+                    return false;
+                i += 4 + length;
+            }
+            return true;
+        }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         return handshake(c, 2);
     }).within(1))

@@ -10,13 +10,28 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-return ProtocolTest("rfc9147_client_authentication")
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 13); }).within(2))
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); }).within(2))
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 15); }).within(1))
-    .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.errorCount == 0, "initial certificate client authentication completes once"); }));
+    auto certificateSeen = std::make_shared<bool>(false);
+    auto containsHandshake = [](int type) {
+        return [type](const MatchContext& c) {
+            return visitChunks(c.event.packet->peekData(), [type](const Ptr<const Chunk>& chunk) {
+                auto h = dynamicPtrCast<const inet::dtls::DtlsHandshakeHeader>(chunk);
+                return h && h->getMessageType() == type;
+            });
+        };
+    };
+    return ProtocolTest("rfc9147_client_authentication")
+        .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(containsHandshake(1)).within(1))
+        .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(containsHandshake(13)).within(2))
+        .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([certificateSeen](const MatchContext& c) {
+            return visitChunks(c.event.packet->peekData(), [certificateSeen](const Ptr<const Chunk>& chunk) {
+                auto h = dynamicPtrCast<const inet::dtls::DtlsHandshakeHeader>(chunk);
+                if (h && h->getMessageType() == 11)
+                    *certificateSeen = true;
+                return *certificateSeen && h && h->getMessageType() == 15;
+            });
+        }).within(3))
+        .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
+        .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.errorCount == 0, "initial certificate client authentication completes once"); }));
 }
 %activity:
 EV << "rfc9147_client_authentication compiled\n";

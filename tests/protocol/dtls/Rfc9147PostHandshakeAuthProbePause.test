@@ -1,5 +1,5 @@
 %description:
-An outstanding server heartbeat pauses across a long client authentication response, resumes with its token, and does not expire during the pause.
+The server emits no observed HeartbeatRequest during authentication and reports probe success afterward.
 %includes:
 #include "DtlsHeartbeatTestUtils.h"
 %global:
@@ -16,10 +16,11 @@ return establish("pha_probepause")
     .act(action().after(0.1).run<ProbeDtls>("host2.app[0].dtls", [](ProbeDtls& dtls) { dtls.probePeer(); }))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return heartbeat(c, 2); }).within(0.1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { requested = true; app.requestAuthentication(); }))
-    .once(on("host2.app[0].driver").signal("authenticationResult").filterValue(1).within(6))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(probesDuring == 0 && app.errorCount == 0, "no heartbeat output or deadline while authentication is active"); requested = false; }))
+    .once(on("host2.app[0].driver").signal("authenticationResult").filterValue(1)
+        .assertEvent([](const MatchContext&) { requested = false; return true; }).within(6))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(probesDuring == 0 && app.errorCount == 0, "no server heartbeat request or driver error at authentication success"); }))
     .once(on("host2.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_SUCCEEDED).within(0.2))
-    .act(action().after(1.2).run<ProbeDtls>("host2.app[0].dtls", [](ProbeDtls& dtls) { require(dtls.probeAdmissions == std::vector<bool>{true}, "original probe resumes successfully after a longer-than-deadline authentication"); }));
+    .act(action().after(1.2).run<ProbeDtls>("host2.app[0].dtls", [](ProbeDtls& dtls) { require(dtls.probeAdmissions == std::vector<bool>{true}, "one successful probe admission"); }));
 }
 %activity:
 EV << "PHA check compiled\n";

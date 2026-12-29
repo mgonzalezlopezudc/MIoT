@@ -118,6 +118,9 @@ class BleMeshFlood : public cSimpleModule {
     bool provisioned = true;
     int radioBusy = 0;
     std::deque<FloodNetworkPdu> friendQueue;
+    bool friendAwaitingAck = false, friendResponseBit = false;
+    bool lowPowerBit = false, pollListening = false, omittedFriendResponse = false;
+    int pollsSent = 0, friendAcknowledged = 0, friendResponses = 0, friendRetransmissions = 0;
     int delivered = 0, relayed = 0, duplicates = 0, transmissions = 0, invalid = 0;
     void advertise(const FloodNetworkPdu& pdu, simtime_t delay, int copies = 0) {
         Bytes ad = makeAd(pdu);
@@ -195,7 +198,9 @@ class BleMeshFlood : public cSimpleModule {
         }
         if (par("friendAddress").intValue()) {
             if (!radio || par("friendAddress").intValue() < 1 || par("friendAddress").intValue() > 0x7fff ||
-                    par("pollTime").doubleValue() <= 0 || par("pollWindow").doubleValue() <= 0)
+                    par("pollTime").doubleValue() <= 0 || par("pollWindow").doubleValue() <= 0 ||
+                    par("pollCount").intValue() < 1 || (par("pollCount").intValue() > 1 &&
+                    par("pollInterval").doubleValue() <= par("pollWindow").doubleValue()))
                 throw cRuntimeError("Low-power example requires a radio, Friend address and positive poll timing");
             scheduleAt(par("pollTime"), new cMessage("mesh friend poll"));
         }
@@ -233,6 +238,7 @@ class BleMeshFlood : public cSimpleModule {
         }
         if (msg->isSelfMessage() && !strcmp(msg->getName(), "mesh friend sleep")) {
             delete msg;
+            pollListening = false;
             if (!radioEnd->isScheduled()) radio->setRadioMode(physicallayer::IRadio::RADIO_MODE_OFF);
             return;
         }
@@ -240,14 +246,19 @@ class BleMeshFlood : public cSimpleModule {
             delete msg;
             FloodNetworkPdu poll;
             poll.source = par("address"); poll.destination = par("friendAddress");
-            poll.sequence = 0; poll.ttl = 0; poll.transport = {0xf0, 0x4d, 0x50};
+            poll.sequence = 0; poll.ttl = 0; poll.transport = {0xf0, 0x4d, 0x50, uint8_t(lowPowerBit)};
+            pollListening = true;
+            ++pollsSent;
             EV_INFO << "Mesh modeled-poll src=" << poll.source << " friend=" << poll.destination << endl;
             advertise(poll, SIMTIME_ZERO, 1);
             scheduleAfter(par("pollWindow"), new cMessage("mesh friend sleep"));
+            if (pollsSent < par("pollCount").intValue())
+                scheduleAfter(par("pollInterval"), new cMessage("mesh friend poll"));
             return;
         }
         if (msg == radioEnd) {
-            radio->setRadioMode(physicallayer::IRadio::RADIO_MODE_RECEIVER);
+            bool asleep = par("friendAddress").intValue() && !pollListening;
+            radio->setRadioMode(asleep ? physicallayer::IRadio::RADIO_MODE_OFF : physicallayer::IRadio::RADIO_MODE_RECEIVER);
             return;
         }
         if (msg->isSelfMessage() && dynamic_cast<FloodMessage *>(msg)) {
@@ -308,12 +319,15 @@ class BleMeshFlood : public cSimpleModule {
             return;
         }
         Bytes ad;
+        uint64_t advertiser = 0;
         if (radio && msg->arrivedOn("radioIn")) {
             auto packet = check_and_cast<Packet *>(msg);
             auto bytes = packet->peekDataAsBytes()->getBytes();
             if (!validate(bytes, ADV_ACCESS, ADV_INIT, packet->hasBitError()) &&
-                    (bytes[5] & 15) == 2 && bytes[6] >= 6 && bytes[6] <= 37)
+                    (bytes[5] & 15) == 2 && bytes[6] >= 6 && bytes[6] <= 37) {
+                advertiser = read(bytes, 7, 6);
                 ad.assign(bytes.begin() + 13, bytes.end() - 3);
+            }
             delete packet;
         }
         else {
@@ -340,12 +354,28 @@ class BleMeshFlood : public cSimpleModule {
             return;
         }
         if (!provisioned) return;
-        if (par("friendFor").intValue() == pdu.source && pdu.destination == par("address").intValue() &&
-                pdu.transport == Bytes{0xf0, 0x4d, 0x50}) {
-            EV_INFO << "Mesh modeled-friend-poll queued=" << friendQueue.size() << endl;
+        if (par("friendFor").intValue() == pdu.source && advertiser == uint64_t(pdu.source) && pdu.destination == par("address").intValue() &&
+                !pdu.control && pdu.transport.size() == 4 && pdu.transport[0] == 0xf0 &&
+                pdu.transport[1] == 0x4d && pdu.transport[2] == 0x50 && pdu.transport[3] <= 1) {
+            bool bit = pdu.transport[3];
+            if (friendAwaitingAck && bit != friendResponseBit) {
+                friendQueue.pop_front();
+                friendAwaitingAck = false;
+                ++friendAcknowledged;
+            }
+            EV_INFO << "Mesh modeled-friend-poll bit=" << bit << " queued=" << friendQueue.size() << endl;
             if (!friendQueue.empty()) {
-                auto queued = friendQueue.front(); friendQueue.pop_front();
-                advertise(queued, SimTime(1, SIMTIME_MS), 1);
+                if (friendAwaitingAck) ++friendRetransmissions;
+                friendAwaitingAck = true;
+                friendResponseBit = bit;
+                if (par("omitFirstFriendResponse").boolValue() && !omittedFriendResponse) {
+                    omittedFriendResponse = true;
+                    EV_INFO << "Mesh modeled-friend-response omitted" << endl;
+                }
+                else {
+                    ++friendResponses;
+                    advertise(friendQueue.front(), SimTime(1, SIMTIME_MS), 1);
+                }
             }
             return;
         }
@@ -354,6 +384,15 @@ class BleMeshFlood : public cSimpleModule {
             ++duplicates;
             EV_INFO << "Mesh duplicate src=" << pdu.source << endl;
             return;
+        }
+        // The modeled advertiser address identifies the immediate sender.
+        // The network source still identifies the origin of the queued data.
+        if (par("friendAddress").intValue()) {
+            if (!pollListening || advertiser != uint64_t(par("friendAddress").intValue()) ||
+                    pdu.destination != par("address").intValue())
+                return;
+            lowPowerBit = !lowPowerBit;
+            pollListening = false;
         }
         lastSequence[pdu.source] = pdu.sequence;
         if (par("friendFor").intValue() && pdu.destination == par("friendFor").intValue()) {
@@ -428,6 +467,11 @@ class BleMeshFlood : public cSimpleModule {
         cancelAndDelete(radioEnd);
     }
     void finish() override {
+        recordScalar("friendPolls", pollsSent);
+        recordScalar("friendResponses", friendResponses);
+        recordScalar("friendRetransmissions", friendRetransmissions);
+        recordScalar("friendAcknowledged", friendAcknowledged);
+        recordScalar("friendQueued", friendQueue.size());
         recordScalar("segmentRetries", segmentRetransmissions);
         recordScalar("segmentConfirmations", confirmed);
         recordScalar("incompleteExpired", expired);

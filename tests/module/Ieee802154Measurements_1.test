@@ -27,7 +27,7 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
     using Status = Ieee802154PhyServiceStatus;
     ModuleRefByPar<IIeee802154PhyServiceProvider> transmitter, receiver;
     uint64_t nextId = 0;
-    std::set<uint64_t> completed;
+    std::set<uint64_t> completed, completedSets;
     std::set<int> lqiValues;
     struct Sample { int txDbm; int lqi; int ed; };
     const std::vector<Sample> samples = {
@@ -53,7 +53,7 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
     void set(IIeee802154PhyServiceProvider *provider, const char *name, const Ieee802154PhyPibValue& value) {
         auto request = id();
         ASSERT(provider->submitSet(request,{name,value}) == Admission::ACCEPTED);
-        ASSERT(completed.count(request));
+        ASSERT(completedSets.count(request));
     }
     void sendPsdu() {
         auto packet = new Packet("measurement PSDU");
@@ -96,6 +96,7 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
     }
     virtual void handleSetConfirm(uint64_t request, const Ieee802154PhySetConfirm& confirm) override {
         Enter_Method("handleSetConfirm"); record(request,confirm.result);
+        completedSets.insert(request);
     }
     virtual void handleCcaConfirm(uint64_t request, const Ieee802154PhyCcaConfirm& confirm) override {
         Enter_Method("handleCcaConfirm"); record(request,confirm.result);

@@ -88,14 +88,24 @@ the node discards its old routes and solicits a new DODAG. `RootFailover`
 illustrates this policy: node 1 starts near root 0, the link to root 0 fails
 at 7 s, and node 2 advertises root 3's DODAG. After neighbor expiry,
 node 1 can join root 3 and its UDP readings can reach that root. Recovery
-is driven by neighbor expiry, not a comparison of simultaneously available
-roots; a configured `dodagId` remains pinned through an outage. DODAG
-selection is implementation and objective-function dependent under
-[RFC 6550 §8.4](https://www.rfc-editor.org/rfc/rfc6550.html#section-8.4);
-this first-acceptable policy and the expiry trigger are local choices. This
-scenario models loss of a link to a root. `RootCrash` instead crashes node 0
-at 7 s and leaves the radio links intact, exercising recovery from a root
-lifecycle event. Neither scenario establishes recovery in topologies with
+is driven by neighbor expiry; a configured `dodagId` remains pinned through an
+outage.
+
+DODAG selection is implementation and objective-function dependent under
+[RFC 6550 §8.4](https://www.rfc-editor.org/rfc/rfc6550.html#section-8.4).
+While attached, the node retains compatible advertisements from other DODAGs
+for up to the parent lifetime. On expiry it chooses the lowest advertised
+rank, breaking ties by DODAG and neighbor address. Advertisements with infinite
+rank or incompatible configuration are excluded. The bounded candidate table
+holds at most `maxNeighbors` senders. This policy and the expiry trigger are
+local choices. Advertised rank alone cannot establish cross-DODAG link quality.
+MRHOF still requires an acknowledged probe before selecting a parent.
+`RankedRootFailover` adds a third root. Node 1 hears root 3 through node 2
+and root 4 directly, then root 0 crashes at 7 s. Inspect node 1's alternative
+advertisements and selection in the event log to compare their ranks and check
+that it chooses root 4. `RootFailover` models loss of a link to a root;
+`RootCrash` instead crashes node 0 at 7 s and leaves the radio links intact,
+exercising recovery from a root lifecycle event. Neither scenario establishes recovery in topologies with
 stale descendant routes.
 
 `ConcurrentInstances` uses the same topology with two instances on each
@@ -371,3 +381,34 @@ the RPL target option. In `LeafNoProxy` the router repeats the address
 validation exchange itself. All four requests still complete. These
 22-second runs cover one host at one attachment point. They do not
 exercise a change of registrar.
+
+## How long does the replacement root wait for data?
+
+Run `python3 examples/rpl/recovery_study.py` from the MIoT root after
+sourcing `setenv` and building release mode. The script runs
+`RankedRootFailover` twice per seed for seeds 0 through 11. The only
+parameter changed within a pair is node 1’s parent lifetime, either 2 s
+or the default 4 s. The [saved measurements](recovery-pairs.csv) identify
+all 24 runs. Each run has a fresh result directory.
+
+Node 1 sends 32 bytes every 250 ms from 3 s through 19.75 s. All 68
+transmission times and sizes must match this schedule in both runs.
+Traffic is already addressed to node 4 before the crash at 7 s, although
+node 1 initially belongs to node 0’s routing graph. Consequently, the first
+arrival at node 4 measures the time to reach that destination after the
+crash. It does not measure a gap between successful deliveries to the same
+destination. No packets arrived at node 4 before 7 s in these runs.
+
+| Parent lifetime | First finite rank after loss, simulation time | First receipt after 7 s, mean elapsed time | Receipts from 7 s to 20 s |
+| --- | ---: | ---: | ---: |
+| 2 s | 9.024–9.136 s | 2.2548 s | 43 in every run |
+| 4 s | 11.024–11.136 s | 4.2550 s | 35 in every run |
+
+The rank vector first reaches 65535 (infinite rank) between 7.035 and
+7.149 s. The next finite rank occurs two seconds earlier with the shorter
+lifetime in every pair. The first receipt advances by 2.0003 s on average
+with a paired 95% Student t interval of 1.9996–2.0009 s. The difference
+of eight receipts in each pair corresponds to eight 250 ms send intervals.
+The interval describes seed variation under a fixed crash schedule and
+geometry. It does not capture uncertainty about traffic, interference or
+the risk of prematurely expiring a reachable parent on a lossy link.

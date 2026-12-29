@@ -342,9 +342,21 @@ packets. Losing a continuation would otherwise leave a partially
 assembled frame when the next channel starts. The
 [signaling formats](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-54/out/en/host/logical-link-control-and-adaptation-protocol-specification.html)
 are in Core 5.4 Vol 3 Part A §§4.25–4.28. This scripted service allows
-one setup and one reconfiguration at a time. It omits security negotiation,
-pending-result timeout handling and simultaneous procedures from both peers.
-The receive limit is bounded at 1280 octets in this implementation.
+one setup and one reconfiguration at a time. It omits security negotiation
+and simultaneous procedures from both peers. The receive limit is 1280 octets.
+
+In `EnhancedTimeout`, the advertiser ignores enhanced signaling. The scanner
+waits one second for a response before closing its requested channels without
+a signaling retry. Its enhanced timeout counter increases independently of
+ATT transactions. A Pending result on setup switches the scanner to a
+60-second extended wait. Repeated Pending responses cannot restart that wait.
+These durations use the lower bounds from Core 5.4 Vol 3 Part A §6.2.
+In `EnhancedPending`, the advertiser sends Pending and waits 1.5 s to
+decide. The extended wait lets all five channels open and deliver their
+SDUs. In `EnhancedPendingExpiry`, the advertiser waits 61 s. The scanner
+expires its request after 60 s and ignores the late final response. The
+advertiser can still allocate local channels because the profile omits
+a peer teardown exchange.
 
 `MeshRadio` carries the same modeled Mesh advertisements over the INET scalar
 radio medium. The source and receiver use channel 37 and the receiver logs
@@ -406,11 +418,25 @@ in a deployed network.
 `MeshFriendPoll` illustrates a prearranged Friend and Low Power node over the
 radio medium. Node 2 stores a unicast packet for node 3 in a bounded queue;
 node 3 normally keeps its receiver off, transmits one modeled poll at 35 ms,
-and listens for a response during a 5 ms window. The poll and queue management
-are deliberately simplified local protocol messages. They do not implement
-Bluetooth Mesh Friendship establishment, Friend credentials, sequence and
-subscription management, retransmission, timeout, or the specified Friend
-control-message formats, so this profile is not an interoperable Friendship.
+and listens for a response during a 5 ms window. With just one poll,
+the Friend retains the delivered entry because it has yet to receive an
+acknowledgment.
+
+`MeshFriendRepeatedPoll` extends this example to three polls. The Low Power
+node changes a one-bit sequence value when it receives a unicast from the
+configured Friend within the receive window. The advertising address
+identifies the immediate sender while the network source identifies the
+originator. The Friend keeps the queue head until a poll carries the changed
+bit. A repeated bit requests the same entry again.
+
+In `MeshFriendResponseLoss`, the Friend omits its first response before
+radio submission. The second poll requests a retransmission and the third
+acknowledges it. Compare `friendRetransmissions`, `friendAcknowledged`
+and `friendQueued` at the Friend with `delivered` at the Low Power node.
+
+The private poll format omits Friend credentials, establishment, subscription
+lists, receive-delay negotiation, empty Friend Updates and poll timeout.
+The injected omission illustrates recovery without estimating a loss rate.
 
 `MeshProvision` illustrates an admission gate: node 2 ignores ordinary Mesh
 traffic until it receives node 1's modeled invite, then sends a modeled

@@ -28,9 +28,11 @@ return ProtocolTest("rfc9147_rtt_timeout")
         if (r && r->getEpochBits() == 2 && h) {
             // EncryptedExtensions is a complete, single-fragment logical message.
             // A partial Certificate ACK is not independently RTT-eligible.
-            if (h->getMessageType() == 8 && h->getFragmentOffset() == 0 && h->getFragmentLength() == h->getMessageLength()) {
-                if (handed.empty()) handed.emplace(r->getSequenceNumber(), c.event.time);
-                else eligibleMessageRetransmitted = true;
+            if (h->getMessageType() == 8) {
+                if (!handed.empty())
+                    eligibleMessageRetransmitted = true;
+                else if (h->getFragmentOffset() == 0 && h->getFragmentLength() == h->getMessageLength())
+                    handed.emplace(r->getSequenceNumber(), c.event.time);
             }
             // A retry is signalled after packetSentToLower. Preserve the prior
             // original burst's handoff rather than overwriting it with the retry.

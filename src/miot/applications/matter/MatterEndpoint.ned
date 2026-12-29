@@ -3,7 +3,7 @@ package miot.applications.matter;
 
 import inet.applications.contract.IApp;
 
-// One preconfigured operational session with one peer on UDP port 5540.
+// Preconfigured operational sessions on UDP port 5540.
 // The session header and trailer model overhead only. Payloads are plaintext.
 simple MatterEndpoint like IApp
 {
@@ -18,6 +18,7 @@ simple MatterEndpoint like IApp
         string role @enum("controller","light");
         string localAddress;
         string peerAddress;
+        string additionalSessions = default(""); // Light only: repeated peer localSessionId peerSessionId nextHop quadruples, up to 15.
         string discoveryModule = default(""); // DNS-SD browser, with peerAddress set to ::
         bool routeViaIp = default(false); // Let IPv6 select the egress interface for routed peers.
         string nextHopAddress = default(peerAddress); // Thread children send through their parent locator.

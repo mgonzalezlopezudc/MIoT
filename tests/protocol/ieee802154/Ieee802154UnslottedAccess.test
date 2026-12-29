@@ -1,7 +1,7 @@
 %description:
-IEEE 802.15.4-2024 6.3.2.1: a production native MAC performs timed Mode-1 CCA
-before transmission and sends nothing after channel access failure. Exercise
-typed and byte-backed radio paths with fixed seed and an independent field/timing oracle.
+Compare MAC handoff timing and confirmation status under two CCA thresholds
+with a fixed seed and both typed and byte-backed radio packets. Check the
+idle wire bytes and absence of lower sends in the busy observation window.
 
 %extraargs: -r 0..3
 
@@ -106,7 +106,9 @@ class NativeAccessClient : public cSimpleModule, public IIeee802154MacServiceCli
         CHECK_ACCESS(id == 4 && confirm.msduHandle == 42 && !confirmed);
         bool busy = par("expectFailure");
         CHECK_ACCESS(confirm.result == Ieee802154MacServiceResult(busy ? Ieee802154MacStatus::CHANNEL_ACCESS_FAILURE : Ieee802154MacStatus::SUCCESS));
-        CHECK_ACCESS(busy ? !confirm.numBackoffs : confirm.numBackoffs && *confirm.numBackoffs == 0);
+        // Table 8-31 leaves NumBackoffs undefined on failure.
+        if (!busy)
+            CHECK_ACCESS(confirm.numBackoffs && *confirm.numBackoffs == 0);
         CHECK_ACCESS(simTime() == (busy ? SimTime(1128, SIMTIME_US) : SimTime(2376, SIMTIME_US)));
         confirmed = true;
     }

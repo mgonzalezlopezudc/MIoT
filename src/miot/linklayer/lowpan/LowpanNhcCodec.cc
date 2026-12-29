@@ -111,7 +111,13 @@ class Codec
         }
         if (eid != 2 && body.size() > 255)
             return {};
-        auto child = encodeNext(prefix[0], offset + size, remaining - size, outer, depth + 1);
+        // The Fragment header body starts with the reserved byte. Its next
+        // 13 bits give the offset (RFC 8200 §4.5). At a nonzero offset the
+        // following octets are opaque payload, even if they resemble UDP.
+        bool noninitialFragment = eid == 2 && (body[1] != 0 || (body[2] & 0xf8) != 0);
+        Chain child;
+        if (!noninitialFragment)
+            child = encodeNext(prefix[0], offset + size, remaining - size, outer, depth + 1);
         auto header = makeShared<LowpanNhcExtensionHeader>();
         header->setEid(eid);
         header->setNh(child.header != nullptr);

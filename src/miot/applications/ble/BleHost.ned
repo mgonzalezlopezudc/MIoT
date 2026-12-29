@@ -12,6 +12,7 @@ simple BleHost
         bool enhancedCredits = default(false);
         int enhancedMps = default(64); // receive limit in octets
         int reconfigureMps = default(0); // initiator's new receive limit, zero disables
+        double setupDecisionDelay @unit(s) = default(0s); // Send Pending before a delayed enhanced setup decision.
         int enhancedCapacity = default(5); // maximum accepted channels
         bool creditDisconnect = default(false); // receiver closes each channel after its SDU
         int creditPsm = default(128); // fixed example service or IPSP SPSM 35

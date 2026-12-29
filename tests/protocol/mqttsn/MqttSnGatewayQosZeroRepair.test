@@ -3,6 +3,8 @@ An invalid normal-topic QoS 0 downlink error forces a new binding before later d
 
 %includes:
 #include "ProtocolTest.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "inet/common/ProtocolTag_m.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -12,7 +14,22 @@ using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnGatewayQosZeroRepair");
-    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    static bool rejected = false;
+    test.meanwhile(anyNumberOfTimes(on("gateway.app[0]").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) {
+            if (c.event.packet->getDataLength() == B(7) &&
+                    c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{7, 13, 0, 1, 0, 0, 2})
+                rejected = true;
+            return false;
+        }).within(3)));
+    test.meanwhile(never(on("gateway.app[0]").signal("packetSentToLower")
+        .filterEvent([](const MatchContext& c) {
+            if (rejected || c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqttsn::mqttSnProtocol)
+                return false;
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            return p->getType() == mqttsn::REGISTER && p->getTopicId() == 2;
+        }).within(3)));
+    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).assertEvent([](const MatchContext&) { return rejected; }).within(2.9));
     return test;
 }
 
