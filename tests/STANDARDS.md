@@ -85,6 +85,7 @@ The running total uses the last available row for each requirement through that 
 | [54](reports/black-box/54/requirements.csv) | 581 | 606 |
 | [55](reports/black-box/55/requirements.csv) | 581 | 606 |
 | [56](reports/black-box/56/requirements.csv) | 581 | 606 |
+| [57](reports/black-box/57/requirements.csv) | 581 | 610 |
 | Current | 581 | 610 |
 
 **Gained since the last snapshot** — none.
