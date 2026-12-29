@@ -24,6 +24,12 @@ class PortData : public omnetpp::cMessage {
 
     PortData *dup() const override { return new PortData(*this); }
 };
+// Only this request may open Class A windows without application data.
+class OpportunityUplink : public PortData {
+  public:
+    OpportunityUplink() : PortData(-1, {}) {}
+    OpportunityUplink *dup() const override { return new OpportunityUplink(*this); }
+};
 // Optional notification when the first actual attempt begins.
 class PortDataStarted : public omnetpp::cMessage {
   public:

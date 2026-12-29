@@ -13,13 +13,12 @@ using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnGatewayQosTwoDuplicate");
     test.meanwhile(exactlyTimes(2,on("observer.app[0]").signal("packetSentToUpper").within(2.5)));
-    test.meanwhile(exactlyTimes(1,on("observer.app[0]").signal("packetSentToUpper").filterEvent([](const MatchContext& c) {
-        return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({65});
-    }).within(2.5)));
-    test.meanwhile(exactlyTimes(1,on("observer.app[0]").signal("packetSentToUpper").filterEvent([](const MatchContext& c) {
-        return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({66});
-    }).within(2.5)));
-    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    test.meanwhile(exactlyTimes(1, on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9)));
+    for (uint8_t expected : {65, 66})
+        test.once(on("observer.app[0]").signal("packetSentToUpper").assertEvent([expected](const MatchContext& c) {
+            return c.event.time < SimTime(2500, SIMTIME_MS) &&
+                   c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{expected};
+        }).within(2.5));
     return test;
 }
 

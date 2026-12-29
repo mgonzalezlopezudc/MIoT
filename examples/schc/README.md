@@ -224,3 +224,72 @@ result directory, and the checker reports that directory.
 source setenv
 python3 tests/check-schc-uplink.py --mode debug
 ```
+
+## Recover a fragmented downlink
+
+In `LiveDownlink`, the device sends 49 bytes of readings. The two-byte
+UDP checksum brings the uplink payload to 51 bytes, exactly the DR0
+limit. The echo must also carry its Hop Limit. That one extra byte
+turns the reply into a fragmented transfer, even though the application
+sends the same data in both directions.
+
+The gateway includes the original RuleID in the packet it fragments.
+The resulting 53 bytes begin with `1e 40 68 60` (rule, Hop Limit and
+checksum). Each fragment travels on port 21, as does each acknowledgment
+in the opposite direction. These are unconfirmed LoRaWAN frames, so the
+MAC ACK bit stays clear throughout the exchange.
+
+| Class A opportunity | Downlink | Device response |
+| --- | --- | --- |
+| The reading opens RX1. | Window 0, All-0. Two header bits leave 406 bits of the packet in the first frame. | `20` acknowledges one tile. The gateway can now send the next window. |
+| The acknowledgment opens RX1. | Window 1, All-1. Two header bits, a 32-bit RCS, the last 18 bits and four zero bits fill seven bytes. | `c0` reports a successful integrity check. The device keeps this ACK in case the gateway requests it again. |
+
+The four padding bits participate in the reassembly check sequence
+(RCS). The [fragmenter](../../src/miot/linklayer/schc/DownlinkFragment.h)
+extends them with four more zero bits to run CRC-32 over whole bytes,
+as recommended in [RFC 8724 §8.2.3](https://www.rfc-editor.org/rfc/rfc8724.html#section-8.2.3).
+The device validates the RCS before reconstructing the IPv6 datagram.
+The UDP socket then checks the echoed reading.
+
+### What happens when an acknowledgment is lost
+
+The first acknowledgment does two jobs. It reports the tile and
+opens the next receive windows. In `LiveDownlinkRetry`, the gateway
+discards the first two copies after network-server deduplication.
+After each empty RX2 the device queues the same ACK again, leaving
+the MAC to enforce the 1% band duty limit. The third ACK advances the
+transfer. In `LiveDownlinkAbort`, all eight ACKs go unanswered, so the
+device sends Receiver-Abort (`ffff`). In `LiveDownlinkBadRcs`, a changed
+RCS bit leads to a negative final ACK (`a0`), Sender-Abort (`c0` in the
+downlink direction) and Receiver-Abort. Neither abort case returns a
+reading to the source socket.
+
+After a successful final check, the device has no more data to request.
+It still has to make room for an ACK request if the final ACK was lost.
+In `LiveDownlinkLostFinal`, the gateway discards the first positive
+final ACK. Following [RFC 9011 §5.6.3.5.1](https://www.rfc-editor.org/rfc/rfc9011.html#section-5.6.3.5.1),
+the example divides the recommended 36-hour gateway inactivity period
+by nine to obtain a four-hour retransmission interval. With eight
+requests and an opportunity factor of two, the device sends an empty
+uplink every 15 minutes. These frames omit the port and payload. The
+sixteenth opens RX1 for the gateway's ACK request (`80`), and the
+device repeats `c0` without delivering the reading again.
+`LiveDownlinkReuse` starts a second echo before the first scheduled
+empty uplink. The next regular fragment replaces the saved ACK.
+
+This unicast example uses the DR0 budget without MAC options in both
+windows. It allows one fragmented downlink per address and session,
+bounded to 2520 bytes including the inner RuleID. The gateway measures
+its retry interval from submission to the network server, whose
+ordinary application queue and reservation deadlines still apply.
+The device schedules opportunities from successful All-1 reception.
+Configure the same `gatewayInactivity` at both ends. The separate
+12-hour device inactivity timer covers incomplete reassembly.
+The optional daily uplink while idle and multicast reception are
+outside these scenarios.
+
+Run all six fixed-seed cases from the repository root after building.
+
+```bash
+python3 tests/check-schc-fragmented-downlinks.py --mode debug
+```

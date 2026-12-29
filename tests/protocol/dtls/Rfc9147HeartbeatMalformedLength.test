@@ -10,6 +10,8 @@ Define_ProtocolTestProgram()
 {
 static int requests = 0, replies = 0;
 return establish("rfc9147_heartbeat_malformed_length")
+    .meanwhile(exactlyTimes(1, on("host2.app[0].dtls").signal("packetSentToLower")
+        .filterEvent([](const MatchContext& c) { return heartbeat(c, 2); }).within(3)))
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetHeartbeat(p, 1); }).nth(1).mutate([](Packet *p) {
         auto actual = findChunk<inet::dtls::DtlsHeartbeat>(p);
         Packet body("actual heartbeat bytes", actual);

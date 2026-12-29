@@ -34,7 +34,7 @@ class OptionInput : public cSimpleModule, public cListener
     const Ipv6Address global{"2001:db8:3:0:211:2233:4455:6601"};
     const Ipv6Address onLinkAddress{"2001:db8:1:0:211:2233:4455:6601"};
     const Ipv6Address wrongLengthAddress{"2001:db8:2:0:211:2233:4455:6601"};
-    int registrations = 0, rejectedPioChecks = 0;
+    int registrations = 0, rejectedPioChecks = 0, distributorChecks = 0;
 
     void sendNd(const Ipv6Address& src, const Ipv6Address& dst, Bytes message, bool alternate = false) {
         MemoryOutputStream addresses;
@@ -190,6 +190,12 @@ class OptionInput : public cSimpleModule, public cListener
     }
 
     void handleMessage(cMessage *message) override {
+        if (message->getKind() == 3) {
+            delete message;
+            ASSERT(step == 0 && !validContext() && !hasUnversionedContext() && versions.empty());
+            distributorChecks++;
+            return;
+        }
         if (message->getKind() == 1) {
             delete message;
             ASSERT(!validContext());
@@ -288,10 +294,11 @@ class OptionInput : public cSimpleModule, public cListener
         auto ip = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
         if (id == registerSignal("datagramCompleted")) {
             received.push_back(ip);
-            if (scenario == 2 && (step < 2 || step == 4)) {
+            if ((scenario == 2 && (step < 2 || step == 4)) || (scenario == 3 && step == 0)) {
                 // Observe the effect of this RA before any later input or timer.
                 Enter_Method_Silent();
-                auto verify = step == 4 ? new cMessage("withdrawal", 1) : new cMessage("rejected-pio", 2);
+                auto verify = scenario == 3 ? new cMessage("unversioned-context", 3) :
+                              step == 4 ? new cMessage("withdrawal", 1) : new cMessage("rejected-pio", 2);
                 verify->setSchedulingPriority(100);
                 scheduleAt(simTime(), verify);
             }
@@ -363,7 +370,7 @@ class OptionInput : public cSimpleModule, public cListener
             ASSERT(!data->hasAddress(onLinkAddress) && !data->hasAddress(wrongLengthAddress));
         }
         if (scenario == 3)
-            ASSERT(injected.size() == 2 && validContext() && !hasUnversionedContext());
+            ASSERT(injected.size() == 2 && distributorChecks == 1 && validContext() && !hasUnversionedContext());
         if (scenario == 4)
             ASSERT(injected.size() == 2 && versions.size() >= 2 && versions.back() == versions.front() + 1);
         if (scenario == 5) {

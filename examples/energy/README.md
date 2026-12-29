@@ -303,3 +303,10 @@ out=$(mktemp -d "$MIOT_ROOT/out/lifecycle-XXXXXXXX")
 python3 tests/check-energy-lifecycle.py --mode release --out "$out/runs"
 python3 examples/energy/lifecycle_summary.py "$out/runs/Harvest"
 ```
+
+## Measured-current comparison (E5)
+
+The [matched uplink experiment](calibration/README.md) compares one 16-byte
+reading on Thread, BLE, LoRaWAN and 6TiSCH using device-specific current
+profiles and empty-workload controls. It reports sensor energy, application
+latency and sensitivity to the profile, with local peer energy where measured.

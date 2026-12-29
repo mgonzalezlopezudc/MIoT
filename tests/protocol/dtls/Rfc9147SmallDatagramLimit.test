@@ -12,10 +12,14 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 return establish("rfc9147_small_datagram_limit")
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(1, 234); app.sendMarker(2, 235); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(1, 234); }))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(applicationRecord).assertEvent([](const MatchContext& c) { return c.event.packet->getByteLength() == 256; }).within(1))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").assertEvent([](const MatchContext& c) { return c.event.packet->getByteLength() == 234; }).within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.sendErrorCount == 1, "budget-plus-one application send reports one local failure"); })
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.sendErrorCount == 0, "exact-budget send completed without error");
+        app.sendMarker(2, 235);
+    }))
+    .act(action().after(0.05).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.sendErrorCount == 1, "budget-plus-one application send reports one local failure"); })
         .run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{1}, "only exact-budget datagram is delivered"); }));
 }
 %activity:

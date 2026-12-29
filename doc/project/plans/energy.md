@@ -164,3 +164,28 @@ Run the [shared implementation checks](README.md#how-to-verify-each-implementati
 at each milestone. Preserve per-run inputs, vectors, summaries and
 matched controls under `out/`. The E1 feasibility measurements cover
 the two simulated radios only.
+
+## E5. Compare sensor energy with measured-current profiles
+
+The [matched uplink experiment](../../../examples/energy/calibration/README.md)
+uses Thread, Bluetooth LE, LoRaWAN and 6TiSCH to deliver one 16-byte reading
+with a 250 ms deadline during a six-second run. Its reference profiles
+use measured state currents where available and document where the mapping
+uses typical datasheet values. E1–E4 provide the synthetic and
+datasheet controls that the experiment builds on.
+
+Measure the transmitting sensor in all four cases, and account separately
+for the receiver when a profile is available. Report the full observation
+interval, the interval starting at the offer, and the difference from a
+matched empty run. Equal application payloads and deadlines let us compare
+the energy and service of the selected configurations. Distinct receive
+policies, hardware boundaries and network setup costs remain part of the
+interpretation.
+
+The [checker](../../../tests/check-energy-calibration.py) reconciles
+radio states with measured-profile consumer and storage power intervals.
+It checks a LoRaWAN energy calculation against both empty Class A receive
+windows, and repeats the reading workloads with no energy metering to
+compare the recorded radio and application traces. Varying RX and TX
+powers on the same recorded activity illustrates how sensitive these
+results are to profile and state-mapping choices.

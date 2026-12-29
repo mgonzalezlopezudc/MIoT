@@ -75,6 +75,7 @@ Define_Module(CancelTestClient);
 
 Define_ProtocolTest(coap_observe_cancellation)
 {
+    auto canceledMid = std::make_shared<uint16_t>();
     auto registration = std::make_shared<RawCoapMessage>();
     auto options = [](const RawCoapMessage& raw) {
         std::vector<std::pair<uint16_t, std::vector<uint8_t>>> result;
@@ -147,10 +148,20 @@ Define_ProtocolTest(coap_observe_cancellation)
         .act(action().after(0.05).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
             srv.updateResourceValue("/res1", {'r', 's', 't'});
         }))
-        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+                  .assertEvent([canceledMid](const MatchContext& ctx) {
                       RawCoapMessage raw;
-                      return extractRawCoapFromAppEvent(ctx.event, raw) && raw.type == 3; // RST
+                      if (!extractRawCoapFromAppEvent(ctx.event, raw) || raw.type != COAP_TYPE_CON ||
+                              raw.code != COAP_CODE_CONTENT || rawPayloadString(raw) != "rst" ||
+                              getRawOptionValues(raw, COAP_OPT_OBSERVE).size() != 1)
+                          return false;
+                      *canceledMid = raw.messageId;
+                      return true;
+                  }).within(0.5))
+        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
+                  .assertEvent([canceledMid](const MatchContext& ctx) {
+                      return extractAppCoapWireBytes(ctx.event.packet) ==
+                             std::vector<uint8_t>{0x70, 0, uint8_t(*canceledMid >> 8), uint8_t(*canceledMid)};
                   }).within(0.5))
         .act(action().after(0.05).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
             if (!srv.getObservers().empty())

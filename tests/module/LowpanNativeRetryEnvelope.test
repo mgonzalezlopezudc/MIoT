@@ -26,7 +26,7 @@ class ExchangeCheck : public cSimpleModule, public cListener
     int tx = 0;
     int firstSequence = -1;
     int completed = 0;
-    int drops = 0;
+    int drops = 0, mutations = 0;
     int replies = 0;
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
     virtual void initialize(int stage) override
@@ -44,12 +44,19 @@ class ExchangeCheck : public cSimpleModule, public cListener
                 Ipv6Address(i == 0 ? "fe80::323:4567:89ab:cdef" : "fe80::a323:4567:89ab:cdef"));
             nic->getSubmodule("lowpan")->subscribe("datagramCompleted", this);
             nic->getSubmodule("mac")->subscribe("packetDropped", this);
+            if (i == 0) nic->getSubmodule("mac")->subscribe("retryProfileChanged", this);
             nic->getSubmodule("radio")->subscribe("transmissionStarted", this);
             if (i == 1)
                 node->getSubmodule("app", 0)->subscribe("packetReceived", this);
         }
     }
-    virtual void receiveSignal(cComponent *, simsignal_t, intval_t, cObject *) override { replies++; }
+    virtual void receiveSignal(cComponent *, simsignal_t signal, intval_t value, cObject *) override {
+        if (signal == registerSignal("retryProfileChanged")) {
+            ASSERT(value == 99 && tx == 1 && drops == 0);
+            ++mutations;
+        }
+        else ++replies;
+    }
     virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *details) override
     {
         if (signal == registerSignal("packetReceived")) {
@@ -59,6 +66,7 @@ class ExchangeCheck : public cSimpleModule, public cListener
         else if (signal == registerSignal("packetDropped")) {
             auto drop = check_and_cast<LowpanPacketDropDetails *>(details);
             ASSERT(drop->getLowpanReason() == LOWPAN_ENVELOPE_INVALIDATED);
+            ASSERT(mutations == 1);
             drops++;
         }
         else if (signal == registerSignal("datagramCompleted")) {
@@ -120,6 +128,7 @@ class LossMac : public LowpanNativeMac {
             auto wrong = new Packet("wrong-ack", makeShared<BytesChunk>(bytes));
             LowpanNativeMac::handleLowerPacket(wrong);
             currentTxFrame->getTagForUpdate<LowpanTransmissionReq>()->setProfile(99);
+            emit(registerSignal("retryProfileChanged"), long(currentTxFrame->getTag<LowpanTransmissionReq>()->getProfile()));
             delete packet; // The invalid retained envelope must never be retried.
             return;
         }
@@ -131,7 +140,7 @@ Define_Module(LossMac);
 
 %file: test.ned
 import miot.linklayer.lowpan.LowpanNativeMac;
-simple LossMac extends LowpanNativeMac { @class(LossMac); }
+simple LossMac extends LowpanNativeMac { @class(LossMac); @signal[retryProfileChanged](type=long); }
 import inet.node.inet.StandardHost;
 import miot.linklayer.lowpan.LowpanNativeLinkDomain;
 import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;

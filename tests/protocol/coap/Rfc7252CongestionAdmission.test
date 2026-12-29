@@ -110,6 +110,7 @@ Define_Module(CongestionTestClient);
 
 Define_ProtocolTest(coap_congestion_admission)
 {
+    double ackDelay = getEnvir()->getConfigEx()->getActiveRunNumber() == 0 ? 0.05 : 0.25;
     return ProtocolTest("coap_congestion_admission")
         // Phase 1 (t=1.0s): NSTART=1 to hostB:5684. Queue Req1(5684), Req2(5684), Req3(5685 responsive server).
         // Req1 sends immediately; Req2 stays at queue head; Req3 skips blocked queue head and completes immediately!
@@ -128,7 +129,7 @@ Define_ProtocolTest(coap_congestion_admission)
                 throw cRuntimeError("Only /fast may complete before the Empty ACK");
         }))
         // Now verify hostB.app[1] (5684) has received ONLY Req1 so far, and answer Req1 with Empty ACK only!
-        .act(action().after(0.05).run<CoapTestPeer>("hostB.app[1]", [](CoapTestPeer& peer) {
+        .act(action().after(ackDelay).run<CoapTestPeer>("hostB.app[1]", [](CoapTestPeer& peer) {
             if (peer.getReceivedDatagrams().size() != 1)
                 throw cRuntimeError("Expected NSTART=1 to hold Req2, got %zu datagrams on 5684",
                         peer.getReceivedDatagrams().size());
@@ -141,7 +142,7 @@ Define_ProtocolTest(coap_congestion_admission)
             peer.sendRawNow(d1.srcAddr, d1.srcPort, encodeRawCoap(eack), "Req1EmptyAck");
         }))
         // Empty ACK releases NSTART slot so Req2 transmits immediately while Req1 awaits separate response!
-        .once(on("hostB.app[1]").signal("packetReceivedFromLower").within(1.0))
+        .once(on("hostB.app[1]").signal("packetReceivedFromLower").within(0.02))
         // Answer both Req1 and Req2 cleanly from hostB.app[1] to clear pending state.
         .act(action().after(0.02).run<CoapTestPeer>("hostB.app[1]", [](CoapTestPeer& peer) {
             auto *client = check_and_cast<CongestionTestClient *>(getSimulation()->getModuleByPath("hostA.app[0]"));
@@ -242,6 +243,7 @@ simtime-resolution = ps
 network = inet.protocoltest.coap.CoapPairNetwork
 sim-time-limit = 175s
 seed-set = 0
+repeat = 2
 *.tester.testName = "coap_congestion_admission"
 
 *.hostA.numApps = 3
@@ -263,6 +265,11 @@ seed-set = 0
 *.hostB.app[2].typename = "CoapServer"
 *.hostB.app[2].localPort = 5685
 *.hostB.app[2].resources = xml("<resources><resource path='/fast' contentFormat='0'>fast-ok</resource></resources>")
+
+%extraargs: -r 0..1
+
+%not-contains: stdout
+PROTOCOLTEST coap_congestion_admission: FAIL
 
 %contains: stdout
 PROTOCOLTEST coap_congestion_admission: PASS

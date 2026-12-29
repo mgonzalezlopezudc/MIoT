@@ -10,20 +10,34 @@ its full logical size, reassemble and complete the real handshake once.
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
-static bool exceedsRecordBound(const MatchContext& c)
+// A datagram may bundle records. Apply the limit to every typed header.
+static bool exceedsRecordBound(const Ptr<const Chunk>& chunk)
 {
-    auto plain = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-    auto encrypted = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
-    auto ack = findChunk<inet::dtls::DtlsAck>(c.event.packet);
-    return (plain && (plain->getLength() > 16384 || c.event.packet->getByteLength() > 16397)) ||
-           (encrypted && (encrypted->getLength() > 16401 || c.event.packet->getByteLength() > 16406)) ||
-           (ack && ack->getEpochsArraySize() > 1023);
+    if (auto plain = dynamicPtrCast<const inet::dtls::DtlsPlaintextHeader>(chunk))
+        return plain->getLength() > 16384;
+    if (auto encrypted = dynamicPtrCast<const inet::dtls::DtlsCiphertextHeader>(chunk))
+        return encrypted->getLength() > 16401;
+    if (auto ack = dynamicPtrCast<const inet::dtls::DtlsAck>(chunk))
+        return ack->getEpochsArraySize() > 1023;
+    if (auto encrypted = dynamicPtrCast<const EncryptedChunk>(chunk))
+        return exceedsRecordBound(encrypted->getChunk());
+    if (auto sequence = dynamicPtrCast<const SequenceChunk>(chunk))
+        for (const auto& child : sequence->getChunks())
+            if (exceedsRecordBound(child))
+                return true;
+    return false;
 }
+
+static bool oversizedRecord(const MatchContext& c)
+{
+    return exceedsRecordBound(c.event.packet->peekData());
+}
+
 Define_ProtocolTestProgram()
 {
 return ProtocolTest("rfc9147_large_record_handshake")
-    .meanwhile(never(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(exceedsRecordBound).within(3)))
-    .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(exceedsRecordBound).within(3)))
+    .meanwhile(never(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(oversizedRecord).within(3)))
+    .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(oversizedRecord).within(3)))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h && h->getMessageType() == 11 && h->getFragmentOffset() == 0; }).assertEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h->getMessageLength() > 16372 && h->getFragmentLength() == 16372; }).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.errorCount == 0, "large logical certificate reassembles while every record respects its content limit"); }));

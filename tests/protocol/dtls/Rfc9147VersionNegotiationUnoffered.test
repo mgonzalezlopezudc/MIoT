@@ -1,5 +1,5 @@
 %description:
-Only the selected version changes in ServerHello. RFC 8446 section 4.2.1 requires illegal_parameter.
+A client receiving an unoffered version must abort. This fixture also requires a fatal illegal_parameter alert.
 %includes:
 #include "DtlsTestUtils.h"
 %global:

@@ -34,7 +34,10 @@ class DomainCheck : public cSimpleModule, public cListener
             return;
         auto nic = getParentModule()->getSubmodule("node", 0)->getSubmodule("nic");
         boundary = check_and_cast<inet::lowpan::LowpanNativeBoundary *>(nic->getSubmodule("boundary"));
-        expected = SimTime(nic->getSubmodule("mac")->par("maxLowerDeliveryLifetime")) > SimTime(4768, SIMTIME_US);
+        expected = par("failureCase").intValue();
+        ASSERT(expected == 0 || expected == 1);
+        auto lifetime = SimTime(nic->getSubmodule("mac")->par("maxLowerDeliveryLifetime"));
+        ASSERT(lifetime == SimTime(4768, SIMTIME_US) + SimTime(expected, SIMTIME_PS));
         refusal = nic->getSubmodule("queue")->par("packetCapacity").intValue() == 0;
         nic->getSubmodule("mac")->subscribe("packetDropped", this);
         nic->getSubmodule("radio")->subscribe("transmissionStarted", this);
@@ -175,7 +178,7 @@ network DomainNetwork
 network = DomainNetwork
 sim-time-limit = 40ms
 **.queue.packetCapacity = 2
-*.check.failureCase = 0
+*.check.failureCase = ${runnumber}
 **.mac.macMinBE = 0
 **.mac.macMaxBE = 0
 **.mac.maxLowerDeliveryLifetime = ${lifetime=0.004768s,0.004768000001s}

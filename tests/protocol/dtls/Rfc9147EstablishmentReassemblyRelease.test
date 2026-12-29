@@ -12,7 +12,11 @@ using namespace inet::protocoltest::dtls;
 static uint64_t firstFinishedNumber = 65535;
 Define_ProtocolTestProgram()
 {
+static bool reserved = false, finished = false;
 return ProtocolTest("rfc9147_establishment_reassembly_release")
+    .meanwhile(never(on("host2.app[0].dtls").signal("reassemblyBytes").filterEvent([](const MatchContext& c) {
+        return reserved && !finished && c.event.value != 100;
+    }).within(3)))
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (handshake(c, 20) && firstFinishedNumber == 65535) firstFinishedNumber = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)->getSequenceNumber(); return false; }).within(2)))
     .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return packetHandshake(p, 11); }).nth(1).duplicate(0.001))
     .intercept(tap("tap").from("host1").copiesOnly().filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return packetHandshake(p, 11); }).mutate([](Packet *p) {
@@ -23,7 +27,11 @@ return ProtocolTest("rfc9147_establishment_reassembly_release")
     .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return packetHandshake(p, 20); }).delay(0.02))
     .intercept(tap("tap").from("host2").filterPacket("udp.srcPort == 4433").filterPacket([](const Packet *p) { auto a = findChunk<inet::dtls::DtlsAck>(p); if (a) for (size_t i = 0; i < a->getEpochsArraySize(); ++i) if (a->getEpochs(i) == 2 && a->getSequenceNumbers(i) == firstFinishedNumber) return true; return false; }).nth(1).drop())
     .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h && h->getMessageSequence() >= 20; }).within(1))
-    .once(on("host2.app[0].dtls").signal("reassemblyBytes").filterValue(100).within(0.1))
+    .once(on("host2.app[0].dtls").signal("reassemblyBytes").filterValue(100)
+        .assertEvent([](const MatchContext&) { reserved = true; return true; }).within(0.1))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) { return handshake(c, 20); })
+        .assertEvent([](const MatchContext&) { finished = true; return true; }).within(0.1))
     .unordered({
         on("host2.app[0].dtls").signal("reassemblyBytes").filterValue(0).within(0.1),
         on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(0.1)

@@ -16,7 +16,7 @@ using namespace inet;
 using namespace inet::mqtt;
 using namespace inet::mqtttest;
 using namespace inet::protocoltest;
-struct CrashState { int connections=0; int publications=0; int subscriptions=0; };
+struct CrashState { std::set<int> sockets; int connections=0; int publications=0; int subscriptions=0; };
 Define_ProtocolTestProgram()
 {
     auto state=std::make_shared<CrashState>();
@@ -25,6 +25,8 @@ Define_ProtocolTestProgram()
             app.socket().bind(1883); app.socket().listen();
             app.responder=[state](auto& peer,auto& socket,const auto& p) {
                 if (p->getType()==CONNECT) {
+                    if (!state->sockets.insert(socket.getSocketId()).second)
+                        throw cRuntimeError("Repeated CONNECT on the same socket");
                     int connection=++state->connections;
                     ASSERT(connection<=4);
                     ASSERT(p->getCleanSession()==(connection==2 || connection==3));

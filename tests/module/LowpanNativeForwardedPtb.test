@@ -90,7 +90,7 @@ class RouteCheck : public cSimpleModule, public cListener, public NetfilterBase:
             if (source == interfaces[0]->getSubmodule("lowpan")) {
                 ASSERT(ip->getProtocolId() == IP_PROT_IPv6_ICMP);
                 auto error = packet->peekDataAt<Icmpv6PacketTooBigMsg>(B(40));
-                ASSERT(error->getType() == ICMPv6_PACKET_TOO_BIG && error->getMTU() == 1280);
+                ASSERT(error->getType() == ICMPv6_PACKET_TOO_BIG && interfaces[2]->getMtu() == 1280 && error->getMTU() == interfaces[2]->getMtu());
                 auto quoted = packet->peekDataAt<Ipv6Header>(B(48));
                 ASSERT(ip->getDestAddress() == Ipv6Address("2001:db8:1::1"));
                 ASSERT(quoted->getSrcAddress() == ip->getDestAddress());

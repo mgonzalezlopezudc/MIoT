@@ -28,6 +28,11 @@ class RouteCheck : public cSimpleModule, public cListener
     int receivedRouter = 0, receivedDestination = 0, delivered = 0;
     int payloadSize = 0;
     simtime_t routerComplete;
+    int acceptedSource = 0, acceptedRouter = 0;
+    std::map<int, simtime_t> pending;
+    int offset(Packet *packet) {
+        return payloadSize == 1232 ? 0 : packet->peekDataAt<Ipv6FragmentHeader>(B(40))->getFragmentOffset();
+    }
     bool forwarded = false;
     std::ofstream original, encoded;
     void write(std::ofstream& stream, Packet *packet) {
@@ -74,13 +79,24 @@ class RouteCheck : public cSimpleModule, public cListener
         b->getSubmodule("app", 0)->subscribe("packetReceived", this);
         original.open("inet-original-" + std::to_string(payloadSize) + ".hex");
         encoded.open("inet-encoded-" + std::to_string(payloadSize) + ".hex");
-        interfaces[0]->getSubmodule("lowpan")->subscribe("datagramAccepted", this);
+        for (int i : {0, 2}) interfaces[i]->getSubmodule("lowpan")->subscribe("datagramAccepted", this);
     }
     virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *) override
     {
         auto packet = check_and_cast<Packet *>(object);
         if (signal == registerSignal("datagramAccepted")) {
-            write(original, packet);
+            if (source == interfaces[0]->getSubmodule("lowpan")) {
+                ASSERT(simTime() == SimTime(11, SIMTIME_MS));
+                acceptedSource++;
+                write(original, packet);
+            }
+            else {
+                auto it = pending.find(offset(packet));
+                if (it == pending.end() || simTime() != it->second + SimTime(1, SIMTIME_MS))
+                    throw cRuntimeError("Missing or mistimed forwarded datagram");
+                pending.erase(it);
+                acceptedRouter++;
+            }
         }
         else if (signal == registerSignal("packetReceived")) {
             ASSERT(packet->getDataLength() == B(payloadSize));
@@ -103,7 +119,11 @@ class RouteCheck : public cSimpleModule, public cListener
                 ASSERT(fragment->getFragmentOffset() == 0 || fragment->getFragmentOffset() == 1232);
                 ASSERT(packet->getDataLength() == B(fragment->getMoreFragments() ? 1280 : 57));
             }
-            if (router) { receivedRouter++; routerComplete = simTime(); }
+            if (router) {
+                receivedRouter++;
+                routerComplete = simTime();
+                pending[offset(packet)] = routerComplete;
+            }
             else receivedDestination++;
         }
         else {
@@ -127,6 +147,7 @@ class RouteCheck : public cSimpleModule, public cListener
         ASSERT(delivered == 1 && forwarded);
         ASSERT(receivedRouter == (payloadSize == 1232 ? 1 : 2));
         ASSERT(receivedDestination == receivedRouter);
+        ASSERT(pending.empty() && acceptedSource == receivedRouter && acceptedRouter == receivedRouter);
         std::cout << "Route-over and IPv6 source fragmentation verified\n";
     }
 };

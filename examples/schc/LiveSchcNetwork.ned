@@ -17,8 +17,12 @@ simple LiveSensor
         bool fragmentation = default(false);
         bool ackEachWindow = default(false);
         double retransmissionTime @unit(s) = default(12h);
+        double receiverInactivity @unit(s) = default(12h);
+        int opportunityFactor = default(2);
         int dropFinalAcks = default(0);
         bool downlink = default(false);
+        bool fragmentDownlink = default(false);
+        double gatewayInactivity @unit(s) = default(36h);
         string rules = default("");
     gates:
         input in;
@@ -34,9 +38,14 @@ simple LiveSink
         bool ackEachWindow = default(false);
         double inactivityTime @unit(s) = default(12h);
         double inactivityAfterExpiry @unit(s) = default(0s);
+        int dropRegularAcks = default(0);
+        int dropFinalDownlinkAcks = default(0);
+        bool corruptDownlinkRcs = default(false);
         int dropRegular = default(0);
         bool corruptRcs = default(false);
         bool downlink = default(false);
+        bool fragmentDownlink = default(false);
+        double gatewayInactivity @unit(s) = default(36h);
         string rules = default("");
     gates:
         input in;

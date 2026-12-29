@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "miot/linklayer/schc/Rule30.h"
+#include "miot/linklayer/schc/DownlinkFragment.h"
 #include "miot/linklayer/schc/UplinkFragment.h"
 #include "miot/linklayer/lorawan/PortData.h"
 #include "inet/common/InitStages.h"
@@ -36,11 +36,109 @@ class LiveSensor : public cSimpleModule {
     int budget = 51, attempts = 0, lastWindow = 0;
     bool probing = false, gotAck = false, retryDue = false;
     int waitingWindow = 0, finalAcksDropped = 0;
+    // Keep ACK-Always separate from the port 20 uplink transaction.
+    Bits received;
+    Bytes lastAck;
+    int downWindow = 0, ackAttempts = 0;
+    bool finalReceived = false;
+    std::optional<uint64_t> ackRequest;
+    cMessage *opportunity = nullptr, *receiverExpiry = nullptr;
+    simtime_t opportunityInterval;
+
+    void deliverDownlink(int port, const Bytes& residue) {
+        auto bytes = context->decompress(port, residue, Direction::Downlink);
+        if (!bytes) { EV_WARN << "Invalid SCHC downlink" << endl; return; }
+        EV_INFO << "Live IPv6 downlink output=" << lorawan::hex(*bytes) << endl;
+        auto packet = new Packet("reconstructed IPv6 downlink");
+        packet->insertAtBack(makeShared<BytesChunk>(*bytes));
+        auto header = makeShared<PppHeader>();
+        header->setProtocol(ProtocolGroup::getPppProtocolGroup()->getProtocolNumber(&Protocol::ipv6));
+        packet->insertAtFront(header); packet->insertAtBack(makeShared<PppTrailer>()); send(packet, "ipOut");
+    }
+    void resetReceiver() {
+        cancelEvent(receiverExpiry);
+        cancelEvent(opportunity);
+        received.clear();
+        lastAck.clear();
+        ackAttempts = downWindow = 0;
+        finalReceived = false;
+        ackRequest.reset();
+    }
+    void abortReceiver() {
+        EV_INFO << "SCHC downlink Receiver-Abort attempts=" << ackAttempts << endl;
+        resetReceiver();
+        send(new PortData(21, {0xff, 0xff}), "out");
+    }
+    void acknowledge() {
+        if (ackAttempts >= maxDownlinkRequests) { abortReceiver(); return; }
+        auto ack = new PortData(21, lastAck);
+        // The MAC reports completion after RX2 or an accepted downlink.
+        // A newly received fragment supersedes the earlier request ID.
+        ack->requestStatus = !finalReceived;
+        ack->requestId = (uint64_t(1) << 63) | nextRequestId++;
+        ackRequest = ack->requestId;
+        ++ackAttempts;
+        EV_INFO << "SCHC downlink ACK attempt=" << ackAttempts << " bytes=" << lorawan::hex(lastAck) << endl;
+        send(ack, "out");
+    }
+    void receiveFragment(const Bytes& wire) {
+        auto f = DownlinkFragment::decode(wire);
+        if (!f) return;
+        EV_INFO << "SCHC device received port=21 bytes=" << lorawan::hex(wire) << endl;
+        if (f->kind == DownlinkFragment::SenderAbort) { abortReceiver(); return; }
+        if (f->kind == DownlinkFragment::AckReq) {
+            if (!lastAck.empty() && f->window == downWindow) {
+                if (!finalReceived) rescheduleAt(simTime() + simtime_t(par("receiverInactivity")), receiverExpiry);
+                acknowledge();
+            }
+            return;
+        }
+        if (finalReceived) {
+            // A repeated All-1 in clean-up cannot deliver the packet again.
+            if (f->kind == DownlinkFragment::All1 && f->window == downWindow) { acknowledge(); return; }
+            resetReceiver();
+        }
+        if (received.empty() && f->window != 0) return;
+        rescheduleAt(simTime() + simtime_t(par("receiverInactivity")), receiverExpiry);
+        if (!received.empty() && downWindow == f->window) {
+            if (f->kind == DownlinkFragment::Regular) acknowledge();
+            return;
+        }
+        if (received.size() + f->tile.size() > 8 * maxDownlinkBytes + 7) { abortReceiver(); return; }
+        received.insert(received.end(), f->tile.begin(), f->tile.end());
+        downWindow = f->window;
+        ackAttempts = 0;
+        // C=0, bitmap=1 means the single tile arrived. Only a passing
+        // integrity check changes this to C=1, with no bitmap.
+        lastAck = {uint8_t((downWindow << 7) | 0x20)};
+        if (f->kind == DownlinkFragment::All1) {
+            Bytes packet = packBits(received);
+            if (uplinkRcs(packet) == f->rcs) {
+                // The live compressor outputs whole bytes. Any incomplete
+                // octet belongs to the All-1 padding.
+                packet.resize(received.size() / 8);
+                deliverDownlink(packet.front(), Bytes(packet.begin() + 1, packet.end()));
+                lastAck = {uint8_t((downWindow << 7) | 0x40)};
+                cancelEvent(receiverExpiry);
+                finalReceived = true;
+                received.clear();
+                scheduleAt(simTime() + opportunityInterval, opportunity);
+            } else EV_WARN << "SCHC downlink RCS failure" << endl;
+        }
+        acknowledge();
+    }
     void initialize() override {
         auto rules = par("rules").stdstringValue();
         context = std::make_unique<Context>(rules.empty() ? defaultContext() : Context::parse(rules));
         if (par("retransmissionTime").doubleValue() <= 0)
             throw cRuntimeError("SCHC retransmission timer must be positive");
+        opportunity = new cMessage("SCHC opportunity");
+        receiverExpiry = new cMessage("SCHC receiver inactivity");
+        int factor = par("opportunityFactor");
+        if (factor <= 1 || par("receiverInactivity").doubleValue() <= 0)
+            throw cRuntimeError("Invalid SCHC device timer settings");
+        opportunityInterval = simtime_t(par("gatewayInactivity")) / (maxDownlinkRequests + 1) / maxDownlinkRequests / factor;
+        if (opportunityInterval <= SIMTIME_ZERO) throw cRuntimeError("Invalid opportunity interval");
         timeout = new cMessage("SCHC retransmission timeout");
     }
     void request(int port, const Bytes& bytes) {
@@ -114,6 +212,12 @@ class LiveSensor : public cSimpleModule {
         pump();
     }
     void handleMessage(cMessage *msg) override {
+        if (msg == opportunity) {
+            send(new lorawan::OpportunityUplink(), "out");
+            scheduleAt(simTime() + opportunityInterval, opportunity);
+            return;
+        }
+        if (msg == receiverExpiry) { abortReceiver(); return; }
         if (msg == timeout) {
             if (!active) return;
             if (inFlight) { retryDue = true; EV_INFO << "SCHC timeout deferred until MAC completion" << endl; }
@@ -132,6 +236,10 @@ class LiveSensor : public cSimpleModule {
                     EV_INFO << "SCHC timer started request=" << started->requestId << " attempts=" << attempts << endl;
                 }
             } else if (auto result = dynamic_cast<lorawan::PortDataResult *>(msg)) {
+                if (result->requestId >> 63) {
+                    if (ackRequest == result->requestId) acknowledge();
+                    delete msg; return;
+                }
                 EV_INFO << "SCHC MAC result request=" << result->requestId << " sizeRejected=" << result->sizeRejected
                         << " budget=" << result->applicationBudget << " counter=" << result->counter << endl;
                 inFlight = false;
@@ -165,17 +273,10 @@ class LiveSensor : public cSimpleModule {
                     if (ack && ack->complete && finalAcksDropped < par("dropFinalAcks").intValue()) {
                         ++finalAcksDropped; EV_INFO << "SCHC fault dropped final ACK" << endl;
                     } else if (ack) response(*ack);
-                } else if (par("downlink").boolValue()) {
-                    auto bytes = context->decompress(data->port, data->bytes, Direction::Downlink);
-                    if (bytes) {
-                        EV_INFO << "Live IPv6 downlink output=" << lorawan::hex(*bytes) << endl;
-                        auto packet = new Packet("reconstructed IPv6 downlink");
-                        packet->insertAtBack(makeShared<BytesChunk>(*bytes));
-                        auto header = makeShared<PppHeader>();
-                        header->setProtocol(ProtocolGroup::getPppProtocolGroup()->getProtocolNumber(&Protocol::ipv6));
-                        packet->insertAtFront(header); packet->insertAtBack(makeShared<PppTrailer>()); send(packet, "ipOut");
-                    } else EV_WARN << "Invalid SCHC downlink" << endl;
-                }
+                } else if (data->port == 21 && par("fragmentDownlink").boolValue())
+                    receiveFragment(data->bytes);
+                else if (par("downlink").boolValue())
+                    deliverDownlink(data->port, data->bytes);
             }
             delete msg; return;
         }
@@ -196,7 +297,7 @@ class LiveSensor : public cSimpleModule {
         request(encoded->port, encoded->bytes);
     }
   public:
-    ~LiveSensor() override { cancelAndDelete(timeout); }
+    ~LiveSensor() override { cancelAndDelete(timeout); cancelAndDelete(opportunity); cancelAndDelete(receiverExpiry); }
 };
 Define_Module(LiveSensor);
 
@@ -213,6 +314,97 @@ class LiveSink : public cSimpleModule {
         simtime_t expires;
     };
     using Key = std::pair<uint32_t, uint64_t>;
+    struct Transfer {
+        std::vector<Bytes> fragments;
+        size_t index = 0;
+        int requests = 0;
+        simtime_t retry, expires;
+    };
+    std::map<Key, Transfer> downlinks;
+    cMessage *downTimer = nullptr;
+    simtime_t gatewayInactivity;
+    int droppedRegular = 0, droppedFinal = 0;
+
+    void scheduleDownlinks() {
+        cancelEvent(downTimer);
+        simtime_t first = SIMTIME_MAX;
+        for (auto& [key, t] : downlinks)
+            first = std::min({first, t.retry, t.expires});
+        if (first != SIMTIME_MAX) scheduleAt(first, downTimer);
+    }
+    void submit(const Key& key, const Bytes& wire) {
+        auto data = new PortData(21, wire);
+        data->deviceAddress = key.first;
+        data->sessionGeneration = key.second;
+        EV_INFO << "SCHC gateway submitted port=21 address=" << key.first << " session=" << key.second
+                << " bytes=" << lorawan::hex(wire) << endl;
+        send(data, "out");
+    }
+    void sendTile(const Key& key, Transfer& t) {
+        t.requests = 0;
+        t.expires = simTime() + gatewayInactivity;
+        t.retry = simTime() + gatewayInactivity / (maxDownlinkRequests + 1);
+        submit(key, t.fragments[t.index]);
+        scheduleDownlinks();
+    }
+    void startDownlink(const Key& key, const Encoded& encoded, int budget) {
+        if (downlinks.count(key) || encoded.bytes.size() >= maxDownlinkBytes) {
+            EV_WARN << "SCHC downlink busy or too large" << endl; return;
+        }
+        Bytes packet{uint8_t(encoded.port)};
+        packet.insert(packet.end(), encoded.bytes.begin(), encoded.bytes.end());
+        auto& t = downlinks[key];
+        t.fragments = fragmentDownlink(packet, budget);
+        if (par("corruptDownlinkRcs").boolValue()) t.fragments.back()[0] ^= 0x20;
+        sendTile(key, t);
+    }
+    void downlinkTimeout() {
+        for (auto it = downlinks.begin(); it != downlinks.end();) {
+            auto& t = it->second;
+            if (t.expires <= simTime() || (t.retry <= simTime() && t.requests >= maxDownlinkRequests)) {
+                submit(it->first, {0xc0});
+                it = downlinks.erase(it);
+                continue;
+            }
+            if (t.retry <= simTime()) {
+                ++t.requests;
+                t.retry = simTime() + gatewayInactivity / (maxDownlinkRequests + 1);
+                submit(it->first, {uint8_t((t.index % 2) << 7)});
+            }
+            ++it;
+        }
+        scheduleDownlinks();
+    }
+    void downlinkAck(const Key& key, const Bytes& wire) {
+        EV_INFO << "SCHC gateway received port=21 bytes=" << lorawan::hex(wire) << endl;
+        auto it = downlinks.find(key);
+        if (it == downlinks.end()) return;
+        auto& t = it->second;
+        if (wire == Bytes{0xff, 0xff}) {
+            EV_INFO << "SCHC gateway received Receiver-Abort" << endl;
+            downlinks.erase(it);
+            scheduleDownlinks(); return;
+        }
+        if (wire.size() != 1 || size_t(wire.front() >> 7) != t.index % 2) return;
+        bool last = t.index + 1 == t.fragments.size();
+        int flags = wire.front() & 0x7f;
+        if (flags != 0x20 && !(last && flags == 0x40)) return;
+        int& dropped = last ? droppedFinal : droppedRegular;
+        if (dropped < par(last ? "dropFinalDownlinkAcks" : "dropRegularAcks").intValue()) {
+            ++dropped;
+            EV_INFO << "SCHC gateway discarded ACK final=" << last << endl;
+            return;
+        }
+        if (!last) {
+            ++t.index;
+            sendTile(key, t);
+        } else {
+            if (flags == 0x40) EV_INFO << "SCHC downlink complete" << endl;
+            else submit(key, {0xc0});
+            downlinks.erase(it);
+            scheduleDownlinks();
+        }
+    }
     std::map<Key, Assembly> assemblies;
     cMessage *expiry = nullptr;
     int regularCount = 0;
@@ -222,6 +414,10 @@ class LiveSink : public cSimpleModule {
         context = std::make_unique<Context>(rules.empty() ? defaultContext() : Context::parse(rules));
         if (par("inactivityTime").doubleValue() <= 0 || par("inactivityAfterExpiry").doubleValue() < 0)
             throw cRuntimeError("Invalid SCHC inactivity timer");
+        gatewayInactivity = par("gatewayInactivity");
+        if (gatewayInactivity / (maxDownlinkRequests + 1) <= SIMTIME_ZERO)
+            throw cRuntimeError("Invalid SCHC gateway timer");
+        downTimer = new cMessage("SCHC downlink retry");
         expiry = new cMessage("SCHC inactivity");
     }
     void scheduleExpiry() {
@@ -318,6 +514,7 @@ class LiveSink : public cSimpleModule {
         } else if (f->kind == UplinkFragment::AckReq) feedback(key, a);
     }
     void handleMessage(cMessage *msg) override {
+        if (msg == downTimer) { downlinkTimeout(); return; }
         if (msg == expiry) {
             for (auto it = assemblies.begin(); it != assemblies.end();) {
                 if (it->second.expires <= simTime()) {
@@ -340,13 +537,21 @@ class LiveSink : public cSimpleModule {
             auto device = devices.find(lorawan::Bytes(bytes.begin()+24, bytes.begin()+40));
             auto encoded = context->compress(bytes, Direction::Downlink);
             if (device == devices.end() || !encoded) { EV_WARN << "Unknown device or invalid downlink" << endl; return; }
+            EV_INFO << "Live IPv6 downlink input=" << lorawan::hex(bytes) << " address=" << device->second.address << endl;
+            // The example uses DR0 in both windows, with no FOpts on application replies.
+            int budget = lorawan::Settings::applicationLimit(0, 0);
+            if (par("fragmentDownlink").boolValue() && encoded->bytes.size() > size_t(budget)) {
+                startDownlink({device->second.address, device->second.generation}, *encoded, budget);
+                return;
+            }
             auto data = new PortData(encoded->port, encoded->bytes);
             data->deviceAddress = device->second.address; data->sessionGeneration = device->second.generation;
-            EV_INFO << "Live IPv6 downlink input=" << lorawan::hex(bytes) << " address=" << data->deviceAddress << endl;
             send(data, "out"); return;
         }
         auto data = check_and_cast<PortData *>(msg);
-        if (data->port == 20 && par("fragmentation").boolValue()) fragment(data);
+        if (data->port == 21 && par("fragmentDownlink").boolValue())
+            downlinkAck({data->deviceAddress, data->sessionGeneration}, data->bytes);
+        else if (data->port == 20 && par("fragmentation").boolValue()) fragment(data);
         else {
             Bytes full{uint8_t(data->port)}; full.insert(full.end(), data->bytes.begin(), data->bytes.end());
             deliver(full, {data->deviceAddress, data->sessionGeneration});
@@ -354,7 +559,7 @@ class LiveSink : public cSimpleModule {
         delete data;
     }
   public:
-    ~LiveSink() override { cancelAndDelete(expiry); }
+    ~LiveSink() override { cancelAndDelete(expiry); cancelAndDelete(downTimer); }
 };
 Define_Module(LiveSink);
 

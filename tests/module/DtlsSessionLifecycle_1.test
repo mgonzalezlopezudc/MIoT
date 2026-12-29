@@ -1,7 +1,7 @@
 %description:
 Compare ticket offers across client restarts with a same-engine reopen.
-Each restarted client must use external PSK authentication. The final
-reopen must use the last ticket received without a restart.
+After restart the client offers the external PSK identity without resuming.
+The final reopen offers the last ticket and resumes.
 
 %file: SessionLifecycleFixture.cc
 #include "../DtlsTestAssertions.h"

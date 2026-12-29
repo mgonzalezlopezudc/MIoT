@@ -49,7 +49,7 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
     ModuleRefByPar<IIeee802154MacServiceProvider> coordinator, child;
     ModuleRefByPar<IIeee802154ManagementServiceProvider> coordinatorManagement;
     ModuleRefByPar<IIeee802154ManagementServiceProvider> childManagement;
-    uint64_t nextId = 0;
+    uint64_t nextId = 0, dataId = 0;
     int scenario = 0, starts = 0, syncs = 0, confirms = 0, indications = 0, slottedDraws = 0, transmissions = 0;
     std::vector<long> cw;
     std::vector<simtime_t> dataStarts;
@@ -109,7 +109,9 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
         data.destinationAddress = Ieee802154Address::fromShort(1);
         data.destinationPanId = 0x1234;
         data.ackTx = true;
-        CHECK_RETRY(child->submitData(++nextId,packet,data) == Admission::ACCEPTED);
+        dataId = ++nextId;
+        auto admission = child->submitData(dataId, packet, data);
+        CHECK_RETRY(admission == Admission::ACCEPTED);
         wait(SimTime(90,SIMTIME_MS));
         CHECK_RETRY(confirms == 1 && transmissions == (scenario == 0 ? 1 : scenario == 1 ? 2 : 3));
         CHECK_RETRY(indications >= 1 && dsns.size() == dataStarts.size());
@@ -163,6 +165,9 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
             return;
         }
         CHECK_RETRY(frame->getFrameType() == 1 && frame->getAckRequest());
+        CHECK_RETRY(frame->getPayloadArraySize() == 8);
+        for (size_t i = 0; i < 8; ++i)
+            CHECK_RETRY(frame->getPayload(i) == 0x5a);
         CHECK_RETRY(tx->getPacket()->peekDataAsBytes()->getBytes().size() == 19 && !caps.empty());
         ++transmissions;
         attemptCaps.push_back(caps.size() - 1);
@@ -170,7 +175,7 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
         dataStarts.push_back(simTime()); dsns.push_back(frame->getDsn());
     }
     virtual void handleSetConfirm(uint64_t, const Ieee802154MacSetConfirm& c) override { Enter_Method("handleSetConfirm"); CHECK_RETRY(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); }
-    virtual void handleDataConfirm(uint64_t, const Ieee802154MacDataConfirm& c) override { Enter_Method("handleDataConfirm"); CHECK_RETRY(c.result == Ieee802154MacServiceResult(scenario == 2 ? Status::NO_ACK : Status::SUCCESS)); ++confirms; }
+    virtual void handleDataConfirm(uint64_t id, const Ieee802154MacDataConfirm& c) override { Enter_Method("handleDataConfirm"); CHECK_RETRY(id == dataId); CHECK_RETRY(c.result == Ieee802154MacServiceResult(scenario == 2 ? Status::NO_ACK : Status::SUCCESS)); ++confirms; }
     virtual void handleDataIndication(Packet *packet, const Ieee802154MacDataIndication&) override { Enter_Method("handleDataIndication"); take(packet); delete packet; ++indications; }
     virtual void handleStartSuperframeConfirm(uint64_t, const Ieee802154MacStartSuperframeConfirm& c) override { Enter_Method("handleStartSuperframeConfirm"); CHECK_RETRY(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++starts; }
     virtual void handleBeaconNotifyIndication(const Ieee802154PanDescriptor&) override { Enter_Method("handleBeaconNotifyIndication"); }

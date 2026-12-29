@@ -16,8 +16,8 @@ using namespace inet::mqttsntest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnStaleAndWrongPeer");
     const char *sensor = "sensor.app[0]";
-    test.meanwhile(exactlyTimes(5, on(sensor).signal("packetSentToLower").within(1)));
-    test.meanwhile(exactlyTimes(6, on(sensor).signal("packetReceivedFromLower").within(1)));
+    test.meanwhile(exactlyTimes(6, on(sensor).signal("packetSentToLower").within(1)));
+    test.meanwhile(exactlyTimes(7, on(sensor).signal("packetReceivedFromLower").within(1)));
     test.once(on(sensor).signal("packetSentToLower").within(0.2));
     test.once(receivedBy(sensor, {3, 5, 0}).within(0.05));
     auto ack = [=](uint8_t id, const char *source) {
@@ -38,10 +38,11 @@ Define_ProtocolTestProgram() {
         test.once(sentBy(sensor, {8, 12, 0xa2, 't', 't', 0, id, byte}).assertEvent([=](const MatchContext& c) {
             return c.event.time == *start + SimTime(100, SIMTIME_MS);
         }).within(0.11));
-        if (id == 2)
-            test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(0.05));
         test.once(ack(id, "gateway"));
     }
+    test.once(sentBy(sensor, {8, 12, 0x22, 't', 't', 0, 3, 'C'}).within(0.05));
+    test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(0.05));
+    test.once(ack(3, "gateway"));
     return test;
 }
 
@@ -55,7 +56,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnScriptedPeer"
-*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><expect type='12' messageId='1' payload='41'/><send type='13' topicId='29812' messageId='99'/><expect type='12' messageId='1' dup='1'/><send type='13' topicId='29812' messageId='1'/><expect type='12' messageId='2' payload='42'/><send type='13' topicId='29812' messageId='1'/><expect type='12' messageId='2' dup='1'/><send type='13' topicId='29812' messageId='2'/></script>")
+*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><expect type='12' messageId='1' payload='41'/><send type='13' topicId='29812' messageId='99'/><expect type='12' messageId='1' dup='1'/><send type='13' topicId='29812' messageId='1'/><expect type='12' messageId='2' payload='42'/><send type='13' topicId='29812' messageId='1'/><expect type='12' messageId='2' dup='1'/><send type='13' topicId='29812' messageId='2'/><expect type='12' messageId='3' payload='43'/><send type='13' topicId='29812' messageId='3'/></script>")
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].gatewayAddress = "gateway"
@@ -63,7 +64,7 @@ sim-time-limit = 3s
 *.sensor.app[0].keepAlive = 0s
 *.sensor.app[0].retryInterval = 100ms
 *.sensor.app[0].retryCount = 2
-*.sensor.app[0].workload = xml("<mqttsn><publish at='0s' topic='tt' topicKind='2' qos='1' payload='41'/><publish at='0s' topic='tt' topicKind='2' qos='1' payload='42'/></mqttsn>")
+*.sensor.app[0].workload = xml("<mqttsn><publish at='0s' topic='tt' topicKind='2' qos='1' payload='41'/><publish at='0s' topic='tt' topicKind='2' qos='1' payload='42'/><publish at='0s' topic='tt' topicKind='2' qos='1' payload='43'/></mqttsn>")
 *.sensor.app[0].congestionWait = 500ms
 
 *.secondSensor.numApps = 1
