@@ -1,5 +1,5 @@
 %description:
-An unnegotiated protected CID request is rejected with unexpected_message.
+With CIDs disabled, retag a KeyUpdate without replacing its typed body and observe the resulting alert.
 %includes:
 #include "DtlsTestUtils.h"
 %global:

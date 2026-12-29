@@ -936,7 +936,14 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
             if ((scenario >= 38 && scenario <= 40) || scenario == 49 || scenario == 62 || scenario == 64) {
                 auto name = std::string(rx->getTransmission()->getPacket()->getName());
                 if (name == "IEEE802154-periodic-beacon") lastParentReception = rx->getStartTime();
-                else if (name == "controlled-cca-interference" || name == "late-ar-data") jammerReceptionEnd = rx->getEndTime();
+                else if (name == "controlled-cca-interference" || name == "late-ar-data") {
+                    if (scenario == 49) {
+                        auto frame = Ieee802154FrameCodec::decode(rx->getTransmission()->getPacket()->peekDataAsBytes()->getBytes());
+                        ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFrameType() == 1);
+                        ASSERT(frame->getDsn() == 42 && frame->getAckRequest());
+                    }
+                    jammerReceptionEnd = rx->getEndTime();
+                }
             }
             if (driftCase() && std::string(rx->getTransmission()->getPacket()->getName()) == "IEEE802154-periodic-beacon") {
                 auto clock = check_and_cast<IClock *>(getModuleByPath("^.childClock"));

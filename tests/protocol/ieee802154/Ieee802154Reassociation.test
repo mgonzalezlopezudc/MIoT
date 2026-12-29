@@ -27,6 +27,14 @@ Define_ProtocolTestProgram()
                 auto fcs = Ieee802154FrameCodec::calculateFcs(bytes); bytes.push_back(fcs & 255); bytes.push_back(fcs >> 8);
                 packet->eraseAll(); packet->insertAtBack(makeShared<BytesChunk>(bytes));
             }).describe("late response outside association context; preserve physical length"));
+    if (scenario == 3)
+        test.once(on("host[1].nic.mac").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            auto frame = Ieee802154FrameCodec::decode(c.event.packet->peekDataAsBytes()->getBytes());
+            return !c.event.packet->hasBitError() && frame->getDecodeStatus() == Ieee802154FrameCodec::OK &&
+                   frame->getFrameType() == 3 && frame->getDestinationPanId() == 0x1234 &&
+                   frame->getPayloadArraySize() == 4 && frame->getPayload(0) == 2 &&
+                   frame->getPayload(1) == 0x66 && frame->getPayload(2) == 0 && frame->getPayload(3) == 0;
+        }).within(0.199));
     return test.unordered({on("exercise").signal("verificationComplete").filterValue(1).within(0.199)});
 }
 

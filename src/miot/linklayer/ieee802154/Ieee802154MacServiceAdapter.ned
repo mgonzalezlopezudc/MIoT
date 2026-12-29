@@ -11,6 +11,7 @@ simple Ieee802154MacServiceAdapter extends SimpleModule like IIeee802154MacServi
     parameters:
         string serviceModule = default("^.mac");
         string upperProtocol = default("");
+        volatile double dataConfirmDelay @unit(s) = default(0s); // Latency between MAC completion and delivery to the upper client.
         @class(Ieee802154MacServiceAdapter);
         @display("i=block/encap");
     gates:

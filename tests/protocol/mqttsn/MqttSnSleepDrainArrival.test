@@ -25,14 +25,14 @@ Define_ProtocolTestProgram() {
             return p->getType() == mqtt::PUBLISH && p->getPayloadArraySize() == 1 && p->getPayload(0) == byte;
         };
     };
-    static bool finalAck = false;
+    auto finalAck = std::make_shared<bool>(false);
     auto pingResponse = [](const MatchContext& c) {
         auto tag = c.event.packet->findTag<PacketProtocolTag>();
         return tag && tag->getProtocol() == &mqttsn::mqttSnProtocol &&
                 c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == 23;
     };
-    test.meanwhile(never(on("gateway.app[0]").signal("packetSentToLower").filterEvent([pingResponse](const MatchContext& c) {
-        return !finalAck && pingResponse(c);
+    test.meanwhile(never(on("gateway.app[0]").signal("packetSentToLower").filterEvent([pingResponse, finalAck](const MatchContext& c) {
+        return !*finalAck && pingResponse(c);
     }).within(3)));
     test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent(publish(65)).within(1));
     test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent(publish(66)).within(1));
@@ -42,11 +42,24 @@ Define_ProtocolTestProgram() {
         return p->getType() == 22 && std::string(p->getClientIdentifier()) == "script";
     }).within(1));
     test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent(publish(67)).within(1));
-    test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
-        if (!c.event.packet->findTag<L3AddressInd>()) return false;
-        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
-        return p->getType() == 13 && p->getMessageId() == 3 && p->getTopicId() == 29812;
-    }).assertEvent([](const MatchContext&) { finalAck = true; return true; }).within(1));
+    for (int id : {1, 2, 3}) {
+        test.once(on("gateway.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            return c.event.packet->findTag<L3AddressInd>() &&
+                   c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == 13;
+        }).assertEvent([id, finalAck](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            *finalAck = id == 3;
+            return p->getMessageId() == id && p->getTopicId() == 29812 && p->getReturnCode() == 0;
+        }).within(1));
+        if (id < 3)
+            test.once(on("gateway.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+                auto tag = c.event.packet->findTag<PacketProtocolTag>();
+                return tag && tag->getProtocol() == &mqttsn::mqttSnProtocol;
+            }).assertEvent([id](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+                return p->getType() == 12 && p->getMessageId() == id + 1;
+            }).within(0.01));
+    }
     test.once(on("gateway.app[0]").signal("packetSentToLower").filterEvent(pingResponse).within(1));
     test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
     return test;

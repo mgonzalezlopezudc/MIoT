@@ -18,7 +18,7 @@ namespace {
 constexpr uint64_t PREFIX = 0xfd123456789a0001ULL;
 Ipv6Address mesh(uint64_t iid) { return Ipv6Address(PREFIX, iid); }
 Ipv6Address rloc(uint16_t address) { return mesh(0x000000fffe000000ULL | address); }
-const Bytes sequenceOne{0, 0, 0, 1};
+
 
 } // namespace
 
@@ -29,30 +29,23 @@ void ThreadDiscovery::startAttachment()
     locator = parentRole ? checked_int_cast<uint16_t>(par("routerLocator").intValue()) : 0;
     auto identity = radioInterface->getProtocolData<Ieee802154InterfaceData>();
     if (lifetime < 3 || capacity < 0 || capacity > 511 || par("endpointId").intValue() <= 0 ||
-        par("probeTargetId").intValue() <= 0 || par("minLinkMargin").intValue() < 0 ||
+        par("minLinkMargin").intValue() < 0 ||
         par("minLinkMargin").intValue() > 255 || par("updateRetries").intValue() < 1 ||
         par("updateRetryInterval").doubleValue() <= 0 || identity->getPanId() != domain->getPanId() ||
         (parentRole && (!locator || locator >= 0xfc00 || (locator & 0x3ff) ||
                 identity->getShortAddress().getShort() != locator)))
         throw cRuntimeError("Invalid Thread parent, endpoint, timeout or PAN configuration");
     endpoint = mesh(par("endpointId").intValue());
-    probeTarget = mesh(par("probeTargetId").intValue());
     auto data = radioInterface->getProtocolDataForUpdate<Ipv6InterfaceData>();
     data->assignAddress(endpoint, false, 0, 0);
     if (parentRole)
         data->assignAddress(rloc(locator), false, 0, 0);
-    probeSocket.setOutputGate(gate("socketOut"));
-    probeSocket.setCallback(this);
-    probeSocket.bind(endpoint, PROBE_PORT);
-    if (!parentRole && par("probeTime").doubleValue() >= 0)
-        scheduleAfter(par("probeTime"), probe);
 }
 
 void ThreadDiscovery::stopAttachment()
 {
-    for (auto event : {probe, update, expiry})
+    for (auto event : {update, expiry})
         cancelEvent(event);
-    probeSocket.destroy();
     auto data = radioInterface->getProtocolDataForUpdate<Ipv6InterfaceData>();
     data->removeAddress(endpoint);
     if (parentRole || phase == ATTACHED)
@@ -63,7 +56,6 @@ void ThreadDiscovery::stopAttachment()
     }
     for (const auto& entry : lastCounter)
         domain->removeDynamicNeighbor(radioInterface->getId(), entry.first, this);
-    domain->removeDynamicNeighbor(radioInterface->getId(), probeTarget, this);
     if (candidate)
         domain->removeDynamicNeighbor(radioInterface->getId(), rloc(candidate->locator), this);
     children.clear();
@@ -212,11 +204,7 @@ bool ThreadDiscovery::handleAttachment(const Ipv6Address& source, const Discover
     if (message.command == DiscoveryMessage::CHILD_ID_RESPONSE) {
         if (phase != WAIT_ID || simTime() >= deadline)
             return false;
-        if (!lost && par("loseFirstChildId").boolValue()) {
-            ++lost;
-            EV_INFO << "Discarded complete Child ID response before address installation" << endl;
-            return true;
-        }
+        if (discardIdResponse()) return true;
         if (routing && !learnData(message, true))
             return false;
         cancelEvent(timer);
@@ -312,8 +300,7 @@ void ThreadDiscovery::handleAdapterSetConfirm(Ieee802154MacServiceRequestId id, 
             << " SET=" << id << " at=" << attachedAt << endl;
     scheduleAfter(SimTime(10, SIMTIME_MS), update);
     if (poll) scheduleAfter(SimTime(100, SIMTIME_MS), poll);
-    if (par("probeTime").doubleValue() < 0)
-        scheduleAfter(1, probe);
+    onAttached();
 }
 
 void ThreadDiscovery::sendUpdate()
@@ -323,7 +310,6 @@ void ThreadDiscovery::sendUpdate()
     if ((updatePending && !retry) || (!par("maintain").boolValue() && updates)) {
         EV_INFO << "Retiring child locator=" << locator << " pending=" << updatePending << endl;
         radioInterface->getProtocolDataForUpdate<Ipv6InterfaceData>()->removeAddress(rloc(locator));
-        domain->removeDynamicNeighbor(radioInterface->getId(), probeTarget, this);
         domain->removeDynamicNeighbor(radioInterface->getId(), rloc(candidate->locator), this);
         domain->removeDynamicNeighbor(radioInterface->getId(), peer, this);
         phase = CLEAR_ADDRESS;
@@ -338,8 +324,7 @@ void ThreadDiscovery::sendUpdate()
     auto until = simTime() + SimTime(lifetime);
     LowpanAddress router(LowpanAddress::SHORT, candidate->locator);
     if (!domain->contains(router) || !bindPeer(peer, until) ||
-        !domain->installDynamicNeighbor(radioInterface->getId(), rloc(candidate->locator), router, until, this) ||
-        !domain->installDynamicNeighbor(radioInterface->getId(), probeTarget, router, until, this))
+        !domain->installDynamicNeighbor(radioInterface->getId(), rloc(candidate->locator), router, until, this))
         throw cRuntimeError("Thread parent binding unavailable");
     DiscoveryMessage request{DiscoveryMessage::CHILD_UPDATE_REQUEST, 0, 0, 0, locator};
     request.timeout = lifetime;
@@ -350,74 +335,16 @@ void ThreadDiscovery::sendUpdate()
             (par("maintain").boolValue() ? SimTime(lifetime) / 2 : SimTime(lifetime)), update);
 }
 
-void ThreadDiscovery::sendProbe(const Ipv6Address& destination, uint8_t sequence)
-{
-    auto packet = new Packet(parentRole ? "ThreadEcho" : "ThreadProbe");
-    auto payload = sequenceOne;
-    payload.back() = sequence;
-    packet->insertAtBack(makeShared<BytesChunk>(payload));
-    packet->addTag<L3AddressReq>()->setSrcAddress(endpoint);
-    packet->addTag<InterfaceReq>()->setInterfaceId(radioInterface->getInterfaceId());
-    packet->addTag<NextHopAddressReq>()->setNextHopAddress(destination);
-    emit(packetSentSignal, packet);
-    probeSocket.sendTo(packet, destination, PROBE_PORT);
-}
-
-void ThreadDiscovery::receiveProbe(Packet *packet)
-{
-    auto addresses = packet->getTag<L3AddressInd>();
-    auto source = addresses->getSrcAddress().toIpv6();
-    if (routing && !parentRole && phase == ATTACHED && addresses->getDestAddress() == endpoint &&
-        source == mesh(par("routedSourceId").intValue()) && packet->getTag<L4PortInd>()->getSrcPort() == PROBE_PORT &&
-        packet->getTag<InterfaceInd>()->getInterfaceId() == radioInterface->getInterfaceId() && packet->getDataLength() >= B(2)) {
-        auto body = packet->peekDataAsBytes()->getBytes();
-        for (size_t i = 1; i < body.size(); ++i)
-            if (body[i] != uint8_t(body[0] + i))
-                throw cRuntimeError("Thread datagram payload mismatch");
-        ++delivered;
-        EV_INFO << "Routed delivery sequence=" << int(body[0]) << " bytes=" << body.size() << " from " << source
-                << " to " << endpoint << " via=" << candidate->locator
-                << " hopLimit=" << packet->getTag<HopLimitInd>()->getHopLimit() << endl;
-        return;
-    }
-    if (addresses->getDestAddress() != endpoint || packet->getTag<L4PortInd>()->getSrcPort() != PROBE_PORT ||
-        packet->getTag<InterfaceInd>()->getInterfaceId() != radioInterface->getInterfaceId() ||
-        packet->getDataLength() != B(4))
-        return;
-    auto body = packet->peekDataAsBytes()->getBytes();
-    if (body[0] || body[1] || body[2] || !body[3] ||
-            (body[3] != 1 && (parentRole || !par("sleepy").boolValue()))) return;
-    if (parentRole) {
-        expireChildren();
-        bool registered = false;
-        for (const auto& child : children)
-            registered |= source == mesh(child.second.endpoint);
-        if (!registered)
-            return;
-        ++probes;
-        sendProbe(source, body[3]);
-    }
-    else if (phase == ATTACHED && source == probeTarget)
-        ++echoes;
-    else
-        return;
-    EV_INFO << (parentRole ? "Probe" : "Echo") << " sequence=" << int(body[3]) << " from " << source << " to " << endpoint << endl;
-}
-
 void ThreadDiscovery::recordAttachment()
 {
     recordScalar("eligibleResponses", eligible);
     recordScalar("parentSelections", selections);
     recordScalar("childIdRequests", idRequests);
     recordScalar("childIdResponses", idResponses);
-    recordScalar("discardedResponses", lost);
     recordScalar("childUpdates", updates);
     recordScalar("expiredChildren", expirations);
     recordScalar("tableFull", full);
     recordScalar("liveChildren", children.size());
-    recordScalar("probeBlocked", blocked);
-    recordScalar("probesReceived", probes);
-    recordScalar("echoesReceived", echoes);
     recordScalar("attached", phase == ATTACHED);
     if (phase == ATTACHED) {
         recordScalar("attachedAt", attachedAt);
@@ -453,26 +380,4 @@ void ThreadDiscovery::handlePollConfirm(uint64_t id, const Ieee802154MacPollConf
     EV_INFO << "Thread poll " << id << " result=" << value << endl;
 }
 
-void ThreadDiscovery::receiveSignal(cComponent *, simsignal_t signal, long value, cObject *)
-{
-    if (!downlink || downlinkScheduled) return;
-    bool attachment = signal == registerSignal("threadAttached");
-    if (!attachment && (value & 0x10000)) return;
-    auto directEndpoint = par("directProbeEndpointId").intValue();
-    if (directEndpoint) {
-        bool found = false;
-        for (const auto& [source, child] : children) found |= child.reachable && child.endpoint == uint64_t(directEndpoint);
-        if (!found) return;
-    }
-    for (const auto& [source, child] : children) {
-        if ((attachment || child.reachable) && child.address == (value & 0xffff)) {
-            downlinkTarget = mesh(child.endpoint);
-            downlinkScheduled = true;
-            auto delay = attachment ? SimTime(par("directProbeDelay")) : SimTime(100, SIMTIME_MS);
-            EV_INFO << (attachment ? "Child attachment" : "Empty child poll") << " locator=" << child.address << "; scheduling downlink in " << delay << endl;
-            scheduleAfter(delay, downlink);
-            break;
-        }
-    }
-}
 } // namespace inet::thread

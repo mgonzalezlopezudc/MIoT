@@ -48,13 +48,21 @@ class BudgetLink : public queueing::PacketPusherBase, public ILowpanLink {
         Enter_Method("pushPacket"); take(packet);
         auto bytes = packet->peekDataAsBytes()->getBytes();
         ASSERT(bytes.size() <= size_t(par("budget").intValue()));
-        if (!frames++) {
+        if (frames++ == 0) {
+            ASSERT(bytes.size() >= 5);
             ASSERT((bytes[0] & 0xf8) == 0xc0);
             int budget = par("budget");
             if (budget == 16) ASSERT(bytes[4] == 0x41);
             else {
                 ASSERT((bytes[4] & 0xe0) == 0x60);
                 ASSERT(bool(bytes[4] & 4) == (budget == 50));
+                if (budget == 50) {
+                    // FRAG1, IPHC, traffic class and flow label, hop limit, two inline addresses.
+                    constexpr size_t udpOffset = 4 + 2 + 4 + 1 + 32;
+                    const std::vector<uint8_t> udpNhc{0xf0, 0x12, 0x34, 0x56, 0x78, 0x12, 0x34};
+                    ASSERT(bytes.size() == udpOffset + udpNhc.size());
+                    ASSERT(std::equal(udpNhc.begin(), udpNhc.end(), bytes.begin() + udpOffset));
+                }
             }
         }
         // Receive only serialized bytes; do not preserve sender chunk structure/tags.

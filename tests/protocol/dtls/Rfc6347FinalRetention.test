@@ -13,8 +13,14 @@ return ProtocolTest("final_retention12")
     .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return simTime()<SimTime(121) && packetHandshake(p,20); }).drop())
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (handshake(c,20)) finalRecords.insert(findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet)->getSequenceNumber()); return false; }).within(200)))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) { return handshake(c, 20); })
+        .assertEvent([](const MatchContext& c) {
+            auto record = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+            return c.event.time >= SimTime(121) && record && finalRecords.count(record->getSequenceNumber());
+        }).within(190))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(190))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedAt>SimTime(120) && app.establishedAt<SimTime(240) && finalRecords.size()>=2 && app.errorCount==0, "genuine late peer retransmission recovers retained response after sender deadline"); app.sendMarker(131); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedAt>SimTime(120) && app.establishedAt<SimTime(240) && finalRecords.size()>=2 && app.errorCount==0, "client establishes after receiving a post-cutoff Finished"); app.sendMarker(131); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==1 && app.errorCount==0 && app.receivedMarkers==std::vector<int>{131}, "retained response does not repeat establishment"); }));
 }

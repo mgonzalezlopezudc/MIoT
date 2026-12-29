@@ -41,16 +41,11 @@ void ThreadDiscovery::initialize(int stage)
     }
     if (attach) {
         expiry = new cMessage("expireChild");
-        probe = new cMessage("probe");
         update = new cMessage("childUpdate");
     }
     if (par("sleepy").boolValue()) {
         if (parentRole || !attach || par("pollPeriod").doubleValue() <= 0) throw cRuntimeError("Sleepy polling requires an attached child and positive period");
         poll = new cMessage("threadPoll");
-    }
-    if (par("sleepyProbe").boolValue() || par("directProbeDelay").doubleValue() >= 0) {
-        if (!parentRole || !attach || par("sleepyProbeFrames").intValue() < 1 || par("sleepyProbeFrames").intValue() > 255) throw cRuntimeError("Sleepy probe requires an attached parent");
-        downlink = new cMessage("sleepyDownlink");
     }
     timer = new cMessage(parentRole ? "sendParentResponse" : "parentSearch");
 }
@@ -59,10 +54,6 @@ void ThreadDiscovery::handleStartOperation(LifecycleOperation *)
 {
     if (attach)
         startAttachment();
-    if (downlink) {
-        if (par("sleepyProbe").boolValue()) radioInterface->getSubmodule("mac")->subscribe("threadChildPoll", this);
-        if (par("directProbeDelay").doubleValue() >= 0) getParentModule()->getParentModule()->subscribe("threadAttached", this);
-    }
     if (routing)
         startRouting();
     socket.setOutputGate(gate("socketOut"));
@@ -83,11 +74,6 @@ void ThreadDiscovery::handleStopOperation(LifecycleOperation *)
 {
     cancelEvent(timer);
     if (poll) cancelEvent(poll);
-    if (downlink) {
-        cancelEvent(downlink);
-        if (par("sleepyProbe").boolValue()) radioInterface->getSubmodule("mac")->unsubscribe("threadChildPoll", this);
-        if (par("directProbeDelay").doubleValue() >= 0) getParentModule()->getParentModule()->unsubscribe("threadAttached", this);
-    }
     if (routing)
         stopRouting();
     socket.destroy();
@@ -143,7 +129,7 @@ void ThreadDiscovery::onTimer()
     if (parentRole) {
         DiscoveryMessage reply{DiscoveryMessage::PARENT_RESPONSE, 0, newChallenge(), *challenge,
                 uint16_t(attach ? locator : 0x0400), checked_int_cast<uint8_t>(par("linkMargin").intValue())};
-        if (par("staleResponse").boolValue())
+        if (corruptChallenge())
             reply.response ^= 1;
         if (attach) {
             offers[peer] = {reply.challenge, simTime() + 2 * par("responseWindow").doubleValue()};
@@ -186,11 +172,7 @@ void ThreadDiscovery::onTimer()
 
 void ThreadDiscovery::handleMessageWhenUp(cMessage *msg)
 {
-    if (msg == downlink) {
-        for (int i = 0; i < par("sleepyProbeFrames").intValue(); ++i) sendProbe(downlinkTarget, i + 1);
-        if (par("directProbeEndpointId").intValue()) sendProbe(Ipv6Address(0xfd123456789a0001ULL, par("directProbeEndpointId").intValue()));
-    }
-    else if (msg == poll)
+    if (msg == poll)
         sendPoll();
     else if (msg == requestLinks || msg == advertise || msg == acceptLink)
         routingTimer(msg);
@@ -200,16 +182,6 @@ void ThreadDiscovery::handleMessageWhenUp(cMessage *msg)
         expireChildren();
     else if (msg == update)
         sendUpdate();
-    else if (msg == probe) {
-        if (phase == ATTACHED)
-            sendProbe(probeTarget);
-        else {
-            ++blocked;
-            EV_INFO << "Probe blocked while detached" << endl;
-        }
-    }
-    else if (attach && probeSocket.belongsToSocket(msg))
-        probeSocket.processMessage(msg);
     else
         socket.processMessage(msg);
 }
@@ -218,10 +190,6 @@ void ThreadDiscovery::socketDataArrived(UdpSocket *incoming, Packet *packet)
 {
     std::unique_ptr<Packet> owner(packet);
     emit(packetReceivedSignal, packet);
-    if (incoming == &probeSocket) {
-        receiveProbe(packet);
-        return;
-    }
     const auto& addresses = packet->getTag<L3AddressInd>();
     const auto& source = addresses->getSrcAddress();
     const auto& target = addresses->getDestAddress();
@@ -351,4 +319,199 @@ void ThreadDiscovery::finish()
     ApplicationBase::finish();
 }
 
+
+// The example owns the data port and all traffic timers. ThreadMle can run
+// alongside an ordinary INET application without binding its UDP port.
+class ThreadProbe : public ThreadDiscovery, public cListener
+{
+    static constexpr int PROBE_PORT = 30001;
+    UdpSocket probeSocket;
+    cMessage *probe = nullptr, *downlink = nullptr;
+    Ipv6Address probeTarget, downlinkTarget;
+    bool downlinkScheduled = false;
+    int lost = 0, probes = 0, echoes = 0, blocked = 0;
+
+    static Ipv6Address mesh(uint64_t iid) { return Ipv6Address(0xfd123456789a0001ULL, iid); }
+    static Ipv6Address rloc(uint16_t address) { return mesh(0x000000fffe000000ULL | address); }
+    void sendProbe(const Ipv6Address& destination, uint8_t sequence = 1);
+    void receiveProbe(Packet *packet);
+    void receiveSignal(cComponent *, simsignal_t, long, cObject *) override;
+    bool corruptChallenge() const override { return par("staleResponse").boolValue(); }
+    bool discardIdResponse() override
+    {
+        if (lost || !par("loseFirstChildId").boolValue()) return false;
+        ++lost;
+        EV_INFO << "Discarded complete Child ID response before address installation" << endl;
+        return true;
+    }
+    void initialize(int stage) override
+    {
+        ThreadDiscovery::initialize(stage);
+        if (stage != INITSTAGE_LOCAL) return;
+        if (attach) probe = new cMessage("probe");
+        if (par("sleepyProbe").boolValue() || par("directProbeDelay").doubleValue() >= 0) {
+            if (!parentRole || !attach || par("sleepyProbeFrames").intValue() < 1 || par("sleepyProbeFrames").intValue() > 255) throw cRuntimeError("Sleepy probe requires an attached parent");
+            downlink = new cMessage("sleepyDownlink");
+        }
+    }
+    void handleStartOperation(LifecycleOperation *operation) override
+    {
+        ThreadDiscovery::handleStartOperation(operation);
+        if (!attach) return;
+        if (par("probeTargetId").intValue() <= 0) throw cRuntimeError("Invalid probe target");
+        probeTarget = mesh(par("probeTargetId").intValue());
+        probeSocket.setOutputGate(gate("socketOut"));
+        probeSocket.setCallback(this);
+        probeSocket.bind(endpoint, PROBE_PORT);
+        if (!parentRole && par("probeTime").doubleValue() >= 0)
+            scheduleAfter(par("probeTime"), probe);
+        if (downlink) {
+            if (par("sleepyProbe").boolValue()) radioInterface->getSubmodule("mac")->subscribe("threadChildPoll", this);
+            if (par("directProbeDelay").doubleValue() >= 0) getParentModule()->getParentModule()->subscribe("threadAttached", this);
+        }
+    }
+    void handleStopOperation(LifecycleOperation *operation) override
+    {
+        if (probe) {
+            cancelEvent(probe);
+            probeSocket.destroy();
+        }
+        if (downlink) {
+            cancelEvent(downlink);
+            if (par("sleepyProbe").boolValue()) radioInterface->getSubmodule("mac")->unsubscribe("threadChildPoll", this);
+            if (par("directProbeDelay").doubleValue() >= 0) getParentModule()->getParentModule()->unsubscribe("threadAttached", this);
+        }
+        ThreadDiscovery::handleStopOperation(operation);
+    }
+    void onAttached() override
+    {
+        if (par("probeTime").doubleValue() < 0)
+            scheduleAfter(1, probe);
+    }
+    void handleMessageWhenUp(cMessage *msg) override
+    {
+        if (msg == downlink) {
+            for (int i = 0; i < par("sleepyProbeFrames").intValue(); ++i) sendProbe(downlinkTarget, i + 1);
+            if (par("directProbeEndpointId").intValue()) sendProbe(Ipv6Address(0xfd123456789a0001ULL, par("directProbeEndpointId").intValue()));
+        }
+        else if (msg == probe) {
+            if (phase == ATTACHED)
+                sendProbe(probeTarget);
+            else {
+                ++blocked;
+                EV_INFO << "Probe blocked while detached" << endl;
+            }
+        }
+        else if (attach && !msg->isSelfMessage() && probeSocket.belongsToSocket(msg))
+            probeSocket.processMessage(msg);
+        else
+            ThreadDiscovery::handleMessageWhenUp(msg);
+    }
+    void socketDataArrived(UdpSocket *incoming, Packet *packet) override
+    {
+        if (incoming != &probeSocket) {
+            ThreadDiscovery::socketDataArrived(incoming, packet);
+            return;
+        }
+        std::unique_ptr<Packet> owner(packet);
+        emit(packetReceivedSignal, packet);
+        receiveProbe(packet);
+    }
+    using cListener::finish;
+    void finish() override
+    {
+        if (attach) {
+            recordScalar("discardedResponses", lost);
+            recordScalar("probeBlocked", blocked);
+            recordScalar("probesReceived", probes);
+            recordScalar("echoesReceived", echoes);
+        }
+        ThreadDiscovery::finish();
+    }
+  public:
+    ~ThreadProbe() override
+    {
+        cancelAndDelete(probe);
+        cancelAndDelete(downlink);
+    }
+};
+
+Define_Module(ThreadProbe);
+
+void ThreadProbe::sendProbe(const Ipv6Address& destination, uint8_t sequence)
+{
+    auto packet = new Packet(parentRole ? "ThreadEcho" : "ThreadProbe");
+    Bytes payload{0, 0, 0, 1};
+    payload.back() = sequence;
+    packet->insertAtBack(makeShared<BytesChunk>(payload));
+    packet->addTag<L3AddressReq>()->setSrcAddress(endpoint);
+    packet->addTag<InterfaceReq>()->setInterfaceId(radioInterface->getInterfaceId());
+    packet->addTag<NextHopAddressReq>()->setNextHopAddress(parentRole ? destination : rloc(candidate->locator));
+    emit(packetSentSignal, packet);
+    probeSocket.sendTo(packet, destination, PROBE_PORT);
+}
+
+void ThreadProbe::receiveProbe(Packet *packet)
+{
+    auto addresses = packet->getTag<L3AddressInd>();
+    auto source = addresses->getSrcAddress().toIpv6();
+    if (routing && !parentRole && phase == ATTACHED && addresses->getDestAddress() == endpoint &&
+        source == mesh(par("routedSourceId").intValue()) && packet->getTag<L4PortInd>()->getSrcPort() == PROBE_PORT &&
+        packet->getTag<InterfaceInd>()->getInterfaceId() == radioInterface->getInterfaceId() && packet->getDataLength() >= B(2)) {
+        auto body = packet->peekDataAsBytes()->getBytes();
+        for (size_t i = 1; i < body.size(); ++i)
+            if (body[i] != uint8_t(body[0] + i))
+                throw cRuntimeError("Thread datagram payload mismatch");
+        ++delivered;
+        EV_INFO << "Routed delivery sequence=" << int(body[0]) << " bytes=" << body.size() << " from " << source
+                << " to " << endpoint << " via=" << candidate->locator
+                << " hopLimit=" << packet->getTag<HopLimitInd>()->getHopLimit() << endl;
+        return;
+    }
+    if (addresses->getDestAddress() != endpoint || packet->getTag<L4PortInd>()->getSrcPort() != PROBE_PORT ||
+        packet->getTag<InterfaceInd>()->getInterfaceId() != radioInterface->getInterfaceId() ||
+        packet->getDataLength() != B(4))
+        return;
+    auto body = packet->peekDataAsBytes()->getBytes();
+    if (body[0] || body[1] || body[2] || !body[3] ||
+            (body[3] != 1 && (parentRole || !par("sleepy").boolValue()))) return;
+    if (parentRole) {
+        expireChildren();
+        bool registered = false;
+        for (const auto& child : children)
+            registered |= source == mesh(child.second.endpoint);
+        if (!registered)
+            return;
+        ++probes;
+        sendProbe(source, body[3]);
+    }
+    else if (phase == ATTACHED && source == probeTarget)
+        ++echoes;
+    else
+        return;
+    EV_INFO << (parentRole ? "Probe" : "Echo") << " sequence=" << int(body[3]) << " from " << source << " to " << endpoint << endl;
+}
+
+void ThreadProbe::receiveSignal(cComponent *, simsignal_t signal, long value, cObject *)
+{
+    if (!downlink || downlinkScheduled) return;
+    bool attachment = signal == registerSignal("threadAttached");
+    if (!attachment && (value & 0x10000)) return;
+    auto directEndpoint = par("directProbeEndpointId").intValue();
+    if (directEndpoint) {
+        bool found = false;
+        for (const auto& [source, child] : children) found |= child.reachable && child.endpoint == uint64_t(directEndpoint);
+        if (!found) return;
+    }
+    for (const auto& [source, child] : children) {
+        if ((attachment || child.reachable) && child.address == (value & 0xffff)) {
+            downlinkTarget = mesh(child.endpoint);
+            downlinkScheduled = true;
+            auto delay = attachment ? SimTime(par("directProbeDelay")) : SimTime(100, SIMTIME_MS);
+            EV_INFO << (attachment ? "Child attachment" : "Empty child poll") << " locator=" << child.address << "; scheduling downlink in " << delay << endl;
+            scheduleAfter(delay, downlink);
+            break;
+        }
+    }
+}
 } // namespace inet::thread

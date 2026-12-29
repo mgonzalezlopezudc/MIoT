@@ -277,6 +277,12 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
         if (scenario == 5 && transmissions == 2)
             ASSERT(restartedBeaconEnd && txStart >= *restartedBeaconEnd);
         auto frame = Ieee802154FrameCodec::decode(tx->getPacket()->peekDataAsBytes()->getBytes());
+        if (scenario == 3) {
+            ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFrameType() == 1);
+            ASSERT(frame->getAckRequest() && frame->getDestinationAddress() == Ieee802154Address::fromShort(3));
+            ASSERT(frame->getPayloadArraySize() == 8);
+            for (size_t i = 0; i < 8; ++i) ASSERT(frame->getPayload(i) == 0x5a);
+        }
         dataDsns.push_back(frame->getDsn());
     }
     virtual void handleSetConfirm(uint64_t, const Ieee802154MacSetConfirm& c) override { Enter_Method("handleSetConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); }

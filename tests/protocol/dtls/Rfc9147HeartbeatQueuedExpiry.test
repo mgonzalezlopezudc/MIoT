@@ -12,7 +12,11 @@ Define_ProtocolTestProgram()
 static std::vector<simtime_t> sends;
 static std::vector<std::vector<uint8_t>> tokens;
 static int chargedLongServices = 0;
+static bool matchingEcho = false;
 return establish("rfc9147_heartbeat_queued_expiry")
+    .meanwhile(never(on("host1.app[0].dtls").signal("probeResult").filterEvent([](const MatchContext& c) {
+        return c.event.value == inet::dtls::IDtls::PROBE_SUCCEEDED && !matchingEcho;
+    }).within(11)))
     .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHeartbeat(p, 2); }).nth(1).drop())
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         if (heartbeat(c, 1)) {
@@ -36,6 +40,7 @@ return establish("rfc9147_heartbeat_queued_expiry")
                 return false;
             for (size_t i = 0; i < tokens.back().size(); ++i)
                 if (reply->getPayload(i) != tokens.back()[i]) return false;
+            matchingEcho = true;
             return true;
         }).within(6))
     .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_SUCCEEDED).within(6))

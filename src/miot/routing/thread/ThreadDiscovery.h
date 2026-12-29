@@ -10,16 +10,14 @@
 
 namespace inet::thread {
 
-class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, public IIeee802154SetClient, public IIeee802154ManagementServiceClient, public cListener
+class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, public IIeee802154SetClient, public IIeee802154ManagementServiceClient
 {
+  protected:
     static constexpr int MLE_PORT = 19788;
     UdpSocket socket;
     NetworkInterface *radioInterface = nullptr;
     lowpan::LowpanNativeLinkDomain *domain = nullptr;
-    cMessage *timer = nullptr, *poll = nullptr, *downlink = nullptr;
-    Ipv6Address downlinkTarget;
-    bool downlinkScheduled = false;
-    void receiveSignal(cComponent *source, simsignal_t signal, long value, cObject *details) override;
+    cMessage *timer = nullptr, *poll = nullptr;
     bool receiverSleeping = false, restoreRxPending = false;
     int pollCount = 0, emptyPollCount = 0;
     void sendPoll();
@@ -80,15 +78,13 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     };
     std::map<Ipv6Address, Offer> offers;
     std::map<Ipv6Address, Child> children;
-    UdpSocket probeSocket;
-    static constexpr int PROBE_PORT = 30001;
-    cMessage *expiry = nullptr, *probe = nullptr, *update = nullptr;
-    Ipv6Address endpoint, probeTarget;
+    cMessage *expiry = nullptr, *update = nullptr;
+    Ipv6Address endpoint;
     uint16_t locator = 0;
     uint32_t lifetime = 0;
     int capacity = 0, setAttempts = 0, updateAttempts = 0;
-    int selections = 0, eligible = 0, idRequests = 0, idResponses = 0, lost = 0;
-    int updates = 0, expirations = 0, full = 0, probes = 0, echoes = 0, blocked = 0;
+    int selections = 0, eligible = 0, idRequests = 0, idResponses = 0;
+    int updates = 0, expirations = 0, full = 0;
     bool updatePending = false;
     simtime_t attachedAt = -1;
     void startAttachment();
@@ -121,8 +117,9 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     bool registerChild(const Ipv6Address& source, const DiscoveryMessage& message);
     void expireChildren();
     void sendUpdate();
-    void sendProbe(const Ipv6Address& destination, uint8_t sequence = 1);
-    void receiveProbe(Packet *packet);
+    virtual bool discardIdResponse() { return false; }
+    virtual bool corruptChallenge() const { return false; }
+    virtual void onAttached() {}
     bool bindPeer(const Ipv6Address& address, simtime_t until);
     void recordAttachment();
 
@@ -133,7 +130,6 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
 
   protected:
     void initialize(int stage) override;
-    using cListener::finish;
     void finish() override;
     void handleStartOperation(LifecycleOperation *) override;
     void handleStopOperation(LifecycleOperation *) override;
@@ -152,7 +148,7 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     std::optional<uint32_t> childAge(const Ipv6Address& target) const;
     ~ThreadDiscovery() override
     {
-        for (auto event : {timer, expiry, probe, update, requestLinks, advertise, acceptLink, poll, downlink})
+        for (auto event : {timer, expiry, update, requestLinks, advertise, acceptLink, poll})
             cancelAndDelete(event);
     }
 };

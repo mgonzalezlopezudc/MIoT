@@ -12,6 +12,7 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static uint64_t replayNumber;
 return ProtocolTest("rfc9147_final_ack_retention")
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 20); }).within(3))
     .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return packetHandshake(p, 20); }).nth(1).duplicate(239.9, 2))
@@ -20,9 +21,24 @@ return ProtocolTest("rfc9147_final_ack_retention")
         require(mutateHeader<inet::dtls::DtlsCiphertextHeader>(p, [](auto& h) { h.setSequenceNumber(h.getSequenceNumber() + ++extra); }), "late Finished has a fresh record number");
     }))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(acknowledgement).within(1))
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(acknowledgement).notBefore(239.8).within(240))
-    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 20); }).notBefore(239.8).within(240))
-    .never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(acknowledgement).within(0.05))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) { return handshake(c, 20); })
+        .assertEvent([](const MatchContext& c) {
+            auto header = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
+            if (!header || header->getEpochBits() != 2) return false;
+            replayNumber = header->getSequenceNumber();
+            return true;
+        }).notBefore(239.8).within(240))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(acknowledgement)
+        .assertEvent([](const MatchContext& c) {
+            auto ack = findChunk<inet::dtls::DtlsAck>(c.event.packet);
+            for (size_t i = 0; i < ack->getEpochsArraySize(); ++i)
+                if (ack->getEpochs(i) == 2 && ack->getSequenceNumbers(i) == replayNumber)
+                    return true;
+            return false;
+        }).within(0.2))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 20); }).notBefore(239.6).within(240))
+    .never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(acknowledgement).within(0.2))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1, "retained final-flight state cannot produce another establishment"); }));
 }
 %activity:

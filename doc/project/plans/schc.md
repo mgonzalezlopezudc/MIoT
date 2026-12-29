@@ -17,8 +17,8 @@ The [environmental sensor](../../../showcases/lorawan/environment/README.md)
 compares the same reading with native and uncompressed baselines.
 The [S3 example](../../../examples/schc/README.md#return-a-udp-sample-through-class-a)
 returns a UDP echo in RX1 or RX2. The [S4 example](../../../examples/schc/README.md#recover-a-fragmented-uplink)
-recovers fragmented uplinks. Downlink fragmentation and CoAP compression
-remain proposed.
+recovers fragmented uplinks, and [S5](../../../examples/schc/README.md#recover-a-fragmented-downlink)
+returns a fragmented echo. CoAP compression remains proposed.
 
 ## Work through the first uplink
 
@@ -213,7 +213,8 @@ reuse. Distinguish an empty ACK request from a data-bearing All-0.
 
 ### S5. Recover a fragmented unicast downlink
 
-Implement [RFC 9011 §5.6.3](https://www.rfc-editor.org/rfc/rfc9011.html#section-5.6.3)
+The [six live scenarios](../../../tests/check-schc-fragmented-downlinks.py)
+exercise the unicast exchange in [RFC 9011 §5.6.3](https://www.rfc-editor.org/rfc/rfc9011.html#section-5.6.3)
 with ACK-Always, a one-bit window number and one-bit FCN. Each window
 carries one variable-size tile. Pack at bit granularity, put at least
 eight payload bits in each All-0 and include the last tile in All-1
@@ -221,9 +222,9 @@ eight payload bits in each All-0 and include the last tile in All-1
 Send downlink fragments and their return control
 messages on port 21. A Class A device's ACK uplink opens an opportunity
 for the next fragment. Use the recommended empty frame for a dedicated
-opportunity uplink. The current MAC rejects empty application requests.
-Add a distinct request that uses [a frame without a port](../../../src/miot/linklayer/lorawan/LoRaWan.cc)
-and have the network server expose its opportunity even though it
+opportunity uplink. The MAC still rejects empty application requests.
+A distinct opportunity request uses [a frame without a port](../../../src/miot/linklayer/lorawan/LoRaWan.cc)
+and the network server exposes its opportunity even though it
 emits no application payload.
 
 After a regular fragment, withhold the next downlink through both

@@ -99,32 +99,42 @@ Define_ProtocolTestProgram()
     openMqtt(test);
     struct TopicCase { std::string filter; std::string topic; bool matches; };
     int identifier=0;
+    std::vector<int> expectedPublications;
     for (auto scenario : std::vector<TopicCase>{{"factory/+/temperature","factory//temperature",true},
             {"factory/#","factory",true},{"factory/+","factory",false},
             {"factory/+","factory/",true},{"factory/+","Factory/a",false},
             {"#","$SYS/status",false},{"+/status","$SYS/status",false},
             {"$SYS/#","$SYS/status",true},{"factory/\xe2\x82\xac","factory/\xe2\x82\xac",true}}) {
         int id=++identifier;
+        if (scenario.matches) expectedPublications.push_back(id);
         test.act(action().run<MqttScriptedPeer>("publisher.app[0]",[scenario,id](auto& app) {
             auto p=makeShared<MqttPacket>(); p->setType(SUBSCRIBE); p->setPacketIdentifier(id);
             p->setFiltersArraySize(1); p->setFilters(0,scenario.filter.c_str()); p->setResultsArraySize(1); p->setResults(0,2);
             app.sendMqtt(app.socket(),p);
         })).once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(SUBACK)).within(1))
-            .act(action().run<MqttScriptedPeer>("publisher.app[0]",[scenario](auto& app) {
+            .act(action().run<MqttScriptedPeer>("publisher.app[0]",[scenario,id](auto& app) {
                 auto p=makeShared<MqttPacket>(); p->setType(PUBLISH); p->setTopic(scenario.topic.c_str());
-                p->setPayloadArraySize(3); p->setPayload(0,0); p->setPayload(1,255); p->setPayload(2,65); app.sendMqtt(app.socket(),p);
+                p->setPayloadArraySize(3); p->setPayload(0,0); p->setPayload(1,255); p->setPayload(2,id); app.sendMqtt(app.socket(),p);
             }));
         if (scenario.matches)
             test.once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH))
-                .assertEvent([](const MatchContext& c) {
+                .assertEvent([scenario,id](const MatchContext& c) {
                     auto p=c.event.packet->peekAtFront<MqttPacket>();
-                    return p->getPayloadArraySize()==3 && p->getPayload(0)==0 && p->getPayload(1)==255 && p->getPayload(2)==65 && p->getQos()==0;
+                    return p->getTopic()==scenario.topic && p->getPayloadArraySize()==3 && p->getPayload(0)==0 && p->getPayload(1)==255 && p->getPayload(2)==id && p->getQos()==0;
                 }).within(1));
         else test.never(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH)).within(0.1));
         test.act(action().run<MqttScriptedPeer>("publisher.app[0]",[scenario,id](auto& app) {
             auto p=makeShared<MqttPacket>(); p->setType(UNSUBSCRIBE); p->setPacketIdentifier(id);
             p->setFiltersArraySize(1); p->setFilters(0,scenario.filter.c_str()); app.sendMqtt(app.socket(),p);
         })).once(on("publisher.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(UNSUBACK)).within(1));
+        test.act(action().run<MqttScriptedPeer>("publisher.app[0]",[expectedPublications](auto& app) {
+            std::vector<int> observed;
+            for (const auto& packet : app.received)
+                if (packet->getType()==PUBLISH)
+                    observed.push_back(packet->getPayload(2));
+            if (observed!=expectedPublications)
+                throw cRuntimeError("Unexpected wildcard delivery history");
+        }));
     }
     // One multi-filter subscription, one live delivery for overlapping matches.
     test.act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) {

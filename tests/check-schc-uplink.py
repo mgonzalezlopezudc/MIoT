@@ -129,6 +129,14 @@ def check(root, case, stop, deliveries):
         expected = 1 if case in ('LiveFragmentLostAck', 'LiveFragmentTimerInsideWindow') else 8
         require(log.count('SCHC fault dropped final ACK') == expected, 'wrong dropped ACK count')
         require(sum(int(f[1]) in (1, 2) for f in fragments) >= 2, 'no ACK retry')
+    if case in ('LiveFragmentTimerInsideWindow', 'LiveFragmentAbort', 'LiveFragmentAbortReuse'):
+        attempts = 2 if case == 'LiveFragmentTimerInsideWindow' else 8
+        transfer = fragments[:attempts + 1]
+        require([int(f[1]) for f in transfer] == [0] + [1] * attempts, 'unexpected fragment order')
+        for fragment in transfer[1:]:
+            data = bytes.fromhex(fragment[4])
+            require(len(data) >= 5 and data[0] == 0x3f and int(fragment[3]) == 63,
+                    'expected window-zero All-1 with RCS')
     if case == 'LiveFragmentTimerInsideWindow':
         starts = [Decimal(t) for t, _ in frames[1:]]
         deferred = re.findall(r'time=(\S+) module=LiveSchcNetwork\.device\[0\]\.sensor: SCHC timeout deferred', log)

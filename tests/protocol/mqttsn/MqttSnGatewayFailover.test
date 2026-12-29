@@ -59,6 +59,12 @@ Define_ProtocolTestProgram() {
                    (!clean || (c.event.time >= *ping + SimTime(300, SIMTIME_MS) && c.event.time < SimTime(2)));
         };
         test.once(on(sensor).signal("packetSentToLower").assertEvent(connect).within(1));
+        test.once(on("peer[0].udp").signal("packetSentToLower").assertEvent([host](const MatchContext& c) {
+                auto udp = c.event.packet->peekAtFront<UdpHeader>();
+                return udp->getDestinationPort() == 1884 &&
+                       c.event.packet->peekDataAt<mqttsn::MqttSnPacket>(udp->getChunkLength())->getType() == 4 &&
+                       c.event.packet->getTag<L3AddressReq>()->getDestAddress() == L3AddressResolver().resolve(host);
+            }).within(1));
         test.once(on(gateway).signal("packetReceivedFromLower").assertEvent(connect).within(0.1));
         test.once(on(gateway).signal("packetSentToLower").assertEvent([=](const MatchContext& c) {
             return sensorSetup(c) && c.event.packet->peekAtFront<mqtt::MqttPacket>()->getCleanSession() == clean;

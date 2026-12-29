@@ -1,9 +1,6 @@
 %description:
-Exercise the production LowpanPayloadMac lower gate, filtering, receive state machine,
-decapsulation and upper gate for unicast and broadcast. Inject no sender tags; check
-source/destination MacAddressInd, InterfaceInd and local payload protocol selection.
-This tests configured opaque payload selection without a standards EtherType.
-It is compatibility behavior, not native IEEE 802.15.4 wire validation.
+The configured payload protocol must resolve during setup. Require the unknown
+protocol diagnostic before the first data event, with a zero simulation limit.
 
 %file: ReceiveMetadataDriver.cc
 #include "inet/common/InitStages.h"
@@ -159,7 +156,7 @@ network ReceiveMetadataNetwork
 %inifile: omnetpp.ini
 [General]
 network = ReceiveMetadataNetwork
-sim-time-limit = 20ms
+sim-time-limit = 0s
 seed-set = 0
 **.radio.antenna.mobilityModule = "^.^.^.mobility"
 **.mobility.initialX = 0m

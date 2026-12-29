@@ -319,7 +319,9 @@ class ClassAMac : public cSimpleModule, public cListener {
             requestSend();
         } else if (msg->arrivedOn("appIn")) {
             auto request = check_and_cast<PortData *>(msg);
-            if (request->port < 1 || request->port > 223 || request->bytes.empty() ||
+            bool opportunity = dynamic_cast<OpportunityUplink *>(request) != nullptr;
+            if ((opportunity ? request->port != -1 || !request->bytes.empty() || request->confirmed
+                             : request->port < 1 || request->port > 223 || request->bytes.empty()) ||
                 queue.size() >= size_t(par("queueCapacity").intValue()))
                 throw cRuntimeError("Invalid LoRaWAN request or queue full");
             queue.push_back({request->port, request->bytes, request->confirmed, request->requestStatus, request->requestStart, request->requestId});

@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [54 · Protocol evidence and application services](black-box/54/README.md) | [43 remaining findings](black-box/54/resolution.csv) from qualification 52 | [41 native fixtures](black-box/54/native.csv) passed in both builds, with [258 Thread, SCHC and energy runs](black-box/54/scenarios.csv). |
 | [53 · Protocol evidence and Thread queues](black-box/53/README.md) | 16 priority-one findings and one GTS follow-up from qualification 52 | [16 fixtures](black-box/53/native.csv) passed both builds. [48 Thread runs](black-box/53/scenarios.csv) include two sleepy children sharing a parent. |
 | [52 · Full qualification](black-box/52/README.md) | [940 files](black-box/52/audit.csv) and [1,403 claims](black-box/52/claims.csv) at `68a1675` | All [805 fixtures](black-box/52/native.csv) passed both builds. [60 challenges](black-box/52/findings.csv) leave [557 of 606 decisions](black-box/52/coverage.csv) with unchallenged evidence. |
 | [51 · Full suite and lower-priority findings](black-box/51/README.md) | [97 follow-ups](black-box/51/findings.csv) from qualification 47 and 95 independent file reviews | All [805 fixtures](black-box/51/native.csv) passed both builds. All 74 affected fixtures passed again in both builds. [Scenarios and controls](black-box/51/scenarios.csv) include 38 gallery traces and the release assertion check. |

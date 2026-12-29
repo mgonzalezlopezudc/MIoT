@@ -47,6 +47,7 @@ class DomainCheck : public cSimpleModule, public cListener
             request.setDestPanId(boundary->getPanId());
             auto prepared = boundary->prepareTransmission(request);
             ASSERT(prepared->getPayloadLimit() == 110);
+            ASSERT(prepared->getDeliveryDeadline() == SimTime(6, SIMTIME_MS));
             auto packet = new Packet(message->getName());
             packet->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>(104, 0x41)));
             *packet->addTag<LowpanTransmissionReq>() = *prepared;
@@ -71,6 +72,8 @@ class DomainCheck : public cSimpleModule, public cListener
     {
         if (signal == registerSignal("packetDropped")) {
             ASSERT(check_and_cast<LowpanPacketDropDetails *>(details)->getLowpanReason() == LOWPAN_LOWER_LIFETIME_EXPIRED);
+            // The MAC can reject an infeasible transfer before the absolute deadline.
+            ASSERT(simTime() > SimTime(1, SIMTIME_MS) && simTime() <= SimTime(6, SIMTIME_MS));
             dropped++;
         }
         else {

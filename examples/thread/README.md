@@ -408,3 +408,68 @@ state, without measuring energy or establishing Thread conformance.
 eight scenarios. [Review 50](../../tests/reports/black-box/50/README.md)
 adds poll exhaustion and locator reuse. [Review 53](../../tests/reports/black-box/53/README.md)
 covers the two concurrent queues.
+
+## Follow a transaction across a change of state
+
+The [additional examples](services.ini) distinguish three events that
+can be separated in time. A parent decides whether a frame is pending
+when it processes a poll. Its MAC later reports the transaction outcome,
+and the bridge uses the confirmation to release the corresponding
+original packet. A child address alone cannot identify that packet
+because another child may have acquired the address in the meantime.
+
+| Configuration | What to look for |
+| --- | --- |
+| `SleepySimultaneousPolls` | Both children start a poll at the same instant, with one frame waiting for each. Channel access separates their requests and both make progress. |
+| `SleepyRemovalInFlight` | A DATA signal reaches the old child before the registration expires, while the ACK arrives at the parent after expiry. The parent records one abort even though the transmission is already under way. |
+| `SleepyReuseInFlight` | A replacement at the same short address finds an empty queue, submits its own probe and receives its own echo. |
+| `SleepyDelayedCallback` | The adapter delays confirmations generated between 4 and 5 s by 1.6 s. The old abort reaches the bridge while the replacement's frame is waiting. Compare request IDs, bridge correlations and child leases. |
+| `SleepyReparent` | The first parent queues a packet during a link outage. The second parent delivers a new packet to the same endpoint. The old registration times out later, aborting its queued packet. |
+| `SleepyExpiryBefore`, `SleepyExpiryBoundary`, `SleepyExpiryAfter` | The second poll reaches the parent one microsecond before, exactly at or one microsecond after the 983.04 ms persistence interval ends. Only the early poll sees a pending frame. Even then there is too little time left to complete delivery. |
+
+The timing offsets reproduce specific event orders at seed 0. For
+example, the simultaneous polls exercise contention without forcing a
+collision. The [checker](../../tests/check-thread-services.py) reads the
+poll times and outcomes from each run, so a change in timing that removes
+a boundary condition also fails the check.
+
+## Use ordinary UDP applications
+
+In `ThreadUdp`, an INET `UdpBasicApp` on router 3 sends two 12-byte
+datagrams to the child's mesh-local endpoint, `fd12:3456:789a:1::1`.
+The child runs INET's `UdpEchoApp`. Both use port 30001, the same port
+used by the earlier examples for their own probes. To run this example
+and the transaction checks above in both packet modes, use the following
+command from the repository root.
+
+```bash
+source setenv
+python3 tests/check-thread-services.py --mode release
+```
+
+[ThreadMle](../../src/miot/routing/thread/ThreadDiscovery.ned) occupies
+`app[0]` and maintains the attachment and router tables.
+[ThreadAddressService](../../src/miot/routing/thread/ThreadResolver.ned)
+occupies `app[1]`. It intercepts locally generated mesh-local unicast
+datagrams at IPv6's local output hook. On a child, it selects the
+attached parent. On a router, it uses the local child table first.
+For a remote child, IPv6 holds the first datagram while the router
+multicasts an Address Query. Once the parent responds, the service sets
+the interface and next hop and asks IPv6 to resume the datagram.
+The second send uses the cached binding.
+
+The example binds the sender to its routing locator so that the child
+can return the echo through its parent and the routers' learned routes.
+The application in `app[2]` supplies no next-hop tag. To see the cost of
+sleeping, compare the echo times with `ThreadUdpSleepy`, where both
+downlinks wait for polls. In `ThreadUdpUnknown`, the destination changes
+to an unregistered endpoint. Each lookup expires after 750 ms without a
+reply.
+
+This profile supports one outstanding lookup with up to eight datagrams
+for that target. The resolver drops an additional unresolved target or
+an excess datagram and records `refusedDatagrams`. It leaves explicit
+next hops, other interfaces and traffic outside the configured profile's
+mesh-local prefix alone. The examples exercise router-to-child UDP and
+the reply path through a router locator. They do not establish general
+child-to-child resolution or application multicast support.
