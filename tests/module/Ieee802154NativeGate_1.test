@@ -13,10 +13,30 @@ interfaces: full EUI-64, actual DATA/ACK, opaque/configured dispatch, typed/raw.
 #include "miot/linklayer/ieee802154/Ieee802154MacServiceTag.h"
 
 namespace inet {
-class NativeGateApp : public SimpleModule
+class NativeGateApp : public SimpleModule, public cListener
 {
     int confirmations = 0, indications = 0;
+    int dataSequence = -1;
+    bool ackSeen = false;
+    virtual void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override {
+        auto bytes = check_and_cast<Packet *>(value)->peekDataAsBytes();
+        const auto& frame = bytes->getBytes();
+        if (source == getModuleByPath("^.nic.mac")) {
+            if (dataSequence >= 0 || frame.size() < 5 || (frame[0] & 0x27) != 0x21)
+                throw cRuntimeError("Expected one DATA requesting acknowledgment");
+            dataSequence = frame[2];
+        }
+        else {
+            if (ackSeen || frame.size() != 5 || frame[0] != 2 || frame[1] != 0 || frame[2] != dataSequence)
+                throw cRuntimeError("Expected one immediate ACK matching DATA");
+            ackSeen = true;
+        }
+    }
     virtual void initialize() override {
+        if (par("sender")) {
+            getModuleByPath("^.nic.mac")->subscribe("packetSentToLower", this);
+            getModuleByPath("^.^.host[1].nic.mac")->subscribe("packetSentToLower", this);
+        }
         if (par("sender")) scheduleAt(SimTime(1,SIMTIME_MS),new cMessage("send"));
     }
     virtual void handleMessage(cMessage *message) override {
@@ -55,6 +75,8 @@ class NativeGateApp : public SimpleModule
         delete packet;
     }
     virtual void finish() override {
+        if (par("sender") && !ackSeen)
+            throw cRuntimeError("Missing acknowledgment on the receiver MAC output");
         ASSERT(confirmations == (par("sender").boolValue() ? 1 : 0));
         ASSERT(indications == (par("sender").boolValue() ? 0 : 1));
         std::cout << "Production native gate DATA/ACK and receiver-owned dispatch verified.\n";

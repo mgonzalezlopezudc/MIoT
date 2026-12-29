@@ -67,6 +67,7 @@ class GtsDataExercise : public cSimpleModule, public cListener, public IIeee8021
     Status expectedData = Status::SUCCESS;
     bool measuring = false, resetOnObservation = false;
     std::optional<simtime_t> rootAnchor, childAnchor;
+    std::optional<simtime_t> grantStart, grantEnd;
     std::optional<simtime_t> rootSlotStart, rootSlotEnd;
     std::optional<simtime_t> childLongSlotEnd;
     std::map<int,std::pair<simtime_t,simtime_t>> observedCfp;
@@ -327,8 +328,8 @@ class GtsDataExercise : public cSimpleModule, public cListener, public IIeee8021
             emit(registerSignal("verificationComplete"),1L); return;
         }
         if (scenario >= 59 && scenario <= 61) {
-            ASSERT(childAnchor);
-            auto slotEnd = *childAnchor + SimTime(16 * 1920,SIMTIME_US);
+            ASSERT(grantStart && grantEnd);
+            auto slotEnd = *grantEnd;
             auto submitted = slotEnd - SimTime(1890,SIMTIME_US) + SimTime::fromRaw(scenario - 60);
             ASSERT(submitted > simTime()); wait(submitted - simTime());
             measuring = true; submitGtsData(child.get(),1);
@@ -648,6 +649,23 @@ class GtsDataExercise : public cSimpleModule, public cListener, public IIeee8021
                 if (scenario == 9 && source == getModuleByPath("^.host[2].nic.radio")) secondChildAnchor = reception->getStartTime();
                 else {
                     childAnchor = reception->getStartTime();
+                    if (scenario >= 59 && scenario <= 61) {
+                        grantStart.reset();
+                        grantEnd.reset();
+                        auto beacon = Ieee802154FrameCodec::decode(reception->getTransmission()->getPacket()->peekDataAsBytes()->getBytes());
+                        ASSERT(beacon->getDecodeStatus() == Ieee802154FrameCodec::OK && beacon->getFcsValid());
+                        std::vector<uint8_t> bytes(beacon->getPayloadArraySize());
+                        for (size_t i = 0; i < bytes.size(); ++i)
+                            bytes[i] = beacon->getPayload(i);
+                        auto content = std::get<Ieee802154BeaconCodec::Content>(Ieee802154BeaconCodec::decode(bytes));
+                        for (const auto& descriptor : content.getGtsDescriptors()) {
+                            if (descriptor.shortAddress != 2 || descriptor.direction != Ieee802154GtsDirection::DEVICE_TRANSMIT)
+                                continue;
+                            ASSERT(!grantStart && descriptor.start == 14 && descriptor.length == 2);
+                            grantStart = *childAnchor + SimTime(descriptor.start * 1920,SIMTIME_US);
+                            grantEnd = *grantStart + SimTime(descriptor.length * 1920,SIMTIME_US);
+                        }
+                    }
                     if (scenario == 51 || scenario == 53) {
                         auto clock = check_and_cast<IClock *>(getModuleByPath("^.childClock"));
                         childLongSlotEnd = clock->computeSimTimeFromClockTime(clock->getClockTime() + SIMTIME_AS_CLOCKTIME(SimTime(16 * 245760,SIMTIME_US)));
@@ -695,6 +713,7 @@ class GtsDataExercise : public cSimpleModule, public cListener, public IIeee8021
                 throw cRuntimeError("Expected a valid version-2 DATA or ACK with a sequence number");
             bool fromRoot = source == getModuleByPath("^.host[0].nic.radio");
             if (name == "IEEE802154-DATA") {
+                ASSERT(grantStart && grantEnd && transmission->getStartTime() >= *grantStart && transmission->getEndTime() <= *grantEnd);
                 if (fromRoot || frame->getFrameType() != 1 || !frame->getAckRequest() ||
                         frame->getSourceAddress() != Ieee802154Address::fromShort(2) ||
                         frame->getDestinationAddress() != Ieee802154Address::fromShort(1))
@@ -702,6 +721,7 @@ class GtsDataExercise : public cSimpleModule, public cListener, public IIeee8021
                 dataDsns.push_back(*dsn);
             }
             else {
+                ASSERT(grantEnd && transmission->getEndTime() + SimTime(192,SIMTIME_US) <= *grantEnd);
                 auto inspected = Ieee802154InformationElements::inspect(*frame);
                 auto content = std::get_if<Ieee802154InformationElements::View>(&inspected);
                 if (!fromRoot || frame->getFrameType() != 2 || frame->getAckRequest() ||

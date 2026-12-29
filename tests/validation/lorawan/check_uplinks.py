@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Compare Class A frames before and after a single RX1 downlink."""
+"""Compare Class A frames with and without an RX1 downlink."""
 import argparse
 import re
 import subprocess
@@ -40,11 +40,13 @@ def verify(log, case):
     expected = []
     for i in range(3):
         flags = 0x80
-        if i == 1:
+        if case == "unanswered" and i >= 1:
+            flags |= 0x40
+        elif i == 1:
             flags |= {"confirmed": 0x20, "ordinary": 0, "adr": 0x40}[case]
         expected.extend([("up", flags, (65535 + i) % 65536),
                          ("accepted", 65535 + i, int(bool(flags & 0x20)))])
-        if i == (1 if case == "adr" else 0):
+        if case != "unanswered" and i == (1 if case == "adr" else 0):
             expected.extend([("down", 0xa0 if case == "confirmed" else 0x60), ("received", 0, 1)])
     if events != expected:
         raise ValueError(f"{case} expected {expected}, observed {events}")
@@ -55,9 +57,11 @@ def run(mode, case, directory):
     args = [ROOT / "bin/miot", "--" + mode, "-u", "Cmdenv", "-f", "omnetpp.ini", "-c", "General", "-r", "0",
             "--result-dir=" + str(directory), "--sim-time-limit=23s", "--*.device[0].sensor.count=3",
             "--*.device[0].mac.nextUp=65535", "--*.server.networkServer.nextUp=65535",
-            "--*.device[0].mac.unanswered=" + ("63" if case == "adr" else "0"),
-            "--*.server.networkServer.replyCount=" + ("0" if case == "adr" else "1"),
+            "--*.device[0].mac.unanswered=" + ("63" if case in ("adr", "unanswered") else "0"),
+            "--*.server.networkServer.replyCount=" + ("0" if case in ("adr", "unanswered") else "1"),
             "--*.server.networkServer.confirmed=" + ("true" if case == "confirmed" else "false")]
+    if case == "unanswered":
+        args.append("--*.returnDelay=2.2s")
     with (directory / "log").open("w") as stream:
         subprocess.run(args, cwd=EXAMPLE, stdout=stream, stderr=subprocess.STDOUT, check=True, timeout=180)
     log = (directory / "log").read_text()
@@ -80,5 +84,5 @@ if __name__ == "__main__":
     base.mkdir(parents=True, exist_ok=True)
     results = Path(tempfile.mkdtemp(prefix="uplinks-", dir=base))
     print(results, flush=True)
-    for case in ("confirmed", "ordinary", "adr"):
+    for case in ("confirmed", "ordinary", "adr", "unanswered"):
         run(args.mode, case, results / case)

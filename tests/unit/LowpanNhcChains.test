@@ -20,7 +20,7 @@ std::vector<uint8_t> udp{0xf0,0xb1,0xf0,0xb2,0,12,0x12,0x34,9,8,7,6};
 for (int eid=0;eid<5;eid++) {
     int protocols[]={0,43,44,60,135};
     auto original=base(protocols[eid],20);
-    std::vector<uint8_t> ext=eid==2 ? std::vector<uint8_t>{17,0,0,8,0x12,0x34,0x56,0x78} :
+    std::vector<uint8_t> ext=eid==2 ? std::vector<uint8_t>{17,0,0,0,0x12,0x34,0x56,0x78} :
         (eid==0 || eid==3) ? std::vector<uint8_t>{17,0,0x22,2,3,4,1,0} :
         std::vector<uint8_t>{17,0,2,0,3,4,5,6};
     original.insert(original.end(),ext.begin(),ext.end());original.insert(original.end(),udp.begin(),udp.end());
@@ -43,6 +43,27 @@ for (int eid=0;eid<5;eid++) {
         Packet input("truncated",makeShared<BytesChunk>(std::vector<uint8_t>(wire.begin(),wire.begin()+size)));
         ASSERT(!LowpanNhcCodec::decode(input,60,source,destination,nullptr,SIMTIME_ZERO).header);
     }
+}
+// At offset one the same twelve octets are payload, even though they look
+// like a complete UDP segment. The Fragment header carries NH=17 inline.
+{
+    auto original=base(44,20);
+    original.insert(original.end(),{17,0,0,8,0x12,0x34,0x56,0x78});
+    original.insert(original.end(),udp.begin(),udp.end());
+    std::vector<uint8_t> wire{0x7e,0x33,0xe4,17,0,0,8,0x12,0x34,0x56,0x78};
+    wire.insert(wire.end(),udp.begin(),udp.end());
+    Packet packet("noninitial",makeShared<BytesChunk>(original));
+    auto encoded=LowpanNhcCodec::encode(packet,source,destination,nullptr,SIMTIME_ZERO);
+    ASSERT(encoded.header && encoded.originalLength==48);
+    Packet actual("encoded",encoded.header);
+    actual.insertAtBack(packet.peekDataAt(B(encoded.originalLength)));
+    ASSERT(actual.peekDataAsBytes()->getBytes()==wire);
+    Packet input("independent",makeShared<BytesChunk>(wire));
+    auto decoded=LowpanNhcCodec::decode(input,60,source,destination,nullptr,SIMTIME_ZERO);
+    ASSERT(decoded.header && decoded.originalLength==48 && decoded.encodedLength==11);
+    Packet restored("restored",decoded.header);
+    restored.insertAtBack(input.peekDataAt(B(decoded.encodedLength)));
+    ASSERT(restored.peekDataAsBytes()->getBytes()==original);
 }
 auto inner=base(17,12),outer=base(41,52);inner.insert(inner.end(),udp.begin(),udp.end());outer.insert(outer.end(),inner.begin(),inner.end());
 Packet nested("nested",makeShared<BytesChunk>(outer));

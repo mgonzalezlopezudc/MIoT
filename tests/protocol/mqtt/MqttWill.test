@@ -16,7 +16,11 @@ using namespace inet::mqtttest;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram()
 {
+    auto publication=[](const MatchContext& c) {
+        return c.event.packet->peekAtFront<MqttPacket>()->getType()==PUBLISH;
+    };
     return ProtocolTest("mqtt_will")
+        .meanwhile(exactlyTimes(1, on("broker.app[0]").signal("packetSentToLower").filterEvent(publication).within(2)))
         .act(action().at(0.3).run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) { app.socket().connect(app.addressOf("broker"),1883); }))
         .once(on("publisher.app[0]").signal("socketEstablished").within(1))
         .act(action().run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) {
@@ -27,6 +31,11 @@ Define_ProtocolTestProgram()
         .once(on("publisher.app[0]").signal("packetReceivedFromLower")
             .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType()==CONNACK; }).within(1))
         .act(action().after(0.1).run<MqttScriptedPeer>("publisher.app[0]",[](auto& app) { app.socket().close(); }))
+        .once(on("broker.app[0]").signal("packetSentToLower").filterEvent(publication)
+            .assertEvent([](const MatchContext& c) {
+                auto p=c.event.packet->peekAtFront<MqttPacket>();
+                return std::string(p->getTopic())=="factory/status" && p->getPayloadArraySize()==1 && p->getPayload(0)==255;
+            }).within(1))
         .once(on("subscriber.app[0]").signal("packetReceivedFromLower")
             .filterEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getType()==PUBLISH; })
             .assertEvent([](const MatchContext& c) {

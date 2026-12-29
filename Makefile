@@ -34,6 +34,11 @@ check-iot-smoke: all
 
 check-iot: check-iot-smoke
 	python3 tests/check-access.py --mode $(MODE)
+	python3 tests/check-packet-profiles.py --mode $(MODE)
+	python3 tests/check-field-delivery.py --mode $(MODE)
+	python3 tests/check-credit-and-paging.py --mode $(MODE)
+	python3 tests/check-protocol-recovery.py --mode $(MODE)
+	python3 tests/check-uplink-grants.py --mode $(MODE)
 	python3 tests/check-iot-profiles.py --mode $(MODE)
 	python3 tests/check-iot-extensions.py --mode $(MODE)
 	python3 tests/check-device-energy.py --mode $(MODE)

@@ -155,7 +155,7 @@ tracked and non-ignored untracked files matching `*.test`, `test*.py`,
   [requirement register](requirements.csv) and the
   [verification workflow](../../.github/workflows/verification.yml) have
   explicit entries.
-- The [replay runner](../../showcases/applications/run.py) and the four
+- The [replay runner](../../showcases/applications/run.py) and the five
   application INI files and firmware XML input also have explicit entries.
 
 Extend [discovery](report.py) and its [tests](../runner/test_quality.py)

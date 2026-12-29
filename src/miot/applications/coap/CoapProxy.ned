@@ -12,5 +12,6 @@ simple CoapProxy extends CoapEndpointBase
         string upstreamAddress = default("");
         int upstreamPort = default(5683);
         bool cacheEnabled = default(true);
+        int maxUploadClients = default(1024); // distinct Block1 endpoints per proxy lifetime between stops
         int maxCacheEntries = default(64);
 }

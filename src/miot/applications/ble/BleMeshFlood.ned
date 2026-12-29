@@ -13,6 +13,9 @@ simple BleMeshFlood
         int friendAddress = default(0); // preconfigured Friend address
         double pollTime @unit(s) = default(30ms);
         double pollWindow @unit(s) = default(5ms);
+        int pollCount = default(1); // bounded number of modeled polls
+        double pollInterval @unit(s) = default(20ms);
+        bool omitFirstFriendResponse = default(false); // deterministic modeled loss
         bool radioBearer = default(false); // use sibling BleRadio on channel 37
         int address;
         int source = default(1);

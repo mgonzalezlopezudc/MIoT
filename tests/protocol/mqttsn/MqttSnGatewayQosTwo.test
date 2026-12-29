@@ -1,5 +1,5 @@
 %description:
-Gateway downlink QoS 2 retains PUBREL until PUBCOMP, retransmits after loss and does not resend the accepted publication.
+The gateway sends PUBREL after PUBREC and retries after 100 ms while the peer withholds PUBCOMP.
 
 %includes:
 #include "ProtocolTest.h"
@@ -14,6 +14,21 @@ using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnGatewayQosTwo");
+    static bool received = false;
+    test.meanwhile(anyNumberOfTimes(on("gateway.app[0]").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) {
+            if (c.event.packet->getDataLength() == B(4) &&
+                    c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>{4, 15, 0, 1})
+                received = true;
+            return false;
+        }).within(3)));
+    test.meanwhile(never(on("gateway.app[0]").signal("packetSentToLower")
+        .filterEvent([](const MatchContext& c) {
+            if (received || c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqttsn::mqttSnProtocol)
+                return false;
+            auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+            return p->getType() == mqttsn::PUBREL && p->getMessageId() == 1;
+        }).within(3)));
     static std::vector<simtime_t> releases;
     test.meanwhile(anyNumberOfTimes(on("gateway.app[0]").signal("packetSentToLower")
         .filterEvent([](const MatchContext& c) {
@@ -25,7 +40,7 @@ Define_ProtocolTestProgram() {
             return false;
         }).within(3)));
     test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).assertEvent([](const MatchContext&) {
-        return releases.size() == 2 && releases[1] - releases[0] == SimTime(100, SIMTIME_MS);
+        return received && releases.size() == 2 && releases[1] - releases[0] == SimTime(100, SIMTIME_MS);
     }).within(2.9));
     return test;
 }

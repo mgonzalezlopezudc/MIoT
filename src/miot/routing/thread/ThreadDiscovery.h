@@ -72,6 +72,7 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     simtime_t leaderExpiry;
     int partitionChanges = 0;
     void formPartition();
+    bool routerIdInUse(uint16_t address) const;
     void changeRole();
     void evaluateRole();
     void startRouting();

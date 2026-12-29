@@ -153,6 +153,7 @@ void Rpl::handleStopOperation(LifecycleOperation *)
     recentRouteErrors.clear();
     leaves.clear();
     neighbors.clear();
+    alternatives.clear();
     preferred = dodag = Ipv6Address();
     rank = INFINITE_RANK;
     if (root)
@@ -273,6 +274,12 @@ void Rpl::maintain()
         }
         ++it;
     }
+    for (auto it = alternatives.begin(); it != alternatives.end();) {
+        if (simTime() - it->second.seen >= simtime_t(par("parentLifetime")))
+            it = alternatives.erase(it);
+        else
+            ++it;
+    }
     for (auto it = leaves.begin(); it != leaves.end();) {
         if (it->second.expires <= simTime())
             it = leaves.erase(it);
@@ -304,6 +311,29 @@ void Rpl::maintain()
         lifetimeUnit = par("lifetimeUnit");
         beginInterval(minimum);
         EV_INFO << "RPL lost its DODAG; soliciting a new root" << endl;
+        // Rank alternatives by advertised rank, with stable address tie-breaks.
+        // Link cost is not known across DODAGs until the new parent is probed.
+        auto best = alternatives.end();
+        for (auto it = alternatives.begin(); it != alternatives.end(); ++it) {
+            const auto& d = it->second.dio;
+            if (best == alternatives.end() || d.rank < best->second.dio.rank ||
+                    (d.rank == best->second.dio.rank &&
+                     (d.dodag < best->second.dio.dodag ||
+                      (d.dodag == best->second.dio.dodag && it->first < best->first))))
+                best = it;
+        }
+        if (best != alternatives.end()) {
+            auto address = best->first;
+            auto dio = best->second.dio;
+            auto receivedAt = best->second.seen;
+            alternatives.erase(best);
+            EV_INFO << "RPL selecting alternative DODAG=" << dio.dodag << " via=" << address
+                    << " advertised rank=" << dio.rank << endl;
+            processDio(dio, address);
+            // Replaying the cached DIO must not renew its lifetime.
+            if (auto n = neighbors.find(address); n != neighbors.end())
+                n->second.seen = receivedAt;
+        }
     }
     if (!root && preferred.isUnspecified())
         sendControl(RplMessage(DIS), ALL_RPL_NODES);
@@ -628,11 +658,27 @@ bool Rpl::process(Packet *packet)
 bool Rpl::processDio(const RplMessage& dio, const Ipv6Address& source)
 {
     if (!dio.dodag.isGlobal() || (!configuredDodag.isUnspecified() && configuredDodag != dio.dodag) ||
-            (!dodag.isUnspecified() && dodag != dio.dodag) ||
             dio.ocp != mrhof || dio.minHop != minHop || dio.mode != mode || dio.rank < minHop ||
             dio.intervalMin != par("intervalMin").intValue() || dio.doublings != par("intervalDoublings").intValue() ||
-            dio.redundancy != par("redundancy").intValue() || dio.lifetime != par("lifetime").intValue())
+            dio.redundancy != par("redundancy").intValue() || dio.lifetime != par("lifetime").intValue()) {
+        alternatives.erase(source);
         return false;
+    }
+    if (!dodag.isUnspecified() && dodag != dio.dodag) {
+        if (root || !configuredDodag.isUnspecified())
+            return false;
+        // A poison or a change of DODAG from this sender invalidates its
+        // previous advertisement; do not allow unbounded candidate growth.
+        if (dio.rank == INFINITE_RANK)
+            alternatives.erase(source);
+        else if (alternatives.count(source) || alternatives.size() < size_t(par("maxNeighbors").intValue())) {
+            EV_INFO << "RPL alternative DODAG=" << dio.dodag << " via=" << source
+                    << " advertised rank=" << dio.rank << endl;
+            alternatives.insert_or_assign(source, Alternative{dio, simTime()});
+        }
+        return true;
+    }
+    alternatives.erase(source);
     if (dodag.isUnspecified()) {
         if (dio.rank == INFINITE_RANK)
             return false;

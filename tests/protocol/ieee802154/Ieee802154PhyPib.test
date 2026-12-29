@@ -95,6 +95,7 @@ class NativePhyPibClient : public cSimpleModule, public IIeee802154MacServiceCli
             ASSERT(std::get<uint64_t>(*get("macMaxFrameRetries")) == 7);
             ASSERT(std::get<int64_t>(*get("phyMaxTxPower")) == 20);
             set("phyMaxTxPower",int64_t(19),Status::READ_ONLY);
+            ASSERT(std::get<int64_t>(*get("phyMaxTxPower")) == 20);
             set("phyMaxTxPower",Ieee802154Address::NONE_ADDRESS,Status::READ_ONLY);
             ASSERT(std::get<int64_t>(*get("phyMaxTxPower")) == 20);
             set("phyTxPower",uint64_t(0),Status::INVALID_PARAMETER);

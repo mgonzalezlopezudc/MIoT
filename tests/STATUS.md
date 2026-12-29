@@ -313,16 +313,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **760**. Files matching the [initial batch audit](quality/baseline.sha256) · **188**.
+Files with a [per-file review](quality/reviews.csv) · **785**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 283 | 626 |
-| Regression | 578 | 815 |
+| Regression | 582 | 828 |
 | Mixed | 87 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **948** | **1441** |
+| **Total** | **952** | **1454** |
 
 ## Open claims
 
@@ -356,10 +356,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/parking`](#showcasesapplicationsparking) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/applications/port`](#showcasesapplicationsport) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/ramen`](#showcasesapplicationsramen) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`showcases/applications/river`](#showcasesapplicationsriver) | 1 | 0 | 1 | 0 | 0 | 0 |
+| [`showcases/applications/river`](#showcasesapplicationsriver) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 23 | 0 | 23 | 0 | 0 | 0 |
+| [`tests`](#tests) | 26 | 0 | 26 | 0 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -527,7 +527,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [scenario.py](../showcases/applications/river/scenario.py) | Baseline | Regression | 0 | 1 | 0 | Adaptive sampling yields more reports and a longer positive warning lead. |
+| [omnetpp.ini](../showcases/applications/river/omnetpp.ini) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The periodic and adaptive runs enable delivered byte vectors for all three dashboard clients. |
+| [scenario.py](../showcases/applications/river/scenario.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Adaptive sampling yields more reports and a longer positive warning lead. |
 
 ### `showcases/applications/stadium`
 
@@ -548,6 +549,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
 | [build-protocol-lib](build-protocol-lib) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol harness stages and patches its own copy of the INET support sources. |
 | [check-access.py](check-access.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | NbIot, LteM and Coverage each record 48 collector deliveries, with 96, 48 and 96 uplink grants respectively. |
+| [check-coap-peer.py](check-coap-peer.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Six captured PUT datagrams with Block1 numbers 0,0,1,1,2,2 replayed through one loopback socket receive four Continue ACKs then Created and Changed ACKs. Separate libcoap reads return the expected 178-byte and 173-byte bodies in order. |
 | [check-credit-and-paging.py](check-credit-and-paging.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In the four enhanced examples the first four logged LLID 2 frames match the configured connection and reconfiguration byte sequences. The limited case opens two channels and refuses three. The reduction case records one reconfiguration failure on each peer. |
 | [check-device-energy.py](check-device-energy.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Over 18 s at seed 0, Fixed, Hopping, Adaptive, EmptyFixed and OverlapFixed offer 40, 40, 40, 0 and 40 readings, deliver 20, 40, 40, 0 and 20 unique readings and deliver 1, 1, 40, 0 and 1 within 250 ms, respectively. All record zero duplicates. |
 | [check-energy-calibration.py](check-energy-calibration.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | In the seed-zero six-second comparison, each of the five single-reading runs offers a 16-byte uplink at 2 s and delivers it within 250 ms without duplicates. The five matched empty controls offer and deliver none. |
@@ -558,6 +560,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-iot-profiles.py](check-iot-profiles.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In seed 0 Hopping and Adaptive both deliver 40 readings. One and 40 respectively meet the 250 ms deadline under the illustrative two-radio profile. |
 | [check-matter.py](check-matter.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Light records four ordered OnOff reports and completes seven interactions for each radio representation. |
 | [check-packet-profiles.py](check-packet-profiles.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | In run zero S1gRetry and NbHarq each record one retry, six acknowledgements, one duplicate and six sink receptions. NbHarq records seven grants. LteRadio records six grants, one PSM entry and six receptions. |
+| [check-protocol-recovery.py](check-protocol-recovery.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | In both Thread packet modes node 0 logs allocation then release of ID 3 and two role changes in DynamicRouterId. DynamicRouterIdExhausted records zero changes and neither event. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
 | [check-schc-downlinks.py](check-schc-downlinks.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | At seed zero LiveEcho delivers one verified 12-byte echo in RX1 and LiveEchoRx2 delivers one in RX2 with a configured 1 s processing delay. The network server and device MAC each advance their downlink counter once. |
 | [check-schc-fragmented-downlinks.py](check-schc-fragmented-downlinks.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | LiveDownlink returns a 49-byte UDP echo in two RX1 fragments on port 21. LiveDownlinkReuse repeats the exchange twice in total. |
@@ -566,6 +569,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-thread-routing.py](check-thread-routing.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | In RouterLine the third router reports a cost-three path through router 2. Two probes reach the child of router 1 with IPv6 Hop Limit 31. |
 | [check-thread-services.py](check-thread-services.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | Both sleepy children begin their second polls at the same instant with a frame waiting for each. Each receives its own addressed echo. |
 | [check-thread-sleepy.py](check-thread-sleepy.py) | gpt-6.2-sol | Regression | 0 | 10 | 0 | A frame queued 100 ms after an empty poll reaches the sleepy child after the following poll at persistence 128 and expires before the parent sees that poll at 32. |
+| [check-uplink-grants.py](check-uplink-grants.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In four run-zero scenarios six sends and six grants produce six acknowledgments and sink receptions with the exact grant and zero with one fewer subframe. The shorter grants record six deferrals and drops. |
 | [integration-tests.txt](integration-tests.txt) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The integration list selects 36 native fixture paths including seven protocol subdirectories. |
 | [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Each fixture is generated and run in a separate temporary directory. |
 
@@ -588,8 +592,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [CoapExtendedToken.test](module/CoapExtendedToken.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Extended CoAP token prefixes and token bytes survive parsing and re-encoding at nine selected lengths. |
 | [Dtls12CidProtection_1.test](module/Dtls12CidProtection_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy CID protection preserves tagged data and enforces the inner limit. |
 | [Dtls12RecordProtection_1.test](module/Dtls12RecordProtection_1.test) | Baseline | Regression | 0 | 1 | 0 | Legacy protection preserves the explicit nonce and region tag. |
-| [DtlsConnectionIds_1.test](module/DtlsConnectionIds_1.test) | Baseline | Regression | 0 | 1 | 0 | Allocation refuses a forced collision and exhaustion. |
-| [DtlsEngineLifecycle_1.test](module/DtlsEngineLifecycle_1.test) | Baseline | Regression | 0 | 1 | 0 | Stop and crash cancel queued engine work and reject callback reconnects. |
+| [DtlsConnectionIds_1.test](module/DtlsConnectionIds_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Allocation refuses a forced collision and exhaustion. |
+| [DtlsEngineLifecycle_1.test](module/DtlsEngineLifecycle_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Stop and crash cancel queued engine work and reject callback reconnects. |
 | [DtlsPathMtuConfigBase_1.test](module/DtlsPathMtuConfigBase_1.test) | Baseline | Regression | 0 | 1 | 0 | Discovery initialization rejects a 48-byte base. |
 | [DtlsPathMtuConfigCeiling_1.test](module/DtlsPathMtuConfigCeiling_1.test) | Baseline | Regression | 0 | 1 | 0 | Discovery initialization rejects a 1201-byte ceiling. |
 | [DtlsPathMtuConfigTimeout_1.test](module/DtlsPathMtuConfigTimeout_1.test) | Baseline | Regression | 0 | 1 | 0 | Discovery initialization rejects a 500 ms timeout. |
@@ -814,7 +818,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6690ResourceDiscovery.test](protocol/coap/Rfc6690ResourceDiscovery.test) | Baseline | Regression | 0 | 1 | 0 | The discovery listing and selected resource filters return the expected links and errors. |
 | [Rfc7252ConfirmableRetry.test](protocol/coap/Rfc7252ConfirmableRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested IPv4 confirmable requests, the client retains the Message ID on retries and doubles the retransmission interval under sustained loss. |
 | [Rfc7252CongestionAdmission.test](protocol/coap/Rfc7252CongestionAdmission.test) | gpt-6.2-sol | Mixed | 1 | 2 | 0 | With NSTART one the client waits for the Empty ACK of q1 before sending q2 to the same endpoint. |
-| [Rfc7252DuplicateSuppression.test](protocol/coap/Rfc7252DuplicateSuppression.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the scripted Confirmable GET and POST duplicate exchanges, consecutive acknowledgements carry identical CoAP bytes and the duplicate does not add a resource effect. |
+| [Rfc7252DuplicateSuppression.test](protocol/coap/Rfc7252DuplicateSuppression.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the scripted Confirmable GET and POST exchanges with 200 ms retries, consecutive acknowledgements carry identical CoAP bytes and the duplicate does not add a resource effect. |
 | [Rfc7252MalformedDatagrams.test](protocol/coap/Rfc7252MalformedDatagrams.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The peer receives no datagram in the 100 ms window after sending the version-2 CON. The first datagram received at the peer within 200 ms after each of five selected malformed version-1 CONs has RST type, code 0.00 and the request Message ID. The first datagram received at the peer within 200 ms after the CON GET with unrecognized critical option 99 is a 4.02 ACK with the same Message ID and token. |
 | [Rfc7252MessageEncoding.test](protocol/coap/Rfc7252MessageEncoding.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The synthetic POST uses the extended CoAP option delta and length encodings and a payload marker. The empty NON POST preserves URI component boundaries and omits the marker. |
 | [Rfc7252NonConfirmable.test](protocol/coap/Rfc7252NonConfirmable.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The server suppresses the sampled same-endpoint NON GET duplicate. A later GET reusing the Message ID with a different token is handled in this configuration. |
@@ -888,7 +892,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsRetryChecks.h](protocol/dtls/DtlsRetryChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The retry helper identifies a type-2 HelloRetryRequest by the full random, selected version and a nonempty framed cookie. |
 | [DtlsTestApp.h](protocol/dtls/DtlsTestApp.h) | Baseline | Regression | 0 | 1 | 0 | The driver records delivery order and handle identity for normal packets. |
 | [DtlsTestApp.ned](protocol/dtls/DtlsTestApp.ned) | gpt-6.1-terra | Regression | 0 | 1 | 0 | DtlsTestApp declares a DTLS submodule, driver and message dispatcher. |
-| [DtlsTestUtils.h](protocol/dtls/DtlsTestUtils.h) | Baseline | Regression | 0 | 1 | 0 | The protocol helpers distinguish setup milestones and inspect nested records. |
+| [DtlsTestUtils.h](protocol/dtls/DtlsTestUtils.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol helpers distinguish setup milestones and inspect nested records. |
 | [DtlsTicketChecks.h](protocol/dtls/DtlsTicketChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The ticket helper compares a 16-byte identity and checks the requested hello extension shapes in the four resumption fixtures. |
 | [DtlsUpdateFragment.h](protocol/dtls/DtlsUpdateFragment.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The tap substitutes the first two KeyUpdate fragments and leaves the next retry intact. The guard checks server ACKs before and after the valid arrival. |
 | [Rfc6347ApiBounds.test](protocol/dtls/Rfc6347ApiBounds.test) | Baseline | Regression | 0 | 1 | 0 | Legacy API refuses modern operations and stops at the record limit. |
@@ -896,7 +900,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6347CallbackClose.test](protocol/dtls/Rfc6347CallbackClose.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With close on the first receive callback, only the first of two sends reaches the application. |
 | [Rfc6347Close.test](protocol/dtls/Rfc6347Close.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the DTLS 1.2 PSK case, the server reports closure after the client's close_notify and reports a send error when asked to send on that association. |
 | [Rfc6347Coalesced.test](protocol/dtls/Rfc6347Coalesced.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured DTLS 1.2 PSK handshake, the client establishes when ServerHello and ServerHelloDone from the same server flight are carried in one record. |
-| [Rfc6347Datagrams.test](protocol/dtls/Rfc6347Datagrams.test) | Baseline | Regression | 0 | 1 | 0 | Loss and size boundaries preserve datagram delivery semantics. |
+| [Rfc6347Datagrams.test](protocol/dtls/Rfc6347Datagrams.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Loss and size boundaries preserve datagram delivery semantics. |
 | [Rfc6347DeadlineBeforeHandoff.test](protocol/dtls/Rfc6347DeadlineBeforeHandoff.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The DTLS 1.2 client times out before its delayed first send. No client lower send or handshake retry signal appears in the monitored interval. |
 | [Rfc6347FinalRetention.test](protocol/dtls/Rfc6347FinalRetention.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The seeded DTLS 1.2 exchange recovers from prolonged suppression of server Finished packets. |
 | [Rfc6347FirstArrivalDeadline.test](protocol/dtls/Rfc6347FirstArrivalDeadline.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A ClientHello arriving one nanosecond before the first peer deadline waits until the deadline for the server response. A ClientHello arriving one nanosecond after gets an immediate response. |
@@ -943,7 +947,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6347ResumptionCrossVersionModernTicket.test](protocol/dtls/Rfc6347ResumptionCrossVersionModernTicket.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The dual-version server receives the DTLS 1.3 ticket in the 1.2 retry’s session ticket extension. The retry client sees a Certificate and both peers report full setup. |
 | [Rfc6347ResumptionEarlyRefused.test](protocol/dtls/Rfc6347ResumptionEarlyRefused.test) | Baseline | Regression | 0 | 1 | 0 | Early data is refused while legacy resumption succeeds. |
 | [Rfc6347ResumptionEviction.test](protocol/dtls/Rfc6347ResumptionEviction.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Reusing the first ticket after renewal requires full setup. |
-| [Rfc6347ResumptionExpiry.test](protocol/dtls/Rfc6347ResumptionExpiry.test) | Baseline | Regression | 0 | 1 | 0 | A ticket retry after 1.1 s uses a full handshake. |
+| [Rfc6347ResumptionExpiry.test](protocol/dtls/Rfc6347ResumptionExpiry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A resumption request after 1.1 s in this ticket-enabled run uses a full handshake. |
 | [Rfc6347ResumptionFinalRetention.test](protocol/dtls/Rfc6347ResumptionFinalRetention.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The tested DTLS 1.2 PSK resumption recovers from prolonged loss of the client Finished. |
 | [Rfc6347ResumptionIncompatibleOffer.test](protocol/dtls/Rfc6347ResumptionIncompatibleOffer.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Changing the resumed offer to suite 0x00a8 prevents establishment. |
 | [Rfc6347ResumptionInvalidTicketWithSessionId.test](protocol/dtls/Rfc6347ResumptionInvalidTicketWithSessionId.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A session ID resumes with an empty ticket and yields full setup alongside a one-byte invalid ticket. |
@@ -1017,7 +1021,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147ConnectionIdUpdateConflict.test](protocol/dtls/Rfc9147ConnectionIdUpdateConflict.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The application record following a one-ID cid_immediate update carries the supplied ID. |
 | [Rfc9147ConnectionIdUpdateExcessive.test](protocol/dtls/Rfc9147ConnectionIdUpdateExcessive.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The three-request burst produces alert 52 and one excessive-request error. |
 | [Rfc9147ConnectionIdUpdateFragments.test](protocol/dtls/Rfc9147ConnectionIdUpdateFragments.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | At a configured 48-byte UDP payload limit, a fragmented NewConnectionId update can complete when the tap drops the second matching sender packet. |
-| [Rfc9147ConnectionIdUpdateInputCost.test](protocol/dtls/Rfc9147ConnectionIdUpdateInputCost.test) | Baseline | Regression | 0 | 1 | 0 | Renumbered CID update copies receive acknowledgements without repeated service. |
+| [Rfc9147ConnectionIdUpdateInputCost.test](protocol/dtls/Rfc9147ConnectionIdUpdateInputCost.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Renumbered CID update copies receive acknowledgements without repeated service. |
 | [Rfc9147ConnectionIdUpdateInvalidUsage.test](protocol/dtls/Rfc9147ConnectionIdUpdateInvalidUsage.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After receiving a NewConnectionId with usage 2 with an eight-byte CID, the client emits a fatal illegal_parameter alert. |
 | [Rfc9147ConnectionIdUpdateLateFulfillment.test](protocol/dtls/Rfc9147ConnectionIdUpdateLateFulfillment.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | An ACK for the first RequestConnectionId does not permit a second request while fulfillment is outstanding. |
 | [Rfc9147ConnectionIdUpdateMalformedVector.test](protocol/dtls/Rfc9147ConnectionIdUpdateMalformedVector.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After receiving a NewConnectionId with a length of 200 for a CID with only eight bytes available, the client emits a fatal decode_error alert. |
@@ -1026,13 +1030,13 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147ConnectionIdUpdateTimeout.test](protocol/dtls/Rfc9147ConnectionIdUpdateTimeout.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In the configured ACK-loss scenario a CID exchange times out and subsequent CID operations fail. |
 | [Rfc9147ConnectionIdUpdateUnfulfilled.test](protocol/dtls/Rfc9147ConnectionIdUpdateUnfulfilled.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | An ACK for the first RequestConnectionId does not permit a second request while fulfillment is outstanding. |
 | [Rfc9147ConnectionIdUpdateUnnegotiated.test](protocol/dtls/Rfc9147ConnectionIdUpdateUnnegotiated.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With CIDs disabled and a tap configured to retag a server KeyUpdate as RequestConnectionId, the client emits unexpected_message. |
-| [Rfc9147ConnectionIdUpdateZeroResponse.test](protocol/dtls/Rfc9147ConnectionIdUpdateZeroResponse.test) | Baseline | Regression | 0 | 1 | 0 | Empty replacement vectors cannot activate a spare. |
+| [Rfc9147ConnectionIdUpdateZeroResponse.test](protocol/dtls/Rfc9147ConnectionIdUpdateZeroResponse.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Empty replacement vectors cannot activate a spare. |
 | [Rfc9147CookieExpired.test](protocol/dtls/Rfc9147CookieExpired.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | The client returns the complete cookie from HelloRetryRequest in its next ClientHello. |
 | [Rfc9147CookieKeyShareRetry.test](protocol/dtls/Rfc9147CookieKeyShareRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured empty-initial-share exchange, after the server sends a hello carrying cookie and key_share, the next client hello carries both extensions and has an empty legacy_cookie. |
-| [Rfc9147CookieMissing.test](protocol/dtls/Rfc9147CookieMissing.test) | Baseline | Regression | 0 | 1 | 0 | Removing the retry cookie prevents opening. |
+| [Rfc9147CookieMissing.test](protocol/dtls/Rfc9147CookieMissing.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A cookie-free retry is followed by client alert 10. |
 | [Rfc9147CookieRetry.test](protocol/dtls/Rfc9147CookieRetry.test) | Baseline | Regression | 0 | 1 | 0 | A cookie exchange defers acceptance. |
 | [Rfc9147CookieWrongRandom.test](protocol/dtls/Rfc9147CookieWrongRandom.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured exchange, the server rejects the second ClientHello after one bit of its random field is flipped. |
-| [Rfc9147CookieWrongSource.test](protocol/dtls/Rfc9147CookieWrongSource.test) | Baseline | Regression | 0 | 1 | 0 | Retry with source port 4499 fails. |
+| [Rfc9147CookieWrongSource.test](protocol/dtls/Rfc9147CookieWrongSource.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Retry with source port 4499 fails. |
 | [Rfc9147DeadlineBeforeHandoff.test](protocol/dtls/Rfc9147DeadlineBeforeHandoff.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The DTLS 1.3 client times out before its delayed first send. No client lower send or handshake retry signal appears in the monitored interval. |
 | [Rfc9147DuplicatePlaintextCost.test](protocol/dtls/Rfc9147DuplicatePlaintextCost.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With duplicate plaintext messages the input service totals remain three server samples and four client samples. |
 | [Rfc9147EarlyData.test](protocol/dtls/Rfc9147EarlyData.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested resumption, the first client application record has epoch bits 1 and the server delivers the early marker once with duplication configured. |
@@ -1060,7 +1064,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147ForbiddenRetryPsk.test](protocol/dtls/Rfc9147ForbiddenRetryPsk.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The client sends fatal illegal_parameter (47) for an offered pre_shared_key misplaced in HelloRetryRequest. |
 | [Rfc9147FragmentConflict.test](protocol/dtls/Rfc9147FragmentConflict.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this simulated Certificate-fragment case, the client responds to a conflicting overlap with illegal_parameter and reports a handshake error, matching the receiver recommendation. |
 | [Rfc9147FragmentInconsistentLength.test](protocol/dtls/Rfc9147FragmentInconsistentLength.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the tested certificate handshake, the client reports an error without establishing when a noninitial Certificate fragment advertises a total one byte larger than the first observed Certificate header. |
-| [Rfc9147FragmentOutOfRange.test](protocol/dtls/Rfc9147FragmentOutOfRange.test) | Baseline | Regression | 0 | 1 | 0 | An offset at the message end permits later recovery. |
+| [Rfc9147FragmentOutOfRange.test](protocol/dtls/Rfc9147FragmentOutOfRange.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An offset at the message end permits later recovery. |
 | [Rfc9147FragmentReassembly.test](protocol/dtls/Rfc9147FragmentReassembly.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The certificate-profile handshake establishes at both endpoints when the first server Certificate header reports a partial fragment. |
 | [Rfc9147FullDuplexCosts.test](protocol/dtls/Rfc9147FullDuplexCosts.test) | Baseline | Regression | 0 | 1 | 0 | Configured protection costs serialize each direction independently. |
 | [Rfc9147HalfOpenFragmentConflict.test](protocol/dtls/Rfc9147HalfOpenFragmentConflict.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this cookie-disabled same-quartet restart with conflicting ClientHello copies, the server’s original handle still delivers application data after an illegal_parameter alert. |
@@ -1094,7 +1098,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147Ipv6.test](protocol/dtls/Rfc9147Ipv6.test) | Baseline | Regression | 0 | 1 | 0 | IPv6 endpoints can exchange application data. |
 | [Rfc9147KeyUpdate.test](protocol/dtls/Rfc9147KeyUpdate.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | Under the configured ACK-drop rule, the client repeats KeyUpdate with unchanged epoch bits before an observed server ACK and an application record with the next epoch's bit pattern. |
 | [Rfc9147KeyUpdateAutomatic.test](protocol/dtls/Rfc9147KeyUpdateAutomatic.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Automatic updates occur after setup. |
-| [Rfc9147KeyUpdateBusy.test](protocol/dtls/Rfc9147KeyUpdateBusy.test) | Baseline | Regression | 0 | 1 | 0 | Busy update rejection preserves backoff. |
+| [Rfc9147KeyUpdateBusy.test](protocol/dtls/Rfc9147KeyUpdateBusy.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Busy update rejection preserves backoff. |
 | [Rfc9147KeyUpdateEmptyFragment.test](protocol/dtls/Rfc9147KeyUpdateEmptyFragment.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The server skips the damaged record in its ACKs and acknowledges a distinct KeyUpdate retry. |
 | [Rfc9147KeyUpdateImpossibleLength.test](protocol/dtls/Rfc9147KeyUpdateImpossibleLength.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The server acknowledges the complete KeyUpdate retry with the matching epoch and record number. |
 | [Rfc9147KeyUpdateImpossibleOffset.test](protocol/dtls/Rfc9147KeyUpdateImpossibleOffset.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The server acknowledges the complete KeyUpdate retry with the matching epoch and record number. |
@@ -1118,7 +1122,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147MigrationKeyUpdate.test](protocol/dtls/Rfc9147MigrationKeyUpdate.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | An update and port move coexist under ACK loss. |
 | [Rfc9147MigrationMalformedRecord.test](protocol/dtls/Rfc9147MigrationMalformedRecord.test) | Baseline | Regression | 0 | 1 | 0 | Malformed translated input cannot establish a path. |
 | [Rfc9147MigrationMultihomed.test](protocol/dtls/Rfc9147MigrationMultihomed.test) | Baseline | Regression | 0 | 1 | 0 | Migration moves traffic to the second local interface. |
-| [Rfc9147MigrationNoPermission.test](protocol/dtls/Rfc9147MigrationNoPermission.test) | Baseline | Regression | 0 | 1 | 0 | A denied path cannot consume a record number. |
+| [Rfc9147MigrationNoPermission.test](protocol/dtls/Rfc9147MigrationNoPermission.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A record with the denied path’s observed epoch bits and sequence number still delivers on the original port in this run. |
 | [Rfc9147MigrationOccupiedPort.test](protocol/dtls/Rfc9147MigrationOccupiedPort.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Rebinding the established client to its driver port 14434 ends the run with a UDP bind conflict on host1. |
 | [Rfc9147MigrationOldRecord.test](protocol/dtls/Rfc9147MigrationOldRecord.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After a confirmed port change the server keeps the new destination for its reply despite delayed old-path data. |
 | [Rfc9147MigrationRebind.test](protocol/dtls/Rfc9147MigrationRebind.test) | Baseline | Regression | 0 | 1 | 0 | Rebinding preserves pending sends and ignores stale socket closure. |
@@ -1143,7 +1147,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147PartialRetryImplicitAck.test](protocol/dtls/Rfc9147PartialRetryImplicitAck.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The server emits no handshake-retransmission signal during the 1.05 s after receiving the initial fragment of the retry ClientHello in this loss scenario. |
 | [Rfc9147PathMtu.test](protocol/dtls/Rfc9147PathMtu.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | In DTLS 1.3 with CID, the client sends the seven IPv4 discovery probes with DF set and without endpoint fragmentation. |
 | [Rfc9147PathMtuAuthPause.test](protocol/dtls/Rfc9147PathMtuAuthPause.test) | Baseline | Regression | 0 | 1 | 0 | Discovery pauses while client authentication completes. |
-| [Rfc9147PathMtuBlackhole.test](protocol/dtls/Rfc9147PathMtuBlackhole.test) | Baseline | Regression | 0 | 1 | 0 | A silent MTU reduction suspends forward traffic until recovery. |
+| [Rfc9147PathMtuBlackhole.test](protocol/dtls/Rfc9147PathMtuBlackhole.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Forward application output stops between the zero-budget callback and physical MTU restoration. |
 | [Rfc9147PathMtuIpv4Hint.test](protocol/dtls/Rfc9147PathMtuIpv4Hint.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After an IPv4 Packet Too Big message, DTLS 1.3 probes the suggested size and waits for the matching response before raising the application budget. |
 | [Rfc9147PathMtuIpv4HintOptions.test](protocol/dtls/Rfc9147PathMtuIpv4HintOptions.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The option-bearing IPv4 probe case leaves the forward application budget at 738 bytes at the Packet Too Big check and subsequently reaches 766 bytes. |
 | [Rfc9147PathMtuIpv6.test](protocol/dtls/Rfc9147PathMtuIpv6.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | IPv6 discovery distinguishes the two path directions. |
@@ -1173,10 +1177,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147PostHandshakeAuthEpochSix.test](protocol/dtls/Rfc9147PostHandshakeAuthEpochSix.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | In each direction the three KeyUpdate records receive matching ACKs in epochs 3, 4 and 5 before observed protected sends use the next epoch bits. The authentication exchange uses the bits for epoch 6. |
 | [Rfc9147PostHandshakeAuthExternalPsk.test](protocol/dtls/Rfc9147PostHandshakeAuthExternalPsk.test) | Baseline | Regression | 0 | 1 | 0 | Authentication is unavailable with an external PSK. |
 | [Rfc9147PostHandshakeAuthIsolation.test](protocol/dtls/Rfc9147PostHandshakeAuthIsolation.test) | Baseline | Regression | 0 | 1 | 0 | Authentication does not stall the second handle. |
-| [Rfc9147PostHandshakeAuthMigration.test](protocol/dtls/Rfc9147PostHandshakeAuthMigration.test) | Baseline | Regression | 0 | 1 | 0 | Path validation waits for authentication. |
+| [Rfc9147PostHandshakeAuthMigration.test](protocol/dtls/Rfc9147PostHandshakeAuthMigration.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Path validation waits for authentication. |
 | [Rfc9147PostHandshakeAuthMutualSnapshot.test](protocol/dtls/Rfc9147PostHandshakeAuthMutualSnapshot.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Before requesting fresh authentication on a new resumed handle, the server sees the original authenticated identity sensor-42 and no post-handshake result. |
 | [Rfc9147PostHandshakeAuthOrdering.test](protocol/dtls/Rfc9147PostHandshakeAuthOrdering.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured fragmented post-handshake authentication exchange, the first handshake header exposed at each client DTLS handoff from the first observed Certificate through the first Finished belongs to the authentication response types. The recorded Certificate, CertificateVerify and Finished message sequences are consecutive. |
-| [Rfc9147PostHandshakeAuthOverlap.test](protocol/dtls/Rfc9147PostHandshakeAuthOverlap.test) | Baseline | Regression | 0 | 1 | 0 | Authentication survives overlapping lost exchanges. |
+| [Rfc9147PostHandshakeAuthOverlap.test](protocol/dtls/Rfc9147PostHandshakeAuthOverlap.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Authentication survives overlapping lost exchanges. |
 | [Rfc9147PostHandshakeAuthProbePause.test](protocol/dtls/Rfc9147PostHandshakeAuthProbePause.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In the configured lost-response run, the server reports successful authentication with no observed HeartbeatRequest or driver error in the checked interval, then reports probe success. |
 | [Rfc9147PostHandshakeAuthPskTicket.test](protocol/dtls/Rfc9147PostHandshakeAuthPskTicket.test) | Baseline | Regression | 0 | 1 | 0 | A PSK ticket permits later authentication. |
 | [Rfc9147PostHandshakeAuthRequestBudget.test](protocol/dtls/Rfc9147PostHandshakeAuthRequestBudget.test) | Baseline | Regression | 0 | 1 | 0 | Tight retention capacity refuses new control exchanges. |
@@ -1187,7 +1191,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147PrevalidationProcessingExpiry.test](protocol/dtls/Rfc9147PrevalidationProcessingExpiry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A competing client establishes before 1.1 s despite the earlier fragmented offer. |
 | [Rfc9147ProcessingQueueLimit.test](protocol/dtls/Rfc9147ProcessingQueueLimit.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Output refusal preserves record numbering. |
 | [Rfc9147ProtectedAlertBeforeHello.test](protocol/dtls/Rfc9147ProtectedAlertBeforeHello.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The opening client discards the represented epoch-2 fatal alert received before ServerHello and subsequently establishes the association. |
-| [Rfc9147ProtectedBeforeHello.test](protocol/dtls/Rfc9147ProtectedBeforeHello.test) | Baseline | Regression | 0 | 1 | 0 | Protected extensions arriving before ServerHello delay feedback. |
+| [Rfc9147ProtectedBeforeHello.test](protocol/dtls/Rfc9147ProtectedBeforeHello.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After protected EncryptedExtensions arrives the client emits no typed ACK for 20 ms before observing ServerHello. |
 | [Rfc9147ProtectionBeforeRetry.test](protocol/dtls/Rfc9147ProtectionBeforeRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the delayed-output case, the client emits a Finished retry one sampled timeout after the observed Finished handoff. |
 | [Rfc9147PskHandshake.test](protocol/dtls/Rfc9147PskHandshake.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The PSK scenario sends ServerHello in epoch zero and both Finished messages with epoch bits 2. The server receives the client Finished before delivering the application packet submitted during setup. |
 | [Rfc9147PskResumption.test](protocol/dtls/Rfc9147PskResumption.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured PSK scenario, both peers report resumption after two NewSessionTicket sends with different header sequence values, and the server receives the application marker. |
@@ -1270,7 +1274,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154GtsExpiry.test](protocol/ieee802154/Ieee802154GtsExpiry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the idle device-transmit GTS cases at beacon orders 0, 8 and 9, the coordinator reports removal at the end of the final GTS opportunity in the respective 512-, 2- and 2-superframe inactivity intervals. |
 | [Ieee802154Indirect.test](protocol/ieee802154/Ieee802154Indirect.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | After an indirect DATA acknowledgment is lost the coordinator waits for another Data Request from the same device before sending that DATA again with DSN 7. |
 | [Ieee802154InterframeSpacing.test](protocol/ieee802154/Ieee802154InterframeSpacing.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Sender MAC handoff intervals follow the short and long spacing expectations for 18- and 19-octet DATA frames. |
-| [Ieee802154Lifecycle.test](protocol/ieee802154/Ieee802154Lifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Cancellation, reset, stop or crash retire the first request before a successful replacement. |
+| [Ieee802154Lifecycle.test](protocol/ieee802154/Ieee802154Lifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Cancellation, reset, stop or crash retire the first request before a successful replacement. |
 | [Ieee802154Orphan.test](protocol/ieee802154/Ieee802154Orphan.test) | Baseline | Regression | 0 | 1 | 0 | A recovered device adopts the replacement PAN and channel and exchanges DATA. |
 | [Ieee802154PanConflict.test](protocol/ieee802154/Ieee802154PanConflict.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After association, the foreign same-PAN coordinator beacon triggers one conflict command requesting acknowledgment and one conflict indication per role in the baseline. With matching ACK delivery suppressed, the device sends two retries with the original DSN and issues no conflict indication. |
 | [Ieee802154PhyLifecycle.test](protocol/ieee802154/Ieee802154PhyLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Stopping the PHY interrupts active work while preserving ownership on refused calls and allowing a replacement. |
@@ -1298,7 +1302,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [ReceiveCases.h](protocol/ieee802154/fixtures/ReceiveCases.h) | Baseline | Regression | 0 | 1 | 0 | The receive fixture supplies distinct expected ACK, delivery, monitor and security outcomes for 33 variants. |
+| [ReceiveCases.h](protocol/ieee802154/fixtures/ReceiveCases.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The receive table supplies 33 base cases. Ieee802154ReceiveSecurity overrides the ACK expectations in 15 and 26 and relabels 31 for cleared AR. |
 
 ### `tests/protocol/mqtt`
 
@@ -1307,7 +1311,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Mqtt311Admission.test](protocol/mqtt/Mqtt311Admission.test) | gpt-6.2-sol | Supported | 13 | 0 | 0 | For one alphanumeric ClientId at each length 1 through 23, the broker starts the TCP response with a successful CONNACK. |
 | [Mqtt311ClientStream.test](protocol/mqtt/Mqtt311ClientStream.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The client opens a single TCP connection and sends CONNECT first, setting CleanSession for a configured empty ClientId. |
 | [Mqtt311Delivery.test](protocol/mqtt/Mqtt311Delivery.test) | gpt-6.2-sol | Supported | 12 | 0 | 0 | For SUBSCRIBE 41 with a/#, a/+ and b, the broker returns one SUBACK with identifier 41 and the ordered grants 1, 2 and 0, and applies all three filters. |
-| [Mqtt311FirstPing.test](protocol/mqtt/Mqtt311FirstPing.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The first idle PINGREQ must be sent within the one-second Keep Alive interval measured from CONNECT, including the time spent waiting for CONNACK. |
+| [Mqtt311FirstPing.test](protocol/mqtt/Mqtt311FirstPing.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this idle exchange the first post-CONNACK PINGREQ must be sent within the one-second Keep Alive interval measured from CONNECT, including the time spent waiting for CONNACK. |
 | [Mqtt311SessionState.test](protocol/mqtt/Mqtt311SessionState.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The broker keeps a persistent subscription active and resumes it by ClientId after a disconnect and a change of host. |
 | [Mqtt5DisconnectFlags.test](protocol/mqtt/Mqtt5DisconnectFlags.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The active MQTT 5 broker distinguishes all fifteen nonzero DISCONNECT flag combinations from flags zero and for each invalid form the probe receives a Malformed Packet DISCONNECT and observes a peer TCP close without a socket failure. |
 | [Mqtt5Stream.test](protocol/mqtt/Mqtt5Stream.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The broker returns mixed per-filter results in request order for three level 5 packets in one scripted send. |
@@ -1437,8 +1441,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
-| [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register and the five listed gallery inputs when present. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The register retains all 606 requirement IDs from review 48 and binds each direct example to its supported claim and reviewed file fingerprint. |
+| [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The 610-entry register retains the 606 requirement IDs from review 56 and binds direct examples to supported claims and reviewed file fingerprints. |
 
 ### `tests/runner`
 
@@ -1460,8 +1464,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [serializer_ieee802154.test](serializer/serializer_ieee802154.test) | Baseline | Regression | 0 | 1 | 0 | Four legacy records across FCS modes must reserialize unchanged. |
-| [serializer_ieee802154_enhanced.test](serializer/serializer_ieee802154_enhanced.test) | Baseline | Regression | 0 | 1 | 0 | The enhanced and opaque-security corpus round-trips across both FCS modes. |
+| [serializer_ieee802154.test](serializer/serializer_ieee802154.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The four legacy packets produced by the PCAP reader must reserialize unchanged. |
+| [serializer_ieee802154_enhanced.test](serializer/serializer_ieee802154_enhanced.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The enhanced and opaque-security packets produced by the PCAP reader round-trip. |
 
 ### `tests/serializer/lib/fillers`
 
@@ -1542,7 +1546,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanMeshWire.test](unit/LowpanMeshWire.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the six supplied Mesh headers, decoding and serializing fresh headers preserves the address-width choices, hop values and exact bytes. |
 | [LowpanNativeAddress.test](unit/LowpanNativeAddress.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The two extended endpoints retain their address mode through tag copying and serialization. |
 | [LowpanNativeFrame.test](unit/LowpanNativeFrame.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | Native frame headers match the selected data and ACK vectors. |
-| [LowpanNhcChains.test](unit/LowpanNhcChains.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the selected IPv6-in-IPv6 datagram, LOWPAN_NHC uses EID 7 with NH zero followed by LOWPAN_IPHC. For the selected extension chains, compressed headers are contiguous and UDP uses four-bit port suffixes with the checksum carried inline and the length omitted. The exact byte comparisons enforce the local choice to elide trailing padding and restore PadN on decode for the selected Hop-by-Hop and Destination Options headers. For the selected Hop-by-Hop header whose next-header value is 51, the extension uses NH zero and carries 51 inline. |
+| [LowpanNhcChains.test](unit/LowpanNhcChains.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the selected IPv6-in-IPv6 datagram, LOWPAN_NHC uses EID 7 with NH zero followed by LOWPAN_IPHC. For the selected extension chains, compressed headers are contiguous and UDP uses four-bit port suffixes with the checksum carried inline and the length omitted. The exact byte comparisons enforce the local choice to elide trailing padding and restore PadN on decode for the selected Hop-by-Hop and Destination Options headers. For the selected Hop-by-Hop header whose next-header value is 51, the extension uses NH zero and carries 51 inline. |
 | [LowpanPagingWire.test](unit/LowpanPagingWire.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The paging dispatch encodes page numbers in one octet and ESC is followed by a one-octet extension type. |
 | [LowpanReassembly.test](unit/LowpanReassembly.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Reassembly separates conflicts from overlap and enforces expiry. |
 | [LowpanRecoveryPartition.test](unit/LowpanRecoveryPartition.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Recovery partitioning constrains accepted ranges and selected edge sizes. |

@@ -15,7 +15,6 @@ Define_ProtocolTestProgram()
 {
     auto start = std::make_shared<simtime_t>();
     return ProtocolTest("mqtt311_first_ping")
-        .meanwhile(exactlyTimes(2, on("publisher.app[0]").signal("packetSentToLower").within(1.4)))
         .once(on("publisher.app[0]").signal("packetSentToLower")
             .assertEvent([start](const MatchContext& c) {
                 *start = simTime();

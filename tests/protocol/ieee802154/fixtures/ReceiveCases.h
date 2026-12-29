@@ -89,7 +89,7 @@ inline void mutateReceiveCase(Packet *packet, int scenario)
     if (scenario == 24 || scenario == 26) {
         control = (control & ~7) | 3;
         bytes.resize(22);
-        bytes[21] = 4; // A complete Data Request command; management is not enabled in this fixture.
+        bytes[21] = 4; // Data Request command. Case 26 enables coordinator management.
     }
     if (scenario == 25) {
         bytes = {0, 0xd0, 7, 0x34, 0x12, 0xbc, 0x9a, 0x78, 0x56, 0x34, 0x12, 1, 2, 0xff, 0xcf, 0, 0};

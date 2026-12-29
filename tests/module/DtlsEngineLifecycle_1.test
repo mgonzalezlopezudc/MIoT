@@ -94,7 +94,7 @@ class DtlsLifecycleFixture : public cSimpleModule, public IDtls::ICallback, publ
         wait(1.5);
         DTLS_TEST_CHECK(dtls->up() && dtls->queued() == 0);
         wait(8);
-        DTLS_TEST_CHECK(!dtls->completed && sentPackets == 0 && sendErrors == 2 && errors == 2 && closedCount == 2);
+        DTLS_TEST_CHECK(!dtls->completed && earlyRejections == 2 && sentPackets == 0 && sendErrors == 2 && errors == 2 && closedCount == 2);
         dtls->unsubscribe("packetSentToLower", this);
         std::cout << "DTLS engine lifecycle PASS" << std::endl;
     }

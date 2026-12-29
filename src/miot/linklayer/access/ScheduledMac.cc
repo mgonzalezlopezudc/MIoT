@@ -41,7 +41,7 @@ class ScheduledMac : public AckingMac
     bool ap = false, s1g = false, nb = false, associated = false, lostAck = false;
     bool sleeping = false;
     int aid = 0, cell = 0, cycle = 0, retries = 0, sequence = 0, pendingAction = 0;
-    simtime_t interval, slot, sleepStart, asleep, slotEnd, activeUntil, grantFree;
+    simtime_t interval, slot, sleepStart, asleep, slotEnd, activeUntil, grantFree, uplinkEnd;
     struct WakeAgreement { int first, period; };
     std::map<MacAddress, WakeAgreement> agreements;
     int wakePeriod = 1;
@@ -70,6 +70,7 @@ class ScheduledMac : public AckingMac
     std::map<MacAddress, int> members, received;
     long associations = 0, sent = 0, delivered = 0, duplicates = 0, lost = 0, retransmissions = 0;
     long wakeups = 0, grants = 0, deferrals = 0, pages = 0, psmEntries = 0, transfers = 0, resources = 0;
+    long rawGroupExclusions = 0, assignedBlockMs = 0, incompatibleGrants = 0;
     static simtime_t us(int value) { return SimTime(value, SIMTIME_US); }
     MacAddress local() const { return networkInterface->getMacAddress(); }
     int segment(int id) const { return (id >> 6) % par("timSegments").intValue(); }
@@ -94,13 +95,29 @@ class ScheduledMac : public AckingMac
             "RrcConnectionSetup", "SchedulingRequest", "UplinkGrant", "RrcRelease", "HandoverAccess", "Paging"};
         auto frame = new Packet(names[type]);
         auto h = makeShared<AckingMacHeader>();
-        h->setChunkLength(B((type == ACK || type == PAGE) ? 14 : type == BEACON ? 40 : 24));
+        h->setChunkLength(B((type == ACK || type == PAGE) ? 14 : type == BEACON ? 37 : type == GRANT ? 20 : 24));
         h->setSrc(local());
         h->setDest(destination);
         // Negative protocol identifiers are private to the simulated link.
         h->setNetworkProtocol(-int(type));
         h->setSrcModuleId(value);
         frame->insertAtFront(h);
+        if (type == BEACON) {
+            // IEEE 802.11-2024 Fig. 9-775. The last three octets of our
+            // 40-byte beacon carry Page Index, Start AID and End AID.
+            int first = par("rawGroupStart"), last = par("rawGroupEnd");
+            int group = (first >> 11) | ((first & 2047) << 2) | ((last & 2047) << 13);
+            frame->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>{
+                    uint8_t(group), uint8_t(group >> 8), uint8_t(group >> 16)}));
+        }
+        else if (type == GRANT) {
+            // Private four-byte grant carried inside the existing 24-byte
+            // control budget. The sender of the grant owns the reservation.
+            auto duration = SimTime(par("grantDuration")).inUnit(SIMTIME_MS);
+            frame->insertAtBack(makeShared<BytesChunk>(std::vector<uint8_t>{
+                    uint8_t(duration), uint8_t(duration >> 8),
+                    uint8_t(par("resourceBlocks").intValue()), uint8_t(par("repetitions").intValue())}));
+        }
         frame->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ackingMac);
         controls.insert(frame);
         scheduleAfter(delay, frame);
@@ -182,7 +199,7 @@ class ScheduledMac : public AckingMac
         if (!currentTxFrame || state == WAIT_ACK) return;
         auto air = airtime(currentTxFrame->getByteLength() + headerLength);
         auto ack = airtime(14) + (s1g ? us(160) : us(4000));
-        if (!s1g && air > SimTime(par("grantDuration"))) {
+        if (!s1g && (ap ? air > SimTime(par("grantDuration")) : simTime() + air > uplinkEnd)) {
             ++deferrals;
             finishPacket(false);
             return;
@@ -221,8 +238,10 @@ class ScheduledMac : public AckingMac
                     indicated = it->second;
             }
         }
+        // The private control field carries a common offset proxy, not a beacon FCS.
+        int offset = par("sharedRawOffset").boolValue() ? (64 | (cycle % par("rawSlots").intValue())) : 0;
         ++cycle;
-        sendControl(BEACON, MacAddress::BROADCAST_ADDRESS, (index << 13) | indicated, SIMTIME_ZERO);
+        sendControl(BEACON, MacAddress::BROADCAST_ADDRESS, (offset << 20) | (index << 13) | indicated, SIMTIME_ZERO);
         if (indicated) {
             slotEnd = simTime() + us(18000);
             plan(0, us(9000));
@@ -230,7 +249,7 @@ class ScheduledMac : public AckingMac
         scheduleAfter(interval, clock);
     }
 
-    void onBeacon(MacAddress sender, int info)
+    void onBeacon(MacAddress sender, int info, int group)
     {
         if (ap || !s1g || (associated && base != sender)) return;
         base = sender;
@@ -239,11 +258,20 @@ class ScheduledMac : public AckingMac
             plan(ASSOCIATE, us(500 + intuniform(0, 15) * 260));
         else {
             if ((info & 8191) == aid) ++pages;
-            int index = (aid + cycle) % par("rawSlots").intValue();
-            auto start = us(20000) + slot * index - elapsed;
-            slotEnd = simTime() + start + slot;
-            if (currentTxFrame)
-                plan(0, start + us(264 + 52 * intuniform(0, (16 << std::min(retries, 6)) - 1)));
+            int page = (group & 3) << 11;
+            int first = page | ((group >> 2) & 2047);
+            int last = page | (group >> 13);
+            bool inGroup = group == 0 || (first <= aid && aid <= last);
+            if (inGroup) {
+                int offset = (info & (1 << 26)) ? (info >> 20) & 63 : cycle;
+                int index = (aid + offset) % par("rawSlots").intValue();
+                auto start = us(20000) + slot * index - elapsed;
+                slotEnd = simTime() + start + slot;
+                if (currentTxFrame)
+                    plan(0, start + us(264 + 52 * intuniform(0, (16 << std::min(retries, 6)) - 1)));
+            }
+            else if (currentTxFrame)
+                ++rawGroupExclusions;
             if (wakePeriod > 1) {
                 rescheduleAfter(us(20000) + slot * par("rawSlots").intValue() - elapsed, power);
                 rescheduleAfter(interval * wakePeriod - elapsed - us(100), clock);
@@ -254,7 +282,6 @@ class ScheduledMac : public AckingMac
 
     void control(Control type, MacAddress peer, int value)
     {
-        if (type == BEACON) { onBeacon(peer, value); return; }
         if (type == ACK) {
             if (state == WAIT_ACK && value == sequence && currentTxFrame &&
                 peer == ((s1g || ap) ? currentTxFrame->getTag<MacAddressReq>()->getDestAddress() : base))
@@ -336,12 +363,7 @@ class ScheduledMac : public AckingMac
                 if (currentTxFrame) request();
                 else rescheduleAfter(par("inactivity"), power);
             }
-            else if (type == GRANT && peer == base && state == WAIT_GRANT) {
-                cancelEvent(deadline);
-                ++grants;
-                state = CONNECTED;
-                plan(0, us(1000));
-            }
+
         }
     }
 
@@ -353,7 +375,34 @@ class ScheduledMac : public AckingMac
         auto peer = h->getSrc();
         int serial = h->getSrcModuleId();
         if (h->getNetworkProtocol() < 0) {
-            control(Control(-h->getNetworkProtocol()), peer, serial);
+            if (h->getNetworkProtocol() == -BEACON) {
+                if (packet->getDataLength() == h->getChunkLength() + B(3)) {
+                    const auto group = packet->peekAtBack<BytesChunk>(B(3));
+                    const auto& bytes = group->getBytes();
+                    onBeacon(peer, serial, bytes[0] | (bytes[1] << 8) | (bytes[2] << 16));
+                }
+            }
+            else if (h->getNetworkProtocol() == -GRANT) {
+                if (!ap && !s1g && peer == base && serial == cell && state == WAIT_GRANT &&
+                        packet->getDataLength() == h->getChunkLength() + B(4)) {
+                    const auto grant = packet->peekAtBack<BytesChunk>(B(4));
+                    const auto& bytes = grant->getBytes();
+                    int duration = bytes[0] | (bytes[1] << 8);
+                    if (duration && bytes[2] == par("resourceBlocks").intValue() &&
+                            bytes[3] == par("repetitions").intValue()) {
+                        cancelEvent(deadline);
+                        ++grants;
+                        assignedBlockMs += duration * bytes[2];
+                        state = CONNECTED;
+                        uplinkEnd = simTime() + us(1000) + SimTime(duration, SIMTIME_MS);
+                        plan(0, us(1000));
+                    }
+                    else
+                        ++incompatibleGrants;
+                }
+            }
+            else
+                control(Control(-h->getNetworkProtocol()), peer, serial);
             delete packet;
             return;
         }
@@ -500,10 +549,13 @@ class ScheduledMac : public AckingMac
         interval = par("beaconInterval");
         slot = par("slotDuration");
         int slots = par("rawSlots"), periods = par("twtPeriod"), mcs = par("mcs");
+        int first = par("rawGroupStart"), last = par("rawGroupEnd");
         if (aid < 1 || aid > 8191 || slots < 1 || slots > 63 || periods < 1 || periods > 65535 ||
             par("timSegments").intValue() < 1 || par("timSegments").intValue() > 128 ||
             par("maxRetries").intValue() < 0 || slot <= 0 || interval <= 0 ||
-            (s1g && (us(20000) + slots * slot >= interval || (mcs != 0 && mcs != 10))) ||
+            (s1g && (us(20000) + slots * slot >= interval || (mcs != 0 && mcs != 10) ||
+                !((first == 0 && last == 0) ||
+                  (first >= 1 && first <= last && last <= 8191 && (first >> 11) == (last >> 11))))) ||
             par("resourceBlocks").intValue() < 1 || par("resourceBlocks").intValue() > (nb ? 1 : 6) ||
             par("repetitions").intValue() < 1 || par("repetitions").intValue() > 128 ||
             par("pagingCycle").doubleValue() <= 0.004 || par("psmDuration").doubleValue() <= 0 ||
@@ -515,6 +567,12 @@ class ScheduledMac : public AckingMac
              (nb || s1g || ap || par("targetCell").intValue() < 1 || par("targetCell").intValue() == cell ||
               (par("measurementInterval").doubleValue() > 0 && par("handoverAt").doubleValue() >= 0))))
             throw cRuntimeError("Invalid packet radio configuration");
+        if (!s1g && ap) {
+            simtime_t duration = par("grantDuration");
+            auto ms = duration.inUnit(SIMTIME_MS);
+            if (ms < 1 || ms > 65535 || duration != SimTime(ms, SIMTIME_MS))
+                throw cRuntimeError("A cellular grant must occupy 1..65535 whole subframes");
+        }
         clock = new cMessage("beaconOrWake");
         deadline = new cMessage("responseDeadline");
         power = new cMessage("powerState");
@@ -544,7 +602,7 @@ class ScheduledMac : public AckingMac
         releasedAt.clear();
         betterSince = -1;
         wakePeriod = 1;
-        grantFree = SIMTIME_ZERO;
+        grantFree = uplinkEnd = SIMTIME_ZERO;
     }
     void handleStopOperation(LifecycleOperation *op) override { resetAccess(); AckingMac::handleStopOperation(op); }
     void handleCrashOperation(LifecycleOperation *op) override { resetAccess(); AckingMac::handleCrashOperation(op); }
@@ -560,9 +618,14 @@ class ScheduledMac : public AckingMac
         recordScalar("retryDrops", lost);
         recordScalar("retries", retransmissions);
         recordScalar("slotDeferrals", deferrals);
+        if (s1g && !ap) recordScalar("rawGroupExclusions", rawGroupExclusions);
         recordScalar("timIndications", pages);
         recordScalar("grants", grants);
         recordScalar("resourceBlockMs", resources);
+        if (!ap && !s1g) {
+            recordScalar("assignedResourceBlockMs", assignedBlockMs);
+            recordScalar("incompatibleGrants", incompatibleGrants);
+        }
         recordScalar("psmEntries", psmEntries);
         recordScalar("pagingAttempts", pageAttempts);
         recordScalar("pagingResponses", pageResponses);

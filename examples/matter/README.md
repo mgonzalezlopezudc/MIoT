@@ -82,7 +82,7 @@ miot --release -u Cmdenv -f omnetpp.ini -c RoutedLight -r 1
 ## Scope of the model
 
 The [endpoint](../../src/miot/applications/matter/MatterEndpoint.ned)
-models one preconfigured operational session between two peers.
+models a controller with one preconfigured operational session, or a light with up to 16 sessions.
 Each peer's outgoing session ID must match its partner's local ID.
 The default application endpoint is 1, independent of the IPv6 address.
 The [codec](../../src/miot/applications/matter/MatterTlv.cc) handles a
@@ -94,8 +94,7 @@ Response. Unsupported paths and malformed requests are discarded.
 The header layout follows the Matter SDK's
 [message headers](https://github.com/project-chip/connectedhomeip/blob/master/src/transport/raw/MessageHeader.h)
 and [Interaction Model definitions](https://github.com/project-chip/connectedhomeip/tree/master/src/app/MessageDef).
-Requests ask for an acknowledgment, which the reply carries. A single
-cached reply and fixed retry interval model one outstanding exchange.
+Requests ask for an acknowledgment, which the reply carries. One cached reply per peer and a fixed retry interval model one outstanding exchange per session.
 There is no standalone acknowledgment, randomized backoff or general
 replay window. The loss control suppresses an application transmission,
 so it does not measure radio loss.
@@ -115,3 +114,28 @@ sending the first Read. The IPv6 routes carry the interaction through the
 Ethernet border router to the attached Thread child. Compare the
 [expired registration and lost reply controls](../thread/#discover-a-thread-light-from-ethernet)
 to distinguish failure to discover a peer from failure to receive a reply.
+
+## Share a light between controllers
+
+`TwoControllers` adds router 2 as a second controller in `RoutedLight`.
+Router 3 sends Toggle at 6 s, and the light suppresses that first reply.
+Router 2 sends its own Toggle at 7 s, before router 3 retries at 9 s. The
+light retains the first controller's cached reply independently, so the
+retry must not apply its Toggle again. Each controller then reads the shared
+state. Expected results are two commands, one duplicate, final state off,
+and a report of `on=0 version=2` from each controller.
+
+The light's `additionalSessions` parameter lists whitespace-separated
+quadruples of peer IPv6 address, local session ID, peer session ID and next
+hop address. The original `peerAddress`, `localSessionId`, `peerSessionId`
+and `nextHopAddress` describe its first session. Peer addresses and local
+session IDs must each be unique. The light accepts up to 15 additional sessions.
+All share the same On/Off attribute and data version, while counters and
+cached requests and replies belong to individual sessions. As with the
+single-session model, these preconfigured identifiers do not authenticate a
+peer. Run both packet representations from this directory.
+
+```bash
+miot --release -u Cmdenv -f omnetpp.ini -c TwoControllers -r 0
+miot --release -u Cmdenv -f omnetpp.ini -c TwoControllers -r 1
+```

@@ -352,7 +352,10 @@ class AssociationExercise : public cSimpleModule, public cListener, public Lifec
         ASSERT(confirm.result == Ieee802154MacServiceResult(Status::SUCCESS)); dataConfirms++;
     }
     virtual void handleDataIndication(Packet *packet, const Ieee802154MacDataIndication& indication) override {
+        auto caller = getSimulation()->getContextModule();
         Enter_Method("handleDataIndication"); take(packet);
+        if ((scenario == 0 || scenario == 1) && caller != getModuleByPath(par("coordinatorModule").stringValue()))
+            throw cRuntimeError("Expected the coordinator MAC to deliver the post-association DATA");
         if (scenario == 33 && indication.sourceAddress == Ieee802154Address::fromShort(0x44)) {
             ASSERT(indication.destinationPanId == 0x2345 && indication.ackSent);
             auto bytes = packet->peekDataAsBytes(); ASSERT(bytes->getBytes() == std::vector<uint8_t>({0xca,0xfe}));

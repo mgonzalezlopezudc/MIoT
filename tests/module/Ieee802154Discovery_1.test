@@ -248,6 +248,8 @@ class DiscoveryExercise : public cSimpleModule, public cListener,
     void finish() override {
         ASSERT(complete && !pendingBeacon);
         if (scenario == 0 || scenario == 2) ASSERT(beacons == 3 && draws.size() == 5);
+        // Reset at 1600 us permits the in-flight request. Cancellation at 1100 us precedes transmission.
+        else ASSERT(beacons == (scenario == 6 ? 1 : 0));
     }
 };
 Define_Module(DiscoveryExercise);

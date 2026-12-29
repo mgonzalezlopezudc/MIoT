@@ -22,6 +22,9 @@ Define_ProtocolTestProgram()
             test.meanwhile(never(on("host[0].nic.mac").signal("packetSentToLower")
                  .filterPacket("Ieee802154Frame.frameType == 1 && Ieee802154Frame.dsn == 7").within(0.12)));
         test.once(on("host[0].app").signal("firstAborted").filterValue(1).within(0.004));
+        if (scenario >= 12)
+            test.meanwhile(never(on("host[0].nic.mac").signal("packetSentToLower")
+                .filterPacket("Ieee802154Frame.frameType == 1 && Ieee802154Frame.dsn == 7").within(0.11)));
     }
     else
         test.once(on("host[0].app").signal("nodeStarted").filterValue(1).within(0.002));

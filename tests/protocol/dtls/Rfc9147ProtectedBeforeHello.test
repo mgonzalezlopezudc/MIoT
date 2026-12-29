@@ -12,7 +12,7 @@ Define_ProtocolTestProgram()
 {
 return ProtocolTest("rfc9147_protected_before_hello")
     .intercept(tap("tap").from("host2").filterPacket("udp.srcPort == 4433").filterPacket([](const Packet *p) { return packetHandshake(p, 2); }).nth(1).delay(0.05))
-    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 8); }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return protectedRecord(c, 2) && handshake(c, 8); }).within(1))
     .never(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(acknowledgement).within(0.02))
     .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); }).within(0.05))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3))

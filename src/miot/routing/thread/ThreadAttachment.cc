@@ -321,6 +321,8 @@ void ThreadDiscovery::handleAdapterSetConfirm(Ieee802154MacServiceRequestId id, 
         return;
     }
     if (phase == DEMOTING) {
+        if (par("allocateRouterId").boolValue())
+            EV_INFO << "Released Thread router ID=" << locator / 1024 << endl;
         locator = 0;
         phase = DETACHED;
         attempts = 0;

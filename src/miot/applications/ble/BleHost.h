@@ -29,6 +29,12 @@ class BleHost : public omnetpp::cSimpleModule
     int ipv6Datagrams = 0, creditSdus = 0;
     int enhancedOpened = 0, enhancedRefused = 0, reconfigured = 0, reconfigureFailed = 0;
     int pendingEnhanced = 0, pendingReconfigure = 0;
+    // Bundled channel setup and reconfiguration run serially.
+    omnetpp::cMessage *enhancedTimer = nullptr;
+    omnetpp::cMessage *setupDecision = nullptr;
+    Bytes deferredSetup;
+    int enhancedTimeouts = 0, pendingResponses = 0;
+    bool extendedWait = false;
     bool enhanced = false;
     bool awaitingAdmission = false, queueFull = false;
     int admissionDeferrals = 0;
@@ -46,7 +52,7 @@ class BleHost : public omnetpp::cSimpleModule
     };
     std::map<int, CreditChannel> creditChannels;
     void sendL2cap(int cid, const Bytes& pdu);
-    void enhancedSignal(const Bytes& pdu);
+    void enhancedSignal(const Bytes& pdu, bool deferred = false);
     void disconnectCredit(CreditChannel& channel);
     void creditSignal(const Bytes& pdu);
     void creditData(int cid, const Bytes& pdu);

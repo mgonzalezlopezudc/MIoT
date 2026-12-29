@@ -1,0 +1,7 @@
+<config>
+  <interface hosts="node[0]" names="wlan0" address="2001:db8:1:0:211:2233:4455:6601"/>
+  <interface hosts="node[1]" names="wlan0" address="2001:db8:1:0:211:2233:4455:6602"/>
+  <interface hosts="node[2]" names="wlan0" address="2001:db8:1:0:211:2233:4455:6603"/>
+  <interface hosts="node[3]" names="wlan0" address="2001:db8:1:0:211:2233:4455:6604"/>
+  <interface hosts="node[4]" names="wlan0" address="2001:db8:1:0:211:2233:4455:6605"/>
+</config>

@@ -1,5 +1,5 @@
 %description:
-An expired legacy ticket forces full authentication on a real reconnect.
+A resumption request after the configured ticket lifetime results in a full handshake.
 %includes:
 #include <set>
 #include "DtlsTestUtils.h"
@@ -29,17 +29,17 @@ return ProtocolTest("resumption_expiry12")
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent(wire).within(5)))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!app.isResumed(),"first handshake is full"); app.closePeer(); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!app.isResumed() && done==1 && exchanges==1 && ccs==2 && tickets.size()==1,"initial full exchange issues one ticket"); app.closePeer(); }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::CLOSED).within(1))
     .act(action().after(1.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount==2 && app.errorCount==0 && !app.isResumed() && app.maximumDatagramSize()==1163,"client has a resumed legacy handle");
-        require(done==2 && exchanges==2 && certificates==0 && ccs==4 && tickets.size()==2,"abbreviated exchange omits full-handshake messages and renews tickets");
-        require(app.peerAuthentication().certificateAuthenticated==false,"saved server authentication is restored"); app.sendMarker(160,16);
+        require(app.establishedCount==2 && app.errorCount==0 && !app.isResumed() && app.maximumDatagramSize()==1163,"client performs a second full handshake");
+        require(done==2 && exchanges==2 && certificates==0 && ccs==4 && tickets.size()==2,"two full exchanges issue distinct tickets");
+        require(app.peerAuthentication().certificateAuthenticated==false,"server authentication remains non-certificate"); app.sendMarker(160,16);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==2 && app.errorCount==0 && !app.isResumed() && app.receivedMarkers==std::vector<int>{160} && app.peerAuthentication().certificateAuthenticated==false,"server resumes with saved client authentication"); app.sendMarker(161,16); }))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount==2 && app.errorCount==0 && !app.isResumed() && app.receivedMarkers==std::vector<int>{160} && app.peerAuthentication().certificateAuthenticated==false,"server establishes without resuming and receives marker 160"); app.sendMarker(161,16); }))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1));
 }
 %activity:

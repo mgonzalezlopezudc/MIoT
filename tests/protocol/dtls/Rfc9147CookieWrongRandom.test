@@ -12,9 +12,30 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+auto original = std::make_shared<std::vector<uint8_t>>();
 return ProtocolTest("rfc9147_cookie_wrong_random")
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1) && findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence() == 1; }).within(2))
+    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1) && findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence() == 1; })
+        .assertEvent([original](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            if (!hello || hello->getRandomArraySize() != 32)
+                return false;
+            for (size_t i = 0; i < 32; ++i)
+                original->push_back(hello->getRandom(i));
+            return true;
+        }).within(2))
     .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").nth(1).mutate([](Packet *p) { editClientHello(p, [](auto& h) { h.setRandom(0, h.getRandom(0) ^ 1); }); }))
+    .once(on("host2.app[0].dtls").signal("packetReceivedFromLower")
+        .filterEvent([](const MatchContext& c) { return handshake(c, 1); })
+        .assertEvent([original](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            auto header = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            if (!hello || header->getMessageSequence() != 1 || hello->getRandomArraySize() != original->size())
+                return false;
+            for (size_t i = 0; i < original->size(); ++i)
+                if (hello->getRandom(i) != (original->at(i) ^ (i == 0)))
+                    return false;
+            return true;
+        }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 47;
     }).within(1))

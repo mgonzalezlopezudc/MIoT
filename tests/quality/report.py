@@ -45,6 +45,7 @@ OTHER = {
     "showcases/applications/firmware/resources.xml",
     "showcases/applications/greenhouse/omnetpp.ini",
     "showcases/applications/port/omnetpp.ini",
+    "showcases/applications/river/omnetpp.ini",
 }
 TEST_DIRS = ("tests", "examples", "showcases", "python", ".github/workflows/verification.yml")
 SUPPORT_SUFFIXES = {".cc", ".cpp", ".h", ".hpp", ".ned", ".ini", ".xml", ".py", ".patch", ".pcap", ".json"}

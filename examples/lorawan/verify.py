@@ -149,6 +149,27 @@ def verify(case, directory, status):
             check(g + ".radio[0]", overlap=2 if case == "SameRate" else 0,
                   receptions={"SameRate": 0, "CrossRate": 2, "Reuse": 2}.get(case, 1))
             check(g + ".radio[2]", capacityLoss=int(case in ("PoolTwo", "Reuse")))
+        if case in ("CrossRate", "Reuse"):
+            # Compare the on-air intervals with the end times and little-endian
+            # DevAddr and FCnt fields reported independently by both gateways.
+            transmissions = re.findall(r"LoRa TX start=([\d.]+) end=([\d.]+) hz=(\d+) dr=(\d+)", log)
+            reports = re.findall(r"Report id=(\d+) end=([\d.]+) arrival=[\d.]+ wire=40(\w{8})\w\w(\w{4})", log)
+            require(len(transmissions) == (3 if case == "CrossRate" else 4), "unexpected TX count")
+            first, second, third = transmissions[:3]
+            expected = [(first[1], "ad1b0126", "0000"), (second[1], "ae1b0126", "0000")]
+            if case == "CrossRate":
+                require(first[2:] == ("868100000", "5") and second[2:] == ("868100000", "4")
+                        and float(first[0]) < float(second[0]) < float(first[1]) < float(second[1]),
+                        "expected overlapping DR5 and DR4 transmissions on channel zero")
+                expected.append((third[1], "af1b0126", "0000"))
+            else:
+                later = transmissions[3]
+                require(third[2] == "868500000" and float(third[0]) < min(float(first[1]), float(second[1]))
+                        and float(later[0]) > float(third[1]), "expected contention and later reuse")
+                expected.append((later[1], "af1b0126", "0100"))
+                deliveries(10, "000102030405060708090a0b", [0, 0, 1])
+            require(sorted(reports) == sorted((g, *reading) for g in ("0", "1") for reading in expected),
+                    "unexpected gateway report identities, counters or end times")
     elif case in ("Blocking", "Duplex"):
         check("gatewayA.forwarder", downlinks=1, reports=1 if case == "Blocking" else 4)
         contains("Gateway TX id=0 localStart=2.061696")

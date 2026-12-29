@@ -36,6 +36,9 @@ class INET_API CoapProxy : public CoapEndpointBase
     bool handleUnsolicitedResponse(const CoapPeerEndpoint&, bool, const Ptr<const CoapHeader>&, const std::vector<uint8_t>&) override;
     std::map<std::string, Cached> cache;
     uint64_t cacheGeneration = 0;
+    // Keep an endpoint's suffix stable across blocks, even when tokens change.
+    std::map<CoapPeerEndpoint, uint32_t> uploadClients;
+    uint32_t nextUploadClient = 0;
     std::string upstreamAddress;
     int upstreamPort = 5683;
     bool forwardMode = false;

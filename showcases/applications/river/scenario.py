@@ -36,13 +36,15 @@ def analyze(runs):
             delivered = run.vector(dashboard, "deliveredMessages")
             assert len(delivered) == run.scalar(dashboard, "deliveredMessages:count")
 
+            payloads = run.payloads(dashboard)
             origin = sent[0][0]
             origins.append(origin)
             samples = []
             next_offset = 0.0
-            for publish, (tx, _), (rx, size) in zip(workload, sent, delivered, strict=True):
+            for publish, (tx, _), (rx, size), (arrival, payload) in zip(workload, sent, delivered, payloads, strict=True):
                 offset = float(publish.attrib["at"].removesuffix("s"))
-                payload = bytes.fromhex(publish.attrib["payload"])
+                if arrival != rx or payload != bytes.fromhex(publish.attrib["payload"]):
+                    raise ValueError(f"{run.config}: mismatched reading at {dashboard} at {rx} s")
                 stage = float(payload)
                 assert abs(tx - origin - offset) < 1e-6 and tx < rx and len(payload) == size
                 assert offset == next_offset and stage == stage_metres(offset, index)

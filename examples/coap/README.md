@@ -72,8 +72,30 @@ mapping between client and upstream tokens for subsequent notifications.
 The example records two client notifications. `ForwardDownload`,
 `ForwardUpload` and `ForwardObserve` exercise the same operations using
 Proxy-Uri. Each block transfer completes once and the forward observation
-also produces two client notifications. Concurrent requests are
-independent. The model omits block resizing, shared subscriptions, general
+also produces two client notifications.
+
+In `ConcurrentProxyUploads`, two client sockets start PUTs at the same time
+with the same initial Request-Tag. The server sees a single proxy socket.
+Without another discriminator, the server can combine blocks from different
+bodies. Following [RFC 9175 §3.5.3](https://www.rfc-editor.org/rfc/rfc9175.html#section-3.5.3),
+the proxy preserves each original tag and appends a tag identifying the
+downstream socket. It keeps this mapping across token changes. To avoid
+reusing a tag while an origin might still hold an incomplete upload, the
+proxy retains entries until it stops. The default limit is 1,024 distinct
+upload clients. `ConcurrentProxyLimit` sets it to one, so the second client
+gets 5.03 Service Unavailable while the first finishes.
+
+To check the bodies with an independent server, install TShark and the
+libcoap tools (`coap-server-notls` and `coap-client-notls`). After building
+MIoT, run `python3 tests/check-coap-peer.py --mode release` from the repository
+root. The script replays six captured PUTs in order over a single UDP socket
+on loopback. It reads the resource after each final block and compares the
+entire body, first 178 bytes and then 173. The first upload creates a
+resource on the fresh libcoap server. MIoT starts with that resource
+already present, so both modeled writes return Changed. The replay omits
+capture timing and the simulated client does not process libcoap responses.
+
+The model omits block resizing, shared subscriptions, general
 client preconditions, authentication and encrypted forwarding. Use trusted
 simulation peers.
 

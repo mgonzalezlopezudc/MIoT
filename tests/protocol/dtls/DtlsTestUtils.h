@@ -15,6 +15,24 @@
 
 namespace inet::protocoltest::dtls {
 
+// Retain wire order across records and their exposed encrypted contents.
+// Return true only when the visitor asks to stop.
+template<typename Visitor>
+inline bool visitChunks(const Ptr<const Chunk>& chunk, Visitor&& visit)
+{
+    if (!chunk)
+        return false;
+    if (visit(chunk))
+        return true;
+    if (auto encrypted = dynamicPtrCast<const EncryptedChunk>(chunk))
+        return visitChunks(encrypted->getChunk(), visit);
+    if (auto sequence = dynamicPtrCast<const SequenceChunk>(chunk))
+        for (const auto& child : sequence->getChunks())
+            if (visitChunks(child, visit))
+                return true;
+    return false;
+}
+
 template<typename T>
 inline Ptr<const T> findChunk(const Ptr<const Chunk>& chunk)
 {

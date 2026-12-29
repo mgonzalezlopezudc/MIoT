@@ -54,9 +54,9 @@ Define_Module(DupTestClient);
 Define_ProtocolTest(coap_duplicate_suppression)
 {
     return ProtocolTest("coap_duplicate_suppression")
-        // Scenario 1 (t=1.0s): hostA.app[0] sends CON GET MID=0x2201. Replay exact MID at t=1.2s and t=247.9s (< 248.0s):
-        // server executes GET once, replays identical piggybacked ACK both times; then at t=248.01s (>=[t0, t0+247s)),
-        // same MID is treated as fresh and executes GET a 2nd time!
+        .meanwhile(exactlyTimes(7, on("hostA.app[0]").signal("packetReceivedFromLower").within(259)))
+        // Compare ACK bytes on the 200 ms GET retry. Around expiry, compare handler counts
+        // after replies to the original request at 247.9 s and a changed token at 248.01 s.
         .act(action().at(1.0).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             RawCoapMessage req;
             req.type = 0; req.code = 1; req.messageId = 0x2201; req.token = {0x31};
