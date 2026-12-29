@@ -20,12 +20,33 @@ jobs:
   reviews:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      manual_only: ${{ steps.changes.outputs.manual_only }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - name: Check whether only the manual changed
+        id: changes
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          # Depth two includes the PR merge parents and single-commit push bases.
+          # Keep simulations for unknown bases, empty diffs and mixed changes.
+          if [[ -n "$BASE" ]] &&
+             before=$(git rev-parse --quiet --verify "$BASE^{tree}") &&
+             after=$(git rev-parse --quiet --verify 'HEAD^{tree}') &&
+             [[ "$before" != "$after" ]] &&
+             git diff --quiet --no-renames "$before" "$after" -- . ':(exclude)doc/**'; then
+            echo "manual_only=true" >> "$GITHUB_OUTPUT"
+          fi
       - run: make check-python
 
   simulation:
     needs: reviews
+    if: needs.reviews.outputs.manual_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     strategy:
