@@ -1,0 +1,80 @@
+# Matter over Thread
+
+A controller sends Toggle to a light that starts off. The light turns on,
+but its reply goes missing. If the controller repeats the command, should
+the light turn off again?
+
+Run the example from the MIoT root after building the release library.
+
+```bash
+source setenv
+cd examples/matter
+miot -u Cmdenv -c Retry -r 1
+```
+
+The controller is the Thread child at node 0. Its parent at node 1 hosts
+the light. Both run Thread attachment in app[0] and Matter in app[1].
+At 5 s the controller starts the script, assuming that the two mesh-local
+addresses are reachable. The controller sends to the light's mesh-local
+address through the parent router locator 1024 (0x0400) configured by
+the inherited Attach scenario. If you change the parent's locator, update
+the controller's `nextHopAddress` as well. This example assumes a fixed
+parent throughout the exchange.
+
+UDP datagrams on port 5540 travel through IPv6,
+6LoWPAN and IEEE 802.15.4. Run 0 uses packet chunks and run 1 sends raw
+bytes over the radio. Both use seed 0 and stop at 12 s.
+
+## Follow the state change
+
+In `Retry` the light suppresses its first response before UDP transmission.
+After 300 ms the controller sends the same bytes with the same exchange ID
+and message counter. The light recognizes the duplicate and returns its
+cached response. A subsequent Read asks for the actual state. Look for
+`Matter report on=1 version=1` in the controller log. The version advances
+only when the attribute changes, so a second Toggle would instead produce
+state 0 and version 2.
+
+| Configuration | Controller actions | Expected observations |
+| --- | --- | --- |
+| Light | Read, On, Read, Off, Read, Toggle, Read | Four reports show off, on, off, on with versions 0 through 3. |
+| Retry | Toggle, Read | The light counts one command and one duplicate. The controller completes both interactions. |
+| WrongSession | Toggle | Session ID 99 differs from the light's configured ID 1. Three rejected attempts leave the light off and the controller times out. |
+
+The light records an `onOff` vector and a `finalOn` scalar. To try a
+different sequence, change `actions` in [omnetpp.ini](omnetpp.ini).
+For example, `on on read` starting from off should report version 1.
+The controller waits for a matching response before starting the interval
+to the next action. Exhausting the retry budget stops the script.
+
+From the project root, run `python3 tests/check-matter.py` to check the
+three configurations in both radio representations. Add `--mode debug`
+after building the debug library to exercise that build.
+
+## Scope of the model
+
+The [endpoint](../../src/miot/applications/matter/MatterEndpoint.ned)
+models one preconfigured operational session between direct neighbors.
+Each peer's outgoing session ID must match its partner's local ID.
+The default application endpoint is 1, independent of the IPv6 address.
+The [codec](../../src/miot/applications/matter/MatterTlv.cc) handles a
+single concrete On/Off cluster (0x0006) path, attribute 0 and commands
+Off, On and Toggle. It supports a fixed ordering of Matter type-length-value
+fields for Read Request, Report Data, Invoke Request and successful Invoke
+Response. Unsupported paths and malformed requests are discarded.
+
+The header layout follows the Matter SDK's
+[message headers](https://github.com/project-chip/connectedhomeip/blob/master/src/transport/raw/MessageHeader.h)
+and [Interaction Model definitions](https://github.com/project-chip/connectedhomeip/tree/master/src/app/MessageDef).
+Requests ask for an acknowledgment, which the reply carries. A single
+cached reply and fixed retry interval model one outstanding exchange.
+There is no standalone acknowledgment, randomized backoff or general
+replay window. The loss control suppresses an application transmission,
+so it does not measure radio loss.
+
+Payloads are plaintext with 16 bytes reserved for authentication overhead.
+Session IDs select the configured peer without authenticating it.
+Commissioning, fabric management, PASE and CASE handshakes, discovery,
+access control, subscriptions and writes are outside this example. Use
+it for simulated packet delivery and state changes. It cannot communicate
+with a production Matter device or establish protocol conformance.

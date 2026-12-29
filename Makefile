@@ -30,6 +30,7 @@ check-iot-smoke: all
 	python3 tests/check-schc-uplink.py --mode $(MODE)
 	python3 tests/check-thread-recovery.py --mode $(MODE)
 	python3 tests/check-thread-sleepy.py --mode $(MODE)
+	python3 tests/check-matter.py --mode $(MODE)
 
 check-iot: check-iot-smoke
 	python3 tests/check-iot-profiles.py --mode $(MODE)

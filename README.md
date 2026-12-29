@@ -159,6 +159,7 @@ instructions for additional runs.
 | How does scheduling affect delivery deadlines? | [6TiSCH](examples/sixtisch/), [enrollment](examples/sixtisch/join.md) and [interference](examples/sixtisch/comparison.md) |
 | How much IPv6 data fits in a LoRaWAN uplink? | [SCHC compression](examples/schc/) |
 | Can a child recognize a reply to an old search? | [Thread parent discovery](examples/thread/) |
+| Does a repeated Toggle switch a light twice? | [Matter over Thread](examples/matter/) |
 | How much radio energy buys a timely reading? | [Energy and 6TiSCH scheduling](examples/energy/) |
 
 See the [implementation plans](doc/project/plans/README.md) for proposed
