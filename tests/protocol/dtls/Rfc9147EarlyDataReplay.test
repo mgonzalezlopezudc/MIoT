@@ -1,6 +1,5 @@
 %description:
-Reuse the same issued ticket across completed reconnects. Only the first early
-attempt may deliver; ordinary resumption remains available after consumption.
+Two reconnects with a scripted ticket rewrite deliver the first early marker only.
 See early-data.md for the noncryptographic admission boundary.
 %includes:
 #include "DtlsTestUtils.h"
@@ -35,7 +34,7 @@ return ProtocolTest("rfc9147_early_data_replay")
     }))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.earlyResults == std::vector<bool>{true}, "first live attempt consumes early admission"); app.closePeer();
+        require(app.isResumed() && app.earlyResults == std::vector<bool>{true}, "first live attempt consumes early admission"); app.closePeer();
     }))
     .act(action().after(2.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumeEarly(48); }))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))

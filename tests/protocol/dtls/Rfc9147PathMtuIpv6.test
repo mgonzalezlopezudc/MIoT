@@ -10,7 +10,9 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 return ProtocolTest("pmtu_ipv6")
-    .meanwhile(anyNumberOfTimes(on("host1.eth[0].mac").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (findChunk<UdpHeader>(c.event.packet)) require(!findChunk<Ipv6FragmentHeader>(c.event.packet), "discovery emits no IPv6 source fragment"); return false; }).within(5)))
+    .meanwhile(never(on("host1.eth[0].mac").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        return findChunk<Ipv6FragmentHeader>(c.event.packet) != nullptr;
+    }).within(5)))
     .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_PACKET_TOO_BIG).within(2))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.maximumDatagramSize() == 1122, "IPv6 PTB is a hint rather than a positive confirmation"); }))
     .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1202).within(1))

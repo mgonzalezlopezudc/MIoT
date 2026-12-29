@@ -27,7 +27,23 @@ zero supersession, context invalidation, expiry and lifecycle cross real links.
 #include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
 #include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
 
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+
 namespace inet::protocoltest {
+static const Ipv6NdOption *registrationOption(const Ipv6NeighbourAdvertisement& na)
+{
+    const Ipv6NdOption *aro = nullptr;
+    for (size_t i = 0; i < na.getOptions().getOptionArraySize(); ++i) {
+        auto option = na.getOptions().getOption(i);
+        if (getNdOptionType(option) != 33)
+            continue;
+        if (aro || option->getOptionLength() != 2 || option->getPaddingBytesArraySize() != 14)
+            throw cRuntimeError("Duplicate or malformed Address Registration Option");
+        aro = option;
+    }
+    return aro;
+}
+
 using namespace lowpan;
 class RelayCheck : public cSimpleModule, public cListener
 {
@@ -109,7 +125,7 @@ class RelayCheck : public cSimpleModule, public cListener
         auto ip=packet->peekAtFront<Ipv6Header>();if(ip->getProtocolId()!=IP_PROT_IPv6_ICMP)return;auto type=packet->peekDataAt<BytesChunk>(B(40),B(1))->getBytes()[0];
         if(signal==registerSignal("datagramAccepted")){
             if(component==host->getSubmodule("lowpan") && type==135){if(hostNs==0)firstHostRequest=simTime();hostNs++;}
-            if(component==native->getSubmodule("lowpan") && type==136){auto na=packet->peekDataAt<Ipv6NeighbourAdvertisement>(B(40));auto aro=na->getOptions().getOption(0);int lifetime=(uint8_t(aro->getPaddingBytes(4))<<8)|uint8_t(aro->getPaddingBytes(5));int status=uint8_t(aro->getPaddingBytes(0));nativeNa++;if(status==0 && lifetime>0){ASSERT(binding(ip->getDestAddress()) && routeDeadline(ip->getDestAddress())==simTime()+SimTime(60*lifetime));if(scenario==0 && ip->getDestAddress()==automatic){if(firstGlobalExpiry==SIMTIME_ZERO)firstGlobalExpiry=routeDeadline(automatic);else{ASSERT(dacAtLr>0 && routeDeadline(automatic)>firstGlobalExpiry);refreshCompleted=true;}}if(scenario==3 && ip->getDestAddress()==e && !expiryScheduled){expiryScheduled=true;savedExpiry=routeDeadline(e);step(routeDeadline(e),40,-10);step(routeDeadline(e)+SimTime(1,SIMTIME_MS),41);}}if(scenario==0)ASSERT(lastDac.count(ip->getDestAddress()) && lastDac.at(ip->getDestAddress())>=lastDar.at(ip->getDestAddress()));}
+            if(component==native->getSubmodule("lowpan") && type==136){auto na=packet->peekDataAt<Ipv6NeighbourAdvertisement>(B(40));auto aro=registrationOption(*na);if (!aro) throw cRuntimeError("Missing Address Registration Option");int lifetime=(uint8_t(aro->getPaddingBytes(4))<<8)|uint8_t(aro->getPaddingBytes(5));int status=uint8_t(aro->getPaddingBytes(0));nativeNa++;if(status==0 && lifetime>0){ASSERT(binding(ip->getDestAddress()) && routeDeadline(ip->getDestAddress())==simTime()+SimTime(60*lifetime));if(scenario==0 && ip->getDestAddress()==automatic){if(firstGlobalExpiry==SIMTIME_ZERO)firstGlobalExpiry=routeDeadline(automatic);else{ASSERT(dacAtLr>0 && routeDeadline(automatic)>firstGlobalExpiry);refreshCompleted=true;}}if(scenario==3 && ip->getDestAddress()==e && !expiryScheduled){expiryScheduled=true;savedExpiry=routeDeadline(e);step(routeDeadline(e),40,-10);step(routeDeadline(e)+SimTime(1,SIMTIME_MS),41);}}if(scenario==0)ASSERT(lastDac.count(ip->getDestAddress()) && lastDac.at(ip->getDestAddress())>=lastDar.at(ip->getDestAddress()));}
             return;
         }
         if(type==157){Packet copy(*packet);copy.popAtFront<Ipv6Header>();auto addresses=copy.addTagIfAbsent<L3AddressInd>();addresses->setSrcAddress(source);addresses->setDestAddress(authority);ASSERT(Icmpv6::verifyChecksum(&copy));if(component==transitIp){ASSERT(ip->getHopLimit()==64);transitDar++;}if(component==authorityIp){ASSERT(ip->getHopLimit()==63);authorityDar++;}return;}
@@ -145,7 +161,7 @@ class RelayCheck : public cSimpleModule, public cListener
             if(kind==99)endSimulation();return;
         }
         if(scenario<=1){delete message;return;}
-        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<LowpanAddressReq>());auto ip=packet->popAtFront<Ipv6Header>();if(ip->getProtocolId()==IP_PROT_UDP){peerData++;delete packet;return;}auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(packet));auto na=packet->peekAtFront<Ipv6NeighbourAdvertisement>();auto aro=na->getOptions().getOption(0);int status=uint8_t(aro->getPaddingBytes(0)),lifetime=(uint8_t(aro->getPaddingBytes(4))<<8)|uint8_t(aro->getPaddingBytes(5));uint64_t ownerValue=0;for(int i=0;i<8;i++)ownerValue=(ownerValue<<8)|uint8_t(aro->getPaddingBytes(6+i));bool matched=false;for(auto& wanted:expected)if(!wanted.seen && simTime()>=wanted.first && simTime()<wanted.last && nativeAddress(wanted.owner).getInt()==ownerValue && wanted.status==status && wanted.lifetime==lifetime){ASSERT(ip->getSrcAddress()==wanted.target && na->getTargetAddress()==wanted.target && na->getRouterFlag() && na->getSolicitedFlag() && ip->getHopLimit()==255);auto iid=ownerValue^UINT64_C(0x0200000000000000);ASSERT(ip->getDestAddress()==(status==0?wanted.address:Ipv6Address(0xfe800000,0,iid>>32,uint32_t(iid))));if(status==0 && lifetime==0)ASSERT(!binding(wanted.address) && !hasRoute(wanted.address));wanted.seen=true;matched=true;break;}ASSERT(matched);delete packet;
+        auto packet=check_and_cast<Packet *>(message);ASSERT(!packet->findTag<LowpanAddressReq>());auto ip=packet->popAtFront<Ipv6Header>();if(ip->getProtocolId()==IP_PROT_UDP){peerData++;delete packet;return;}auto addresses=packet->addTag<L3AddressInd>();addresses->setSrcAddress(ip->getSrcAddress());addresses->setDestAddress(ip->getDestAddress());ASSERT(Icmpv6::verifyChecksum(packet));auto na=packet->peekAtFront<Ipv6NeighbourAdvertisement>();auto aro=registrationOption(*na);if (!aro) throw cRuntimeError("Missing Address Registration Option");int status=uint8_t(aro->getPaddingBytes(0)),lifetime=(uint8_t(aro->getPaddingBytes(4))<<8)|uint8_t(aro->getPaddingBytes(5));uint64_t ownerValue=0;for(int i=0;i<8;i++)ownerValue=(ownerValue<<8)|uint8_t(aro->getPaddingBytes(6+i));bool matched=false;for(auto& wanted:expected)if(!wanted.seen && simTime()>=wanted.first && simTime()<wanted.last && nativeAddress(wanted.owner).getInt()==ownerValue && wanted.status==status && wanted.lifetime==lifetime){ASSERT(ip->getSrcAddress()==wanted.target && na->getTargetAddress()==wanted.target && na->getRouterFlag() && na->getSolicitedFlag() && ip->getHopLimit()==255);auto iid=ownerValue^UINT64_C(0x0200000000000000);ASSERT(ip->getDestAddress()==(status==0?wanted.address:Ipv6Address(0xfe800000,0,iid>>32,uint32_t(iid))));if(status==0 && lifetime==0)ASSERT(!binding(wanted.address) && !hasRoute(wanted.address));wanted.seen=true;matched=true;break;}ASSERT(matched);delete packet;
     }
     void finish() override {
         if(scenario<=1){ASSERT(hostSuccess>=2 && hostData==(scenario==0?2:1) && lrData==1);if(scenario==0)ASSERT(refreshData && refreshCompleted && dacAtLr>=4);else{ASSERT(dar==6 && transitDar==6 && authorityDar==6 && dacAtLr==0 && hostNs==6 && nativeNa==2);ASSERT(requests[hostLocal]==3 && requests[automatic]==3);}}

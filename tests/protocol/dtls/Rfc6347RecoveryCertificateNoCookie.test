@@ -20,7 +20,7 @@ return ProtocolTest("recovery_certificate_nocookie12")
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("processingDelay").filterEvent([](const MatchContext& c) { if (std::abs(c.event.value-0.011)<1e-9) ++serverChecks; return false; }).within(6)))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(5),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(5)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(serverHello.size()>=2 && certificateFragments>80 && unified==0, "the actual fault requires fresh legacy flight records");
+        require(hvr.empty() && serverHello.size()>=2 && certificateFragments>80 && unified==0, "the actual fault requires fresh legacy flight records");
         require(serverChecks==3 && clientChecks==5, "duplicates and replacement records do not recharge logical verification");
         require(app.establishedCount==1 && app.errorCount==0, "one successful recovered client handle"); app.sendMarker(121,80);
     }))

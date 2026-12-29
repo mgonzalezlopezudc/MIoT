@@ -53,8 +53,8 @@ Define_ProtocolTestProgram()
             return findChunk<inet::dtls::DtlsAlert>(c.event.packet) != nullptr;
         }).assertEvent([](const MatchContext& c) {
             auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
-            if (alert->getDescription() != 47)
-                throw cRuntimeError("Expected illegal_parameter (47), received %d", (int)alert->getDescription());
+            if (alert->getLevel() != 2 || alert->getDescription() != 47)
+                throw cRuntimeError("Expected fatal illegal_parameter, received level %d description %d", (int)alert->getLevel(), (int)alert->getDescription());
             return true;
         }).within(1))
         .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1))

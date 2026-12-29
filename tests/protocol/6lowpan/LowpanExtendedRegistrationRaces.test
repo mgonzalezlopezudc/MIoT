@@ -41,6 +41,7 @@ class ExtendedRaceCheck : public cSimpleModule, public cListener
     std::map<int,std::vector<simtime_t>> requestTimes;
     std::map<std::tuple<int,int,int,int>,int> advertisements;
     int deliveredConfirmations=0;
+    bool receivedSuccess241=false;
     NetworkInterface *native[2]{},*backbone=nullptr,*authorityInterface=nullptr;
     LowpanNativeLinkDomain *domain=nullptr;
     Ipv6RoutingTable *routes=nullptr;
@@ -189,7 +190,15 @@ class ExtendedRaceCheck : public cSimpleModule, public cListener
         }
         else if(component==lrIp) {
             auto ip=packet->peekAtFront<Ipv6Header>();if(ip->getProtocolId()!=IP_PROT_IPv6_ICMP)return;
-            if(packet->peekDataAt<BytesChunk>(B(40),B(1))->getBytes()[0]==158){ASSERT(ip->getSrcAddress()==authority && ip->getDestAddress()==relaySource && ip->getHopLimit()==64 && validIcmp(packet));deliveredConfirmations++;}
+            if(packet->peekDataAt<BytesChunk>(B(40),B(1))->getBytes()[0]==158){
+                ASSERT(ip->getSrcAddress()==authority && ip->getDestAddress()==relaySource && ip->getHopLimit()==64 && validIcmp(packet));
+                deliveredConfirmations++;
+                auto fields=packet->peekDataAt<BytesChunk>(B(44),B(4))->getBytes();
+                if(scenario==2 && fields==std::vector<uint8_t>({0,241,0,4})){
+                    ASSERT(!receivedSuccess241 && !binding(0,registered) && !route(0));
+                    receivedSuccess241=true;
+                }
+            }
         }
     }
     void handleMessage(cMessage *message) override {
@@ -248,7 +257,7 @@ class ExtendedRaceCheck : public cSimpleModule, public cListener
                     if(lifetime==0)ASSERT(!binding(0,registered) && !route(0) && binding(1,registered) && route(1));
                     else ASSERT(binding(index,registered) && route(index));
                 }
-                else {ASSERT(index==0 && ((tid==240 && lifetime==2)||(scenario==2 && tid==241 && lifetime==4)));ASSERT(binding(0,registered) && route(0));}
+                else {ASSERT(index==0 && ((tid==240 && lifetime==2)||(scenario==2 && receivedSuccess241 && tid==241 && lifetime==4)));ASSERT(binding(0,registered) && route(0));}
             }
         }
         delete packet;

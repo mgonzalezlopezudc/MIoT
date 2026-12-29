@@ -3,6 +3,8 @@ Gateway downlink QoS 2 retains PUBREL until PUBCOMP, retransmits after loss and 
 
 %includes:
 #include "ProtocolTest.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "inet/common/ProtocolTag_m.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -12,7 +14,19 @@ using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnGatewayQosTwo");
-    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    static std::vector<simtime_t> releases;
+    test.meanwhile(anyNumberOfTimes(on("gateway.app[0]").signal("packetSentToLower")
+        .filterEvent([](const MatchContext& c) {
+            if (c.event.packet->getTag<PacketProtocolTag>()->getProtocol() == &mqttsn::mqttSnProtocol) {
+                auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+                if (p->getType() == mqttsn::PUBREL && p->getMessageId() == 1)
+                    releases.push_back(c.event.time);
+            }
+            return false;
+        }).within(3)));
+    test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).assertEvent([](const MatchContext&) {
+        return releases.size() == 2 && releases[1] - releases[0] == SimTime(100, SIMTIME_MS);
+    }).within(2.9));
     return test;
 }
 

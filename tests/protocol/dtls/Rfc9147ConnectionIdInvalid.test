@@ -58,6 +58,15 @@ return ProtocolTest("rfc9147_connection_id_invalid")
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().after(0.05).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.acceptedEndpoints.size() == 2 && app.acceptedEndpoints[0].id != app.acceptedEndpoints[1].id,
+                "two distinct accepted associations");
+        require(app.receivedHandles.size() == 4, "one handle per delivered marker");
+        for (size_t i = 0; i < app.receivedHandles.size(); ++i) {
+            const auto& endpoint = app.acceptedEndpoints[app.receivedHandles[i] == app.acceptedEndpoints[0].id ? 0 : 1];
+            int port = app.receivedMarkers.at(i) == 65 ? 4436 : 4434;
+            require(endpoint.id == app.receivedHandles[i] && endpoint.peerPort == port &&
+                    endpoint.peerAddress == L3AddressResolver().resolve("host1"), "marker delivered to the wrong association");
+        }
         require(app.receivedMarkers.size() == 4 && std::set<int>(app.receivedMarkers.begin(), app.receivedMarkers.end()) == std::set<int>({64,65,67,68}) && app.errorCount == 0, "reusing every rejected number proves both peers retain unpoisoned replay windows");
     }));
 }

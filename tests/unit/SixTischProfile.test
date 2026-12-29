@@ -6,6 +6,7 @@ ADD, and the Join Information payload with and without a proxy IID.
 %includes:
 #include <algorithm>
 #include <sstream>
+#include <set>
 #include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include "miot/linklayer/sixtisch/JoinInformation.h"
 #include "miot/linklayer/sixtisch/SixTop.h"
@@ -159,6 +160,15 @@ const auto request = initiator.takeMessage();
 const Bytes firstAdd = octets("01 00 01 00 00 00 00 01 01");
 CHECK_6P(request.size() >= firstAdd.size() + 5 * 4 && (request.size() - firstAdd.size()) % 4 == 0);
 CHECK_6P(std::equal(firstAdd.begin(), firstAdd.end(), request.begin()));
+std::set<unsigned> offered;
+for (size_t i = firstAdd.size(); i < request.size(); i += 4) {
+    unsigned offset = request[i] | (request[i + 1] << 8);
+    CHECK_6P(offset > 0 && offset < 301);
+    CHECK_6P(std::none_of(child.getLinks().begin(), child.getLinks().end(),
+            [offset](const auto& link) { return unsigned(link.offset) == offset; }));
+    CHECK_6P(offered.insert(offset).second);
+}
+CHECK_6P(offered.size() >= 5);
 initiator.sent(true);
 initiator.receive(peer, octets("01 10 00 00 00 ff ff 01 00"), true);
 CHECK_6P(negotiated(child) == 0);

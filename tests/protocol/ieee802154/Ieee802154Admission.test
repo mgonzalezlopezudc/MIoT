@@ -20,7 +20,6 @@ EV << "ieee802154_admission compiled\n";
 
 %file: AdmissionExercise.cc
 #include <array>
-#include "inet/common/ModuleRefByPar.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/chunk/BitsChunk.h"
@@ -41,7 +40,14 @@ class AdmissionExercise : public cSimpleModule, public cListener, public IIeee80
     using Mode = Ieee802154Address::AddressType;
     using Status = Ieee802154MacStatus;
     using Admission = Ieee802154MacServiceAdmission;
-    ModuleRefByPar<IIeee802154MacServiceProvider> sender;
+    IIeee802154MacServiceProvider *sender = nullptr;
+    void selectSender(int index, uint64_t dsn) {
+        auto mac = index == 0 ? getModuleByPath(par("serviceModule")) : getModuleByPath("^.host[1].nic.mac");
+        sender = check_and_cast<IIeee802154MacServiceProvider *>(mac);
+        expectedDsn = dsn;
+        set("macMinBe",uint64_t(0));
+        set("macDsn",expectedDsn);
+    }
     uint64_t nextId = 0, expectedId = 0;
     Status expectedStatus = Status::SUCCESS;
     int confirmations = 0, indications = 0, transmissions = 0, expectedDestructions = 0;
@@ -66,9 +72,11 @@ class AdmissionExercise : public cSimpleModule, public cListener, public IIeee80
             expectedPayload = std::vector<uint8_t>(length,0x42);
             expectedDsn = (expectedDsn+1)&255;
             auto refused = new AdmissionPacket;
+            auto owner = refused->getOwner();
             int previous = confirmations;
             ASSERT(sender->submitData(++nextId,refused,parameters) == Admission::BUSY);
             ASSERT(confirmations == previous && destroyedAdmissionPackets == expectedDestructions-1);
+            ASSERT(refused->getOwner() == owner);
             delete refused; expectedDestructions++;
             wait(SimTime(6,SIMTIME_MS));
         }
@@ -80,31 +88,39 @@ class AdmissionExercise : public cSimpleModule, public cListener, public IIeee80
   public:
     AdmissionExercise() : cSimpleModule(65536) {}
     virtual void initialize() override {
-        sender.reference(this,"serviceModule",true);
-        getModuleByPath(par("serviceModule"))->subscribe("packetSentToLower",this);
+        for (int i : {0,1})
+            getParentModule()->getSubmodule("host",i)->getSubmodule("nic")->getSubmodule("mac")->subscribe("packetSentToLower",this);
         destroyedAdmissionPackets = 0;
     }
   protected:
     virtual void activity() override {
         wait(SimTime(1,SIMTIME_MS));
-        set("macMinBe",uint64_t(0)); set("macDsn",expectedDsn);
+        // Source omission implies the PAN coordinator. Destination omission targets it.
+        selectSender(1,250);
+        auto deviceShort = Ieee802154Address::fromShort(42);
+        auto deviceExtended = Ieee802154Address::fromExtended(0x0201123456789abcULL);
         auto none = Ieee802154Address::NONE_ADDRESS;
         auto shortAddress = Ieee802154Address::fromShort(1);
         auto extended = Ieee802154Address::fromExtended(0x0401123456789abcULL);
         struct Row { Mode source; Ieee802154Address destination; uint16_t pan; size_t header; };
-        const std::array<Row,9> rows = {{{Mode::NONE,shortAddress,0x1234,9}, {Mode::NONE,extended,0x1234,15},
+        const std::array<Row,9> rows = {{{Mode::NONE,deviceShort,0x1234,9}, {Mode::NONE,deviceExtended,0x1234,15},
             {Mode::SHORT,none,0x1234,9}, {Mode::EXTENDED,none,0x1234,15},
             {Mode::SHORT,shortAddress,0x1234,11}, {Mode::SHORT,extended,0x1234,17},
             {Mode::EXTENDED,shortAddress,0x1234,17}, {Mode::EXTENDED,extended,0x1234,23},
             {Mode::EXTENDED,extended,0xffff,25}}};
         for (const auto& row : rows) {
+            if (transmissions == 2) selectSender(0,250);
             parameters = {}; parameters.sourceAddressMode = row.source;
             parameters.destinationAddress = row.destination; parameters.destinationPanId = row.pan;
             submit(128-row.header,Status::FRAME_TOO_LONG);
             submit(127-row.header,Status::SUCCESS);
         }
-        parameters = {}; parameters.destinationAddress = shortAddress; parameters.destinationPanId = 0x1234;
+        auto deviceDsn = expectedDsn;
+        selectSender(1,252);
+        parameters = {}; parameters.destinationAddress = deviceShort; parameters.destinationPanId = 0x1234;
         submit(0,Status::SUCCESS);
+        selectSender(0,deviceDsn);
+        parameters.destinationAddress = shortAddress;
         submit(0,Status::INVALID_PARAMETER,true);
         parameters.destinationAddress = none;
         submit(1,Status::INVALID_ADDRESS);
@@ -125,7 +141,9 @@ class AdmissionExercise : public cSimpleModule, public cListener, public IIeee80
         ASSERT(sender->submitData(++nextId,nullptr,parameters) == Admission::INVALID_REQUEST);
         for (auto id : {uint64_t(0),nextId,nextId-1}) {
             auto refused = new AdmissionPacket;
+            auto owner = refused->getOwner();
             ASSERT(sender->submitData(id,refused,parameters) == Admission::INVALID_REQUEST);
+            ASSERT(refused->getOwner() == owner);
             delete refused;
         }
         ASSERT(confirmations == previous && confirmations == 27 && indications == 10 && transmissions == 10);
@@ -133,9 +151,9 @@ class AdmissionExercise : public cSimpleModule, public cListener, public IIeee80
         emit(registerSignal("verificationComplete"),1L);
     }
   public:
-    virtual void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
+    virtual void receiveSignal(cComponent *source, simsignal_t, cObject *object, cObject *) override {
         Enter_Method_Silent(); auto packet = check_and_cast<Packet *>(object);
-        ASSERT(expectedStatus == Status::SUCCESS);
+        ASSERT(expectedStatus == Status::SUCCESS && dynamic_cast<IIeee802154MacServiceProvider *>(source) == sender);
         ASSERT(packet->getDataLength() == (transmissions < 9 ? B(127) : B(9)));
         // Frame control octet 2: bits 6–7 source mode, 4–5 version, 2–3 destination mode.
         const std::array<uint8_t,10> modes = {0x18,0x1c,0x90,0xd0,0x98,0x9c,0xd8,0xdc,0xdc,0x18};

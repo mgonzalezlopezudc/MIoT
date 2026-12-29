@@ -234,7 +234,10 @@ class OptionInput : public cSimpleModule, public cListener
         if (scenario == 2) {
             if (step == 0) advertise(false, 0, 1, 64, true);
             if (step == 1) advertise(false, 0, 2, 63);
-            if (step == 2) advertise(false, 0, 3);
+            if (step == 2) {
+                ASSERT(!data->hasAddress(global));
+                advertise(false, 0, 3);
+            }
             if (step == 3) {
                 ASSERT(data->hasAddress(global));
                 advertise(false, 2);

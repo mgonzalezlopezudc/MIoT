@@ -11,10 +11,20 @@ Define_ProtocolTestProgram()
 {
 static int ccs=0, unified=0;
 static bool initial=false, marker=false;
-auto wire=[](const MatchContext& c) { if (findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)) ++unified; auto p=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); if (p && p->getContentType()==20) ++ccs; return false; };
+static int incomplete = 0;
+auto wire=[](const auto& self, const Ptr<const Chunk>& chunk) -> void {
+    if (dynamicPtrCast<const inet::dtls::DtlsCiphertextHeader>(chunk))
+        ++unified;
+    else if (auto p = dynamicPtrCast<const inet::dtls::DtlsPlaintextHeader>(chunk))
+        ccs += p->getContentType() == 20;
+    else if (auto sequence = dynamicPtrCast<const SequenceChunk>(chunk))
+        for (const auto& child : sequence->getChunks())
+            self(self, child);
+};
 return ProtocolTest("version_negotiation")
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([wire](const MatchContext& c) {
-        wire(c);
+        ++incomplete;
+        wire(wire, c.event.packet->peekData());
         if (auto hello=findChunk<inet::dtls::DtlsClientHello>(c.event.packet); hello && !initial) {
             initial=true;
             require(hasHelloExtension(*hello,43)==true, "the initial offer reflects the allowed versions");
@@ -22,20 +32,23 @@ return ProtocolTest("version_negotiation")
             for (size_t i=0; i<hello->getCipherSuitesArraySize(); ++i) legacySuite |= hello->getCipherSuites(i)==0x00a8;
             require(legacySuite==true, "the fixed legacy suite is offered only when permitted");
         }
+        --incomplete;
         return false;
     }).within(5)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([wire](const MatchContext& c) {
-        wire(c);
+        ++incomplete;
+        wire(wire, c.event.packet->peekData());
         if (auto hello=findChunk<inet::tls::TlsServerHello>(c.event.packet)) {
             static const uint8_t value[]={'D','O','W','N','G','R','D',1};
             bool match=true; for (size_t i=0; i<8; ++i) match &= hello->getRandom(24+i)==value[i];
             marker |= match;
         }
+        --incomplete;
         return false;
     }).within(5)))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(initial && marker==false && ccs==0 && (unified>0)==true, "actual records and sentinel identify the selected version");
+        require(!incomplete && initial && marker==false && ccs==0 && (unified>0)==true, "actual records and sentinel identify the selected version");
         require(app.maximumDatagramSize()==1178 && app.establishedCount==1 && app.errorCount==0, "selected-version overhead and one establishment");
         app.sendMarker(111,1100);
     }))

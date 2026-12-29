@@ -9,10 +9,14 @@ using namespace inet::protocoltest::dtls;
 
 Define_ProtocolTestProgram()
 {
+static DtlsTestDriver::AssociationId modern = 0;
 return ProtocolTest("resumption_shared12")
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3),on("host1.app[1].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3)})
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount == 2, "both peers share the listening socket");
+        for (const auto& endpoint : app.acceptedEndpoints)
+            if (endpoint.peerPort == 4436) modern = endpoint.id;
+        require(modern != 0, "modern association accepted before the legacy close");
         for (const auto& endpoint : app.acceptedEndpoints)
             if (endpoint.peerPort == 4434) app.closePeer(endpoint.id);
     }))
@@ -23,8 +27,8 @@ return ProtocolTest("resumption_shared12")
     .act(action().run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { app.sendMarker(73); }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.receivedMarkers == std::vector<int>{73}, "closing one handle leaves unrelated input service usable");
-        app.sendMarker(74, 32, app.receivedHandles.back());
+        require(app.receivedHandles == std::vector<DtlsTestDriver::AssociationId>{modern} && app.receivedMarkers == std::vector<int>{73}, "closing one handle leaves unrelated input service usable");
+        app.sendMarker(74, 32, modern);
     }))
     .once(on("host1.app[1].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host1.app[1].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{74} && app.errorCount == 0, "shared-port peer retains bidirectional service"); }));

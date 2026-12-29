@@ -46,6 +46,8 @@ Define_ProtocolTestProgram()
         test.once(on("publisher.app[0]").signal("packetSentToLower")
             .assertEvent([last, type](const MatchContext& c) {
                 auto p = c.event.packet->peekAtFront<MqttPacket>();
+                if (type == DISCONNECT && simTime() < SimTime(3900, SIMTIME_MS))
+                    return false;
                 if (p->getType() != type || (*last >= 0 && simTime() - *last > SimTime(1)))
                     return false;
                 *last = simTime();

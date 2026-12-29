@@ -5,6 +5,7 @@ which discovers a conservative lower budget independently with suppressed PTB:
 the IPv6 model broadcasts explicitly interface-selected unicast output.
 %includes:
 #include "DtlsPathMtuChecks.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
 #include "inet/networklayer/ipv6/Ipv6Route.h"
@@ -16,7 +17,13 @@ Define_ProtocolTestProgram()
 {
 auto client = std::make_shared<MigrationBudget>();
 auto server = std::make_shared<MigrationBudget>();
+static std::vector<L3Address> sources;
 return ProtocolTest("legacy_pmtu_migration_ipv6")
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        if (applicationRecord(c))
+            sources.push_back(c.event.packet->getTag<L3AddressInd>()->getSrcAddress());
+        return false;
+    }).within(30)))
     .unordered({on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1406).within(5),
                 on("host2.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1406).within(5)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [client](DtlsTestDriver& app) {
@@ -38,6 +45,7 @@ return ProtocolTest("legacy_pmtu_migration_ipv6")
                 && app.migrationResults == std::vector<bool>{true}, "one accepted migration and one send error");
     }).run<DtlsTestDriver>("host2.app[0].driver", [server](DtlsTestDriver& app) {
         server->check(app, 466, 1106);
+        require(sources == std::vector<L3Address>{L3AddressResolver().resolve("host1%eth1")}, "application data uses the migrated source");
         require(app.receivedMarkers == std::vector<int>{181}, "only fitting data delivers on the new routed path");
         app.sendMarker(182, 1090);
     }))

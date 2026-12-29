@@ -18,17 +18,17 @@ return ProtocolTest("rfc9147_key_update_automatic")
         auto module = check_and_cast<cModule *>(c.event.module);
         auto app = check_and_cast<DtlsTestDriver *>(module->getParentModule()->getSubmodule("driver"));
         return handshake(c, 24) && app->establishedCount == 0;
-    }).within(1)))
+    }).within(10)))
     .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         auto module = check_and_cast<cModule *>(c.event.module);
         auto app = check_and_cast<DtlsTestDriver *>(module->getParentModule()->getSubmodule("driver"));
         if (app->establishedCount == 0 && protectedRecord(c, 2) && findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)) serverInitialRecords++;
         return handshake(c, 24) && app->establishedCount == 0;
-    }).within(1)))
+    }).within(10)))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).within(1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(3))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(serverInitialRecords >= 5, "initial protected handshake crosses the configured rekey threshold without a KeyUpdate");
+        require(app.establishedCount == 1 && serverInitialRecords >= 5, "initial protected handshake crosses the configured rekey threshold without a KeyUpdate");
         app.sendMarker(1); app.sendMarker(2); app.sendMarker(3); app.sendMarker(4); app.sendMarker(5);
     }))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 24); }).within(1))

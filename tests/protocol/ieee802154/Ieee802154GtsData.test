@@ -623,7 +623,7 @@ class GtsDataExercise : public cSimpleModule, public cListener, public IIeee8021
                 ASSERT(rootManagement->submitAssociateResponse(++nextId,{Ieee802154Address::fromExtended(0x0401123456789abcULL),4,0}) == Admission::ACCEPTED);
                 ASSERT(child->submitReset(++nextId,{false}) == Admission::ACCEPTED);
             }
-            if (((scenario >= 13 && scenario <= 17) || scenario == 58 || scenario == 62) && measuring && frame->getFrameType() == 1) {
+            if (((scenario >= 13 && scenario <= 15) || scenario == 58 || scenario == 62) && measuring && frame->getFrameType() == 1) {
                 auto dsn = Ieee802154FrameCodec::sequenceNumber(*frame);
                 ASSERT(dsn); dataDsns.push_back(*dsn);
             }
@@ -679,6 +679,14 @@ class GtsDataExercise : public cSimpleModule, public cListener, public IIeee8021
             }
         }
         if (!measuring) return;
+        if ((scenario == 16 || scenario == 17) && name == "IEEE802154-DATA") {
+            auto frame = Ieee802154FrameCodec::decode(transmission->getPacket()->peekDataAsBytes()->getBytes());
+            auto dsn = Ieee802154FrameCodec::sequenceNumber(*frame);
+            ASSERT(source == getModuleByPath("^.host[1].nic.radio"));
+            ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFcsValid());
+            ASSERT(frame->getFrameType() == 1 && frame->getAckRequest() && dsn);
+            dataDsns.push_back(*dsn);
+        }
         if (scenario >= 59 && scenario <= 61 && (name == "IEEE802154-DATA" || name == "IEEE802154-ACK")) {
             auto frame = Ieee802154FrameCodec::decode(transmission->getPacket()->peekDataAsBytes()->getBytes());
             auto dsn = Ieee802154FrameCodec::sequenceNumber(*frame);

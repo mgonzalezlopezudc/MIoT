@@ -101,20 +101,20 @@ class AccessWindowExercise : public cSimpleModule, public cListener, public IIee
         ASSERT(unslotted->start(2,request) == Admission::ACCEPTED);
         ASSERT(ccaRequests == 1 && confirmations == 1 && !lastStart && lastResult == Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS));
         request.window = window;
-        ASSERT(deferred->start(1,request) == Admission::ACCEPTED);
+        ASSERT(deferred->start(3,request) == Admission::ACCEPTED);
         request.window->epoch = 99;
         auto scripted = check_and_cast<ScriptedWindowProvider *>(getModuleByPath(par("deferredModule")));
         ASSERT(scripted->copiedWindow().epoch == 7);
         window.epoch = 8;
-        ASSERT(deferred->updateWindow(2,window) == Admission::INVALID_REQUEST && scripted->copiedWindow().epoch == 7);
-        ASSERT(deferred->updateWindow(1,window) == Admission::ACCEPTED);
+        ASSERT(deferred->updateWindow(4,window) == Admission::INVALID_REQUEST && scripted->copiedWindow().epoch == 7);
+        ASSERT(deferred->updateWindow(3,window) == Admission::ACCEPTED);
         window.epoch = 10;
         ASSERT(scripted->copiedWindow().epoch == 8 && confirmations == 1);
         scripted->completeAt(SimTime(4,SIMTIME_MS));
         ASSERT(confirmations == 2 && lastStart == SimTime(4,SIMTIME_MS));
-        ASSERT(deferred->updateWindow(1,window) == Admission::INVALID_REQUEST);
-        ASSERT(deferred->start(2,request) == Admission::ACCEPTED);
-        ASSERT(deferred->cancel(2,Ieee802154MacServiceAbortReason::CANCELLED) == Ieee802154MacServiceCancelResult::CANCELLED);
+        ASSERT(deferred->updateWindow(3,window) == Admission::INVALID_REQUEST);
+        ASSERT(deferred->start(4,request) == Admission::ACCEPTED);
+        ASSERT(deferred->cancel(4,Ieee802154MacServiceAbortReason::CANCELLED) == Ieee802154MacServiceCancelResult::CANCELLED);
         ASSERT(confirmations == 3 && lastResult == Ieee802154MacServiceResult(Ieee802154MacServiceAbortReason::CANCELLED) && !lastStart);
         wait(SimTime(1,SIMTIME_MS));
         auto packet = new Packet("native-data");
@@ -146,8 +146,13 @@ class AccessWindowExercise : public cSimpleModule, public cListener, public IIee
   public:
     AccessWindowExercise() : cSimpleModule(65536) {}
     virtual void handleCcaRequest(uint64_t id) override { Enter_Method("handleCcaRequest"); ++ccaRequests; unslotted->handleCcaResult(id,true); }
-    virtual void handleAccessConfirm(uint64_t, const Ieee802154MacServiceResult& result, uint8_t, std::optional<simtime_t> startAt) override {
-        Enter_Method("handleAccessConfirm"); ++confirmations; lastResult = result; lastStart = startAt;
+    virtual void finish() override {
+        ASSERT(confirmations == 3);
+    }
+    virtual void handleAccessConfirm(uint64_t id, const Ieee802154MacServiceResult& result, uint8_t, std::optional<simtime_t> startAt) override {
+        Enter_Method("handleAccessConfirm");
+        ASSERT(confirmations < 3 && id == uint64_t(confirmations + 2));
+        ++confirmations; lastResult = result; lastStart = startAt;
     }
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
         Enter_Method("receiveSignal"); auto transmission = check_and_cast<const physicallayer::ITransmission *>(object);

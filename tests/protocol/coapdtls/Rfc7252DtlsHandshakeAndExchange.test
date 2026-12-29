@@ -37,8 +37,13 @@ class ExchangeTestCoapClient : public CoapClient
     }
 
   protected:
-    virtual void sendCoapPacket(Packet *packet, const L3Address& destAddr, int destPort) override {
+    virtual void onCoapTransmission(const CoapPeerEndpoint& peer, uint64_t requestId) override {
+        if (peer.address.isMulticast())
+            throw cRuntimeError("Unexpected multicast CoAP egress");
         ++txCount;
+        CoapClient::onCoapTransmission(peer, requestId);
+    }
+    virtual void sendCoapPacket(Packet *packet, const L3Address& destAddr, int destPort) override {
         CoapClient::sendCoapPacket(packet, destAddr, destPort);
     }
     virtual void onDeadlineTimer() override {
@@ -86,6 +91,7 @@ Define_ProtocolTestProgram()
         simtime_t initial, retry, second, serverHello;
         std::vector<uint8_t> cookie;
         simtime_t established;
+        std::vector<uint8_t> getBytes;
         int requests = 0;
         int receivedRequests = 0, secureRequests = 0;
         int clientPackets = 0, checkedPackets = 0;
@@ -98,8 +104,19 @@ Define_ProtocolTestProgram()
                     return false;
                 ++setup->receivedRequests;
                 auto ports = ctx.event.packet->findTag<L4PortInd>();
-                if (ports && ports->getDestPort() == 5684
-                        && findChunk<inet::dtls::DtlsCiphertextHeader>(ctx.event.packet))
+                auto encrypted = findChunk<EncryptedChunk>(ctx.event.packet);
+                if (!ports || ports->getDestPort() != 5684 || !encrypted ||
+                        !findChunk<inet::dtls::DtlsCiphertextHeader>(ctx.event.packet))
+                    return false;
+                // The simulation retains the payload and inner type inside the wrapper.
+                auto inner = encrypted->getChunk();
+                auto type = findChunk<inet::dtls::DtlsInnerContentType>(inner);
+                if (!type || type->getContentType() != 23 || setup->getBytes.empty() ||
+                        inner->getChunkLength() != B(setup->getBytes.size() + 1))
+                    return false;
+                MemoryOutputStream stream;
+                Chunk::serialize(stream, inner->peek(b(0), B(setup->getBytes.size())));
+                if (stream.getData() == setup->getBytes)
                     ++setup->secureRequests;
                 return true;
             }).within(16.0)))
@@ -125,6 +142,7 @@ Define_ProtocolTestProgram()
         .meanwhile(anyNumberOfTimes(
             on("host1.app[0].coap").signal("packetSentToLower").assertEvent([setup](const MatchContext& ctx) {
                 RawCoapMessage request;
+                setup->getBytes = extractAppCoapWireBytes(ctx.event.packet);
                 setup->requests++;
                 return setup->initial >= SimTime(500, SIMTIME_MS) && setup->retry >= setup->initial + SimTime(3)
                         && setup->second > setup->retry && setup->serverHello >= setup->second + SimTime(3)
@@ -229,7 +247,7 @@ Define_ProtocolTestProgram()
         }).within(16.0))
         .once(on("host1.app[1].coap").signal("requestCompleted").within(16.0))
         .act(action().run<ExchangeTestCoapClient>("host1.app[1].coap", [](ExchangeTestCoapClient& cli) {
-            if (cli.getCompletedResponses().size() != 1 || cli.getCompletedResponses()[0].code != COAP_CODE_CHANGED)
+            if (cli.txCount != 1 || cli.getCompletedResponses().size() != 1 || cli.getCompletedResponses()[0].code != COAP_CODE_CHANGED)
                 throw cRuntimeError("Expected 2.04 Changed for NON POST over DTLS");
             if (countRetxDuringHandshake != 0)
                 throw cRuntimeError("Unexpected retransmission during handshake: %d", countRetxDuringHandshake);

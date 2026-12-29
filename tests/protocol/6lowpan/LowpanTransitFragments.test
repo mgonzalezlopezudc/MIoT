@@ -144,6 +144,8 @@ class Transit : public cSimpleModule, public cListener
         sendDirect(packet, ingress->gate("lowerLayerIn")->getPathStartGate());
     }
 
+    int errorTag = -1;
+    // The ingress forwarding engine can emit fragmentSent for the egress PAN.
     void receiveSignal(cComponent *origin, simsignal_t id, cObject *object, cObject *details) override {
         auto packet = check_and_cast<Packet *>(object);
         auto bytes = packet->peekDataAsBytes()->getBytes();
@@ -165,10 +167,27 @@ class Transit : public cSimpleModule, public cListener
             completions.push_back(bytes);
         else {
             auto req = packet->getTag<LowpanTransmissionReq>();
+            if ((scenario == 2 || scenario == 3) && (step < 2 || req->getSrcPanId() == 4660)) {
+                // A reverse ICMPv6 Time Exceeded may quote the offending
+                // packet. Its 128-byte datagram is distinct from the 160-byte relay.
+                if (req->getSrcPanId() != 4660 || bytes.size() < 5 ||
+                        (bytes[0] != 0xc0 && bytes[0] != 0xe0) || bytes[1] != 128)
+                    throw cRuntimeError("Unexpected relay after expired Hop Limit");
+                int tag = bytes[2] * 256 + bytes[3];
+                if (bytes[0] == 0xc0) {
+                    if (errorTag != -1 || bytes.size() < 25 || bytes[4] != 0x7a ||
+                            bytes[5] != 0x30 || bytes[6] != 58 || bytes[23] != 3 || bytes[24] != 0)
+                        throw cRuntimeError("Expected only ICMPv6 Time Exceeded on ingress PAN");
+                    errorTag = tag;
+                }
+                else if (tag != errorTag)
+                    throw cRuntimeError("Unmatched return fragment");
+            }
             if (req->getSrcPanId() == 4661) {
                 ASSERT(req->getSrcAddress() == LowpanAddress("0011223344556603"));
-                if (scenario == 2 || scenario == 3)
-                    ASSERT(step >= 2);
+                if (scenario == 0 && frames.empty() &&
+                        (step >= 3 || bytes.size() < 4 || (bytes[0] & 0xf8) != 0xc0))
+                    throw cRuntimeError("Expected outgoing FRAG1 before matching tail injection");
                 frames.push_back(bytes);
             }
         }
@@ -179,6 +198,8 @@ class Transit : public cSimpleModule, public cListener
         if (scenario < 4) {
             ASSERT(injected.size() == (scenario == 1 ? 5 : 4));
             original[7] = 63;
+            if (scenario == 0 && frames.empty())
+                throw cRuntimeError("Missing relay transmission");
             if (scenario == 0)
                 ASSERT(rejected == std::vector<int>({1,2}) && frames.size() == 2);
             if (scenario == 1) {

@@ -3,6 +3,8 @@ Sleep replaces active keepalive supervision; expiry publishes the clean-session 
 
 %includes:
 #include "ProtocolTest.h"
+#include "miot/applications/mqttsn/MqttSnProtocol.h"
+#include "inet/common/ProtocolTag_m.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -15,6 +17,11 @@ Define_ProtocolTestProgram() {
     test.meanwhile(never(on("observer.app[0]").signal("packetSentToUpper").within(1.9)));
     test.meanwhile(exactlyTimes(1,on("observer.app[0]").signal("packetSentToUpper")
         .filterEvent([](const MatchContext& c) { return c.event.packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({66}); }).within(3.5)));
+    test.once(on("gateway.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        if (c.event.packet->getTag<PacketProtocolTag>()->getProtocol() != &mqttsn::mqttSnProtocol) return false;
+        auto p = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>();
+        return p->getType() == mqttsn::CONNACK && p->getReturnCode() == 0;
+    }).within(0.3));
     test.once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(3.5));
     return test;
 }

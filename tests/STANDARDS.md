@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**582 of 606 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**581 of 606 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -31,7 +31,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc6690](#rfc6690) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | [rfc6775](#rfc6775) | 21 | 0 | 0 | 0 | 1 | 0 | 22 |
 | [rfc7252](#rfc7252) | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
-| [rfc7641](#rfc7641) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
+| [rfc7641](#rfc7641) | 6 | 0 | 1 | 0 | 0 | 0 | 7 |
 | [rfc7959](#rfc7959) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc8025](#rfc8025) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc8066](#rfc8066) | 4 | 0 | 0 | 1 | 2 | 0 | 7 |
@@ -46,7 +46,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rpl](#rpl) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [sixtisch](#sixtisch) | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 582 | 2 | 0 | 10 | 12 | 0 | 606 |
+| All | 581 | 2 | 1 | 10 | 12 | 0 | 606 |
 
 ## Change since each review
 
@@ -79,11 +79,11 @@ The running total uses the last available row for each requirement through that 
 | [44](reports/black-box/44/requirements.csv) | 572 | 597 |
 | [45](reports/black-box/45/requirements.csv) | 580 | 604 |
 | [48](reports/black-box/48/requirements.csv) | 582 | 606 |
-| Current | 582 | 606 |
+| Current | 581 | 606 |
 
 **Gained since the last snapshot** — none.
 
-**Lost since the last snapshot** — none.
+**Lost since the last snapshot** — RFC7641-SUPER-1.
 
 ## Evidence by requirement
 
@@ -605,7 +605,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC7641-ORDER-1 | 3.4 | Serial number comparison and time fallback | [radio-073](../tests/protocol/coap/Rfc7641ObserveReordering.test) |
 | RFC7641-REG-1 | 3.1, 4.1 | Observation registration | [gk-G-registration](../tests/protocol/coap/Rfc6690ObservableLinks.test) |
 | RFC7641-REG-2 | 4.1 | Repeated registration | [gk-G-refresh](../tests/protocol/coap/Rfc6690ObservableLinks.test) |
-| RFC7641-SUPER-1 | 4.5.2, 4.5 | Superseding a pending notification | [gk-G-supersede](../tests/protocol/coap/Rfc6690ObservableLinks.test) |
+| RFC7641-SUPER-1 | 4.5.2, 4.5 | Superseding a pending notification | **partial** — Retired gk-G-supersede because the serial comparison establishes freshness only. The optional skip from 21 to 23 is a regression observation without a control for ACK causality or the remaining retransmission behavior. |
 
 ### rfc7959
 
@@ -828,9 +828,9 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | SIXTISCH-6P-DELETE | RFC 8480 (November 2018) §3.3.2 | A two-step 6P DELETE reports a peer's matching cell and removes it on success. | [lr-mesh-6p-delete](../tests/unit/SixTischProfile.test) |
 | SIXTISCH-6P-CLEAR | RFC 8480 (November 2018) §3.3.6; RFC 9033 (May 2021) §3 | A 6P CLEAR ignores SeqNum mismatch, resets the neighbor counter and preserves the autonomous receive cell. | [lr-mesh-6p-clear](../tests/unit/SixTischProfile.test) |
 | SIXTISCH-6P-SEQNUM | RFC 8480 (November 2018) §3.4.6 | A 6P responder keeps separate neighbor SeqNum values and wraps from 255 to 1. | [lr-mesh-6p-seqnum](../tests/unit/SixTischProfile.test) |
-| SIXTISCH-MSF-AUTONOMOUS | RFC 9033 (May 2021) §3 and Appendix A | MSF derives autonomous RX and TX coordinates from the appropriate EUI-64 with the reference SAX parameters. | [lr-mesh-msf-autonomous](../tests/unit/SixTischProfile.test) |
-| SIXTISCH-MSF-FIRST-ADD | RFC 9033 (May 2021) §4.6 | MSF requests one TX-only cell from its selected parent and offers at least five candidates. | [lr-mesh-msf-first-add](../tests/unit/SixTischProfile.test) |
-| SIXTISCH-JOIN-INFORMATION | RFC 8137 (May 2017) §5; RFC 9032 (May 2021) §2 | The Join Information codec handles an optional proxy IID, network IDs through 16 octets and reserved receive bits. | [lr-mesh-join-information](../tests/unit/SixTischProfile.test), [six-join-reserved](../tests/unit/SixTischJoinReserved.test) |
+| SIXTISCH-MSF-AUTONOMOUS | RFC 9033 (May 2021) §3 and Appendix A | The two reference SAX examples yield the expected autonomous RX and TX coordinates and flags. | [lr-mesh-msf-autonomous](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-MSF-FIRST-ADD | RFC 9033 (May 2021) §§4.6 and 8 | MSF requests one TX-only cell from its selected parent and offers at least five candidates. | [lr-mesh-msf-first-add](../tests/unit/SixTischProfile.test) |
+| SIXTISCH-JOIN-INFORMATION | RFC 8137 (May 2017) §5; RFC 9032 (May 2021) §2 | The Join Information codec handles an optional proxy IID, empty and 16-octet network IDs and reserved receive bits. | [lr-mesh-join-information](../tests/unit/SixTischProfile.test), [six-join-reserved](../tests/unit/SixTischJoinReserved.test) |
 | SIXTISCH-6P-CONCURRENT-RESET | RFC 8480 (November 2018) §§3.4.3, 3.4.7, 6.2.4 Figure 38 | A second same-direction Request before the first Response receives RC_RESET and has no scheduling effect. | [lr-mesh-6p-concurrent-reset](../tests/unit/SixTischConcurrentRequest.test) |
 
 ### tsch

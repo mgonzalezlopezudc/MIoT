@@ -47,7 +47,7 @@ EV << "GTS deallocation fixture compiled\n";
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "miot/linklayer/ieee802154/Ieee802154Frame_m.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include "miot/linklayer/ieee802154/Ieee802154BeaconCodec.h"
 #include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
 #include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
@@ -70,7 +70,6 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
     std::vector<uint64_t> invalidIds;
     std::vector<simtime_t> dataEpochs;
     std::vector<bool> publishedRemovals;
-    bool constructedRemoval = false;
     bool initialLayout = false, oversizedRejected = false;
     uint64_t oversizedId = 0;
     int allocationIndications = 0;
@@ -88,8 +87,9 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
         root.reference(this,"rootModule",true); first.reference(this,"firstModule",true); second.reference(this,"secondModule",true);
         rootManagement.reference(this,"rootModule",true); firstManagement.reference(this,"firstModule",true); secondManagement.reference(this,"secondModule",true);
         getModuleByPath(par("rootModule"))->subscribe(packetSentToLowerSignal,this);
-        if (scenario == 7 || scenario == 9 || scenario == 10) {
+        if (scenario == 0 || scenario == 7 || scenario == 9 || scenario == 10)
             getModuleByPath("^.host[0].nic.radio")->subscribe(transmissionStartedSignal,this);
+        if (scenario == 7 || scenario == 9 || scenario == 10) {
             getModuleByPath("^.host[0].nic.slottedAccess")->subscribe("backoffSlots",this);
             getModuleByPath("^.host[0].nic.access")->subscribe("backoffSlots",this);
         }
@@ -286,13 +286,21 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
             auto transmission = check_and_cast<const physicallayer::ITransmission *>(object);
             auto name = std::string(transmission->getPacket()->getName());
             if (name == "IEEE802154-periodic-beacon") rootAnchor = transmission->getStartTime();
-            if (scenario == 10 && name == "IEEE802154-periodic-beacon" && observeRemoval && confirms)
-                publishedRemovals.push_back(constructedRemoval);
+            if ((scenario == 0 || scenario == 10) && name == "IEEE802154-periodic-beacon") {
+                auto frame = Ieee802154FrameCodec::decode(transmission->getPacket()->peekDataAsBytes()->getBytes());
+                ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFcsValid() && frame->getFrameType() == 0);
+                observeBeacon(*frame);
+            }
             if (measuringData && name == "IEEE802154-DATA") {
                 auto anchor = (scenario == 9 || scenario == 11) ? firstAnchor : rootAnchor;
                 ASSERT(anchor && (scenario != 9 || source == getModuleByPath("^.host[1].nic.radio")) && (scenario != 11 || source == getModuleByPath("^.host[2].nic.radio")));
                 auto start = *anchor + SimTime((scenario == 9 ? 14 * 960 : 12 * 1920),SIMTIME_US);
                 ASSERT(transmission->getStartTime() >= start && transmission->getEndTime() <= start + SimTime(scenario == 9 ? 1920 : 3840,SIMTIME_US));
+                if (scenario == 7) {
+                    auto data = Ieee802154FrameCodec::decode(transmission->getPacket()->peekDataAsBytes()->getBytes());
+                    ASSERT(data->getDecodeStatus() == Ieee802154FrameCodec::OK && data->getFcsValid() && data->getFrameType() == 1);
+                    ASSERT(dataDsns.size() == dataEpochs.size() + 1 && data->getDsn() == dataDsns.back());
+                }
                 dataEpochs.push_back(*anchor);
                 ++dataFrames;
             }
@@ -307,14 +315,17 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
             ASSERT(!oversizedId || frame->getFrameType() != 1);
             return;
         }
-        if ((scenario == 0 || scenario == 10) && !observeRemoval) {
-            auto frame = check_and_cast<Packet *>(object)->peekAtFront<Ieee802154Frame>();
-            if (frame->getFrameType() != 0) return;
-            std::vector<uint8_t> bytes(frame->getPayloadArraySize());
-            for (size_t i = 0; i < bytes.size(); ++i) bytes[i] = frame->getPayload(i);
-            auto decoded = Ieee802154BeaconCodec::decode(bytes);
-            auto content = std::get_if<Ieee802154BeaconCodec::Content>(&decoded);
-            ASSERT(content);
+        if (scenario == 0 || scenario == 10 || !observeRemoval) return;
+        if (!(scenario == 1 || scenario == 2 || scenario == 4 || scenario == 8 ? confirms : rootRemovals)) return;
+        auto frame = check_and_cast<Packet *>(object)->peekAtFront<Ieee802154Frame>();
+        if (frame->getFrameType() == 0) observeBeacon(*frame);
+    }
+    void observeBeacon(const Ieee802154Frame& frame) {
+        std::vector<uint8_t> bytes(frame.getPayloadArraySize());
+        for (size_t i = 0; i < bytes.size(); ++i) bytes[i] = frame.getPayload(i);
+        auto decoded = Ieee802154BeaconCodec::decode(bytes);
+        auto content = std::get_if<Ieee802154BeaconCodec::Content>(&decoded); ASSERT(content);
+        if (!observeRemoval) {
             const auto& descriptors = content->getGtsDescriptors();
             if (descriptors.size() == 3) {
                 ASSERT((content->superframeSpecification & 0x0fff) == 0x0913);
@@ -331,13 +342,13 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
             }
             return;
         }
-        if (!observeRemoval || !((scenario == 1 || scenario == 2 || scenario == 4 || scenario == 8 || scenario == 10) ? confirms : rootRemovals)) return;
-        auto frame = check_and_cast<Packet *>(object)->peekAtFront<Ieee802154Frame>();
-        if (frame->getFrameType() != 0) return;
-        std::vector<uint8_t> bytes(frame->getPayloadArraySize());
-        for (size_t i = 0; i < bytes.size(); ++i) bytes[i] = frame->getPayload(i);
-        auto decoded = Ieee802154BeaconCodec::decode(bytes);
-        auto content = std::get_if<Ieee802154BeaconCodec::Content>(&decoded); ASSERT(content);
+        // A device request must never cause a zero-start advertisement, even before indication.
+        if (scenario == 0 && !rootRemovals) {
+            for (const auto& descriptor : content->getGtsDescriptors())
+                ASSERT(descriptor.shortAddress != 3 || descriptor.start != 0);
+            return;
+        }
+        if (scenario == 10 && !confirms) return;
         bool removed = false, relocated = false;
         for (const auto& descriptor : content->getGtsDescriptors()) {
             // The unchanged grant can outlive its allocation advertisement.
@@ -352,7 +363,7 @@ class GtsDeallocationExercise : public cSimpleModule, public cListener, public I
             }
             if (descriptor.shortAddress == 2 && descriptor.direction == Ieee802154GtsDirection::DEVICE_RECEIVE && descriptor.start == 12 && descriptor.length == 2) relocated = true;
         }
-        if (scenario == 10) constructedRemoval = removed;
+        if (scenario == 10) publishedRemovals.push_back(removed);
         if (((content->superframeSpecification >> 8) & 15) == 11 && relocated) {
             sawRemovedDescriptor = removed; sawRelocation = relocated; removalBeacon = true;
         }

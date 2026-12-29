@@ -183,7 +183,8 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
         auto tx = check_and_cast<const physicallayer::ITransmission *>(object);
         ASSERT(tx->getStartTime() == simTime());
         auto frame = Ieee802154FrameCodec::decode(tx->getPacket()->peekDataAsBytes()->getBytes());
-        ASSERT(scenario >= 10 && frame->getDsn() == 8);
+        ASSERT(scenario >= 10 && frame->getDsn() == 8 && frame->getPayloadArraySize() == 8);
+        for (size_t i = 0; i < 8; ++i) ASSERT(frame->getPayload(i) == 0x6a);
         ++transmissions;
     }
     virtual void handleSetConfirm(uint64_t, const Ieee802154MacSetConfirm& c) override { Enter_Method("handleSetConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); }
@@ -200,7 +201,8 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
     }
     virtual void handleDataIndication(Packet *packet, const Ieee802154MacDataIndication&) override {
         Enter_Method("handleDataIndication");
-        ASSERT(scenario >= 10); take(packet); delete packet; ++freshIndications;
+        ASSERT(scenario >= 10 && packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>(8,0x6a));
+        take(packet); delete packet; ++freshIndications;
     }
     virtual void handleStartSuperframeConfirm(uint64_t, const Ieee802154MacStartSuperframeConfirm& c) override { Enter_Method("handleStartSuperframeConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++starts; }
     virtual void handleBeaconNotifyIndication(const Ieee802154PanDescriptor&) override { Enter_Method("handleBeaconNotifyIndication"); }

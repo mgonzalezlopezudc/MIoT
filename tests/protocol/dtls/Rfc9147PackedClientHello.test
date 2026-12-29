@@ -11,12 +11,22 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+auto received = std::make_shared<int>(0);
 return ProtocolTest("rfc9147_packed_client_hello")
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower")
+        .filterEvent([received](const MatchContext& c) {
+            if (handshake(c, 1))
+                ++*received;
+            return false;
+        }).within(3)))
     .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *p) { return packetHandshake(p, 1); }).nth(1).mutate([](Packet *p) { packClientHello(p); }))
     .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 1); }).assertEvent([](const MatchContext& c) { auto r = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h->getFragmentLength() < h->getMessageLength() && r->getLength() == h->getMessageLength() + 24; }).within(1))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 2); }).within(0.1))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.errorCount == 0, "both envelopes of one plaintext record are retained and processed once"); }));
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [received](DtlsTestDriver& app) {
+        require(*received == 1 && app.establishedCount == 1 && app.errorCount == 0,
+                "establishment must complete with only the packed ClientHello");
+    }));
 }
 %activity:
 EV << "rfc9147_packed_client_hello compiled\n";
@@ -34,6 +44,7 @@ seed-set = 0
 *.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
 *.host1.app[*].server = false
 *.host2.app[*].server = true
+*.host2.app[*].dtls.cookieRequired = false
 *.host1.app[*].driver.startTime = 0.2s
 *.host2.app[*].driver.startTime = 0.1s
 %contains: stdout

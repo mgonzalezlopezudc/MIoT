@@ -121,7 +121,8 @@ class EnhancedAckExercise : public cSimpleModule, public cListener, public IIeee
         maxContent = scenario == 20;
         getModuleByPath("^.host[1].nic.mac")->subscribe(packetSentToLowerSignal,this);
         getModuleByPath("^.host[0].nic.mac")->subscribe(packetSentToLowerSignal,this);
-        if (scenario == 40 || scenario == 41) getModuleByPath("^.host[0].nic.mac")->subscribe(packetReceivedFromLowerSignal,this);
+        if ((scenario >= 6 && scenario <= 9) || scenario == 13 || scenario == 31 || scenario == 40 || scenario == 41)
+            getModuleByPath("^.host[0].nic.mac")->subscribe(packetReceivedFromLowerSignal,this);
         if ((scenario >= 15 && scenario <= 18) || (scenario >= 32 && scenario <= 34)) {
             for (int i = 0; i < 2; ++i) {
                 auto radio = getModuleByPath((std::string("^.host[") + std::to_string(i) + "].nic.radio").c_str());
@@ -170,7 +171,8 @@ class EnhancedAckExercise : public cSimpleModule, public cListener, public IIeee
         int attempts = scenario == 4 ? 2 : scenario == 5 || (scenario >= 6 && scenario <= 10) || scenario == 12 || scenario == 13 || (scenario >= 27 && scenario <= 31) ? 3 : 1;
         auto expectedIndications = scenario == 19 || scenario == 32 || scenario == 33 || (scenario >= 35 && scenario <= 39) ? 0 : attempts;
         ASSERT(confirms == 1 && destroyed == 1 && indications == expectedIndications && acks == (scenario == 19 || (scenario >= 35 && scenario <= 39) ? 0 : attempts) && dataFrames == (scenario >= 35 && scenario <= 37 ? 0 : attempts));
-        if (scenario == 40 || scenario == 41) ASSERT(receivedAck == 1);
+        if ((scenario >= 6 && scenario <= 9) || scenario == 13 || scenario == 31 || scenario == 40 || scenario == 41)
+            ASSERT(receivedAck == attempts);
         if (scenario >= 16 && scenario <= 19) ASSERT(interrupted && resets == (scenario == 16 || scenario == 19 ? 1 : 0));
         if (scenario == 18) ASSERT(inlineRestarted);
         if (scenario >= 32 && scenario <= 34) ASSERT(interrupted && resets == (scenario == 32 ? 1 : 0));
@@ -217,8 +219,13 @@ class EnhancedAckExercise : public cSimpleModule, public cListener, public IIeee
         auto packet = check_and_cast<Packet *>(object);
         auto frame = Ieee802154FrameCodec::decode(packet->peekDataAsBytes()->getBytes());
         if (signal == packetReceivedFromLowerSignal) {
-            ASSERT((scenario == 40 || scenario == 41) && frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFcsValid() && frame->getFrameType() == 2);
-            if (scenario == 40) ASSERT(Ieee802154FrameCodec::sourcePanField(*frame) == uint16_t(0x1234) && Ieee802154FrameCodec::destinationPanField(*frame) == uint16_t(0xffff));
+            ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFcsValid() && frame->getFrameType() == 2);
+            if (scenario == 6 || scenario == 13) ASSERT(frame->getSourceAddress() == Ieee802154Address::fromExtended(0x0601123456789abcULL));
+            else if (scenario == 7) ASSERT(frame->getDsn() == 8);
+            else if (scenario == 8) ASSERT(frame->getDestinationAddress() == Ieee802154Address::fromExtended(0x0601123456789abcULL));
+            else if (scenario == 9) ASSERT(frame->getDestinationPanId() == 0x2345);
+            else if (scenario == 31) ASSERT(frame->getSourcePanId() == 0x2345);
+            else if (scenario == 40) ASSERT(Ieee802154FrameCodec::sourcePanField(*frame) == uint16_t(0x1234) && Ieee802154FrameCodec::destinationPanField(*frame) == uint16_t(0xffff));
             else ASSERT(frame->getSourceAddress() == Ieee802154Address::fromExtended(0x0401123456789abcULL));
             ++receivedAck; return;
         }

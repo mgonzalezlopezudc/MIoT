@@ -117,6 +117,8 @@ class SlottedTooLongExercise : public cSimpleModule, public cListener, public II
     virtual void receiveSignal(cComponent *, simsignal_t signal, long value, cObject *) override {
         if (signal == registerSignal("contentionWindow")) {
             cw.push_back(value);
+            if (scenario != 0 && cw.size() == size_t(scenario + 1))
+                ASSERT(simTime() == anchor + SimTime(scenario == 1 ? 1088 : 1408,SIMTIME_US));
             if (scenario == 2 && value == 1 && cw.size() == 2)
                 ASSERT(simTime() == anchor + SimTime(1088,SIMTIME_US));
         }

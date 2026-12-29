@@ -10,7 +10,18 @@ Production client retries PUBLISH, transitions to PUBREL, repeats PUBREL for dup
 %global:
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
-    return ProtocolTest("MqttSnQosTwo").once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
+    auto bytes = [](std::vector<uint8_t> expected) {
+        return [expected](const MatchContext& c) {
+            return c.event.packet->peekDataAsBytes()->getBytes() == expected;
+        };
+    };
+    auto second = bytes({8, 12, 0x42, 't', 't', 0, 2, 'B'});
+    return ProtocolTest("MqttSnQosTwo")
+        .meanwhile(exactlyTimes(1, on("sensor.app[0]").signal("packetSentToLower").filterEvent(second).within(2.9)))
+        .once(on("sensor.app[0]").signal("packetReceivedFromLower")
+            .filterEvent(bytes({4, 14, 0, 1})).within(2.9))
+        .once(on("sensor.app[0]").signal("packetSentToLower").filterEvent(second).within(0.1))
+        .once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
 }
 
 %activity:

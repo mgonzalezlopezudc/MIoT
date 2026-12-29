@@ -10,18 +10,18 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static std::set<uint64_t> hvr,serverHello,clientFinished;
+static std::set<uint64_t> done,hvr,serverHello,clientFinished;
 static int serverChecks=0,clientChecks=0,certificateFragments=0,unified=0;
 return ProtocolTest("rfc6347_recoveryserverflight")
     .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHandshake(p,2); }).nth(1).drop())
     .meanwhile(tap("tap").from("host2").filterPacket([](const Packet *p) { return packetHandshake(p,14); }).nth(1).drop())
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)) ++unified; auto h=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); if (h && handshake(c,20)) clientFinished.insert(h->getSequenceNumber()); return false; }).within(6)))
-    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)) ++unified; auto h=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); if (h && handshake(c,3)) hvr.insert(h->getSequenceNumber()); if (h && handshake(c,2)) serverHello.insert(h->getSequenceNumber()); if (handshake(c,11)) ++certificateFragments; return false; }).within(6)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)) ++unified; auto h=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet); if (h && handshake(c,14)) done.insert(h->getSequenceNumber()); if (h && handshake(c,3)) hvr.insert(h->getSequenceNumber()); if (h && handshake(c,2)) serverHello.insert(h->getSequenceNumber()); if (handshake(c,11)) ++certificateFragments; return false; }).within(6)))
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("processingDelay").filterEvent([](const MatchContext& c) { if (std::abs(c.event.value-0.011)<1e-9) ++clientChecks; return false; }).within(6)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("processingDelay").filterEvent([](const MatchContext& c) { if (std::abs(c.event.value-0.011)<1e-9) ++serverChecks; return false; }).within(6)))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(5),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(5)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(serverHello.size()>=2 && unified==0, "the actual fault requires fresh legacy flight records");
+        require(done.size()>=2 && serverHello.size()>=2 && unified==0, "the actual fault requires fresh legacy flight records");
         require(serverChecks==4 && clientChecks==4, "duplicates and replacement records do not recharge logical verification");
         require(app.establishedCount==1 && app.errorCount==0, "one successful recovered client handle"); app.sendMarker(121,80);
     }))

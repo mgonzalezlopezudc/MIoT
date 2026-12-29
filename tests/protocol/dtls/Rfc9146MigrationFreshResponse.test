@@ -2,6 +2,7 @@
 A delayed response below the current replay high-water mark cannot confirm a path.
 %includes:
 #include "DtlsHeartbeatTestUtils.h"
+#include "inet/transportlayer/common/L4PortTag_m.h"
 %global:
 using namespace inet;
 using namespace inet::protocoltest;
@@ -9,17 +10,48 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static bool active = false;
-static int probes = 0;
+static std::vector<int> serverPorts;
+static int probes = 0, responses = 0;
+static bool overtaken = false;
+static simtime_t sent;
+static uint64_t latest = 0;
 return establish12("rfc9146_migration_fresh_response")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return active && packetHeartbeat(p, 2); }).nth(1).delay(0.1))
-    .meanwhile(tap("tap").from("host1").filterPacket("udp.srcPort == 4434").filterPacket([](const Packet *) { return active; }).mutate([](Packet *p) { mutateHeader<UdpHeader>(p, [](auto& h) { h.setSrcPort(5534); }); }))
-    .meanwhile(tap("tap").from("host2").filterPacket("udp.destPort == 5534").mutate([](Packet *p) { if (packetHeartbeat(p, 1)) ++probes; mutateHeader<UdpHeader>(p, [](auto& h) { h.setDestPort(4434); }); }))
+    // Translate the opening only. A delayed frame skips further tap rules,
+    // so the client's native port must be the candidate port.
+    .intercept(tap("tap").from("host1").filterPacket("udp.srcPort == 5534").filterPacket([](const Packet *) { return !active; })
+        .mutate([](Packet *p) { mutateHeader<UdpHeader>(p, [](auto& h) { h.setSrcPort(4434); }); }))
+    .intercept(tap("tap").from("host2").filterPacket("udp.destPort == 4434")
+        .mutate([](Packet *p) { if (packetApplication(p)) serverPorts.push_back(4434); mutateHeader<UdpHeader>(p, [](auto& h) { h.setDestPort(5534); }); }))
+    .meanwhile(tap("tap").from("host2").filterPacket("udp.destPort == 5534").mutate([](Packet *p) { if (packetHeartbeat(p, 1)) ++probes; if (packetApplication(p)) serverPorts.push_back(5534); }))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        auto ports = c.event.packet->findTag<L4PortInd>();
+        auto header = findChunk<inet::dtls::Dtls12CidHeader>(c.event.packet);
+        if (ports && ports->getSrcPort() == 5534 && header) {
+            auto data = findChunk<BytesChunk>(c.event.packet);
+            if (applicationRecord(c) && data && data->getByte(0) == 3) latest = header->getSequenceNumber();
+            if (heartbeat(c, 2) && ++responses == 1)
+                overtaken = c.event.time >= sent + SimTime(0.1) && header->getSequenceNumber() < latest;
+        }
+        return false;
+    }).within(3)))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { active = true; app.sendMarker(1); }))
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return heartbeat(c, 2); }).within(1))
+    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return heartbeat(c, 2); }).assertEvent([](const MatchContext& c) { sent = c.event.time; return true; }).within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(3); }))
     .never(on("host2.app[0].driver").signal("pathChanged").within(0.3))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(overtaken && responses == 1 && app.receivedMarkers == std::vector<int>({1,3}), "the delayed candidate reply follows higher-numbered application data");
+        app.sendMarker(4);
+    }))
     .once(on("host2.app[0].driver").signal("pathChanged").within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(probes == 2 && app.receivedMarkers == std::vector<int>({1,3}) && app.confirmedPaths.size() == 1 && app.confirmedPaths[0].peerPort == 5534 && app.errorCount == 0, "response older than accepted candidate data cannot confirm; a fresh retry response can"); }));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(responses == 2 && probes == 2 && app.receivedMarkers == std::vector<int>({1,3}) && app.confirmedPaths.size() == 1 && app.confirmedPaths[0].peerPort == 5534 && app.errorCount == 0, "response older than accepted candidate data cannot confirm; a fresh retry response can");
+        require(serverPorts == std::vector<int>{4434}, "ordinary data still targets the opening port");
+        app.sendMarker(5);
+    }))
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(serverPorts == std::vector<int>({4434,5534}) && app.receivedMarkers == std::vector<int>({4,5}),
+                "ordinary data switches to the candidate port after confirmation");
+    }));
 }
 %activity:
 EV << "migration freshness compiled\n";
@@ -41,6 +73,7 @@ seed-set = 0
 *.host*.app[*].dtls.migrationEnabled = true
 *.host*.app[*].dtls.protectOutDelay = 5ms
 *.host*.app[*].dtls.protectInDelay = 3ms
+*.host1.app[*].localPort = 5534
 *.host1.app[*].server = false
 *.host2.app[*].server = true
 *.host1.app[*].driver.startTime = 0.2s

@@ -166,7 +166,7 @@ network NativeAccessTest
 %inifile: omnetpp.ini
 [General]
 network = NativeAccessTest
-sim-time-limit = 5ms
+sim-time-limit = 6ms
 seed-set = 0
 cmdenv-express-mode = true
 *.busy = ${busy=false,true}

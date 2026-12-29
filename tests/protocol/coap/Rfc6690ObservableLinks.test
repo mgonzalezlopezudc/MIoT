@@ -76,7 +76,10 @@ Define_ProtocolTest(observable_links)
             response(peer, 3, 4, 165);
             get(peer, 104, 7, {{6, {}}, {11, asciiBytes("t")}});
         }))
-        .act(action().at(1.4).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
+        .act(action().at(1.4).run<CoapServer>("hostB.app[0]", [](CoapServer& server) {
+            if (server.getObservers().size() != 1)
+                throw cRuntimeError("Expected one observer before repeating registration");
+        }).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             reading(peer, 4, "20");
             get(peer, 105, 7, {{6, {}}, {11, asciiBytes("t")}});
         }))
@@ -106,8 +109,10 @@ Define_ProtocolTest(observable_links)
         .act(action().at(2.3).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             auto first = response(peer, 6, 7, 69, true);
             auto latest = response(peer, 7, 7, 69, true);
+            // RFC 7641 §3.4. The observations are less than 128 s apart.
+            auto delta = (reading(peer, 7, "23") - reading(peer, 6, "21")) & 0xffffffU;
             if (peer.getReceivedDatagrams().size() != 8 || first.messageId == latest.messageId
-                    || reading(peer, 7, "23") <= reading(peer, 6, "21"))
+                    || delta == 0 || delta >= 0x800000U)
                 throw cRuntimeError("Expected only the latest reading with a new MID and Observe value");
         }));
 }

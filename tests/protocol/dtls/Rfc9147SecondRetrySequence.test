@@ -34,8 +34,8 @@ return ProtocolTest("rfc9147_second_retry_sequence")
             return record && record->getEpoch() == 0 && record->getSequenceNumber() == 1 &&
                    h && h->getMessageSequence() == 1 && retryCookie(c) == *cookie;
         }).within(0.05))
-    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 10; }).within(1))
-    .act(action().after(0.01).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount == 1 && app.establishedCount == 0, "second logical retry fails despite matching original body"); }));
+    .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getLevel() == 2 && a->getDescription() == 10; }).within(1))
+    .act(action().after(0.2).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.errorCount == 1 && app.establishedCount == 0, "second logical retry fails despite matching original body"); }));
 }
 %activity:
 EV << "rfc9147_second_retry_sequence compiled\n";

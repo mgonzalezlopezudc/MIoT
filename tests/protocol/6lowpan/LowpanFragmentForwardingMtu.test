@@ -198,7 +198,7 @@ class ForwardingMtuCheck : public cSimpleModule, public cListener
             ASSERT(routerReassembled == 0 && optimizedFrames > 10 && firstOptimized < lastSource && received == 1 && ptb == 0 && expired == 0);
         }
         else {
-            ASSERT(changedMtu && optimizedFrames == 1 && routerReassembled == 0 && received == 0 && ptb == 0 && expired == 1);
+            ASSERT(changedMtu && optimizedFrames == 1 && firstOptimized < lastSource && routerReassembled == 0 && received == 0 && ptb == 0 && expired == 1);
         }
         std::cout << "Native forwarding MTU boundary and continuation verified\n";
     }

@@ -143,7 +143,28 @@ Define_Module(StatServer);
 
 Define_ProtocolTest(coap_statistics)
 {
+    static std::vector<uint32_t> putBlocks, getBlocks;
     return ProtocolTest("coap_statistics")
+        .meanwhile(anyNumberOfTimes(on("hostA.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+            RawCoapMessage raw;
+            if (simTime() >= 1.5 && simTime() < 2 && extractRawCoapFromAppEvent(c.event, raw) && raw.code == COAP_CODE_PUT) {
+                auto options = getRawOptionValues(raw, COAP_OPT_BLOCK1);
+                uint32_t value = 0;
+                if (options.size() == 1 && rawDecodeUint(options.front(), value, 3))
+                    putBlocks.push_back(value);
+            }
+            return false;
+        }).within(2.5)))
+        .meanwhile(anyNumberOfTimes(on("hostA.app[0]").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            RawCoapMessage raw;
+            if (simTime() >= 2 && simTime() < 2.5 && extractRawCoapFromAppEvent(c.event, raw) && raw.code == COAP_CODE_CONTENT) {
+                auto options = getRawOptionValues(raw, COAP_OPT_BLOCK2);
+                uint32_t value = 0;
+                if (options.size() == 1 && rawDecodeUint(options.front(), value, 3))
+                    getBlocks.push_back(value);
+            }
+            return false;
+        }).within(2.5)))
         // 1. 2.05 GET and 4.04 Not Found GET: each gives +1 started, +1 completed, +1 latency
         .act(action().at(1.0).run<StatClient>("hostA.app[0]", [](StatClient& cli) {
             cli.sendReq(COAP_CODE_GET, "hostB", 5683, "/small");
@@ -169,6 +190,10 @@ Define_ProtocolTest(coap_statistics)
         }))
         .once(on("hostA.app[0]").signal("requestCompleted").within(1.0))
         .act(action().after(0.02).run<StatClient>("hostA.app[0]", [](StatClient& cli) {
+            // NUM 0..3 at 32 bytes, with M clear only on the last block.
+            const std::vector<uint32_t> expected{0x09,0x19,0x29,0x31};
+            if (putBlocks != expected || getBlocks != expected)
+                throw cRuntimeError("Expected four Block1 sends and four Block2 responses");
             if (cli.tap.getCount("requestStarted") != 4 || cli.tap.getCount("requestCompleted") != 4
                     || cli.tap.latencies.size() != 4)
                 throw cRuntimeError("Multi-block PUT/GET must record 1 started/completed/latency each");
@@ -198,7 +223,11 @@ Define_ProtocolTest(coap_statistics)
                 throw cRuntimeError("Observe must account for exactly one additional request before the cache hit");
             long txBefore = cli.tap.getCount("packetSentToLower");
             size_t latBefore = cli.tap.latencies.size();
-            cli.sendReq(COAP_CODE_GET, "hostB", 5683, "/obs");
+            auto id = cli.sendReq(COAP_CODE_GET, "hostB", 5683, "/obs");
+            const auto& responses = cli.getCompletedResponses();
+            if (responses.empty() || responses.back().requestId != id || responses.back().code != COAP_CODE_CONTENT ||
+                    responses.back().payload != std::vector<uint8_t>(100, '2'))
+                throw cRuntimeError("Expected complete version 2 from the observation cache");
             if (cli.tap.getCount("packetSentToLower") != txBefore || cli.tap.latencies.size() != latBefore
                     || cli.tap.getCount("requestStarted") != 6 || cli.tap.getCount("requestCompleted") != 6)
                 throw cRuntimeError("Local cache-hit GET emitted packet or latency sample unexpectedly");

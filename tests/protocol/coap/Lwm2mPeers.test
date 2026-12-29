@@ -73,7 +73,8 @@ Define_ProtocolTest(lwm2m_raw_peers)
             auto location = getRawOptionStrings(created, 8);
             if (created.type != 2 || created.code != 65 || created.messageId != 0x3412 ||
                     created.token != std::vector<uint8_t>{0xc2, 0x00, 0xb1} ||
-                    location.size() != 2 || location[0] != "rd" || location[1].empty())
+                    location.size() != 2 || location[0] != "rd" || location[1].empty() ||
+                    location[1] == "." || location[1] == "..")
                 throw cRuntimeError("Expected matching Created ACK with two Location-Path segments");
             answerRead(device, 2, "0", "Peer Instruments");
         }))

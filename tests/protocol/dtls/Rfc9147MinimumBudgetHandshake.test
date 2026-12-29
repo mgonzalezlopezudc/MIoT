@@ -1,7 +1,7 @@
 %description:
 
 A 40-byte UDP budget fragments the ClientHello into more than ten records.
-Actual plaintext fragment ACKs must allow the unvalidated attempt to progress.
+Server ACK output precedes a sequence-one ClientHello and successful establishment.
 
 %includes:
 #include "DtlsTestUtils.h"
@@ -9,7 +9,8 @@ Actual plaintext fragment ACKs must allow the unvalidated attempt to progress.
 using namespace inet;
 using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
-static unsigned initialFragments = 0;
+static std::set<std::pair<unsigned, unsigned>> initialFragments;
+static bool invalidFragment = false;
 Define_ProtocolTestProgram()
 {
 return ProtocolTest("rfc9147_minimum_budget_handshake")
@@ -17,7 +18,11 @@ return ProtocolTest("rfc9147_minimum_budget_handshake")
     .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return c.event.packet->getByteLength() > 40; }).within(30)))
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
-        if (h && h->getMessageType() == 1 && h->getMessageSequence() == 0) { ++initialFragments; require(h->getFragmentLength() < h->getMessageLength(), "minimum budget fragments the real ClientHello"); }
+        if (h && h->getMessageType() == 1 && h->getMessageSequence() == 0) {
+            unsigned offset = h->getFragmentOffset(), length = h->getFragmentLength();
+            invalidFragment |= !length || length >= h->getMessageLength() || offset + length > h->getMessageLength();
+            initialFragments.emplace(offset, length);
+        }
         return false;
     }).within(30)))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
@@ -26,7 +31,7 @@ return ProtocolTest("rfc9147_minimum_budget_handshake")
     }).within(3))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet); return h && h->getMessageType() == 1 && h->getMessageSequence() == 1; }).within(10))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(20))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(initialFragments > 10 && app.establishedCount == 1 && app.errorCount == 0, "fragment ACKs permit a complete minimum-budget handshake"); }));
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!invalidFragment && initialFragments.size() > 10 && app.establishedCount == 1 && app.errorCount == 0, "fragment ACKs permit a complete minimum-budget handshake"); }));
 }
 %activity:
 EV << "rfc9147_minimum_budget_handshake compiled\n";

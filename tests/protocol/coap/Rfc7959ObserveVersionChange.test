@@ -164,6 +164,10 @@ Define_ProtocolTest(coap_observe_version_change)
             auto obsVals = getRawOptionValues(reregReq, COAP_OPT_OBSERVE);
             if (reregReq.token != cli.observeGets.front().second.token || obsVals.size() != 1 || coapDecodedUint(obsVals[0]) != 0U)
                 throw cRuntimeError("Re-registration request did not preserve T_obs or Observe=0");
+        }))
+        .act(action().at(20).run<VersionChangeClient>("hostA.app[0]", [](VersionChangeClient& cli) {
+            if (cli.notes.size() != 3 || cli.observeGets.size() != 2)
+                throw cRuntimeError("Unexpected late notification or re-registration through 20 s");
         }));
 }
 

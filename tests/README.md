@@ -27,6 +27,8 @@ Follow the [Linux build instructions](../README.md#build-on-linux). Source
 | --- | --- |
 | `make check MODE=release` | Validate reviews, build MIoT and check the receiver scalars in 20 example simulations. |
 | `make check MODE=debug` | Run those same checks with debug libraries. |
+| `make check-iot-smoke MODE=release` | Build MIoT and check device shutdown and recharge, fragmented SCHC uplinks, Thread recovery and sleepy children. |
+| `make check-iot MODE=debug` | Run the smoke checks plus the initial and extended profiles, device energy, SCHC downlinks and Thread routing. Both targets accept either mode. |
 | `make check-integration` | Validate reviews, build debug MIoT and run the [selected fixtures](integration-tests.txt). |
 | `tests/run-test tests/protocol/mqtt/MqttConnect.test` | Run one fixture using the existing debug build. Supply more paths to run them in order. |
 | `python3 examples/dtls/verify.py --mode release --output "$(mktemp -d)/dtls"` | Check the 16 DTLS scenarios and keep their logs and measurements. |
@@ -47,8 +49,11 @@ python3 tests/runner/check_selection.py --full | JOBS=1 xargs -0 -n1 -P4 tests/r
 ## Continuous integration
 
 [GitHub Actions](../.github/workflows/verification.yml) checks reviews
-before building OMNeT++ 6.5.0, INET 4.8.0 and MIoT. Each build runs the
-examples and the [integration list](integration-tests.txt). On pull requests
+before building OMNeT++ 6.5.0, INET 4.8.0 and MIoT. If a push or pull request changes only files under `doc/` and both revisions
+are available, the workflow stops after the review checks. Each simulation
+job runs the examples, the [integration list](integration-tests.txt) and
+`check-iot-smoke`. Scheduled and full manual jobs expand the scenario
+checks to `check-iot`. On pull requests
 and pushes to main it adds new and changed native fixtures, including
 claim-only edits. A change to a recognized shared input, including a
 C++ helper, NED network or the runner, selects all native fixtures in

@@ -9,6 +9,8 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static int copies = 0;
+static std::set<uint64_t> records;
+static std::set<int> requests;
 return establish("rfc9147_cid_excessive_requests")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetHandshake(p, 9); }).nth(1).duplicate(0.01, 2))
     .meanwhile(tap("tap").from("host1").copiesOnly().filterPacket([](const Packet *p) { return packetHandshake(p, 9); }).mutate([](Packet *p) {
@@ -16,9 +18,16 @@ return establish("rfc9147_cid_excessive_requests")
         mutateHeader<inet::dtls::DtlsCiphertextHeader>(p, [](auto& h) { h.setSequenceNumber(h.getSequenceNumber() + 100 + copies); });
         mutateNestedHeader<inet::dtls::DtlsHandshakeHeader>(p, [](auto& h) { h.setMessageSequence(h.getMessageSequence() + copies); });
     }))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        if (handshake(c, 9)) {
+            records.insert(findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet)->getSequenceNumber());
+            requests.insert(findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet)->getMessageSequence());
+        }
+        return false;
+    }).within(5)))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.requestCids(2); }))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription() == 52; }).within(1))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(copies == 2 && app.errorCount == 1 && app.lastError == "excessive DTLS connection ID requests", "third fresh request exceeds one deferred slot"); }));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(records.size() == 3 && requests.size() == 3 && copies == 2 && app.errorCount == 1 && app.lastError == "excessive DTLS connection ID requests", "third fresh request exceeds one deferred slot"); }));
 }
 %activity:
 EV << "excessive CID requests compiled\n";

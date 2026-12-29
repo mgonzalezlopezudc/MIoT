@@ -23,22 +23,25 @@ class Block2Client : public CoapClient
 {
   public:
     bool checking = false;
+    bool standard = false;
     int requests = 0, responses = 0;
     RawCoapMessage current;
     std::vector<uint8_t> etag;
 
     void sendCoapPacket(Packet *packet, const L3Address& addr, int port) override {
         if (checking) {
-            if (requests != responses || requests >= 5 ||
+            if (requests != responses || requests >= (standard ? 3 : 5) ||
                     !decodeRawCoap(extractAppCoapWireBytes(packet), current) ||
                     current.type != COAP_TYPE_CON || current.code != COAP_CODE_GET ||
                     getRawOptionStrings(current, COAP_OPT_URI_PATH) != std::vector<std::string>{"large"})
                 throw cRuntimeError("Unexpected negotiated GET at block %d", requests);
             auto blocks = getRawOptionValues(current, COAP_OPT_BLOCK2);
             uint32_t value = 0;
-            if (blocks.size() != 1 || !rawDecodeUint(blocks.front(), value) || value != unsigned(16 * requests + 1))
+            if (!(standard && requests == 0 && blocks.empty()) &&
+                    (blocks.size() != 1 || !rawDecodeUint(blocks.front(), value, 3) ||
+                     value != unsigned(16 * requests + (standard ? 2 : 1))))
                 throw cRuntimeError("Unexpected Block2 request at %d", requests);
-            if (requests == 0 && getRawOptionValues(current, COAP_OPT_SIZE2) != std::vector<std::vector<uint8_t>>{{}})
+            if (!standard && requests == 0 && getRawOptionValues(current, COAP_OPT_SIZE2) != std::vector<std::vector<uint8_t>>{{}})
                 throw cRuntimeError("Initial GET must request Size2");
             requests++;
         }
@@ -55,9 +58,10 @@ class Block2Client : public CoapClient
             auto blocks = getRawOptionValues(raw, COAP_OPT_BLOCK2);
             auto tags = getRawOptionValues(raw, COAP_OPT_ETAG);
             uint32_t value = 0;
-            if (blocks.size() != 1 || !rawDecodeUint(blocks.front(), value) ||
-                    value != unsigned(16 * responses + (responses == 4 ? 1 : 9)) ||
-                    raw.payload != std::vector<uint8_t>(32, 'L') || tags.size() != 1 || tags.front().empty())
+            unsigned expected = 16 * responses + (standard ? (responses == 2 ? 2 : 10) : (responses == 4 ? 1 : 9));
+            if (blocks.size() != 1 || !rawDecodeUint(blocks.front(), value, 3) || value != expected ||
+                    raw.payload != std::vector<uint8_t>(standard && responses < 2 ? 64 : 32, 'L') ||
+                    tags.size() != 1 || tags.front().empty() || tags.front().size() > 8)
                 throw cRuntimeError("Unexpected negotiated Block2 response at %d", responses);
             if (responses == 0)
                 etag = tags.front();
@@ -82,6 +86,7 @@ Define_ProtocolTest(coap_block2_download)
     return ProtocolTest("coap_block2_download")
         // 1. Standard 160B GET /large at 64B block size -> 3 blocks (64, 64, 32)
         .act(action().at(1.0).run<Block2Client>("hostA.app[0]", [](Block2Client& cli) {
+            cli.standard = cli.checking = true;
             cli.getLarge("hostB", 5683, "/large");
         }))
         .once(on("hostA.app[0]").signal("packetReceivedFromLower")
@@ -119,6 +124,10 @@ Define_ProtocolTest(coap_block2_download)
                               && b2v.size() == 1 && rawDecodeUint(b2v[0], b2) && b2 == ((2U << 4U) | 0x02U); // NUM=2, M=0, SZX=2
                   }).within(0.5))
         .act(action().after(0.05).run<Block2Client>("hostA.app[0]", [](Block2Client& cli) {
+            if (cli.requests != 3 || cli.responses != 3)
+                throw cRuntimeError("Expected three matched Block2 exchanges");
+            cli.standard = cli.checking = false;
+            cli.requests = cli.responses = 0;
             if (cli.getCompletedResponses().size() != 1)
                 throw cRuntimeError("Expected 1 assembled Block2 response, got %zu", cli.getCompletedResponses().size());
             const auto& r = cli.getCompletedResponses().back();

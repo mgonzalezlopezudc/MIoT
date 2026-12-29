@@ -86,7 +86,7 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
     int childAckFrames = 0;
     bool receivedAckSent = false;
     std::vector<simtime_t> rootBeaconTimes, childBeaconTimes, childDataTimes;
-    std::vector<std::pair<simtime_t,double>> rootRadioFrequencies;
+    std::vector<std::pair<simtime_t,double>> rootRadioFrequencies, realignmentBeacons;
     std::vector<simtime_t> predictedChildStarts;
     std::optional<clocktime_t> lastChildTarget;
     std::optional<simtime_t> lastParentReception, jammerReceptionEnd;
@@ -879,9 +879,9 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
             ASSERT(value && std::get<physicallayer::Ieee802154PhyChannel>(*value).channel == 11);
             checkConfiguration(scenario == 13 ? 15 : 3,scenario == 13 ? 15 : 1,11);
             if (scenario == 1) {
-                ASSERT(rootRadioFrequencies.size() >= 3);
-                ASSERT(rootRadioFrequencies[2].first == oldBeaconSent + SimTime(122880,SIMTIME_US));
-                ASSERT(rootRadioFrequencies[2].second == 2405000000.0);
+                ASSERT(realignmentBeacons.size() >= 2 && realignmentBeacons.front().first == oldBeaconSent);
+                ASSERT(realignmentBeacons[1].first == oldBeaconSent + SimTime(122880,SIMTIME_US));
+                ASSERT(realignmentBeacons[1].second == 2405000000.0);
             }
             bool receivedNewChannel = false;
             for (size_t i = observedFrom; i < beacons.size(); ++i)
@@ -952,6 +952,8 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
             if (realigning && source == getModuleByPath("^.host[0].nic.radio") && (name == "IEEE802154-periodic-beacon" || name == "IEEE802154-DATA")) {
                 auto analog = check_and_cast<const physicallayer::INarrowbandSignalAnalogModel *>(tx->getAnalogModel());
                 rootRadioFrequencies.emplace_back(tx->getStartTime(),analog->getCenterFrequency().get<units::values::Hz>());
+                if (name == "IEEE802154-periodic-beacon")
+                    realignmentBeacons.push_back(rootRadioFrequencies.back());
             }
             if (name == "IEEE802154-periodic-beacon" && source == getModuleByPath("^.host[0].nic.radio"))
                 rootBeaconTimes.push_back(tx->getStartTime());
@@ -1014,7 +1016,21 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
     virtual void handleGetConfirm(uint64_t,const Ieee802154MacGetConfirm& c) override { Enter_Method("handleGetConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); value = c.value; }
     virtual void handleSetConfirm(uint64_t,const Ieee802154MacSetConfirm& c) override { Enter_Method("handleSetConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); }
     virtual void handleResetConfirm(uint64_t,const Ieee802154MacResetConfirm& c) override { Enter_Method("handleResetConfirm"); ASSERT((scenario == 15 || scenario == 37 || scenario == 43 || scenario == 55) && c.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++resets; if (scenario == 55) lossResetOrder.push_back(3); if (scenario == 15) { ASSERT(starts == 4); expectedAbort.reset(); Ieee802154MacStartSuperframeRequest next; next.panId = 0x1234; next.channel = channel(); ASSERT(rootManagement->submitStartSuperframe(++nextId,next) == Admission::ACCEPTED); } }
-    virtual void handleDataIndication(Packet *p,const Ieee802154MacDataIndication& indication) override { Enter_Method("handleDataIndication"); take(p); delete p; ASSERT(observingData); receivedAckSent = indication.ackSent; ++dataIndications; }
+    virtual void handleDataIndication(Packet *p,const Ieee802154MacDataIndication& indication) override {
+        auto caller = getSimulation()->getContextModule();
+        Enter_Method("handleDataIndication");
+        take(p);
+        delete p;
+        ASSERT(observingData);
+        if (scenario == 49) {
+            ASSERT(caller == getModuleByPath(par("childModule")));
+            ASSERT(indication.dsn == 42 && indication.frameVersion == 1 && indication.destinationPanId == 0x1234);
+            ASSERT(indication.sourceAddress == Ieee802154Address::fromShort(1) &&
+                    indication.destinationAddress == Ieee802154Address::fromShort(2));
+        }
+        receivedAckSent = indication.ackSent;
+        ++dataIndications;
+    }
     virtual void handlePromiscuousIndication(Packet *p,const Ieee802154MacPromiscuousIndication&) override { Enter_Method("handlePromiscuousIndication"); take(p); delete p; ASSERT(false); }
     virtual void handleCommStatusIndication(Packet *p,const Ieee802154MacCommStatusIndication&) override { Enter_Method("handleCommStatusIndication"); if (p) { take(p); delete p; } ASSERT(false); }
     virtual void handlePollConfirm(uint64_t,const Ieee802154MacPollConfirm&) override { ASSERT(false); }
@@ -1040,9 +1056,12 @@ class BeaconReconfigurationExercise : public cSimpleModule, public cListener, pu
     virtual void handleOrphanIndication(const Ieee802154MacOrphanIndication&) override { ASSERT(false); }
     virtual void handleOrphanResponseStatus(uint64_t,const Ieee802154MacOrphanResponseStatus&) override { ASSERT(false); }
     virtual void handleSyncLossIndication(const Ieee802154MacSyncLossIndication& indication) override {
+        auto caller = getSimulation()->getContextModule();
         Enter_Method("handleSyncLossIndication");
-        if (scenario == 35)
+        if (scenario == 35) {
+            ASSERT(caller == getModuleByPath(par("childModule")));
             beaconLossTime = simTime();
+        }
         if (scenario == 55) { ASSERT(indication.reason == Ieee802154SyncLossReason::BEACON_LOST); ++lostBeacons; lossResetOrder.push_back(2); return; }
         if (scenario == 35 || scenario == 44 || scenario == 64 || scenario == 65) { ASSERT(indication.reason == Ieee802154SyncLossReason::BEACON_LOST); ++lostBeacons; return; }
         ASSERT(realigning || scenario == 26);

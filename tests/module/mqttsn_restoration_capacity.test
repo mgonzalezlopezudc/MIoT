@@ -34,6 +34,16 @@ class RestorationGateway : public mqttsn::MqttSnGateway {
         ack->setResultsArraySize(1); ack->setResults(0,2); brokerReceive(probe,ack);
         ASSERT(probe.restoring.empty() && probe.mqttSession.pendingPublications.empty());
         ASSERT(probe.mqttSession.outgoing.size() == 65534);
+        int restored = 0;
+        for (const auto& entry : probe.mqttSession.outgoing) {
+            const auto& publication = entry.second;
+            if (std::string(publication->getTopic()) == "new") {
+                ASSERT(publication->getType() == mqtt::PUBLISH && publication->getQos() == 1);
+                ASSERT(entry.first && publication->getPacketIdentifier() == entry.first);
+                ++restored;
+            }
+        }
+        ASSERT(restored == 1);
         EV << "MQTTSN RESTORATION CAPACITY PASS\n";
     }
 };

@@ -24,12 +24,16 @@ Define_ProtocolTestProgram() {
     test.once(on(gateway).signal("sessionStateChanged").assertValue(4).within(0.3));
     for (int cycle = 0; cycle < 2; ++cycle) {
         test.once(receivedBy(gateway, {9, 18, 32, 0, 1, 'd', 'a', 't', 'a'}).within(0.05));
-        test.once(on(broker).signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
+        auto subscription = std::make_shared<int>();
+        test.once(on(broker).signal("packetReceivedFromLower").assertEvent([subscription](const MatchContext& c) {
             auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
-            return p->getType() == mqtt::SUBSCRIBE && p->getFiltersArraySize() == 1 && std::string(p->getFilters(0)) == "data";
+            *subscription = p->getPacketIdentifier();
+            return *subscription > 0 && p->getType() == mqtt::SUBSCRIBE && p->getFiltersArraySize() == 1 && std::string(p->getFilters(0)) == "data";
         }).within(0.05));
-        test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([](const MatchContext& c) {
-            return c.event.packet->peekAtFront<mqtt::MqttPacket>()->getType() == mqtt::SUBACK;
+        test.once(on(gateway).signal("packetReceivedFromLower").assertEvent([subscription](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<mqtt::MqttPacket>();
+            return p->getType() == mqtt::SUBACK && p->getPacketIdentifier() == *subscription &&
+                   p->getResultsArraySize() == 1 && p->getResults(0) == 1;
         }).within(0.05));
         test.once(receivedBy(gateway, {9, 20, 0, 0, 2, 'd', 'a', 't', 'a'}).within(0.05));
         auto id = std::make_shared<int>();

@@ -36,14 +36,16 @@ return ProtocolTest("rfc9147_early_data_failed_attempt")
     }))
     .once(on("host2.app[0].driver").signal("earlyDataReceived").within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.closePeer(); }))
-    .act(action().after(2.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumeEarly(48); }))
+    .act(action().after(2.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.establishedCount == 1, "aborted attempt must not establish at the server");
+    }).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumeEarly(48); }))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.isResumed() && app.earlyResults == std::vector<bool>({false, false}), "consumed ticket resumes but cannot admit a replacement early attempt"); app.sendMarker(49);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().after(0.05).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.earlyMarkers == std::vector<int>{46} && app.receivedMarkers == std::vector<int>{49}, "failed handshake did not restore early eligibility or retry rejected data");
+        require(app.establishedCount == 2 && app.earlyMarkers == std::vector<int>{46} && app.receivedMarkers == std::vector<int>{49}, "failed handshake did not restore early eligibility or retry rejected data");
     }));
 }
 %activity:

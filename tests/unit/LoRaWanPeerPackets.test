@@ -102,6 +102,7 @@ for (const auto& test : dataCases) {
     const Bytes& command = frame->port == 0 ? frame->payload : frame->options;
     const int expectedDelay = test.confirmed ? 15 : 1;
     settings.delay = 7; // Distinguish Del=0 mapping from an ignored request.
+    persistent.clear();
     const auto immediate = settings.commands(command, true, persistent);
     require(settings.delay == expectedDelay && immediate.empty() && persistent == Bytes{0x08},
             "RXTimingSetupReq delay and payload-free RXTimingSetupAns");
@@ -110,6 +111,7 @@ const auto truncated = Frame::decode(fromHex("60118475260145230849c68cb6"),
                                      keys, dataRate, true, 0x2345);
 require(truncated && truncated->options == Bytes{0x08}, "valid outer frame with incomplete command");
 settings.delay = 7;
+persistent.clear();
 const auto immediate = settings.commands(truncated->options, true, persistent);
 require(settings.delay == 7 && immediate.empty() && persistent.empty(), "incomplete command has no effect");
 

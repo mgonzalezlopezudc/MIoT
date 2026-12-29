@@ -4,6 +4,7 @@ preserving the handle. Oversized queued output is rejected on the new path,
 which discovers its lower bottleneck independently.
 %includes:
 #include "DtlsPathMtuChecks.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/ipv4/IIpv4RoutingTable.h"
 #include "inet/networklayer/ipv4/Ipv4Route.h"
@@ -15,7 +16,13 @@ Define_ProtocolTestProgram()
 {
 auto client = std::make_shared<MigrationBudget>();
 auto server = std::make_shared<MigrationBudget>();
+static std::vector<L3Address> sources;
 return ProtocolTest("legacy_pmtu_migration")
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        if (applicationRecord(c))
+            sources.push_back(c.event.packet->getTag<L3AddressInd>()->getSrcAddress());
+        return false;
+    }).within(30)))
     .unordered({on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1154).within(4),
                 on("host2.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1154).within(4)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [client](DtlsTestDriver& app) {
@@ -37,6 +44,7 @@ return ProtocolTest("legacy_pmtu_migration")
                 && app.migrationResults == std::vector<bool>{true}, "one accepted migration and one send error");
     }).run<DtlsTestDriver>("host2.app[0].driver", [server](DtlsTestDriver& app) {
         server->check(app, 466, 546);
+        require(sources == std::vector<L3Address>{L3AddressResolver().resolve("host1%eth1")}, "application data uses the migrated source");
         require(app.receivedMarkers == std::vector<int>{181}, "only fitting data delivers on the new routed path");
         app.sendMarker(182, 530);
     }))

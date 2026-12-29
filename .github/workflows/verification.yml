@@ -125,6 +125,15 @@ jobs:
           source ./setenv
           make -j"$(nproc)" check MODE="$MODE"
           python3 tests/validation/lorawan/check_uplinks.py --mode "$MODE"
+      - name: Check energy, SCHC and Thread scenarios
+        working-directory: miot
+        env:
+          FULL: ${{ github.event_name == 'schedule' || inputs.full || false }}
+        run: |
+          source ./setenv
+          target=check-iot-smoke
+          if [[ "$FULL" == true ]]; then target=check-iot; fi
+          make -j"$(nproc)" "$target" MODE="$MODE"
       - name: Run integration and changed fixtures, or the full suite
         working-directory: miot
         env:

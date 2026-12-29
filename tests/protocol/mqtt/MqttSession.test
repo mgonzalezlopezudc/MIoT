@@ -23,6 +23,13 @@ static void requestSession(MqttScriptedPeer& app) {
 }
 Define_ProtocolTestProgram()
 {
+    auto publication = [](int qos, int payload) {
+        return [qos, payload](const MatchContext& c) {
+            auto p = c.event.packet->peekAtFront<MqttPacket>();
+            return std::string(p->getTopic()) == "factory/value" && p->getQos() == qos &&
+                    p->getPayloadArraySize() == 1 && p->getPayload(0) == payload;
+        };
+    };
     return ProtocolTest("mqtt_session")
         .act(action().at(0.1).run<MqttScriptedPeer>("subscriber.app[0]", [](auto& app) {
             app.socket().connect(app.addressOf("broker"),1883);
@@ -40,6 +47,13 @@ Define_ProtocolTestProgram()
             auto p=makeShared<MqttPacket>(); p->setType(DISCONNECT); app.sendMqtt(app.socket(),p); app.socket().close();
         }))
         .once(on("subscriber.app[0]").signal("socketClosed").within(1))
+        // Establish broker receive order while the subscriber socket is closed.
+        .once(on("broker.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH))
+            .assertEvent(publication(1, 0x41)).within(1.5))
+        .once(on("broker.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH))
+            .assertEvent(publication(0, 0x44)).within(0.5))
+        .once(on("broker.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH))
+            .assertEvent(publication(1, 0x42)).within(0.5))
         .act(action().at(2).run<MqttScriptedPeer>("subscriber.app[0]", [](auto& app) {
             app.renew(); app.socket().connect(app.addressOf("broker"),1883);
         }))
@@ -48,14 +62,9 @@ Define_ProtocolTestProgram()
         .once(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(CONNACK))
             .assertEvent([](const MatchContext& c) { return c.event.packet->peekAtFront<MqttPacket>()->getSessionPresent(); }).within(1))
         .once(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH))
-            .assertEvent([](const MatchContext& c) {
-                auto p=c.event.packet->peekAtFront<MqttPacket>();
-                return std::string(p->getTopic()) == "factory/value" && p->getQos()==1 && p->getPayloadArraySize()==1 && p->getPayload(0)==0x41;
-            }).within(1))
+            .assertEvent(publication(1, 0x41)).within(1))
         .once(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH))
-            .assertEvent([](const MatchContext& c) {
-                auto p=c.event.packet->peekAtFront<MqttPacket>(); return std::string(p->getTopic()) == "factory/value" && p->getQos()==1 && p->getPayloadArraySize()==1 && p->getPayload(0)==0x42;
-            }).within(1))
+            .assertEvent(publication(1, 0x42)).within(1))
         .never(on("subscriber.app[0]").signal("packetReceivedFromLower").filterEvent(typeIs(PUBLISH)).within(0.5));
 }
 
@@ -84,7 +93,7 @@ sim-time-limit = 8s
 *.publisher.app[0].clientIdentifier = "publisher"
 *.publisher.app[0].connectAddress = "broker"
 *.publisher.app[0].startTime = 0.5s
-*.publisher.app[0].workload = xml("<mqtt><publish at='0.5s' topic='factory/value' qos='1' payload='41'/><publish at='0.6s' topic='factory/value' payload='44'/><publish at='0.7s' topic='factory/value' qos='1' payload='42'/></mqtt>")
+*.publisher.app[0].workload = xml("<mqtt><publish at='0.5s' topic='factory/value' qos='1' payload='41'/><publish at='0.6s' topic='factory/value' qos='0' payload='44'/><publish at='0.7s' topic='factory/value' qos='1' payload='42'/></mqtt>")
 
 %contains: stdout
 PROTOCOLTEST mqtt_session: PASS

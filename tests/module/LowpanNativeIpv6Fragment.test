@@ -25,6 +25,12 @@ using namespace inet::lowpan;
 namespace LowpanNativeIpv6Fragment {
 class ExchangeCheck : public cSimpleModule, public cListener
 {
+    struct Train {
+        cComponent *radio = nullptr;
+        int tag = -1;
+        size_t next = 0;
+        bool tail = false;
+    } trains[2];
     int tx = 0;
     int completed = 0;
     int drops = 0;
@@ -49,6 +55,7 @@ class ExchangeCheck : public cSimpleModule, public cListener
                 Ipv6Address(i == 0 ? "fe80::323:4567:89ab:cdef" : "fe80::a323:4567:89ab:cdef"));
             nic->getSubmodule("lowpan")->subscribe("datagramCompleted", this);
             nic->getSubmodule("lowpan")->subscribe("packetDropped", this);
+            trains[i].radio = nic->getSubmodule("radio");
             nic->getSubmodule("radio")->subscribe("transmissionStarted", this);
             if (i == 0) {
                 auto app = node->getSubmodule("app", 0);
@@ -57,7 +64,7 @@ class ExchangeCheck : public cSimpleModule, public cListener
         }
     }
     virtual void receiveSignal(cComponent *, simsignal_t, intval_t, cObject *) override { replies++; }
-    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *details) override
+    virtual void receiveSignal(cComponent *origin, simsignal_t signal, cObject *object, cObject *details) override
     {
         if (signal == registerSignal("packetDropped")) {
             auto drop = check_and_cast<LowpanPacketDropDetails *>(details);
@@ -87,6 +94,36 @@ class ExchangeCheck : public cSimpleModule, public cListener
             ASSERT(mac->getDestinationAddress().getMode() == LowpanAddress::EXTENDED);
             auto dispatch = packet->peekDataAt<BytesChunk>(B(21), B(1))->getBytes()[0];
             ASSERT((dispatch & 0xf8) == 0xc0 || (dispatch & 0xf8) == 0xe0 || (dispatch & 0xe0) == 0x60);
+            auto& train = trains[origin == trains[0].radio ? 0 : 1];
+            if (wire.size() < 29 || train.tail)
+                throw cRuntimeError("Unexpected frame after IPv6 tail or truncated frame");
+            if ((dispatch & 0xf8) == 0xc0 || (dispatch & 0xf8) == 0xe0) {
+                int size = ((dispatch & 7) << 8) | wire[22];
+                int tag = (wire[23] << 8) | wire[24];
+                if (size != 1280)
+                    throw cRuntimeError("Wrong link datagram size");
+                if ((dispatch & 0xf8) == 0xc0) {
+                    if (train.tag != -1)
+                        throw cRuntimeError("Duplicate FRAG1");
+                    train.tag = tag;
+                    // Reconstruct the 48-byte IPv6 and Fragment headers. The
+                    // compressed form has two IPHC octets, optional HLIM and
+                    // the Fragment NHC dispatch plus eight inline octets.
+                    train.next = wire.size() - 21 - 4 - 2 + 48 - (inlineHopLimit ? 12 : 11);
+                }
+                else {
+                    if (tag != train.tag || 8u * wire[25] != train.next)
+                        throw cRuntimeError("FRAGN offset %u, expected %zu or mismatched tag", 8u * wire[25], train.next);
+                    train.next += wire.size() - 21 - 5 - 2;
+                }
+                if (train.next > 1280 || train.next % 8)
+                    throw cRuntimeError("Invalid fragment end %zu", train.next);
+            }
+            else {
+                if ((dispatch & 0xe0) != 0x60 || train.next != 1280)
+                    throw cRuntimeError("Expected complete fragment train before unfragmented tail");
+                train.tail = true;
+            }
             if ((dispatch & 0xf8) == 0xc0) {
                 const auto expected = inlineHopLimit ? std::vector<uint8_t>{0x7c, 0x33, 0x1e, 0xe4} :
                         std::vector<uint8_t>{0x7e, 0x33, 0xe4};
@@ -98,6 +135,8 @@ class ExchangeCheck : public cSimpleModule, public cListener
     }
     virtual void finish() override
     {
+        if (!trains[0].tail || !trains[1].tail)
+            throw cRuntimeError("Expected fragment trains in both directions");
         ASSERT(replies == 1);
         ASSERT(completed == 4);
         ASSERT(tx == (28));

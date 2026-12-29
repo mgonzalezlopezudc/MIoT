@@ -83,6 +83,7 @@ class NativeInterfaceObserver : public SimpleModule
     int received = 0;
     int confirms = 0;
     int refusals = 0;
+    int results[2] = {};
 
   protected:
     virtual void initialize() override { scheduleAt(SIMTIME_ZERO, new cMessage("start")); }
@@ -123,6 +124,9 @@ class NativeInterfaceObserver : public SimpleModule
             }
             else {
                 auto result = packet->getTag<Ieee802154MacDataResultInd>();
+                ASSERT(index >= 0 && index < 2);
+                ASSERT(results[index] == (result->confirm ? 0 : 1));
+                ++results[index];
                 if (result->confirm) {
                     ASSERT(result->msduHandle == 7);
                     ASSERT(result->requestId == 1 && result->confirm->msduHandle == 7);
@@ -139,6 +143,7 @@ class NativeInterfaceObserver : public SimpleModule
         }
     }
     virtual void finish() override {
+        ASSERT(results[0] == 2 && results[1] == 2);
         ASSERT(received == 2 && confirms == 2 && refusals == 2);
         std::cout << "Native interface identities, requests, indications and receiver payload context verified.\n";
     }

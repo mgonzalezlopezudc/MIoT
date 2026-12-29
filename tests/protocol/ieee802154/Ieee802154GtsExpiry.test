@@ -467,6 +467,8 @@ class GtsExpiryExercise : public cSimpleModule, public cListener, public IIeee80
                 if (scenario == 19 || scenario == 20 || scenario == 24) ASSERT(replacementPublication);
                 auto count = bo <= 8 ? 2 << (8 - bo) : 2;
                 if (scenario == 16) ASSERT(secondPublication && i.characteristics.direction == Ieee802154GtsDirection::DEVICE_RECEIVE);
+                if (scenario == 0 || scenario == 8 || scenario == 9)
+                    ASSERT(i.characteristics.direction == Ieee802154GtsDirection::DEVICE_TRANSMIT);
                 auto expected = scenario == 24 ? *replacementPublication + SimTime(15360,SIMTIME_US) : scenario == 19 || scenario == 20 ? *replacementPublication + SimTime(int64_t(scenario == 19 ? 2 : 1) * (int64_t(960) << 8) * 16,SIMTIME_US) : rebase ? *rebasedPublication + SimTime(((int64_t(960) << 9) + (int64_t(960) << 8)) * 16,SIMTIME_US) :
                         (scenario == 16 ? *secondPublication : scenario == 13 ? dataAnchors.back() : *firstPublication) + SimTime(int64_t(count - 1 + (scenario == 21 || scenario == 22 || scenario == 25 || scenario == 28 ? 2 : scenario == 11 ? 1 : 0)) * (int64_t(960) << bo) * 16 + 15360,SIMTIME_US);
                 if (scenario == 33) { ASSERT(driftExpiry); expected = *driftExpiry; }

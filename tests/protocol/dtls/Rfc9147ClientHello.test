@@ -26,9 +26,14 @@ return ProtocolTest("rfc9147_client_hello")
             if (body->getCipherSuitesArraySize() != 1 || body->getCipherSuites(0) != 0x1301)
                 return false;
             std::vector<int> types;
-            for (size_t i = 0; i + 4 <= body->getExtensionsArraySize();) {
+            for (size_t i = 0; i < body->getExtensionsArraySize();) {
+                if (i + 4 > body->getExtensionsArraySize())
+                    return false;
                 types.push_back((body->getExtensions(i) << 8) | body->getExtensions(i + 1));
-                i += 4 + ((body->getExtensions(i + 2) << 8) | body->getExtensions(i + 3));
+                size_t length = (body->getExtensions(i + 2) << 8) | body->getExtensions(i + 3);
+                if (i + 4 + length > body->getExtensionsArraySize())
+                    return false;
+                i += 4 + length;
             }
             return c.event.time == SimTime(0.207) && std::find(types.begin(), types.end(), 43) != types.end()
                 && std::find(types.begin(), types.end(), 51) != types.end() && types.back() == 41;

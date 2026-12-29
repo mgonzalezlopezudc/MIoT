@@ -9,6 +9,7 @@ namespace inet::protocoltest::dtls {
 
 inline ProtocolTest arrivalDeadline(const char *name, int retryType, int skewNs)
 {
+    auto responseTree = std::make_shared<long>(-1);
     auto first = std::make_shared<simtime_t>();
     auto competing = std::make_shared<bool>(false);
     auto initial = [](const MatchContext& c) {
@@ -41,10 +42,13 @@ inline ProtocolTest arrivalDeadline(const char *name, int retryType, int skewNs)
         }).within(1.2))
         .once(on("host2.app[0].dtls").signal("packetSentToLower").assertEvent([=](const MatchContext& c) {
             // A queued hello waits for expiry. A later one gets immediate service.
+            *responseTree = c.event.packet->getTreeId();
             return handshake(c, retryType) && c.event.time == *first + SimTime(1) + SimTime(std::max(0, skewNs), SIMTIME_NS);
         }).within(0.01))
-        .once(on("host1.app[1].dtls").signal("packetReceivedFromLower").assertEvent([retryType](const MatchContext& c) {
-            return handshake(c, retryType);
+        .once(on("host1.app[1].dtls").signal("packetReceivedFromLower").assertEvent([retryType, responseTree](const MatchContext& c) {
+            auto ports = c.event.packet->findTag<L4PortInd>();
+            return ports && ports->getSrcPort() == 4433 && ports->getDestPort() == 4436 &&
+                   c.event.packet->getTreeId() == *responseTree && handshake(c, retryType);
         }).within(0.01))
         .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(0.1))
         .act(action().after(1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {

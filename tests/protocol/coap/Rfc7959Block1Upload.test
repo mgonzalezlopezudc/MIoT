@@ -41,7 +41,7 @@ class Block1Client : public CoapClient
             auto blocks = getRawOptionValues(raw, COAP_OPT_BLOCK1);
             uint32_t value = 0;
             size_t index = mids.size();
-            if (index >= 8192 || blocks.size() != 1 || !rawDecodeUint(blocks.front(), value) ||
+            if (index >= 8192 || blocks.size() != 1 || !rawDecodeUint(blocks.front(), value, 3) ||
                     value != ((index << 4) | (index == 8191 ? 0 : 8)) || raw.payload.size() != 16)
                 throw cRuntimeError("Unexpected Block1 fields or length at %zu", index);
             for (size_t j = 0; j < 16; ++j)
@@ -83,7 +83,8 @@ Define_ProtocolTest(coap_block1_upload)
                       uint32_t b1 = 0;
                       auto b1v = getRawOptionValues(raw, COAP_OPT_BLOCK1);
                       return raw.code == COAP_CODE_CONTINUE && b1v.size() == 1
-                              && rawDecodeUint(b1v[0], b1) && b1 == 0x0AU; // NUM=0, M=1, SZX=2
+                              && raw.payload.empty() && getRawOptionValues(raw, COAP_OPT_BLOCK2).empty()
+                              && rawDecodeUint(b1v[0], b1, 3) && b1 == 0x0AU; // NUM=0, M=1, SZX=2
                   }).within(0.5))
         // Submit GET /firmware immediately after observing Continue.
         .act(action().after(0.0).run<Block1Client>("hostA.app[0]", [](Block1Client& cli) {
@@ -101,7 +102,7 @@ Define_ProtocolTest(coap_block1_upload)
                     sawChanged = true;
             }
             if (!sawInit || !sawChanged)
-                throw cRuntimeError("Expected atomic pre-commit GET=='init-fw' and final 2.04 Changed");
+                throw cRuntimeError("Expected sampled GET=='init-fw' and final 2.04 Changed");
             cli.getData("hostB", 5683, "/firmware");
         }))
         .once(on("hostA.app[0]").signal("requestCompleted").within(0.5))

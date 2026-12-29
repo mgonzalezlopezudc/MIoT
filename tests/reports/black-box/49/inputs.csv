@@ -1,0 +1,3 @@
+file,sha256,context,model,effort,verdict
+Makefile,ab81d2f89684d864a05c82d5d38d9169a6f908494d14e3cabf8d6921851baeb8,/root/make49,gpt-6.1-terra,high,PASS
+examples/thread/omnetpp.ini,471bc6ae015a0cafbd42f11c1e67759f975e67a81cf8aa38290564f0b0e7d951,/root/th5ini,gpt-6.2-sol,medium,PASS

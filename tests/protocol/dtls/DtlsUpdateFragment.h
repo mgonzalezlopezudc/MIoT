@@ -37,16 +37,23 @@ inline ProtocolTest invalidUpdateFragment(const char *name, int total, int offse
             return trace->invalid.size() < 2 && packetHandshake(p, 24);
         }).mutate([=](Packet *p) { replaceProtectedFragment(p, total, offset, {0}); }))
         .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([trace](const MatchContext& c) {
-            auto ack = findChunk<inet::dtls::DtlsAck>(c.event.packet);
-            if (!ack || trace->message < 0)
-                return false;
-            if (!trace->received || ack->getEpochsArraySize() != ack->getSequenceNumbersArraySize())
-                return true;
-            for (size_t i = 0; i < ack->getEpochsArraySize(); ++i)
-                for (auto number : trace->invalid)
-                    if (ack->getEpochs(i) == 3 && ack->getSequenceNumbers(i) == number)
+            auto forbidden = [trace](const auto& self, const Ptr<const Chunk>& chunk) -> bool {
+                if (auto ack = dynamicPtrCast<const inet::dtls::DtlsAck>(chunk)) {
+                    if (!trace->received || ack->getEpochsArraySize() != ack->getSequenceNumbersArraySize())
                         return true;
-            return false;
+                    for (size_t i = 0; i < ack->getEpochsArraySize(); ++i)
+                        for (auto number : trace->invalid)
+                            if (ack->getEpochs(i) == 3 && ack->getSequenceNumbers(i) == number)
+                                return true;
+                }
+                else if (auto encrypted = dynamicPtrCast<const EncryptedChunk>(chunk))
+                    return self(self, encrypted->getChunk());
+                else if (auto sequence = dynamicPtrCast<const SequenceChunk>(chunk))
+                    for (const auto& child : sequence->getChunks())
+                        if (self(self, child)) return true;
+                return false;
+            };
+            return trace->message >= 0 && forbidden(forbidden, c.event.packet->peekData());
         }).within(6)))
         .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.update(); }))
         .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent(update).assertEvent([trace](const MatchContext& c) {

@@ -79,7 +79,12 @@ class WireCheck : public cSimpleModule, public cListener
         CHECK_LOWPAN(injected == 8 && received == 8 && ordinaryReplies == 0);
         CHECK_LOWPAN(ip->getSrcAddress()==destination && ip->getDestAddress()==source && ip->getHopLimit()==255);
         Packet copy(*packet);copy.popAtFront<Ipv6Header>();auto addresses=copy.addTagIfAbsent<L3AddressInd>();addresses->setSrcAddress(destination);addresses->setDestAddress(source);
-        CHECK_LOWPAN(Icmpv6::verifyChecksum(&copy));ordinaryReplies++;
+        CHECK_LOWPAN(Icmpv6::verifyChecksum(&copy));
+        const auto& solicitation = messages.at(7);
+        CHECK_LOWPAN(solicitation.size() >= 24 && ip->getPayloadLength() >= B(24));
+        auto target = copy.peekDataAt<BytesChunk>(B(8),B(16))->getBytes();
+        CHECK_LOWPAN(std::equal(target.begin(),target.end(),solicitation.begin()+8));
+        ordinaryReplies++;
     }
     void handleMessage(cMessage *event) override {
         CHECK_LOWPAN(event->getKind() == injected && received == injected);

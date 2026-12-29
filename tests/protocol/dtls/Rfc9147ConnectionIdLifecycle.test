@@ -10,17 +10,22 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 static std::set<std::vector<uint8_t>> issuedTickets;
 static std::set<std::vector<uint8_t>> serverCids;
+static std::set<std::vector<uint8_t>> openingCids;
+static int incomplete = 0;
 static bool newTicket(const MatchContext& c)
 {
     auto ticket = findChunk<inet::tls::TlsNewSessionTicket>(c.event.packet);
     std::vector<uint8_t> bytes;
     for (size_t i = 0; i < ticket->getTicketArraySize(); ++i) bytes.push_back(ticket->getTicket(i));
+    if (incomplete || bytes.empty() || openingCids.size() != 1 || !serverCids.insert(*openingCids.begin()).second)
+        return false;
     return issuedTickets.insert(bytes).second;
 }
 Define_ProtocolTestProgram()
 {
 return ProtocolTest("rfc9147_connection_id_lifecycle")
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        ++incomplete;
         auto h = findChunk<inet::tls::TlsServerHello>(c.event.packet);
         if (h) for (size_t i = 0; i + 4 <= h->getExtensionsArraySize();) {
             unsigned type = (h->getExtensions(i) << 8) | h->getExtensions(i + 1);
@@ -29,25 +34,26 @@ return ProtocolTest("rfc9147_connection_id_lifecycle")
                 require(size == 9 && h->getExtensions(i + 4) == 8, "server advertises its fixed receive CID");
                 std::vector<uint8_t> cid;
                 for (size_t j = i + 5; j < i + 13; ++j) cid.push_back(h->getExtensions(j));
-                serverCids.insert(cid);
+                openingCids.insert(cid);
             }
             i += 4 + size;
         }
+        --incomplete;
         return false;
     }).within(10)))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); }).assertEvent(newTicket).within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.closePeer(); }))
     .act(action().after(2.4).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.listenPeer(); }))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { openingCids.clear(); app.resumePeer(); }))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); }).assertEvent(newTicket).within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 2 && !app.isResumed(), "server stop erased its table while client offered a cached ticket"); app.closePeer();
+        require(app.establishedCount == 2 && !app.isResumed(), "full handshake after server stop"); app.closePeer();
     }))
     .act(action().after(2.4).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.listenPeer(); }))
-    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.resumePeer(); }))
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { openingCids.clear(); app.resumePeer(); }))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 4); }).assertEvent(newTicket).within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
-        require(app.establishedCount == 3 && !app.isResumed() && issuedTickets.size() == 3 && serverCids.size() == 3, "crash erases server state and preserves ticket serial non-reuse");
+        require(app.establishedCount == 3 && !app.isResumed() && issuedTickets.size() == 3 && serverCids.size() == 3, "full handshake with fresh ticket and CID after crash");
     }));
 }
 %activity:

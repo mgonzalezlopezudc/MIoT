@@ -13,7 +13,10 @@ Define_ProtocolTestProgram()
 {
 static int done=0,exchanges=0,certificates=0,ccs=0;
 static std::set<std::vector<uint8_t>> tickets;
+// An exception in a filter is a non-match. Count incomplete inspections too.
+static int incomplete=0;
 auto wire=[](const MatchContext& c) {
+    ++incomplete;
     auto header=findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
     require(header && !findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet),"resumption uses legacy records");
     if (header->getContentType()==20) ++ccs;
@@ -24,6 +27,7 @@ auto wire=[](const MatchContext& c) {
         std::vector<uint8_t> bytes; for (size_t i=0;i<h->getTicketArraySize();++i) bytes.push_back(h->getTicket(i));
         require(bytes.size()==16 && header->getEpoch()==0,"legacy ticket precedes cipher change"); tickets.insert(bytes);
     }
+    --incomplete;
     return false;
 };
 return ProtocolTest("resumption12certificatesessionid")
@@ -36,7 +40,8 @@ return ProtocolTest("resumption12certificatesessionid")
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)})
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.establishedCount==2 && app.errorCount==0 && app.isResumed() && app.maximumDatagramSize()==1163,"client has a resumed legacy handle");
-        require(done==1 && exchanges==1 && certificates==2 && ccs==4 && tickets.size()==0,"abbreviated exchange omits full-handshake messages and renews tickets");
+        require(incomplete==0,"all sampled resumption packets passed inspection");
+        require(done==1 && exchanges==1 && certificates==2 && ccs==4 && tickets.size()==0,"unexpected handshake message or ticket counts");
         require(app.peerAuthentication().certificateAuthenticated==true,"saved server authentication is restored"); app.sendMarker(160,16);
     }))
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))

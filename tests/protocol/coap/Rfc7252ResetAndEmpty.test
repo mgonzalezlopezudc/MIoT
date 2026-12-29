@@ -53,13 +53,16 @@ Define_ProtocolTest(coap_reset_and_empty)
                   })
                   .within(0.5))
 
-        // Scenario 2: Empty NON, ACK, RST -> NO response emitted (no reply loops).
+        // Scenario 2: Only the Empty NON may receive a matching Reset.
         .act(action().after(0.01).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {0x50, 0x00, 0x33, 0x02}, "EmptyNon");
             peer.sendRawNow("hostB", 5683, {0x60, 0x00, 0x33, 0x03}, "EmptyAck");
             peer.sendRawNow("hostB", 5683, {0x70, 0x00, 0x33, 0x04}, "EmptyRst");
         }))
-        .never(on("hostA.app[0]").signal("packetReceivedFromLower").within(0.2))
+        .never(on("hostA.app[0]").signal("packetReceivedFromLower")
+            .filterEvent([](const MatchContext& ctx) {
+                return ctx.event.packet->peekDataAsBytes()->getBytes() != std::vector<uint8_t>{0x70, 0, 0x33, 2};
+            }).within(0.2))
 
         // Scenario 3 (t=1.0s): Active CON request on client -> foreign-peer RST, wrong-MID RST, foreign ACK
         // must NOT stop retry #1; matching RST from right peer/MID cancels retries immediately.

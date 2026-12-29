@@ -179,6 +179,8 @@ def connections(folder):
             bad = int(name == "CorruptFirst")
             expect(r.select(A, f"established event=0 anchor=0.013154 badCrc={bad}"), [(13290,)])
             expect(len(r.select(A, "reset event=0 .*")), 1 - bad)
+            if bad:
+                expect(r.values(A, "event=0 .* nesn=(.)"), ["0"])
             expect(r.values(A, "event=1 .* nesn=(.)"), [str(1 - bad)])
             expect(r.select(A, "reset event=1 .*"), [(43290 if bad else 43234,)])
             expect(r.values(A, r"host event=(\d+) llid=2 bytes=030004000a0300"), [str(bad)])

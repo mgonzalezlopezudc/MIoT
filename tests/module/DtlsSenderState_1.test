@@ -29,14 +29,20 @@ class ProbeAssociation : public DtlsAssociation
     }
     void check() {
         uint64_t number = 0;
+        DTLS_TEST_CHECK(MAX_PLAINTEXT_RECORDS == (uint64_t(1) << 48));
+        DTLS_TEST_CHECK(MAX_PROTECTED_RECORDS == (uint64_t(1) << 24)); // Local per-epoch cap.
+        DTLS_TEST_CHECK(MAX_SEND_EPOCH == (uint64_t(1) << 48) - 1);
         nextEpoch0Record = MAX_PLAINTEXT_RECORDS - 1;
         DTLS_TEST_CHECK(allocatePlaintextRecord(number) && number == MAX_PLAINTEXT_RECORDS - 1);
         DTLS_TEST_CHECK(!allocatePlaintextRecord(number));
+        DTLS_TEST_CHECK(!allocatePlaintextRecord(number) && nextEpoch0Record == MAX_PLAINTEXT_RECORDS);
         nextApplicationRecord = MAX_PROTECTED_RECORDS - 1;
         DTLS_TEST_CHECK(allocateApplicationRecord(number) && number == MAX_PROTECTED_RECORDS - 1);
         DTLS_TEST_CHECK(!allocateApplicationRecord(number));
+        DTLS_TEST_CHECK(!allocateApplicationRecord(number) && nextApplicationRecord == MAX_PROTECTED_RECORDS);
         nextApplicationRecord = std::numeric_limits<uint64_t>::max();
         DTLS_TEST_CHECK(!allocateApplicationRecord(number));
+        DTLS_TEST_CHECK(!allocateApplicationRecord(number) && nextApplicationRecord == std::numeric_limits<uint64_t>::max());
         sendEpoch = MAX_SEND_EPOCH - 1;
         DTLS_TEST_CHECK(advanceSendEpoch() && sendEpoch == MAX_SEND_EPOCH && nextApplicationRecord == 0);
         DTLS_TEST_CHECK(!advanceSendEpoch() && sendEpoch == MAX_SEND_EPOCH);

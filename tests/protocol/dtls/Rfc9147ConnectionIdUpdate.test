@@ -9,22 +9,27 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
-static int requests = 0, updates = 0;
+static int requests = 0, updates = 0, incomplete = 0;
+static std::vector<int> sentMarkers;
 static std::vector<uint8_t> firstCid, spareCid, immediateCid;
 static std::map<int, std::vector<uint8_t>> sentCids;
 return establish("rfc9147_connection_id_update")
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        ++incomplete;
         if (handshake(c, 9)) ++requests;
         if (applicationRecord(c)) {
             auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
             auto marker = findChunk<BytesChunk>(c.event.packet)->getByte(0);
             std::vector<uint8_t> cid;
             for (size_t i = 0; i < h->getConnectionIdArraySize(); ++i) cid.push_back(h->getConnectionId(i));
-            sentCids[marker] = cid;
+            sentMarkers.push_back(marker);
+            sentCids.emplace(marker, cid);
         }
+        --incomplete;
         return false;
     }).within(20)))
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        ++incomplete;
         if (handshake(c, 10)) {
             ++updates;
             auto body = findChunk<inet::dtls::DtlsNewConnectionId>(c.event.packet);
@@ -34,6 +39,7 @@ return establish("rfc9147_connection_id_update")
                 (body->getUsage() == 0 ? immediateCid : spareCid) = cid;
             }
         }
+        --incomplete;
         return false;
     }).within(20)))
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetHandshake(p, 9); }).nth(1).drop())
@@ -54,6 +60,7 @@ return establish("rfc9147_connection_id_update")
     .once(on("host2.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.cidResults == std::vector<bool>({true,false,true}) && app.updateResults == std::vector<bool>{true} && app.errorCount == 0, "spare activation and KeyUpdate succeed");
+        require(!incomplete && sentMarkers == std::vector<int>({1,2,3}), "expected exactly three application sends in order");
         require(sentCids[1].size() == 8, "initial record carries eight CID bytes");
         require(sentCids[2] == spareCid && !spareCid.empty(), "second record carries oldest spare");
         require(sentCids[3] == immediateCid && !immediateCid.empty(), "third record carries immediate ID");

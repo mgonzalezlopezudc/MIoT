@@ -28,6 +28,16 @@ Define_ProtocolTestProgram()
                 auto p = c.event.packet->peekAtFront<MqttPacket>();
                 return p->getType() == CONNACK && p->getReturnCode() == 0;
             }).within(1)))
+        .meanwhile(exactlyTimes(1, on("publisher.app[1]").signal("packetSentToLower")
+            .filterEvent([](const MatchContext& c) {
+                auto p = c.event.packet->peekAtFront<MqttPacket>();
+                if (p->getType() != CONNECT || !p->getUserNamePresent() || std::string(p->getUserName()) != "alice" ||
+                        !p->getPasswordPresent() || p->getPasswordArraySize() != 5)
+                    return false;
+                for (int i = 0; i < 5; ++i)
+                    if (p->getPassword(i) != "wrong"[i]) return false;
+                return true;
+            }).within(1)))
         .meanwhile(exactlyTimes(1, on("publisher.app[1]").signal("packetReceivedFromLower")
             .filterEvent([](const MatchContext& c) {
                 auto p = c.event.packet->peekAtFront<MqttPacket>();

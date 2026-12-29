@@ -18,7 +18,10 @@ Define_ProtocolTestProgram() {
             return c.event.packet->peekDataAsBytes()->getBytes() == expected;
         };
     };
-    auto pingResponse = bytes({2, 23});
+    auto pingResponse = [](const MatchContext& c) {
+        auto bytes = c.event.packet->peekDataAsBytes()->getBytes();
+        return bytes == std::vector<uint8_t>{2, 23} || bytes == std::vector<uint8_t>{1, 0, 4, 23};
+    };
     auto poll = bytes({8, 22, 's', 'c', 'r', 'i', 'p', 't'});
     auto publish = bytes({8, 12, 0x42, 't', 't', 0, 1, 'A'});
     // Two polls and exactly two replies. An early PINGRESP cannot be

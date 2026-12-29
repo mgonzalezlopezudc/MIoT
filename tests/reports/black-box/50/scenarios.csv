@@ -1,0 +1,41 @@
+mode,config,run,seed,child0_poll_results,child2_poll_results,parent_pending_at_poll,admitted_ids,terminal,child0_echo_s,child2_echo_s,verdict
+debug,SleepyDelivery,0,0,25 0 25 25 25 25,,0 1 0 0 0 0,4,4 status=0,2.870832013344,,PASS
+debug,SleepyExpiry,0,0,25 25 25 25 25 25,,0 0 0 0 0 0,4,4 status=7,,,PASS
+debug,AlwaysListening,0,0,,,,,,1.968176013344,,PASS
+debug,SleepyMultiple,0,0,25 0 0 25 25 25,,0 2 1 0 0 0,7 8,7 status=0 8 status=0,2.867952013344 3.868272013344,1.965936013344,PASS
+debug,SleepyPollAckLoss,0,0,25 25 25 25 25 25,,0 1 0 0 0 0 0,4,4 status=0,2.869552013344,,PASS
+debug,SleepyDataAckLoss,0,0,25 0 0 25 25 25,,0 1 1 0 0 0,4,4 status=0,2.870832013344,,PASS
+debug,SleepyRemoval,0,0,25,,0,4,4 abort=4,,,PASS
+debug,SleepyCapacity,0,0,25 0 25 25 25 25,,0 1 0 0 0 0,7,7 status=0,2.867952013344,1.965936013344,PASS
+debug,SleepyPollExhaustion,0,0,25 5 0 25 25 25,,0 1 0 0 0,4,4 status=0,3.869232013344,,PASS
+debug,SleepyReuse,0,0,25,25 0,0 0 1,4 8,4 abort=4 8 status=0,,6.768272013344,PASS
+debug,SleepyDelivery,1,0,25 0 25 25 25 25,,0 1 0 0 0 0,4,4 status=0,2.870832013344,,PASS
+debug,SleepyExpiry,1,0,25 25 25 25 25 25,,0 0 0 0 0 0,4,4 status=7,,,PASS
+debug,AlwaysListening,1,0,,,,,,1.968176013344,,PASS
+debug,SleepyMultiple,1,0,25 0 0 25 25 25,,0 2 1 0 0 0,7 8,7 status=0 8 status=0,2.867952013344 3.868272013344,1.965936013344,PASS
+debug,SleepyPollAckLoss,1,0,25 25 25 25 25 25,,0 1 0 0 0 0 0,4,4 status=0,2.869552013344,,PASS
+debug,SleepyDataAckLoss,1,0,25 0 0 25 25 25,,0 1 1 0 0 0,4,4 status=0,2.870832013344,,PASS
+debug,SleepyRemoval,1,0,25,,0,4,4 abort=4,,,PASS
+debug,SleepyCapacity,1,0,25 0 25 25 25 25,,0 1 0 0 0 0,7,7 status=0,2.867952013344,1.965936013344,PASS
+debug,SleepyPollExhaustion,1,0,25 5 0 25 25 25,,0 1 0 0 0,4,4 status=0,3.869232013344,,PASS
+debug,SleepyReuse,1,0,25,25 0,0 0 1,4 8,4 abort=4 8 status=0,,6.768272013344,PASS
+release,SleepyDelivery,0,0,25 0 25 25 25 25,,0 1 0 0 0 0,4,4 status=0,2.870832013344,,PASS
+release,SleepyExpiry,0,0,25 25 25 25 25 25,,0 0 0 0 0 0,4,4 status=7,,,PASS
+release,AlwaysListening,0,0,,,,,,1.968176013344,,PASS
+release,SleepyMultiple,0,0,25 0 0 25 25 25,,0 2 1 0 0 0,7 8,7 status=0 8 status=0,2.867952013344 3.868272013344,1.965936013344,PASS
+release,SleepyPollAckLoss,0,0,25 25 25 25 25 25,,0 1 0 0 0 0 0,4,4 status=0,2.869552013344,,PASS
+release,SleepyDataAckLoss,0,0,25 0 0 25 25 25,,0 1 1 0 0 0,4,4 status=0,2.870832013344,,PASS
+release,SleepyRemoval,0,0,25,,0,4,4 abort=4,,,PASS
+release,SleepyCapacity,0,0,25 0 25 25 25 25,,0 1 0 0 0 0,7,7 status=0,2.867952013344,1.965936013344,PASS
+release,SleepyPollExhaustion,0,0,25 5 0 25 25 25,,0 1 0 0 0,4,4 status=0,3.869232013344,,PASS
+release,SleepyReuse,0,0,25,25 0,0 0 1,4 8,4 abort=4 8 status=0,,6.768272013344,PASS
+release,SleepyDelivery,1,0,25 0 25 25 25 25,,0 1 0 0 0 0,4,4 status=0,2.870832013344,,PASS
+release,SleepyExpiry,1,0,25 25 25 25 25 25,,0 0 0 0 0 0,4,4 status=7,,,PASS
+release,AlwaysListening,1,0,,,,,,1.968176013344,,PASS
+release,SleepyMultiple,1,0,25 0 0 25 25 25,,0 2 1 0 0 0,7 8,7 status=0 8 status=0,2.867952013344 3.868272013344,1.965936013344,PASS
+release,SleepyPollAckLoss,1,0,25 25 25 25 25 25,,0 1 0 0 0 0 0,4,4 status=0,2.869552013344,,PASS
+release,SleepyDataAckLoss,1,0,25 0 0 25 25 25,,0 1 1 0 0 0,4,4 status=0,2.870832013344,,PASS
+release,SleepyRemoval,1,0,25,,0,4,4 abort=4,,,PASS
+release,SleepyCapacity,1,0,25 0 25 25 25 25,,0 1 0 0 0 0,7,7 status=0,2.867952013344,1.965936013344,PASS
+release,SleepyPollExhaustion,1,0,25 5 0 25 25 25,,0 1 0 0 0,4,4 status=0,3.869232013344,,PASS
+release,SleepyReuse,1,0,25,25 0,0 0 1,4 8,4 abort=4 8 status=0,,6.768272013344,PASS

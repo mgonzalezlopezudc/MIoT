@@ -13,10 +13,16 @@ Gateway keepalive expiry for a silent client with duration 60s and the declared 
 using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
+    static bool accepted = false;
     return ProtocolTest("MqttSnKeepAlive60")
+        .meanwhile(never(on("gateway.app[0]").signal("sessionStateChanged").filterValue(7)
+            .filterEvent([](const MatchContext&) { return !accepted; }).within(1)))
         .once(on("gateway.app[0]").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
             return c.event.packet->getTag<PacketProtocolTag>()->getProtocol() == &mqttsn::mqttSnProtocol &&
                 c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getType() == mqttsn::CONNACK;
+        }).assertEvent([](const MatchContext& c) {
+            accepted = c.event.packet->peekAtFront<mqttsn::MqttSnPacket>()->getReturnCode() == 0;
+            return accepted;
         }).within(1))
         .never(on("gateway.app[0]").signal("sessionStateChanged").filterValue(7).within(89.99))
         .once(on("gateway.app[0]").signal("sessionStateChanged").filterValue(7).within(0.02));

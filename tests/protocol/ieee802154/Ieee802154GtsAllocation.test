@@ -76,7 +76,7 @@ EV << "GTS allocation fixture compiled\n";
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
-#include "miot/linklayer/ieee802154/Ieee802154Frame_m.h"
+#include "miot/linklayer/ieee802154/Ieee802154FrameCodec.h"
 #include "miot/linklayer/ieee802154/Ieee802154BeaconCodec.h"
 #include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
 #include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
@@ -84,6 +84,7 @@ EV << "GTS allocation fixture compiled\n";
 #include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "inet/clock/contract/IClock.h"
 
 namespace inet {
@@ -131,6 +132,7 @@ class GtsAllocationExercise : public cSimpleModule, public cListener, public IIe
     std::vector<simtime_t> rootBeaconStarts;
     bool lossArmed = false;
     std::optional<simtime_t> requestAckEnd;
+    std::optional<uint8_t> requestDsn;
     int resets = 0;
     int scans = 0, orphans = 0, orphanResponses = 0;
     int orphanFrames = 0;
@@ -735,7 +737,16 @@ class GtsAllocationExercise : public cSimpleModule, public cListener, public IIe
         }
         if (signal == receptionStartedSignal) {
             auto reception = check_and_cast<const physicallayer::IReception *>(object);
-            if (lossArmed && std::string(reception->getTransmission()->getPacket()->getName()) == "IEEE802154-ACK")
+            auto tx = reception->getTransmission();
+            if (scenario == 12) {
+                if (requestDsn && !requestAckEnd && tx->getTransmitterRadio() ==
+                        check_and_cast<physicallayer::IRadio *>(getModuleByPath("^.host[0].nic.radio"))) {
+                    auto ack = Ieee802154FrameCodec::decode(tx->getPacket()->peekDataAsBytes()->getBytes());
+                    if (ack->getDecodeStatus() == Ieee802154FrameCodec::OK && ack->getFrameType() == 2 && ack->getDsn() == *requestDsn)
+                        requestAckEnd = reception->getEndTime();
+                }
+            }
+            else if (lossArmed && std::string(tx->getPacket()->getName()) == "IEEE802154-ACK")
                 requestAckEnd = reception->getEndTime();
             return;
         }
@@ -750,6 +761,8 @@ class GtsAllocationExercise : public cSimpleModule, public cListener, public IIe
         if (frame->getFrameType() == 3 && frame->getPayloadArraySize() == 2 && frame->getPayload(0) == 9) {
             ASSERT(frame->getSourceAddress().isShort() && frame->getDestinationAddress().isNone() &&
                     frame->getSourcePanId() == 0x1234 && frame->getAckRequest());
+            if (scenario == 12 && lossArmed && !requestDsn && source == getModuleByPath(par("childModule")))
+                requestDsn = frame->getDsn();
             ++requestFrames;
         }
         if (source == getModuleByPath(par("rootModule")) && frame->getFrameType() == 0 && frame->getPayloadArraySize() >= 4) {

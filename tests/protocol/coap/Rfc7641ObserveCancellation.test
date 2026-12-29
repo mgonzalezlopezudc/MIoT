@@ -83,7 +83,17 @@ Define_ProtocolTest(coap_observe_cancellation)
                 result.emplace_back(opt.number, opt.value);
         return result;
     };
+    auto firstSend = std::make_shared<simtime_t>(-1);
     return ProtocolTest("coap_observe_cancellation")
+        .meanwhile(anyNumberOfTimes(on("hostB.app[0]").signal("packetSentToLower")
+            .filterEvent([firstSend](const MatchContext& ctx) {
+                RawCoapMessage raw;
+                if (*firstSend < 0 && extractRawCoapFromAppEvent(ctx.event, raw) &&
+                        raw.type == COAP_TYPE_CON && raw.code == COAP_CODE_CONTENT &&
+                        rawPayloadString(raw) == "lost" && getRawOptionValues(raw, COAP_OPT_OBSERVE).size() == 1)
+                    *firstSend = simTime();
+                return false;
+            }).within(120)))
         // 1. Explicit Observe=1 cancellation: copies Accept=0 and relation token, omits ETag; response omits Observe.
         .act(action().at(1.0).run<CancelTestClient>("hostA.app[0]", [](CancelTestClient& cli) {
             cli.startObs("hostB", 5683, "/res1?k=1", 0);
@@ -191,7 +201,9 @@ Define_ProtocolTest(coap_observe_cancellation)
             srv.updateResourceValue("/res3", {'l', 'o', 's', 't'});
         }))
         // T = 2 s, retries at 2, 6, 14 and 30 s. Final timeout at 62 s.
-        .act(action().after(61.999999).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {
+        .act(action().after(61.999999).run<CoapServer>("hostB.app[0]", [firstSend](CoapServer& srv) {
+            if (*firstSend < 0 || simTime() - *firstSend != SimTime(61999999, SIMTIME_US))
+                throw cRuntimeError("Pre-timeout check is not aligned with the first CON send");
             auto cli = check_and_cast<CancelTestClient *>(getSimulation()->getModuleByPath("hostA.app[0]"));
             if (cli->dropNextNotifs != 0 || srv.getObservers().size() != 1 ||
                     srv.getObservers().begin()->first.token != cli->firstLost.token)

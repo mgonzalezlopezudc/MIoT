@@ -10,6 +10,18 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 static bool trackingFlight = false;
 static int burstRecords = 0;
+static int handshakeCount(const Ptr<const Chunk>& chunk)
+{
+    if (dynamicPtrCast<const inet::dtls::DtlsHandshakeHeader>(chunk))
+        return 1;
+    if (auto encrypted = dynamicPtrCast<const EncryptedChunk>(chunk))
+        return handshakeCount(encrypted->getChunk());
+    int count = 0;
+    if (auto sequence = dynamicPtrCast<const SequenceChunk>(chunk))
+        for (const auto& child : sequence->getChunks())
+            count += handshakeCount(child);
+    return count;
+}
 static simtime_t retryHandoff, firstFlightInput, expectedAckDelay;
 Define_ProtocolTestProgram()
 {
@@ -32,8 +44,10 @@ return ProtocolTest("rfc9147_large_flight")
     .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
         auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
-        if (h && h->getMessageType() == 2 && hello && !hasHelloExtension(*hello, 44)) { trackingFlight = true; burstRecords = 0; }
-        return trackingFlight && h && ++burstRecords > 10;
+        if (!trackingFlight && h && h->getMessageType() == 2 && hello && !hasHelloExtension(*hello, 44)) { trackingFlight = true; burstRecords = 0; }
+        if (trackingFlight)
+            burstRecords += handshakeCount(c.event.packet->peekData());
+        return burstRecords > 10;
     }).within(4)))
     .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return c.event.packet->getByteLength() > 1200; }).within(4)))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto h = findChunk<inet::tls::TlsServerHello>(c.event.packet); return handshake(c, 2) && h && !hasHelloExtension(*h, 44); }).within(1))

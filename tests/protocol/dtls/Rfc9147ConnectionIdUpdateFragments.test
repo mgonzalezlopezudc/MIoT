@@ -10,19 +10,49 @@ Define_ProtocolTestProgram()
 {
 static int fragments = 0, unchecked = 0;
 static bool oversized = false;
+static int sequence = -1;
+static std::vector<bool> received;
+static size_t missingStart = 0, missingEnd = 0;
+static bool gapObserved = false;
 return establish("rfc9147_cid_fragments")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetHandshake(p, 10); }).nth(2).drop())
     .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
         ++unchecked;
         if (handshake(c, 10)) {
-            ++fragments;
+            auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            if (++fragments == 1) {
+                sequence = h->getMessageSequence();
+                received.resize(h->getMessageLength());
+            }
+            require(sequence == h->getMessageSequence() && received.size() == h->getMessageLength(), "same CID update");
+            if (fragments == 2) {
+                missingStart = h->getFragmentOffset();
+                missingEnd = missingStart + h->getFragmentLength();
+                require(missingStart < missingEnd && missingEnd <= received.size(), "nonempty lost range");
+            }
             oversized |= c.event.packet->getByteLength() > 48;
         }
         --unchecked;
         return false;
     }).within(5)))
+    .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+        ++unchecked;
+        if (handshake(c, 10)) {
+            auto h = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+            size_t start = h->getFragmentOffset(), end = start + h->getFragmentLength();
+            require(sequence == h->getMessageSequence() && received.size() == h->getMessageLength() &&
+                    start < end && end <= received.size(), "matching CID fragment");
+            if (missingEnd && start >= missingEnd && !received[missingStart])
+                gapObserved = true;
+            std::fill(received.begin() + start, received.begin() + end, true);
+        }
+        --unchecked;
+        return false;
+    }).within(5)))
     .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.provideCids(2, false); }))
-    .once(on("host2.app[0].dtls").signal("connectionIdsReceived").filterValue(2).within(3))
+    .once(on("host2.app[0].dtls").signal("connectionIdsReceived").assertEvent([](const MatchContext& c) {
+        return !unchecked && gapObserved && std::all_of(received.begin(), received.end(), [](bool seen) { return seen; });
+    }).filterValue(2).within(3))
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.activateCid(); app.sendMarker(13, 1); }))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(!unchecked && !oversized, "CID fragment exceeds configured UDP limit"); require(fragments >= 5 && app.receivedMarkers == std::vector<int>{13} && app.errorCount == 0, "missing fragment recovers into one usable CID set"); }));

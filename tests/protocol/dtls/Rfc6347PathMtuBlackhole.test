@@ -11,7 +11,13 @@ using namespace inet::protocoltest;
 using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
+static bool suspended = false;
+static int forwardSends = 0;
 return ProtocolTest("legacy_pmtu_blackhole_recovery")
+    .meanwhile(anyNumberOfTimes(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        if (suspended && applicationRecord(c)) ++forwardSends;
+        return false;
+    }).within(30)))
     .meanwhile(tap("tap").from("router").filterPacket("icmpv4.type == 3 && icmpv4.code == 4").drop())
     .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1154).within(2))
     .act(action().run<NetworkInterface>("router.eth[2]", [](NetworkInterface& nic) { nic.setMtu(508); }))
@@ -19,12 +25,15 @@ return ProtocolTest("legacy_pmtu_blackhole_recovery")
     .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(0).within(9))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.maximumDatagramSize() == 0 && app.errorCount == 0 && app.establishedCount == 1, "base failure suspends this established sender");
+        suspended = true;
         app.sendMarker(230, 100);
     }))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(231, 100); }))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers.empty(), "suspended sender holds its queued datagram"); }))
-    .act(action().run<NetworkInterface>("router.eth[2]", [](NetworkInterface& nic) { nic.setMtu(1228); }))
+    .act(action().run<NetworkInterface>("router.eth[2]", [](NetworkInterface& nic) { require(forwardSends == 0, "queued data left DTLS before restoration");
+        suspended = false;
+        nic.setMtu(1228); }))
     .unordered({on("host2.app[0].driver").signal("packetSentToUpper").within(4), on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1154).within(4)})
     .act(action().after(0.2).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{230} && app.errorCount == 0, "confirmed recovery releases one original datagram"); }));
 }

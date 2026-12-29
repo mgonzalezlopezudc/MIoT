@@ -125,6 +125,15 @@ def verify(case, directory, status):
         check(SERVER, reports=2*len(counters), nextUp=after, nextDown=after)
         deliveries(10, READING, counters)
         deliveries(11, "a5", counters)
+        if case == "Exhaustion":
+            check(RADIO, transmissions=1)
+            matches(r"Uplink counter=(\d+) attempt=(\d+) ", [("4294967295", "1")])
+            matches(r"LoRa TX start=([\d.]+) end=([\d.]+) hz=(\d+) dr=5 bytes=25 ", [("1", "1.061696", "868100000")])
+            # Only the low 16 counter bits appear on the wire. Match both gateway copies.
+            reports = re.findall(r"Report id=(\d) end=1\.061696 arrival=[\d.]+ wire=(\w+)", log)
+            require(sorted(gateway for gateway, _ in reports) == ["0", "1"] and
+                    reports[0][1] == reports[1][1] and reports[0][1][12:16] == "ffff",
+                    "expected two matching reports of the final uplink")
         if case == "Restart":
             contains("Restart nextUp=65536 nextDown=65536")
     elif case == "TooLarge":

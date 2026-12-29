@@ -23,7 +23,7 @@ class DiscoveryExercise : public cSimpleModule, public cListener,
     using Admission = Ieee802154MacServiceAdmission;
     ModuleRefByPar<IIeee802154MacServiceProvider> coordinator, scanner;
     ModuleRefByPar<IIeee802154ManagementServiceProvider> coordinatorManagement, scannerManagement;
-    uint64_t nextId = 0;
+    uint64_t nextId = 0, pendingBeacon = 0;
     int scenario = 0, scans = 0, notices = 0, requests = 0, beacons = 0, confirms = 0, resets = 0;
     std::vector<int> counts, exponents, draws;
     std::vector<Hz> scanTuning;
@@ -45,8 +45,11 @@ class DiscoveryExercise : public cSimpleModule, public cListener,
         ASSERT(value && *value == expected);
     }
     void beacon(const Ieee802154MacBeaconRequest& request, Status expected) {
+        if (pendingBeacon) throw cRuntimeError("Missing previous beacon confirmation");
         expectedBeacon = expected;
-        ASSERT(coordinatorManagement->submitBeacon(++nextId,request) == Admission::ACCEPTED);
+        pendingBeacon = ++nextId;
+        auto admission = coordinatorManagement->submitBeacon(pendingBeacon,request);
+        ASSERT(admission == Admission::ACCEPTED);
     }
   public:
     DiscoveryExercise() : cSimpleModule(65536) {}
@@ -120,8 +123,12 @@ class DiscoveryExercise : public cSimpleModule, public cListener,
         ASSERT(indication.sourceAddress.isNone() && indication.destinationPanId == 0xffff);
         if (scenario == 2) beacon({channel(11)},Status::SUCCESS);
     }
-    virtual void handleBeaconConfirm(uint64_t, const Ieee802154MacBeaconConfirm& confirm) override {
-        Enter_Method("handleBeaconConfirm"); ASSERT(confirm.result == Ieee802154MacServiceResult(expectedBeacon)); confirms++;
+    virtual void handleBeaconConfirm(uint64_t id, const Ieee802154MacBeaconConfirm& confirm) override {
+        Enter_Method("handleBeaconConfirm");
+        if (!pendingBeacon || id != pendingBeacon || confirm.result != Ieee802154MacServiceResult(expectedBeacon))
+            throw cRuntimeError("Unexpected beacon confirmation");
+        pendingBeacon = 0;
+        ++confirms;
     }
     virtual void handleSyncConfirm(uint64_t, const Ieee802154MacSyncConfirm&) override { ASSERT(false); }
     virtual void handleStartSuperframeConfirm(uint64_t, const Ieee802154MacStartSuperframeConfirm&) override { ASSERT(false); }
@@ -239,7 +246,7 @@ class DiscoveryExercise : public cSimpleModule, public cListener,
     }
     using cListener::finish;
     void finish() override {
-        ASSERT(complete);
+        ASSERT(complete && !pendingBeacon);
         if (scenario == 0 || scenario == 2) ASSERT(beacons == 3 && draws.size() == 5);
     }
 };

@@ -45,7 +45,7 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
     std::optional<int> reception;
     simtime_t ppduStart;
     int channel = 20;
-    uint64_t ccaId = 0, edId = 0;
+    uint64_t ccaId = 0, edId = 0, thresholdId = 0;
     uint64_t id() { return ++nextId; }
     void record(uint64_t request, const Ieee802154PhyServiceResult& result) {
         ASSERT(result == Ieee802154PhyServiceResult(Status::SUCCESS) && completed.insert(request).second);
@@ -136,7 +136,14 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
         ASSERT(packet->getDataLength() == B(20) && !packet->hasBitError());
         lqiValues.insert(*indication.lqi); ++received; delete packet;
     }
-    virtual void handleGetConfirm(uint64_t, const Ieee802154PhyGetConfirm&) override { ASSERT(false); }
+    virtual void handleGetConfirm(uint64_t request, const Ieee802154PhyGetConfirm& confirm) override {
+        Enter_Method("handleGetConfirm");
+        if (!thresholdId || request != thresholdId || confirm.attribute != "phyCcaEdThreshold" ||
+                confirm.result != Ieee802154PhyServiceResult(Status::SUCCESS) || !confirm.value ||
+                std::get<W>(*confirm.value) != W(1))
+            throw cRuntimeError("Expected the configured 1 W CCA threshold");
+        thresholdId = 0;
+    }
     virtual void handleResetConfirm(uint64_t, const Ieee802154PhyResetConfirm&) override { ASSERT(false); }
   protected:
     virtual void activity() override {
@@ -155,7 +162,18 @@ class MeasurementsExercise : public cSimpleModule, public IIeee802154PhyServiceC
         set(receiver.get(),"phyCcaEdThreshold",W(2e-21));
         expectedCca = Ieee802154PhyCcaOutcome::IDLE;
         cca();
+        // Repeat the same background-only measurement across the final threshold change.
+        // An ignored write would leave this noise above the previous threshold.
+        set(receiver.get(),"phyCcaEdThreshold",W(5e-22));
+        expectedCca = Ieee802154PhyCcaOutcome::BUSY;
+        cca();
         set(receiver.get(),"phyCcaEdThreshold",W(1));
+        thresholdId = id();
+        auto admission = receiver->submitGet(thresholdId,{"phyCcaEdThreshold"});
+        if (admission != Admission::ACCEPTED || thresholdId)
+            throw cRuntimeError("Missing CCA threshold readback");
+        expectedCca = Ieee802154PhyCcaOutcome::IDLE;
+        cca();
         expectedCca = Ieee802154PhyCcaOutcome::BUSY;
         for (sampleIndex = 0; sampleIndex < samples.size(); ++sampleIndex) {
             const auto& sample = samples[sampleIndex];

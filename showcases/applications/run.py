@@ -72,7 +72,8 @@ class Run:
 
 
 def simulate(scene, config, directory):
-    directory.mkdir(parents=True, exist_ok=True)
+    # Old scalars and event logs could mask an incomplete simulation.
+    directory.mkdir(parents=True)
     command = [ROOT.parents[1] / "bin/miot", "--release", "-u", "Cmdenv", "-c", config, "-r", "0",
                f"--result-dir={directory}", "--record-eventlog=true",
                "--eventlog-options=message,module"]
@@ -106,7 +107,7 @@ def experiment(scene, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenes", nargs="*", metavar="SCENE", help=", ".join(SCENES))
-    parser.add_argument("--output", type=Path, help="keep raw results and JSON in this directory")
+    parser.add_argument("--output", type=Path, help="keep results and JSON here (each scene/config directory must be new)")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--refresh", action="store_true", help="regenerate the gallery from all runs")
     group.add_argument("--check", action="store_true", help="compare all measurements with the gallery")

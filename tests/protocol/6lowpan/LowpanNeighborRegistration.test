@@ -18,7 +18,23 @@ registrations and removes state on zero lifetime, exact expiry and lifecycle.
 #include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
 #include "inet/networklayer/ipv6/Ipv6Header_m.h"
 #include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
+#include "miot/linklayer/lowpan/wire/LowpanNdOption.h"
+
 namespace inet::protocoltest {
+static const Ipv6NdOption *registrationOption(const Ipv6NeighbourAdvertisement& na)
+{
+    const Ipv6NdOption *aro = nullptr;
+    for (size_t i = 0; i < na.getOptions().getOptionArraySize(); ++i) {
+        auto option = na.getOptions().getOption(i);
+        if (getNdOptionType(option) != 33)
+            continue;
+        if (aro || option->getOptionLength() != 2 || option->getPaddingBytesArraySize() != 14)
+            throw cRuntimeError("Duplicate or malformed Address Registration Option");
+        aro = option;
+    }
+    return aro;
+}
+
 using namespace lowpan;
 class RegistrationCheck : public cSimpleModule, public cListener
 {
@@ -152,7 +168,10 @@ class RegistrationCheck : public cSimpleModule, public cListener
         if (header->getType()==ICMPv6_ECHO_REQUEST) {ASSERT(ip->getDestAddress()==registered(1));dataPackets++;}
         else {
             auto ordinary=dynamicPtrCast<const Ipv6NeighbourAdvertisement>(header);
-            if (ordinary && (ordinary->getOptions().getOptionArraySize()==0 || ordinary->getOptions().getOption(0)->getType()==IPv6ND_TARGET_LINK_LAYER_ADDR_OPTION)) {
+            if (!ordinary)
+                throw cRuntimeError("Expected a Neighbor Advertisement");
+            auto aro = registrationOption(*ordinary);
+            if (!aro) {
                 if (ip->getDestAddress()==Ipv6Address::ALL_NODES_2) {
                     ASSERT(ordinary->getRouterFlag() && !ordinary->getSolicitedFlag() && ordinary->getOverrideFlag() && ip->getHopLimit()==255);
                     ASSERT(ordinary->getTargetAddress()==routerAddress() && ordinary->getOptions().getOptionArraySize()==1);
@@ -168,8 +187,7 @@ class RegistrationCheck : public cSimpleModule, public cListener
             const int statuses[]={0,1,2,0,1,0,0,1,0,0,0},peers[]={1,2,2,1,2,1,2,2,1,1,1};
             ASSERT(advertisements<11 && ip->getHopLimit()==255);
             auto advertisement=dynamicPtrCast<const Ipv6NeighbourAdvertisement>(header);ASSERT(advertisement && advertisement->getRouterFlag() && advertisement->getSolicitedFlag());
-            ASSERT(advertisement->getTargetAddress()==routerAddress() && advertisement->getOptions().getOptionArraySize()==1);
-            auto aro=advertisement->getOptions().getOption(0);ASSERT(getNdOptionType(aro)==33 && aro->getOptionLength()==2);
+            ASSERT(advertisement->getTargetAddress()==routerAddress());
             ASSERT(aro->getPaddingBytes(1)==0 && aro->getPaddingBytes(2)==0 && aro->getPaddingBytes(3)==0);
             ASSERT(uint8_t(aro->getPaddingBytes(0))==statuses[advertisements]);
             ASSERT(ip->getDestAddress()==(statuses[advertisements]?Ipv6Address("fe80::211:2233:4455:6602"):registered(peers[advertisements])));

@@ -92,6 +92,8 @@ class RouteCheck : public cSimpleModule, public cListener, public NetfilterBase:
                 auto error = packet->peekDataAt<Icmpv6PacketTooBigMsg>(B(40));
                 ASSERT(error->getType() == ICMPv6_PACKET_TOO_BIG && error->getMTU() == 1280);
                 auto quoted = packet->peekDataAt<Ipv6Header>(B(48));
+                ASSERT(ip->getDestAddress() == Ipv6Address("2001:db8:1::1"));
+                ASSERT(quoted->getSrcAddress() == ip->getDestAddress());
                 ASSERT(quoted->getDestAddress() == Ipv6Address("2001:db8:2::1") && quoted->getPayloadLength() == B(1241));
                 ptb++;
                 return;

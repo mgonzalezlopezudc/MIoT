@@ -25,19 +25,20 @@ static bool nativeData(const MatchContext& context)
            frame->getSourceAddress() == Ieee802154Address::fromExtended(0x0201123456789abcULL) &&
            frame->getDestinationAddress() == Ieee802154Address::fromExtended(0x0401123456789abcULL) && bytes->getBytes().size() == 27;
 }
-static bool immediateAck(const MatchContext& context)
+static bool ackWithDsn(const MatchContext& context, uint8_t dsn)
 {
     if (!context.event.packet) return false;
     auto bytes = context.event.packet->peekDataAsBytes();
     auto frame = Ieee802154FrameCodec::decode(bytes->getBytes());
     return frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFcsValid() &&
-           frame->getFrameType() == 2 && frame->getFrameVersion() == 0 && frame->getDsn() == 7 &&
+           frame->getFrameType() == 2 && frame->getFrameVersion() == 0 && frame->getDsn() == dsn &&
            frame->getSourceAddress().isNone() && frame->getDestinationAddress().isNone() && bytes->getBytes().size() == 5;
 }
 Define_ProtocolTestProgram()
 {
     int loss = getSimulation()->getSystemModule()->par("loss");
     ProtocolTest test("ieee802154_data_ack");
+    auto immediateAck = [](const MatchContext& c) { return ackWithDsn(c, 7); };
     if (loss == 1)
         test.intercept(tap("radioMedium").to("host[0]").filterPacket("Ieee802154Frame.frameType == 2").nth(1).drop().describe("drop the first immediate ACK"));
     if (loss == 2)
@@ -63,6 +64,10 @@ Define_ProtocolTestProgram()
                   .describe("peer receives the complete DATA MPDU").notBefore(0.001056).within(0.001057000001));
         test.once(on("host[1].nic.mac").signal("packetSentToLower").filterEvent(immediateAck)
                   .describe("real address-free ACK starts after SIFS").notBefore(0.000192).within(0.000192000001));
+        if (loss == 3)
+            test.once(on("host[0].nic.mac").signal("packetReceivedFromLower")
+                      .filterEvent([](const MatchContext& c) { return ackWithDsn(c, 8); })
+                      .describe("sender receives a valid ACK with unrelated DSN").within(0.000353000001));
     }
     if (loss == 0 || loss == 1 || loss == 6)
         test.once(on("host[0].nic.mac").signal("packetReceivedFromLower").filterEvent(immediateAck)

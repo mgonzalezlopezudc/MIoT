@@ -192,7 +192,9 @@ class IndirectClient : public cSimpleModule, public cListener, public LifecycleC
             auto firstPoll = scenario == 17 ? SimTime(14888,SIMTIME_US) - SimTime(10,SIMTIME_NS) :
                     SimTime(scenario == 4 || scenario == 24 ? 30 : scenario == 14 && deviceIndex == 2 ? 25 : 3,SIMTIME_MS);
             if (scenario < 19 || scenario == 21 || scenario >= 22) scheduleAt(firstPoll, new cMessage("poll",3));
-            if (scenario == 2 || scenario == 3 || scenario == 12) scheduleAt(SimTime(25,SIMTIME_MS), new cMessage("poll",3));
+            if (scenario == 2 || scenario == 3) scheduleAt(SimTime(25,SIMTIME_MS), new cMessage("poll",3));
+            // Leave a longer silent interval after the lost DATA ACK in the repeated-loss case.
+            if (scenario == 12) scheduleAt(SimTime(56,SIMTIME_MS), new cMessage("poll",3));
             if (scenario == 11) scheduleAt(SimTime(30,SIMTIME_MS), new cMessage("poll",3));
             if (scenario == 13) scheduleAt(SimTime(35,SIMTIME_MS), new cMessage("poll",3));
             if (scenario == 21) scheduleAt(SimTime(45,SIMTIME_MS), new cMessage("poll",3));
@@ -329,7 +331,7 @@ class IndirectClient : public cSimpleModule, public cListener, public LifecycleC
         if (expected == Ieee802154MacServiceResult(Status::SUCCESS)) {
             ASSERT(confirm.numBackoffs && *confirm.numBackoffs == 0 && confirm.ackFramePending);
             ASSERT(simTime() > SimTime(scenario == 19 ? 1 : 3,SIMTIME_MS));
-            if (scenario == 3) ASSERT(simTime() > SimTime(25,SIMTIME_MS));
+            if (scenario == 3) ASSERT(dataAcksReceived == 1 && simTime() > SimTime(25,SIMTIME_MS));
         }
         else ASSERT(!confirm.numBackoffs);
         if (scenario == 4 || scenario == 9 || scenario == 17) ASSERT(simTime() == SimTime(16360,SIMTIME_US));

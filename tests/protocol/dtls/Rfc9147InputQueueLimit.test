@@ -19,7 +19,16 @@ return establish("rfc9147_input_queue_limit")
         on("host2.app[0].dtls").signal("recordDropped").assertValue(4).within(0.01),
         on("host2.app[0].driver").signal("packetSentToUpper").assertEvent([](const MatchContext& c) { return c.event.packet->getByteLength() == 1177; }).within(0.05)
     })
-    .act(action().after(0.05).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{2} && app.errorCount == 0, "input overflow drops oversized/new records and preserves exact-capacity admitted work plus association"); }));
+    .act(action().after(0.05).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{2} && app.errorCount == 0, "input overflow drops oversized/new records and preserves exact-capacity admitted work plus association"); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        // With 22 bytes overhead each these two records together occupy 1199 bytes.
+        app.sendMarker(4, 577);
+        app.sendMarker(5, 578);
+    }))
+    .nextTimes(2, on("host2.app[0].driver").signal("packetSentToUpper").within(0.05))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.receivedMarkers == std::vector<int>({2,4,5}) && app.errorCount == 0, "two smaller records fit together");
+    }));
 }
 %activity:
 EV << "rfc9147_input_queue_limit compiled\n";

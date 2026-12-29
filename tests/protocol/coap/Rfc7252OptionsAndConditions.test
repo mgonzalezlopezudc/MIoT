@@ -60,6 +60,10 @@ Define_Module(OptionsTestClient);
 
 Define_ProtocolTest(coap_options_and_conditions)
 {
+    auto requiredReply = [](const MatchContext& ctx) {
+        // An unknown critical option in a NON permits a matching Reset.
+        return ctx.event.packet->peekDataAsBytes()->getBytes() != std::vector<uint8_t>{0x70, 0, 0x20, 0x0c};
+    };
     return ProtocolTest("coap_options_and_conditions")
         // 1. URI %2F inside segment: CoapClient -> CoapServer /items/a%2Fb must NOT match 3-segment /items/a/b -> 4.04,
         //    and wire to port 5684 carries Uri-Host, Uri-Port, 2 Uri-Path segments ("items", "a/b"), Uri-Query ("q=x y").
@@ -306,22 +310,22 @@ Define_ProtocolTest(coap_options_and_conditions)
             rProxy2.options.push_back({COAP_OPT_PROXY_SCHEME, asciiBytes("http")});
             peer.sendRawNow("hostB", 5683, encodeRawCoap(rProxy2), "ReqProxyScheme");
         }))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower").filterEvent(requiredReply)
                   .assertEvent([](const MatchContext& ctx) {
                       RawCoapMessage raw;
                       return extractRawCoapFromAppEvent(ctx.event, raw) && raw.code == COAP_CODE_CONTENT && raw.messageId == 0x200B;
                   }).within(0.5))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower").filterEvent(requiredReply)
                   .assertEvent([](const MatchContext& ctx) {
                       RawCoapMessage raw;
                       return extractRawCoapFromAppEvent(ctx.event, raw) && raw.code == COAP_CODE_BAD_OPTION && raw.messageId == 0x200D;
                   }).within(0.5))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower").filterEvent(requiredReply)
                   .assertEvent([](const MatchContext& ctx) {
                       RawCoapMessage raw;
                       return extractRawCoapFromAppEvent(ctx.event, raw) && raw.code == COAP_CODE_PROXYING_NOT_SUPPORTED && raw.messageId == 0x200E;
                   }).within(0.5))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower").filterEvent(requiredReply)
                   .assertEvent([](const MatchContext& ctx) {
                       RawCoapMessage raw;
                       return extractRawCoapFromAppEvent(ctx.event, raw) && raw.code == COAP_CODE_PROXYING_NOT_SUPPORTED && raw.messageId == 0x200F;

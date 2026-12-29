@@ -8,14 +8,15 @@ using namespace inet;
 %activity:
 using C = Ieee802154EnhancedSuperframeCodec;
 using D = Ieee802154GtsDirection;
-C::Superframe source{0x1234,0xabcd,7,9,15,true};
+C::Superframe source{0x1234,0x8bcd,7,9,15,true};
 auto header = C::encodeSuperframe(source);
-ASSERT(header.id == 0x23 && header.content == std::vector<uint8_t>({0x34,0x12,0xcd,0xab,0x97,0x1f}));
+ASSERT(header.id == 0x23 && header.content == std::vector<uint8_t>({0x34,0x12,0xcd,0x8b,0x97,0x1f}));
 auto wire = Ieee802154InformationElements::encode({header},{},{});
-ASSERT(wire == std::vector<uint8_t>({0x86,0x11,0x34,0x12,0xcd,0xab,0x97,0x1f}));
+ASSERT(wire == std::vector<uint8_t>({0x86,0x11,0x34,0x12,0xcd,0x8b,0x97,0x1f}));
+header.content[3] |= 0x20; // Inject reserved specification bit 13 only on receive.
 header.content[5] |= 0xe0; // Reserved receive bits have no semantics.
 auto decoded = C::decodeSuperframe(header);
-ASSERT(decoded && decoded->timestamp == 0x1234 && decoded->specification == 0xabcd && decoded->allocated == 7 && decoded->firstSlot == 9 && decoded->lastSlot == 15 && decoded->permit);
+ASSERT(decoded && decoded->timestamp == 0x1234 && (decoded->specification & ~0x2000) == 0x8bcd && decoded->allocated == 7 && decoded->firstSlot == 9 && decoded->lastSlot == 15 && decoded->permit);
 header.content[4] = (header.content[4] & 0xf0) | 8;
 ASSERT(!C::decodeSuperframe(header));
 for (size_t length = 0; length < 6; ++length) { auto shortHeader = header; shortHeader.content.resize(length); ASSERT(!C::decodeSuperframe(shortHeader)); }

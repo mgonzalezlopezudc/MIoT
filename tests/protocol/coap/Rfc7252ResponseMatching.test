@@ -1,7 +1,7 @@
 %description:
 
 RFC 7252 Sections 4.2, 4.3, 4.8.2, 5.3.2, 5.4.1 -- CoAP client response matching:
-token mismatch -> RST, source port mismatch -> RST, unrecognized critical
+token and source port mismatches with optional Resets, unrecognized critical
 option in a CON response, pending NON timeout at EXCHANGE_LIFETIME (247s),
 and token wrap/exhaustion & MID reservation exclusion seams.
 
@@ -46,7 +46,7 @@ Define_Module(TestSeamCoapClient);
 Define_ProtocolTest(coap_response_matching)
 {
     return ProtocolTest("coap_response_matching")
-        // Scenario A: Client app[0] sends NON GET -> peer sends wrong token (gets RST) and wrong port (gets RST),
+        // Scenario A: Client app[0] sends NON GET -> peer sends wrong token and wrong port,
         // then matching token from real port 5683 completes request.
         .once(on("hostB.app[0]").signal("packetReceivedFromLower")
                   .capture("reqToken", [](const PacketEvent& ev) {
@@ -86,23 +86,19 @@ Define_ProtocolTest(coap_response_matching)
                   })
                   .within(2.0))
 
-        // Expect RST at hostB.app[0] for wrong token, RST at hostB.app[1] for wrong port, then completion.
-        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return decodeRawCoap(ctx.event.packet->peekDataAsBytes()->getBytes(), raw)
-                              && raw.type == 3 && raw.code == 0 && raw.messageId == 0x6001;
-                  })
-                  .within(0.5))
-        .once(on("hostB.app[1]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
-                      RawCoapMessage raw;
-                      return decodeRawCoap(ctx.event.packet->peekDataAsBytes()->getBytes(), raw)
-                              && raw.type == 3 && raw.code == 0 && raw.messageId == 0x6002;
-                  })
-                  .within(0.5))
+        // RFC 7252 §4.3 permits silent rejection of each unmatched NON.
         .once(on("hostA.app[0]").signal("requestCompleted").within(0.5))
         .act(action().after(0.01).run<TestSeamCoapClient>("hostA.app[0]", [](TestSeamCoapClient& cli) {
+            for (int portIndex : {0, 1}) {
+                auto peer = check_and_cast<CoapTestPeer *>(getSimulation()->getModuleByPath(
+                        portIndex ? "hostB.app[1]" : "hostB.app[0]"));
+                const auto& packets = peer->getReceivedDatagrams();
+                size_t initial = portIndex ? 0 : 1;
+                std::vector<uint8_t> reset{0x70, 0, 0x60, uint8_t(1 + portIndex)};
+                if (packets.size() != initial &&
+                        (packets.size() != initial + 1 || packets.back().bytes != reset))
+                    throw cRuntimeError("Unexpected reply to unmatched NON");
+            }
             const auto& resps = cli.getCompletedResponses();
             if (resps.size() != 1 || std::string(resps[0].payload.begin(), resps[0].payload.end()) != "matched-ok")
                 throw cRuntimeError("Client did not record expected matched response");
