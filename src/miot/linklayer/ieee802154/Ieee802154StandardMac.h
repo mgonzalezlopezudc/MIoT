@@ -4,6 +4,7 @@
 #define __INET_IEEE802154STANDARDMAC_H
 
 #include <tuple>
+#include <set>
 
 #include "miot/linklayer/ieee802154/Ieee802154Tsch.h"
 #include <memory>
@@ -38,6 +39,9 @@ class INET_API Ieee802154StandardMac : public ClockUserModuleMixin<SimpleModule>
         public IIeee802154SuperframeClient
 {
   private:
+    std::map<uint16_t, uint64_t> threadSleepyChildren;
+    uint64_t nextThreadChildLease = 0;
+    std::map<uint64_t, Ptr<const Ieee802154Frame>> threadPendingFrames; // Frozen after first indirect attempt.
     uint64_t threadFrameCounter = 0;
     std::map<Ieee802154Address, std::tuple<uint32_t, uint8_t, uint64_t>> threadRxCounters;
     friend class Ieee802154Tsch;
@@ -56,6 +60,7 @@ class INET_API Ieee802154StandardMac : public ClockUserModuleMixin<SimpleModule>
     bool coordinator = false; // Coordinator services remain available without an outgoing superframe.
     bool parentAssociated = false; // Committed association, independent of the parent's PAN-coordinator role.
     simtime_t transactionPersistence() const;
+    void retireThreadPendingChild(uint16_t shortAddress);
     enum class Phase { WAIT_IFS, WAIT_RX, WAIT_CAP, WAIT_GTS, ACCESS, WAIT_TX, TRANSMIT, WAIT_ACK };
     enum class PhyPurpose { TSCH_OFF, TSCH_CHANNEL, IDLE, RX_FOR_ACCESS, CCA, TX_READY, TRANSMIT, ACK_LISTEN, ACK_READY, ACK_TRANSMIT, MANAGEMENT_GET, MANAGEMENT_SET, START_CHANNEL, BEACON_CHANNEL, ASSOCIATE_CHANNEL, ORPHAN_CHANNEL_GET, SCAN_GET, SCAN_CCA_GET, SCAN_OFF, SCAN_CHANNEL, SCAN_RX, SCAN_ED_DURATION, SCAN_ED, SCAN_RESTORE_OFF, SCAN_CCA_RESTORE, SCAN_PHY_CCA_RESTORE, SCAN_RESTORE, SCAN_REALIGN_OFF, SCAN_REALIGN_CHANNEL, RESET, SUPERFRAME_GET, SUPERFRAME_CHANNEL, SUPERFRAME_RESTORE, SUPERFRAME_PHY_RESTORE, SUPERFRAME_READY, SUPERFRAME_ACTIVATION_READY, SUPERFRAME_RETUNE_OFF, SUPERFRAME_TRANSMIT, SYNC_CHANNEL, SYNC_READY };
     struct Transaction {
@@ -442,6 +447,9 @@ class INET_API Ieee802154StandardMac : public ClockUserModuleMixin<SimpleModule>
     void completeStart(const Ieee802154MacServiceResult& result);
 
   public:
+    void setThreadSleepyChild(uint16_t shortAddress, bool sleepy);
+    bool isThreadSleepyChild(const Ieee802154Address& address) const;
+    uint64_t threadChildLease(const Ieee802154Address& address) const;
     // Retire replay state when Thread releases this short-address lease.
     void retireThreadPeer(uint16_t shortAddress);
     Ieee802154Address getJoinProxy() const { return tsch ? tsch->getJoinProxy() : Ieee802154Address(); }

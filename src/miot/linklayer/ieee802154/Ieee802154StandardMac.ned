@@ -49,6 +49,12 @@ simple Ieee802154StandardMac extends SimpleModule like IIeee802154MacServiceProv
         object enhancedAckPayload = default([]); // ACK payload octets.
         int pendingCapacity = default(16);
         int scanCapacity = default(16);
+        int threadPendingPerChild = default(8); // Per-child bound for Thread indirect DATA.
+        int initialTransactionPersistenceTime = default(500); // BO=15 units are 15.36 ms.
+        @signal[threadChildPoll](type=long); // Low 16 bits child; bit 16 means pending.
+        @statistic[threadChildPoll](source=threadChildPoll; record=vector);
+        @signal[threadIndirectAdmission](type=long); // Service request ID admitted to indirect queue.
+        @statistic[threadIndirectAdmission](source=threadIndirectAdmission; record=vector);
         double pollResponseWait @unit(s) = default(2s); // Model bound for the selected peer's response access delay.
         string interfaceModule = default("^");
         string accessModule = default("");

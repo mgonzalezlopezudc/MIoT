@@ -29,6 +29,23 @@ using PhyAdmission = physicallayer::Ieee802154PhyServiceAdmission;
 using PhyState = physicallayer::Ieee802154PhyState;
 
 namespace {
+// Rebuild the simulated security marker and FCS after changing the counter
+// or Frame Pending bit. The marker is a model, not cryptographic protection.
+void sealThreadData(Ieee802154Frame& frame, uint32_t counter)
+{
+    auto n = frame.getPayloadArraySize();
+    auto key = frame.getPayload(5);
+    for (int i = 0; i < 4; ++i) frame.setPayload(1 + i, counter >> (8 * i));
+    uint32_t marker = 2166136261u ^ counter ^ key;
+    for (size_t i = 6; i < n - 4; ++i) marker = (marker ^ frame.getPayload(i)) * 16777619u;
+    for (int i = 0; i < 4; ++i) frame.setPayload(n - 4 + i, marker >> (8 * i));
+    frame.setComputeFcs(false);
+    auto wire = Ieee802154FrameCodec::encode(frame);
+    frame.setChunkLength(B(wire.size()));
+    wire.resize(wire.size() - 2);
+    frame.setFcs(Ieee802154FrameCodec::calculateFcs(wire));
+}
+
 std::optional<units::values::b> minimumEnhancedAckLength(const Ieee802154Frame& frame)
 {
     auto mode = [](const Ieee802154Address& address) { return address.isNone() ? 0 : address.isShort() ? 2 : 3; };
@@ -241,6 +258,8 @@ void Ieee802154StandardMac::finish()
 {
     if (tsch)
         tsch->finish();
+    if (par("modelThreadSecurity").boolValue())
+        recordScalar("threadTransactionPersistenceTime", getInteger("macTransactionPersistenceTime"));
 }
 
 int Ieee802154StandardMac::numInitStages() const { return NUM_INIT_STAGES; }
@@ -249,6 +268,8 @@ void Ieee802154StandardMac::initialize(int stage)
 {
     ClockUserModuleMixin<SimpleModule>::initialize(stage);
     if (stage == INITSTAGE_LOCAL) {
+        if (par("threadPendingPerChild").intValue() < 1)
+            throw cRuntimeError("threadPendingPerChild must be positive");
         periodicBeaconStartSignal = registerSignal("periodicBeaconStart");
         capWindowInstalledSignal = registerSignal("capWindowInstalled");
         cfpWindowInstalledSignal = registerSignal("cfpWindowInstalled");
@@ -341,7 +362,7 @@ void Ieee802154StandardMac::initialize(int stage)
         auto initialEbsn = par("enableEnhancedFrames").boolValue() ? intuniform(0, 255, par("dsnRng")) : 0;
         pib = std::make_unique<Ieee802154MacPib>(Ieee802154Address(par("extendedAddress")),
                 initialDsn, ccaUs,
-                std::vector<Ieee802154MacSetRequest>{{"macShortAddress", uint64_t(shortAddress)}, {"macPanId", uint64_t(panId)}, {"macRxOnWhenIdle", bool(par("rxOnWhenIdle"))}}, initialBsn, bool(superframe), par("enableEnhancedFrames").boolValue(), initialEbsn);
+                std::vector<Ieee802154MacSetRequest>{{"macShortAddress", uint64_t(shortAddress)}, {"macPanId", uint64_t(panId)}, {"macRxOnWhenIdle", bool(par("rxOnWhenIdle"))}, {"macTransactionPersistenceTime", uint64_t(par("initialTransactionPersistenceTime").intValue())}}, initialBsn, bool(superframe), par("enableEnhancedFrames").boolValue(), initialEbsn);
     }
     else if (stage == INITSTAGE_LINK_LAYER) {
         auto node = findContainingNode(this);
@@ -391,12 +412,52 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::admitRadio(uint64_t id, boo
             Ieee802154MacServiceAdmission::UNAVAILABLE : admission;
 }
 
+void Ieee802154StandardMac::setThreadSleepyChild(uint16_t shortAddress, bool sleepy)
+{
+    Enter_Method("setThreadSleepyChild");
+    if (!par("modelThreadSecurity").boolValue() || tsch || shortAddress >= 0xfffe)
+        throw cRuntimeError("Invalid Thread child lease");
+    if (sleepy && !threadSleepyChildren.count(shortAddress)) {
+        if (nextThreadChildLease == UINT64_MAX) throw cRuntimeError("Thread child lease IDs exhausted");
+        threadSleepyChildren.emplace(shortAddress, ++nextThreadChildLease);
+    }
+    else if (!sleepy && threadSleepyChildren.count(shortAddress))
+        retireThreadPendingChild(shortAddress);
+}
+
+bool Ieee802154StandardMac::isThreadSleepyChild(const Ieee802154Address& address) const
+{
+    return threadChildLease(address) != 0;
+}
+
+uint64_t Ieee802154StandardMac::threadChildLease(const Ieee802154Address& address) const
+{
+    if (!address.isShort()) return 0;
+    auto found = threadSleepyChildren.find(address.getShort());
+    return found == threadSleepyChildren.end() ? 0 : found->second;
+}
+
 void Ieee802154StandardMac::retireThreadPeer(uint16_t shortAddress)
 {
     Enter_Method("retireThreadPeer");
     if (!par("modelThreadSecurity").boolValue() || tsch || shortAddress >= 0xfffe)
         throw cRuntimeError("Thread peer retirement requires a valid short address and Thread security mode");
+    retireThreadPendingChild(shortAddress);
     threadRxCounters.erase(Ieee802154Address::fromShort(shortAddress));
+}
+
+void Ieee802154StandardMac::retireThreadPendingChild(uint16_t shortAddress)
+{
+    threadSleepyChildren.erase(shortAddress);
+    auto peer = Ieee802154Address::fromShort(shortAddress);
+    auto entries = pending->removeFor(uint16_t(getInteger("macPanId")), peer);
+    for (const auto& entry : entries) {
+        if (transaction && transaction->kind == Transaction::Kind::INDIRECT && transaction->id == entry.token) {
+            retireDataRadio();
+            completeData(Ieee802154MacServiceAbortReason::DISASSOCIATED);
+        }
+        else completePending(entry.token, Ieee802154MacServiceAbortReason::DISASSOCIATED);
+    }
 }
 
 simtime_t Ieee802154StandardMac::transactionPersistence() const
@@ -413,7 +474,7 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
 {
     Enter_Method("submitData");
     // IEEE Std 802.15.4-2024, Table 8-30: ignore IndirectTx outside the coordinator/destination predicates.
-    bool indirect = request.indirectTx && coordinator && !request.destinationAddress.isNone();
+    bool indirect = request.indirectTx && (coordinator || isThreadSleepyChild(request.destinationAddress)) && !request.destinationAddress.isNone();
     auto admission = indirect ? admit(id,true) : admitRadio(id);
     if (admission != Ieee802154MacServiceAdmission::ACCEPTED)
         return admission;
@@ -430,6 +491,11 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
     if ((tsch && request.legacyTx) || (!request.legacyTx && !par("enableEnhancedFrames").boolValue()))
         return Ieee802154MacServiceAdmission::UNSUPPORTED_OPERATION;
     take(packet);
+    if (request.threadChildLease && request.threadChildLease != threadChildLease(request.destinationAddress)) {
+        delete packet;
+        client->handleDataConfirm(id, Ieee802154MacDataConfirm(request.msduHandle, Ieee802154MacServiceAbortReason::DISASSOCIATED));
+        return admission;
+    }
     auto frame = makeShared<Ieee802154Frame>();
     frame->setFrameVersion(request.legacyTx ? 1 : 2);
     frame->setSequenceSuppressed(!request.legacyTx && request.sequenceSuppressed);
@@ -578,21 +644,13 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
                     if (threadFrameCounter > UINT32_MAX)
                         failure = Ieee802154MacStatus::COUNTER_ERROR;
                     else {
-                        uint32_t counter = threadFrameCounter++;
-                        uint8_t key = request.security.keyIndex;
                         frame->setSecurityEnabled(true);
                         frame->setPayloadArraySize(bytes.size() + 10);
                         frame->setPayload(0, 0x0d); // level 5, key identifier mode 1
-                        for (int i = 0; i < 4; ++i) frame->setPayload(1 + i, counter >> (8 * i));
-                        frame->setPayload(5, key);
-                        uint32_t marker = 2166136261u ^ counter ^ key;
-                        for (size_t i = 0; i < bytes.size(); ++i) { frame->setPayload(6 + i, bytes[i]); marker = (marker ^ bytes[i]) * 16777619u; }
-                        for (int i = 0; i < 4; ++i) frame->setPayload(6 + bytes.size() + i, marker >> (8 * i));
-                        frame->setComputeFcs(false);
-                        auto wire = Ieee802154FrameCodec::encode(*frame);
-                        frame->setChunkLength(B(wire.size()));
-                        wire.resize(wire.size() - 2);
-                        frame->setFcs(Ieee802154FrameCodec::calculateFcs(wire));
+                        frame->setPayload(5, request.security.keyIndex);
+                        for (size_t i = 0; i < bytes.size(); ++i) frame->setPayload(6 + i, bytes[i]);
+                        // An indirect frame receives its counter when first sent.
+                        sealThreadData(*frame, indirect ? 0 : threadFrameCounter++);
                     }
                 }
                 else Ieee802154FrameCodec::finalize(*frame);
@@ -611,12 +669,19 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitData(uint64_t id, Pac
         // Table 8-36: BO=15 persistence unit is 960 O-QPSK symbols.
         auto expiresAt = simTime() + transactionPersistence();
         auto queuePan = uint16_t(request.destinationAddress.isBroadcast() ? getInteger("macPanId") : request.destinationPanId);
-        if (!pending->insert({id, queuePan, canonicalAddress(queuePan,request.destinationAddress), frame, expiresAt})) {
+        if ((isThreadSleepyChild(request.destinationAddress) &&
+                pending->count(queuePan, request.destinationAddress, simTime()) >= size_t(par("threadPendingPerChild").intValue())) ||
+            !pending->insert({id, queuePan, canonicalAddress(queuePan,request.destinationAddress), frame, expiresAt})) {
             delete packet;
             client->handleDataConfirm(id, Ieee802154MacDataConfirm(request.msduHandle, Ieee802154MacStatus::TRANSACTION_OVERFLOW));
         }
         else {
             pendingOriginals.emplace(id, PendingOriginal{packet, request.msduHandle});
+            if (isThreadSleepyChild(request.destinationAddress)) {
+                emit(registerSignal("threadIndirectAdmission"), long(id));
+                EV_INFO << "Thread indirect admission id=" << id << " child=" << request.destinationAddress
+                        << " expires=" << expiresAt << " persistence=" << getInteger("macTransactionPersistenceTime") << endl;
+            }
             if (!frame->getSequenceSuppressed())
                 pib->set("macDsn", uint64_t((frame->getDsn() + 1) & 255));
             expirePending();
@@ -2850,7 +2915,7 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
                     frame->getSourceAddress().isExtended() && frame->getDestinationAddress().isExtended() && frame->getPanCompression() &&
                     frame->getSourcePanId() == getInteger("macPanId") &&
                     associatedDevices.count({uint16_t(getInteger("macPanId")),frame->getSourceAddress()});
-            dataRequest = coordinator && std::holds_alternative<Ieee802154CommandCodec::DataRequest>(*command);
+            dataRequest = (coordinator || isThreadSleepyChild(frame->getSourceAddress())) && std::holds_alternative<Ieee802154CommandCodec::DataRequest>(*command);
             associationResponse = std::holds_alternative<Ieee802154CommandCodec::AssociationResponse>(*command) &&
                     frame->getSourceAddress().isExtended() && frame->getDestinationAddress().isExtended() &&
                     frame->getPanCompression() && frame->getAckRequest();
@@ -2946,7 +3011,12 @@ void Ieee802154StandardMac::processReceivedPacket(Packet *packet, const physical
     indication.rssi = receivedRssi(quality);
     if (dataRequest) {
         auto canonical = canonicalAddress(frame->getSourcePanId(),frame->getSourceAddress());
-        if (!canonical.isBroadcast() && !canonical.isExtendedGroup() && pending->count(frame->getSourcePanId(), canonical, simTime()))
+        auto count = pending->count(frame->getSourcePanId(), canonical, simTime());
+        if (isThreadSleepyChild(canonical)) {
+            emit(registerSignal("threadChildPoll"), long(canonical.getShort()) | (count ? 0x10000L : 0L));
+            EV_INFO << "Thread child poll child=" << canonical << " pending=" << count << endl;
+        }
+        if (!canonical.isBroadcast() && !canonical.isExtendedGroup() && count)
             received.polledDevice = std::make_pair(frame->getSourcePanId(), canonical);
     }
     else if (pollRequest && pollRequest->waiting && quality.timing.ppduEnd <= pollRequest->deadline &&
@@ -3344,6 +3414,11 @@ void Ieee802154StandardMac::completePending(uint64_t token, const Ieee802154MacS
     if (found == pendingOriginals.end())
         return;
     auto original = found->second;
+    threadPendingFrames.erase(token);
+    if (auto status = std::get_if<Ieee802154MacStatus>(&result))
+        EV_INFO << "Indirect completion id=" << token << " status=" << int(*status) << endl;
+    else
+        EV_INFO << "Indirect completion id=" << token << " abort=" << int(std::get<Ieee802154MacServiceAbortReason>(result)) << endl;
     pendingOriginals.erase(found);
     pending->remove(token);
     schedulePendingExpiry();
@@ -3402,6 +3477,7 @@ void Ieee802154StandardMac::clearPending(const Ieee802154MacServiceResult& resul
         return;
     pendingPolls.clear();
     pending->clear();
+    threadPendingFrames.clear();
     cancelEvent(pendingTimer);
     auto originals = std::move(pendingOriginals);
     pendingOriginals.clear();
@@ -3426,8 +3502,21 @@ void Ieee802154StandardMac::startPendingResponse()
         auto entry = pending->first(poll.panId, poll.device, simTime());
         if (!entry)
             continue;
-        auto frame = makeShared<Ieee802154Frame>(*entry->frame);
-        frame->setFramePending(frame->getFrameType() == 1 && pending->count(poll.panId, poll.device, simTime()) > 1);
+        auto prior = threadPendingFrames.find(entry->token);
+        auto frame = makeShared<Ieee802154Frame>(*(prior == threadPendingFrames.end() ? entry->frame : prior->second));
+        if (prior == threadPendingFrames.end()) {
+            frame->setFramePending(frame->getFrameType() == 1 && pending->count(poll.panId, poll.device, simTime()) > 1);
+            if (par("modelThreadSecurity").boolValue() && frame->getFrameType() == 1 && frame->getSecurityEnabled()) {
+                // Counters are assigned in actual transmission order. Preserve this
+                // exact secured frame on later polls so a lost ACK remains a duplicate.
+                if (threadFrameCounter > UINT32_MAX) {
+                    completePending(entry->token, Ieee802154MacStatus::COUNTER_ERROR);
+                    continue;
+                }
+                sealThreadData(*frame, threadFrameCounter++);
+                threadPendingFrames.emplace(entry->token, frame);
+            }
+        }
         Ieee802154FrameCodec::finalize(*frame);
         transaction = Transaction{entry->token, nullptr, 0, frame};
         transaction->kind = Transaction::Kind::INDIRECT;
@@ -5666,6 +5755,7 @@ void Ieee802154StandardMac::cleanupAssociation(uint16_t panId, const std::option
     auto entries = peer ? pending->removeFor(panId,*peer) : pending->clear();
     std::map<uint64_t,PendingOriginal> originals;
     for (const auto& entry : entries) {
+        threadPendingFrames.erase(entry.token);
         auto node = pendingOriginals.extract(entry.token);
         if (!node.empty()) originals.insert(std::move(node));
     }

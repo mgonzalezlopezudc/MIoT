@@ -2,15 +2,21 @@
 package miot.routing.thread;
 
 import inet.applications.contract.IApp;
+import miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceClient;
 
 // MLE discovery and optional child attachment on a provisioned PAN.
-simple ThreadDiscovery like IApp
+simple ThreadDiscovery like IApp, IIeee802154ManagementServiceClient
 {
     parameters:
         @class(ThreadDiscovery);
         @lifecycleSupport;
         @signal[packetSent](type=inet::Packet);
         @signal[packetReceived](type=inet::Packet);
+        @signal[threadAttached](type=long);
+        @signal[threadPoll](type=long);
+        @signal[threadPollResult](type=long);
+        @statistic[threadPoll](source=threadPoll; record=vector);
+        @statistic[threadPollResult](source=threadPollResult; record=vector);
         @display("i=block/control");
         string role @enum("child","leader","router");
         string interfaceModule = default("^.wlan[0]");
@@ -21,6 +27,12 @@ simple ThreadDiscovery like IApp
         double responseWindow @unit(s) = default(750ms);
         int maxRequests = default(1);
         bool attach = default(false);
+        double pollPeriod @unit(s) = default(1s);
+        bool sleepy = default(false); // Advertise receiver-off-when-idle child mode.
+        int sleepyProbeFrames = default(1);
+        int directProbeEndpointId = default(0);
+        double directProbeDelay @unit(s) = default(-1s); // Send after child attachment when nonnegative.
+        bool sleepyProbe = default(false); // Parent sends 100 ms after an empty poll.
         int linkMargin = default(40); // Advertised dB for the local selection experiment.
         int minLinkMargin = default(10);
         int routerLocator = default(1024);

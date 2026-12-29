@@ -10,7 +10,7 @@ namespace inet::thread {
 
 using Bytes = std::vector<uint8_t>;
 
-// A bounded MLE profile with one mesh-local registration per listening child.
+// A bounded MLE profile with one mesh-local registration per child.
 // The simulated integrity marker leaves the command and TLVs visible.
 struct DiscoveryMessage
 {
@@ -28,6 +28,7 @@ struct DiscoveryMessage
     uint16_t assigned = 0;
     uint64_t endpoint = 0; // Context 0, mesh-local IID
     uint32_t timeout = 0; // Seconds
+    uint8_t mode = 0x0c; // Local profile default. Sleepy children clear the receiver-on-when-idle bit (0x08).
 
     // Route64 entries for configured router IDs 1, 2 and 3.
     std::array<uint8_t, 3> paths{};

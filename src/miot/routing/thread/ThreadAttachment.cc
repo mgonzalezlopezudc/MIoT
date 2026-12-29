@@ -57,8 +57,10 @@ void ThreadDiscovery::stopAttachment()
     data->removeAddress(endpoint);
     if (parentRole || phase == ATTACHED)
         data->removeAddress(rloc(locator));
-    for (const auto& entry : children)
+    for (const auto& entry : children) {
+        check_and_cast<Ieee802154StandardMac *>(radioInterface->getSubmodule("mac"))->retireThreadPeer(entry.second.address);
         domain->removeDynamicNeighbor(radioInterface->getId(), mesh(entry.second.endpoint), this);
+    }
     for (const auto& entry : lastCounter)
         domain->removeDynamicNeighbor(radioInterface->getId(), entry.first, this);
     domain->removeDynamicNeighbor(radioInterface->getId(), probeTarget, this);
@@ -153,6 +155,7 @@ bool ThreadDiscovery::registerChild(const Ipv6Address& source, const DiscoveryMe
     if (!bindPeer(source, until))
         return false;
     children[source] = {address, message.endpoint, until, simTime(), found != children.end() && found->second.reachable};
+    check_and_cast<Ieee802154StandardMac *>(radioInterface->getSubmodule("mac"))->setThreadSleepyChild(address, !(message.mode & 0x08));
     expireChildren();
     DiscoveryMessage reply{DiscoveryMessage::CHILD_ID_RESPONSE, 0, 0, 0, locator};
     reply.assigned = address;
@@ -182,11 +185,17 @@ bool ThreadDiscovery::handleAttachment(const Ipv6Address& source, const Discover
         if (!domain->contains(child) || !bindPeer(source, until) ||
             !domain->installDynamicNeighbor(radioInterface->getId(), mesh(message.endpoint), child, until, this))
             return false;
+        // The first update completes while the newly attached child is still
+        // listening. Later responses use the child's installed short address.
+        if (found->second.reachable && !(message.mode & 0x08) &&
+            !domain->installDynamicNeighbor(radioInterface->getId(), source, child, until, this))
+            return false;
         if (routing && !found->second.reachable)
             childRoute(message.endpoint, true);
         found->second.reachable = true;
         found->second.until = until;
         found->second.contact = simTime();
+        check_and_cast<Ieee802154StandardMac *>(radioInterface->getSubmodule("mac"))->setThreadSleepyChild(message.locator, !(message.mode & 0x08));
         expireChildren();
         auto reply = message;
         reply.command = DiscoveryMessage::CHILD_UPDATE_RESPONSE;
@@ -222,6 +231,12 @@ bool ThreadDiscovery::handleAttachment(const Ipv6Address& source, const Discover
     if (routing && !learnData(message, true))
         return false;
     updatePending = false;
+    if (poll && !receiverSleeping) {
+        auto adapter = check_and_cast<Ieee802154MacServiceAdapter *>(radioInterface->getSubmodule("adapter"));
+        auto admission = adapter->submitSet(this, {"macRxOnWhenIdle", false});
+        if (admission != Ieee802154MacServiceAdmission::ACCEPTED)
+            throw cRuntimeError("Thread receiver-off SET refused");
+    }
     if (par("reattach").boolValue()) {
         cancelEvent(update);
         scheduleAfter(SimTime(lifetime) / 2, update);
@@ -235,7 +250,8 @@ void ThreadDiscovery::submitAddress()
     auto adapter = check_and_cast<Ieee802154MacServiceAdapter *>(radioInterface->getSubmodule("adapter"));
     // The confirmation may arrive before submitSet returns.
     ++setAttempts;
-    auto result = adapter->submitSet(this, {"macShortAddress", uint64_t(phase == SET_ADDRESS ? locator : 0xffff)});
+    auto result = restoreRxPending ? adapter->submitSet(this, {"macRxOnWhenIdle", true}) :
+            adapter->submitSet(this, {"macShortAddress", uint64_t(phase == SET_ADDRESS ? locator : 0xffff)});
     if (result == Ieee802154MacServiceAdmission::BUSY && setAttempts < 20)
         scheduleAfter(SimTime(5, SIMTIME_MS), timer);
     else if (result != Ieee802154MacServiceAdmission::ACCEPTED)
@@ -245,12 +261,38 @@ void ThreadDiscovery::submitAddress()
 void ThreadDiscovery::handleAdapterSetConfirm(Ieee802154MacServiceRequestId id, const Ieee802154MacSetConfirm& confirm)
 {
     Enter_Method("handleAdapterSetConfirm");
+    if (confirm.attribute == "macRxOnWhenIdle") {
+        if (confirm.result != Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS))
+            throw cRuntimeError("Thread receiver-off SET failed");
+        if (!restoreRxPending) {
+            receiverSleeping = true;
+            return;
+        }
+        receiverSleeping = false;
+        restoreRxPending = false;
+        phase = DETACHED;
+        candidate.reset();
+        locator = 0;
+        if (par("reattach").boolValue() && par("maintain").boolValue()) {
+            attempts = 0;
+            updatePending = false;
+            EV_INFO << "Restarting parent discovery after Child Update failure" << endl;
+            scheduleAfter(SIMTIME_ZERO, timer);
+        }
+        return;
+    }
     if (phase != SET_ADDRESS && phase != CLEAR_ADDRESS)
         return;
     auto status = std::get_if<Ieee802154MacStatus>(&confirm.result);
     if (confirm.attribute != "macShortAddress" || !status || *status != Ieee802154MacStatus::SUCCESS)
         throw cRuntimeError("Thread address SET failed");
     if (phase == CLEAR_ADDRESS) {
+        if (receiverSleeping) {
+            restoreRxPending = true;
+            setAttempts = 0;
+            submitAddress();
+            return;
+        }
         phase = DETACHED;
         candidate.reset();
         locator = 0;
@@ -265,9 +307,11 @@ void ThreadDiscovery::handleAdapterSetConfirm(Ieee802154MacServiceRequestId id, 
     radioInterface->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(rloc(locator), false, 0, 0);
     phase = ATTACHED;
     attachedAt = simTime();
+    emit(registerSignal("threadAttached"), long(locator));
     EV_INFO << "Child attached locator=" << locator << " endpoint=" << endpoint << " address=" << rloc(locator)
             << " SET=" << id << " at=" << attachedAt << endl;
     scheduleAfter(SimTime(10, SIMTIME_MS), update);
+    if (poll) scheduleAfter(SimTime(100, SIMTIME_MS), poll);
     if (par("probeTime").doubleValue() < 0)
         scheduleAfter(1, probe);
 }
@@ -283,6 +327,7 @@ void ThreadDiscovery::sendUpdate()
         domain->removeDynamicNeighbor(radioInterface->getId(), rloc(candidate->locator), this);
         domain->removeDynamicNeighbor(radioInterface->getId(), peer, this);
         phase = CLEAR_ADDRESS;
+        if (poll) cancelEvent(poll);
         setAttempts = 0;
         submitAddress();
         return;
@@ -305,10 +350,12 @@ void ThreadDiscovery::sendUpdate()
             (par("maintain").boolValue() ? SimTime(lifetime) / 2 : SimTime(lifetime)), update);
 }
 
-void ThreadDiscovery::sendProbe(const Ipv6Address& destination)
+void ThreadDiscovery::sendProbe(const Ipv6Address& destination, uint8_t sequence)
 {
     auto packet = new Packet(parentRole ? "ThreadEcho" : "ThreadProbe");
-    packet->insertAtBack(makeShared<BytesChunk>(sequenceOne));
+    auto payload = sequenceOne;
+    payload.back() = sequence;
+    packet->insertAtBack(makeShared<BytesChunk>(payload));
     packet->addTag<L3AddressReq>()->setSrcAddress(endpoint);
     packet->addTag<InterfaceReq>()->setInterfaceId(radioInterface->getInterfaceId());
     packet->addTag<NextHopAddressReq>()->setNextHopAddress(destination);
@@ -335,8 +382,11 @@ void ThreadDiscovery::receiveProbe(Packet *packet)
     }
     if (addresses->getDestAddress() != endpoint || packet->getTag<L4PortInd>()->getSrcPort() != PROBE_PORT ||
         packet->getTag<InterfaceInd>()->getInterfaceId() != radioInterface->getInterfaceId() ||
-        packet->getDataLength() != B(4) || packet->peekDataAsBytes()->getBytes() != sequenceOne)
+        packet->getDataLength() != B(4))
         return;
+    auto body = packet->peekDataAsBytes()->getBytes();
+    if (body[0] || body[1] || body[2] || !body[3] ||
+            (body[3] != 1 && (parentRole || !par("sleepy").boolValue()))) return;
     if (parentRole) {
         expireChildren();
         bool registered = false;
@@ -345,13 +395,13 @@ void ThreadDiscovery::receiveProbe(Packet *packet)
         if (!registered)
             return;
         ++probes;
-        sendProbe(source);
+        sendProbe(source, body[3]);
     }
     else if (phase == ATTACHED && source == probeTarget)
         ++echoes;
     else
         return;
-    EV_INFO << (parentRole ? "Probe" : "Echo") << " sequence=1 from " << source << " to " << endpoint << endl;
+    EV_INFO << (parentRole ? "Probe" : "Echo") << " sequence=" << int(body[3]) << " from " << source << " to " << endpoint << endl;
 }
 
 void ThreadDiscovery::recordAttachment()
@@ -375,4 +425,54 @@ void ThreadDiscovery::recordAttachment()
     }
 }
 
+void ThreadDiscovery::sendPoll()
+{
+    if (phase != ATTACHED || !candidate) return;
+    auto mac = check_and_cast<Ieee802154StandardMac *>(radioInterface->getSubmodule("mac"));
+    auto adapter = check_and_cast<Ieee802154MacServiceAdapter *>(radioInterface->getSubmodule("adapter"));
+    auto id = adapter->allocateRequestId();
+    auto admission = mac->submitPoll(id, {domain->getPanId(), Ieee802154Address::fromShort(candidate->locator)});
+    if (admission == Ieee802154MacServiceAdmission::BUSY) {
+        scheduleAfter(SimTime(5, SIMTIME_MS), poll);
+        return;
+    }
+    if (admission != Ieee802154MacServiceAdmission::ACCEPTED)
+        throw cRuntimeError("Thread poll refused (%d)", int(admission));
+    ++pollCount;
+    emit(registerSignal("threadPoll"), long(id));
+    scheduleAfter(par("pollPeriod"), poll);
+}
+
+void ThreadDiscovery::handlePollConfirm(uint64_t id, const Ieee802154MacPollConfirm& confirm)
+{
+    Enter_Method("handlePollConfirm");
+    auto status = std::get_if<Ieee802154MacStatus>(&confirm.result);
+    auto value = status ? long(*status) : -1;
+    if (status && *status == Ieee802154MacStatus::NO_DATA) ++emptyPollCount;
+    emit(registerSignal("threadPollResult"), value);
+    EV_INFO << "Thread poll " << id << " result=" << value << endl;
+}
+
+void ThreadDiscovery::receiveSignal(cComponent *, simsignal_t signal, long value, cObject *)
+{
+    if (!downlink || downlinkScheduled) return;
+    bool attachment = signal == registerSignal("threadAttached");
+    if (!attachment && (value & 0x10000)) return;
+    auto directEndpoint = par("directProbeEndpointId").intValue();
+    if (directEndpoint) {
+        bool found = false;
+        for (const auto& [source, child] : children) found |= child.reachable && child.endpoint == uint64_t(directEndpoint);
+        if (!found) return;
+    }
+    for (const auto& [source, child] : children) {
+        if ((attachment || child.reachable) && child.address == (value & 0xffff)) {
+            downlinkTarget = mesh(child.endpoint);
+            downlinkScheduled = true;
+            auto delay = attachment ? SimTime(par("directProbeDelay")) : SimTime(100, SIMTIME_MS);
+            EV_INFO << (attachment ? "Child attachment" : "Empty child poll") << " locator=" << child.address << "; scheduling downlink in " << delay << endl;
+            scheduleAfter(delay, downlink);
+            break;
+        }
+    }
+}
 } // namespace inet::thread

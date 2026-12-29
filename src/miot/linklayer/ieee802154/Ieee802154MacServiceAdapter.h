@@ -28,6 +28,7 @@ class INET_API Ieee802154MacServiceAdapter : public SimpleModule, public IIeee80
     const Protocol *upperProtocol = nullptr;
     Ieee802154MacServiceRequestId lastRequestId = 0;
     std::map<Ieee802154MacServiceRequestId, int> setClients;
+    std::map<Ieee802154MacServiceRequestId, uint64_t> dataCorrelations;
     virtual void initialize() override;
     virtual void handleMessage(cMessage *message) override;
     void prepareIndication(Packet *packet);

@@ -9,6 +9,7 @@ simple LowpanManagedMac extends MacProtocolBase like IMacProtocol
 {
     parameters:
         bool threadMode = default(false); // Select the installed short address for Thread.
+        bool threadIndirectSupport = default(false); // Concurrent submissions for a Thread parent with sleepy children.
         string linkDomainModule;
         double maxLowerDeliveryLifetime @unit(s) = default(1s);
         @class(LowpanManagedMac);

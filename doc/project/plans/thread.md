@@ -264,8 +264,8 @@ that a different child never accepts a packet for the original ML-EID.
 Switch the child to a [Sleepy End Device](https://openthread.io/guides/thread-primer/node-roles-and-types)
 with the receiver off while idle. Enable management and register a poll
 client. Allow the attached child's parent to serve indirect requests
-through its MLE child table. The current MAC restricts this service to
-coordinators. Connect MAC Data Requests and the Frame Pending indication
+through its MLE child table. The [TH5 example](../../../examples/thread/README.md#deliver-to-a-sleepy-child)
+extends the coordinator path to registered sleepy children. Connect MAC Data Requests and the Frame Pending indication
 to the [MAC's pending transactions](../../../src/miot/linklayer/ieee802154/Ieee802154PendingTransactions.h).
 Bound entries per child. Keep only the original for completion tracking
 at the bridge. Complete each submission once on delivery, terminal
@@ -292,6 +292,13 @@ Observe two further polls to catch duplicates or late delivery.
 For the always-listening control, send directly at the same offset
 from attachment, since that child does not poll. Measure radio-on time
 directly before drawing conclusions about energy.
+
+[Review 49](../../../tests/reports/black-box/49/README.md) records the
+delivery, expiry, loss, concurrent traffic, capacity and removal checks.
+[Review 50](../../../tests/reports/black-box/50/README.md) adds exhaustion
+of a poll's MAC retries and reuse of a retired short address before the
+old transaction deadline. Delayed bridge callbacks and concurrent queues
+for multiple sleepy children remain open.
 
 ## Standards and release checks
 

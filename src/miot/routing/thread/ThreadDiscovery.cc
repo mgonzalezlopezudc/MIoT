@@ -44,6 +44,14 @@ void ThreadDiscovery::initialize(int stage)
         probe = new cMessage("probe");
         update = new cMessage("childUpdate");
     }
+    if (par("sleepy").boolValue()) {
+        if (parentRole || !attach || par("pollPeriod").doubleValue() <= 0) throw cRuntimeError("Sleepy polling requires an attached child and positive period");
+        poll = new cMessage("threadPoll");
+    }
+    if (par("sleepyProbe").boolValue() || par("directProbeDelay").doubleValue() >= 0) {
+        if (!parentRole || !attach || par("sleepyProbeFrames").intValue() < 1 || par("sleepyProbeFrames").intValue() > 255) throw cRuntimeError("Sleepy probe requires an attached parent");
+        downlink = new cMessage("sleepyDownlink");
+    }
     timer = new cMessage(parentRole ? "sendParentResponse" : "parentSearch");
 }
 
@@ -51,6 +59,10 @@ void ThreadDiscovery::handleStartOperation(LifecycleOperation *)
 {
     if (attach)
         startAttachment();
+    if (downlink) {
+        if (par("sleepyProbe").boolValue()) radioInterface->getSubmodule("mac")->subscribe("threadChildPoll", this);
+        if (par("directProbeDelay").doubleValue() >= 0) getParentModule()->getParentModule()->subscribe("threadAttached", this);
+    }
     if (routing)
         startRouting();
     socket.setOutputGate(gate("socketOut"));
@@ -70,6 +82,12 @@ void ThreadDiscovery::handleStartOperation(LifecycleOperation *)
 void ThreadDiscovery::handleStopOperation(LifecycleOperation *)
 {
     cancelEvent(timer);
+    if (poll) cancelEvent(poll);
+    if (downlink) {
+        cancelEvent(downlink);
+        if (par("sleepyProbe").boolValue()) radioInterface->getSubmodule("mac")->unsubscribe("threadChildPoll", this);
+        if (par("directProbeDelay").doubleValue() >= 0) getParentModule()->getParentModule()->unsubscribe("threadAttached", this);
+    }
     if (routing)
         stopRouting();
     socket.destroy();
@@ -95,6 +113,8 @@ void ThreadDiscovery::transmit(const Ipv6Address& destination, DiscoveryMessage 
     if (nextCounter > UINT32_MAX)
         throw cRuntimeError("MLE frame counter exhausted");
     message.counter = nextCounter++;
+    if (!parentRole && par("sleepy").boolValue())
+        message.mode = 0x04;
     const auto& local = radioInterface->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress();
     if (local.isUnspecified())
         throw cRuntimeError("MLE discovery requires a link-local address");
@@ -166,7 +186,13 @@ void ThreadDiscovery::onTimer()
 
 void ThreadDiscovery::handleMessageWhenUp(cMessage *msg)
 {
-    if (msg == requestLinks || msg == advertise || msg == acceptLink)
+    if (msg == downlink) {
+        for (int i = 0; i < par("sleepyProbeFrames").intValue(); ++i) sendProbe(downlinkTarget, i + 1);
+        if (par("directProbeEndpointId").intValue()) sendProbe(Ipv6Address(0xfd123456789a0001ULL, par("directProbeEndpointId").intValue()));
+    }
+    else if (msg == poll)
+        sendPoll();
+    else if (msg == requestLinks || msg == advertise || msg == acceptLink)
         routingTimer(msg);
     else if (msg == timer)
         onTimer();
@@ -312,6 +338,8 @@ void ThreadDiscovery::finish()
         recordAttachment();
     if (routing)
         recordRouting();
+    recordScalar("sleepyPolls", pollCount);
+    recordScalar("sleepyEmptyPolls", emptyPollCount);
     recordScalar("parentRequestsSent", requestsSent);
     recordScalar("parentResponsesSent", responsesSent);
     recordScalar("discoveryRejected", rejected);

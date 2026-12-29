@@ -4,18 +4,25 @@
 #include "inet/applications/base/ApplicationBase.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
 #include "miot/linklayer/ieee802154/Ieee802154MacServiceAdapter.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154ManagementServiceClient.h"
 #include "miot/linklayer/lowpan/LowpanNativeLinkDomain.h"
 #include "miot/routing/thread/ParentDiscovery.h"
 
 namespace inet::thread {
 
-class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, public IIeee802154SetClient
+class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, public IIeee802154SetClient, public IIeee802154ManagementServiceClient, public cListener
 {
     static constexpr int MLE_PORT = 19788;
     UdpSocket socket;
     NetworkInterface *radioInterface = nullptr;
     lowpan::LowpanNativeLinkDomain *domain = nullptr;
-    cMessage *timer = nullptr;
+    cMessage *timer = nullptr, *poll = nullptr, *downlink = nullptr;
+    Ipv6Address downlinkTarget;
+    bool downlinkScheduled = false;
+    void receiveSignal(cComponent *source, simsignal_t signal, long value, cObject *details) override;
+    bool receiverSleeping = false, restoreRxPending = false;
+    int pollCount = 0, emptyPollCount = 0;
+    void sendPoll();
     bool parentRole = false;
     uint32_t context = 0;
     uint64_t nextCounter = 0;
@@ -88,12 +95,33 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     void stopAttachment();
     void selectParent();
     void submitAddress();
+    void handlePurgeConfirm(uint64_t id, const Ieee802154MacPurgeConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handlePurgeConfirm"); }
+    void handleStartConfirm(uint64_t id, const Ieee802154MacStartConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handleStartConfirm"); }
+    void handleStartSuperframeConfirm(uint64_t id, const Ieee802154MacStartSuperframeConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handleStartSuperframeConfirm"); }
+    void handleSyncConfirm(uint64_t id, const Ieee802154MacSyncConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handleSyncConfirm"); }
+    void handleScanConfirm(uint64_t id, const Ieee802154MacScanConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handleScanConfirm"); }
+    void handleBeaconNotifyIndication(const Ieee802154PanDescriptor& descriptor) override { throw cRuntimeError("Unexpected Thread management callback handleBeaconNotifyIndication"); }
+    void handleBeaconConfirm(uint64_t id, const Ieee802154MacBeaconConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handleBeaconConfirm"); }
+    void handleBeaconRequestIndication(const Ieee802154MacBeaconRequestIndication& indication) override { throw cRuntimeError("Unexpected Thread management callback handleBeaconRequestIndication"); }
+    void handleAssociateResponseStatus(uint64_t id, const Ieee802154MacAssociateResponseStatus& status) override { throw cRuntimeError("Unexpected Thread management callback handleAssociateResponseStatus"); }
+    void handleAssociateConfirm(uint64_t id, const Ieee802154MacAssociateConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handleAssociateConfirm"); }
+    void handleAssociateIndication(const Ieee802154MacAssociateIndication& indication) override { throw cRuntimeError("Unexpected Thread management callback handleAssociateIndication"); }
+    void handleDisassociateConfirm(uint64_t id, const Ieee802154MacDisassociateConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handleDisassociateConfirm"); }
+    void handleDisassociateIndication(const Ieee802154MacDisassociateIndication& indication) override { throw cRuntimeError("Unexpected Thread management callback handleDisassociateIndication"); }
+    void handleOrphanIndication(const Ieee802154MacOrphanIndication& indication) override { throw cRuntimeError("Unexpected Thread management callback handleOrphanIndication"); }
+    void handleOrphanResponseStatus(uint64_t id, const Ieee802154MacOrphanResponseStatus& status) override { throw cRuntimeError("Unexpected Thread management callback handleOrphanResponseStatus"); }
+    void handleSyncLossIndication(const Ieee802154MacSyncLossIndication& indication) override { throw cRuntimeError("Unexpected Thread management callback handleSyncLossIndication"); }
+    void handleRxEnableConfirm(uint64_t id, const Ieee802154MacRxEnableConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handleRxEnableConfirm"); }
+    void handleRxEnableIndication(const Ieee802154MacRxEnableIndication& indication) override { throw cRuntimeError("Unexpected Thread management callback handleRxEnableIndication"); }
+    void handleGtsConfirm(uint64_t id, const Ieee802154MacGtsConfirm& confirm) override { throw cRuntimeError("Unexpected Thread management callback handleGtsConfirm"); }
+    void handleGtsIndication(const Ieee802154MacGtsIndication& indication) override { throw cRuntimeError("Unexpected Thread management callback handleGtsIndication"); }
+    void handlePollConfirm(uint64_t id, const Ieee802154MacPollConfirm& confirm) override;
     void handleAdapterSetConfirm(Ieee802154MacServiceRequestId id, const Ieee802154MacSetConfirm& confirm) override;
     bool handleAttachment(const Ipv6Address& source, const DiscoveryMessage& message);
     bool registerChild(const Ipv6Address& source, const DiscoveryMessage& message);
     void expireChildren();
     void sendUpdate();
-    void sendProbe(const Ipv6Address& destination);
+    void sendProbe(const Ipv6Address& destination, uint8_t sequence = 1);
     void receiveProbe(Packet *packet);
     bool bindPeer(const Ipv6Address& address, simtime_t until);
     void recordAttachment();
@@ -105,6 +133,7 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
 
   protected:
     void initialize(int stage) override;
+    using cListener::finish;
     void finish() override;
     void handleStartOperation(LifecycleOperation *) override;
     void handleStopOperation(LifecycleOperation *) override;
@@ -123,7 +152,7 @@ class ThreadDiscovery : public ApplicationBase, public UdpSocket::ICallback, pub
     std::optional<uint32_t> childAge(const Ipv6Address& target) const;
     ~ThreadDiscovery() override
     {
-        for (auto event : {timer, expiry, probe, update, requestLinks, advertise, acceptLink})
+        for (auto event : {timer, expiry, probe, update, requestLinks, advertise, acceptLink, poll, downlink})
             cancelAndDelete(event);
     }
 };

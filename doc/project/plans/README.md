@@ -12,7 +12,7 @@ outside the checked examples.
 | --- | --- | --- |
 | [Energy consumption](energy.md) | E1 and E2 measure radio loads for TSCH, LoRaWAN and BLE. [E3](../../../examples/energy/README.md#whole-device-illustration-e3) adds optional CPU and sensor loads to the 6TiSCH comparison. [E4](../../../examples/energy/README.md#depletion-and-recharge-illustration-e4) measures shutdown and recharge on a Wi-Fi node. | Validate load profiles against measured devices before estimating lifetime. |
 | [SCHC over LoRaWAN](schc.md) | S1 and S2 compress IPv6/UDP, check frame budgets and deliver to an INET socket. [S3](../../../examples/schc/README.md#return-a-udp-sample-through-class-a) returns an echo through a Class A receive window. [S4](../../../examples/schc/README.md#recover-a-fragmented-uplink) repairs missing uplink tiles. | S5 recovers a fragmented downlink. |
-| [Thread](thread.md) | TH1 and TH2 select a parent and maintain a child registration. [TH3](../../../examples/thread/README.md#find-a-child-across-three-routers) discovers the parent across three routers and forwards probes to the child. [TH4](../../../examples/thread/README.md#recover-after-a-parent-change) measures CoAP recovery after a parent change. | TH5 delivers to a sleepy child. |
+| [Thread](thread.md) | TH1 and TH2 select a parent and maintain a child registration. [TH3](../../../examples/thread/README.md#find-a-child-across-three-routers) discovers the parent across three routers and forwards probes to the child. [TH4](../../../examples/thread/README.md#recover-after-a-parent-change) measures CoAP recovery after a parent change. [TH5](../../../examples/thread/README.md#deliver-to-a-sleepy-child) queues frames until a sleepy child polls. | Check delayed callbacks after child removal and concurrent queues for multiple sleepy children. |
 
 The [environmental reading showcase](../../../showcases/lorawan/environment/README.md)
 combines the LoRaWAN power profile and SCHC. Each representation
@@ -23,14 +23,18 @@ than twice as long on air.
 The [Thread readiness review](thread-review.md) records the gaps found
 before implementation. The one-hop attachment examples use explicit
 next hops. The recovery example uses scheduled link changes and handles
-no-route errors for the probe sender. General application routing and
-sleepy-child queues remain open.
+no-route errors for the probe sender. The sleepy-child examples exercise a single
+sleepy child per parent. General application routing remains open.
 
 After building both modes, run the [ten initial cases](../../../tests/check-iot-profiles.py),
 [23 extensions](../../../tests/check-iot-extensions.py) and the checks for
 [device energy](../../../tests/check-device-energy.py),
-[SCHC downlinks](../../../tests/check-schc-downlinks.py) and
-[Thread routing](../../../tests/check-thread-routing.py) from the repository root.
+[depletion and recharge](../../../tests/check-energy-lifecycle.py),
+[SCHC uplinks](../../../tests/check-schc-uplink.py) and
+[downlinks](../../../tests/check-schc-downlinks.py), and Thread
+[routing](../../../tests/check-thread-routing.py),
+[recovery](../../../tests/check-thread-recovery.py) and
+[sleepy children](../../../tests/check-thread-sleepy.py) from the repository root.
 The [SCHC datagrams](../../../tests/unit/SchcDatagrams.test) and
 [Thread MLE messages](../../../tests/unit/ThreadMleMessages.test)
 also have fixed byte examples that exercise the codecs in isolation.
@@ -39,14 +43,7 @@ These are local regression checks. They use no external protocol peer.
 ```bash
 source setenv
 for mode in debug release; do
-    python3 tests/check-iot-profiles.py --mode "$mode" || exit 1
-    python3 tests/check-iot-extensions.py --mode "$mode" || exit 1
-    python3 tests/check-device-energy.py --mode "$mode" || exit 1
-    python3 tests/check-schc-downlinks.py --mode "$mode" || exit 1
-    python3 tests/check-thread-routing.py --mode "$mode" || exit 1
-    python3 tests/check-energy-lifecycle.py --mode "$mode" || exit 1
-    python3 tests/check-schc-uplink.py --mode "$mode" || exit 1
-    python3 tests/check-thread-recovery.py --mode "$mode" || exit 1
+    make check-iot MODE="$mode" || exit 1
     MODE="$mode" tests/run-test tests/unit/SchcDatagrams.test tests/unit/ThreadMleMessages.test || exit 1
 done
 ```

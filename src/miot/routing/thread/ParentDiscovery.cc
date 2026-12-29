@@ -87,7 +87,7 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
             data();
         break;
     case PARENT_REQUEST:
-        field(MODE, 1, 0x0c);
+        field(MODE, 1, mode);
         field(CHALLENGE, 8, challenge);
         field(SCAN_MASK, 1, 0x80);
         field(VERSION, 2, 5);
@@ -106,7 +106,7 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
         field(RESPONSE, 8, response);
         field(LINK_COUNTER, 4, 0);
         field(MLE_COUNTER, 4, counter);
-        field(MODE, 1, 0x0c);
+        field(MODE, 1, mode);
         field(TIMEOUT, 4, timeout);
         field(VERSION, 2, 5);
         registration();
@@ -122,7 +122,7 @@ Bytes DiscoveryMessage::encode(uint32_t context) const
         break;
     case CHILD_UPDATE_REQUEST:
     case CHILD_UPDATE_RESPONSE:
-        field(MODE, 1, 0x0c);
+        field(MODE, 1, mode);
         sourceAndLeader();
         field(TIMEOUT, 4, timeout);
         if (command == CHILD_UPDATE_RESPONSE && !networkData.empty())
@@ -193,7 +193,7 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
                 return false;
         return true;
     };
-    if ((fields[MODE] && fields[MODE] != 0x0c) || (fields[VERSION] && fields[VERSION] != 5) ||
+    if ((fields[MODE] && fields[MODE] != 0x0c && fields[MODE] != 0x04) || (fields[VERSION] && fields[VERSION] != 5) ||
         (fields[MLE_COUNTER] && fields[MLE_COUNTER] != counter) || fields[TIMEOUT] == 0 ||
         fields[REGISTRATION] == 0 || (fields[TIMESTAMP] && fields[TIMESTAMP] != 0x10000) ||
         (fields[LEADER_DATA] && (*fields[LEADER_DATA] & ~0xffff00ULL) != 0x0000000140000001ULL))
@@ -208,6 +208,7 @@ std::optional<DiscoveryMessage> DiscoveryMessage::decode(const Bytes& wire, uint
     msg.paths = paths;
     msg.endpoint = fields[REGISTRATION].value_or(0);
     msg.timeout = fields[TIMEOUT].value_or(0);
+    msg.mode = fields[MODE].value_or(0x0c);
     bool router = msg.locator > 0 && msg.locator < 0xfc00 && !(msg.locator & 0x3ff);
     switch (msg.command) {
     case LINK_REQUEST:

@@ -4,6 +4,7 @@
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/queueing/contract/IPacketFilterFunction.h"
 #include "miot/linklayer/ieee802154/Ieee802154Tsch.h"
+#include "miot/linklayer/ieee802154/Ieee802154StandardMac.h"
 #include "miot/linklayer/ieee802154/TschJoinTag_m.h"
 #include "miot/linklayer/lowpan/LowpanPacketDropDetails_m.h"
 #include "inet/linklayer/common/InterfaceTag_m.h"
@@ -39,6 +40,13 @@ class LowpanManagedMac : public LowpanNativeMacBase, public ITschQueue
     cMessage *submit = nullptr;
     cMessage *expiry = nullptr;
     uint8_t handle = 0;
+    struct ThreadSubmission { Packet *original; uint8_t handle; simtime_t retryAt; bool waiting; uint64_t lease; };
+    bool threadIndirectSupport = false;
+    std::map<uint64_t, ThreadSubmission> threadSubmissions;
+    uint64_t nextCorrelation = 0;
+    void submitThreadFrame(uint64_t correlation);
+    void finishThreadFrame(uint64_t correlation, bool success, bool expired);
+    void failThreadFrames();
     Packet *pullMatching(const Ieee802154Address& peer);
     virtual std::vector<Ieee802154Address> pendingDestinations() const override;
     virtual void reportAttempt(bool success) override;
@@ -54,7 +62,7 @@ class LowpanManagedMac : public LowpanNativeMacBase, public ITschQueue
     virtual void handleCrashOperation(LifecycleOperation *operation) override;
 
   public:
-    virtual ~LowpanManagedMac() { cancelAndDelete(submit); cancelAndDelete(expiry); }
+    virtual ~LowpanManagedMac() { cancelAndDelete(submit); cancelAndDelete(expiry); for (auto& [id, entry] : threadSubmissions) delete entry.original; }
 };
 
 Define_Module(LowpanManagedMac);
@@ -72,6 +80,8 @@ void LowpanManagedMac::initialize(int stage)
     LowpanNativeMacBase::initialize(stage);
     if (stage == INITSTAGE_LOCAL) {
         submit = new cMessage("submitLowpanData");
+        threadIndirectSupport = par("threadIndirectSupport").boolValue();
+        if (threadIndirectSupport && !threadMode) throw cRuntimeError("Thread indirect support requires threadMode");
         tsch = getParentModule()->hasPar("enableTsch") && getParentModule()->par("enableTsch").boolValue();
         if (tsch) {
             expiry = new cMessage("tschQueueExpiry");
@@ -156,6 +166,18 @@ void LowpanManagedMac::startNextFrame()
             scheduleAt(std::max(simTime(),*first),expiry);
         return;
     }
+    if (threadIndirectSupport) {
+        if (!isTransmissionOperational() || completing) return;
+        simtime_t next = SIMTIME_MAX;
+        for (const auto& [id, entry] : threadSubmissions)
+            if (!entry.waiting) next = std::min(next, entry.retryAt);
+        if (threadSubmissions.size() < 256 && canDequeuePacket()) next = simTime();
+        if (next != SIMTIME_MAX && (!submit->isScheduled() || submit->getArrivalTime() > next)) {
+            cancelEvent(submit);
+            scheduleAt(std::max(simTime(), next), submit);
+        }
+        return;
+    }
     if (isTransmissionOperational() && !completing && !currentTxFrame && !submit->isScheduled() && canDequeuePacket())
         scheduleAt(simTime(), submit);
 }
@@ -177,6 +199,37 @@ void LowpanManagedMac::handleSelfMessage(cMessage *message)
         return;
     }
     ASSERT(message == submit);
+    if (threadIndirectSupport) {
+        for (auto& [id, entry] : threadSubmissions) {
+            if (!entry.waiting && entry.retryAt <= simTime()) {
+                if (entry.lease && entry.lease != check_and_cast<Ieee802154StandardMac *>(networkInterface->getSubmodule("mac"))->threadChildLease(destinationOf(entry.original)))
+                    finishThreadFrame(id, false, false);
+                else if (entry.original->getTag<LowpanTransmissionReq>()->getDeliveryDeadline() <= simTime())
+                    finishThreadFrame(id, false, true);
+                else
+                    submitThreadFrame(id);
+                startNextFrame();
+                return;
+            }
+        }
+        if (threadSubmissions.size() >= 256 || !canDequeuePacket()) return;
+        completing = true;
+        currentTxFrame = dequeuePacket();
+        completing = false;
+        if (!identityMatches() || !isPreparedValid(currentTxFrame, false)) { dropEnvelope(false); return; }
+        if (simTime() >= currentTxFrame->getTag<LowpanTransmissionReq>()->getDeliveryDeadline()) { dropEnvelope(true); return; }
+        bool used[256] = {};
+        for (const auto& [id, entry] : threadSubmissions) used[entry.handle] = true;
+        do { ++handle; } while (used[handle]);
+        if (nextCorrelation == UINT64_MAX) throw cRuntimeError("Thread submission IDs exhausted");
+        auto id = ++nextCorrelation;
+        auto lease = check_and_cast<Ieee802154StandardMac *>(networkInterface->getSubmodule("mac"))->threadChildLease(destinationOf(currentTxFrame));
+        threadSubmissions.emplace(id, ThreadSubmission{currentTxFrame, handle, simTime(), false, lease});
+        currentTxFrame = nullptr;
+        submitThreadFrame(id);
+        startNextFrame();
+        return;
+    }
     if (!currentTxFrame) {
         completing = true; // Pulling may synchronously announce another packet.
         currentTxFrame = dequeuePacket();
@@ -210,20 +263,83 @@ void LowpanManagedMac::handleSelfMessage(cMessage *message)
     sendDown(msdu);
 }
 
+void LowpanManagedMac::submitThreadFrame(uint64_t correlation)
+{
+    auto& entry = threadSubmissions.at(correlation);
+    auto envelope = entry.original->getTag<LowpanTransmissionReq>();
+    auto msdu = entry.original->dup();
+    msdu->clearTags();
+    msdu->addTag<Ieee802154DeliveryDeadlineReq>()->deadline = envelope->getDeliveryDeadline();
+    auto tag = msdu->addTag<Ieee802154MacDataReq>();
+    tag->correlation = correlation;
+    auto& request = tag->request;
+    request.legacyTx = true;
+    request.security = {5,1,{},checked_int_cast<uint8_t>(networkInterface->getSubmodule("mac")->par("threadDataKeyIndex").intValue())};
+    request.msduHandle = entry.handle;
+    request.sourceAddressMode = envelope->getSrcAddress().getMode() == LowpanAddress::SHORT ? Ieee802154Address::AddressType::SHORT : Ieee802154Address::AddressType::EXTENDED;
+    request.destinationPanId = envelope->getDestPanId();
+    request.destinationAddress = destinationOf(entry.original);
+    request.ackTx = !request.destinationAddress.isBroadcast();
+    request.indirectTx = entry.lease != 0;
+    request.threadChildLease = entry.lease;
+    entry.waiting = true;
+    sendDown(msdu);
+}
+
+void LowpanManagedMac::finishThreadFrame(uint64_t correlation, bool success, bool expired)
+{
+    auto found = threadSubmissions.find(correlation);
+    if (found == threadSubmissions.end()) return;
+    auto packet = found->second.original;
+    threadSubmissions.erase(found);
+    bool previous = completing;
+    completing = true;
+    if (!success) {
+        LowpanPacketDropDetails details;
+        details.setReason(OTHER_PACKET_DROP);
+        details.setLowpanReason(expired ? LOWPAN_LOWER_LIFETIME_EXPIRED : LOWPAN_ENVELOPE_INVALIDATED);
+        emit(packetDroppedSignal, packet, &details);
+    }
+    if (completionProducer) completionProducer.handlePushPacketProcessed(packet, success);
+    delete packet;
+    completing = previous;
+}
+
+void LowpanManagedMac::failThreadFrames()
+{
+    while (!threadSubmissions.empty()) finishThreadFrame(threadSubmissions.begin()->first, false, false);
+}
+
 void LowpanManagedMac::handleLowerPacket(Packet *packet)
 {
     if (auto result = packet->findTag<Ieee802154MacDataResultInd>()) {
+        auto copy = *result;
         delete packet;
-        if (!currentTxFrame || result->msduHandle != handle)
+        if (threadIndirectSupport) {
+            auto found = threadSubmissions.find(copy.correlation);
+            if (found == threadSubmissions.end() || found->second.handle != copy.msduHandle) return;
+            if (copy.admission == Ieee802154MacServiceAdmission::BUSY) {
+                found->second.waiting = false;
+                found->second.retryAt = std::min(found->second.original->getTag<LowpanTransmissionReq>()->getDeliveryDeadline(), simTime() + SimTime(320, SIMTIME_US));
+            }
+            else {
+                bool success = copy.confirm && copy.confirm->result == Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS);
+                bool expired = copy.confirm && copy.confirm->result == Ieee802154MacServiceResult(Ieee802154MacStatus::TRANSACTION_EXPIRED);
+                finishThreadFrame(copy.correlation, success, expired);
+            }
+            startNextFrame();
+            return;
+        }
+        if (!currentTxFrame || copy.msduHandle != handle)
             return; // A lifecycle stop may have already retired this request.
-        if (result->admission == Ieee802154MacServiceAdmission::BUSY) {
+        if (copy.admission == Ieee802154MacServiceAdmission::BUSY) {
             // The MAC may still be sending an ACK. Retry admission after one backoff period.
             auto deadline = currentTxFrame->getTag<LowpanTransmissionReq>()->getDeliveryDeadline();
             scheduleAt(std::min(deadline, simTime() + SimTime(320, SIMTIME_US)), submit);
         }
-        else if (result->confirm && result->confirm->result == Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS))
+        else if (copy.confirm && copy.confirm->result == Ieee802154MacServiceResult(Ieee802154MacStatus::SUCCESS))
             completeCurrentFrame(true);
-        else if (result->confirm && result->confirm->result == Ieee802154MacServiceResult(Ieee802154MacStatus::TRANSACTION_EXPIRED))
+        else if (copy.confirm && copy.confirm->result == Ieee802154MacServiceResult(Ieee802154MacStatus::TRANSACTION_EXPIRED))
             dropEnvelope(true);
         else {
             PacketDropDetails details;
@@ -278,6 +394,7 @@ void LowpanManagedMac::handleStopOperation(LifecycleOperation *operation)
 {
     if (expiry) cancelEvent(expiry);
     cancelEvent(submit);
+    failThreadFrames();
     failPendingFrames();
     MacProtocolBase::handleStopOperation(operation);
 }
@@ -286,6 +403,7 @@ void LowpanManagedMac::handleCrashOperation(LifecycleOperation *operation)
 {
     if (expiry) cancelEvent(expiry);
     cancelEvent(submit);
+    failThreadFrames();
     failPendingFrames();
     MacProtocolBase::handleCrashOperation(operation);
 }

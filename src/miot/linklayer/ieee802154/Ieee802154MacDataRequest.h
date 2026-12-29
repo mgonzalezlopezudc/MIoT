@@ -41,7 +41,7 @@ struct Ieee802154MacDataRequest
     uint16_t destinationPanId = 0; ///< IEEE Std 802.15.4-2024, Table 8-30, 0x0000..0xffff.
     uint8_t msduHandle = 0; ///< IEEE Std 802.15.4-2024, Table 8-30, 0x00..0xff.
     bool ackTx = false; ///< Direct acknowledged transmission selection.
-    bool indirectTx = false; ///< Coordinator queues for polling; ignored for a non-coordinator or omitted destination (Table 8-30).
+    bool indirectTx = false; ///< Request polling at a coordinator (Table 8-30) or a registered Thread parent.
     Ieee802154MacSecurityParameters security;
     bool gtsTx = false; ///< Use the matching GTS instead of contention access.
     bool legacyTx = true; ///< False selects the version-2 format when enabled.
@@ -49,6 +49,7 @@ struct Ieee802154MacDataRequest
     bool panIdSuppressed = false;
     std::vector<Ieee802154InformationElements::Header> headerIes;
     std::vector<Ieee802154InformationElements::Payload> payloadIes;
+    uint64_t threadChildLease = 0; ///< Local Thread child-lease generation; never transmitted.
 };
 
 struct Ieee802154EnhancedAckContent

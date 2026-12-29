@@ -13,6 +13,7 @@ class INET_API Ieee802154MacDataReq : public TagBase
 {
   public:
     Ieee802154MacDataRequest request;
+    uint64_t correlation = 0; // Local facade cookie, never transmitted.
     virtual Ieee802154MacDataReq *dup() const override { return new Ieee802154MacDataReq(*this); }
     virtual std::string str() const override { return "destination=" + request.destinationAddress.str(); }
 };
@@ -38,6 +39,7 @@ class INET_API Ieee802154MacDataResultInd : public TagBase
 {
   public:
     Ieee802154MacServiceRequestId requestId = 0;
+    uint64_t correlation = 0;
     uint8_t msduHandle = 0;
     Ieee802154MacServiceAdmission admission = Ieee802154MacServiceAdmission::ACCEPTED;
     std::optional<Ieee802154MacDataConfirm> confirm;

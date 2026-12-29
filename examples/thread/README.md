@@ -3,7 +3,9 @@
 Use `Discovery` to see how a child identifies a candidate, or jump to
 [`Attach`](#attach-and-exchange-a-probe) to follow the address change
 and a UDP round trip. In the [three-router example](#find-a-child-across-three-routers),
-a remote sender learns which parent can reach the child.
+a remote sender learns which parent can reach the child. In the
+[sleepy-child example](#deliver-to-a-sleepy-child), the parent waits for
+the child to wake and request its downlink.
 
 ## Discover a candidate
 
@@ -162,7 +164,7 @@ released short address.
 
 The attachment examples use preconfigured radios and explicit next hops for
 one-hop traffic. They omit dataset negotiation, router election,
-general application forwarding, roaming and sleepy children. The
+general application forwarding and roaming. The
 [readiness review](../../doc/project/plans/thread-review.md) records
 the design gaps identified before implementation. This experiment makes
 no claim of Thread conformance.
@@ -333,3 +335,68 @@ repository root. They use serialized run 1 with seed 0.
 source setenv
 python3 tests/check-thread-recovery.py --mode release
 ```
+
+## Deliver to a sleepy child
+
+A child that turns off its receiver between polls can miss a direct
+transmission. In `SleepyDelivery`, the child advertises its receiver
+mode while attaching. After the first direct update, it turns off the
+idle receiver and polls its parent every second. The parent registers
+the child's short address with the MAC, so it can buffer traffic for
+that child even though it is not the PAN coordinator.
+
+Run the [checker](../../tests/check-thread-sleepy.py) from the repository
+root with a release build. It prints a directory under `out/` containing
+the event log, scalars and vectors for each run. Run 0 uses structured
+packets and run 1 uses serialized bytes. Both use seed 0.
+
+```bash
+source setenv
+python3 tests/check-thread-sleepy.py --mode release
+```
+
+In [these configurations](omnetpp.ini), the first poll finds an empty
+queue. The parent submits a UDP probe 100 ms later. With beacon order 15,
+each unit of MAC persistence lasts 15.36 ms. The next poll reaches the
+parent about 900 ms after submission, so the two lifetimes below put it
+on opposite sides of the deadline. The bridge allows 3 s for delivery
+in both cases, leaving the MAC deadline in control.
+
+| Configuration | Time available | Observed outcome from submission |
+| --- | ---: | --- |
+| `SleepyDelivery` | 128 units, 1966.08 ms | The child received one probe after 905.824 ms. |
+| `SleepyExpiry` | 32 units, 491.52 ms | The MAC expired the frame at 491.52 ms. No probe arrived. |
+| `AlwaysListening` | Direct delivery | The child received one probe after 3.168 ms without polling. |
+
+The direct control sends at the same offset from attachment as the
+two queued cases. That offset and the two 100 µs outages below depend
+on the seed. The checker verifies the event order in each run.
+
+* In `SleepyMultiple`, two probes wait for separate polls while another
+  child receives its direct probe. With the per-child limit reduced from
+  eight to one in `SleepyCapacity`, only the first sleepy probe is admitted.
+* In `SleepyPollAckLoss`, the child misses the acknowledgment of its
+  request but receives the data. Its MAC repeats the request and finds
+  the queue empty. A poll can therefore report no data even when the
+  application has just received a packet.
+* In `SleepyDataAckLoss`, the parent misses the acknowledgment of its
+  downlink. The frame reaches the child's PHY again at the next poll,
+  while the application receives the probe only once.
+* In `SleepyRemoval`, maintenance is disabled and the poll period is
+  extended to 4 s. The parent retires the child after a 3 s timeout,
+  aborting the queued transaction before its 4.608 s MAC lifetime ends.
+* In `SleepyPollExhaustion`, a 150 ms outage spans the second poll.
+  Four radio arrivals alternate with four acknowledgment timeouts and
+  the child reports NO_ACK. The parent still holds the frame, so the
+  next scheduled poll retrieves it before expiry.
+* In `SleepyReuse`, a different sleepy child attaches with the retired
+  child's short address. Its first poll finds an empty queue. When it
+  sends its own probe, the parent queues a new echo for that endpoint.
+  The child retrieves the echo before the old transaction would have
+  expired, so expiry alone cannot explain the empty first poll.
+
+These runs stop at 7.5 s. They check simulated delivery and receiver
+state, without measuring energy or establishing Thread conformance.
+[Review 49](../../tests/reports/black-box/49/README.md) covers the first
+eight scenarios. [Review 50](../../tests/reports/black-box/50/README.md)
+adds poll exhaustion and locator reuse.

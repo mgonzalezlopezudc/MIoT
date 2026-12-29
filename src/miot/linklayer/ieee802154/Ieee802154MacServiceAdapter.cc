@@ -44,15 +44,20 @@ void Ieee802154MacServiceAdapter::handleMessage(cMessage *message)
     auto packet = check_and_cast<Packet *>(message);
     if (!packet->arrivedOn("upperLayerIn"))
         throw cRuntimeError("Unexpected MAC service adapter input");
-    auto request = packet->getTag<Ieee802154MacDataReq>()->request;
+    auto requestTag = packet->getTag<Ieee802154MacDataReq>();
+    auto request = requestTag->request;
+    auto correlation = requestTag->correlation;
     packet->removeTag<Ieee802154MacDataReq>();
     auto id = allocateRequestId();
+    dataCorrelations.emplace(id, correlation); // Confirmation may occur inline.
     auto admission = service ? service->submitData(id, packet, request) : Ieee802154MacServiceAdmission::UNAVAILABLE;
     if (admission != Ieee802154MacServiceAdmission::ACCEPTED) {
+        dataCorrelations.erase(id);
         delete packet;
         auto result = new Packet("MCPS-DATA.refused");
         auto tag = result->addTag<Ieee802154MacDataResultInd>();
         tag->requestId = id;
+        tag->correlation = correlation;
         tag->msduHandle = request.msduHandle;
         tag->admission = admission;
         send(result, "upperLayerOut");
@@ -65,6 +70,11 @@ void Ieee802154MacServiceAdapter::handleDataConfirm(Ieee802154MacServiceRequestI
     auto packet = new Packet("MCPS-DATA.confirm");
     auto tag = packet->addTag<Ieee802154MacDataResultInd>();
     tag->requestId = id;
+    auto found = dataCorrelations.find(id);
+    if (found != dataCorrelations.end()) {
+        tag->correlation = found->second;
+        dataCorrelations.erase(found);
+    }
     tag->msduHandle = confirm.msduHandle;
     tag->confirm = confirm;
     send(packet, "upperLayerOut");
