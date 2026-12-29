@@ -1,0 +1,28 @@
+QWidget { color: #193348; font-size: 14px; selection-background-color: #b6e8df; selection-color: #173a43; }
+QMainWindow { background: #edf2f6; }
+QFrame#panel { background: white; border: 1px solid #d6e0e7; border-radius: 9px; }
+QLabel#brand { font-size: 21px; font-weight: 700; padding: 0 12px 0 3px; }
+QLabel#heading, QLabel#emptyTitle { font-size: 16px; font-weight: 600; }
+QLabel#secondaryText { color: #536a7b; font-size: 13px; }
+QLabel#count, QLabel#responseCode { background: #e0f5f0; color: #086c62; padding: 4px 8px; border-radius: 5px; font-weight: 600; }
+QPushButton, QComboBox, QLineEdit, QPlainTextEdit { background: #ffffff; border: 1px solid #c6d3dd; border-radius: 5px; padding: 6px 9px; }
+QComboBox QLineEdit { padding: 0; border: none; }
+QComboBox#target, QPlainTextEdit, QTreeWidget { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; }
+QComboBox#target { padding: 9px; font-size: 15px; }
+QPushButton { font-weight: 600; color: #12675f; padding: 6px 13px; }
+QPushButton:hover, QComboBox:hover { background: #eef9f7; border-color: #509d95; }
+QPushButton#primary { color: white; background: #08786d; border-color: #08786d; min-width: 62px; }
+QPushButton#primary:hover { background: #056058; }
+QPushButton:pressed { background: #ccece6; }
+QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus { border-color: #08786d; }
+QPlainTextEdit:disabled, QComboBox:disabled, QPushButton:disabled { background: #f5f8fa; color: #738698; }
+QCheckBox:disabled { color: #738698; }
+QTreeWidget { border: none; background: white; outline: none; }
+QTreeWidget::item { padding: 5px 2px; }
+QTreeWidget::item:selected { background: #d7f2ec; color: #055950; }
+QTreeWidget::item:hover:!selected { background: #f0f6f8; }
+QHeaderView::section { border: none; background: #f0f5f8; color: #526879; padding: 5px; font-size: 12px; font-weight: 600; }
+QTabWidget::pane { border: none; }
+QTabBar::tab { background: white; padding: 7px 14px; color: #526879; border-bottom: 2px solid #e5ecef; }
+QTabBar::tab:selected { color: #08786d; border-bottom-color: #08786d; font-weight: 600; }
+QSplitter::handle { background: transparent; }
