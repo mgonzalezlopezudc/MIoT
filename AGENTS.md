@@ -32,3 +32,17 @@ Keep completed suite reviews and their follow-ups under
 from the report index and the introduction to `tests/STATUS.md`. Preserve
 earlier results with their input revisions and keep generated runs under
 `out/`.
+
+## Preparing review inputs
+
+Read managed skills from the registered workspace, since a clean source
+export can omit the links under `.agents/skills`. Give reviewers the resolved
+skill paths and the exact approved reference files. Locate each RFC by its
+full filename within the assigned evidence roots before dispatch. Temporary
+paths from a previous review may have expired.
+
+To locate a file at a particular revision, use
+`../worktree-tools/bin/tree-file . REVISION BASENAME` when available, or
+filter the output of `git ls-tree -r --name-only REVISION` by exact basename.
+Git rejects glob pathspec magic for this subcommand. Use `tail -n COUNT`
+when inspecting multiple build logs.
