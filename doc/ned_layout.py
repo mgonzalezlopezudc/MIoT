@@ -6,16 +6,18 @@ import shutil
 def position(path, **coordinates):
     """Change display coordinates only in the temporary NED projects."""
     text = path.read_text()
+    # Display strings may contain ${...} expressions inside a submodule body.
+    body_pattern = r'\{(?:[^{}]|\$\{[^{}]*\})*\}'
     for name, (x, y) in coordinates.items():
         display = f'@display("p={x},{y}");'
-        pattern = rf'(^ +{name}(?:\[.*?\])?: [^;{{\n]+)(;|\{{[^{{}}]*\}})'
+        pattern = rf'(^ +{name}(?:\[.*?\])?: [^;{{\n]+)(;|{body_pattern})'
 
         def place(match):
             body = match[2]
             if body == ";":
                 body = "{ " + display + " }"
             elif '@display("p=' in body:
-                body = re.sub(r'@display\("p=\d+,\d+', f'@display("p={x},{y}', body)
+                body = re.sub(r'@display\("p=[^;"]+', f'@display("p={x},{y}', body)
             else:
                 body = body[:-1] + display + " }"
             return match[1] + body
@@ -26,14 +28,15 @@ def position(path, **coordinates):
     path.write_text(text)
 
 
-def showcase(path, **coordinates):
+def showcase(path, *, vector_icon=None, **coordinates):
     """Use a compact schematic for NED types with a separate live Qtenv canvas."""
     text = path.read_text()
     # The IDE shows one icon per vector, plus every optional setup module.
     # A pitch or a river sized for the running model would be out of place.
     if coordinates:
         text = re.sub(r'^ +@(?:figure\[.*|display\("bgb=.*)\n', '', text, flags=re.MULTILINE)
-        text = re.sub(r'(@display\("p=\d+,\d+),[^;"]+', r'\1', text)
+    if vector_icon:
+        text = re.sub(r'i=\$\{index [^}]*\}', f'i={vector_icon}', text)
     # The IDE cannot resolve display parameters. Render their default icons.
     for name, icon in re.findall(r'string (\w+Icon) = default\("([^"]+)"\);', text):
         text = text.replace(f'i=${name}', f'i={icon}')
@@ -53,7 +56,7 @@ def arrange(inet, miot):
              queue=(330, 75), mac=(475, 75), radio=(475, 180))
 
     examples = miot / "examples"
-    position(examples / "dtls/DtlsNetwork.ned", client=(340, 200), server=(575, 200))
+    showcase(examples / "dtls/DtlsNetwork.ned", client=(340, 200), server=(575, 200))
     position(examples / "dtls/DtlsScenarioNetwork.ned", scenarioManager=(455, 80))
     showcase(examples / "coap/CoapNetwork.ned")
     showcase(examples / "dtls/DtlsRoutedNetwork.ned", client=(325, 200), router=(465, 200), server=(605, 200))
@@ -61,9 +64,10 @@ def arrange(inet, miot):
              switch=(490, 180), broker=(620, 180), scenarioManager=(490, 350))
     showcase(examples / "mqttsn/MqttSnNetwork.ned", sensor=(340, 95), gateway=(340, 270),
              switch=(480, 180), broker=(620, 95), observer=(620, 270), scenarioManager=(480, 350))
-    position(examples / "mqttsn/MqttSnWirelessNetwork.ned", sensor=(335, 65), gateway=(335, 245),
+    showcase(examples / "mqttsn/MqttSnWirelessNetwork.ned", sensor=(335, 65), gateway=(335, 245),
              radioMedium=(465, 155), broker=(600, 65), observer=(600, 245))
-    position(examples / "lowpan/LowpanRouteNetwork.ned", mediumLeft=(100, 65), mediumRight=(415, 65),
+    showcase(examples / "lowpan/LowpanRouteNetwork.ned", vector_icon="miot/radio",
+             mediumLeft=(100, 65), mediumRight=(415, 65),
              domainLeft=(100, 180), domainRight=(415, 180), node=(260, 180), configurator=(260, 65))
     showcase(examples / "lowpan/LowpanNetwork.ned", radioMedium=(90, 60), domain=(325, 60),
              node=(90, 170), management=(325, 170))
@@ -84,13 +88,13 @@ def arrange(inet, miot):
     tests = miot / "tests/networks"
     position(tests / "mqtt/MqttTestNetwork.ned", publisher=(345, 85), subscriber=(345, 205),
              observer=(345, 325), switch=(490, 205), broker=(620, 205))
-    position(tests / "mqttsn/MqttSnTestNetwork.ned", sensor=(350, 85), secondSensor=(350, 205),
+    showcase(tests / "mqttsn/MqttSnTestNetwork.ned", sensor=(350, 85), secondSensor=(350, 205),
              observer=(350, 325), switch=(490, 205), gateway=(630, 85), alternative=(630, 205), broker=(630, 325))
 
     link = miot / "src/miot/linklayer"
     position(link / "lowpan/Ieee802154LowpanInterface.ned", lowpan=(355, 65), boundary=(355, 205),
              queue=(460, 110), mac=(565, 205), radio=(565, 325))
-    position(link / "ieee802154/Ieee802154StandardInterface.ned", lowpan=(340, 65), boundary=(340, 210),
+    showcase(link / "ieee802154/Ieee802154StandardInterface.ned", lowpan=(340, 65), boundary=(340, 210),
              queue=(440, 140), bridge=(540, 210), adapter=(675, 210), mac=(675, 340),
              access=(110, 340), slottedAccess=(255, 340), superframeController=(470, 340),
              phy=(520, 460), radio=(675, 460))
