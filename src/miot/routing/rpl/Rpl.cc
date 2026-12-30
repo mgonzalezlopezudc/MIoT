@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/routing/rpl/Rpl.h"
+#include <algorithm>
 #include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
 #include "miot/linklayer/lowpan/LowpanIpv6NeighbourDiscovery.h"
 #include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
@@ -288,12 +289,16 @@ void Rpl::maintain()
     }
     selectParent("neighbor expiry");
     maintainMulticast();
-    // An unpinned node may join another DODAG after all advertisements
-    // for the old one have expired. Keep a configured DODAG pinned even
-    // during an outage. A new DODAG must not inherit routes or registrations
-    // learned under the old root.
+    // A one-way link can keep delivering DIOs long after outbound probes
+    // fail. Give it a full parent lifetime to recover and keep probing
+    // indefinitely if there is no other DODAG to try.
+    bool failedLinks = !alternatives.empty() && std::all_of(neighbors.begin(), neighbors.end(), [this](const auto& entry) {
+        const auto& n = entry.second;
+        return n.unreachable() && simTime() - n.failedSince >= simtime_t(par("parentLifetime"));
+    });
     if (!root && configuredDodag.isUnspecified() && !dodag.isUnspecified() &&
-            preferred.isUnspecified() && neighbors.empty()) {
+            preferred.isUnspecified() && (neighbors.empty() || failedLinks)) {
+        neighbors.clear();
         for (const auto& [id, transaction] : pending)
             if (transaction.message.external)
                 completeLeaf(transaction.message, 0x80, false);
@@ -419,7 +424,7 @@ void Rpl::setRoute(const Ipv6Address& target, const Ipv6Address& via)
 // ACKs invalidate the estimate until an acknowledged probe is received.
 int Rpl::Neighbor::cost(bool mrhof) const
 {
-    if (failures >= 4)
+    if (unreachable())
         return INFINITE_RANK;
     int acks = std::count(attempts.begin(), attempts.end(), true);
     if (mrhof && !acks)
@@ -441,9 +446,11 @@ void Rpl::receiveSignal(cComponent *, simsignal_t, bool success, cObject *detail
     for (auto& [address, n] : neighbors) {
         auto link = boundary->resolveNeighbor(address);
         if (link && *link == destination) {
-            if (success && n.failures >= 4)
+            if (success && n.unreachable())
                 n.attempts.clear();
             n.failures = success ? 0 : n.failures + 1;
+            if (n.failures == Neighbor::FAILURE_LIMIT)
+                n.failedSince = simTime();
             n.attempts.push_back(success);
             if (n.attempts.size() > 16)
                 n.attempts.pop_front();

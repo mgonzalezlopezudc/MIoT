@@ -87,9 +87,8 @@ hears. If all of that DODAG's neighbors expire and no parent remains,
 the node discards its old routes and solicits a new DODAG. `RootFailover`
 illustrates this policy: node 1 starts near root 0, the link to root 0 fails
 at 7 s, and node 2 advertises root 3's DODAG. After neighbor expiry,
-node 1 can join root 3 and its UDP readings can reach that root. Recovery
-is driven by neighbor expiry; a configured `dodagId` remains pinned through an
-outage.
+node 1 can join root 3 and its UDP readings can reach that root. A configured
+`dodagId` remains pinned through an outage.
 
 DODAG selection is implementation and objective-function dependent under
 [RFC 6550 §8.4](https://www.rfc-editor.org/rfc/rfc6550.html#section-8.4).
@@ -107,6 +106,26 @@ that it chooses root 4. `RootFailover` models loss of a link to a root;
 `RootCrash` instead crashes node 0 at 7 s and leaves the radio links intact,
 exercising recovery from a root lifecycle event. Neither scenario establishes recovery in topologies with
 stale descendant routes.
+
+### When advertisements survive a broken return path
+
+A sensor can still hear a root's DODAG Information Objects (DIOs) when
+the root can no longer acknowledge the sensor. Those advertisements
+keep the neighbor entry fresh. If every retained neighbor has missed
+four consecutive acknowledgments and remains unreachable for a full
+parent lifetime, an unpinned node without a parent can switch to a
+cached alternative at its next maintenance check. An acknowledgment
+during that interval clears the failure streak. With no alternative,
+the node continues probing while it hears advertisements.
+
+Run `python3 tests/check-rpl-asymmetric.py --mode release` from the
+repository root. The check raises root 4's receive threshold to −30 dBm
+and addresses readings to root 3. After the original root crashes,
+node 1 still receives DIOs from root 4. Both objective functions select
+root 3 through node 2 at about 16.07 s and deliver 15 packets before
+20 s. MRHOF waits for a link acknowledgment before installing the relay.
+OF0 may install a parent from a DIO alone, so the two policies give
+different assurances about initial reachability.
 
 `ConcurrentInstances` uses the same topology with two instances on each
 node. Instance 0 leads to node 0 and instance 1 to node 3. Data uses the

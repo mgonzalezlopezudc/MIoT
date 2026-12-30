@@ -1,0 +1,3 @@
+silent: setup accepted at 0.04388 s, request received at 0.07341 s, RTX expired for identifier 2 at 1.04388 s
+wrong-id: setup accepted at 0.04388 s, request received at 0.07341 s, RTX expired for identifier 2 at 1.04388 s
+matching: setup accepted at 0.04388 s, request received at 0.07341 s, reply matched at 0.07372 s

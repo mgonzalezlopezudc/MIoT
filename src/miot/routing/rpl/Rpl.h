@@ -23,9 +23,11 @@ class INET_API Rpl : public OperationalBase, public cListener
   protected:
     struct Neighbor {
         uint16_t rank = INFINITE_RANK;
-        simtime_t seen, lastProbe;
+        simtime_t seen, lastProbe, failedSince;
         std::deque<bool> attempts;
+        static constexpr unsigned FAILURE_LIMIT = 4;
         unsigned failures = 0;
+        bool unreachable() const { return failures >= FAILURE_LIMIT; }
         int cost(bool mrhof) const;
     };
     struct Path {
