@@ -358,6 +358,17 @@ expires its request after 60 s and ignores the late final response. The
 advertiser can still allocate local channels because the profile omits
 a peer teardown exchange.
 
+To isolate the reconfiguration timer, run
+`python3 tests/check-ble-reconfiguration.py --mode release` from the
+repository root. A scripted advertiser accepts setup for five channels.
+When the scanner requests a new maximum PDU size with identifier 2,
+silence and a response for identifier 3 both leave the request pending.
+The scanner logs expiry at 1.04388 s, one second after setup reception.
+A matching reply at 0.07372 s increments the reconfiguration counter
+and no timeout appears through 5 s. These times describe this local
+scenario. The trace cannot establish when the host started its timer
+or whether later traffic used the new size.
+
 `MeshRadio` carries the same modeled Mesh advertisements over the INET scalar
 radio medium. The source and receiver use channel 37 and the receiver logs
 `Mesh deliver`; the third node can relay, subject to half-duplex operation and

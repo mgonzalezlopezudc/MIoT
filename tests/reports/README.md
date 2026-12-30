@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [59 · Radio recovery and reconfiguration](black-box/59/README.md) | [Three independent reviews](black-box/59/reviews.csv) covering two scripts and the register | Both objective functions recovered 15 deliveries via the relay. The BLE scanner distinguished a matching response from silence and a mismatched response. |
 | [58 · Observe and protocol boundaries](black-box/58/README.md) | [Six independent reviews](black-box/58/reviews.csv) and [583 direct examples](black-box/58/requirements.csv) | [14 native fixtures and two scripts](black-box/58/checks.csv) passed in release and debug. |
 | [57 · Protocol evidence and recovery](black-box/57/README.md) | [68 remaining findings](black-box/57/resolution.csv) from qualification 55 and [29 coverage gaps](black-box/57/gaps.csv) | [805 native fixtures](black-box/57/native.csv) passed both builds. [324 additional checks](black-box/57/checks.csv) include external inputs and fault controls. |
 | [56 · Evidence follow-up](black-box/56/README.md) | Nine findings from qualification 55 | [Five native fixtures](black-box/56/native.csv) passed both builds. [44 Thread replays and 14 fault checks](black-box/56/checks.csv) passed. |
