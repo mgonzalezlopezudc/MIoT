@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-3.0-or-later
+"""List or remove old MIoT simulation runs. Use while the runners are idle."""
+
+import argparse
+import re
+import shutil
+import time
+from collections import defaultdict
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1] / "out"
+SUITES = (
+    "ble|device-energy|iot-extensions|iot-profiles|schc-downlinks|"
+    "thread-recovery|thread-routing|thread-sleepy|Adaptive|AlwaysReachable|"
+    "Disjoint|Expired|FreshOnly|History|LostSession|NonStoring|Pair|Storing|TimelyWake"
+)
+RUNS = {
+    OUT: rf"(?:(?:{SUITES})-(?:debug|release)|schc-uplink)",
+    OUT / "lorawan": r"(?:field-)?(?:debug|release)",
+}
+OUTPUTS = {"log", "run.log", "launch.txt", "device.csv", "paired.csv",
+           "pooled.csv", "runs.csv", "results.csv", "scave.csv"}
+
+
+def disposable(run, cutoff):
+    for path in run.rglob("*"):
+        if path.is_symlink() or path.stat().st_mtime >= cutoff:
+            return False
+        if path.is_dir():
+            if path.name.startswith("."):
+                return False
+        elif not path.is_file() or (path.name not in OUTPUTS and path.suffix not in {".sca", ".vec", ".vci"}):
+            return False
+    return True
+
+
+def candidates():
+    cutoff = time.time() - 86400
+    for parent, pattern in RUNS.items():
+        if not parent.is_dir() or parent.resolve() != parent:
+            continue
+        groups = defaultdict(list)
+        for run in parent.iterdir():
+            match = re.fullmatch(rf"({pattern})-[a-z0-9_]{{8}}", run.name)
+            if match and not run.is_symlink() and run.is_dir():
+                scenarios = frozenset(p.name for p in run.iterdir() if p.is_dir())
+                groups[match[1], scenarios].append(run)
+        for runs in groups.values():
+            # A new attempt can fail, so retain its predecessor too.
+            for run in sorted(runs, key=lambda p: p.stat().st_mtime_ns)[:-2]:
+                if run.stat().st_mtime < cutoff and disposable(run, cutoff):
+                    yield run
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--delete", action="store_true", help="remove the listed directories")
+    args = parser.parse_args()
+    for run in candidates():
+        print(run, flush=True)
+        if args.delete:
+            shutil.rmtree(run)

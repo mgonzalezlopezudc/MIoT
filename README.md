@@ -263,6 +263,23 @@ INET untouched.
 The [original evidence](doc/project/evidence) records results in the source
 branches. Those results and historical paths predate this port.
 
+### Retaining simulation results
+
+When the runners are idle, use `bin/prune-runs` to preview old run
+directories. Check the list and place a `.keep` file inside any run
+needed for a report or investigation. Run `bin/prune-runs --delete`
+to remove eligible directories, including their logs and results.
+The command scans again each time, so preview it again if you have
+started more simulations.
+
+The command recognizes temporary run names under `out/` and
+`out/lorawan/`. It keeps the two most recently modified directories
+for each suite, mode and set of scenario directories, so ordinary BLE
+checks and paired discovery experiments are retained separately.
+It also skips runs modified within the past 24 hours and those containing
+symbolic links or unrecognized files. Build trees and named review
+directories are outside its scope.
+
 ### Reusing compiled objects across checkouts
 
 If OMNeT++ uses ccache with Clang or GCC, give each build the same
