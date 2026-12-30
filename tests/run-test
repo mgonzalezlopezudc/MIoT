@@ -5,6 +5,11 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/setenv"
 export MODE=${MODE:-debug}
 if (( !$# )); then echo "Usage: tests/run-test FILE.test ..." >&2; exit 2; fi
+# Temporary probe paths change on every run. Let make resolve CURDIR in
+# the generated project so ccache can reuse debug info after cleanup.
+if [[ -z ${CFLAGS_EXTRA+x} ]]; then
+    CFLAGS_EXTRA='-fdebug-prefix-map=$(CURDIR)=.'
+fi
 support="$root/out/test-support/$MODE"
 suffix=
 if [[ $MODE == debug ]]; then suffix=_dbg; fi

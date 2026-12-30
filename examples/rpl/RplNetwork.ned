@@ -24,11 +24,15 @@ network RplNetwork
 // Five nodes expose two alternative DODAGs at different advertised ranks.
 network RplRankedNetwork
 {
+    parameters:
+        @display("bgb=960,550,#F8FBFC");
+        @figure[divider](type=line; points=285,25,285,525; lineColor=#BCD0DB; zIndex=-1);
+        @figure[mesh](type=rectangle; pos=315,45; size=615,460; cornerRadius=16; fillColor=#E5F3EE; lineColor=#C6E3D8; zIndex=-2);
     submodules:
-        radioMedium: Ieee802154NarrowbandScalarRadioMedium;
-        domain: LowpanNativeLinkDomain;
-        node[5]: StandardHost;
-        configurator: Ipv6NetworkConfigurator;
-        monitor: CollectionMonitor;
-        scenario: inet.common.scenario.ScenarioManager;
+        radioMedium: Ieee802154NarrowbandScalarRadioMedium { @display("p=142,68;is=s"); }
+        domain: LowpanNativeLinkDomain { @display("p=142,155;is=s"); }
+        node[5]: StandardHost { @display("p=622,267,cring,213,153;i=miot/router"); }
+        configurator: Ipv6NetworkConfigurator { @display("p=142,242;is=s"); }
+        monitor: CollectionMonitor { @display("p=142,329;is=s"); }
+        scenario: inet.common.scenario.ScenarioManager { @display("p=142,488;i=block/control;is=s"); }
 }

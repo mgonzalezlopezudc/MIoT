@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTER = "tests/quality/claims.csv"
+MQTT_EXHAUSTION = "tests/protocol/mqtt/MqttIdentifierExhaustion.test"
 
 
 def git(root, *args):
@@ -71,5 +72,7 @@ if __name__ == "__main__":
     selected = select(ROOT, args.base, args.full)
     if not selected:
         raise SystemExit("No native fixtures selected")
-    for path in sorted(selected):
+    # This fixture fills and retransmits all 65,535 identifiers. Queue it
+    # early so the other workers can finish shorter tests alongside it.
+    for path in sorted(selected, key=lambda path: (path != MQTT_EXHAUSTION, path)):
         sys.stdout.buffer.write(path.encode() + b"\0")

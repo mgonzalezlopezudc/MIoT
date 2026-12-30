@@ -263,6 +263,23 @@ INET untouched.
 The [original evidence](doc/project/evidence) records results in the source
 branches. Those results and historical paths predate this port.
 
+### Retaining simulation results
+
+When the runners are idle, use `bin/prune-runs` to preview old run
+directories. Check the list and place a `.keep` file inside any run
+needed for a report or investigation. Run `bin/prune-runs --delete`
+to remove eligible directories, including their logs and results.
+The command scans again each time, so preview it again if you have
+started more simulations.
+
+The command recognizes temporary run names under `out/` and
+`out/lorawan/`. It keeps the two most recently modified directories
+for each suite, mode and set of scenario directories, so ordinary BLE
+checks and paired discovery experiments are retained separately.
+It also skips runs modified within the past 24 hours and those containing
+symbolic links or unrecognized files. Build trees and named review
+directories are outside its scope.
+
 ### Reusing compiled objects across checkouts
 
 If OMNeT++ uses ccache with Clang or GCC, give each build the same
@@ -276,18 +293,18 @@ flags='-fdebug-prefix-map=$(CURDIR)=.'
 make -j4 MODE=release CFLAGS_EXTRA="$flags"
 ```
 
-For a C++ fixture, build MIoT and INET in debug mode first. Pass the
-same option to the fixture's own build each time you run it.
+The [fixture runner](tests/run-test) supplies this mapping by default for
+temporary C++ probes. After building MIoT and INET in debug mode, run
+`tests/run-test tests/protocol/mqtt/Mqtt311FirstPing.test` twice and
+compare `ccache -s` before and after the second run. A cache hit reuses
+the compiled object. The runner still links the probe, executes the
+simulation and checks its output.
 
-```bash
-CFLAGS_EXTRA="$flags" tests/run-test tests/unit/DtlsRecordState_1.test
-```
-
-The single quotes let Make expand `$(CURDIR)` inside each build directory.
-If you already pass extra flags, append this option to them. The first
-compilation still does the work. Compare `ccache -s` before and after a
-rerun to see the hits. Debuggers may need a source search path for these
-objects. Omit the option if you need absolute paths in debug information.
+Setting `CFLAGS_EXTRA` replaces the probe default. To combine your own
+flags with the mapping, include the option above and keep the single
+quotes so Make expands `$(CURDIR)` in the generated directory. If your
+debugger needs absolute source paths, set `CFLAGS_EXTRA=''` for the
+fixture invocation.
 
 ## License
 

@@ -47,6 +47,13 @@ tests/build-protocol-lib
 python3 tests/runner/check_selection.py --full | JOBS=1 xargs -0 -n1 -P4 tests/run-test
 ```
 
+When selected, [the MQTT exhaustion fixture](protocol/mqtt/MqttIdentifierExhaustion.test)
+heads the queue so that other workers can run shorter tests while it
+fills and retransmits all 65,535 identifiers. The selector lists the
+remaining paths in lexical order. Passing paths directly to `tests/run-test`
+preserves the order you supply. See [compiler cache settings](../README.md#reusing-compiled-objects-across-checkouts)
+for repeated probe builds.
+
 ## Continuous integration
 
 [GitHub Actions](../.github/workflows/verification.yml) checks reviews
