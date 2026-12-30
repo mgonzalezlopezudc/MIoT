@@ -11,13 +11,21 @@ var classinet_1_1lowpan_1_1LowpanIpv6 =
     [ "hasPolicyHooks", "classinet_1_1lowpan_1_1LowpanIpv6.html#ac3388ec42227ea9121f6f58c4f4a330e", null ],
     [ "isNativeNdControl", "classinet_1_1lowpan_1_1LowpanIpv6.html#a56f6473ccf01c032a88d4b077dde781f", null ],
     [ "isNativeSourceUsable", "classinet_1_1lowpan_1_1LowpanIpv6.html#a7c0144482db4c7c944dcb8dc043c2977", null ],
+    [ "isThreadMplInterface", "classinet_1_1lowpan_1_1LowpanIpv6.html#add41d1d0076c316c4aabbf628c18dcc0", null ],
     [ "localDeliver", "classinet_1_1lowpan_1_1LowpanIpv6.html#a755ca29623f0988aa82c130918beecce", null ],
     [ "localDeliverFinish", "classinet_1_1lowpan_1_1LowpanIpv6.html#aff9ddbbeab49ccb903501a2545c73780", null ],
     [ "reassemble", "classinet_1_1lowpan_1_1LowpanIpv6.html#afa0cd34fd0c5b0936405c550e7718e8b", null ],
+    [ "rememberRplMpl", "classinet_1_1lowpan_1_1LowpanIpv6.html#a91519203d091c14fd1463acb341ea830", null ],
+    [ "rememberThreadMpl", "classinet_1_1lowpan_1_1LowpanIpv6.html#a162ca04af7c69e28ea1c160a1bed4ef7", null ],
     [ "resolveMACAddressAndSendPacket", "classinet_1_1lowpan_1_1LowpanIpv6.html#a54f77c11bdf26d549a70d086b45f7237", null ],
+    [ "routeMulticastPacket", "classinet_1_1lowpan_1_1LowpanIpv6.html#a7b4309ccebf57a2107d20471ce86e701", null ],
     [ "routePacket", "classinet_1_1lowpan_1_1LowpanIpv6.html#a66a25de8351520cafdf2fcff57a038b0", null ],
     [ "sendDatagramToOutput", "classinet_1_1lowpan_1_1LowpanIpv6.html#aee1818c085d2b69bed15e2c92dbb05c0", null ],
     [ "assemblies", "classinet_1_1lowpan_1_1LowpanIpv6.html#a8d87361c046f25aac460b9aba67bc3bb", null ],
     [ "expiry", "classinet_1_1lowpan_1_1LowpanIpv6.html#a3959b7ec920b040c61d5e1a4ded11c53", null ],
-    [ "fragmentNextHop", "classinet_1_1lowpan_1_1LowpanIpv6.html#a4e1487cf24530abb78572b1d3c1e3e44", null ]
+    [ "fragmentNextHop", "classinet_1_1lowpan_1_1LowpanIpv6.html#a4e1487cf24530abb78572b1d3c1e3e44", null ],
+    [ "rplMplSeen", "classinet_1_1lowpan_1_1LowpanIpv6.html#a4f3bf4247fbe13eb2e65c44dd35406bb", null ],
+    [ "rplMplSequence", "classinet_1_1lowpan_1_1LowpanIpv6.html#a63c2ca7e9ea9d8be1fb65548c891921c", null ],
+    [ "threadMplSeen", "classinet_1_1lowpan_1_1LowpanIpv6.html#a3c99178c49ba9cd4a724c1f134eed7f4", null ],
+    [ "threadMplSequence", "classinet_1_1lowpan_1_1LowpanIpv6.html#a673bb6c81a13cd29df0bb928a32f6704", null ]
 ];

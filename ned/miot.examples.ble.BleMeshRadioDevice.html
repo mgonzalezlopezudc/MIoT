@@ -1,0 +1,615 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>BleMeshRadioDevice</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">BleMeshRadioDevice</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_examples_ble">miot.examples.ble</a></p>
+<h2 class="comptitle" style="float: left;">BleMeshRadioDevice</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.examples.ble.BleMeshRadioDevice-type.png" width="439" height="296" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility {
+    @display(&quot;p=95,65&quot;);
+}" alt="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility {
+    @display(&quot;p=95,65&quot;);
+}" coords="69,85,125,150">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyStorage.html" title="energyStorage : like IEnergyStorage
+
+IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
+
+Source:
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot; {
+    @display(&quot;p=95,165&quot;);
+}" alt="energyStorage : like IEnergyStorage
+
+IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
+
+Source:
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot; {
+    @display(&quot;p=95,165&quot;);
+}" coords="47,185,147,250">
+<area shape="rect" href="miot.applications.ble.BleMeshFlood.html" title="mesh : BleMeshFlood
+
+Modeled Mesh network and advertising bearer over ideal explicit links.
+
+Source:
+mesh: BleMeshFlood {
+    radioBearer = true;
+    address = parentIndex() + 1;
+    @display(&quot;p=295,65;i=block/app&quot;);
+}" alt="mesh : BleMeshFlood
+
+Modeled Mesh network and advertising bearer over ideal explicit links.
+
+Source:
+mesh: BleMeshFlood {
+    radioBearer = true;
+    address = parentIndex() + 1;
+    @display(&quot;p=295,65;i=block/app&quot;);
+}" coords="277,85,321,150">
+<area shape="rect" href="miot.physicallayer.wireless.ble.BleRadio.html" title="radio : BleRadio
+
+Half-duplex LE 1M packet model.
+
+Source:
+radio: BleRadio {
+    @display(&quot;p=295,165;i=miot/radio&quot;);
+}" alt="radio : BleRadio
+
+Half-duplex LE 1M packet model.
+
+Source:
+radio: BleRadio {
+    @display(&quot;p=295,165;i=miot/radio&quot;);
+}" coords="277,185,321,250">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.examples.ble.BleMeshRadioDevice-usage.png" width="668" height="190" usemap="#miot.examples.ble.BleMeshRadioDevice-usage"/>
+<map id="miot.examples.ble.BleMeshRadioDevice-usage" name="miot.examples.ble.BleMeshRadioDevice-usage">
+<area shape="rect" id="node1" href="miot.examples.ble.BleMeshRadioDevice.html" target="_parent" title="Compound Module BleMeshRadioDevice" alt="" coords="238,81,397,109"/>
+<area shape="rect" id="node2" href="miot.physicallayer.wireless.ble.BleRadio.html" target="_parent" title="Compound Module BleRadio" alt="" coords="6,157,85,185"/>
+<area shape="rect" id="node3" href="miot.applications.ble.BleMeshFlood.html" target="_parent" title="Simple Module BleMeshFlood" alt="" coords="109,157,222,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="247,157,388,185"/>
+<area shape="rect" id="node5" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="412,157,518,185"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyStorage.html" target="_parent" title="Module Interface IEnergyStorage [from inet] ↗" alt="" coords="542,157,663,185"/>
+<area shape="rect" id="node7" href="miot.examples.ble.BleMeshRadioNetwork.html" target="_parent" title="Network BleMeshRadioNetwork" alt="" coords="233,6,402,33"/>
+</map>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleMeshRadioNetwork" href="miot.examples.ble.BleMeshRadioNetwork.html">BleMeshRadioNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>networkNode</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=miot/beacon;bgb=435,250,#F8FBFC</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>radioIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"p: {position}\nv: {velocity}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.subjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p>The module path that determines the subject module, the motion of which this mobility model describes. The default value is the parent module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.coordinateSystemModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The module path of the geographic coordinate system module; optional, empty disables geographic conversion (and the {geo_position} directive)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update of the subject module's position by modifying its display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinX</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum x position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinY</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum y position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinZ</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum z position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxX</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum x position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxY</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum y position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxZ</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum z position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialX</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinX, this.constraintAreaMaxX)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialY</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinY, this.constraintAreaMaxY)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialZ</td>
+      <td>double</td>
+      <td>nanToZero(uniform(this.constraintAreaMinZ, this.constraintAreaMaxZ))</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLatitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLongitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialAltitude</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialHeading</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialElevation</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialBank</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables one-time initialization from the subject module's display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update from the subject module's display string for dragging and rotating it</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.provisionTarget</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>target of modeled admission exchange</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.requiresProvisioning</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.provisionTime</td>
+      <td>double</td>
+      <td>5ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.friendFor</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>preconfigured low-power unicast address</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.friendAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>preconfigured Friend address</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.pollTime</td>
+      <td>double</td>
+      <td>30ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.pollWindow</td>
+      <td>double</td>
+      <td>5ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.pollCount</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>bounded number of modeled polls</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.pollInterval</td>
+      <td>double</td>
+      <td>20ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.omitFirstFriendResponse</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>deterministic modeled loss</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.source</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.destination</td>
+      <td>int</td>
+      <td>3</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.sequence</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>24-bit source sequence</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.subscriptions</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>space-separated group addresses</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.segmentAcknowledgments</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.omitFirstSegment</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>deterministic loss before bearer submission</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.segmentRetries</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.segmentTimeout</td>
+      <td>double</td>
+      <td>80ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.incompleteTimeout</td>
+      <td>double</td>
+      <td>500ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.segmentedPayload</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>bounded modeled lower-transport segments</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.transportPdu</td>
+      <td>string</td>
+      <td>"010203"</td>
+      <td>
+<p>1..16 octets, hex</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.transmitCount</td>
+      <td>int</td>
+      <td>3</td>
+      <td>
+<p>includes the first transmission</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.retransmitInterval</td>
+      <td>double</td>
+      <td>20ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.ttl</td>
+      <td>int</td>
+      <td>4</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.relay</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.startTime</td>
+      <td>double</td>
+      <td>10ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">mesh</a>.relayDelay</td>
+      <td>double</td>
+      <td>1ms</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">BleMeshRadioDevice</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/beacon;bgb=435,250,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@directIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=95,65&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">energyStorage</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IEnergyStorage</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> != </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=95,165&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">mesh</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleMeshFlood</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">radioBearer</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">address</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b008b; ">parentIndex</span><span style="color: #1a1a1a; font-style: italic; ">() + </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,65;i=block/app&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,165;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mesh</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mesh</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span></pre>
+File: <a href="examples-ble-BleMeshRadioNetwork.ned.html">examples/ble/BleMeshRadioNetwork.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

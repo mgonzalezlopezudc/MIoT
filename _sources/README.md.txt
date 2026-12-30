@@ -14,6 +14,8 @@ and radio models. **MIoT** adds the IoT devices and protocols. You can
 also [play the recorded comparisons](showcases/applications/index.rst)
 in a browser before installing anything.
 
+For live CoAP servers, open the standalone [Qt CoAP Browser](https://github.com/mgonzalezlopezudc/MIoT/tree/main/tools/coap-browser/).
+
 ## Build on Linux
 
 Start with Bash and a built OMNeT++ 6.5.0 installation. Use the same
@@ -38,6 +40,34 @@ libraries and their network descriptions. These descriptions use the
 OMNeT++ Network Description language (NED). Source `setenv` in each new
 shell. For debug builds,
 build both projects with `MODE=debug` and use `miot --debug`.
+
+## Compatibility and distribution
+
+| Component | Configuration used here |
+| --- | --- |
+| Host | Linux x86-64, Bash, GNU Make, Git and Python 3.14.4 |
+| Simulator | OMNeT++ 6.5.0 with Cmdenv, Qtenv for interactive inspection |
+| Framework | Stock INET 4.8.0 with matching compiler and build mode |
+| Release | `libINET.so` and `libMIoT.so` |
+| Debug | `libINET_dbg.so` and `libMIoT_dbg.so` |
+| Optional peer experiments | TShark, aiocoap 0.4.18, Paho MQTT 2.1.0, Mosquitto and libcoap as described in the [peer guide](https://github.com/mgonzalezlopezudc/MIoT/blob/main/tests/interop/README.md) |
+
+Use the [release downloads](https://github.com/mgonzalezlopezudc/MIoT/releases)
+for the source archive, offline gallery and SHA-256 manifest. When all
+three files are in one directory, run `sha256sum -c SHA256SUMS`. Extract
+the gallery ZIP and open `index.html` in a browser. The videos and
+campaign tables are included.
+
+For an extracted source archive, run `git init -q` inside the extracted
+directory before following the Linux build instructions above. The
+quality checker uses Git to enumerate test inputs. A regular Git clone
+is already initialized. The [integration notes](INTEGRATION.md) explain
+how the simulator and framework fit together.
+
+Maintainers can run `bin/miot-dist HEAD` from a checkout to recreate
+the distribution in a fresh directory under `out/`. The command checks
+the committed test inventory and packages files from the specified
+revision. It excludes local edits and simulation output.
 
 ## Run the first example
 
@@ -109,13 +139,22 @@ terminal open to inspect the files in `$out`.
 ## Play the application showcases
 
 Open <a href="showcases/applications/replay/index.html">the interactive gallery</a>
-or launch `showcases/applications/replay/index.html` locally to play all 13
+or launch `showcases/applications/replay/index.html` locally to play the
 animated comparisons offline.
 Watch a stadium change colour, follow a drone across a farm or race a
 radio message against a moving conveyor. Select **Key moment** to pause
 both runs where the outcomes begin to differ. The
 [experiment guide](showcases/applications/index.rst) explains how to reproduce
-all 26 runs.
+both runs of each comparison.
+
+Follow a wind report over <a href="showcases/applications/replay/index.html#alpine">a broken mountain link</a>,
+<a href="showcases/applications/replay/index.html#ramen">split six ramen orders between two cooks</a>
+or <a href="showcases/applications/replay/index.html#observatory">open an observatory for a meteor shower</a>.
+Use **Timing** to see which message made the difference.
+
+See when a late message still helps. Replay <a href="showcases/applications/replay/index.html#fireworks">a harbour fireworks show</a>,
+<a href="showcases/applications/replay/index.html#manta">track a manta ray</a> or
+<a href="showcases/applications/replay/index.html#finish">retrieve a photo finish</a>.
 
 For **Bluetooth LE**, follow a <a href="showcases/applications/replay/index.html#cadence">bike computer</a>
 through a sprint, <a href="showcases/applications/replay/index.html#espresso">stop an espresso shot by weight</a>
@@ -125,7 +164,32 @@ In [LoRaWAN in the field](showcases/lorawan/doc/index.rst), investigate a
 possible leak, a refrigerator alarm and a morning waste collection route.
 Open `showcases/lorawan/replay/index.html` to compare all three pairs offline.
 
+## Compare five field studies
+
+Open <a href="_static/field/index.html">the offline gallery</a> locally to compare
+47 runs. Follow a wired controller discovering a Thread light, measure the
+airtime of a compressed farm reading, compare four city access technologies,
+or explore industrial deadlines across five seeds. The connected building
+study follows readings through a broker and commands to sleeping devices.
+Each study includes a Qtenv recording. The
+[reproduction guide](https://github.com/mgonzalezlopezudc/MIoT/tree/main/showcases/field/) explains the measurements and
+the [evidence table](https://github.com/mgonzalezlopezudc/MIoT/blob/main/doc/project/evidence/field-studies.md) lists the
+protocol assumptions and remaining gaps.
+
+## Reproduce the research campaigns
+
+The [five research campaigns](https://github.com/mgonzalezlopezudc/MIoT/blob/main/showcases/field/campaign/README.md) extend
+the gallery with 168 additional runs. Download the run tables from each
+panel or repeat a study from its input settings. The
+[LoRaWAN link budget](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/energy/link-budget/README.md) compares
+timing, received power and transmission energy with calculations across
+27 settings. The [population sweep](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/scalability/README.md)
+measures events, wall time and memory for 10 to 1,000 devices.
+
 ## Choose your next experiment
+
+The [protocol experiment guide](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/README.md) lists the configurations,
+observed outcomes and limits of the access, mesh, routing and CoAP examples.
 
 For a guided experiment, start with the [CoAP laboratory](users-guide/lab-coap.rst)
 or the [guide to repeating a run](users-guide/reproduce.rst).
@@ -150,6 +214,12 @@ instructions for additional runs.
 | How does scheduling affect delivery deadlines? | [6TiSCH](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/sixtisch/), [enrollment](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/sixtisch/join.md) and [interference](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/sixtisch/comparison.md) |
 | How much IPv6 data fits in a LoRaWAN uplink? | [SCHC compression](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/schc/) |
 | Can a child recognize a reply to an old search? | [Thread parent discovery](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/thread/) |
+| Does a repeated Toggle switch a light twice? | [Matter over Thread](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/matter/) |
+| How long does a report wait for channel access? | [NB-IoT, LTE-M and Wi-Fi HaLow access models](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/access/) |
+| Which router becomes Leader after a partition merge? | [Thread formation and active dataset exchange](https://github.com/mgonzalezlopezudc/MIoT/blob/main/examples/thread/#form-a-partition-and-replace-a-missing-leader) |
+| Can two routing instances share a relay? | [RPL roots, instances and multicast](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/rpl/) |
+| How do BLE credits and Mesh relays affect delivery? | [L2CAP, IPv6 and managed flooding](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/ble/) |
+| When does a write invalidate a cached reading? | [CoAP proxies, multicast and resource directories](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/coap/) |
 | How much radio energy buys a timely reading? | [Energy and 6TiSCH scheduling](https://github.com/mgonzalezlopezudc/MIoT/tree/main/examples/energy/) |
 
 See the [implementation plans](https://github.com/mgonzalezlopezudc/MIoT/blob/main/doc/project/plans/README.md) for proposed

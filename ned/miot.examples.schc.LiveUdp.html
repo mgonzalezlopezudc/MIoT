@@ -91,6 +91,30 @@ Unresolved types are missing from the diagram.</p>
       <td></td>
    </tr>
    <tr class="local">
+      <td>echo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>echoDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>sendCount</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>sendInterval</td>
+      <td>double</td>
+      <td>10s</td>
+      <td></td>
+   </tr>
+   <tr class="local">
       <td>localAddress</td>
       <td>string</td>
       <td></td>
@@ -100,6 +124,12 @@ Unresolved types are missing from the diagram.</p>
       <td>peerAddress</td>
       <td>string</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>secondPeerAddress</td>
+      <td>string</td>
+      <td>""</td>
       <td></td>
    </tr>
    <tr class="local">
@@ -139,6 +169,11 @@ Unresolved types are missing from the diagram.</p>
       <td>::inet::schc::LiveUdp</td>
       <td></td>
    </tr>
+   <tr>
+      <td>display</td>
+      <td>i=block/socket</td>
+      <td></td>
+   </tr>
 </table>
 <h3 class="subtitle">Gates</h3>
 <table class="gatestable">
@@ -168,12 +203,18 @@ Unresolved types are missing from the diagram.</p>
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(::</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">schc</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">LiveUdp</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sender</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">echo</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">echoDelay</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sendCount</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sendInterval</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">localAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">peerAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">secondPeerAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">localPort</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">peerPort</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">payload</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;000102030405060708090a0b&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">startTime</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=block/socket&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">;

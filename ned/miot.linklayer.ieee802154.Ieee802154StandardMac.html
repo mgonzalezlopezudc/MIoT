@@ -72,15 +72,15 @@
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance.png" width="1377" height="114" usemap="#miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance"/>
+<img src="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance.png" width="1376" height="114" usemap="#miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance"/>
 <map id="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance" name="miot.linklayer.ieee802154.Ieee802154StandardMac-inheritance">
-<area shape="rect" id="node1" href="miot.linklayer.ieee802154.Ieee802154StandardMac.html" target="_parent" title="Simple Module Ieee802154StandardMac" alt="" coords="500,81,682,109"/>
+<area shape="rect" id="node1" href="miot.linklayer.ieee802154.Ieee802154StandardMac.html" target="_parent" title="Simple Module Ieee802154StandardMac" alt="" coords="550,81,733,109"/>
 <area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
-<area shape="rect" id="node3" href="miot.linklayer.ieee802154.contract.IIeee802154AccessClient.html" target="_parent" title="Module Interface IIeee802154AccessClient" alt="" coords="144,6,328,33"/>
-<area shape="rect" id="node4" href="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html" target="_parent" title="Module Interface IIeee802154MacServiceProvider" alt="" coords="353,6,583,33"/>
-<area shape="rect" id="node5" href="miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient.html" target="_parent" title="Module Interface IIeee802154PhyServiceClient" alt="" coords="608,6,819,33"/>
-<area shape="rect" id="node6" href="miot.linklayer.ieee802154.contract.IIeee802154SuperframeClient.html" target="_parent" title="Module Interface IIeee802154SuperframeClient" alt="" coords="843,6,1058,33"/>
-<area shape="rect" id="node7" href="miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceProvider.html" target="_parent" title="Module Interface IIeee802154ManagementServiceProvider" alt="" coords="1082,6,1371,33"/>
+<area shape="rect" id="node3" href="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html" target="_parent" title="Module Interface IIeee802154MacServiceProvider" alt="" coords="144,6,374,33"/>
+<area shape="rect" id="node4" href="miot.physicallayer.wireless.ieee802154.contract.IIeee802154PhyServiceClient.html" target="_parent" title="Module Interface IIeee802154PhyServiceClient" alt="" coords="398,6,610,33"/>
+<area shape="rect" id="node5" href="miot.linklayer.ieee802154.contract.IIeee802154ManagementServiceProvider.html" target="_parent" title="Module Interface IIeee802154ManagementServiceProvider" alt="" coords="634,6,923,33"/>
+<area shape="rect" id="node6" href="miot.linklayer.ieee802154.contract.IIeee802154SuperframeClient.html" target="_parent" title="Module Interface IIeee802154SuperframeClient" alt="" coords="947,6,1162,33"/>
+<area shape="rect" id="node7" href="miot.linklayer.ieee802154.contract.IIeee802154AccessClient.html" target="_parent" title="Module Interface IIeee802154AccessClient" alt="" coords="1187,6,1371,33"/>
 </map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
@@ -364,6 +364,22 @@ Unresolved types are missing from the diagram.</p>
       <td></td>
    </tr>
    <tr class="local">
+      <td>threadPendingPerChild</td>
+      <td>int</td>
+      <td>8</td>
+      <td>
+<p>Per-child bound for Thread indirect DATA.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>initialTransactionPersistenceTime</td>
+      <td>int</td>
+      <td>500</td>
+      <td>
+<p>BO=15 units are 15.36 ms.</p>
+</td>
+   </tr>
+   <tr class="local">
       <td>pollResponseWait</td>
       <td>double</td>
       <td>2s</td>
@@ -482,6 +498,22 @@ Unresolved types are missing from the diagram.</p>
       <th class="description">Description</th>
    </tr>
    <tr class="local">
+      <td>threadChildPoll</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Low 16 bits child; bit 16 means pending.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>threadIndirectAdmission</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Service request ID admitted to indirect queue.</p>
+</td>
+   </tr>
+   <tr class="local">
       <td>packetSentToLower</td>
       <td>inet::Packet</td>
       <td></td>
@@ -578,6 +610,24 @@ Unresolved types are missing from the diagram.</p>
       <th class="description">Description</th>
    </tr>
    <tr class="local">
+      <td>threadChildPoll</td>
+      <td></td>
+      <td>threadChildPoll</td>
+      <td>vector</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>threadIndirectAdmission</td>
+      <td></td>
+      <td>threadIndirectAdmission</td>
+      <td>vector</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
       <td>gtsAllocations</td>
       <td></td>
       <td>gtsAllocated</td>
@@ -647,6 +697,12 @@ Unresolved types are missing from the diagram.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">object</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enhancedAckPayload</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">([]); </span><span style="color: #a9a9a9; font-style: italic; ">// ACK payload octets.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">pendingCapacity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">scanCapacity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">threadPendingPerChild</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Per-child bound for Thread indirect DATA.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">initialTransactionPersistenceTime</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">500</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// BO=15 units are 15.36 ms.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">threadChildPoll</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Low 16 bits child; bit 16 means pending.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">threadChildPoll</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">threadChildPoll</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">threadIndirectAdmission</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Service request ID admitted to indirect queue.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">threadIndirectAdmission</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">threadIndirectAdmission</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">pollResponseWait</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Model bound for the selected peer's response access delay.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">interfaceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;^&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">accessModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);

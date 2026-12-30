@@ -13,7 +13,11 @@ var structinet_1_1ble_1_1BleMessage =
       [ "CONNECTED", "structinet_1_1ble_1_1BleMessage.html#a0b829ce9507e7c57c722fd9f65f51020a658fccf60357f15a96aabbefaa7922af", null ],
       [ "EVENT_END", "structinet_1_1ble_1_1BleMessage.html#a0b829ce9507e7c57c722fd9f65f51020ae825c365120b0676f7c1b614e4e14f9e", null ],
       [ "RECEIVE", "structinet_1_1ble_1_1BleMessage.html#a0b829ce9507e7c57c722fd9f65f51020ac1fd8911a88c97899aa8b4298d25ac67", null ],
-      [ "CLOSED", "structinet_1_1ble_1_1BleMessage.html#a0b829ce9507e7c57c722fd9f65f51020a9d714cb5eaa44036c1b60a76f81b2e8f", null ]
+      [ "CLOSED", "structinet_1_1ble_1_1BleMessage.html#a0b829ce9507e7c57c722fd9f65f51020a9d714cb5eaa44036c1b60a76f81b2e8f", null ],
+      [ "NETWORK_SEND", "structinet_1_1ble_1_1BleMessage.html#a0b829ce9507e7c57c722fd9f65f51020a7edd505a3a7ff79fb9747cb508e7f0a1", null ],
+      [ "NETWORK_RECEIVE", "structinet_1_1ble_1_1BleMessage.html#a0b829ce9507e7c57c722fd9f65f51020af4b6239b12a39bc040f06710ae5fb484", null ],
+      [ "NETWORK_READY", "structinet_1_1ble_1_1BleMessage.html#a0b829ce9507e7c57c722fd9f65f51020a0115d7dcdbb2a6e300c312632d3f1dcd", null ],
+      [ "NETWORK_CLOSED", "structinet_1_1ble_1_1BleMessage.html#a0b829ce9507e7c57c722fd9f65f51020ac9364bf321cb5c8f7c287b4b4d59d883", null ]
     ] ],
     [ "BleMessage", "structinet_1_1ble_1_1BleMessage.html#ac35e2356e0da99fba0b307ccded3a8d2", null ],
     [ "dup", "structinet_1_1ble_1_1BleMessage.html#a7817974e496bb76d61e7030ba5b0597b", null ],

@@ -15,5 +15,6 @@ var Ieee802154StandardMac_8cc =
     [ "inet::anonymous_namespace{Ieee802154StandardMac.cc}::macAdmission", "namespaceinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03.html#a2743aa40a5d388447233c12bae74cf55", null ],
     [ "inet::anonymous_namespace{Ieee802154StandardMac.cc}::macResult", "namespaceinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03.html#a1ecc261d24d377b5d60268885e45471d", null ],
     [ "inet::anonymous_namespace{Ieee802154StandardMac.cc}::minimumEnhancedAckLength", "namespaceinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03.html#a4a1ec7a9cf8ba5d71317f7695eb7ed28", null ],
+    [ "inet::anonymous_namespace{Ieee802154StandardMac.cc}::sealThreadData", "namespaceinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03.html#a4563171a6299d6242893f1787b01d8a3", null ],
     [ "inet::anonymous_namespace{Ieee802154StandardMac.cc}::supportedBeaconIes", "namespaceinet_1_1anonymous__namespace_02Ieee802154StandardMac_8cc_03.html#a7bed3a112b6422c5bd49c0ff72c7fddc", null ]
 ];

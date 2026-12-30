@@ -68,7 +68,7 @@
 </span><div style="clear: both;"/>
 
 <p>Sensor and client share the packet radio, controller and host interface.</p>
-<img src="miot.showcases.applications.BleEndpoint-type.png" width="217" height="210" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.showcases.applications.BleEndpoint-type.png" width="419" height="376" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
 
 StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
@@ -76,58 +76,74 @@ StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
 IMobility [from inet] ↗: The module interface for mobility models.
 
 Source:
-mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility;" alt="mobility : like IMobility
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=95,85&quot;);
+}" alt="mobility : like IMobility
 
 StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
 
 IMobility [from inet] ↗: The module interface for mobility models.
 
 Source:
-mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility;" coords="4,137,60,198">
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=95,85&quot;);
+}" coords="69,105,125,170">
 <area shape="rect" href="miot.showcases.applications.IBleApplication.html" title="host : like IBleApplication
 
 Source:
-host: &lt;&gt; like IBleApplication;" alt="host : like IBleApplication
+host: &lt;&gt; like IBleApplication {
+    @display(&quot;p=265,55&quot;);
+}" alt="host : like IBleApplication
 
 Source:
-host: &lt;&gt; like IBleApplication;" coords="173,54,213,115">
+host: &lt;&gt; like IBleApplication {
+    @display(&quot;p=265,55&quot;);
+}" coords="247,75,291,140">
 <area shape="rect" href="miot.linklayer.ble.BleController.html" title="controller : BleController
 
 One radio and at most one connection.
 
 Source:
-controller: BleController;" alt="controller : BleController
+controller: BleController {
+    @display(&quot;p=265,155&quot;);
+}" alt="controller : BleController
 
 One radio and at most one connection.
 
 Source:
-controller: BleController;" coords="129,83,196,144">
+controller: BleController {
+    @display(&quot;p=265,155&quot;);
+}" coords="234,175,301,240">
 <area shape="rect" href="miot.physicallayer.wireless.ble.BleRadio.html" title="radio : BleRadio
 
 Half-duplex LE 1M packet model.
 
 Source:
-radio: BleRadio;" alt="radio : BleRadio
+radio: BleRadio {
+    @display(&quot;p=265,255;i=miot/radio&quot;);
+}" alt="radio : BleRadio
 
 Half-duplex LE 1M packet model.
 
 Source:
-radio: BleRadio;" coords="110,111,150,172">
+radio: BleRadio {
+    @display(&quot;p=265,255;i=miot/radio&quot;);
+}" coords="247,275,291,340">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.showcases.applications.BleEndpoint-usage.png" width="597" height="190" usemap="#miot.showcases.applications.BleEndpoint-usage"/>
+<img src="miot.showcases.applications.BleEndpoint-usage.png" width="598" height="190" usemap="#miot.showcases.applications.BleEndpoint-usage"/>
 <map id="miot.showcases.applications.BleEndpoint-usage" name="miot.showcases.applications.BleEndpoint-usage">
-<area shape="rect" id="node1" href="miot.showcases.applications.BleEndpoint.html" target="_parent" title="Compound Module BleEndpoint" alt="" coords="284,81,383,109"/>
-<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
-<area shape="rect" id="node3" href="miot.showcases.applications.IBleApplication.html" target="_parent" title="Module Interface IBleApplication" alt="" coords="136,157,256,185"/>
-<area shape="rect" id="node4" href="miot.linklayer.ble.BleController.html" target="_parent" title="Simple Module BleController" alt="" coords="280,157,387,185"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="410,157,489,185"/>
-<area shape="rect" id="node6" href="miot.physicallayer.wireless.ble.BleRadio.html" target="_parent" title="Compound Module BleRadio" alt="" coords="512,157,592,185"/>
-<area shape="rect" id="node7" href="miot.showcases.applications.baggage.BaggageNetwork.html" target="_parent" title="Network BaggageNetwork" alt="" coords="124,6,257,33"/>
-<area shape="rect" id="node8" href="miot.showcases.applications.cadence.BikeNetwork.html" target="_parent" title="Network BikeNetwork" alt="" coords="281,6,386,33"/>
-<area shape="rect" id="node9" href="miot.showcases.applications.espresso.EspressoNetwork.html" target="_parent" title="Network EspressoNetwork" alt="" coords="410,6,545,33"/>
+<area shape="rect" id="node1" href="miot.showcases.applications.BleEndpoint.html" target="_parent" title="Compound Module BleEndpoint" alt="" coords="215,81,314,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="6,157,84,185"/>
+<area shape="rect" id="node3" href="miot.physicallayer.wireless.ble.BleRadio.html" target="_parent" title="Compound Module BleRadio" alt="" coords="108,157,187,185"/>
+<area shape="rect" id="node4" href="miot.linklayer.ble.BleController.html" target="_parent" title="Simple Module BleController" alt="" coords="212,157,318,185"/>
+<area shape="rect" id="node5" href="miot.showcases.applications.IBleApplication.html" target="_parent" title="Module Interface IBleApplication" alt="" coords="342,157,462,185"/>
+<area shape="rect" id="node6" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="486,157,593,185"/>
+<area shape="rect" id="node7" href="miot.showcases.applications.baggage.BaggageNetwork.html" target="_parent" title="Network BaggageNetwork" alt="" coords="55,6,189,33"/>
+<area shape="rect" id="node8" href="miot.showcases.applications.cadence.BikeNetwork.html" target="_parent" title="Network BikeNetwork" alt="" coords="213,6,317,33"/>
+<area shape="rect" id="node9" href="miot.showcases.applications.espresso.EspressoNetwork.html" target="_parent" title="Network EspressoNetwork" alt="" coords="342,6,476,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -166,7 +182,7 @@ Unresolved types are missing from the diagram.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>i=miot/beacon</td>
+      <td>i=miot/beacon;bgb=415,330,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -389,16 +405,24 @@ Unresolved types are missing from the diagram.</p>
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/beacon&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; ">host</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">runExampleActions</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">controller</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">threeChannels</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/beacon;bgb=415,330,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@directIn</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">host</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IBleApplication</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">controller</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleController</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleRadio</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=95,85&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">host</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IBleApplication</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=265,55&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">controller</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleController</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=265,155&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=265,255;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">host</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">controllerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">controller</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">hostIn</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">host</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">controllerIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">controller</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">hostOut</span><span style="color: #1a1a1a; font-style: italic; ">;

@@ -22,7 +22,9 @@ Start with :doc:`users-guide/ch-iot-overview`. You'll need a working
 knowledge of packets, transport protocols and digital communication.
 We introduce each Internet of Things (IoT) protocol as we need it.
 You can read the explanations and play the recorded experiments in a
-browser. To change the network or inspect the raw results, follow
+browser. In the `five field studies <_static/field/index.html>`_, for example,
+you can compare how many readings reach a factory controller and how
+many arrive in time to act on. To change the network or inspect the raw results, follow
 :doc:`the installation instructions <README>` for MIoT, a library of
 simulation models for OMNeT++ and INET.
 

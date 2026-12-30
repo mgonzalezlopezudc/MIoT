@@ -1,15 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="410" viewBox="0 0 900 410" role="img" aria-labelledby="title desc">
-<title id="title">Register and read a device resource</title>
-<desc id="desc">The device registers with the management server, which reads Manufacturer at object 3, instance 0, resource 0.</desc>
-<rect width="900" height="410" fill="#fffaf0"/>
-<g font-family="DejaVu Sans, sans-serif" fill="#123847" font-size="20">
- <text x="30" y="40" font-size="22" font-weight="bold">A registration enables a later Read</text>
- <rect x="30" y="80" width="290" height="275" rx="8" fill="#e2f0e9" stroke="#006d68" stroke-width="2"/>
- <rect x="580" y="80" width="290" height="275" rx="8" fill="#fbe4ca" stroke="#a44a16" stroke-width="2"/>
- <text x="50" y="115" font-weight="bold">Device</text><text x="50" y="143">LwM2M client</text>
- <text x="50" y="210">Object 3 · Device</text><text x="50" y="242">Instance 0</text><text x="50" y="274">Resource 0</text><text x="50" y="306">Manufacturer = MIoT</text>
- <text x="600" y="115" font-weight="bold">Management server</text><text x="600" y="210">Registration /rd/a1</text><text x="600" y="242">Lifetime 300 s</text><text x="600" y="306">Result = MIoT</text>
- <g fill="none" stroke="#123847" stroke-width="2.5"><path d="M330 164 H565"/><path d="M554 157 L565 164 L554 171"/><path d="M570 226 H335"/><path d="M346 219 L335 226 L346 233"/><path d="M330 298 H565"/><path d="M554 291 L565 298 L554 305"/></g>
- <text x="450" y="153" text-anchor="middle">Register</text><text x="450" y="215" text-anchor="middle">GET /3/0/0</text><text x="450" y="287" text-anchor="middle">2.05 Content</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="388" viewBox="0 0 900 388" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" fill="#193956" font-size="19">
+  <title id="title">Register and read a device resource</title>
+  <desc id="desc">The device registers with the management server, which reads Manufacturer at object 3, instance 0, resource 0.</desc>
+  <rect width="900" height="388" rx="18" fill="#f3f8fc"/>
+  <rect x="12" y="12" width="876" height="364" rx="14" fill="white" stroke="#d4e1ed"/>
+  <text x="35" y="53" font-size="23" font-weight="bold">A registration enables a later Read</text>
+  <rect x="32" y="80" width="284" height="270" rx="12" fill="#e3efff"/>
+  <rect x="584" y="80" width="284" height="270" rx="12" fill="#d9f6ec"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="48" y="94" width="64" height="64"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNyAyNSAyMSA5aDU4bDE0IDE2djU3SDdaIiBmaWxsPSIjYWFjN2UwIi8+CiAgPGcgaWQ9InJvdyI+CiAgICA8cmVjdCB4PSI2IiB5PSIyMyIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjIxIiByeD0iNSIgZmlsbD0iIzQyNjQ4NiIvPgogICAgPHBhdGggZD0iTTE3IDMzaDI4IiBzdHJva2U9IiNiYWRkZjMiIHN0cm9rZS13aWR0aD0iNCIvPgogICAgPGNpcmNsZSBjeD0iNjkiIGN5PSIzMyIgcj0iMy41IiBmaWxsPSIjODVmZmNlIiBzdHJva2U9Im5vbmUiLz4KICAgIDxjaXJjbGUgY3g9IjgxIiBjeT0iMzMiIHI9IjMuNSIgZmlsbD0iI2ZmZGM4MiIgc3Ryb2tlPSJub25lIi8+CiAgPC9nPgogIDx1c2UgaHJlZj0iI3JvdyIgeT0iMjMiLz4KICA8dXNlIGhyZWY9IiNyb3ciIHk9IjQ2Ii8+Cjwvc3ZnPgo=" x="600" y="94" width="64" height="64"/>
+  <g font-size="20" font-weight="bold">
+    <text x="125" y="122" fill="#235aab">Device</text>
+    <text x="677" y="122" fill="#087466">Management</text>
+    <text x="677" y="147" fill="#087466">server</text>
+  </g>
+  <text x="125" y="147">LwM2M client</text>
+  <path d="M50 172H298M602 172H850" stroke="#a3bfce" stroke-width="1.5"/>
+  <path d="M61 215v22h15M91 251v20h15" stroke="#5983b8" stroke-width="2.5" fill="none"/>
+  <text x="50" y="206" font-weight="bold">Object 3 · Device</text>
+  <text x="87" y="244">Instance 0</text>
+  <text x="117" y="278">Resource 0</text>
+  <text x="50" y="323" font-weight="bold" fill="#235aab">Manufacturer = MIoT</text>
+  <text x="606" y="206" font-weight="bold">Registration /rd/a1</text>
+  <text x="606" y="244">Lifetime 300 s</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0iI2MyZjZlMSIgc3Ryb2tlPSIjMTE2ODVlIi8+CiAgPHBhdGggZD0ibTI5IDUwIDE0IDE0IDI5LTMxIiBmaWxsPSJub25lIiBzdHJva2U9IiMwOTY5NTgiIHN0cm9rZS13aWR0aD0iOSIvPgo8L3N2Zz4K" x="602" y="294" width="40" height="40"/>
+  <text x="652" y="323" font-weight="bold" fill="#087466">Result = MIoT</text>
+  <g fill="#235aab" font-weight="bold" text-anchor="middle">
+    <text x="450" y="125">Register</text><text x="450" y="212" fill="#087466">GET /3/0/0</text><text x="450" y="299">2.05 Content</text>
+    <path d="M334 137H552V131L568 139 552 147V141H334Z"/>
+    <path d="M566 224H348V218L332 226 348 234V228H566Z" fill="#087466"/>
+    <path d="M334 311H552V305L568 313 552 321V315H334Z"/>
+  </g>
 </svg>

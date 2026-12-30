@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIoT · Field studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5ef;color:#143238;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1100px,93%);margin:26px auto 60px}
+header,nav,.hero,.row,.title{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:20px;font-size:14px}
+header b{font-size:21px;letter-spacing:-.7px}
+nav{justify-content:start;flex-wrap:wrap;gap:6px;margin:16px 0}
+button{color:inherit;border:1px solid #cdd9d3;border-radius:20px;padding:8px 18px;font:inherit;cursor:pointer;background:transparent}
+button[aria-pressed=true],button:hover{background:#123a3d;color:white}
+.hero{background:#123a3d;color:#eef6e7;border-radius:20px;padding:36px 44px;min-height:230px;overflow:hidden}
+.hero section{max-width:680px}
+.hero small{font-weight:bold;letter-spacing:2px;color:#bce78f}
+h1{font-size:clamp(29px,4vw,47px);line-height:1.09;letter-spacing:-1.6px;margin:12px 0}
+p{margin:10px 0;color:#426068}
+.hero p{color:#c6dcdb;margin:0}
+.art{flex:none;width:180px;height:180px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#eff9cc 0 42%,#9cca9e44 43% 54%,transparent 55% 60%,#9cca9e55 61% 62%,transparent 63% 68%,#9cca9e77 69% 71%,transparent 72%)}
+.art img{width:98px}
+article{background:white;border:1px solid #dae1d9;padding:22px 28px;border-radius:17px;margin-top:16px}
+h2{font-size:21px;margin:0;letter-spacing:-.5px}
+.row{display:grid;grid-template-columns: minmax(178px,1fr) 1.1fr 1.5fr;gap:22px;border-top:1px solid #e8ede8;padding:12px 0}
+.track{background:#ecf0ea;height:11px;border-radius:8px;overflow:hidden}
+.fill{background:#168679;height:100%;border-radius:8px}
+.values{font-size:14px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:4px 14px}
+.values span:first-child{color:#006d62;font-weight:650}
+summary{cursor:pointer;font-size:14px;color:#36636a}
+code{overflow-wrap:anywhere;display:block;margin:6px 0}
+details{margin-top:12px}
+footer{font-size:14px;margin:22px 4px;color:#476368}
+@media(max-width:740px){.hero{padding:24px}.art{display:none}article{padding:18px}.row{grid-template-columns:1fr;gap:6px}header{font-size:12px}button{padding:6px 12px;font-size:14px}.title{flex-wrap:wrap}}
+video{display:block;width:100%;max-height:68vh;background:#10292e;margin-top:16px;border-radius:12px}
+.study-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0}
+.study-tools label{font-weight:600;margin-right:6px}
+.study-tools button{padding:5px 13px;font-size:15px}
+.track{height:14px;display:flex}
+.fill{transition:width .25s ease-out;border-radius:0}
+.late{background:#e5a84a}
+.key{margin:12px 0;font-size:14px}
+.key b{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 6px 0 15px}
+.key b:first-child{margin-left:0;background:#168679}
+.key b:last-child{background:#dce4da}
+.watch{display:grid;grid-template-columns:1fr 1.6fr;gap:26px;align-items:center}
+.watch video{margin:0}
+.deadline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.deadline input{flex:1;min-width:100px;accent-color:#077568}
+.deadline output{font-weight:bold;font-variant-numeric:tabular-nums}
+.deadline button{font-size:14px;padding:4px 10px}
+@media(max-width:740px){.study-tools{gap:5px}.study-tools button{padding:5px 8px}.deadline label{width:100%}.watch{grid-template-columns:1fr}.art{display:none}.values{gap:4px 10px}.hero h1{letter-spacing:-.7px}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+.campaign{border-left:4px solid #17847a}
+.campaign a{color:#075e56;font-weight:600;text-underline-offset:3px}
+.campaign .downloads{display:flex;gap:8px 20px;flex-wrap:wrap}
+</style>
+<main>
+<header><b>MIoT / Field studies</b><span>47 simulations · Release</span></header>
+<nav aria-label="Study"></nav>
+<div id="study" aria-live="polite"></div>
+<footer>These are separate simulations with different workloads and time limits. Single-color bars show the first metric on the scale named above them. Videos are separate Qtenv runs. Expand a panel to inspect the run IDs and seeds.</footer>
+</main>
+<script src="results.js"></script>
+<script>
+const studies=[
+["Smart home","bulb","Can the light still respond?","Follow Matter commands across a routed Thread network, then inspect two other wireless links in separate runs.",
+ ["Wired controller and Thread light","Controller completions on a scale of 3. The first run reads, toggles and reads. The retry run toggles and reads after a lost reply. An expired registration leaves the controller without an address.",[26,27,28],"Completed",3],
+ ["Matter over Thread","Controller completions on a scale of 3. The first two runs schedule 2 exchanges and the recovery run schedules 3. Each light records one command. The runs use different command schedules.",[0,1,2],"Completed",3],
+ ["HaLow wake windows","Echoes reaching UDP out of 6. The sender application stops at 3 s. Check its own receive count before interpreting a late echo as a radio loss.",[3],"Echoes at UDP",6],
+ ["Bluetooth Mesh","Deliveries at node 1 out of 1 in the single-source case. A separate relay also advertises the message.",[17],"Delivered",1]],
+["Agriculture","soilmoisture","How much airtime does compression save?","A three-byte sensor reading travels through two LoRaWAN gateways. Compare a native report with the same reading carried inside IPv6/UDP, then compress the datagram with SCHC.",
+ ["One reading at DR0","Airtime in milliseconds on a 3,000 ms scale. The compressed frame grows from 16 to 18 bytes relative to native, yet fits the same number of symbol groups. Radio energy covers the entire eight-second run at the device.",[32,33,34],"Airtime (ms)",3000]],
+["Smart city","gateway","What does one report cost?","One 40-byte report at 1 s. The estimate integrates four seconds of device radio modes. Identical results at two distances do not establish maximum range.",
+ ...[100,1000].map((d,i)=>[d+" m from the receiver","Estimated radio energy on a 100 mJ scale. The illustrative power budget uses 50 mW transmitting, 20 mW listening or switching and 0.01 mW asleep. Protocol defaults, gateway counts and propagation models differ.",[4,5,6,7].map(n=>n+i*4),"Estimated mJ",100])],
+["Industry","motor","Which readings arrive on time?","A reading that arrives after the control deadline still counts as a delivery. Compare both outcomes under a scheduled interferer.",
+
+ ["RPL routes","Receptions at node 3 on a scale of 68. The failover run has a second sink. The multicast run uses a single group.",[15,16],"At node 3",68],
+ ["Bluetooth Mesh segmentation","Reassembled 32-byte messages out of 1. The second and third runs omit the middle segment. The last run disables retries.",[29,30,31],"Delivered",1],
+ ["Bluetooth Mesh interference","Deliveries at the configured destination on a scale of 1. The second profile synchronizes two sources and disables relaying, so two settings change together.",[17,18],"Delivered",1]],
+["Connected building","broker","How much traffic reaches the origin?","A proxy can answer repeat reads locally. Compare origin requests while holding the number of completed reads fixed.",
+ ["CoAP reverse proxy","Packets received at the origin per 100 reads of the same resource.",[19,20],"At origin",100],
+ ["Publish and subscribe","Subscriber deliveries out of 100 publications, spaced 50 ms apart. MQTT-SN traffic passes through a gateway.",[21,22],"Delivered",100],
+ ["LwM2M sleeping clients","Successful commands out of 2. Compare a timely wake with registration expiry.",[23,24,25],"Succeeded",2]]
+];
+const clips=[
+ ["home","Thread border router","BorderMatterRetry","Follow the packet labels between the wired backbone and the Thread nodes. Use the command counters above to check whether the light acted twice."],
+ ["farm","A compressed uplink","EnvironmentalSchc","The device transmits once. Both gateways can hear the same frame and forward reports to the server. Count deliveries at the sink."],
+ ["city","Gaining access","NbRadio","Watch the access messages before the report in the 100 m run. The event log shows the simulated time consumed by each step."],
+ ["factory","The adaptive schedule","Adaptive","Follow the source and sink as the first readings enter the network. The deadline comparison uses the full trace across 18 simulated seconds."],
+ ["building","From publisher to broker","General","Follow the MQTT messages on the wired network. The subscriber count above covers all 100 publications in the workload."]
+];
+const campaigns=[
+ ["home","With a 60 s lease and the first reply suppressed, the controller retries once. The light detects the duplicate and toggles only once. Compare shorter leases and the same loss with retries disabled."],
+ ["agriculture","For the compressed reading, airtime falls from 1,318.912 ms at DR0 to 51.456 ms at DR5. Compare the three encodings at each data rate."],
+ ["city","Six distances from each receiver expose the limits of these particular radio configurations. Each cell offers one report. A successful delivery at one distance cannot establish a coverage radius."],
+ ["industry","At a 100 ms offer interval under multicast load, the adaptive schedule meets 75% of the 250 ms deadlines. Hopping meets 2.5%. Both percentages repeat across ten seeds. Compare all four load and interval combinations."],
+ ["building","For 20 reads, caching reduces the origin count to one at a 1 s interval, five at 20 s and all 20 at 75 s. The polling interval determines how often the cached answer is still fresh."]
+];
+function research(i){
+ const [study,summary]=campaigns[i];
+ const links=[[study+".csv","Run data"]];
+ if(study==="industry")links.push(["industry-packets.csv","Packet times"],["industry-uncertainty.csv","Seed comparisons"]);
+
+ return `<article class="campaign"><small>RESEARCH CAMPAIGN · SEPARATE RUNS</small>
+ <h2>What changes across configurations?</h2><p>${summary}</p>
+ <div class="downloads">${links.map(([file,label])=>`<a download href="campaign/data/${file}">${label}</a>`).join("")}<a href="campaign/data/inputs.json" target="_blank" rel="noopener">View all inputs</a></div></article>`;
+}
+function deadlines(){
+ const runs=results.filter(r=>r.directory==="sixtisch");
+ const choices=["All seeds",...new Set(runs.map(r=>r.seed))];
+ const section=document.createElement("article");
+ section.innerHTML=`<h2>Which packets miss the deadline?</h2>
+ <p>Each run offers 40 readings, one every 200 ms. At the default deadline of 250 ms, channel hopping restores delivery, but most readings still arrive late. The adaptive schedule gets all 40 to the sink within 250 ms in each of five runs.</p>
+ <div class="study-tools" role="group" aria-label="Simulation seed"><label>Seed</label></div>
+ <div class="deadline">
+ <label for="deadline">Delivery deadline <output for="deadline">250 ms</output></label>
+ <input id="deadline" type="range" min="50" step="50" value="250" max="${Math.ceil(Math.max(...runs.flatMap(r=>r.delayMs))/250)*250}">
+ <button type="button">Reset to 250 ms</button></div>
+ <div class="key"><b></b>On time<b class="late"></b>Late<b></b>Missing</div>
+ <div class="outcomes"></div>`;
+ const controls=section.querySelector(".study-tools");
+ const slider=section.querySelector("#deadline");
+ let selected=choices[0];
+ slider.oninput=()=>select(selected);
+ section.querySelector(".deadline button").onclick=()=>{slider.value=250;select(selected)};
+ function select(seed){
+   selected=seed;
+   const deadline=slider.valueAsNumber;
+   section.querySelector("output").value=deadline+" ms";
+   slider.setAttribute("aria-valuetext",deadline+" milliseconds");
+   [...controls.querySelectorAll("button")].forEach(b=>b.setAttribute("aria-pressed",b.textContent===seed));
+   const subset=runs.filter(r=>seed===choices[0]||r.seed===seed);
+   const html=[...new Set(subset.map(r=>r.config))].map(config=>{
+     const rows=subset.filter(r=>r.config===config);
+     const sum=k=>rows.reduce((n,r)=>n+r.metrics[k],0);
+     const n=sum("Offered");
+     const on=rows.flatMap(r=>r.delayMs).filter(ms=>ms!==null && ms<=deadline).length;
+     const late=sum("Received")-on;
+     return `<div class="row"><strong>${config}</strong><div class="track"><div class="fill" style="width:${100*on/n}%"></div><div class="fill late" style="width:${100*late/n}%"></div></div><div class="values"><span>${on} of ${n} on time</span><span>${late} late</span><span>${n-on-late} missing</span></div></div>`;
+   }).join("");
+   section.querySelector(".outcomes").innerHTML=html+details(subset);
+ }
+ for(const seed of choices){
+   const b=document.createElement("button");
+   b.textContent=seed;
+   b.onclick=()=>select(seed);
+   controls.append(b);
+ }
+ select(choices[0]);
+ return section;
+}
+function details(runs){
+ return `<details><summary>Run details</summary>${runs.map(r=>`<code>${r.directory} / ${r.run} · seed ${r.seed} · ${r.seconds} s</code>`).join("")}</details>`;
+}
+const nav=document.querySelector("nav"), panel=document.querySelector("#study");
+function show(i){
+ const [name,icon,title,text,...groups]=studies[i];
+ [...nav.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ panel.innerHTML=`<div class="hero"><section><small>0${i+1} / ${name.toUpperCase()}</small><h1>${title}</h1><p>${text}</p></section><div class="art"><img alt="" src="${icon}_vl.png"></div></div>`;
+ for(const [heading,description,ids,key,max] of groups){
+ const runs=ids.map(n=>results[n]);
+ panel.innerHTML+=`<article><h2>${heading}</h2><p>${description}</p>${runs.map(r=>`<div class="row"><strong>${r.label}</strong><div class="track"><div class="fill" style="width:${100*r.metrics[key]/max}%"></div></div><div class="values">${[key,...Object.keys(r.metrics).filter(k=>k!==key)].map(k=>`<span>${k} · ${r.metrics[k]}</span>`).join("")}</div></div>`).join("")}${details(runs)}</article>`;
+ }
+ const [file,heading,config,caption]=clips[i];
+ panel.insertAdjacentHTML("beforeend",`<article class="watch"><div><h2>${heading}</h2><p>${caption}</p><small>Qtenv · ${config} · Run 0</small></div><video controls muted playsinline preload="metadata" aria-label="${heading}" src="clips/${file}.mp4"></video></article>`);
+ panel.insertAdjacentHTML("beforeend",research(i));
+ if(name==="Industry")panel.querySelector(".hero").after(deadlines());
+}
+studies.forEach(([name],i)=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>location.hash=clips[i][0];nav.append(b)});
+function openStudy(){show(Math.max(0,clips.findIndex(c=>c[0]===location.hash.slice(1))))}
+window.addEventListener("hashchange",openStudy);
+openStudy();
+</script>
+</html>

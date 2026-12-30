@@ -1,0 +1,9 @@
+<map id="inet::power::OperationEpEnergyConsumer" name="inet::power::OperationEpEnergyConsumer">
+<area shape="rect" id="Node000001" title=" " alt="" coords="202,81,385,126"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,153,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="128,36,239,79,234,82,127,42"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="177,5,410,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="296,47,296,82,291,79,292,51"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="434,5,580,33"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="461,38,351,83,350,78,456,39"/>
+</map>

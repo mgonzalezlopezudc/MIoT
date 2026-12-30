@@ -1,25 +1,32 @@
-<?xml version="1.0" ?>
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="336" viewBox="0 0 900 336">
-  <rect width="900" height="336" rx="14" fill="#fffaf0"/>
-  <style>text{font-family:Arial,sans-serif;fill:#123847} .title{font-size:26px;font-weight:bold} .label{font-size:20px;font-weight:bold} .small{font-size:19px} .white{fill:#fffaf0}</style>
-  <text x="28" y="42" class="title">A topic filter follows levels in a name</text>
-  <text x="28" y="76" class="small">The filter factory/+/temperature matches both sensor topics.</text>
-  <g fill="none" stroke="#006d68" stroke-width="3">
-    <path d="M170 125 H280 M280 125 V245 M280 155 H330 M280 245 H330 M470 155 H520 M470 245 H520"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, Arial, sans-serif">
+  <title id="title">A topic filter follows levels in a name</title>
+  <desc id="desc">The filter factory slash plus slash temperature matches both factory slash line1 slash temperature and factory slash line2 slash temperature. Plus stands for exactly one topic level.</desc>
+  <rect width="900" height="380" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="356" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <text x="38" y="50" font-size="22" font-weight="bold" fill="#235aab">A topic filter follows levels in a name</text>
+  <rect x="38" y="68" width="824" height="58" rx="12" fill="#e3efff"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNyAyNSAyMSA5aDU4bDE0IDE2djU3SDdaIiBmaWxsPSIjYWFjN2UwIi8+CiAgPGcgaWQ9InJvdyI+CiAgICA8cmVjdCB4PSI2IiB5PSIyMyIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjIxIiByeD0iNSIgZmlsbD0iIzQyNjQ4NiIvPgogICAgPHBhdGggZD0iTTE3IDMzaDI4IiBzdHJva2U9IiNiYWRkZjMiIHN0cm9rZS13aWR0aD0iNCIvPgogICAgPGNpcmNsZSBjeD0iNjkiIGN5PSIzMyIgcj0iMy41IiBmaWxsPSIjODVmZmNlIiBzdHJva2U9Im5vbmUiLz4KICAgIDxjaXJjbGUgY3g9IjgxIiBjeT0iMzMiIHI9IjMuNSIgZmlsbD0iI2ZmZGM4MiIgc3Ryb2tlPSJub25lIi8+CiAgPC9nPgogIDx1c2UgaHJlZj0iI3JvdyIgeT0iMjMiLz4KICA8dXNlIGhyZWY9IiNyb3ciIHk9IjQ2Ii8+Cjwvc3ZnPgo=" x="49" y="75" width="44" height="44"/>
+  <text x="109" y="94" font-size="18" fill="#496680">Filter</text>
+  <text x="109" y="115" font-size="20" font-weight="bold" fill="#235aab">factory/+/temperature</text>
+  <text x="835" y="105" font-size="18" text-anchor="end" fill="#235aab">matches both sensor topics</text>
+  <g fill="none" stroke="#8eb3c6" stroke-width="3">
+    <path d="M188 186H273V278 M273 186H320 M273 278H320 M460 186H509 M460 278H509"/>
   </g>
-  <g text-anchor="middle">
-    <rect x="30" y="103" width="140" height="46" rx="6" fill="#123847"/>
-    <text x="100" y="134" class="label white">factory</text>
-    <rect x="330" y="132" width="140" height="46" rx="6" fill="#006d68"/>
-    <rect x="330" y="222" width="140" height="46" rx="6" fill="#006d68"/>
-    <text x="400" y="163" class="label white">line1</text>
-    <text x="400" y="253" class="label white">line2</text>
-    <rect x="520" y="132" width="215" height="46" rx="6" fill="#123847"/>
-    <rect x="520" y="222" width="215" height="46" rx="6" fill="#123847"/>
-    <text x="627" y="163" class="label white">temperature</text>
-    <text x="627" y="253" class="label white">temperature</text>
-    <text x="795" y="163" class="label">match</text>
-    <text x="795" y="253" class="label">match</text>
+  <g text-anchor="middle" font-size="20" font-weight="bold">
+    <rect x="48" y="163" width="140" height="46" rx="10" fill="#173b55"/>
+    <text x="118" y="193" fill="white">factory</text>
+    <rect x="320" y="163" width="140" height="46" rx="10" fill="#087466"/>
+    <text x="390" y="193" fill="white">line1</text>
+    <rect x="320" y="255" width="140" height="46" rx="10" fill="#087466"/>
+    <text x="390" y="285" fill="white">line2</text>
+    <rect x="509" y="163" width="205" height="46" rx="10" fill="#173b55"/>
+    <text x="611" y="193" fill="white">temperature</text>
+    <rect x="509" y="255" width="205" height="46" rx="10" fill="#173b55"/>
+    <text x="611" y="285" fill="white">temperature</text>
+    <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0iI2MyZjZlMSIgc3Ryb2tlPSIjMTE2ODVlIi8+CiAgPHBhdGggZD0ibTI5IDUwIDE0IDE0IDI5LTMxIiBmaWxsPSJub25lIiBzdHJva2U9IiMwOTY5NTgiIHN0cm9rZS13aWR0aD0iOSIvPgo8L3N2Zz4K" x="738" y="166" width="40" height="40"/>
+    <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0iI2MyZjZlMSIgc3Ryb2tlPSIjMTE2ODVlIi8+CiAgPHBhdGggZD0ibTI5IDUwIDE0IDE0IDI5LTMxIiBmaWxsPSJub25lIiBzdHJva2U9IiMwOTY5NTgiIHN0cm9rZS13aWR0aD0iOSIvPgo8L3N2Zz4K" x="738" y="258" width="40" height="40"/>
+    <text x="817" y="193" fill="#087466">match</text>
+    <text x="817" y="285" fill="#087466">match</text>
   </g>
-  <text x="28" y="312" class="small">+ stands for exactly one topic level.</text>
+  <text x="38" y="340" font-size="19" fill="#496680">+ stands for exactly one topic level.</text>
 </svg>

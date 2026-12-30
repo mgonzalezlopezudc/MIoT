@@ -1,27 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-label="Two nodes exchange an IPv6 echo request and reply carrying 64 bytes of data over the same radio link. Header encoding changes.">
-<title>Two nodes exchange an IPv6 echo request and reply carrying 64 bytes of data over the same radio link. Header encoding changes.</title>
-<defs>
-<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-<path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/></marker>
-</defs>
-<rect width="900" height="340" fill="#fffaf0"/>
-<g font-family="Arial, sans-serif">
-<text x="30" y="38" font-size="20" fill="#006d68" font-weight="bold" text-anchor="start">ONE IPV6 PING OVER A SMALL-FRAME RADIO LINK</text>
-<rect x="35.0" y="80" width="180" height="103" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="125" y="120" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Node 0</text>
-<text x="125" y="154" font-size="19" fill="#006d68" font-weight="normal" text-anchor="middle">ping application</text>
-<rect x="685.0" y="80" width="180" height="103" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="775" y="120" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Node 1</text>
-<text x="775" y="154" font-size="19" fill="#006d68" font-weight="normal" text-anchor="middle">echo responder</text>
-<line x1="215" y1="115" x2="677" y2="115" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-<line x1="685" y1="155" x2="223" y2="155" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-<text x="450" y="104" font-size="19" fill="#123847" font-weight="normal" text-anchor="middle">echo request  ·  64 bytes of data</text>
-<text x="450" y="185" font-size="19" fill="#123847" font-weight="normal" text-anchor="middle">echo reply  ·  64 bytes of data</text>
-<rect x="30" y="218" width="840" height="46" rx="10" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="46" y="247" font-size="18" fill="#006d68" font-weight="bold" text-anchor="start">FIXED</text>
-<text x="125" y="247" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Same radio link, 64-bit addresses and ping size</text>
-<rect x="30" y="274" width="840" height="46" rx="10" fill="#f9ead9" stroke="#a44a16" stroke-width="2"/>
-<text x="46" y="303" font-size="18" fill="#a44a16" font-weight="bold" text-anchor="start">CHANGE</text>
-<text x="137" y="303" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Header encoding  ·  full or compressed</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" role="img" aria-label="Two nodes exchange an IPv6 echo request and reply carrying 64 bytes of data over the same radio link. Header encoding changes.">
+  <title>Two nodes exchange an IPv6 echo request and reply carrying 64 bytes of data over the same radio link. Header encoding changes.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/>
+    </marker>
+    <marker id="reply" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5 0 10Z" fill="#235aab"/>
+    </marker>
+  </defs>
+  <rect width="900" height="370" rx="18" fill="#f4f8fc"/>
+  <rect x="12" y="12" width="876" height="346" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="33" y="48" font-size="22" fill="#087466" font-weight="bold">One IPv6 ping over a small-frame radio link</text>
+    <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="91" y="70" width="68" height="68"/>
+    <text x="125" y="165" font-size="20" fill="#193956" font-weight="bold" text-anchor="middle">Node 0</text>
+    <text x="125" y="190" font-size="17" fill="#087466" font-weight="normal" text-anchor="middle">ping application</text>
+    <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="741" y="70" width="68" height="68"/>
+    <text x="775" y="165" font-size="20" fill="#193956" font-weight="bold" text-anchor="middle">Node 1</text>
+    <text x="775" y="190" font-size="17" fill="#087466" font-weight="normal" text-anchor="middle">echo responder</text>
+    <line x1="215" y1="115" x2="677" y2="115" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="685" y1="155" x2="223" y2="155" stroke="#235aab" stroke-width="3" marker-end="url(#reply)"/>
+    <text x="450" y="104" font-size="19" fill="#123847" font-weight="normal" text-anchor="middle">echo request  ·  64 bytes of data</text>
+    <text x="450" y="185" font-size="19" fill="#235aab" font-weight="normal" text-anchor="middle">echo reply  ·  64 bytes of data</text>
+    <rect x="30" y="248" width="840" height="46" rx="10" fill="#e6f5f1"/>
+    <text x="46" y="277" font-size="18" fill="#006d68" font-weight="bold" text-anchor="start">Fixed</text>
+    <text x="156" y="277" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Same radio link, 64-bit addresses and ping size</text>
+    <rect x="30" y="304" width="840" height="46" rx="10" fill="#fff0dd"/>
+    <text x="46" y="333" font-size="18" fill="#a44a16" font-weight="bold" text-anchor="start">Change</text>
+    <text x="156" y="333" font-size="19" fill="#123847" font-weight="normal" text-anchor="start">Header encoding  ·  full or compressed</text>
+  </g>
 </svg>

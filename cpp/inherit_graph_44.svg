@@ -11,10 +11,10 @@
 <!-- Node0 -->
 <g id="Node000000" class="node">
 <title>Node0</title>
-<g id="a_Node000000"><a xlink:href="structinet_1_1cojp_1_1JoinContext_1_1Request.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="123.25,-33.5 0,-33.5 0,0 123.25,0 123.25,-33.5"/>
-<text xml:space="preserve" text-anchor="start" x="8" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">inet::cojp::JoinContext</text>
-<text xml:space="preserve" text-anchor="middle" x="61.62" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">::Request</text>
+<g id="a_Node000000"><a xlink:href="structinet_1_1coap_1_1CoapProxy_1_1Cached.html" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="122.5,-33.5 0,-33.5 0,0 122.5,0 122.5,-33.5"/>
+<text xml:space="preserve" text-anchor="start" x="8" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">inet::coap::CoapProxy</text>
+<text xml:space="preserve" text-anchor="middle" x="61.25" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">::Cached</text>
 </a>
 </g>
 </g>

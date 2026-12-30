@@ -96,7 +96,7 @@ $(function(){initNavTree('classinet_1_1coap_1_1CoapEndpointBase.html','','classi
 <div class="dynheader">
 Inheritance diagram for inet::coap::CoapEndpointBase:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1coap_1_1CoapEndpointBase__inherit__graph.svg" width="547" height="359"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1coap_1_1CoapEndpointBase__inherit__graph.svg" width="1210" height="360"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <div class="dynheader">
 Collaboration diagram for inet::coap::CoapEndpointBase:</div>
@@ -205,6 +205,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a07efc0b38fc7feba40327a372d6b65b7" id="r_a07efc0b38fc7feba40327a372d6b65b7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07efc0b38fc7feba40327a372d6b65b7">handleReset</a> (const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, uint16_t messageId)</td></tr>
 <tr class="memitem:a12338d33512e914fa35aa1baab5c26de" id="r_a12338d33512e914fa35aa1baab5c26de"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12338d33512e914fa35aa1baab5c26de">onOutboundExchangeFailed</a> (uint64_t exchangeId, const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, uint16_t messageId, const char *reason)</td></tr>
 <tr class="memitem:ac1929adc1bee46bdbc4ca0fce776ab86" id="r_ac1929adc1bee46bdbc4ca0fce776ab86"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1929adc1bee46bdbc4ca0fce776ab86">onOutboundItemAcknowledged</a> (uint64_t outboundId)</td></tr>
+<tr class="memitem:a5accb2faaa4952b223aeea81fd3ca54e" id="r_a5accb2faaa4952b223aeea81fd3ca54e"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5accb2faaa4952b223aeea81fd3ca54e">supersedeNotification</a> (<a class="el" href="structinet_1_1coap_1_1CoapEndpointBase_1_1CoapOutboundExchange.html">CoapOutboundExchange</a> &amp;exchange)</td></tr>
 <tr class="memitem:a40a2d0dcbf0a4c3384dff4671bff3e9d" id="r_a40a2d0dcbf0a4c3384dff4671bff3e9d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40a2d0dcbf0a4c3384dff4671bff3e9d">onOutboundItemFailed</a> (uint64_t outboundId, const char *reason)</td></tr>
 <tr class="memitem:a6cadb0fc456473b85685501bf572e557" id="r_a6cadb0fc456473b85685501bf572e557"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6cadb0fc456473b85685501bf572e557">dispatchMatchedResponse</a> (uint64_t requestId, const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, const Ptr&lt; const CoapHeader &gt; &amp;responseHeader, const std::vector&lt; uint8_t &gt; &amp;payload)</td></tr>
 <tr class="memitem:a3f454d8e40ca1cdd59d7c51a9b0e70c1" id="r_a3f454d8e40ca1cdd59d7c51a9b0e70c1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f454d8e40ca1cdd59d7c51a9b0e70c1">dispatchRequestFailed</a> (uint64_t requestId, const char *reason, uint8_t coapCode=0)</td></tr>
@@ -1103,7 +1104,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a0e27e965d39182bbd384586a5b056d6e">inet::lwm2m::LwM2mClient</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#abe439bb11416eba490469d92e5c1b74c">inet::lwm2m::LwM2mServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a0e27e965d39182bbd384586a5b056d6e">inet::lwm2m::LwM2mClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#abe439bb11416eba490469d92e5c1b74c">inet::lwm2m::LwM2mServer</a>, and <a class="el" href="classinet_1_1thread_1_1ThreadAddressService.html#a2eaff2be2fa050cb78f6719c8192a5b0">inet::thread::ThreadAddressService</a>.</p>
 
 </div>
 </div>
@@ -1261,7 +1262,7 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Dispatches a validated inbound request (code 0.01..0.31) to the server or derived handler. </p>
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapServer.html#ad2029b52e4aa0d741254be922429a2cf">inet::coap::CoapServer</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a3cd2b174ada1070d63ebb8feac0c564f">inet::lwm2m::LwM2mClient</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#aab326a1d6469f251e13afcf6d803c961">inet::lwm2m::LwM2mServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapGroupServer.html#a390b24d0f749bf56881abb046cda9efb">inet::coap::CoapGroupServer</a>, <a class="el" href="classinet_1_1coap_1_1CoapProxy.html#aa3b797759e509a4f684a5f67eaafa95d">inet::coap::CoapProxy</a>, <a class="el" href="classinet_1_1coap_1_1CoapResourceDirectory.html#aa5f8ebcc0d96291290d38d7513dd1f83">inet::coap::CoapResourceDirectory</a>, <a class="el" href="classinet_1_1coap_1_1CoapServer.html#ad2029b52e4aa0d741254be922429a2cf">inet::coap::CoapServer</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a3cd2b174ada1070d63ebb8feac0c564f">inet::lwm2m::LwM2mClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#aab326a1d6469f251e13afcf6d803c961">inet::lwm2m::LwM2mServer</a>, and <a class="el" href="classinet_1_1thread_1_1ThreadAddressService.html#a73f1f8997a39df829581e89a9bae52e3">inet::thread::ThreadAddressService</a>.</p>
 
 </div>
 </div>
@@ -1302,6 +1303,8 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Processes a response matched to a tracked pending request token and peer. </p>
+
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapGroupClient.html#a02455142659ef9fac11eba6feae8bb0b">inet::coap::CoapGroupClient</a>.</p>
 
 </div>
 </div>
@@ -1357,6 +1360,8 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Notified when an Empty RST rejects an outbound transaction matching messageId. </p>
+
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapServer.html#a5b6203d6a2e74b5c7b30e906ebc26c3b">inet::coap::CoapServer</a>.</p>
 
 </div>
 </div>
@@ -1433,7 +1438,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a388b7bc381f6dcdbb5c4118912e23ed6">inet::coap::CoapClient</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mEndpoint.html#a1eb01437fc7f891f4970076a383e71b6">inet::lwm2m::LwM2mEndpoint</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a388b7bc381f6dcdbb5c4118912e23ed6">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapGroupClient.html#a0ea68d5668f89db2f6733ae432bcb874">inet::coap::CoapGroupClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mEndpoint.html#a1eb01437fc7f891f4970076a383e71b6">inet::lwm2m::LwM2mEndpoint</a>, and <a class="el" href="classinet_1_1thread_1_1ThreadAddressService.html#a02fae3b756db428f2ed1e537d06cd5f6">inet::thread::ThreadAddressService</a>.</p>
 
 </div>
 </div>
@@ -1475,7 +1480,7 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Gives subclasses (e.g., Observe clients) first claim on response datagrams not matching an active pending token; returns true if handled. </p>
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a5f9955220dd352acaf520279e2460406">inet::coap::CoapClient</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a3168880c92dc1cadbe1938ba8d51db9f">inet::lwm2m::LwM2mServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a5f9955220dd352acaf520279e2460406">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapProxy.html#ad606450eb07f32ce322aac675c69a941">inet::coap::CoapProxy</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a3168880c92dc1cadbe1938ba8d51db9f">inet::lwm2m::LwM2mServer</a>.</p>
 
 </div>
 </div>
@@ -1909,7 +1914,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a475bb9f43e204d50526683cdab5d82e9">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapServer.html#ad2593fb20076dd6a361acd8629215946">inet::coap::CoapServer</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a1008e16a21201f05d362599ef6dc7862">inet::lwm2m::LwM2mClient</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a03c449c3846f7ed3eb2a6766cfbdb008">inet::lwm2m::LwM2mServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a475bb9f43e204d50526683cdab5d82e9">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapGroupClient.html#a03cf5e9a6f65209cbb52cdce46b2fcb8">inet::coap::CoapGroupClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapProxy.html#aa5fc314923b6755f0bd9adae88a07cb2">inet::coap::CoapProxy</a>, <a class="el" href="classinet_1_1coap_1_1CoapResourceDirectory.html#a83282d37c7eee78da74cc0384fa84d14">inet::coap::CoapResourceDirectory</a>, <a class="el" href="classinet_1_1coap_1_1CoapServer.html#ad2593fb20076dd6a361acd8629215946">inet::coap::CoapServer</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a1008e16a21201f05d362599ef6dc7862">inet::lwm2m::LwM2mClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a03c449c3846f7ed3eb2a6766cfbdb008">inet::lwm2m::LwM2mServer</a>, and <a class="el" href="classinet_1_1thread_1_1ThreadAddressService.html#a9b7b994040039df950233e33aa69ad18">inet::thread::ThreadAddressService</a>.</p>
 
 </div>
 </div>
@@ -1936,7 +1941,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a747f366f3f4193a3d9f53fcb4ae859ca">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapServer.html#af41aac0b549e92c59ac08434ae86eeb1">inet::coap::CoapServer</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a80dfa6493e0490bbb2ad20972bfbf60c">inet::lwm2m::LwM2mClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mEndpoint.html#a9cca21a89a3d09c18f952c86a1084176">inet::lwm2m::LwM2mEndpoint</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a6f4c1626b93b0a1ee2ad6d8cc73539c0">inet::lwm2m::LwM2mServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a747f366f3f4193a3d9f53fcb4ae859ca">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapGroupClient.html#ab19cf6543c2777eaf88844605a69fa8b">inet::coap::CoapGroupClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapGroupServer.html#ae02372ba97a631d579d53246c7f84272">inet::coap::CoapGroupServer</a>, <a class="el" href="classinet_1_1coap_1_1CoapServer.html#af41aac0b549e92c59ac08434ae86eeb1">inet::coap::CoapServer</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a80dfa6493e0490bbb2ad20972bfbf60c">inet::lwm2m::LwM2mClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mEndpoint.html#a9cca21a89a3d09c18f952c86a1084176">inet::lwm2m::LwM2mEndpoint</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a6f4c1626b93b0a1ee2ad6d8cc73539c0">inet::lwm2m::LwM2mServer</a>, and <a class="el" href="classinet_1_1thread_1_1ThreadAddressService.html#a97fd3bf863d8dd266cb82192b22d1ff6">inet::thread::ThreadAddressService</a>.</p>
 
 </div>
 </div>
@@ -1963,7 +1968,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a9f5cddf2f785799f374b43b57f0b103a">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapServer.html#a1ec9217f0b6d7a17db8e86b25a0a47ab">inet::coap::CoapServer</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a58d4dca3e2aaa84510a517c031ce7072">inet::lwm2m::LwM2mClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mEndpoint.html#a109de8cf2bd46a4dad130a92e55e9069">inet::lwm2m::LwM2mEndpoint</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a81e30f7bce374d1b71f6ec44045e46a8">inet::lwm2m::LwM2mServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a9f5cddf2f785799f374b43b57f0b103a">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapGroupClient.html#aeac9ff82838f666d3bb2b2678dcb23f7">inet::coap::CoapGroupClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapProxy.html#a0043a91c1980947d81f3341bdd4b943f">inet::coap::CoapProxy</a>, <a class="el" href="classinet_1_1coap_1_1CoapResourceDirectory.html#a0f76be175e7493d50219d5fd056ea0bb">inet::coap::CoapResourceDirectory</a>, <a class="el" href="classinet_1_1coap_1_1CoapServer.html#a1ec9217f0b6d7a17db8e86b25a0a47ab">inet::coap::CoapServer</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a58d4dca3e2aaa84510a517c031ce7072">inet::lwm2m::LwM2mClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mEndpoint.html#a109de8cf2bd46a4dad130a92e55e9069">inet::lwm2m::LwM2mEndpoint</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a81e30f7bce374d1b71f6ec44045e46a8">inet::lwm2m::LwM2mServer</a>, and <a class="el" href="classinet_1_1thread_1_1ThreadAddressService.html#a88977efda5f489652983dfaf85c09d71">inet::thread::ThreadAddressService</a>.</p>
 
 </div>
 </div>
@@ -2031,7 +2036,7 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Notified when an outbound item submitted with an explicit outboundId receives a matching ACK. </p>
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapServer.html#a629581030961bdb5871d8f13327cc1ca">inet::coap::CoapServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapServer.html#a629581030961bdb5871d8f13327cc1ca">inet::coap::CoapServer</a>, and <a class="el" href="classinet_1_1thread_1_1ThreadAddressService.html#a32e4226bc06de0259297b823f822cea6">inet::thread::ThreadAddressService</a>.</p>
 
 </div>
 </div>
@@ -2091,7 +2096,7 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Invoked when an unfinished logical CoAP request is aborted during endpoint stop or crash. </p>
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#ab1b335af9c21869ba6cc0abe75b848b8">inet::coap::CoapClient</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#ab1b335af9c21869ba6cc0abe75b848b8">inet::coap::CoapClient</a>, and <a class="el" href="classinet_1_1coap_1_1CoapProxy.html#a63583963d3bdf8f75395b5dbb42cc675">inet::coap::CoapProxy</a>.</p>
 
 </div>
 </div>
@@ -2133,7 +2138,7 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Invoked when a logical CoAP request receives its final response (after any subclass blockwise/Observe assembly). </p>
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a83ccc8d2b731ebcd16c9da700fd42884">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a7f3e299fae840b93be1b77de2db60dea">inet::lwm2m::LwM2mClient</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a629b6cc7732cc481a1fe0170cefef471">inet::lwm2m::LwM2mServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a83ccc8d2b731ebcd16c9da700fd42884">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapProxy.html#a26b467d24a612736c3d9480af345d2fe">inet::coap::CoapProxy</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a7f3e299fae840b93be1b77de2db60dea">inet::lwm2m::LwM2mClient</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a629b6cc7732cc481a1fe0170cefef471">inet::lwm2m::LwM2mServer</a>.</p>
 
 </div>
 </div>
@@ -2170,7 +2175,7 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Invoked when a logical CoAP request fails via timeout, Reset, malformed reply, or capacity error. </p>
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a3b21cf48b21d8b9942421ccf1734e70e">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a9aa54af6c67666a91d629481d3e15d2c">inet::lwm2m::LwM2mClient</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a9a4bf5fe0b433b3863074002969421c8">inet::lwm2m::LwM2mServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a3b21cf48b21d8b9942421ccf1734e70e">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapGroupClient.html#a4ea68152b052e61c84852569ca1ef0ff">inet::coap::CoapGroupClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapProxy.html#afe31bc310c2c38b10e1e397c4af866bc">inet::coap::CoapProxy</a>, <a class="el" href="classinet_1_1lwm2m_1_1LwM2mClient.html#a9aa54af6c67666a91d629481d3e15d2c">inet::lwm2m::LwM2mClient</a>, and <a class="el" href="classinet_1_1lwm2m_1_1LwM2mServer.html#a9a4bf5fe0b433b3863074002969421c8">inet::lwm2m::LwM2mServer</a>.</p>
 
 </div>
 </div>
@@ -2224,7 +2229,7 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a793c0914ddcd607ea9e282ec47bc2f60">inet::coap::CoapClient</a>, and <a class="el" href="classinet_1_1coap_1_1CoapServer.html#a7e206173ac5ab467c8276590e19b3327">inet::coap::CoapServer</a>.</p>
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapClient.html#a793c0914ddcd607ea9e282ec47bc2f60">inet::coap::CoapClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapGroupClient.html#a6ccef0fde9eda6f9fc6dd252434cc036">inet::coap::CoapGroupClient</a>, <a class="el" href="classinet_1_1coap_1_1CoapGroupServer.html#a534b4f37bdb6988594bb70e1e2273be1">inet::coap::CoapGroupServer</a>, <a class="el" href="classinet_1_1coap_1_1CoapProxy.html#ae0529eac0da0fdf3a55d2fb1e90562e2">inet::coap::CoapProxy</a>, <a class="el" href="classinet_1_1coap_1_1CoapResourceDirectory.html#a8b941f1659e20c8c9f15f5747dd9e29a">inet::coap::CoapResourceDirectory</a>, and <a class="el" href="classinet_1_1coap_1_1CoapServer.html#a7e206173ac5ab467c8276590e19b3327">inet::coap::CoapServer</a>.</p>
 
 </div>
 </div>
@@ -2656,6 +2661,8 @@ Static Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Reimplemented in <a class="el" href="classinet_1_1thread_1_1ThreadAddressService.html#ae61966f419dd0ec79e42d50293190a05">inet::thread::ThreadAddressService</a>.</p>
+
 </div>
 </div>
 <a id="a69cf4ee86a8a0de99a274e0f9d9913d1" name="a69cf4ee86a8a0de99a274e0f9d9913d1"></a>
@@ -3045,6 +3052,34 @@ Static Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5accb2faaa4952b223aeea81fd3ca54e" name="a5accb2faaa4952b223aeea81fd3ca54e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5accb2faaa4952b223aeea81fd3ca54e">&#9670;&#160;</a></span>supersedeNotification()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool inet::coap::CoapEndpointBase::supersedeNotification </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structinet_1_1coap_1_1CoapEndpointBase_1_1CoapOutboundExchange.html">CoapOutboundExchange</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>exchange</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Return true after replacing a timed-out Observe representation and assigning a fresh MID. </p>
+
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapServer.html#a6279a82218bc70989bee9a610da06c19">inet::coap::CoapServer</a>.</p>
 
 </div>
 </div>

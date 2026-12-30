@@ -18,6 +18,7 @@ simple FieldSensor like ILoRaSensor
         int binDepthCm = default(200);
         bool alarmOnChange = default(false);
         double spread @unit(s) = default(0s); // Send delay for the second bin survey
+        @display("i=block/source");
     gates:
         input in;
         output out;
@@ -29,6 +30,7 @@ simple OperationsDesk like ILoRaSink
         @class(lorawan::OperationsDesk);
         double freshSince @unit(s) = default(0s);
         int pickupPercent = default(80);
+        @display("i=block/sink");
     gates:
         input in;
 }

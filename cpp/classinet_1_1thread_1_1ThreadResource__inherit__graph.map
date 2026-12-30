@@ -1,0 +1,11 @@
+<map id="inet::thread::ThreadResource" name="inet::thread::ThreadResource">
+<area shape="rect" id="Node000001" title=" " alt="" coords="130,174,340,201"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1coap_1_1CoapEndpointBase.html" title=" " alt="" coords="128,98,343,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="237,140,237,175,233,172,233,143"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,14,132,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="109,46,211,96,206,99,109,51"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="156,14,314,42"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="237,55,238,99,233,97,234,59"/>
+<area shape="rect" id="Node000005" href="$classinet_1_1dtls_1_1IDtls_1_1ICallback.html" title=" " alt="" coords="338,5,463,50"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="345,56,263,100,261,95,341,58"/>
+</map>

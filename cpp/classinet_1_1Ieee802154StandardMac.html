@@ -106,6 +106,9 @@ Collaboration diagram for inet::Ieee802154StandardMac:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:ab84082c97af0c7e0eb7728b3cf9ecab2" id="r_ab84082c97af0c7e0eb7728b3cf9ecab2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab84082c97af0c7e0eb7728b3cf9ecab2">setThreadSleepyChild</a> (uint16_t shortAddress, bool sleepy)</td></tr>
+<tr class="memitem:ae6b35b2489547dbb90b10711ef060e70" id="r_ae6b35b2489547dbb90b10711ef060e70"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6b35b2489547dbb90b10711ef060e70">isThreadSleepyChild</a> (const <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &amp;address) const</td></tr>
+<tr class="memitem:abdd35404158522ac99047a2a73e821fb" id="r_abdd35404158522ac99047a2a73e821fb"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abdd35404158522ac99047a2a73e821fb">threadChildLease</a> (const <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &amp;address) const</td></tr>
 <tr class="memitem:a6d5db9d444bd472c06237a0d799e226f" id="r_a6d5db9d444bd472c06237a0d799e226f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d5db9d444bd472c06237a0d799e226f">retireThreadPeer</a> (uint16_t shortAddress)</td></tr>
 <tr class="memitem:a16e30455621106731ba8075a7a1dc066" id="r_a16e30455621106731ba8075a7a1dc066"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16e30455621106731ba8075a7a1dc066">getJoinProxy</a> () const</td></tr>
 <tr class="memitem:aae90b2d5db85c77ad0bf652fd0df9055" id="r_aae90b2d5db85c77ad0bf652fd0df9055"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae90b2d5db85c77ad0bf652fd0df9055">joinAdvertised</a> () const</td></tr>
@@ -930,6 +933,23 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="ae6b35b2489547dbb90b10711ef060e70" name="ae6b35b2489547dbb90b10711ef060e70"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6b35b2489547dbb90b10711ef060e70">&#9670;&#160;</a></span>isThreadSleepyChild()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::Ieee802154StandardMac::isThreadSleepyChild </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>address</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aae90b2d5db85c77ad0bf652fd0df9055" name="aae90b2d5db85c77ad0bf652fd0df9055"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aae90b2d5db85c77ad0bf652fd0df9055">&#9670;&#160;</a></span>joinAdvertised()</h2>
 
@@ -991,6 +1011,27 @@ Friends</h2></td></tr>
           <td>(</td>
           <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>shortAddress</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab84082c97af0c7e0eb7728b3cf9ecab2" name="ab84082c97af0c7e0eb7728b3cf9ecab2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab84082c97af0c7e0eb7728b3cf9ecab2">&#9670;&#160;</a></span>setThreadSleepyChild()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::Ieee802154StandardMac::setThreadSleepyChild </td>
+          <td>(</td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>shortAddress</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>sleepy</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1527,6 +1568,23 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Implements <a class="el" href="classinet_1_1IIeee802154ManagementServiceProvider.html#acd6e6adb868597bedea2b77355499463">inet::IIeee802154ManagementServiceProvider</a>.</p>
+
+</div>
+</div>
+<a id="abdd35404158522ac99047a2a73e821fb" name="abdd35404158522ac99047a2a73e821fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abdd35404158522ac99047a2a73e821fb">&#9670;&#160;</a></span>threadChildLease()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::Ieee802154StandardMac::threadChildLease </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classinet_1_1Ieee802154Address.html">Ieee802154Address</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>address</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

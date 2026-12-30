@@ -39,8 +39,8 @@
 <g id="Node000003" class="node">
 <title>Node3</title>
 <g id="a_Node000003"><a xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="127.75,-134.25 36.75,-134.25 36.75,-113.5 127.75,-113.5 127.75,-134.25"/>
-<text xml:space="preserve" text-anchor="middle" x="82.25" y="-120.75" font-family="Helvetica,sans-Serif" font-size="10.00">cSimpleModule</text>
+<polygon fill="white" stroke="#666666" points="152.5,-134.25 12,-134.25 12,-113.5 152.5,-113.5 152.5,-134.25"/>
+<text xml:space="preserve" text-anchor="middle" x="82.25" y="-120.75" font-family="Helvetica,sans-Serif" font-size="10.00">omnetpp::cSimpleModule</text>
 </a>
 </g>
 </g>

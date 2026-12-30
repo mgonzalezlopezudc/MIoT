@@ -97,13 +97,17 @@ $(function(){initNavTree('structinet_1_1thread_1_1DiscoveryMessage.html','','str
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:a9a8cfb877a900ae9ac26b96ab6c30075" id="r_a9a8cfb877a900ae9ac26b96ab6c30075"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075">Command</a> : uint8_t { <br />
-&#160;&#160;<a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075ab1b6b291b410c4bafe5c24702c2d3b30">PARENT_REQUEST</a> = 9
-, <a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075a7d29c16e8dd0f3258065492363f236bb">PARENT_RESPONSE</a> = 10
+&#160;&#160;<a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075a3d957e5febab14433ac4f00ba5b8e0ad">LINK_REQUEST</a> = 0
+, <a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075af21a81b4d803123c670007ea9177a98f">LINK_ACCEPT</a> = 1
+, <a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075a63114d5682c754c486372b148736438d">ADVERTISEMENT</a> = 4
+, <a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075ab1b6b291b410c4bafe5c24702c2d3b30">PARENT_REQUEST</a> = 9
+, <br />
+&#160;&#160;<a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075a7d29c16e8dd0f3258065492363f236bb">PARENT_RESPONSE</a> = 10
 , <a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075a55331ab6a0f0f940d0ea6f2b0ec940e4">CHILD_ID_REQUEST</a> = 11
 , <a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075a9f9d46626d90705f88981a2dbf2759b6">CHILD_ID_RESPONSE</a> = 12
+, <a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075af2f8025529d9a477e9ee3c583fbd8257">CHILD_UPDATE_REQUEST</a> = 13
 , <br />
-&#160;&#160;<a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075af2f8025529d9a477e9ee3c583fbd8257">CHILD_UPDATE_REQUEST</a> = 13
-, <a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075ae354fb59975d2f89d9f0910078711b5b">CHILD_UPDATE_RESPONSE</a> = 14
+&#160;&#160;<a class="el" href="#a9a8cfb877a900ae9ac26b96ab6c30075ae354fb59975d2f89d9f0910078711b5b">CHILD_UPDATE_RESPONSE</a> = 14
 <br />
  }</td></tr>
 </table><table class="memberdecls">
@@ -113,7 +117,7 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:ae202596d7852c8c6f95cc22b94a13576" id="r_ae202596d7852c8c6f95cc22b94a13576"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="structinet_1_1thread_1_1DiscoveryMessage.html">DiscoveryMessage</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae202596d7852c8c6f95cc22b94a13576">decode</a> (const <a class="el" href="namespaceinet_1_1thread.html#af8ca8ed1389b4bb3a67f1ca3a2c93641">Bytes</a> &amp;wire, uint32_t context)</td></tr>
+<tr class="memitem:afc6dbf39c73b9eac4c5fed1e49ecd458" id="r_afc6dbf39c73b9eac4c5fed1e49ecd458"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="structinet_1_1thread_1_1DiscoveryMessage.html">DiscoveryMessage</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc6dbf39c73b9eac4c5fed1e49ecd458">decode</a> (const <a class="el" href="namespaceinet_1_1thread.html#af8ca8ed1389b4bb3a67f1ca3a2c93641">Bytes</a> &amp;wire, uint32_t context, bool dynamicLeader=false)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -126,6 +130,20 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a574b17c991b870d75fad1ce7f67682ee" id="r_a574b17c991b870d75fad1ce7f67682ee"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a574b17c991b870d75fad1ce7f67682ee">assigned</a> = 0</td></tr>
 <tr class="memitem:af74132d657931330648f60d5affac1e1" id="r_af74132d657931330648f60d5affac1e1"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af74132d657931330648f60d5affac1e1">endpoint</a> = 0</td></tr>
 <tr class="memitem:abf2c595f56432c2aa895ce8c0fd0ee90" id="r_abf2c595f56432c2aa895ce8c0fd0ee90"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf2c595f56432c2aa895ce8c0fd0ee90">timeout</a> = 0</td></tr>
+<tr class="memitem:a57d2ad2a0e7c38675aa470550d2f0b41" id="r_a57d2ad2a0e7c38675aa470550d2f0b41"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57d2ad2a0e7c38675aa470550d2f0b41">mode</a> = 0x0c</td></tr>
+<tr class="memitem:a444c0b2d28dae24f363f622079954b3b" id="r_a444c0b2d28dae24f363f622079954b3b"><td class="memItemLeft" align="right" valign="top">std::array&lt; uint8_t, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a444c0b2d28dae24f363f622079954b3b">paths</a> {}</td></tr>
+<tr class="memitem:ac99af05a80434ea9c1da1bdf6809ab65" id="r_ac99af05a80434ea9c1da1bdf6809ab65"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac99af05a80434ea9c1da1bdf6809ab65">dataVersion</a> = 1</td></tr>
+<tr class="memitem:a68459136ca0aff15a21df71f6f20e14e" id="r_a68459136ca0aff15a21df71f6f20e14e"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68459136ca0aff15a21df71f6f20e14e">stableVersion</a> = 1</td></tr>
+<tr class="memitem:a718573960f89daf9e858db2f52130068" id="r_a718573960f89daf9e858db2f52130068"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceinet_1_1thread.html#af8ca8ed1389b4bb3a67f1ca3a2c93641">Bytes</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a718573960f89daf9e858db2f52130068">networkData</a> {}</td></tr>
+<tr class="memitem:ac7f204069e1815e023ccbdce1df76e83" id="r_ac7f204069e1815e023ccbdce1df76e83"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7f204069e1815e023ccbdce1df76e83">activeTimestamp</a> = 0x10000</td></tr>
+<tr class="memitem:ab3c18ea6e807002205ee777132b0d7ad" id="r_ab3c18ea6e807002205ee777132b0d7ad"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceinet_1_1thread.html#af8ca8ed1389b4bb3a67f1ca3a2c93641">Bytes</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3c18ea6e807002205ee777132b0d7ad">networkName</a> {}</td></tr>
+<tr class="memitem:a52f465de7cb8489aa669bd62120f6ab4" id="r_a52f465de7cb8489aa669bd62120f6ab4"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52f465de7cb8489aa669bd62120f6ab4">pendingTimestamp</a> = 0</td></tr>
+<tr class="memitem:a3e04b923093173ecd01b79b6f98578d5" id="r_a3e04b923093173ecd01b79b6f98578d5"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e04b923093173ecd01b79b6f98578d5">pendingActiveTimestamp</a> = 0</td></tr>
+<tr class="memitem:a24f70a08b80d24744f1bce16605d1f46" id="r_a24f70a08b80d24744f1bce16605d1f46"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24f70a08b80d24744f1bce16605d1f46">pendingDelayMs</a> = 0</td></tr>
+<tr class="memitem:a682d3046d7474530bc0e90e13727f29d" id="r_a682d3046d7474530bc0e90e13727f29d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceinet_1_1thread.html#af8ca8ed1389b4bb3a67f1ca3a2c93641">Bytes</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a682d3046d7474530bc0e90e13727f29d">pendingNetworkName</a> {}</td></tr>
+<tr class="memitem:a4c5bb35b0151951561e9a39928f53f53" id="r_a4c5bb35b0151951561e9a39928f53f53"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c5bb35b0151951561e9a39928f53f53">partition</a> = 1</td></tr>
+<tr class="memitem:adffb5b09271df6bd5f9a331815317e9c" id="r_adffb5b09271df6bd5f9a331815317e9c"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adffb5b09271df6bd5f9a331815317e9c">weight</a> = 64</td></tr>
+<tr class="memitem:a3ff9eae7dece310c609e95b79b416622" id="r_a3ff9eae7dece310c609e95b79b416622"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ff9eae7dece310c609e95b79b416622">leader</a> = 1</td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a9a8cfb877a900ae9ac26b96ab6c30075" name="a9a8cfb877a900ae9ac26b96ab6c30075"></a>
@@ -140,7 +158,10 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a9a8cfb877a900ae9ac26b96ab6c30075ab1b6b291b410c4bafe5c24702c2d3b30" name="a9a8cfb877a900ae9ac26b96ab6c30075ab1b6b291b410c4bafe5c24702c2d3b30"></a>PARENT_REQUEST&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a9a8cfb877a900ae9ac26b96ab6c30075a3d957e5febab14433ac4f00ba5b8e0ad" name="a9a8cfb877a900ae9ac26b96ab6c30075a3d957e5febab14433ac4f00ba5b8e0ad"></a>LINK_REQUEST&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a9a8cfb877a900ae9ac26b96ab6c30075af21a81b4d803123c670007ea9177a98f" name="a9a8cfb877a900ae9ac26b96ab6c30075af21a81b4d803123c670007ea9177a98f"></a>LINK_ACCEPT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a9a8cfb877a900ae9ac26b96ab6c30075a63114d5682c754c486372b148736438d" name="a9a8cfb877a900ae9ac26b96ab6c30075a63114d5682c754c486372b148736438d"></a>ADVERTISEMENT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a9a8cfb877a900ae9ac26b96ab6c30075ab1b6b291b410c4bafe5c24702c2d3b30" name="a9a8cfb877a900ae9ac26b96ab6c30075ab1b6b291b410c4bafe5c24702c2d3b30"></a>PARENT_REQUEST&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a9a8cfb877a900ae9ac26b96ab6c30075a7d29c16e8dd0f3258065492363f236bb" name="a9a8cfb877a900ae9ac26b96ab6c30075a7d29c16e8dd0f3258065492363f236bb"></a>PARENT_RESPONSE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a9a8cfb877a900ae9ac26b96ab6c30075a55331ab6a0f0f940d0ea6f2b0ec940e4" name="a9a8cfb877a900ae9ac26b96ab6c30075a55331ab6a0f0f940d0ea6f2b0ec940e4"></a>CHILD_ID_REQUEST&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a9a8cfb877a900ae9ac26b96ab6c30075a9f9d46626d90705f88981a2dbf2759b6" name="a9a8cfb877a900ae9ac26b96ab6c30075a9f9d46626d90705f88981a2dbf2759b6"></a>CHILD_ID_RESPONSE&#160;</td><td class="fielddoc"></td></tr>
@@ -151,8 +172,8 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ae202596d7852c8c6f95cc22b94a13576" name="ae202596d7852c8c6f95cc22b94a13576"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae202596d7852c8c6f95cc22b94a13576">&#9670;&#160;</a></span>decode()</h2>
+<a id="afc6dbf39c73b9eac4c5fed1e49ecd458" name="afc6dbf39c73b9eac4c5fed1e49ecd458"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc6dbf39c73b9eac4c5fed1e49ecd458">&#9670;&#160;</a></span>decode()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -168,7 +189,12 @@ Public Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>context</em></span>&#160;)</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>dynamicLeader</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -198,6 +224,20 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ac7f204069e1815e023ccbdce1df76e83" name="ac7f204069e1815e023ccbdce1df76e83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7f204069e1815e023ccbdce1df76e83">&#9670;&#160;</a></span>activeTimestamp</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::thread::DiscoveryMessage::activeTimestamp = 0x10000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a574b17c991b870d75fad1ce7f67682ee" name="a574b17c991b870d75fad1ce7f67682ee"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a574b17c991b870d75fad1ce7f67682ee">&#9670;&#160;</a></span>assigned</h2>
 
@@ -254,6 +294,20 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ac99af05a80434ea9c1da1bdf6809ab65" name="ac99af05a80434ea9c1da1bdf6809ab65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac99af05a80434ea9c1da1bdf6809ab65">&#9670;&#160;</a></span>dataVersion</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t inet::thread::DiscoveryMessage::dataVersion = 1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af74132d657931330648f60d5affac1e1" name="af74132d657931330648f60d5affac1e1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af74132d657931330648f60d5affac1e1">&#9670;&#160;</a></span>endpoint</h2>
 
@@ -262,6 +316,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">uint64_t inet::thread::DiscoveryMessage::endpoint = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3ff9eae7dece310c609e95b79b416622" name="a3ff9eae7dece310c609e95b79b416622"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ff9eae7dece310c609e95b79b416622">&#9670;&#160;</a></span>leader</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t inet::thread::DiscoveryMessage::leader = 1</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -296,6 +364,132 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a57d2ad2a0e7c38675aa470550d2f0b41" name="a57d2ad2a0e7c38675aa470550d2f0b41"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57d2ad2a0e7c38675aa470550d2f0b41">&#9670;&#160;</a></span>mode</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t inet::thread::DiscoveryMessage::mode = 0x0c</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a718573960f89daf9e858db2f52130068" name="a718573960f89daf9e858db2f52130068"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a718573960f89daf9e858db2f52130068">&#9670;&#160;</a></span>networkData</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceinet_1_1thread.html#af8ca8ed1389b4bb3a67f1ca3a2c93641">Bytes</a> inet::thread::DiscoveryMessage::networkData {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab3c18ea6e807002205ee777132b0d7ad" name="ab3c18ea6e807002205ee777132b0d7ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3c18ea6e807002205ee777132b0d7ad">&#9670;&#160;</a></span>networkName</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceinet_1_1thread.html#af8ca8ed1389b4bb3a67f1ca3a2c93641">Bytes</a> inet::thread::DiscoveryMessage::networkName {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4c5bb35b0151951561e9a39928f53f53" name="a4c5bb35b0151951561e9a39928f53f53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c5bb35b0151951561e9a39928f53f53">&#9670;&#160;</a></span>partition</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t inet::thread::DiscoveryMessage::partition = 1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a444c0b2d28dae24f363f622079954b3b" name="a444c0b2d28dae24f363f622079954b3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a444c0b2d28dae24f363f622079954b3b">&#9670;&#160;</a></span>paths</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;uint8_t, 3&gt; inet::thread::DiscoveryMessage::paths {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3e04b923093173ecd01b79b6f98578d5" name="a3e04b923093173ecd01b79b6f98578d5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e04b923093173ecd01b79b6f98578d5">&#9670;&#160;</a></span>pendingActiveTimestamp</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::thread::DiscoveryMessage::pendingActiveTimestamp = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a24f70a08b80d24744f1bce16605d1f46" name="a24f70a08b80d24744f1bce16605d1f46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24f70a08b80d24744f1bce16605d1f46">&#9670;&#160;</a></span>pendingDelayMs</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t inet::thread::DiscoveryMessage::pendingDelayMs = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a682d3046d7474530bc0e90e13727f29d" name="a682d3046d7474530bc0e90e13727f29d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a682d3046d7474530bc0e90e13727f29d">&#9670;&#160;</a></span>pendingNetworkName</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceinet_1_1thread.html#af8ca8ed1389b4bb3a67f1ca3a2c93641">Bytes</a> inet::thread::DiscoveryMessage::pendingNetworkName {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a52f465de7cb8489aa669bd62120f6ab4" name="a52f465de7cb8489aa669bd62120f6ab4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52f465de7cb8489aa669bd62120f6ab4">&#9670;&#160;</a></span>pendingTimestamp</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::thread::DiscoveryMessage::pendingTimestamp = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a06ecac84d65357fa6cd2c5d88e0bbec2" name="a06ecac84d65357fa6cd2c5d88e0bbec2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a06ecac84d65357fa6cd2c5d88e0bbec2">&#9670;&#160;</a></span>response</h2>
 
@@ -310,6 +504,20 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a68459136ca0aff15a21df71f6f20e14e" name="a68459136ca0aff15a21df71f6f20e14e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68459136ca0aff15a21df71f6f20e14e">&#9670;&#160;</a></span>stableVersion</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t inet::thread::DiscoveryMessage::stableVersion = 1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="abf2c595f56432c2aa895ce8c0fd0ee90" name="abf2c595f56432c2aa895ce8c0fd0ee90"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abf2c595f56432c2aa895ce8c0fd0ee90">&#9670;&#160;</a></span>timeout</h2>
 
@@ -318,6 +526,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">uint32_t inet::thread::DiscoveryMessage::timeout = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adffb5b09271df6bd5f9a331815317e9c" name="adffb5b09271df6bd5f9a331815317e9c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adffb5b09271df6bd5f9a331815317e9c">&#9670;&#160;</a></span>weight</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t inet::thread::DiscoveryMessage::weight = 64</td>
         </tr>
       </table>
 </div><div class="memdoc">

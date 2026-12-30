@@ -67,27 +67,35 @@
     <span class="mdl-chip__text">compound module</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="miot.applications.lorawan.LoRaPeer-type.png" width="109" height="234" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.applications.lorawan.LoRaPeer-type.png" width="419" height="281" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-mobility: StationaryMobility;" alt="mobility : StationaryMobility
+mobility: StationaryMobility {
+    @display(&quot;p=90,100&quot;);
+}" alt="mobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-mobility: StationaryMobility;" coords="33,161,89,222">
+mobility: StationaryMobility {
+    @display(&quot;p=90,100&quot;);
+}" coords="64,120,120,185">
 <area shape="rect" href="miot.applications.lorawan.LoRaSource.html" title="source : LoRaSource
 
 Source:
-source: LoRaSource;" alt="source : LoRaSource
+source: LoRaSource {
+    @display(&quot;p=280,55&quot;);
+}" alt="source : LoRaSource
 
 Source:
-source: LoRaSource;" coords="51,54,97,115">
+source: LoRaSource {
+    @display(&quot;p=280,55&quot;);
+}" coords="259,75,306,140">
 <area shape="rect" href="miot.physicallayer.wireless.lora.LoRaRadio.html" title="radio : LoRaRadio
 
 Scalar packet model with independent spreading factors and no capture.
@@ -95,6 +103,7 @@ Scalar packet model with independent spreading factors and no capture.
 Source:
 radio: LoRaRadio {
     initialRadioMode = &quot;transmitter&quot;;
+    @display(&quot;p=280,155;i=miot/radio&quot;);
 }" alt="radio : LoRaRadio
 
 Scalar packet model with independent spreading factors and no capture.
@@ -102,19 +111,20 @@ Scalar packet model with independent spreading factors and no capture.
 Source:
 radio: LoRaRadio {
     initialRadioMode = &quot;transmitter&quot;;
-}" coords="12,63,52,124">
+    @display(&quot;p=280,155;i=miot/radio&quot;);
+}" coords="262,175,306,240">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.applications.lorawan.LoRaPeer-usage.png" width="519" height="190" usemap="#miot.applications.lorawan.LoRaPeer-usage"/>
+<img src="miot.applications.lorawan.LoRaPeer-usage.png" width="518" height="190" usemap="#miot.applications.lorawan.LoRaPeer-usage"/>
 <map id="miot.applications.lorawan.LoRaPeer-usage" name="miot.applications.lorawan.LoRaPeer-usage">
-<area shape="rect" id="node1" href="miot.applications.lorawan.LoRaPeer.html" target="_parent" title="Compound Module LoRaPeer" alt="" coords="210,81,292,109"/>
-<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
-<area shape="rect" id="node3" href="miot.physicallayer.wireless.lora.LoRaRadio.html" target="_parent" title="Compound Module LoRaRadio" alt="" coords="136,157,227,185"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="251,157,392,185"/>
-<area shape="rect" id="node5" href="miot.applications.lorawan.LoRaSource.html" target="_parent" title="Simple Module LoRaSource" alt="" coords="417,157,514,185"/>
-<area shape="rect" id="node6" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="197,6,305,33"/>
+<area shape="rect" id="node1" href="miot.applications.lorawan.LoRaPeer.html" target="_parent" title="Compound Module LoRaPeer" alt="" coords="223,81,305,109"/>
+<area shape="rect" id="node2" href="miot.physicallayer.wireless.lora.LoRaRadio.html" target="_parent" title="Compound Module LoRaRadio" alt="" coords="6,157,96,185"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="120,157,261,185"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="286,157,392,185"/>
+<area shape="rect" id="node5" href="miot.applications.lorawan.LoRaSource.html" target="_parent" title="Simple Module LoRaSource" alt="" coords="415,157,513,185"/>
+<area shape="rect" id="node6" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="210,6,318,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -139,6 +149,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>networkNode</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=miot/radio;bgb=415,235,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -327,11 +342,17 @@ Unresolved types are missing from the diagram.</p>
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/radio;bgb=415,235,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaSource</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=90,100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaSource</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=280,55&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">initialRadioMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;transmitter&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=280,155;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;

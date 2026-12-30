@@ -1,19 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="336" viewBox="0 0 900 336" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" fill="#193956" font-size="20">
   <title id="title">Time and energy in a one-second radio cycle</title>
   <desc id="desc">The radio sleeps for 99 percent of the time and spends 67 percent of the energy in sleep. Transmission takes 0.2 percent of the time and 27 percent of the energy.</desc>
-  <rect width="900" height="336" fill="#fffaf0"/>
-  <g font-family="DejaVu Sans, sans-serif" fill="#123847" font-size="21">
-    <g font-weight="bold">
-      <text x="30" y="46">Time</text><text x="870" y="46" text-anchor="end">1,000 ms</text>
-      <text x="30" y="147">Energy</text><text x="870" y="147" text-anchor="end">1.470 mJ</text>
-    </g>
-    <path d="M30 64h831.6v37H30z M30 165h565.714v37H30z" fill="#75b9ae"/>
-    <path d="M861.6 64h6.72v37h-6.72z M595.714 165h45.715v37h-45.715z" fill="#30617b"/>
-    <path d="M868.32 64H870v37h-1.68z M641.429 165H870v37H641.429z" fill="#c05a20"/>
-    <path d="M30 243h22v22H30z" fill="#75b9ae"/>
-    <path d="M318 243h22v22h-22z" fill="#30617b"/>
-    <path d="M608 243h22v22h-22z" fill="#c05a20"/>
-    <g font-weight="bold"><text x="66" y="261">Sleeping</text><text x="354" y="261">Listening</text><text x="644" y="261">Sending</text></g>
-    <text x="30" y="303">990 ms · 0.990 mJ</text><text x="318" y="303">8 ms · 0.080 mJ</text><text x="608" y="303">2 ms · 0.400 mJ</text>
+  <rect width="900" height="380" rx="18" fill="#f3f8fc"/>
+  <rect x="12" y="12" width="876" height="356" rx="14" fill="white" stroke="#d4e1ed"/>
+  <g font-weight="bold" font-size="22">
+    <text x="30" y="53">Time</text><text x="870" y="53" text-anchor="end">1,000 ms</text>
+    <text x="30" y="156">Energy</text><text x="870" y="156" text-anchor="end">1.470 mJ</text>
+  </g>
+  <!-- Keep even the 2 ms slice proportional. Exact amounts are given in the key. -->
+  <path d="M30 70H861.6v46H30z M30 173H595.714v46H30z" fill="#8bd6c7"/>
+  <path d="M861.6 70H868.32v46h-6.72z M595.714 173H641.429v46h-45.715z" fill="#235aab"/>
+  <path d="M868.32 70H870v46h-1.68z M641.429 173H870v46H641.429z" fill="#b65617"/>
+  <g font-weight="bold" text-anchor="middle">
+    <text x="446" y="100" fill="#104e49">99% asleep</text>
+    <text x="313" y="203" fill="#104e49">67% asleep</text>
+    <text x="756" y="203" fill="white">27% sending</text>
+  </g>
+  <path d="M30 250H294" stroke="#8bd6c7" stroke-width="6"/>
+  <path d="M318 250H582" stroke="#235aab" stroke-width="6"/>
+  <path d="M606 250H870" stroke="#b65617" stroke-width="6"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNDggOUE0MSA0MSAwIDEgMCA5MSA1OVE0MiA2OSA0OCA5WiIgZmlsbD0iI2ZmZGE4OCIvPgogIDxwYXRoIGQ9Ik03MCAxMHEwIDEyIDEyIDEyLTEyIDAtMTIgMTIgMC0xMi0xMi0xMiAxMiAwIDEyLTEyWk04NyAzNnYxMG0tNS01aDEwIiBzdHJva2U9IiM2MjRlYWMiIGZpbGw9IiNkZmNlZmYiLz4KPC9zdmc+Cg==" x="41" y="260" width="48" height="48"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="330" y="260" width="48" height="48"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cmVjdCB4PSI1IiB5PSIxOCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjY0IiByeD0iOCIgZmlsbD0iI2E1ZDdmYiIvPgogIDxwYXRoIGQ9Ik0xMCA3OCA0NyA0NXEzLTMgNiAwbDM3IDMzIiBmaWxsPSIjZDJlZGZmIi8+CiAgPHBhdGggZD0ibTggMjMgMzcgMzFxNSA0IDEwIDBsMzctMzFxMC01LTctNUgxNXEtNyAwLTcgNVoiIGZpbGw9IiNmZmYiLz4KPC9zdmc+Cg==" x="618" y="260" width="48" height="48"/>
+  <g font-weight="bold">
+    <text x="101" y="293" fill="#07695d">Sleeping</text>
+    <text x="391" y="293" fill="#235aab">Listening</text>
+    <text x="679" y="293" fill="#99430c">Sending</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="162" y="337">990 ms · 0.990 mJ</text>
+    <text x="450" y="337">8 ms · 0.080 mJ</text>
+    <text x="738" y="337">2 ms · 0.400 mJ</text>
   </g>
 </svg>

@@ -88,7 +88,7 @@ Unresolved types are missing from the diagram.</p>
       <td><a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">BleHost</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>A GAP policy and a single fixed ATT bearer per connection.</p>
+<p>A GAP policy with a fixed ATT bearer or a scripted credit-based channel.</p>
 </td>
    </tr>
 </table>
@@ -111,6 +111,104 @@ Unresolved types are missing from the diagram.</p>
       <td>string</td>
       <td>"idle"</td>
       <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>creditChannels</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>up to four LE channels or five enhanced channels</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>enhancedCredits</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>enhancedMps</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>receive limit in octets</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>reconfigureMps</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>initiator's new receive limit, zero disables</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>setupDecisionDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Send Pending before a delayed enhanced setup decision.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>enhancedCapacity</td>
+      <td>int</td>
+      <td>5</td>
+      <td>
+<p>maximum accepted channels</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>creditDisconnect</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>receiver closes each channel after its SDU</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>creditPsm</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>fixed example service or IPSP SPSM 35</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>creditSdu</td>
+      <td>string</td>
+      <td>"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"</td>
+      <td>
+<p>initiator payload in hex</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>ipv6PeerAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>48-bit Bluetooth address used by the peer</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>udpSourcePort</td>
+      <td>int</td>
+      <td>10000</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>udpDestinationPort</td>
+      <td>int</td>
+      <td>10001</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>udpPayload</td>
+      <td>string</td>
+      <td>"68656c6c6f"</td>
+      <td>
+<p>UDP payload as hex</p>
+</td>
    </tr>
    <tr class="inherited">
       <td>localMtu</td>
@@ -254,6 +352,18 @@ Unresolved types are missing from the diagram.</p>
       <th class="type">Direction</th>
       <th class="gatesize">Size</th>
       <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>networkIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>networkOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
    </tr>
    <tr class="inherited">
       <td>controllerIn</td>

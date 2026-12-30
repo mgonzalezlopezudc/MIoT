@@ -9,20 +9,23 @@ const line = (x, y, X, Y, color = pale, style = "") =>
     `<path d="M${x} ${y} L${X} ${Y}" stroke="${color}" ${style}/>`;
 const mid = 'text-anchor="middle"';
 const temp = value => (value / 10).toFixed(1) + " °C";
+// The replay also opens directly from a checkout, alongside its RST guides.
+const iconRoot = $("#exchange").dataset.guide === "rst" ? "../../../doc/src/icons" : "../../../_static/icons";
+const icon = (name, x, y) => `<image href="${iconRoot}/${name}.svg" x="${x}" y="${y}" width="34" height="34"/>`;
 
 function water(run, t) {
     const site = run.sites[1], sample = last(site.samples, t), receipt = last(site.rx, t);
     const tx = site.tx.filter(p => p[0] <= t);
     const received = site.rx.filter(p => p[0] <= t);
-    const dial = (x, title, point) => {
+    const dial = (x, device, title, point) => {
         const digits = point ? String(point[1]) : "·····";
         const status = !point ? "No reading" : point[2] ? "Check for a leak" : "No alarm";
-        return text(x, 38, title, mid) +
+        return icon(device, x-87, 15) + text(x+17, 38, title, mid) +
             `<rect x="${x-86}" y="57" width="172" height="70" rx="8" fill="${ink}"/>` +
             text(x, 102, digits, mid + ' fill="white" font-size="33" letter-spacing="5" font-family="monospace"') +
             text(x, 152, status, mid + ` font-weight="650" fill="${point?.[2] ? orange : ink}"`);
     };
-    let svg = dial(111, "Meter 1 · litres", sample) + dial(389, "Utility desk · litres", receipt);
+    let svg = dial(111, "meter", "Meter 1 · litres", sample) + dial(389, "display", "Utility desk · litres", receipt);
     svg += line(203, 92, 297, 92, green, 'stroke-dasharray="4 5" stroke-width="2"') +
         text(250, 79, "1.6 km", mid) + text(24, 189, "Reports received");
     site.tx.forEach(([start, stop], i) => {
@@ -38,7 +41,11 @@ function water(run, t) {
 function cold(run, t) {
     const site = run.sites[0], receipt = last(site.rx, t);
     const x = time => 46 + 427 * time / run.end, y = value => 178 - (value - 30) * 2;
-    let svg = '<rect x="46" y="18" width="427" height="60" fill="#faeae2"/>';
+    let svg = icon("radio", 44, -30) + line(87, -13, 118, -13, ink, 'stroke-width="3"') +
+        text(126, -8, "Local probe") + icon("display", 278, -30) +
+        `<circle cx="326" cy="-13" r="6" fill="${green}"/><circle cx="342" cy="-13" r="6" fill="${orange}"/>` +
+        text(357, -8, "Delivered to desk") +
+        '<rect x="46" y="18" width="427" height="60" fill="#faeae2"/>';
     for (const n of [4, 6, 8, 10])
         svg += text(9, y(n*10)+5, n + "°") + line(46, y(n*10), 473, y(n*10), n === 8 ? orange : pale);
     for (const n of [0, 10, 20, 30, 40])
@@ -134,7 +141,7 @@ function render(t) {
         const scope = scene.draw === water ? "Meter 1" : scene.draw === cold ? "Probe" : "Fleet";
         document.querySelectorAll("article")[i].innerHTML =
             `<div class="caption"><span>${name}</span><span>${i ? "B" : "A"}</span></div>
-             <h2>${scene.labels[i]}</h2><svg viewBox="0 0 500 216" role="img" aria-label="${scene.labels[i]} · ${result}">${svg}</svg>
+             <h2>${scene.labels[i]}</h2><svg viewBox="${scene.draw === cold ? "0 -40 500 256" : "0 0 500 216"}" role="img" aria-label="${scene.labels[i]} · ${result}">${svg}</svg>
              <div class="metric"><strong>${result}</strong><span>${state}</span></div><p>${note}</p>
              <div class="traffic">${scope} · ${tx.length} uplink${tx.length === 1 ? "" : "s"} · ${(airtime*1000).toFixed(1)} ms on air</div>`;
     });
@@ -183,7 +190,7 @@ function selectScene() {
     $("#legend").textContent = scene.legend;
     $("#captures").innerHTML = scene.packets.map(([file, note], i) =>
         `<figure><figcaption><strong>${scene.names[i]}</strong> · ${note}</figcaption>
-         <a href="../../../_images/${file}.png"><img loading="lazy" src="../../../_images/${file}.png"
+         <a href="../../../_static/lorawan/packets/${file}.png"><img loading="lazy" src="../../../_static/lorawan/packets/${file}.png"
          alt="Qtenv packet table for ${scene.names[i]}"></a></figure>`).join("");
     $("#guide").href = `../doc/${key}.${$("#exchange").dataset.guide}`;
     slider.max = runs[scene.names[0]].end;

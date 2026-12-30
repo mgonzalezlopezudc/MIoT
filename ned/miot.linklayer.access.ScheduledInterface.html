@@ -1,0 +1,687 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>ScheduledInterface</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">ScheduledInterface</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_linklayer_access">miot.linklayer.access</a></p>
+<h2 class="comptitle" style="float: left;">ScheduledInterface</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.linklayer.access.ScheduledInterface-type.png" width="414" height="421" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html" title="pcapRecorder[numPcapRecorders] : PcapRecorder
+[from inet] ↗
+
+Records PCAP traces of frames sent/received by other modules within the same host.
+
+Source:
+pcapRecorder[numPcapRecorders]: PcapRecorder {
+    parameters:
+        moduleNamePatterns = &quot;.^&quot;;
+        @display(&quot;p=100,100;is=s&quot;);
+}" alt="pcapRecorder[numPcapRecorders] : PcapRecorder
+[from inet] ↗
+
+Records PCAP traces of frames sent/received by other modules within the same host.
+
+Source:
+pcapRecorder[numPcapRecorders]: PcapRecorder {
+    parameters:
+        moduleNamePatterns = &quot;.^&quot;;
+        @display(&quot;p=100,100;is=s&quot;);
+}" coords="28,103,267,152">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.clock.contract.IClock.html" title="clock : like IClock
+
+IClock [from inet] ↗: Interface for clock models.
+
+Source:
+clock: &lt;default(&quot;&quot;)&gt; like IClock if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,200;is=s&quot;);
+}" alt="clock : like IClock
+
+IClock [from inet] ↗: Interface for clock models.
+
+Source:
+clock: &lt;default(&quot;&quot;)&gt; like IClock if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,200;is=s&quot;);
+}" coords="130,208,165,257">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.DropTailQueue.html" title="queue : DropTailQueue
+[from inet] ↗
+
+A limited packet queue that drops packets at the tail of the queue.
+
+Source:
+queue: DropTailQueue {
+    packetCapacity = default(64);
+    @display(&quot;p=265,95&quot;);
+}" alt="queue : DropTailQueue
+[from inet] ↗
+
+A limited packet queue that drops packets at the tail of the queue.
+
+Source:
+queue: DropTailQueue {
+    packetCapacity = default(64);
+    @display(&quot;p=265,95&quot;);
+}" coords="246,115,291,180">
+<area shape="rect" href="miot.linklayer.access.ScheduledMac.html" title="mac : ScheduledMac
+
+Source:
+mac: ScheduledMac {
+    technology = parent.technology;
+    bitrate = parent.bitrate;
+    mcs = parent.mcs;
+    resourceBlocks = parent.resourceBlocks;
+    repetitions = parent.repetitions;
+    coordinator = default(false);
+    stationId = default(1);
+    cellId = default(1);
+    rawSlots = defau..." alt="mac : ScheduledMac
+
+Source:
+mac: ScheduledMac {
+    technology = parent.technology;
+    bitrate = parent.bitrate;
+    mcs = parent.mcs;
+    resourceBlocks = parent.resourceBlocks;
+    repetitions = parent.repetitions;
+    coordinator = default(false);
+    stationId = default(1);
+    cellId = default(1);
+    rawSlots = defau..." coords="247,215,291,280">
+<area shape="rect" href="miot.linklayer.access.AccessRadio.html" title="radio : AccessRadio
+
+Source:
+radio: AccessRadio {
+    symbolBits = parent.s1g ? (parent.mcs == 10 ? 6 : 12) : 0;
+    centerFrequency = default(parent.s1g ? 915MHz : 900MHz);
+    bandwidth = default(parent.s1g ? 1MHz : parent.resourceBlocks * 180kHz);
+    transmitter.bitrate = parent.bitrate;
+    transmitter.power = default(1..." alt="radio : AccessRadio
+
+Source:
+radio: AccessRadio {
+    symbolBits = parent.s1g ? (parent.mcs == 10 ? 6 : 12) : 0;
+    centerFrequency = default(parent.s1g ? 915MHz : 900MHz);
+    bandwidth = default(parent.s1g ? 1MHz : parent.resourceBlocks * 180kHz);
+    transmitter.bitrate = parent.bitrate;
+    transmitter.power = default(1..." coords="247,315,291,380">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.linklayer.access.ScheduledInterface-usage.png" width="524" height="114" usemap="#miot.linklayer.access.ScheduledInterface-usage"/>
+<map id="miot.linklayer.access.ScheduledInterface-usage" name="miot.linklayer.access.ScheduledInterface-usage">
+<area shape="rect" id="node1" href="miot.linklayer.access.ScheduledInterface.html" target="_parent" title="Compound Module ScheduledInterface" alt="" coords="187,6,333,33"/>
+<area shape="rect" id="node2" href="miot.linklayer.access.AccessRadio.html" target="_parent" title="Compound Module AccessRadio" alt="" coords="6,81,109,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.DropTailQueue.html" target="_parent" title="Simple Module DropTailQueue [from inet] ↗" alt="" coords="132,81,249,109"/>
+<area shape="rect" id="node4" href="miot.linklayer.access.ScheduledMac.html" target="_parent" title="Compound Module ScheduledMac" alt="" coords="273,81,388,109"/>
+<area shape="rect" id="node5" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="412,81,518,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.linklayer.access.ScheduledInterface-inheritance.png" width="309" height="114" usemap="#miot.linklayer.access.ScheduledInterface-inheritance"/>
+<map id="miot.linklayer.access.ScheduledInterface-inheritance" name="miot.linklayer.access.ScheduledInterface-inheritance">
+<area shape="rect" id="node1" href="miot.linklayer.access.ScheduledInterface.html" target="_parent" title="Compound Module ScheduledInterface" alt="" coords="80,81,226,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.NetworkInterface.html" target="_parent" title="Compound Module NetworkInterface [from inet] ↗" alt="" coords="6,6,140,33"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.contract.IWirelessInterface.html" target="_parent" title="Module Interface IWirelessInterface [from inet] ↗" alt="" coords="164,6,304,33"/>
+</map>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.common.NetworkInterface [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.NetworkInterface.html">NetworkInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Serves as the base module for all network interfaces.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>"%a (%i)\n%m"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>recordPcap</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>numPcapRecorders</td>
+      <td>int</td>
+      <td>recordPcap ? 1 : 0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>energySourceModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>technology</td>
+      <td>string</td>
+      <td>"S1G"</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>s1g</td>
+      <td>bool</td>
+      <td>technology == "S1G"</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>nb</td>
+      <td>bool</td>
+      <td>technology == "NB-IoT"</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>mcs</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>resourceBlocks</td>
+      <td>int</td>
+      <td>nb ? 1 : 6</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>repetitions</td>
+      <td>int</td>
+      <td>nb ? 2 : 1</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>bitrate</td>
+      <td>double</td>
+      <td>s1g ? (mcs == 10 ? 150kbps : 300kbps) : resourceBlocks * 120kbps / repetitions</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>NetworkInterface</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>networkInterface</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>lifecycleSupport</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=410,375,#F8FBFC</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>upperLayerIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>upperLayerOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>radioIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>packetDropped</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Statistics</h3>
+<table class="statisticstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="title">Title</th>
+      <th class="source">Source</th>
+      <th class="record">Record</th>
+      <th class="unit">Unit</th>
+      <th class="interpolationmode">Interpolation Mode</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>packetDropInterfaceDown</td>
+      <td>packet drops: interface down</td>
+      <td>packetDropReasonIsInterfaceDown(packetDropped)</td>
+      <td>count, sum(packetBytes), vector(packetBytes)</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetDropNoCarrier</td>
+      <td>packet drops: no carrier</td>
+      <td>packetDropReasonIsNoCarrier(packetDropped)</td>
+      <td>count, sum(packetBytes), vector(packetBytes)</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"rec: %n pks"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.verbose</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Whether to log packets on the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.recordEmptyPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if zero length packets are recorded or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.enableConvertingPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if converting packets to link type is allowed or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.pcapFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The PCAP file to be written, suggested value: pcapFile = "${resultdir}/${configname}-#${runnumber}" + fullpath() + ".pcap"</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.fileFormat</td>
+      <td>string</td>
+      <td>"pcapng"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.snaplen</td>
+      <td>int</td>
+      <td>65535</td>
+      <td>
+<p>Maximum number of bytes to record per packet</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.timePrecision</td>
+      <td>int</td>
+      <td>6</td>
+      <td>
+<p>Time precision in recorded file. pcap supports only 6 (usec) or 9 (nanosec), pcapng supports more values (see 'if_tsresol' option in pcapng file format).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpBadFrames</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enable dump of frames with hasBitError</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.sendingSignalNames</td>
+      <td>string</td>
+      <td>"transmissionEnded"</td>
+      <td>
+<p>Space-separated list of outbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.receivingSignalNames</td>
+      <td>string</td>
+      <td>"receptionEnded"</td>
+      <td>
+<p>Space-separated list of inbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpProtocols</td>
+      <td>string</td>
+      <td>"ethernetmac ethernetmacnofcs ppp ieee80211mac"</td>
+      <td>
+<p>Space-separated list of protocol names as defined in the Protocol class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.packetFilter</td>
+      <td>object</td>
+      <td>"*"</td>
+      <td>
+<p>Which packets are considered, matches all packets by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.helpers</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Usable PcapRecorder::IHelper helpers for accept packettype and store/convert packet as specified linktype
+currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
+"inet::physicallayer::Ieee80211RadiotapPcapRecorderHelper" (IEEE 802.11 frames as Radiotap records)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.alwaysFlush</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Flush the pcapFile after each write to ensure that all packets are captured in case of a crash</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.queue.DropTailQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.DropTailQueue.html">queue</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"contains %p pk (%l) pushed %u\npulled %o removed %r dropped %d"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.queue.DropTailQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.DropTailQueue.html">queue</a>.packetCapacity</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>Maximum number of packets in the queue, no limit by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.queue.DropTailQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.DropTailQueue.html">queue</a>.dataCapacity</td>
+      <td>int</td>
+      <td>-1b</td>
+      <td>
+<p>Maximum total length of packets in the queue, no limit by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.queue.DropTailQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.DropTailQueue.html">queue</a>.dropperClass</td>
+      <td>string</td>
+      <td>"inet::queueing::PacketAtCollectionEndDropper"</td>
+      <td>
+<p>Determines which packets are dropped when the queue is overloaded, packets are not dropped by default; the parameter must be the name of a C++ class which implements the IPacketDropperFunction C++ interface and is registered via Register_Class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.queue.DropTailQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.DropTailQueue.html">queue</a>.comparatorClass</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the order of packets in the queue, insertion order by default; the parameter must be the name of a C++ class which implements the IPacketComparatorFunction C++ interface and is registered via Register_Class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.queue.DropTailQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.DropTailQueue.html">queue</a>.bufferModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Relative module path to the IPacketBuffer module used by this queue, implicit buffer by default</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ScheduledInterface</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">NetworkInterface</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IWirelessInterface</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">interfaceTableModule</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">energySourceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">technology</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@enum</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;S1G&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;NB-IoT&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;LTE-M&quot;</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;S1G&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">s1g</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #1a1a1a; ">technology</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">&quot;S1G&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">nb</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #1a1a1a; ">technology</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">&quot;NB-IoT&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mcs</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">resourceBlocks</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">nb</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">repetitions</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">nb</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bitrate</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">bps</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s1g</span><span style="color: #1a1a1a; font-style: italic; "> ? (</span><span style="color: #1a1a1a; ">mcs</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">150</span><span style="color: #1a1a1a; ">kbps</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">300</span><span style="color: #1a1a1a; ">kbps</span><span style="color: #1a1a1a; font-style: italic; ">) : </span><span style="color: #1a1a1a; ">resourceBlocks</span><span style="color: #1a1a1a; font-style: italic; "> * </span><span style="color: #006400; ">120</span><span style="color: #1a1a1a; ">kbps</span><span style="color: #1a1a1a; font-style: italic; "> / </span><span style="color: #1a1a1a; ">repetitions</span><span style="color: #1a1a1a; font-style: italic; ">);
+        *.</span><span style="color: #1a1a1a; ">interfaceTableModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">absPath</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">interfaceTableModule</span><span style="color: #1a1a1a; font-style: italic; ">));
+        *.</span><span style="color: #1a1a1a; ">energySourceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">absPath</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">energySourceModule</span><span style="color: #1a1a1a; font-style: italic; ">));
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=410,375,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@labels</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">WirelessSignal</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">queue</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">DropTailQueue</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">packetCapacity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">64</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=265,95&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScheduledMac</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">technology</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">technology</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">bitrate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">bitrate</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">mcs</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mcs</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">resourceBlocks</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">resourceBlocks</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">repetitions</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">repetitions</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">stationId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">cellId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">rawSlots</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">sharedRawOffset</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">rawGroupStart</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">rawGroupEnd</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">twtPeriod</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">timSegments</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">maxRetries</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">beaconInterval</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">102400</span><span style="color: #1a1a1a; ">us</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">slotDuration</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">18500</span><span style="color: #1a1a1a; ">us</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">grantDuration</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">inactivity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">250</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">pagingCycle</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">80</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">activeTime</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">320</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">psmDuration</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">handoverAt</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">targetCell</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">loseFirstAck</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=265,195;i=block/mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AccessRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">symbolBits</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">s1g</span><span style="color: #1a1a1a; font-style: italic; "> ? (</span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mcs</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">12</span><span style="color: #1a1a1a; font-style: italic; ">) : </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">centerFrequency</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">s1g</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">915</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">900</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">bandwidth</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">s1g</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">resourceBlocks</span><span style="color: #1a1a1a; font-style: italic; "> * </span><span style="color: #006400; ">180</span><span style="color: #1a1a1a; ">kHz</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">bitrate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">bitrate</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">power</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">mW</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">headerLength</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; ">b</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">preambleDuration</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">s1g</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">560</span><span style="color: #1a1a1a; ">us</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">sensitivity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">dBm</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">energyDetection</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">110</span><span style="color: #1a1a1a; ">dBm</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">snirThreshold</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; ">dB</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;^.^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=265,295;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">queue</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">queue</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">lowerLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">lowerLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+File: <a href="src-miot-linklayer-access-ScheduledInterface.ned.html">src/miot/linklayer/access/ScheduledInterface.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

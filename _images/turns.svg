@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="336" viewBox="0 0 800 336" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title desc">
   <title id="title">Two averages ending at the same crank revolution</title>
   <desc id="desc">The slow report compares turns 5 and 10 over three seconds. The fast report compares turns 8 and 10 over one second, entirely within the sprint.</desc>
   <style>
@@ -6,27 +6,39 @@
     .strong{font-weight:bold}.slow{fill:#934300}.fast{fill:#00665f}
     .guide{stroke:#90a4b3;stroke-dasharray:4 4;fill:none}
   </style>
-  <rect width="800" height="336" fill="#f6f9fc" rx="14"/>
-  <rect x="340" y="12" width="320" height="260" rx="8" fill="#d9f2ee"/>
-  <text x="500" y="37" class="strong fast">Sprint · 120 rpm</text>
-  <text x="177" y="37">Cruise · 80 rpm</text>
-  <path d="M75 82H733" stroke="#516981" stroke-width="2"/>
-  <path d="M730 77l10 5-10 5" fill="#516981"/>
-  <text x="42" y="87" class="strong">Turn</text>
-  <g fill="#36536c">
-    <circle cx="100" cy="82" r="17"/><circle cx="220" cy="82" r="17"/>
-    <circle cx="340" cy="82" r="17"/><circle cx="420" cy="82" r="17"/>
-    <circle cx="500" cy="82" r="17"/><circle cx="580" cy="82" r="17" fill="#00665f"/>
-    <circle cx="660" cy="82" r="17"/>
+  <rect width="800" height="412" rx="16" fill="#f4f8fc"/>
+  <rect x="12" y="8" width="776" height="60" rx="12" fill="white" stroke="#d4e1ed"/>
+  <g transform="translate(19 8)">
+    <circle cx="29" cy="30" r="17" fill="none" stroke="#235aab" stroke-width="4"/>
+    <circle cx="29" cy="30" r="4" fill="#235aab"/>
+    <path d="M29 30l15 -10M43 18h10" fill="none" stroke="#087466" stroke-width="5" stroke-linecap="round"/>
   </g>
-  <text y="88" class="strong" style="fill:white"><tspan x="100">5</tspan><tspan x="220">6</tspan><tspan x="340">7</tspan><tspan x="420">8</tspan><tspan x="500">9</tspan><tspan x="580">10</tspan><tspan x="660">11</tspan></text>
-  <text y="121"><tspan x="100">3.75</tspan><tspan x="220">4.50</tspan><tspan x="340">5.25</tspan><tspan x="420">5.75</tspan><tspan x="500">6.25</tspan><tspan x="580">6.75</tspan><tspan x="660">7.25</tspan><tspan x="733">Time (s)</tspan></text>
-  <path class="guide" d="M100 131V172M420 131V242M580 131V242"/>
-  <path d="M100 162v20m0-10h480m0-10v20" stroke="#bb620f" stroke-width="4"/>
-  <text x="284" y="160" class="strong slow">5 turns in 3 s</text>
-  <text x="713" y="178" class="strong slow">100 rpm</text>
-  <path d="M420 232v20m0-10h160m0-10v20" stroke="#007b70" stroke-width="4"/>
-  <text x="500" y="228" class="strong fast">2 turns in 1 s</text>
-  <text x="713" y="248" class="strong fast">120 rpm</text>
-  <text x="400" y="307" class="strong">At 7.00 s both sensors report turn 10, completed at 6.75 s.</text>
+  <text x="91" y="46" style="font-size:21px; font-weight:bold; text-anchor:start">Two averages ending at the same crank revolution</text>
+  <g transform="translate(0 76)">
+    <rect x="340" y="12" width="320" height="260" rx="8" fill="#d9f2ee"/>
+    <text x="500" y="37" class="strong fast">Sprint · 120 rpm</text>
+    <text x="177" y="37">Cruise · 80 rpm</text>
+    <path d="M75 82H733" stroke="#516981" stroke-width="2"/>
+    <path d="M730 77l10 5-10 5" fill="#516981"/>
+    <text x="42" y="87" class="strong">Turn</text>
+    <g fill="#36536c">
+      <circle cx="100" cy="82" r="17"/>
+      <circle cx="220" cy="82" r="17"/>
+      <circle cx="340" cy="82" r="17"/>
+      <circle cx="420" cy="82" r="17"/>
+      <circle cx="500" cy="82" r="17"/>
+      <circle cx="580" cy="82" r="17" fill="#00665f"/>
+      <circle cx="660" cy="82" r="17"/>
+    </g>
+    <text y="88" class="strong" style="fill:white"><tspan x="100">5</tspan><tspan x="220">6</tspan><tspan x="340">7</tspan><tspan x="420">8</tspan><tspan x="500">9</tspan><tspan x="580">10</tspan><tspan x="660">11</tspan></text>
+    <text y="121"><tspan x="100">3.75</tspan><tspan x="220">4.50</tspan><tspan x="340">5.25</tspan><tspan x="420">5.75</tspan><tspan x="500">6.25</tspan><tspan x="580">6.75</tspan><tspan x="660">7.25</tspan><tspan x="733">Time (s)</tspan></text>
+    <path class="guide" d="M100 131V172M420 131V242M580 131V242"/>
+    <path d="M100 162v20m0-10h480m0-10v20" stroke="#bb620f" stroke-width="4"/>
+    <text x="284" y="160" class="strong slow">5 turns in 3 s</text>
+    <text x="713" y="178" class="strong slow">100 rpm</text>
+    <path d="M420 232v20m0-10h160m0-10v20" stroke="#007b70" stroke-width="4"/>
+    <text x="500" y="228" class="strong fast">2 turns in 1 s</text>
+    <text x="713" y="248" class="strong fast">120 rpm</text>
+    <text x="400" y="307" class="strong">At 7.00 s both sensors report turn 10, completed at 6.75 s.</text>
+  </g>
 </svg>

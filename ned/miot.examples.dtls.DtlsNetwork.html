@@ -68,7 +68,7 @@
 </span><div style="clear: both;"/>
 
 <p>A DTLS client and listener using the ordinary host application slots and UDP.</p>
-<img src="miot.examples.dtls.DtlsNetwork-type.png" width="625" height="473" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.dtls.DtlsNetwork-type.png" width="628" height="473" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html" title="pcapRecorder[numPcapRecorders] : PcapRecorder
 [from inet] ↗
 
@@ -166,7 +166,7 @@ IEthernetNetworkNode [from inet] ↗: Interface for all network nodes that have 
 
 Source:
 client: &lt;default(&quot;StandardHost&quot;)&gt; like IEthernetNetworkNode {
-    @display(&quot;p=300,200&quot;);
+    @display(&quot;p=340,215;i=miot/temperature&quot;);
 }" alt="client : like IEthernetNetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -175,8 +175,8 @@ IEthernetNetworkNode [from inet] ↗: Interface for all network nodes that have 
 
 Source:
 client: &lt;default(&quot;StandardHost&quot;)&gt; like IEthernetNetworkNode {
-    @display(&quot;p=300,200&quot;);
-}" coords="324,220,363,285">
+    @display(&quot;p=340,215;i=miot/temperature&quot;);
+}" coords="322,220,366,285">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="server : like IEthernetNetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -185,7 +185,7 @@ IEthernetNetworkNode [from inet] ↗: Interface for all network nodes that have 
 
 Source:
 server: &lt;default(&quot;StandardHost&quot;)&gt; like IEthernetNetworkNode {
-    @display(&quot;p=600,200&quot;);
+    @display(&quot;p=635,215;i=miot/broker&quot;);
 }" alt="server : like IEthernetNetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -194,17 +194,17 @@ IEthernetNetworkNode [from inet] ↗: Interface for all network nodes that have 
 
 Source:
 server: &lt;default(&quot;StandardHost&quot;)&gt; like IEthernetNetworkNode {
-    @display(&quot;p=600,200&quot;);
-}" coords="556,220,598,285">
+    @display(&quot;p=635,215;i=miot/broker&quot;);
+}" coords="556,220,601,285">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="miot.examples.dtls.DtlsNetwork-usage.png" width="307" height="114" usemap="#miot.examples.dtls.DtlsNetwork-usage"/>
 <map id="miot.examples.dtls.DtlsNetwork-usage" name="miot.examples.dtls.DtlsNetwork-usage">
-<area shape="rect" id="node1" href="miot.examples.dtls.DtlsNetwork.html" target="_parent" title="Network DtlsNetwork" alt="" coords="86,6,188,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="6,81,109,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.contract.IEthernetNetworkNode.html" target="_parent" title="Module Interface IEthernetNetworkNode [from inet] ↗" alt="" coords="133,81,302,109"/>
+<area shape="rect" id="node1" href="miot.examples.dtls.DtlsNetwork.html" target="_parent" title="Network DtlsNetwork" alt="" coords="119,6,221,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.contract.IEthernetNetworkNode.html" target="_parent" title="Module Interface IEthernetNetworkNode [from inet] ↗" alt="" coords="6,81,175,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="199,81,302,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -305,6 +305,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=780,455,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -493,12 +498,15 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">packetErrorRate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=780,455,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">divider</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">215</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">215</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">430</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">BCD0DB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">endpoints</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">240</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">135</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">495</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">180</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E6F0F8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">CBDDEB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">client</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;StandardHost&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IEthernetNetworkNode</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,200&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=340,215;i=miot/temperature&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">server</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;StandardHost&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IEthernetNetworkNode</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=600,200&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=635,215;i=miot/broker&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">client</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">EthernetLink</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">per</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">packetErrorRate</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">server</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++;

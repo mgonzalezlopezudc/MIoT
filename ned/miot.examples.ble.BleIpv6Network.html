@@ -1,0 +1,1252 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>BleIpv6Network</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">BleIpv6Network</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_examples_ble">miot.examples.ble</a></p>
+<h2 class="comptitle" style="float: left;">BleIpv6Network</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.examples.ble.BleIpv6Network-type.png" width="694" height="286" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" title="radioMedium : ScalarRadioMedium
+[from inet] ↗
+
+Radio medium model that uses scalar representation for signal power.
+
+Source:
+radioMedium: ScalarRadioMedium {
+    @display(&quot;p=88,110;is=s&quot;);
+}" alt="radioMedium : ScalarRadioMedium
+[from inet] ↗
+
+Radio medium model that uses scalar representation for signal power.
+
+Source:
+radioMedium: ScalarRadioMedium {
+    @display(&quot;p=88,110;is=s&quot;);
+}" coords="44,140,137,185">
+<area shape="rect" href="miot.examples.ble.BleIpv6Node.html" title="node[2] : BleIpv6Node
+
+Source:
+node[2]: BleIpv6Node {
+    @display(&quot;p=305,110,row,255;i=miot/radio&quot;);
+}" alt="node[2] : BleIpv6Node
+
+Source:
+node[2]: BleIpv6Node {
+    @display(&quot;p=305,110,row,255;i=miot/radio&quot;);
+}" coords="281,130,334,195">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.examples.ble.BleIpv6Network-usage.png" width="291" height="114" usemap="#miot.examples.ble.BleIpv6Network-usage"/>
+<map id="miot.examples.ble.BleIpv6Network-usage" name="miot.examples.ble.BleIpv6Network-usage">
+<area shape="rect" id="node1" href="miot.examples.ble.BleIpv6Network.html" target="_parent" title="Network BleIpv6Network" alt="" coords="71,6,196,33"/>
+<area shape="rect" id="node2" href="miot.examples.ble.BleIpv6Node.html" target="_parent" title="Compound Module BleIpv6Node" alt="" coords="6,81,110,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" target="_parent" title="Compound Module ScalarRadioMedium [from inet] ↗" alt="" coords="134,81,285,109"/>
+</map>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=690,240,#F8FBFC</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.physicallayer.wireless.common.medium.ScalarRadioMedium [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{stateStr}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td>string</td>
+      <td>"UP"</td>
+      <td>
+<p>TODO @signal, @statistic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.initStage</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Initialization stage for the setup command</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.globalNamespace</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Create new network namespaces under /var/run/netns/ (Linux only)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.namespace</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Name of the host OS network namespace (optional) (Linux only)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.setupCommand</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>A host OS system command</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.teardownCommand</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>A host OS system command</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"rec: %n pks"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.verbose</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Whether to log packets on the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.recordEmptyPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if zero length packets are recorded or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.enableConvertingPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if converting packets to link type is allowed or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.pcapFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The PCAP file to be written, suggested value: pcapFile = "${resultdir}/${configname}-#${runnumber}" + fullpath() + ".pcap"</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.fileFormat</td>
+      <td>string</td>
+      <td>"pcapng"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.snaplen</td>
+      <td>int</td>
+      <td>65535</td>
+      <td>
+<p>Maximum number of bytes to record per packet</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.timePrecision</td>
+      <td>int</td>
+      <td>6</td>
+      <td>
+<p>Time precision in recorded file. pcap supports only 6 (usec) or 9 (nanosec), pcapng supports more values (see 'if_tsresol' option in pcapng file format).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpBadFrames</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enable dump of frames with hasBitError</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.moduleNamePatterns</td>
+      <td>string</td>
+      <td>"wlan[*] eth[*] ppp[*]"</td>
+      <td>
+<p>Space-separated list of sibling module names to listen on</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.sendingSignalNames</td>
+      <td>string</td>
+      <td>"transmissionEnded"</td>
+      <td>
+<p>Space-separated list of outbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.receivingSignalNames</td>
+      <td>string</td>
+      <td>"receptionEnded"</td>
+      <td>
+<p>Space-separated list of inbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpProtocols</td>
+      <td>string</td>
+      <td>"ethernetmac ethernetmacnofcs ppp ieee80211mac"</td>
+      <td>
+<p>Space-separated list of protocol names as defined in the Protocol class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.packetFilter</td>
+      <td>object</td>
+      <td>"*"</td>
+      <td>
+<p>Which packets are considered, matches all packets by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.helpers</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Usable PcapRecorder::IHelper helpers for accept packettype and store/convert packet as specified linktype
+currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
+"inet::physicallayer::Ieee80211RadiotapPcapRecorderHelper" (IEEE 802.11 frames as Radiotap records)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.alwaysFlush</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Flush the pcapFile after each write to ensure that all packets are captured in case of a crash</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">interfaceTable</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{numInterfaces} interfaces"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">interfaceTable</a>.displayAddresses</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Whether to display IP addresses on links</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.linklayer.contract.IEthernetInterface [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.contract.IEthernetInterface.html">eth</a>.bitrate</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"rec: %n pks"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.verbose</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Whether to log packets on the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.recordEmptyPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if zero length packets are recorded or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.enableConvertingPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if converting packets to link type is allowed or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.pcapFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The PCAP file to be written, suggested value: pcapFile = "${resultdir}/${configname}-#${runnumber}" + fullpath() + ".pcap"</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.fileFormat</td>
+      <td>string</td>
+      <td>"pcapng"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.snaplen</td>
+      <td>int</td>
+      <td>65535</td>
+      <td>
+<p>Maximum number of bytes to record per packet</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.timePrecision</td>
+      <td>int</td>
+      <td>6</td>
+      <td>
+<p>Time precision in recorded file. pcap supports only 6 (usec) or 9 (nanosec), pcapng supports more values (see 'if_tsresol' option in pcapng file format).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpBadFrames</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enable dump of frames with hasBitError</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.sendingSignalNames</td>
+      <td>string</td>
+      <td>"transmissionEnded"</td>
+      <td>
+<p>Space-separated list of outbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.receivingSignalNames</td>
+      <td>string</td>
+      <td>"receptionEnded"</td>
+      <td>
+<p>Space-separated list of inbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpProtocols</td>
+      <td>string</td>
+      <td>"ethernetmac ethernetmacnofcs ppp ieee80211mac"</td>
+      <td>
+<p>Space-separated list of protocol names as defined in the Protocol class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.packetFilter</td>
+      <td>object</td>
+      <td>"*"</td>
+      <td>
+<p>Which packets are considered, matches all packets by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.helpers</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Usable PcapRecorder::IHelper helpers for accept packettype and store/convert packet as specified linktype
+currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
+"inet::physicallayer::Ieee80211RadiotapPcapRecorderHelper" (IEEE 802.11 frames as Radiotap records)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.alwaysFlush</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Flush the pcapFile after each write to ensure that all packets are captured in case of a crash</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleNetworkAdapter" href="miot.linklayer.ble.BleNetworkAdapter.html">adapter</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleNetworkAdapter" href="miot.linklayer.ble.BleNetworkAdapter.html">adapter</a>.address</td>
+      <td>string</td>
+      <td>"auto"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleNetworkAdapter" href="miot.linklayer.ble.BleNetworkAdapter.html">adapter</a>.peerAddress</td>
+      <td>int</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.role</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditChannels</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>up to four LE channels or five enhanced channels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.enhancedCredits</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.enhancedMps</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>receive limit in octets</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.reconfigureMps</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>initiator's new receive limit, zero disables</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.setupDecisionDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Send Pending before a delayed enhanced setup decision.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.enhancedCapacity</td>
+      <td>int</td>
+      <td>5</td>
+      <td>
+<p>maximum accepted channels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditDisconnect</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>receiver closes each channel after its SDU</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditSdu</td>
+      <td>string</td>
+      <td>"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"</td>
+      <td>
+<p>initiator payload in hex</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.ipv6PeerAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>48-bit Bluetooth address used by the peer</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.udpSourcePort</td>
+      <td>int</td>
+      <td>10000</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.udpDestinationPort</td>
+      <td>int</td>
+      <td>10001</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.udpPayload</td>
+      <td>string</td>
+      <td>"68656c6c6f"</td>
+      <td>
+<p>UDP payload as hex</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.localMtu</td>
+      <td>int</td>
+      <td>23</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.runExampleActions</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>probe invalid handles and generate numbered values</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.sampleSize</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.indications</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.reconnect</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.withholdResponse</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.disconnectEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.update</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>LL control PDU in hex</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.initialFragment</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>data queued with initiation</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.updateEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>independent measurement at close of event</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.reconnectUpdateEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.readEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>optional independent client read</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.useKnownHandles</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>scripted subscriber</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.fragments</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>space separated LLID:hex inputs</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.address</td>
+      <td>int</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.filterAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>0 accepts any public peer</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.filterDuplicates</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.chSel</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.firstAdvertisement</td>
+      <td>double</td>
+      <td>10ms</td>
+      <td>
+-1s draws a random phase
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.advertisingInterval</td>
+      <td>double</td>
+      <td>100ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.threeChannels</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.fixedDelay</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>negative selects random advDelay</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.localName</td>
+      <td>string</td>
+      <td>"MI"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanChannel</td>
+      <td>int</td>
+      <td>37</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanStart</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanWindow</td>
+      <td>double</td>
+      <td>20ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.scanInterval</td>
+      <td>double</td>
+      <td>40ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.retuneTime</td>
+      <td>double</td>
+      <td>40us</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.turnaround</td>
+      <td>double</td>
+      <td>40us</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.intervalUnits</td>
+      <td>int</td>
+      <td>24</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.timeoutUnits</td>
+      <td>int</td>
+      <td>50</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.latency</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.channelMap</td>
+      <td>int</td>
+      <td>137438953471</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.clockPpm</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.queueCapacity</td>
+      <td>int</td>
+      <td>8</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.rawAdvertisement</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Controlled peer and channel inputs for reproducible experiments</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.requestAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.dropConnect</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.dropEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.crcEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.fullEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.blackoutFrom</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.restoreEvent</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">node</a>.<a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">ble</a>.<a title="miot.linklayer.ble.BleController" href="miot.linklayer.ble.BleController.html">controller</a>.packetErrorRate</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">BleIpv6Network</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=690,240,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">divider</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">175</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">175</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">215</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">BCD0DB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">mesh</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">205</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">42</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">455</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">156</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E5F3EE</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">C6E3D8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">signal</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">path</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">path</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;M 405 89 q 16 21 0 42 m 14 -54 q 25 33 0 66 m 14 -78 q 34 45 0 90&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; ">DADB2</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScalarRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=88,110;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">node</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">BleIpv6Node</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=305,110,row,255;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+}
+</span></pre>
+File: <a href="examples-ble-BleIpv6Network.ned.html">examples/ble/BleIpv6Network.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

@@ -6,6 +6,10 @@ var dir_86095ef9ec681dfd29fe6dcf9c2a166e =
     [ "CoapClient.h", "CoapClient_8h.html", "CoapClient_8h" ],
     [ "CoapEndpointBase.cc", "CoapEndpointBase_8cc.html", "CoapEndpointBase_8cc" ],
     [ "CoapEndpointBase.h", "CoapEndpointBase_8h.html", "CoapEndpointBase_8h" ],
+    [ "CoapForwardProxyClient.cc", "CoapForwardProxyClient_8cc.html", "CoapForwardProxyClient_8cc" ],
+    [ "CoapForwardProxyClient.h", "CoapForwardProxyClient_8h.html", "CoapForwardProxyClient_8h" ],
+    [ "CoapGroup.cc", "CoapGroup_8cc.html", "CoapGroup_8cc" ],
+    [ "CoapGroup.h", "CoapGroup_8h.html", "CoapGroup_8h" ],
     [ "CoapHeaderSerializer.cc", "CoapHeaderSerializer_8cc.html", "CoapHeaderSerializer_8cc" ],
     [ "CoapHeaderSerializer.h", "CoapHeaderSerializer_8h.html", "CoapHeaderSerializer_8h" ],
     [ "CoapObservation.cc", "CoapObservation_8cc.html", "CoapObservation_8cc" ],
@@ -16,6 +20,10 @@ var dir_86095ef9ec681dfd29fe6dcf9c2a166e =
     [ "CoapProtocolDissector.h", "CoapProtocolDissector_8h.html", "CoapProtocolDissector_8h" ],
     [ "CoapProtocolPrinter.cc", "CoapProtocolPrinter_8cc.html", "CoapProtocolPrinter_8cc" ],
     [ "CoapProtocolPrinter.h", "CoapProtocolPrinter_8h.html", "CoapProtocolPrinter_8h" ],
+    [ "CoapProxy.cc", "CoapProxy_8cc.html", "CoapProxy_8cc" ],
+    [ "CoapProxy.h", "CoapProxy_8h.html", "CoapProxy_8h" ],
+    [ "CoapResourceDirectory.cc", "CoapResourceDirectory_8cc.html", "CoapResourceDirectory_8cc" ],
+    [ "CoapResourceDirectory.h", "CoapResourceDirectory_8h.html", "CoapResourceDirectory_8h" ],
     [ "CoapServer.cc", "CoapServer_8cc.html", "CoapServer_8cc" ],
     [ "CoapServer.h", "CoapServer_8h.html", "CoapServer_8h" ]
 ];

@@ -1,11 +1,11 @@
 <map id="inet::showcases::StreetlightMonitor" name="inet::showcases::StreetlightMonitor">
-<area shape="rect" id="Node000001" title=" " alt="" coords="121,157,322,201"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="137,157,338,201"/>
 <area shape="rect" id="Node000002" href="$classinet_1_1mqtt_1_1MqttClient.html" title=" " alt="" coords="69,81,230,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="172,118,205,156,200,156,170,123"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="176,117,217,156,212,156,174,122"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="5,5,132,33"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="95,41,138,80,133,81,94,46"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="156,5,309,33"/>
 <area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="209,42,166,83,163,79,204,45"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="255,81,335,109"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="276,119,243,158,240,154,271,122"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="254,81,400,109"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="304,118,263,158,260,154,299,120"/>
 </map>

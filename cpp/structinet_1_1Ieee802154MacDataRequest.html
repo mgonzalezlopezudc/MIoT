@@ -112,7 +112,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a0f67fe5206a19c5e8511d125af214704" id="r_a0f67fe5206a19c5e8511d125af214704"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f67fe5206a19c5e8511d125af214704">ackTx</a> = false</td></tr>
 <tr class="memdesc:a0f67fe5206a19c5e8511d125af214704"><td class="mdescLeft">&#160;</td><td class="mdescRight">Direct acknowledged transmission selection.  <br /></td></tr>
 <tr class="memitem:a69a97c820d3ba37483a5066ced5ae15d" id="r_a69a97c820d3ba37483a5066ced5ae15d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69a97c820d3ba37483a5066ced5ae15d">indirectTx</a> = false</td></tr>
-<tr class="memdesc:a69a97c820d3ba37483a5066ced5ae15d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Coordinator queues for polling; ignored for a non-coordinator or omitted destination (Table 8-30).  <br /></td></tr>
+<tr class="memdesc:a69a97c820d3ba37483a5066ced5ae15d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request polling at a coordinator (Table 8-30) or a registered Thread parent.  <br /></td></tr>
 <tr class="memitem:a7ef4572837d10a94404ffa64b52576a6" id="r_a7ef4572837d10a94404ffa64b52576a6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structinet_1_1Ieee802154MacSecurityParameters.html">Ieee802154MacSecurityParameters</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ef4572837d10a94404ffa64b52576a6">security</a></td></tr>
 <tr class="memitem:af13070e2f1d43a5c68935370d5b94509" id="r_af13070e2f1d43a5c68935370d5b94509"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af13070e2f1d43a5c68935370d5b94509">gtsTx</a> = false</td></tr>
 <tr class="memdesc:af13070e2f1d43a5c68935370d5b94509"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use the matching GTS instead of contention access.  <br /></td></tr>
@@ -122,6 +122,8 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a3a82784e8a3b4164bbfb07fd4df180e2" id="r_a3a82784e8a3b4164bbfb07fd4df180e2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a82784e8a3b4164bbfb07fd4df180e2">panIdSuppressed</a> = false</td></tr>
 <tr class="memitem:a8bdbb04220d04a87f9fd74abb09e1d71" id="r_a8bdbb04220d04a87f9fd74abb09e1d71"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Header.html">Ieee802154InformationElements::Header</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8bdbb04220d04a87f9fd74abb09e1d71">headerIes</a></td></tr>
 <tr class="memitem:a95b7618bdad14d7009ce640a3d5d0945" id="r_a95b7618bdad14d7009ce640a3d5d0945"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structinet_1_1Ieee802154InformationElements_1_1Payload.html">Ieee802154InformationElements::Payload</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95b7618bdad14d7009ce640a3d5d0945">payloadIes</a></td></tr>
+<tr class="memitem:a36ea44ddd8e562f9c6698f649b82c5c5" id="r_a36ea44ddd8e562f9c6698f649b82c5c5"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a36ea44ddd8e562f9c6698f649b82c5c5">threadChildLease</a> = 0</td></tr>
+<tr class="memdesc:a36ea44ddd8e562f9c6698f649b82c5c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Local Thread child-lease generation; never transmitted.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Selected MCPS-DATA.request metadata. Source identity comes from the authoritative MAC PIB. DataRate=0; ranging and multipurpose are outside this API. Enhanced options are explicit and copied at admission. </p>
@@ -216,7 +218,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Coordinator queues for polling; ignored for a non-coordinator or omitted destination (Table 8-30). </p>
+<p>Request polling at a coordinator (Table 8-30) or a registered Thread parent. </p>
 
 </div>
 </div>
@@ -321,6 +323,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Source identity is read from the MAC PIB. </p>
+
+</div>
+</div>
+<a id="a36ea44ddd8e562f9c6698f649b82c5c5" name="a36ea44ddd8e562f9c6698f649b82c5c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a36ea44ddd8e562f9c6698f649b82c5c5">&#9670;&#160;</a></span>threadChildLease</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::Ieee802154MacDataRequest::threadChildLease = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Local Thread child-lease generation; never transmitted. </p>
 
 </div>
 </div>

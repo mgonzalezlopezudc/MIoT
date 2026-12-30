@@ -12,5 +12,6 @@ var structinet_1_1Ieee802154MacDataRequest =
     [ "payloadIes", "structinet_1_1Ieee802154MacDataRequest.html#a95b7618bdad14d7009ce640a3d5d0945", null ],
     [ "security", "structinet_1_1Ieee802154MacDataRequest.html#a7ef4572837d10a94404ffa64b52576a6", null ],
     [ "sequenceSuppressed", "structinet_1_1Ieee802154MacDataRequest.html#a13847017e4c60003ab331b40ea23c544", null ],
-    [ "sourceAddressMode", "structinet_1_1Ieee802154MacDataRequest.html#a083b57d596a606da91bc9cbf98480352", null ]
+    [ "sourceAddressMode", "structinet_1_1Ieee802154MacDataRequest.html#a083b57d596a606da91bc9cbf98480352", null ],
+    [ "threadChildLease", "structinet_1_1Ieee802154MacDataRequest.html#a36ea44ddd8e562f9c6698f649b82c5c5", null ]
 ];

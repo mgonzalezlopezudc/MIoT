@@ -1,23 +1,3 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="194,5,398,33"/>
-<area shape="rect" id="Node000001" href="$classinet_1_1lowpan_1_1LowpanNativeMacBase.html" title=" " alt="" coords="499,86,701,131"/>
-<area shape="poly" id="edge151_Node000000_Node000001" title=" " alt="" coords="391,35,416,43,440,57,464,71,501,86,496,86,462,76,438,62,414,48,391,40"/>
-<area shape="rect" id="Node000002" href="$classinet_1_1lowpan_1_1LowpanManagedMac.html" title=" " alt="" coords="785,39,1032,66"/>
-<area shape="poly" id="edge152_Node000001_Node000002" title=" " alt="" coords="716,85,831,66,826,68,717,90"/>
-<area shape="rect" id="Node000004" href="$classinet_1_1lowpan_1_1LowpanNativeMac.html" title=" " alt="" coords="794,95,1023,122"/>
-<area shape="poly" id="edge153_Node000001_Node000004" title=" " alt="" coords="716,106,796,108,791,109,717,111"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="5,213,130,241"/>
-<area shape="rect" id="Node000007" href="$classinet_1_1lowpan_1_1LowpanPayloadMac.html" title=" " alt="" coords="178,213,415,241"/>
-<area shape="poly" id="edge154_Node000008_Node000007" title=" " alt="" coords="145,225,180,227,174,227,145,230"/>
-<area shape="rect" id="Node000006" href="$classinet_1_1lowpan_1_1LowpanCompatibilityMac.html" title=" " alt="" coords="463,176,737,204"/>
-<area shape="poly" id="edge155_Node000007_Node000006" title=" " alt="" coords="429,208,479,205,485,204,430,213"/>
-<area shape="rect" id="Node000005" href="$classinet_1_1lowpan_1_1ILowpanMac.html" title=" " alt="" coords="201,161,392,189"/>
-<area shape="poly" id="edge157_Node000005_Node000001" title=" " alt="" coords="377,155,501,130,496,131,378,160"/>
-<area shape="poly" id="edge156_Node000005_Node000006" title=" " alt="" coords="407,178,465,183,460,183,407,183"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="244,57,349,85"/>
-<area shape="poly" id="edge158_Node000009_Node000001" title=" " alt="" coords="364,77,501,95,496,97,365,82"/>
-<area shape="rect" id="Node000003" href="$classinet_1_1ITschQueue.html" title=" " alt="" coords="536,35,664,62"/>
-<area shape="poly" id="edge159_Node000003_Node000002" title=" " alt="" coords="680,47,788,50,783,51,680,52"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="230,109,363,137"/>
-<area shape="poly" id="edge160_Node000010_Node000001" title=" " alt="" coords="378,117,501,113,496,114,379,122"/>
+<area shape="rect" id="Node000000" href="$structinet_1_1sixtisch_1_1JoinInformation.html" title=" " alt="" coords="5,5,218,33"/>
 </map>

@@ -112,12 +112,16 @@ clock: &lt;default(&quot;&quot;)&gt; like IClock if typename != &quot;&quot; {
 IPv6 adaptation with RFC 4944 fragmentation and configured or registered native next-hop bindings.
 
 Source:
-lowpan: LowpanLayer if enableLowpan;" alt="lowpan : LowpanLayer
+lowpan: LowpanLayer if enableLowpan {
+    @display(&quot;p=235,83&quot;);
+}" alt="lowpan : LowpanLayer
 
 IPv6 adaptation with RFC 4944 fragmentation and configured or registered native next-hop bindings.
 
 Source:
-lowpan: LowpanLayer if enableLowpan;" coords="317,85,368,150">
+lowpan: LowpanLayer if enableLowpan {
+    @display(&quot;p=235,83&quot;);
+}" coords="317,85,368,150">
 <area shape="rect" href="miot.linklayer.lowpan.LowpanNativeBoundary.html" title="boundary : LowpanNativeBoundary
 
 Native receive metadata boundary and bounded queue admission.
@@ -125,6 +129,7 @@ Native receive metadata boundary and bounded queue admission.
 Source:
 boundary: LowpanNativeBoundary if enableLowpan {
     macModule = &quot;^.bridge&quot;;
+    @display(&quot;p=235,193&quot;);
 }" alt="boundary : LowpanNativeBoundary
 
 Native receive metadata boundary and bounded queue admission.
@@ -132,6 +137,7 @@ Native receive metadata boundary and bounded queue admission.
 Source:
 boundary: LowpanNativeBoundary if enableLowpan {
     macModule = &quot;^.bridge&quot;;
+    @display(&quot;p=235,193&quot;);
 }" coords="309,230,375,295">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html" title="queue : PacketQueue
 [from inet] ↗
@@ -141,6 +147,8 @@ Implements a configurable packet queue, which is suitable for use in MAC protoco
 Source:
 queue: PacketQueue if enableLowpan {
     packetCapacity = default(100);
+    displayStringTextFormat = default(&quot;%p pk (%l)\ndropped %d&quot;);
+    @display(&quot;p=370,193&quot;);
 }" alt="queue : PacketQueue
 [from inet] ↗
 
@@ -149,18 +157,24 @@ Implements a configurable packet queue, which is suitable for use in MAC protoco
 Source:
 queue: PacketQueue if enableLowpan {
     packetCapacity = default(100);
+    displayStringTextFormat = default(&quot;%p pk (%l)\ndropped %d&quot;);
+    @display(&quot;p=370,193&quot;);
 }" coords="421,160,466,225">
 <area shape="rect" href="miot.linklayer.lowpan.LowpanManagedMac.html" title="bridge : LowpanManagedMac
 
 Translates native 6LoWPAN queue operations into IEEE 802.15.4 DATA primitives.
 
 Source:
-bridge: LowpanManagedMac if enableLowpan;" alt="bridge : LowpanManagedMac
+bridge: LowpanManagedMac if enableLowpan {
+    @display(&quot;p=370,300&quot;);
+}" alt="bridge : LowpanManagedMac
 
 Translates native 6LoWPAN queue operations into IEEE 802.15.4 DATA primitives.
 
 Source:
-bridge: LowpanManagedMac if enableLowpan;" coords="520,230,566,295">
+bridge: LowpanManagedMac if enableLowpan {
+    @display(&quot;p=370,300&quot;);
+}" coords="520,230,566,295">
 <area shape="rect" href="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter.html" title="adapter : Ieee802154MacServiceAdapter
 
 Native tagged gate facade for the MCPS service.
@@ -169,6 +183,7 @@ Source:
 adapter: Ieee802154MacServiceAdapter {
     serviceModule = &quot;^.mac&quot;;
     upperProtocol = parent.upperProtocol;
+    @display(&quot;p=${parent.enableLowpan ? 370 : 310},${parent.enableLowpan ? 412 : 225}&quot;);
 }" alt="adapter : Ieee802154MacServiceAdapter
 
 Native tagged gate facade for the MCPS service.
@@ -177,6 +192,7 @@ Source:
 adapter: Ieee802154MacServiceAdapter {
     serviceModule = &quot;^.mac&quot;;
     upperProtocol = parent.upperProtocol;
+    @display(&quot;p=${parent.enableLowpan ? 370 : 310},${parent.enableLowpan ? 412 : 225}&quot;);
 }" coords="651,230,704,295">
 <area shape="rect" href="miot.linklayer.ieee802154.Ieee802154StandardMac.html" title="mac : like IIeee802154MacServiceProvider
 
@@ -210,11 +226,13 @@ mac: &lt;default(&quot;Ieee802154StandardMac&quot;)&gt; like IIeee802154MacServi
 Source:
 access: Ieee802154UnslottedAccess if enableRadio {
     clientModule = &quot;^.mac&quot;;
+    @display(&quot;p=580,200&quot;);
 }" alt="access : Ieee802154UnslottedAccess
 
 Source:
 access: Ieee802154UnslottedAccess if enableRadio {
     clientModule = &quot;^.mac&quot;;
+    @display(&quot;p=580,200&quot;);
 }" coords="90,360,136,425">
 <area shape="rect" href="miot.linklayer.ieee802154.Ieee802154SlottedAccess.html" title="slottedAccess : Ieee802154SlottedAccess
 
@@ -222,12 +240,14 @@ Source:
 slottedAccess: Ieee802154SlottedAccess if enableSuperframe {
     clientModule = &quot;^.mac&quot;;
     clockModule = parent.clockModule;
+    @display(&quot;p=580,300&quot;);
 }" alt="slottedAccess : Ieee802154SlottedAccess
 
 Source:
 slottedAccess: Ieee802154SlottedAccess if enableSuperframe {
     clientModule = &quot;^.mac&quot;;
     clockModule = parent.clockModule;
+    @display(&quot;p=580,300&quot;);
 }" coords="211,360,303,425">
 <area shape="rect" href="miot.linklayer.ieee802154.Ieee802154SuperframeController.html" title="superframeController : Ieee802154SuperframeController
 
@@ -235,12 +255,14 @@ Source:
 superframeController: Ieee802154SuperframeController if enableSuperframe {
     clientModule = &quot;^.mac&quot;;
     clockModule = parent.clockModule;
+    @display(&quot;p=580,400&quot;);
 }" alt="superframeController : Ieee802154SuperframeController
 
 Source:
 superframeController: Ieee802154SuperframeController if enableSuperframe {
     clientModule = &quot;^.mac&quot;;
     clockModule = parent.clockModule;
+    @display(&quot;p=580,400&quot;);
 }" coords="398,360,547,425">
 <area shape="rect" href="miot.physicallayer.wireless.ieee802154.Ieee802154PhyService.html" title="phy : Ieee802154PhyService
 
@@ -249,6 +271,7 @@ phy: Ieee802154PhyService if enableRadio {
     clientModule = &quot;^.mac&quot;;
     radioModule = &quot;^.radio&quot;;
     ccaDuration = parent.ccaDuration;
+    @display(&quot;p=785,200&quot;);
 }" alt="phy : Ieee802154PhyService
 
 Source:
@@ -256,37 +279,42 @@ phy: Ieee802154PhyService if enableRadio {
     clientModule = &quot;^.mac&quot;;
     radioModule = &quot;^.radio&quot;;
     ccaDuration = parent.ccaDuration;
+    @display(&quot;p=785,200&quot;);
 }" coords="502,480,546,545">
 <area shape="rect" href="miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio.html" title="radio : Ieee802154StandardRadio
 
 Selected packet-level O-QPSK profile.
 
 Source:
-radio: Ieee802154StandardRadio if enableRadio;" alt="radio : Ieee802154StandardRadio
+radio: Ieee802154StandardRadio if enableRadio {
+    @display(&quot;p=785,330;i=miot/radio&quot;);
+}" alt="radio : Ieee802154StandardRadio
 
 Selected packet-level O-QPSK profile.
 
 Source:
-radio: Ieee802154StandardRadio if enableRadio;" coords="657,480,701,545">
+radio: Ieee802154StandardRadio if enableRadio {
+    @display(&quot;p=785,330;i=miot/radio&quot;);
+}" coords="657,480,701,545">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.linklayer.ieee802154.Ieee802154StandardInterface-usage.png" width="2248" height="190" usemap="#miot.linklayer.ieee802154.Ieee802154StandardInterface-usage"/>
+<img src="miot.linklayer.ieee802154.Ieee802154StandardInterface-usage.png" width="2246" height="190" usemap="#miot.linklayer.ieee802154.Ieee802154StandardInterface-usage"/>
 <map id="miot.linklayer.ieee802154.Ieee802154StandardInterface-usage" name="miot.linklayer.ieee802154.Ieee802154StandardInterface-usage">
-<area shape="rect" id="node1" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html" target="_parent" title="Compound Module Ieee802154StandardInterface" alt="" coords="1003,81,1216,109"/>
-<area shape="rect" id="node2" href="miot.linklayer.lowpan.LowpanNativeBoundary.html" target="_parent" title="Simple Module LowpanNativeBoundary" alt="" coords="6,157,182,185"/>
-<area shape="rect" id="node3" href="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter.html" target="_parent" title="Simple Module Ieee802154MacServiceAdapter" alt="" coords="206,157,429,185"/>
-<area shape="rect" id="node4" href="miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio.html" target="_parent" title="Compound Module Ieee802154StandardRadio" alt="" coords="454,157,646,185"/>
-<area shape="rect" id="node5" href="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html" target="_parent" title="Module Interface IIeee802154MacServiceProvider" alt="" coords="671,157,901,185"/>
-<area shape="rect" id="node6" href="miot.linklayer.lowpan.LowpanLayer.html" target="_parent" title="Simple Module LowpanLayer" alt="" coords="925,157,1033,185"/>
-<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html" target="_parent" title="Simple Module PacketQueue [from inet] ↗" alt="" coords="1057,157,1162,185"/>
-<area shape="rect" id="node8" href="miot.linklayer.ieee802154.Ieee802154UnslottedAccess.html" target="_parent" title="Simple Module Ieee802154UnslottedAccess" alt="" coords="1187,157,1392,185"/>
-<area shape="rect" id="node9" href="miot.linklayer.lowpan.LowpanManagedMac.html" target="_parent" title="Simple Module LowpanManagedMac" alt="" coords="1416,157,1574,185"/>
-<area shape="rect" id="node10" href="miot.linklayer.ieee802154.Ieee802154SlottedAccess.html" target="_parent" title="Simple Module Ieee802154SlottedAccess" alt="" coords="1598,157,1787,185"/>
-<area shape="rect" id="node11" href="miot.linklayer.ieee802154.Ieee802154SuperframeController.html" target="_parent" title="Simple Module Ieee802154SuperframeController" alt="" coords="1811,157,2048,185"/>
-<area shape="rect" id="node12" href="miot.physicallayer.wireless.ieee802154.Ieee802154PhyService.html" target="_parent" title="Simple Module Ieee802154PhyService" alt="" coords="2073,157,2242,185"/>
-<area shape="rect" id="node13" href="miot.examples.wireless.ieee802154managed.ManagedNode.html" target="_parent" title="Compound Module ManagedNode" alt="" coords="1052,6,1167,33"/>
+<area shape="rect" id="node1" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html" target="_parent" title="Compound Module Ieee802154StandardInterface" alt="" coords="1040,81,1254,109"/>
+<area shape="rect" id="node2" href="miot.linklayer.ieee802154.Ieee802154SuperframeController.html" target="_parent" title="Simple Module Ieee802154SuperframeController" alt="" coords="6,157,243,185"/>
+<area shape="rect" id="node3" href="miot.linklayer.ieee802154.contract.IIeee802154MacServiceProvider.html" target="_parent" title="Module Interface IIeee802154MacServiceProvider" alt="" coords="266,157,497,185"/>
+<area shape="rect" id="node4" href="miot.linklayer.lowpan.LowpanManagedMac.html" target="_parent" title="Simple Module LowpanManagedMac" alt="" coords="521,157,679,185"/>
+<area shape="rect" id="node5" href="miot.linklayer.lowpan.LowpanLayer.html" target="_parent" title="Simple Module LowpanLayer" alt="" coords="704,157,811,185"/>
+<area shape="rect" id="node6" href="miot.linklayer.lowpan.LowpanNativeBoundary.html" target="_parent" title="Simple Module LowpanNativeBoundary" alt="" coords="835,157,1011,185"/>
+<area shape="rect" id="node7" href="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter.html" target="_parent" title="Simple Module Ieee802154MacServiceAdapter" alt="" coords="1035,157,1259,185"/>
+<area shape="rect" id="node8" href="miot.linklayer.ieee802154.Ieee802154UnslottedAccess.html" target="_parent" title="Simple Module Ieee802154UnslottedAccess" alt="" coords="1283,157,1488,185"/>
+<area shape="rect" id="node9" href="miot.linklayer.ieee802154.Ieee802154SlottedAccess.html" target="_parent" title="Simple Module Ieee802154SlottedAccess" alt="" coords="1513,157,1701,185"/>
+<area shape="rect" id="node10" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html" target="_parent" title="Simple Module PacketQueue [from inet] ↗" alt="" coords="1725,157,1830,185"/>
+<area shape="rect" id="node11" href="miot.physicallayer.wireless.ieee802154.Ieee802154PhyService.html" target="_parent" title="Simple Module Ieee802154PhyService" alt="" coords="1854,157,2024,185"/>
+<area shape="rect" id="node12" href="miot.physicallayer.wireless.ieee802154.packetlevel.Ieee802154StandardRadio.html" target="_parent" title="Compound Module Ieee802154StandardRadio" alt="" coords="2048,157,2240,185"/>
+<area shape="rect" id="node13" href="miot.examples.wireless.ieee802154managed.ManagedNode.html" target="_parent" title="Compound Module ManagedNode" alt="" coords="1089,6,1205,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -496,7 +524,7 @@ Unresolved types are missing from the diagram.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>i=block/ifcard</td>
+      <td>bgb=940,515,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -748,6 +776,22 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>false</td>
       <td>
 <p>Native-only configured L2 mesh; optimized ND remains one-hop.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.threadMesh</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Dynamic short-address mesh routes in Thread boundary mode.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.threadDropOffset</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Endpoint FRAGN offset in eight-octet units to suppress; -1 disables.</p>
 </td>
    </tr>
    <tr>
@@ -1139,7 +1183,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
    <tr>
       <td><a class="externaltype" title="inet.queueing.queue.PacketQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html">queue</a>.displayStringTextFormat</td>
       <td>string</td>
-      <td>"contains %p pk (%l) pushed %u\npulled %o removed %r dropped %d"</td>
+      <td>"%p pk (%l)\ndropped %d"</td>
       <td>
 <p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
 </td>
@@ -1207,6 +1251,14 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 </td>
    </tr>
    <tr>
+      <td><a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.threadIndirectSupport</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Concurrent submissions for a Thread parent with sleepy children.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.linkDomainModule</td>
       <td>string</td>
       <td></td>
@@ -1224,6 +1276,14 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>""</td>
       <td>
 <p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter" href="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter.html">adapter</a>.dataConfirmDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Latency between MAC completion and delivery to the upper client.</p>
 </td>
    </tr>
    <tr>
@@ -1316,24 +1376,36 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
         </span><span style="color: #1a1a1a; ">bridge</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">interfaceTableModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">absPath</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">interfaceTableModule</span><span style="color: #1a1a1a; font-style: italic; ">));
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ccaDuration</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">128</span><span style="color: #1a1a1a; ">us</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">NetworkInterface</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=940,515,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">services</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">480</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">28</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">425</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">455</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E6F0F8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">CBDDEB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">data</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">160</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">28</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">305</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">455</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E5F3EE</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">C6E3D8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@labels</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">IWirelessSignal</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">lowpan</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanLayer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableLowpan</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">lowpan</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanLayer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableLowpan</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=235,83&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">boundary</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanNativeBoundary</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableLowpan</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">macModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.bridge&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=235,193&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">queue</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">PacketQueue</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableLowpan</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">packetCapacity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; ">displayStringTextFormat</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;%p pk (%l)\ndropped %d&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=370,193&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
-        </span><span style="color: #1a1a1a; ">bridge</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanManagedMac</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableLowpan</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">bridge</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanManagedMac</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableLowpan</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=370,300&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">adapter</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154MacServiceAdapter</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">serviceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">upperProtocol</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperProtocol</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=${parent.enableLowpan ? 370 : 310},${parent.enableLowpan ? 412 : 225}&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
-        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;Ieee802154StandardMac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IIeee802154MacServiceProvider</span><span style="color: #1a1a1a; font-style: italic; "> {
+        </span><span style="color: #a9a9a9; font-style: italic; ">// INET stacks gateless services at 100-pixel intervals during initialization.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;Ieee802154StandardMac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IIeee802154MacServiceProvider</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">clientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;^.adapter&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">extendedAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">extendedAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">shortAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">shortAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
@@ -1351,24 +1423,31 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; ">enhancedAckHeaderIes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #1a1a1a; ">dup</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">enhancedAckHeaderIes</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">enhancedAckPayloadIes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #1a1a1a; ">dup</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">enhancedAckPayloadIes</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">enhancedAckPayload</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #1a1a1a; ">dup</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">enhancedAckPayload</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=580,100;i=block/mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">access</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154UnslottedAccess</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">clientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=580,200&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">slottedAccess</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154SlottedAccess</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableSuperframe</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">clientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">clockModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">clockModule</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=580,300&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">superframeController</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154SuperframeController</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableSuperframe</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">clientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">clockModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">clockModule</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=580,400&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">phy</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154PhyService</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">clientModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">radioModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">ccaDuration</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ccaDuration</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=785,200&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
-        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154StandardRadio</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableRadio</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154StandardRadio</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=785,330;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> !</span><span style="color: #1a1a1a; ">enableLowpan</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">adapter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;

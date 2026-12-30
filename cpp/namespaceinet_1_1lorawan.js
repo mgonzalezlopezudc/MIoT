@@ -25,6 +25,8 @@ var namespaceinet_1_1lorawan =
     [ "JoinRequest", "structinet_1_1lorawan_1_1JoinRequest.html", "structinet_1_1lorawan_1_1JoinRequest" ],
     [ "JoinAccept", "structinet_1_1lorawan_1_1JoinAccept.html", "structinet_1_1lorawan_1_1JoinAccept" ],
     [ "PortData", "classinet_1_1lorawan_1_1PortData.html", "classinet_1_1lorawan_1_1PortData" ],
+    [ "OpportunityUplink", "classinet_1_1lorawan_1_1OpportunityUplink.html", "classinet_1_1lorawan_1_1OpportunityUplink" ],
+    [ "PortDataStarted", "classinet_1_1lorawan_1_1PortDataStarted.html", "classinet_1_1lorawan_1_1PortDataStarted" ],
     [ "PortDataResult", "classinet_1_1lorawan_1_1PortDataResult.html", "classinet_1_1lorawan_1_1PortDataResult" ],
     [ "LoRaMode", "structinet_1_1lorawan_1_1LoRaMode.html", "structinet_1_1lorawan_1_1LoRaMode" ],
     [ "LoRaTransmitter", "classinet_1_1lorawan_1_1LoRaTransmitter.html", "classinet_1_1lorawan_1_1LoRaTransmitter" ],

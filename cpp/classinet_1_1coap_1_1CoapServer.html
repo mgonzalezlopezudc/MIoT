@@ -96,7 +96,7 @@ $(function(){initNavTree('classinet_1_1coap_1_1CoapServer.html','','classinet_1_
 <div class="dynheader">
 Inheritance diagram for inet::coap::CoapServer:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1coap_1_1CoapServer__inherit__graph.svg" width="468" height="207"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1coap_1_1CoapServer__inherit__graph.svg" width="468" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <div class="dynheader">
 Collaboration diagram for inet::coap::CoapServer:</div>
@@ -137,6 +137,10 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:ad21045491d0cd9c47cea83841057ce14" id="r_ad21045491d0cd9c47cea83841057ce14"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad21045491d0cd9c47cea83841057ce14">notifyObserversResourceMutated</a> (const std::string &amp;pathKey, const <a class="el" href="structinet_1_1coap_1_1CoapResourceEntry.html">CoapResourceEntry</a> &amp;resource)</td></tr>
 <tr class="memitem:a48ddbfb0f030b5aefdec9b2c2902b52c" id="r_a48ddbfb0f030b5aefdec9b2c2902b52c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48ddbfb0f030b5aefdec9b2c2902b52c">notifyObserversResourceDeleted</a> (const std::string &amp;pathKey)</td></tr>
 <tr class="memitem:a8986411c48759aa7fa2c989526d1e74a" id="r_a8986411c48759aa7fa2c989526d1e74a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8986411c48759aa7fa2c989526d1e74a">pumpObserverNotifications</a> (simtime_t now)</td></tr>
+<tr class="memitem:aed013a1c3fdaedf93742d8bbf773913a" id="r_aed013a1c3fdaedf93742d8bbf773913a"><td class="memItemLeft" align="right" valign="top">Ptr&lt; CoapHeader &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed013a1c3fdaedf93742d8bbf773913a">prepareNotification</a> (<a class="el" href="structinet_1_1coap_1_1CoapServerObserverRelation.html">CoapServerObserverRelation</a> &amp;obs, <a class="el" href="structinet_1_1coap_1_1CoapPendingNotification.html">CoapPendingNotification</a> &amp;ready, std::vector&lt; uint8_t &gt; &amp;outboundPayload, simtime_t now)</td></tr>
+<tr class="memitem:a61189af756af9cedc534dd6cb0dd1840" id="r_a61189af756af9cedc534dd6cb0dd1840"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61189af756af9cedc534dd6cb0dd1840">retireNotification</a> (<a class="el" href="structinet_1_1coap_1_1CoapServerObserverRelation.html">CoapServerObserverRelation</a> &amp;obs)</td></tr>
+<tr class="memitem:a5b6203d6a2e74b5c7b30e906ebc26c3b" id="r_a5b6203d6a2e74b5c7b30e906ebc26c3b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b6203d6a2e74b5c7b30e906ebc26c3b">handleReset</a> (const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, uint16_t messageId) override</td></tr>
+<tr class="memitem:a6279a82218bc70989bee9a610da06c19" id="r_a6279a82218bc70989bee9a610da06c19"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6279a82218bc70989bee9a610da06c19">supersedeNotification</a> (<a class="el" href="structinet_1_1coap_1_1CoapEndpointBase_1_1CoapOutboundExchange.html">CoapOutboundExchange</a> &amp;exchange) override</td></tr>
 <tr class="memitem:adb9895911188f43df301758635f5d1cc" id="r_adb9895911188f43df301758635f5d1cc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adb9895911188f43df301758635f5d1cc">removeObserverAndEmit</a> (std::map&lt; <a class="el" href="structinet_1_1coap_1_1CoapObserverKey.html">CoapObserverKey</a>, <a class="el" href="structinet_1_1coap_1_1CoapServerObserverRelation.html">CoapServerObserverRelation</a> &gt;::iterator it)</td></tr>
 <tr class="memitem:a8b72f473ceab290318218c947866a7a3" id="r_a8b72f473ceab290318218c947866a7a3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b72f473ceab290318218c947866a7a3">purgeExpiredBlockContexts</a> (simtime_t now)</td></tr>
 <tr class="memitem:a9463554eeb663682ba271119645f6ea7" id="r_a9463554eeb663682ba271119645f6ea7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9463554eeb663682ba271119645f6ea7">sendBlockwiseResponse</a> (const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, bool requestWasConfirmable, uint16_t requestMid, const Ptr&lt; const CoapHeader &gt; &amp;requestHeader, uint8_t responseCode, const Ptr&lt; CoapHeader &gt; &amp;responseHeader, const std::vector&lt; uint8_t &gt; &amp;fullPayload, bool hasBlock2, const <a class="el" href="structinet_1_1coap_1_1blockwise_1_1CoapBlockOption.html">blockwise::CoapBlockOption</a> &amp;reqBlock2, simtime_t minDelay=SIMTIME_ZERO, bool refreshObserveTick=false, const <a class="el" href="structinet_1_1coap_1_1CoapObserverKey.html">CoapObserverKey</a> *observeKey=nullptr)</td></tr>
@@ -211,7 +215,6 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:ab2e8c4d34c0597a2802e7fd4eca1bdea inherit pro_methods_classinet_1_1coap_1_1CoapEndpointBase" id="r_ab2e8c4d34c0597a2802e7fd4eca1bdea"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#ab2e8c4d34c0597a2802e7fd4eca1bdea">handleUnsolicitedResponse</a> (const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, bool destIsMulticast, const Ptr&lt; const CoapHeader &gt; &amp;header, const std::vector&lt; uint8_t &gt; &amp;payload)</td></tr>
 <tr class="memitem:ae2c92a9b646ed455c7ea0c96dc8d41db inherit pro_methods_classinet_1_1coap_1_1CoapEndpointBase" id="r_ae2c92a9b646ed455c7ea0c96dc8d41db"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#ae2c92a9b646ed455c7ea0c96dc8d41db">handleMatchedResponse</a> (const <a class="el" href="structinet_1_1coap_1_1CoapEndpointBase_1_1CoapPendingRequest.html">CoapPendingRequest</a> &amp;request, const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, const Ptr&lt; const CoapHeader &gt; &amp;header, const std::vector&lt; uint8_t &gt; &amp;payload)</td></tr>
 <tr class="memitem:a77c8aa1f02fa146986c85dad25865b9a inherit pro_methods_classinet_1_1coap_1_1CoapEndpointBase" id="r_a77c8aa1f02fa146986c85dad25865b9a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a77c8aa1f02fa146986c85dad25865b9a">handleEmptyAck</a> (const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, uint16_t messageId)</td></tr>
-<tr class="memitem:a07efc0b38fc7feba40327a372d6b65b7 inherit pro_methods_classinet_1_1coap_1_1CoapEndpointBase" id="r_a07efc0b38fc7feba40327a372d6b65b7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a07efc0b38fc7feba40327a372d6b65b7">handleReset</a> (const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, uint16_t messageId)</td></tr>
 <tr class="memitem:a12338d33512e914fa35aa1baab5c26de inherit pro_methods_classinet_1_1coap_1_1CoapEndpointBase" id="r_a12338d33512e914fa35aa1baab5c26de"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a12338d33512e914fa35aa1baab5c26de">onOutboundExchangeFailed</a> (uint64_t exchangeId, const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, uint16_t messageId, const char *reason)</td></tr>
 <tr class="memitem:a6cadb0fc456473b85685501bf572e557 inherit pro_methods_classinet_1_1coap_1_1CoapEndpointBase" id="r_a6cadb0fc456473b85685501bf572e557"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a6cadb0fc456473b85685501bf572e557">dispatchMatchedResponse</a> (uint64_t requestId, const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;peer, const Ptr&lt; const CoapHeader &gt; &amp;responseHeader, const std::vector&lt; uint8_t &gt; &amp;payload)</td></tr>
 <tr class="memitem:a3f454d8e40ca1cdd59d7c51a9b0e70c1 inherit pro_methods_classinet_1_1coap_1_1CoapEndpointBase" id="r_a3f454d8e40ca1cdd59d7c51a9b0e70c1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a3f454d8e40ca1cdd59d7c51a9b0e70c1">dispatchRequestFailed</a> (uint64_t requestId, const char *reason, uint8_t coapCode=0)</td></tr>
@@ -591,6 +594,40 @@ Static Protected Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a4c5195afd502a8521610a2dccbf01c32">inet::coap::CoapEndpointBase</a>.</p>
 
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapGroupServer.html#a390b24d0f749bf56881abb046cda9efb">inet::coap::CoapGroupServer</a>, and <a class="el" href="classinet_1_1coap_1_1CoapResourceDirectory.html#aa5f8ebcc0d96291290d38d7513dd1f83">inet::coap::CoapResourceDirectory</a>.</p>
+
+</div>
+</div>
+<a id="a5b6203d6a2e74b5c7b30e906ebc26c3b" name="a5b6203d6a2e74b5c7b30e906ebc26c3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b6203d6a2e74b5c7b30e906ebc26c3b">&#9670;&#160;</a></span>handleReset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::coap::CoapServer::handleReset </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1coap_1_1CoapPeerEndpoint.html">CoapPeerEndpoint</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>peer</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>messageId</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Notified when an Empty RST rejects an outbound transaction matching messageId. </p>
+
+<p>Reimplemented from <a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a07efc0b38fc7feba40327a372d6b65b7">inet::coap::CoapEndpointBase</a>.</p>
+
 </div>
 </div>
 <a id="a15073c43a4ada004109e779950b64f7e" name="a15073c43a4ada004109e779950b64f7e"></a>
@@ -755,6 +792,8 @@ Static Protected Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#ae6334d64258d24ad38cb79c9980fd90e">inet::coap::CoapEndpointBase</a>.</p>
 
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapResourceDirectory.html#a83282d37c7eee78da74cc0384fa84d14">inet::coap::CoapResourceDirectory</a>.</p>
+
 </div>
 </div>
 <a id="af41aac0b549e92c59ac08434ae86eeb1" name="af41aac0b549e92c59ac08434ae86eeb1"></a>
@@ -782,6 +821,8 @@ Static Protected Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a3df9c384057b6512029f5d06df028cb3">inet::coap::CoapEndpointBase</a>.</p>
 
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapGroupServer.html#ae02372ba97a631d579d53246c7f84272">inet::coap::CoapGroupServer</a>.</p>
+
 </div>
 </div>
 <a id="a1ec9217f0b6d7a17db8e86b25a0a47ab" name="a1ec9217f0b6d7a17db8e86b25a0a47ab"></a>
@@ -808,6 +849,8 @@ Static Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Reimplemented from <a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#ac5111368a993a3f87ec0aa694ed4e710">inet::coap::CoapEndpointBase</a>.</p>
+
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapResourceDirectory.html#a0f76be175e7493d50219d5fd056ea0bb">inet::coap::CoapResourceDirectory</a>.</p>
 
 </div>
 </div>
@@ -953,6 +996,47 @@ Static Protected Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a66cab014ed09fab0090c7be1e6a589cc">inet::coap::CoapEndpointBase</a>.</p>
 
+<p>Reimplemented in <a class="el" href="classinet_1_1coap_1_1CoapGroupServer.html#a534b4f37bdb6988594bb70e1e2273be1">inet::coap::CoapGroupServer</a>, and <a class="el" href="classinet_1_1coap_1_1CoapResourceDirectory.html#a8b941f1659e20c8c9f15f5747dd9e29a">inet::coap::CoapResourceDirectory</a>.</p>
+
+</div>
+</div>
+<a id="aed013a1c3fdaedf93742d8bbf773913a" name="aed013a1c3fdaedf93742d8bbf773913a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aed013a1c3fdaedf93742d8bbf773913a">&#9670;&#160;</a></span>prepareNotification()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Ptr&lt; CoapHeader &gt; inet::coap::CoapServer::prepareNotification </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structinet_1_1coap_1_1CoapServerObserverRelation.html">CoapServerObserverRelation</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>obs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structinet_1_1coap_1_1CoapPendingNotification.html">CoapPendingNotification</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ready</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>outboundPayload</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">simtime_t</td>          <td class="paramname"><span class="paramname"><em>now</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
 </div>
 </div>
 <a id="a8986411c48759aa7fa2c989526d1e74a" name="a8986411c48759aa7fa2c989526d1e74a"></a>
@@ -1018,6 +1102,31 @@ Static Protected Attributes</h2></td></tr>
           <td class="memname">void inet::coap::CoapServer::removeObserverAndEmit </td>
           <td>(</td>
           <td class="paramtype">std::map&lt; <a class="el" href="structinet_1_1coap_1_1CoapObserverKey.html">CoapObserverKey</a>, <a class="el" href="structinet_1_1coap_1_1CoapServerObserverRelation.html">CoapServerObserverRelation</a> &gt;::iterator</td>          <td class="paramname"><span class="paramname"><em>it</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a61189af756af9cedc534dd6cb0dd1840" name="a61189af756af9cedc534dd6cb0dd1840"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61189af756af9cedc534dd6cb0dd1840">&#9670;&#160;</a></span>retireNotification()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::coap::CoapServer::retireNotification </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structinet_1_1coap_1_1CoapServerObserverRelation.html">CoapServerObserverRelation</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>obs</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1200,6 +1309,34 @@ Static Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6279a82218bc70989bee9a610da06c19" name="a6279a82218bc70989bee9a610da06c19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6279a82218bc70989bee9a610da06c19">&#9670;&#160;</a></span>supersedeNotification()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::coap::CoapServer::supersedeNotification </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structinet_1_1coap_1_1CoapEndpointBase_1_1CoapOutboundExchange.html">CoapOutboundExchange</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>exchange</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Return true after replacing a timed-out Observe representation and assigning a fresh MID. </p>
+
+<p>Reimplemented from <a class="el" href="classinet_1_1coap_1_1CoapEndpointBase.html#a5accb2faaa4952b223aeea81fd3ca54e">inet::coap::CoapEndpointBase</a>.</p>
 
 </div>
 </div>

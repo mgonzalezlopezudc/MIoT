@@ -119,9 +119,9 @@ device: ManagedNode {
 Unresolved types are missing from the diagram.</p>
 <img src="miot.examples.wireless.ieee802154managed.ManagedPan-usage.png" width="262" height="114" usemap="#miot.examples.wireless.ieee802154managed.ManagedPan-usage"/>
 <map id="miot.examples.wireless.ieee802154managed.ManagedPan-usage" name="miot.examples.wireless.ieee802154managed.ManagedPan-usage">
-<area shape="rect" id="node1" href="miot.examples.wireless.ieee802154managed.ManagedPan.html" target="_parent" title="Network ManagedPan" alt="" coords="79,6,183,33"/>
-<area shape="rect" id="node2" href="miot.examples.wireless.ieee802154managed.ManagedNode.html" target="_parent" title="Compound Module ManagedNode" alt="" coords="6,81,121,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.RadioMedium.html" target="_parent" title="Compound Module RadioMedium [from inet] ↗" alt="" coords="145,81,256,109"/>
+<area shape="rect" id="node1" href="miot.examples.wireless.ieee802154managed.ManagedPan.html" target="_parent" title="Network ManagedPan" alt="" coords="77,6,181,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.RadioMedium.html" target="_parent" title="Compound Module RadioMedium [from inet] ↗" alt="" coords="6,81,117,109"/>
+<area shape="rect" id="node3" href="miot.examples.wireless.ieee802154managed.ManagedNode.html" target="_parent" title="Compound Module ManagedNode" alt="" coords="141,81,256,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -488,6 +488,22 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>false</td>
       <td>
 <p>Native-only configured L2 mesh; optimized ND remains one-hop.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">coordinator</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.threadMesh</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Dynamic short-address mesh routes in Thread boundary mode.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">coordinator</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.threadDropOffset</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Endpoint FRAGN offset in eight-octet units to suppress; -1 disables.</p>
 </td>
    </tr>
    <tr>
@@ -879,7 +895,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
    <tr>
       <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">coordinator</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.queueing.queue.PacketQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html">queue</a>.displayStringTextFormat</td>
       <td>string</td>
-      <td>"contains %p pk (%l) pushed %u\npulled %o removed %r dropped %d"</td>
+      <td>"%p pk (%l)\ndropped %d"</td>
       <td>
 <p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
 </td>
@@ -947,6 +963,14 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 </td>
    </tr>
    <tr>
+      <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">coordinator</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.threadIndirectSupport</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Concurrent submissions for a Thread parent with sleepy children.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">coordinator</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.linkDomainModule</td>
       <td>string</td>
       <td></td>
@@ -964,6 +988,14 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>""</td>
       <td>
 <p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">coordinator</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter" href="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter.html">adapter</a>.dataConfirmDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Latency between MAC completion and delivery to the upper client.</p>
 </td>
    </tr>
    <tr>
@@ -1457,6 +1489,22 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 </td>
    </tr>
    <tr>
+      <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">device</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.threadMesh</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Dynamic short-address mesh routes in Thread boundary mode.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">device</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.threadDropOffset</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Endpoint FRAGN offset in eight-octet units to suppress; -1 disables.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">device</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanLayer" href="miot.linklayer.lowpan.LowpanLayer.html">lowpan</a>.nativeFragmentPacing</td>
       <td>bool</td>
       <td>false</td>
@@ -1845,7 +1893,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
    <tr>
       <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">device</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a class="externaltype" title="inet.queueing.queue.PacketQueue [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html">queue</a>.displayStringTextFormat</td>
       <td>string</td>
-      <td>"contains %p pk (%l) pushed %u\npulled %o removed %r dropped %d"</td>
+      <td>"%p pk (%l)\ndropped %d"</td>
       <td>
 <p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
 </td>
@@ -1913,6 +1961,14 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 </td>
    </tr>
    <tr>
+      <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">device</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.threadIndirectSupport</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Concurrent submissions for a Thread parent with sleepy children.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">device</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.lowpan.LowpanManagedMac" href="miot.linklayer.lowpan.LowpanManagedMac.html">bridge</a>.linkDomainModule</td>
       <td>string</td>
       <td></td>
@@ -1930,6 +1986,14 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>""</td>
       <td>
 <p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.wireless.ieee802154managed.ManagedNode" href="miot.examples.wireless.ieee802154managed.ManagedNode.html">device</a>.<a title="miot.linklayer.ieee802154.Ieee802154StandardInterface" href="miot.linklayer.ieee802154.Ieee802154StandardInterface.html">nic</a>.<a title="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter" href="miot.linklayer.ieee802154.Ieee802154MacServiceAdapter.html">adapter</a>.dataConfirmDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Latency between MAC completion and delivery to the upper client.</p>
 </td>
    </tr>
    <tr>

@@ -73,12 +73,16 @@ deduplication, token/MID allocation, response matching, and error handling.</p>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.applications.coap.CoapEndpointBase-inheritance.png" width="224" height="190" usemap="#miot.applications.coap.CoapEndpointBase-inheritance"/>
+<img src="miot.applications.coap.CoapEndpointBase-inheritance.png" width="836" height="190" usemap="#miot.applications.coap.CoapEndpointBase-inheritance"/>
 <map id="miot.applications.coap.CoapEndpointBase-inheritance" name="miot.applications.coap.CoapEndpointBase-inheritance">
-<area shape="rect" id="node1" href="miot.applications.coap.CoapEndpointBase.html" target="_parent" title="Simple Module CoapEndpointBase" alt="" coords="39,81,182,109"/>
+<area shape="rect" id="node1" href="miot.applications.coap.CoapEndpointBase.html" target="_parent" title="Simple Module CoapEndpointBase" alt="" coords="311,81,454,109"/>
 <area shape="rect" id="node3" href="miot.applications.coap.CoapClient.html" target="_parent" title="Simple Module CoapClient" alt="" coords="6,157,98,185"/>
-<area shape="rect" id="node4" href="miot.applications.coap.CoapServer.html" target="_parent" title="Simple Module CoapServer" alt="" coords="122,157,219,185"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="74,6,146,33"/>
+<area shape="rect" id="node4" href="miot.applications.coap.CoapGroupClient.html" target="_parent" title="Simple Module CoapGroupClient" alt="" coords="122,157,253,185"/>
+<area shape="rect" id="node5" href="miot.applications.coap.CoapProxy.html" target="_parent" title="Simple Module CoapProxy" alt="" coords="278,157,369,185"/>
+<area shape="rect" id="node6" href="miot.applications.coap.CoapServer.html" target="_parent" title="Simple Module CoapServer" alt="" coords="393,157,489,185"/>
+<area shape="rect" id="node7" href="miot.routing.thread.ThreadAddressService.html" target="_parent" title="Simple Module ThreadAddressService" alt="" coords="514,157,680,185"/>
+<area shape="rect" id="node8" href="miot.routing.thread.ThreadResource.html" target="_parent" title="Simple Module ThreadResource" alt="" coords="705,157,831,185"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="346,6,418,33"/>
 </map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
@@ -96,11 +100,37 @@ requests to a peer endpoint with configurable timing and options.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="miot.applications.coap.CoapGroupClient" href="miot.applications.coap.CoapGroupClient.html">CoapGroupClient</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapProxy" href="miot.applications.coap.CoapProxy.html">CoapProxy</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>UDP proxy for individual requests, blocks and observations, see examples/coap/README.md.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">CoapServer</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>CoAP over UDP server application hosting configurable XML resources and
 serving CoAP requests per RFC 7252.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.thread.ThreadAddressService" href="miot.routing.thread.ThreadAddressService.html">ThreadAddressService</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>One outstanding ML-EID lookup per router, with a bounded data queue.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.thread.ThreadResource" href="miot.routing.thread.ThreadResource.html">ThreadResource</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A minimal CoAP resource on a mobile child.</p>
 </td>
    </tr>
 </table>

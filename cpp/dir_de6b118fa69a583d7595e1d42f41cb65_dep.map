@@ -1,7 +1,7 @@
 <map id="miot/applications/mqttsn" name="miot/applications/mqttsn">
 <area shape="rect" id="node1" href="dir_dcef05a5eaad22271e04e0464ea09da8.html" title="mqtt" alt="" coords="39,130,92,158"/>
 <area shape="rect" id="node2" href="dir_de6b118fa69a583d7595e1d42f41cb65.html" title="mqttsn" alt="" coords="32,54,99,82"/>
-<area shape="poly" id="edge1" href="dir_000026_000025.html" alt="" coords="67,80,68,115,63,114,64,85"/>
-<area shape="rect" id="edge1-headlabel" href="dir_000026_000025.html" title="7" alt="" coords="70,103,78,120"/>
+<area shape="poly" id="edge1" href="dir_000030_000029.html" alt="" coords="67,80,68,115,63,114,64,85"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000030_000029.html" title="7" alt="" coords="70,103,78,120"/>
 <area shape="rect" id="clust1" href="dir_ba70f3fe23775c2c6366862680e5b96c.html" title="applications" alt="" coords="16,16,116,168"/>
 </map>

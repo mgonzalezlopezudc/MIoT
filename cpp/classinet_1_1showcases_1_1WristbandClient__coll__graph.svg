@@ -114,8 +114,8 @@
 <g id="Node000007" class="node">
 <title>Node7</title>
 <g id="a_Node000007"><a xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="333.12,-41.75 272.88,-41.75 272.88,-21 333.12,-21 333.12,-41.75"/>
-<text xml:space="preserve" text-anchor="middle" x="303" y="-28.25" font-family="Helvetica,sans-Serif" font-size="10.00">cListener</text>
+<polygon fill="white" stroke="#666666" points="357.88,-41.75 248.12,-41.75 248.12,-21 357.88,-21 357.88,-41.75"/>
+<text xml:space="preserve" text-anchor="middle" x="303" y="-28.25" font-family="Helvetica,sans-Serif" font-size="10.00">omnetpp::cListener</text>
 </a>
 </g>
 </g>
@@ -123,8 +123,8 @@
 <g id="edge6_Node000001_Node000007" class="edge">
 <title>Node7&#45;&gt;Node1</title>
 <g id="a_edge6_Node000001_Node000007"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M344.31,-34.22C361.09,-35.4 381.11,-36.81 400.36,-38.17"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="345,-30.76 334.78,-33.54 344.51,-37.74 345,-30.76"/>
+<path fill="none" stroke="#63b8ff" d="M369.5,-35.99C379.57,-36.7 390.02,-37.44 400.25,-38.16"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="370.07,-32.52 359.85,-35.31 369.58,-39.51 370.07,-32.52"/>
 </a>
 </g>
 </g>

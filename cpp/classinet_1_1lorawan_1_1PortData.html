@@ -96,7 +96,7 @@ $(function(){initNavTree('classinet_1_1lorawan_1_1PortData.html','','classinet_1
 <div class="dynheader">
 Inheritance diagram for inet::lorawan::PortData:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1lorawan_1_1PortData__inherit__graph.svg" width="183" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1lorawan_1_1PortData__inherit__graph.svg" width="203" height="207"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <div class="dynheader">
 Collaboration diagram for inet::lorawan::PortData:</div>
@@ -115,7 +115,10 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a42336d75f0a46b63abdb24eb964fb93f" id="r_a42336d75f0a46b63abdb24eb964fb93f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceinet_1_1lorawan.html#ae9fb634da5e64c41859f0bd5f2f3910f">Bytes</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42336d75f0a46b63abdb24eb964fb93f">bytes</a></td></tr>
 <tr class="memitem:a76ee109b4b5e90b6b302dc7e842b0c0c" id="r_a76ee109b4b5e90b6b302dc7e842b0c0c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76ee109b4b5e90b6b302dc7e842b0c0c">confirmed</a></td></tr>
 <tr class="memitem:a1afa214106aacdd8fdb4acfa16b783f0" id="r_a1afa214106aacdd8fdb4acfa16b783f0"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1afa214106aacdd8fdb4acfa16b783f0">counter</a></td></tr>
+<tr class="memitem:ac810e9ce21cc0a12bfbe30873a211011" id="r_ac810e9ce21cc0a12bfbe30873a211011"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac810e9ce21cc0a12bfbe30873a211011">deviceAddress</a> = 0</td></tr>
+<tr class="memitem:a47ff726c7cb7aeab420d8205137734e6" id="r_a47ff726c7cb7aeab420d8205137734e6"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47ff726c7cb7aeab420d8205137734e6">sessionGeneration</a> = 0</td></tr>
 <tr class="memitem:acd9380e943d1ee4a590a7f1b4c69fbd5" id="r_acd9380e943d1ee4a590a7f1b4c69fbd5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd9380e943d1ee4a590a7f1b4c69fbd5">requestStatus</a> = false</td></tr>
+<tr class="memitem:aa729efd60bbbac408ea2758342fb4e5b" id="r_aa729efd60bbbac408ea2758342fb4e5b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa729efd60bbbac408ea2758342fb4e5b">requestStart</a> = false</td></tr>
 <tr class="memitem:aa4f052f7a2f80eafa4d7e61666893cc1" id="r_aa4f052f7a2f80eafa4d7e61666893cc1"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4f052f7a2f80eafa4d7e61666893cc1">requestId</a> = 0</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -227,6 +230,20 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ac810e9ce21cc0a12bfbe30873a211011" name="ac810e9ce21cc0a12bfbe30873a211011"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac810e9ce21cc0a12bfbe30873a211011">&#9670;&#160;</a></span>deviceAddress</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t inet::lorawan::PortData::deviceAddress = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ade10fa516e6e14e51801821c06be867b" name="ade10fa516e6e14e51801821c06be867b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ade10fa516e6e14e51801821c06be867b">&#9670;&#160;</a></span>port</h2>
 
@@ -255,6 +272,20 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="aa729efd60bbbac408ea2758342fb4e5b" name="aa729efd60bbbac408ea2758342fb4e5b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa729efd60bbbac408ea2758342fb4e5b">&#9670;&#160;</a></span>requestStart</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::lorawan::PortData::requestStart = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="acd9380e943d1ee4a590a7f1b4c69fbd5" name="acd9380e943d1ee4a590a7f1b4c69fbd5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acd9380e943d1ee4a590a7f1b4c69fbd5">&#9670;&#160;</a></span>requestStatus</h2>
 
@@ -263,6 +294,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">bool inet::lorawan::PortData::requestStatus = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a47ff726c7cb7aeab420d8205137734e6" name="a47ff726c7cb7aeab420d8205137734e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47ff726c7cb7aeab420d8205137734e6">&#9670;&#160;</a></span>sessionGeneration</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::lorawan::PortData::sessionGeneration = 0</td>
         </tr>
       </table>
 </div><div class="memdoc">

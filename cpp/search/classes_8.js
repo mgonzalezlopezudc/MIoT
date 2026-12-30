@@ -129,5 +129,6 @@ var searchData=
   ['ilowpanlink_126',['ILowpanLink',['../classinet_1_1lowpan_1_1ILowpanLink.html',1,'inet::lowpan']]],
   ['ilowpanmac_127',['ILowpanMac',['../classinet_1_1lowpan_1_1ILowpanMac.html',1,'inet::lowpan']]],
   ['instrumenthost_128',['InstrumentHost',['../classinet_1_1showcases_1_1InstrumentHost.html',1,'inet::showcases']]],
-  ['itschqueue_129',['ITschQueue',['../classinet_1_1ITschQueue.html',1,'inet']]]
+  ['interaction_129',['Interaction',['../structinet_1_1matter_1_1Interaction.html',1,'inet::matter']]],
+  ['itschqueue_130',['ITschQueue',['../classinet_1_1ITschQueue.html',1,'inet']]]
 ];

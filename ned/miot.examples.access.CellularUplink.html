@@ -1,0 +1,341 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>CellularUplink</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">CellularUplink</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_examples_access">miot.examples.access</a></p>
+<h2 class="comptitle" style="float: left;">CellularUplink</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.examples.access.CellularUplink-type.png" width="736" height="542" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="miot.showcases.ReportSource.html" title="sensor[numDevices] : ReportSource
+
+Source:
+sensor[numDevices]: ReportSource {
+    @display(&quot;p=${315 - 230 * cos(5.5 * ((index + 0.5) / parent.numDevices - 0.5))},${285 + 225 * sin(5.5 * ((index + 0.5) / parent.numDevices - 0.5))};i=miot/radio;is=s&quot;);
+}" alt="sensor[numDevices] : ReportSource
+
+Source:
+sensor[numDevices]: ReportSource {
+    @display(&quot;p=${315 - 230 * cos(5.5 * ((index + 0.5) / parent.numDevices - 0.5))},${285 + 225 * sin(5.5 * ((index + 0.5) / parent.numDevices - 0.5))};i=miot/radio;is=s&quot;);
+}" coords="169,297,309,342">
+<area shape="rect" href="miot.linklayer.cellular.CellularAccess.html" title="access : CellularAccess
+
+One independently scheduled narrowband carrier.
+
+Source:
+access: CellularAccess {
+    @display(&quot;p=315,285;i=miot/gateway&quot;);
+}" alt="access : CellularAccess
+
+One independently scheduled narrowband carrier.
+
+Source:
+access: CellularAccess {
+    @display(&quot;p=315,285;i=miot/gateway&quot;);
+}" coords="245,259,291,324">
+<area shape="rect" href="miot.showcases.ReportCollector.html" title="collector : ReportCollector
+
+Source:
+collector: ReportCollector {
+    @display(&quot;p=740,285;i=miot/broker&quot;);
+}" alt="collector : ReportCollector
+
+Source:
+collector: ReportCollector {
+    @display(&quot;p=740,285;i=miot/broker&quot;);
+}" coords="595,259,654,324">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.examples.access.CellularUplink-usage.png" width="538" height="114" usemap="#miot.examples.access.CellularUplink-usage"/>
+<map id="miot.examples.access.CellularUplink-usage" name="miot.examples.access.CellularUplink-usage">
+<area shape="rect" id="node1" href="miot.examples.access.CellularUplink.html" target="_parent" title="Network CellularUplink" alt="" coords="220,6,334,33"/>
+<area shape="rect" id="node2" href="miot.linklayer.cellular.CellularAccess.html" target="_parent" title="Simple Module CellularAccess" alt="" coords="6,81,122,109"/>
+<area shape="rect" id="node3" href="miot.showcases.ReportCollector.html" target="_parent" title="Simple Module ReportCollector" alt="" coords="147,81,269,109"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="293,81,400,109"/>
+<area shape="rect" id="node5" href="miot.showcases.ReportSource.html" target="_parent" title="Simple Module ReportSource" alt="" coords="424,81,533,109"/>
+</map>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>numDevices</td>
+      <td>int</td>
+      <td>16</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=870,590,#F8FBFC</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.ReportSource" href="miot.showcases.ReportSource.html">sensor</a>.payloadBytes</td>
+      <td>int</td>
+      <td>40B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.ReportSource" href="miot.showcases.ReportSource.html">sensor</a>.reports</td>
+      <td>int</td>
+      <td>3</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.ReportSource" href="miot.showcases.ReportSource.html">sensor</a>.startTime</td>
+      <td>double</td>
+      <td>1ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.ReportSource" href="miot.showcases.ReportSource.html">sensor</a>.interval</td>
+      <td>double</td>
+      <td>500ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.technology</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.opportunityPeriod</td>
+      <td>double</td>
+      <td>narrowband ? 40ms : 10ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.signatures</td>
+      <td>int</td>
+      <td>narrowband ? 12 : 54</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.preambleRepetitions</td>
+      <td>int</td>
+      <td>narrowband ? 2 : 1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.responseDelay</td>
+      <td>double</td>
+      <td>narrowband ? 12ms : 4ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.msg3Duration</td>
+      <td>double</td>
+      <td>narrowband ? 8ms : 1ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.resolutionDelay</td>
+      <td>double</td>
+      <td>narrowband ? 16ms : 4ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.backoff</td>
+      <td>double</td>
+      <td>80ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.maxAttempts</td>
+      <td>int</td>
+      <td>8</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.inactivityTimer</td>
+      <td>double</td>
+      <td>200ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.bytesPerGrant</td>
+      <td>int</td>
+      <td>narrowband ? 24B : 100B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.grantDuration</td>
+      <td>double</td>
+      <td>narrowband ? 8ms : 1ms</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.repetitions</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">access</a>.queueCapacity</td>
+      <td>int</td>
+      <td>8</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CellularUplink</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">numDevices</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=870,590,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">reports</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">24</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">580</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">542</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E5F3EE</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">C6E3D8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">uplink</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">655</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">215</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">170</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">160</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E6F0F8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">CBDDEB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #a9a9a9; font-style: italic; ">// Leave an opening in the ring for the collector link.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">numDevices</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">ReportSource</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=${315 - 230 * cos(5.5 * ((index + 0.5) / parent.numDevices - 0.5))},${285 + 225 * sin(5.5 * ((index + 0.5) / parent.numDevices - 0.5))};i=miot/radio;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">access</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">CellularAccess</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=315,285;i=miot/gateway&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">collector</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ReportCollector</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=740,285;i=miot/broker&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #8b0000; font-weight: bold; ">for</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">..</span><span style="color: #1a1a1a; ">numDevices</span><span style="color: #1a1a1a; font-style: italic; ">-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">].</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> { </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;ls=#87A5B5&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); } </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">access</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        }
+        </span><span style="color: #1a1a1a; ">access</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">collector</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+File: <a href="examples-access-Access.ned.html">examples/access/Access.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

@@ -108,15 +108,15 @@ Sensor and client share the packet radio, controller and host interface.
 
 Source:
 tag[6]: BleEndpoint {
-    @display(&quot;p=121,215;i=miot/beacon;is=s&quot;);
+    @display(&quot;p=${133 + 66 * index},215;i=miot/beacon;is=s&quot;);
 }" alt="tag[6] : BleEndpoint
 
 Sensor and client share the packet radio, controller and host interface.
 
 Source:
 tag[6]: BleEndpoint {
-    @display(&quot;p=121,215;i=miot/beacon;is=s&quot;);
-}" coords="68,182,108,231">
+    @display(&quot;p=${133 + 66 * index},215;i=miot/beacon;is=s&quot;);
+}" coords="347,171,387,216">
 <area shape="rect" href="miot.showcases.applications.BleEndpoint.html" title="reader : BleEndpoint
 
 Sensor and client share the packet radio, controller and host interface.
@@ -138,13 +138,17 @@ reader: BleEndpoint {
 A network node that generates periodic noise transmissions that can interfere with wireless...
 
 Source:
-noise: NoiseSource;" alt="noise : NoiseSource
+noise: NoiseSource {
+    @display(&quot;p=735,65;i=miot/radio&quot;);
+}" alt="noise : NoiseSource
 [from inet] ↗
 
 A network node that generates periodic noise transmissions that can interfere with wireless...
 
 Source:
-noise: NoiseSource;" coords="347,163,387,224">
+noise: NoiseSource {
+    @display(&quot;p=735,65;i=miot/radio&quot;);
+}" coords="509,66,553,131">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -743,8 +747,13 @@ Unresolved types are missing from the diagram.</p>
 <pre class="src">
 <span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">BaggageStudy</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">BaggageNetwork</span><span style="color: #1a1a1a; font-style: italic; ">
 {
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">noise</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">updateDisplayString</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">noise</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">updateFromDisplayString</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">noise</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">NoiseSource</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">noise</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">NoiseSource</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=735,65;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
 }
 </span></pre>
 File: <a href="showcases-applications-bleStudy-RadioStudy.ned.html">showcases/applications/bleStudy/RadioStudy.ned</a>

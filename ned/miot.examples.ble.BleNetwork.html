@@ -67,43 +67,55 @@
     <span class="mdl-chip__text">network</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="miot.examples.ble.BleNetwork-type.png" width="437" height="333" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.ble.BleNetwork-type.png" width="304" height="406" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" title="radioMedium : ScalarRadioMedium
 [from inet] ↗
 
 Radio medium model that uses scalar representation for signal power.
 
 Source:
-radioMedium: ScalarRadioMedium;" alt="radioMedium : ScalarRadioMedium
+radioMedium: ScalarRadioMedium {
+    @display(&quot;p=88,170;is=s&quot;);
+}" alt="radioMedium : ScalarRadioMedium
 [from inet] ↗
 
 Radio medium model that uses scalar representation for signal power.
 
 Source:
-radioMedium: ScalarRadioMedium;" coords="162,216,255,270">
+radioMedium: ScalarRadioMedium {
+    @display(&quot;p=88,170;is=s&quot;);
+}" coords="44,200,137,245">
 <area shape="rect" href="miot.examples.ble.BleDevice.html" title="advertiser : BleDevice
 
 Source:
-advertiser: BleDevice;" alt="advertiser : BleDevice
+advertiser: BleDevice {
+    @display(&quot;p=290,170;i=miot/beacon&quot;);
+}" alt="advertiser : BleDevice
 
 Source:
-advertiser: BleDevice;" coords="-2,54,66,115">
+advertiser: BleDevice {
+    @display(&quot;p=290,170;i=miot/beacon&quot;);
+}" coords="258,190,326,255">
 <area shape="rect" href="miot.examples.ble.BleDevice.html" title="scanner[observers] : BleDevice
 
 Source:
-scanner[observers]: BleDevice;" alt="scanner[observers] : BleDevice
+scanner[observers]: BleDevice {
+    @display(&quot;p=590,${parent.observers == 1 ? 170 : 96},col,148;i=miot/radio&quot;);
+}" alt="scanner[observers] : BleDevice
 
 Source:
-scanner[observers]: BleDevice;" coords="304,260,435,321">
+scanner[observers]: BleDevice {
+    @display(&quot;p=590,${parent.observers == 1 ? 170 : 96},col,148;i=miot/radio&quot;);
+}" coords="119,230,250,291">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="miot.examples.ble.BleNetwork-usage.png" width="274" height="114" usemap="#miot.examples.ble.BleNetwork-usage"/>
 <map id="miot.examples.ble.BleNetwork-usage" name="miot.examples.ble.BleNetwork-usage">
-<area shape="rect" id="node1" href="miot.examples.ble.BleNetwork.html" target="_parent" title="Network BleNetwork" alt="" coords="105,6,202,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" target="_parent" title="Compound Module ScalarRadioMedium [from inet] ↗" alt="" coords="6,81,157,109"/>
-<area shape="rect" id="node3" href="miot.examples.ble.BleDevice.html" target="_parent" title="Compound Module BleDevice" alt="" coords="182,81,269,109"/>
+<area shape="rect" id="node1" href="miot.examples.ble.BleNetwork.html" target="_parent" title="Network BleNetwork" alt="" coords="73,6,170,33"/>
+<area shape="rect" id="node2" href="miot.examples.ble.BleDevice.html" target="_parent" title="Compound Module BleDevice" alt="" coords="6,81,93,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" target="_parent" title="Compound Module ScalarRadioMedium [from inet] ↗" alt="" coords="118,81,269,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -130,6 +142,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=${observers == 0 ? 490 : 730},360,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -308,6 +325,104 @@ Unresolved types are missing from the diagram.</p>
       <td>string</td>
       <td>"idle"</td>
       <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditChannels</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>up to four LE channels or five enhanced channels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.enhancedCredits</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.enhancedMps</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>receive limit in octets</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.reconfigureMps</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>initiator's new receive limit, zero disables</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.setupDecisionDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Send Pending before a delayed enhanced setup decision.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.enhancedCapacity</td>
+      <td>int</td>
+      <td>5</td>
+      <td>
+<p>maximum accepted channels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditDisconnect</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>receiver closes each channel after its SDU</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditPsm</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>fixed example service or IPSP SPSM 35</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditSdu</td>
+      <td>string</td>
+      <td>"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"</td>
+      <td>
+<p>initiator payload in hex</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.ipv6PeerAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>48-bit Bluetooth address used by the peer</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.udpSourcePort</td>
+      <td>int</td>
+      <td>10000</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.udpDestinationPort</td>
+      <td>int</td>
+      <td>10001</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.udpPayload</td>
+      <td>string</td>
+      <td>"68656c6c6f"</td>
+      <td>
+<p>UDP payload as hex</p>
+</td>
    </tr>
    <tr>
       <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">advertiser</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.localMtu</td>
@@ -758,6 +873,104 @@ Unresolved types are missing from the diagram.</p>
       <td></td>
    </tr>
    <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditChannels</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>up to four LE channels or five enhanced channels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.enhancedCredits</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.enhancedMps</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>receive limit in octets</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.reconfigureMps</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>initiator's new receive limit, zero disables</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.setupDecisionDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Send Pending before a delayed enhanced setup decision.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.enhancedCapacity</td>
+      <td>int</td>
+      <td>5</td>
+      <td>
+<p>maximum accepted channels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditDisconnect</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>receiver closes each channel after its SDU</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditPsm</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>fixed example service or IPSP SPSM 35</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.creditSdu</td>
+      <td>string</td>
+      <td>"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"</td>
+      <td>
+<p>initiator payload in hex</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.ipv6PeerAddress</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>48-bit Bluetooth address used by the peer</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.udpSourcePort</td>
+      <td>int</td>
+      <td>10000</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.udpDestinationPort</td>
+      <td>int</td>
+      <td>10001</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.udpPayload</td>
+      <td>string</td>
+      <td>"68656c6c6f"</td>
+      <td>
+<p>UDP payload as hex</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">scanner</a>.<a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">host</a>.localMtu</td>
       <td>int</td>
       <td>23</td>
@@ -1050,10 +1263,19 @@ Unresolved types are missing from the diagram.</p>
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">observers</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=${observers == 0 ? 490 : 730},360,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">divider</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">175</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">175</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">335</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">BCD0DB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">signal</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">path</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">path</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;M 365 149 q 16 21 0 42 m 14 -54 q 25 33 0 66 m 14 -78 q 34 45 0 90&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; ">DADB2</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScalarRadioMedium</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">advertiser</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleDevice</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">scanner</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">observers</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">BleDevice</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScalarRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=88,170;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">advertiser</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BleDevice</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=290,170;i=miot/beacon&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">scanner</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">observers</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">BleDevice</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=590,${parent.observers == 1 ? 170 : 96},col,148;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
 }
 </span></pre>
 File: <a href="examples-ble-BleNetwork.ned.html">examples/ble/BleNetwork.ned</a>

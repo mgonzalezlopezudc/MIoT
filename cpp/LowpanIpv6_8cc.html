@@ -92,6 +92,7 @@ $(function(){initNavTree('LowpanIpv6_8cc.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h&quot;</code><br />
+<code>#include &quot;miot/linklayer/lowpan/wire/LowpanAddressTagBase_m.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="LowpanAddressValidity_8h_source.html">miot/linklayer/lowpan/LowpanAddressValidity.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="LowpanIpv6_8h_source.html">miot/linklayer/lowpan/LowpanIpv6.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Rpl_8h_source.html">miot/routing/rpl/Rpl.h</a>&quot;</code><br />
@@ -109,16 +110,23 @@ $(function(){initNavTree('LowpanIpv6_8cc.html','',''); });
 <code>#include &quot;inet/networklayer/ipv6/Ipv6InterfaceData.h&quot;</code><br />
 <code>#include &quot;inet/linklayer/common/InterfaceTag_m.h&quot;</code><br />
 <code>#include &quot;inet/networklayer/common/NextHopAddressTag_m.h&quot;</code><br />
+<code>#include &quot;inet/networklayer/common/L3Tools.h&quot;</code><br />
 <code>#include &quot;inet/networklayer/common/FragmentationTag_m.h&quot;</code><br />
+<code>#include &quot;inet/common/TlvOptions_m.h&quot;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:inet" id="r_inet"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet.html">inet</a></td></tr>
 <tr class="memitem:inet_3A_3Alowpan" id="r_inet_3A_3Alowpan"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan.html">inet::lowpan</a></td></tr>
+<tr class="memitem:inet_3A_3Alowpan_3A_3Aanonymous_5Fnamespace_7BLowpanIpv6_2Ecc_7D" id="r_inet_3A_3Alowpan_3A_3Aanonymous_5Fnamespace_7BLowpanIpv6_2Ecc_7D"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanIpv6_8cc_03.html">inet::lowpan::anonymous_namespace{LowpanIpv6.cc}</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a90780d7f5eed51860a29abbc29e36829" id="r_a90780d7f5eed51860a29abbc29e36829"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan.html#a90780d7f5eed51860a29abbc29e36829">inet::lowpan::Define_Module</a> (<a class="el" href="classinet_1_1lowpan_1_1LowpanIpv6.html">LowpanIpv6</a>)</td></tr>
+<tr class="memitem:a4c9ac8663a81e357063bf9099ea56c06" id="r_a4c9ac8663a81e357063bf9099ea56c06"><td class="memItemLeft" align="right" valign="top">const Ipv6Address&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanIpv6_8cc_03.html#a4c9ac8663a81e357063bf9099ea56c06">inet::lowpan::anonymous_namespace{LowpanIpv6.cc}::threadAllRouters</a> (&quot;ff03::2&quot;)</td></tr>
+<tr class="memitem:a94cd9fc52f90c16bc76300053f19d2d0" id="r_a94cd9fc52f90c16bc76300053f19d2d0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanIpv6_8cc_03.html#a94cd9fc52f90c16bc76300053f19d2d0">inet::lowpan::anonymous_namespace{LowpanIpv6.cc}::isThreadRloc</a> (const Ipv6Address &amp;address)</td></tr>
+<tr class="memitem:a0711c072fc53cc917826c6e9185c4ad4" id="r_a0711c072fc53cc917826c6e9185c4ad4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanIpv6_8cc_03.html#a0711c072fc53cc917826c6e9185c4ad4">inet::lowpan::anonymous_namespace{LowpanIpv6.cc}::threadMplSequenceOf</a> (const Packet *packet, uint8_t &amp;sequence)</td></tr>
+<tr class="memitem:ae8e9d77a3424965478fbaaab202dd62d" id="r_ae8e9d77a3424965478fbaaab202dd62d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1lowpan_1_1anonymous__namespace_02LowpanIpv6_8cc_03.html#ae8e9d77a3424965478fbaaab202dd62d">inet::lowpan::anonymous_namespace{LowpanIpv6.cc}::rplMplSequenceOf</a> (const Packet *packet, const Ipv6Address &amp;group, uint8_t &amp;sequence)</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

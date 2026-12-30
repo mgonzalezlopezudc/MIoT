@@ -67,7 +67,7 @@
     <span class="mdl-chip__text">compound module</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="miot.applications.lorawan.LoRaGateway-type.png" width="560" height="544" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.applications.lorawan.LoRaGateway-type.png" width="646" height="544" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
 [from inet] ↗
 
@@ -652,6 +652,7 @@ Scalar packet model with independent spreading factors and no capture.
 Source:
 radio[chains]: LoRaRadio {
     initialRadioMode = &quot;transceiver&quot;;
+    @display(&quot;p=1350,90,col,135;i=miot/radio&quot;);
 }" alt="radio[chains] : LoRaRadio
 
 Scalar packet model with independent spreading factors and no capture.
@@ -659,26 +660,31 @@ Scalar packet model with independent spreading factors and no capture.
 Source:
 radio[chains]: LoRaRadio {
     initialRadioMode = &quot;transceiver&quot;;
-}" coords="304,49,394,110">
+    @display(&quot;p=1350,90,col,135;i=miot/radio&quot;);
+}" coords="554,59,644,124">
 <area shape="rect" href="miot.applications.lorawan.LoRaForwarder.html" title="forwarder : LoRaForwarder
 
 Source:
-forwarder: LoRaForwarder;" alt="forwarder : LoRaForwarder
+forwarder: LoRaForwarder {
+    @display(&quot;p=1150,70&quot;);
+}" alt="forwarder : LoRaForwarder
 
 Source:
-forwarder: LoRaForwarder;" coords="308,69,377,130">
+forwarder: LoRaForwarder {
+    @display(&quot;p=1150,70&quot;);
+}" coords="477,51,546,116">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="miot.applications.lorawan.LoRaGateway-usage.png" width="374" height="190" usemap="#miot.applications.lorawan.LoRaGateway-usage"/>
 <map id="miot.applications.lorawan.LoRaGateway-usage" name="miot.applications.lorawan.LoRaGateway-usage">
-<area shape="rect" id="node1" href="miot.applications.lorawan.LoRaGateway.html" target="_parent" title="Compound Module LoRaGateway" alt="" coords="126,81,237,109"/>
-<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
-<area shape="rect" id="node3" href="miot.physicallayer.wireless.lora.LoRaRadio.html" target="_parent" title="Compound Module LoRaRadio" alt="" coords="136,157,227,185"/>
-<area shape="rect" id="node4" href="miot.applications.lorawan.LoRaForwarder.html" target="_parent" title="Simple Module LoRaForwarder" alt="" coords="250,157,369,185"/>
-<area shape="rect" id="node5" href="miot.examples.schc.LiveSchcNetwork.html" target="_parent" title="Network LiveSchcNetwork" alt="" coords="43,6,176,33"/>
-<area shape="rect" id="node6" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="201,6,309,33"/>
+<area shape="rect" id="node1" href="miot.applications.lorawan.LoRaGateway.html" target="_parent" title="Compound Module LoRaGateway" alt="" coords="137,81,248,109"/>
+<area shape="rect" id="node2" href="miot.applications.lorawan.LoRaForwarder.html" target="_parent" title="Simple Module LoRaForwarder" alt="" coords="6,157,124,185"/>
+<area shape="rect" id="node3" href="miot.physicallayer.wireless.lora.LoRaRadio.html" target="_parent" title="Compound Module LoRaRadio" alt="" coords="148,157,238,185"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="262,157,369,185"/>
+<area shape="rect" id="node5" href="miot.examples.schc.LiveSchcNetwork.html" target="_parent" title="Network LiveSchcNetwork" alt="" coords="54,6,187,33"/>
+<area shape="rect" id="node6" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="212,6,320,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -933,7 +939,7 @@ customized through parameters.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>i=device/antennatower</td>
+      <td>i=miot/gateway;bgb=1450,1125</td>
       <td></td>
    </tr>
 </table>
@@ -1580,12 +1586,16 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">chains</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=device/antennatower&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/gateway;bgb=1450,1125&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">receivers</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1270</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">12</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">160</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">550</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E6F0F8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">CBDDEB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">chains</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">LoRaRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">initialRadioMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;transceiver&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=1350,90,col,135;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
-        </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaForwarder</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaForwarder</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=1150,70&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #8b0000; font-weight: bold; ">for</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">..</span><span style="color: #1a1a1a; ">chains</span><span style="color: #1a1a1a; font-style: italic; ">-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">].</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">++;

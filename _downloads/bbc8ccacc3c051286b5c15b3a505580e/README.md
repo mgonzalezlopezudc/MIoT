@@ -1,7 +1,13 @@
-# A single compressed IPv6 UDP uplink
+# Carry IPv6 and UDP over LoRaWAN with SCHC
 
 Static Context Header Compression (SCHC) lets the two endpoints agree on
-header fields in advance. This example sends a serialized IPv6/UDP
+header fields in advance. Start with one uplink, then try
+[live UDP sockets](#live-ipv6-endpoints) and a
+[Class A echo](#return-a-udp-sample-through-class-a).
+
+## Send one compressed uplink
+
+The first example sends a serialized IPv6/UDP
 datagram through a Class A device, two radio gateways and a network
 server. The sensor compresses the packet. The sink checks the entire
 reconstructed datagram, including its UDP checksum, against configured
@@ -51,8 +57,9 @@ length, target, matching operator and action. The default rule is 30. Its
 uplink matches the addresses, ports and fixed fields in the
 [plan](../../doc/project/plans/schc.md). Its downlink swaps the wire
 positions of the device and application and transmits the Hop Limit.
-The example modules currently use the uplink direction. A context can be
-provided to both modules with their `rules` string parameter. Each line is
+The single-uplink cases use the uplink rule. The live echo cases use both
+directions. Supply the same context at each end with the `rules` string
+parameter. Each line is
 `port field length occurrence direction target match action`, with direction
 `up` or `down`, target as left-aligned hexadecimal or `-`, match `equal` or
 `ignore`, and action `not-sent`, `value-sent` or `compute-length`. All
@@ -75,7 +82,7 @@ IPv6 host, the Class A MAC, both gateways and the network server to a second
 IPv6 host and UDP socket. The adapter strips the host's local PPP framing
 before compression and reconstructs it for the receiver. The radio carries only the LoRaWAN frame. Configured addresses and point-to-point routes provide
 the virtual link. The adapter drops unrelated IPv6 control packets and the
-reverse local path. Both UDP
+reverse local path unless the asynchronous downlink is enabled. Both UDP
 endpoints compute and check their checksums. Inspect `Live IPv6 input`,
 `Live IPv6 output`, both gateway reports and `Verified live UDP delivery`.
 The input and output datagrams should match, including checksum `a4c8`.
@@ -101,10 +108,188 @@ done
 grep -E 'Live IPv6|Verified live|SCHC MAC result' "$out"/*/log
 ```
 
-The live path has no extension headers, fragmentation, CoAP or reverse UDP
-delivery. The source requests MAC results with an ID, a budget and
+The single-frame live configurations have no extension headers or CoAP.
+The opt-in uplink fragmentation cases are described below.
+The source requests MAC results with an ID, a budget and
 a size-rejection flag. Completion records the end of attempts and
 receive windows. Check the destination socket separately for delivery.
 In `LiveNoMatch` the UDP payload arrives by 6 s, but the second window
 would close after the run ends. A stalled join or exhausted frame
 counter may also leave a request unresolved.
+
+## Return a UDP sample through Class A
+
+In `LiveEcho` the destination UDP socket echoes the sample. The server
+can still reserve a transmission after the uplink has reached the
+application. In the first receive window (RX1), the source gets its
+original 12 bytes back. A 1 s processing delay moves the reply to the
+second window (RX2).
+
+The [SCHC adapter](../../src/miot/linklayer/schc/SchcLive.cc) learns the
+device address and session generation from an uplink and looks them up
+by the IPv6 destination of the reply. Each device needs a distinct IPv6
+source address. The [network server](../../src/miot/applications/lorawan/NetworkServer.cc)
+keeps a bounded queue per device. It can reserve at most one downlink
+per uplink. Native acknowledgements, MAC commands and configured replies
+take priority. These examples disable configured replies. These echo cases do not use fragmentation control.
+
+| Configuration | Observation |
+| --- | --- |
+| `LiveEcho`, `LiveEchoRx2` | Gateway A transmits the echo in RX1 or RX2 according to application delay. |
+| `LiveEchoMiss` | Both windows close before the reply is ready. The queued reply expires. |
+| `LiveEchoDeferred` | A later uplink opens a new opportunity before the queued reply expires. |
+| `LiveEchoTwoDevices` | Both devices receive echoes while sharing UDP ports and starting counters. |
+| `LiveEchoSessionReplacement` | A new over-the-air session replaces a preconfigured session at the same device address. The server discards the old queue and opportunities. |
+
+### How late can a reply arrive?
+
+The four boundary cases disable gateway B's downlink budget. For this
+DR0 run the 12-byte echo occupies 15 bytes after compression and 28
+bytes in the complete radio frame. The 83-byte backhaul packet takes
+6.64 µs to serialize at 100 Mbit/s. Add 9.99448 ms of propagation and
+10 ms of gateway preparation. Subtracting the total of 20.00112 ms
+from each target transmit time gives the last feasible server decision.
+
+| Window | Gateway A target | Server deadline | At the deadline | 1 ps later |
+| --- | ---: | ---: | --- | --- |
+| RX1 | 3.64659736 s | 3.62659624 s | `LiveEchoRx1Deadline` uses RX1 | `LiveEchoRx1Late` uses RX2 |
+| RX2 | 4.64659736 s | 4.62659624 s | `LiveEchoRx2Deadline` uses RX2 | `LiveEchoRx2Late` has no reservation through 10 s |
+
+Changing the reply length or link delays changes the deadlines.
+Run the [ten checks](../../tests/check-schc-downlinks.py) from the
+repository root after building release. The checker prints the directory
+containing the logs and results.
+
+```bash
+source setenv
+python3 tests/check-schc-downlinks.py --mode release
+```
+
+## Recover a fragmented uplink
+
+`LiveFragment` sends a 50-byte reading through the same IPv6 sockets. The
+53-byte SCHC packet consists of rule 30, the UDP checksum and the reading.
+The device fragments it on port 20. A regular fragment contains five
+10-byte tiles, and an All-1 fragment contains the remaining three bytes
+and a CRC-32 reassembly check sequence (RCS). The gateway checks that
+sequence before delivering the datagram. The first regular frame takes
+2.793472 s on air. At 1% band duty the two transmissions begin at
+1.0000084 s and 280.3472084 s. The extra 8.4 µs before the first
+transmission is serialization on the local link to the device. Both
+gateways forward each uplink, and the server deduplicates their copies
+before reassembly.
+
+The sender first requests transmission without fragmentation. If the
+MAC rejects it for size, the reported current budget determines the
+fragment sizes. This rejection consumes no airtime or frame counter.
+Each later fragment is checked against the current MAC budget again. The
+regular fragments can be split when that budget shrinks. If an All-1
+or a single tile cannot fit, this example stops the transfer. The sender permits one
+fragmented uplink at a time. It discards another datagram while
+that transfer is active. Reassembly is keyed by device address and
+session generation.
+
+| Configuration | What to look for |
+| --- | --- |
+| `LiveFragment` | A 300 s run with the 1% band duty limit and one verified UDP delivery. |
+| `LiveFragmentRepair` | The second regular fragment is discarded after gateway deduplication. The bitmap identifies five missing tiles. The sender retransmits them and sends an empty ACK request. |
+| `LiveFragmentWindow`, `LiveFragmentWindowRepair` | A 700-byte reading spans two windows. Both endpoints enable feedback after each full window. The latter also repairs the missing tiles before continuing. |
+| `LiveFragmentWindowEnd`, `LiveFragmentWindowEndRepair` | The same two-window reading requests feedback at the end of the datagram, with and without a lost fragment. |
+| `LiveFragmentLostAck`, `LiveFragmentAbort` | Drop one or eight positive acknowledgments. The receiver delivers once. After eight attempts without feedback the sender sends Sender-Abort. |
+| `LiveFragmentTimerInsideWindow` | A 200 ms retransmission timer expires during the Class A exchange. The sender waits for the receive windows, and an acknowledgment can cancel the retry. |
+| `LiveFragmentBadRcs`, `LiveFragmentExpiry` | A failed RCS check with all tiles present triggers Sender-Abort (ff). Inactivity triggers Receiver-Abort (ffff). Neither run delivers a verified UDP datagram. |
+| `LiveFragmentReuse`, `LiveFragmentAbortReuse`, `LiveFragmentExpiryReuse` | A later reading uses the same rule after successful completion, sender abort, or receiver expiry. |
+
+The default retransmission and inactivity timers are 12 hours.
+`LiveFragmentFast` and its descendants relax the band duty limit and
+use a 6 s retransmission timer and a 300 s inactivity timer unless
+overridden. The expiry cases reduce inactivity to 1 s. The reuse case
+restores 300 s for the next transfer.
+
+The retransmission timer starts at MAC transmission. If it expires
+during the exchange, the sender waits for the receive windows to finish.
+An acknowledgment can still cancel the retry. SCHC control and application
+replies share a first-in, first-out downlink queue behind native server
+traffic. LoRaWAN confirmations remain separate.
+
+This profile supports four windows of 63 tiles with no datagram tag.
+It places the last tile only in All-1. A data-bearing All-0 carries ten
+bytes after the header. An empty acknowledgment request has the same
+header and no tile bytes.
+
+Run the fixed-seed checks after building. Each configuration has its own
+result directory, and the checker reports that directory.
+
+```bash
+source setenv
+python3 tests/check-schc-uplink.py --mode debug
+```
+
+## Recover a fragmented downlink
+
+In `LiveDownlink`, the device sends 49 bytes of readings. The two-byte
+UDP checksum brings the uplink payload to 51 bytes, exactly the DR0
+limit. The echo must also carry its Hop Limit. That one extra byte
+turns the reply into a fragmented transfer, even though the application
+sends the same data in both directions.
+
+The gateway includes the original RuleID in the packet it fragments.
+The resulting 53 bytes begin with `1e 40 68 60` (rule, Hop Limit and
+checksum). Each fragment travels on port 21, as does each acknowledgment
+in the opposite direction. These are unconfirmed LoRaWAN frames, so the
+MAC ACK bit stays clear throughout the exchange.
+
+| Class A opportunity | Downlink | Device response |
+| --- | --- | --- |
+| The reading opens RX1. | Window 0, All-0. Two header bits leave 406 bits of the packet in the first frame. | `20` acknowledges one tile. The gateway can now send the next window. |
+| The acknowledgment opens RX1. | Window 1, All-1. Two header bits, a 32-bit RCS, the last 18 bits and four zero bits fill seven bytes. | `c0` reports a successful integrity check. The device keeps this ACK in case the gateway requests it again. |
+
+The four padding bits participate in the reassembly check sequence
+(RCS). The [fragmenter](../../src/miot/linklayer/schc/DownlinkFragment.h)
+extends them with four more zero bits to run CRC-32 over whole bytes,
+as recommended in [RFC 8724 §8.2.3](https://www.rfc-editor.org/rfc/rfc8724.html#section-8.2.3).
+The device validates the RCS before reconstructing the IPv6 datagram.
+The UDP socket then checks the echoed reading.
+
+### What happens when an acknowledgment is lost
+
+The first acknowledgment does two jobs. It reports the tile and
+opens the next receive windows. In `LiveDownlinkRetry`, the gateway
+discards the first two copies after network-server deduplication.
+After each empty RX2 the device queues the same ACK again, leaving
+the MAC to enforce the 1% band duty limit. The third ACK advances the
+transfer. In `LiveDownlinkAbort`, all eight ACKs go unanswered, so the
+device sends Receiver-Abort (`ffff`). In `LiveDownlinkBadRcs`, a changed
+RCS bit leads to a negative final ACK (`a0`), Sender-Abort (`c0` in the
+downlink direction) and Receiver-Abort. Neither abort case returns a
+reading to the source socket.
+
+After a successful final check, the device has no more data to request.
+It still has to make room for an ACK request if the final ACK was lost.
+In `LiveDownlinkLostFinal`, the gateway discards the first positive
+final ACK. Following [RFC 9011 §5.6.3.5.1](https://www.rfc-editor.org/rfc/rfc9011.html#section-5.6.3.5.1),
+the example divides the recommended 36-hour gateway inactivity period
+by nine to obtain a four-hour retransmission interval. With eight
+requests and an opportunity factor of two, the device sends an empty
+uplink every 15 minutes. These frames omit the port and payload. The
+sixteenth opens RX1 for the gateway's ACK request (`80`), and the
+device repeats `c0` without delivering the reading again.
+`LiveDownlinkReuse` starts a second echo before the first scheduled
+empty uplink. The next regular fragment replaces the saved ACK.
+
+This unicast example uses the DR0 budget without MAC options in both
+windows. It allows one fragmented downlink per address and session,
+bounded to 2520 bytes including the inner RuleID. The gateway measures
+its retry interval from submission to the network server, whose
+ordinary application queue and reservation deadlines still apply.
+The device schedules opportunities from successful All-1 reception.
+Configure the same `gatewayInactivity` at both ends. The separate
+12-hour device inactivity timer covers incomplete reassembly.
+The optional daily uplink while idle and multicast reception are
+outside these scenarios.
+
+Run all six fixed-seed cases from the repository root after building.
+
+```bash
+python3 tests/check-schc-fragmented-downlinks.py --mode debug
+```

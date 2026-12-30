@@ -96,6 +96,7 @@ $(function(){initNavTree('structinet_1_1rpl_1_1Rpl_1_1Neighbor.html','','structi
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:afe37328dd1ce0d391c61fb87ac7edbab" id="r_afe37328dd1ce0d391c61fb87ac7edbab"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe37328dd1ce0d391c61fb87ac7edbab">unreachable</a> () const</td></tr>
 <tr class="memitem:abd0e256dbf25c6c0e96900b5b37d560b" id="r_abd0e256dbf25c6c0e96900b5b37d560b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd0e256dbf25c6c0e96900b5b37d560b">cost</a> (bool <a class="el" href="classinet_1_1rpl_1_1Rpl.html#a61138fab39b290459877d251a6c13ca0">mrhof</a>) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -103,8 +104,13 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:ac3241cfe43657ee0b296dd91046ee8cb" id="r_ac3241cfe43657ee0b296dd91046ee8cb"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3241cfe43657ee0b296dd91046ee8cb">rank</a> = <a class="el" href="namespaceinet_1_1rpl.html#acd5dec6a4e1fa1b6ad62c1d5094aedc8">INFINITE_RANK</a></td></tr>
 <tr class="memitem:ae7f90103d861398105a6431b52c75b07" id="r_ae7f90103d861398105a6431b52c75b07"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7f90103d861398105a6431b52c75b07">seen</a></td></tr>
 <tr class="memitem:acc66a69fdf82bdc7a0f0b1c86a4d9d8d" id="r_acc66a69fdf82bdc7a0f0b1c86a4d9d8d"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc66a69fdf82bdc7a0f0b1c86a4d9d8d">lastProbe</a></td></tr>
+<tr class="memitem:a9e451fc41f08f06046529caf4a8d6072" id="r_a9e451fc41f08f06046529caf4a8d6072"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e451fc41f08f06046529caf4a8d6072">failedSince</a></td></tr>
 <tr class="memitem:ae2b8a06c0cc541699d3b69bb3475a052" id="r_ae2b8a06c0cc541699d3b69bb3475a052"><td class="memItemLeft" align="right" valign="top">std::deque&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2b8a06c0cc541699d3b69bb3475a052">attempts</a></td></tr>
 <tr class="memitem:aba6b1147010235940c020af222e8b33d" id="r_aba6b1147010235940c020af222e8b33d"><td class="memItemLeft" align="right" valign="top">unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba6b1147010235940c020af222e8b33d">failures</a> = 0</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:abe820733300937aa1720c388e232d8e9" id="r_abe820733300937aa1720c388e232d8e9"><td class="memItemLeft" align="right" valign="top">static constexpr unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe820733300937aa1720c388e232d8e9">FAILURE_LIMIT</a> = 4</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="abd0e256dbf25c6c0e96900b5b37d560b" name="abd0e256dbf25c6c0e96900b5b37d560b"></a>
@@ -124,6 +130,31 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="afe37328dd1ce0d391c61fb87ac7edbab" name="afe37328dd1ce0d391c61fb87ac7edbab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe37328dd1ce0d391c61fb87ac7edbab">&#9670;&#160;</a></span>unreachable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::rpl::Rpl::Neighbor::unreachable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="ae2b8a06c0cc541699d3b69bb3475a052" name="ae2b8a06c0cc541699d3b69bb3475a052"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae2b8a06c0cc541699d3b69bb3475a052">&#9670;&#160;</a></span>attempts</h2>
@@ -135,6 +166,42 @@ Public Attributes</h2></td></tr>
           <td class="memname">std::deque&lt;bool&gt; inet::rpl::Rpl::Neighbor::attempts</td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9e451fc41f08f06046529caf4a8d6072" name="a9e451fc41f08f06046529caf4a8d6072"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e451fc41f08f06046529caf4a8d6072">&#9670;&#160;</a></span>failedSince</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">simtime_t inet::rpl::Rpl::Neighbor::failedSince</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abe820733300937aa1720c388e232d8e9" name="abe820733300937aa1720c388e232d8e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe820733300937aa1720c388e232d8e9">&#9670;&#160;</a></span>FAILURE_LIMIT</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned inet::rpl::Rpl::Neighbor::FAILURE_LIMIT = 4</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

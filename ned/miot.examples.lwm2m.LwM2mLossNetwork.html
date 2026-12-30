@@ -68,7 +68,7 @@
 </span><div style="clear: both;"/>
 
 <p>Change the client-to-switch error rate after registration.</p>
-<img src="miot.examples.lwm2m.LwM2mLossNetwork-type.png" width="519" height="393" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.lwm2m.LwM2mLossNetwork-type.png" width="800" height="430" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -76,7 +76,7 @@ Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
 configurator: Ipv4NetworkConfigurator {
-    @display(&quot;p=80,50&quot;);
+    @display(&quot;p=88,95;is=s&quot;);
 }" alt="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -84,8 +84,8 @@ Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
 configurator: Ipv4NetworkConfigurator {
-    @display(&quot;p=80,50&quot;);
-}" coords="39,70,125,135">
+    @display(&quot;p=88,95;is=s&quot;);
+}" coords="45,121,131,170">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetSwitch.html" title="switch : EthernetSwitch
 [from inet] ↗
 
@@ -93,7 +93,7 @@ EthernetSwitch models a Layer 2 Ethernet switch with support for various IEEE 80
 
 Source:
 switch: EthernetSwitch {
-    @display(&quot;p=250,150&quot;);
+    @display(&quot;p=471,195;i=miot/switch&quot;);
 }" alt="switch : EthernetSwitch
 [from inet] ↗
 
@@ -101,8 +101,8 @@ EthernetSwitch models a Layer 2 Ethernet switch with support for various IEEE 80
 
 Source:
 switch: EthernetSwitch {
-    @display(&quot;p=250,150&quot;);
-}" coords="230,177,276,229">
+    @display(&quot;p=471,195;i=miot/switch&quot;);
+}" coords="441,211,487,276">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="client : StandardHost
 [from inet] ↗
 
@@ -110,7 +110,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 client: StandardHost {
-    @display(&quot;p=120,250&quot;);
+    @display(&quot;p=661,300;i=miot/display&quot;);
 }" alt="client : StandardHost
 [from inet] ↗
 
@@ -118,8 +118,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 client: StandardHost {
-    @display(&quot;p=120,250&quot;);
-}" coords="102,270,146,335">
+    @display(&quot;p=661,300;i=miot/display&quot;);
+}" coords="630,314,674,379">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="updater : StandardHost
 [from inet] ↗
 
@@ -127,7 +127,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 updater: StandardHost {
-    @display(&quot;p=250,280&quot;);
+    @display(&quot;p=278,300;i=miot/temperature&quot;);
 }" alt="updater : StandardHost
 [from inet] ↗
 
@@ -135,8 +135,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 updater: StandardHost {
-    @display(&quot;p=250,280&quot;);
-}" coords="225,300,279,365">
+    @display(&quot;p=278,300;i=miot/temperature&quot;);
+}" coords="247,314,301,379">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="server : StandardHost
 [from inet] ↗
 
@@ -144,7 +144,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 server: StandardHost {
-    @display(&quot;p=400,150&quot;);
+    @display(&quot;p=471,78;i=miot/broker&quot;);
 }" alt="server : StandardHost
 [from inet] ↗
 
@@ -152,21 +152,25 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 server: StandardHost {
-    @display(&quot;p=400,150&quot;);
-}" coords="381,170,426,235">
+    @display(&quot;p=471,78;i=miot/broker&quot;);
+}" coords="442,96,487,161">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" title="scenarioManager : ScenarioManager
 [from inet] ↗
 
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenarioManager: ScenarioManager;" alt="scenarioManager : ScenarioManager
+scenarioManager: ScenarioManager {
+    @display(&quot;p=88,275;i=block/control;is=s&quot;);
+}" alt="scenarioManager : ScenarioManager
 [from inet] ↗
 
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenarioManager: ScenarioManager;" coords="361,279,480,340">
+scenarioManager: ScenarioManager {
+    @display(&quot;p=88,275;i=block/control;is=s&quot;);
+}" coords="29,297,148,346">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -210,6 +214,11 @@ through an Ethernet switch.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=812,392,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -2471,7 +2480,9 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LwM2mLossNetwork</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapDtlsNetwork</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">scenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">scenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=88,275;i=block/control;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
 }
 </span></pre>
 File: <a href="examples-lwm2m-LwM2mLossNetwork.ned.html">examples/lwm2m/LwM2mLossNetwork.ned</a>

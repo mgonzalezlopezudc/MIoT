@@ -27,9 +27,11 @@ var classinet_1_1Ieee802154StandardMac =
     [ "handleSyncWake", "classinet_1_1Ieee802154StandardMac.html#ac68e70f7274d9f44d1b69673aebd950e", null ],
     [ "handleTransmitConfirm", "classinet_1_1Ieee802154StandardMac.html#a5ddd5e3f83e0a5e3bee719e0e3111156", null ],
     [ "handleTransmitStarted", "classinet_1_1Ieee802154StandardMac.html#a4517e8e56701270183989781bc4ea5d9", null ],
+    [ "isThreadSleepyChild", "classinet_1_1Ieee802154StandardMac.html#ae6b35b2489547dbb90b10711ef060e70", null ],
     [ "joinAdvertised", "classinet_1_1Ieee802154StandardMac.html#aae90b2d5db85c77ad0bf652fd0df9055", null ],
     [ "negotiatedServiceReady", "classinet_1_1Ieee802154StandardMac.html#a50d139c7ab94ad619814ecf679ba8667", null ],
     [ "retireThreadPeer", "classinet_1_1Ieee802154StandardMac.html#a6d5db9d444bd472c06237a0d799e226f", null ],
+    [ "setThreadSleepyChild", "classinet_1_1Ieee802154StandardMac.html#ab84082c97af0c7e0eb7728b3cf9ecab2", null ],
     [ "submitAssociate", "classinet_1_1Ieee802154StandardMac.html#aaaa62ce49545d1e6cc4b4ceb223f61f1", null ],
     [ "submitAssociateResponse", "classinet_1_1Ieee802154StandardMac.html#a8f303788fdc883074523a3ad9098df6d", null ],
     [ "submitBeacon", "classinet_1_1Ieee802154StandardMac.html#a7a49042f2ade9acd07e370a319f6565b", null ],
@@ -47,5 +49,6 @@ var classinet_1_1Ieee802154StandardMac =
     [ "submitStart", "classinet_1_1Ieee802154StandardMac.html#a3dbe9954f74a48e985cbb6b13714abe2", null ],
     [ "submitStartSuperframe", "classinet_1_1Ieee802154StandardMac.html#aa4254d0f179233ee5680ec5c6c2faba9", null ],
     [ "submitSync", "classinet_1_1Ieee802154StandardMac.html#a77f774babb3517e43f45cb1200bc6f17", null ],
+    [ "threadChildLease", "classinet_1_1Ieee802154StandardMac.html#abdd35404158522ac99047a2a73e821fb", null ],
     [ "Ieee802154Tsch", "classinet_1_1Ieee802154StandardMac.html#a31663210136b026b1c6cbcc0fb1751c1", null ]
 ];

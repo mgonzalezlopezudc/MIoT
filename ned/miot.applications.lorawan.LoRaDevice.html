@@ -67,49 +67,65 @@
     <span class="mdl-chip__text">compound module</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="miot.applications.lorawan.LoRaDevice-type.png" width="495" height="310" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.applications.lorawan.LoRaDevice-type.png" width="449" height="376" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-mobility: StationaryMobility;" alt="mobility : StationaryMobility
+mobility: StationaryMobility {
+    @display(&quot;p=95,85&quot;);
+}" alt="mobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-mobility: StationaryMobility;" coords="180,212,236,273">
+mobility: StationaryMobility {
+    @display(&quot;p=95,85&quot;);
+}" coords="69,105,125,170">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyStorage.html" title="energyStorage : like IEnergyStorage
 
 IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
 
 Source:
-energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot;;" alt="energyStorage : like IEnergyStorage
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot; {
+    @display(&quot;p=95,210&quot;);
+}" alt="energyStorage : like IEnergyStorage
 
 IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
 
 Source:
-energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot;;" coords="-18,54,82,115">
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot; {
+    @display(&quot;p=95,210&quot;);
+}" coords="47,230,147,295">
 <area shape="rect" href="miot.applications.lorawan.LoRaSensor.html" title="sensor : like ILoRaSensor
 
 Source:
-sensor: &lt;default(&quot;LoRaSensor&quot;)&gt; like ILoRaSensor;" alt="sensor : like ILoRaSensor
+sensor: &lt;default(&quot;LoRaSensor&quot;)&gt; like ILoRaSensor {
+    @display(&quot;p=295,55&quot;);
+}" alt="sensor : like ILoRaSensor
 
 Source:
-sensor: &lt;default(&quot;LoRaSensor&quot;)&gt; like ILoRaSensor;" coords="370,205,416,266">
+sensor: &lt;default(&quot;LoRaSensor&quot;)&gt; like ILoRaSensor {
+    @display(&quot;p=295,55&quot;);
+}" coords="274,75,321,140">
 <area shape="rect" href="miot.linklayer.lorawan.ClassAMac.html" title="mac : ClassAMac
 
 Non-IP service.
 
 Source:
-mac: ClassAMac;" alt="mac : ClassAMac
+mac: ClassAMac {
+    @display(&quot;p=295,155&quot;);
+}" alt="mac : ClassAMac
 
 Non-IP service.
 
 Source:
-mac: ClassAMac;" coords="413,221,453,282">
+mac: ClassAMac {
+    @display(&quot;p=295,155&quot;);
+}" coords="277,175,321,240">
 <area shape="rect" href="miot.physicallayer.wireless.lora.LoRaRadio.html" title="radio : LoRaRadio
 
 Scalar packet model with independent spreading factors and no capture.
@@ -118,6 +134,7 @@ Source:
 radio: LoRaRadio {
     initialRadioMode = &quot;sleep&quot;;
     switchingTimes = default(&quot;ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0&quot;);
+    @display(&quot;p=295,255;i=miot/radio&quot;);
 }" alt="radio : LoRaRadio
 
 Scalar packet model with independent spreading factors and no capture.
@@ -126,21 +143,22 @@ Source:
 radio: LoRaRadio {
     initialRadioMode = &quot;sleep&quot;;
     switchingTimes = default(&quot;ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0&quot;);
-}" coords="453,237,493,298">
+    @display(&quot;p=295,255;i=miot/radio&quot;);
+}" coords="277,275,321,340">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="miot.applications.lorawan.LoRaDevice-usage.png" width="784" height="190" usemap="#miot.applications.lorawan.LoRaDevice-usage"/>
 <map id="miot.applications.lorawan.LoRaDevice-usage" name="miot.applications.lorawan.LoRaDevice-usage">
-<area shape="rect" id="node1" href="miot.applications.lorawan.LoRaDevice.html" target="_parent" title="Compound Module LoRaDevice" alt="" coords="327,81,425,109"/>
-<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
-<area shape="rect" id="node3" href="miot.physicallayer.wireless.lora.LoRaRadio.html" target="_parent" title="Compound Module LoRaRadio" alt="" coords="136,157,227,185"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyStorage.html" target="_parent" title="Module Interface IEnergyStorage [from inet] ↗" alt="" coords="251,157,371,185"/>
-<area shape="rect" id="node5" href="miot.linklayer.lorawan.ClassAMac.html" target="_parent" title="Simple Module ClassAMac" alt="" coords="395,157,488,185"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="512,157,653,185"/>
-<area shape="rect" id="node7" href="miot.applications.lorawan.ILoRaSensor.html" target="_parent" title="Module Interface ILoRaSensor" alt="" coords="677,157,779,185"/>
-<area shape="rect" id="node8" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="322,6,430,33"/>
+<area shape="rect" id="node1" href="miot.applications.lorawan.LoRaDevice.html" target="_parent" title="Compound Module LoRaDevice" alt="" coords="314,81,412,109"/>
+<area shape="rect" id="node2" href="miot.applications.lorawan.ILoRaSensor.html" target="_parent" title="Module Interface ILoRaSensor" alt="" coords="6,157,107,185"/>
+<area shape="rect" id="node3" href="miot.physicallayer.wireless.lora.LoRaRadio.html" target="_parent" title="Compound Module LoRaRadio" alt="" coords="131,157,221,185"/>
+<area shape="rect" id="node4" href="miot.linklayer.lorawan.ClassAMac.html" target="_parent" title="Simple Module ClassAMac" alt="" coords="246,157,338,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="363,157,504,185"/>
+<area shape="rect" id="node6" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="528,157,635,185"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyStorage.html" target="_parent" title="Module Interface IEnergyStorage [from inet] ↗" alt="" coords="659,157,779,185"/>
+<area shape="rect" id="node8" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="309,6,417,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -169,7 +187,7 @@ Unresolved types are missing from the diagram.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>i=miot/temperature</td>
+      <td>i=miot/temperature;bgb=445,330,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -482,15 +500,24 @@ Unresolved types are missing from the diagram.</p>
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/temperature&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=miot/temperature;bgb=445,330,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">energyStorage</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IEnergyStorage</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> != </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;LoRaSensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSensor</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ClassAMac</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=95,85&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">energyStorage</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IEnergyStorage</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> != </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=95,210&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;LoRaSensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ILoRaSensor</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,55&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ClassAMac</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,155&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">initialRadioMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;sleep&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">switchingTimes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;ms 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,255;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">appIn</span><span style="color: #1a1a1a; font-style: italic; ">;

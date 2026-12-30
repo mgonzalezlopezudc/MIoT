@@ -1,6 +1,9 @@
 var structinet_1_1thread_1_1DiscoveryMessage =
 [
     [ "Command", "structinet_1_1thread_1_1DiscoveryMessage.html#a9a8cfb877a900ae9ac26b96ab6c30075", [
+      [ "LINK_REQUEST", "structinet_1_1thread_1_1DiscoveryMessage.html#a9a8cfb877a900ae9ac26b96ab6c30075a3d957e5febab14433ac4f00ba5b8e0ad", null ],
+      [ "LINK_ACCEPT", "structinet_1_1thread_1_1DiscoveryMessage.html#a9a8cfb877a900ae9ac26b96ab6c30075af21a81b4d803123c670007ea9177a98f", null ],
+      [ "ADVERTISEMENT", "structinet_1_1thread_1_1DiscoveryMessage.html#a9a8cfb877a900ae9ac26b96ab6c30075a63114d5682c754c486372b148736438d", null ],
       [ "PARENT_REQUEST", "structinet_1_1thread_1_1DiscoveryMessage.html#a9a8cfb877a900ae9ac26b96ab6c30075ab1b6b291b410c4bafe5c24702c2d3b30", null ],
       [ "PARENT_RESPONSE", "structinet_1_1thread_1_1DiscoveryMessage.html#a9a8cfb877a900ae9ac26b96ab6c30075a7d29c16e8dd0f3258065492363f236bb", null ],
       [ "CHILD_ID_REQUEST", "structinet_1_1thread_1_1DiscoveryMessage.html#a9a8cfb877a900ae9ac26b96ab6c30075a55331ab6a0f0f940d0ea6f2b0ec940e4", null ],
@@ -9,13 +12,27 @@ var structinet_1_1thread_1_1DiscoveryMessage =
       [ "CHILD_UPDATE_RESPONSE", "structinet_1_1thread_1_1DiscoveryMessage.html#a9a8cfb877a900ae9ac26b96ab6c30075ae354fb59975d2f89d9f0910078711b5b", null ]
     ] ],
     [ "encode", "structinet_1_1thread_1_1DiscoveryMessage.html#a1000a36945400e59ad550e62b0b84a49", null ],
+    [ "activeTimestamp", "structinet_1_1thread_1_1DiscoveryMessage.html#ac7f204069e1815e023ccbdce1df76e83", null ],
     [ "assigned", "structinet_1_1thread_1_1DiscoveryMessage.html#a574b17c991b870d75fad1ce7f67682ee", null ],
     [ "challenge", "structinet_1_1thread_1_1DiscoveryMessage.html#a16fbdb68fe05a69e8a34eaa7ff49bc39", null ],
     [ "command", "structinet_1_1thread_1_1DiscoveryMessage.html#a0aa7190816cb2f9aacea76ada51a7e24", null ],
     [ "counter", "structinet_1_1thread_1_1DiscoveryMessage.html#ad50772670eac5baaffa5e7bffccbc25b", null ],
+    [ "dataVersion", "structinet_1_1thread_1_1DiscoveryMessage.html#ac99af05a80434ea9c1da1bdf6809ab65", null ],
     [ "endpoint", "structinet_1_1thread_1_1DiscoveryMessage.html#af74132d657931330648f60d5affac1e1", null ],
+    [ "leader", "structinet_1_1thread_1_1DiscoveryMessage.html#a3ff9eae7dece310c609e95b79b416622", null ],
     [ "locator", "structinet_1_1thread_1_1DiscoveryMessage.html#af04052f9595aacb1d4c8428e0300037f", null ],
     [ "margin", "structinet_1_1thread_1_1DiscoveryMessage.html#a06a1bdea4f6ca74201d8c5737c0a52c7", null ],
+    [ "mode", "structinet_1_1thread_1_1DiscoveryMessage.html#a57d2ad2a0e7c38675aa470550d2f0b41", null ],
+    [ "networkData", "structinet_1_1thread_1_1DiscoveryMessage.html#a718573960f89daf9e858db2f52130068", null ],
+    [ "networkName", "structinet_1_1thread_1_1DiscoveryMessage.html#ab3c18ea6e807002205ee777132b0d7ad", null ],
+    [ "partition", "structinet_1_1thread_1_1DiscoveryMessage.html#a4c5bb35b0151951561e9a39928f53f53", null ],
+    [ "paths", "structinet_1_1thread_1_1DiscoveryMessage.html#a444c0b2d28dae24f363f622079954b3b", null ],
+    [ "pendingActiveTimestamp", "structinet_1_1thread_1_1DiscoveryMessage.html#a3e04b923093173ecd01b79b6f98578d5", null ],
+    [ "pendingDelayMs", "structinet_1_1thread_1_1DiscoveryMessage.html#a24f70a08b80d24744f1bce16605d1f46", null ],
+    [ "pendingNetworkName", "structinet_1_1thread_1_1DiscoveryMessage.html#a682d3046d7474530bc0e90e13727f29d", null ],
+    [ "pendingTimestamp", "structinet_1_1thread_1_1DiscoveryMessage.html#a52f465de7cb8489aa669bd62120f6ab4", null ],
     [ "response", "structinet_1_1thread_1_1DiscoveryMessage.html#a06ecac84d65357fa6cd2c5d88e0bbec2", null ],
-    [ "timeout", "structinet_1_1thread_1_1DiscoveryMessage.html#abf2c595f56432c2aa895ce8c0fd0ee90", null ]
+    [ "stableVersion", "structinet_1_1thread_1_1DiscoveryMessage.html#a68459136ca0aff15a21df71f6f20e14e", null ],
+    [ "timeout", "structinet_1_1thread_1_1DiscoveryMessage.html#abf2c595f56432c2aa895ce8c0fd0ee90", null ],
+    [ "weight", "structinet_1_1thread_1_1DiscoveryMessage.html#adffb5b09271df6bd5f9a331815317e9c", null ]
 ];

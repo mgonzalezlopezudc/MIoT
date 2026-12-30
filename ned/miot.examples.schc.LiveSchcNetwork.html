@@ -67,7 +67,7 @@
     <span class="mdl-chip__text">network</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="miot.examples.schc.LiveSchcNetwork-type.png" width="562" height="438" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.schc.LiveSchcNetwork-type.png" width="800" height="390" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html" title="pcapRecorder[numPcapRecorders] : PcapRecorder
 [from inet] ↗
 
@@ -88,7 +88,7 @@ pcapRecorder[numPcapRecorders]: PcapRecorder {
     parameters:
         moduleNamePatterns = &quot;.^&quot;;
         @display(&quot;p=100,100;is=s&quot;);
-}" coords="28,83,267,132">
+}" coords="2,73,241,122">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" title="visualizer : like IIntegratedVisualizer
 
 IIntegratedVisualizer [from inet] ↗: Interface allows configuring different ~IIntegratedVisualizer submodules from INI files.
@@ -105,7 +105,7 @@ Source:
 visualizer: &lt;default(firstAvailableOrEmpty(&quot;IntegratedCanvasVisualizer&quot;))&gt; like IIntegratedVisualizer if typename != &quot;&quot; {
     parameters:
         @display(&quot;p=100,200;is=s&quot;);
-}" coords="115,158,179,207">
+}" coords="89,134,153,183">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : like IL3NetworkConfigurator
 
 Ipv4NetworkConfigurator [from inet] ↗: Assigns IPv4 addresses and sets up static routing for an IPv4 network.
@@ -126,7 +126,7 @@ Source:
 configurator: &lt;default(&quot;Ipv4NetworkConfigurator&quot;)&gt; like IL3NetworkConfigurator if typename != &quot;&quot; {
     parameters:
         @display(&quot;p=100,300;is=s&quot;);
-}" coords="104,233,190,282">
+}" coords="78,196,164,245">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.misc.ModuleDump.html" title="moduleDump[numModuleDumps] : ModuleDump
 [from inet] ↗
 
@@ -141,57 +141,88 @@ Source:
 moduleDump[numModuleDumps]: ModuleDump {
     parameters:
         @display(&quot;p=100,400;is=s&quot;);
-}" coords="27,308,267,357">
+}" coords="1,257,241,306">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.RadioMedium.html" title="radioMedium : RadioMedium
 [from inet] ↗
 
 The medium model describes the shared physical medium where communication takes place.
 
 Source:
-radioMedium: RadioMedium;" alt="radioMedium : RadioMedium
+radioMedium: RadioMedium {
+    @display(&quot;p=100,155;is=s&quot;);
+}" alt="radioMedium : RadioMedium
 [from inet] ↗
 
 The medium model describes the shared physical medium where communication takes place.
 
 Source:
-radioMedium: RadioMedium;" coords="296,278,389,332">
-<area shape="rect" href="miot.examples.schc.LiveDevice.html" title="device[1] : LiveDevice
+radioMedium: RadioMedium {
+    @display(&quot;p=100,155;is=s&quot;);
+}" coords="38,157,131,202">
+<area shape="rect" href="miot.examples.schc.LiveDevice.html" title="device[deviceCount] : LiveDevice
 
 Source:
-device[1]: LiveDevice {
+device[deviceCount]: LiveDevice {
     mac.firstChannel = 0;
-}" alt="device[1] : LiveDevice
+    @display(&quot;p=410,120,col,160;i=miot/temperature&quot;);
+}" alt="device[deviceCount] : LiveDevice
 
 Source:
-device[1]: LiveDevice {
+device[deviceCount]: LiveDevice {
     mac.firstChannel = 0;
-}" coords="344,165,405,226">
+    @display(&quot;p=410,120,col,160;i=miot/temperature&quot;);
+}" coords="270,118,407,183">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="source : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-source: StandardHost;" alt="source : StandardHost
+source: StandardHost {
+    @display(&quot;p=275,120;i=miot/display&quot;);
+}" alt="source : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-source: StandardHost;" coords="393,165,439,226">
+source: StandardHost {
+    @display(&quot;p=275,120;i=miot/display&quot;);
+}" coords="204,118,251,183">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="source2 : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+source2: StandardHost if deviceCount &gt; 1 {
+    @display(&quot;p=275,280;i=miot/display&quot;);
+}" alt="source2 : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+source2: StandardHost if deviceCount &gt; 1 {
+    @display(&quot;p=275,280;i=miot/display&quot;);
+}" coords="200,249,254,314">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="destination : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-destination: StandardHost;" alt="destination : StandardHost
+destination: StandardHost {
+    @display(&quot;p=870,200;i=miot/display&quot;);
+}" alt="destination : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-destination: StandardHost;" coords="391,336,468,397">
+destination: StandardHost {
+    @display(&quot;p=870,200;i=miot/display&quot;);
+}" coords="678,184,755,249">
 <area shape="rect" href="miot.applications.lorawan.LoRaGateway.html" title="gatewayA : LoRaGateway
 
 Source:
@@ -199,6 +230,7 @@ gatewayA: LoRaGateway {
     forwarder.gatewayId = 0;
     forwarder.serverAddress = &quot;server%ppp0&quot;;
     forwarder.clockOffset = parent.offsetA;
+    @display(&quot;p=605,120;i=miot/gateway&quot;);
 }" alt="gatewayA : LoRaGateway
 
 Source:
@@ -206,7 +238,8 @@ gatewayA: LoRaGateway {
     forwarder.gatewayId = 0;
     forwarder.serverAddress = &quot;server%ppp0&quot;;
     forwarder.clockOffset = parent.offsetA;
-}" coords="411,261,477,322">
+    @display(&quot;p=605,120;i=miot/gateway&quot;);
+}" coords="465,118,531,183">
 <area shape="rect" href="miot.applications.lorawan.LoRaGateway.html" title="gatewayB : LoRaGateway
 
 Source:
@@ -214,6 +247,7 @@ gatewayB: LoRaGateway {
     forwarder.gatewayId = 1;
     forwarder.serverAddress = &quot;server%ppp1&quot;;
     forwarder.clockOffset = parent.offsetB;
+    @display(&quot;p=605,280;i=miot/gateway&quot;);
 }" alt="gatewayB : LoRaGateway
 
 Source:
@@ -221,7 +255,8 @@ gatewayB: LoRaGateway {
     forwarder.gatewayId = 1;
     forwarder.serverAddress = &quot;server%ppp1&quot;;
     forwarder.clockOffset = parent.offsetB;
-}" coords="468,311,535,372">
+    @display(&quot;p=605,280;i=miot/gateway&quot;);
+}" coords="465,249,532,314">
 <area shape="rect" href="miot.examples.schc.LiveServer.html" title="server : LiveServer
 
 Source:
@@ -230,6 +265,7 @@ server: LiveServer {
     networkServer.returnB = parent.returnDelay;
     networkServer.offsetA = parent.offsetA;
     networkServer.offsetB = parent.offsetB;
+    @display(&quot;p=745,200;i=miot/broker&quot;);
 }" alt="server : LiveServer
 
 Source:
@@ -238,20 +274,21 @@ server: LiveServer {
     networkServer.returnB = parent.returnDelay;
     networkServer.offsetA = parent.offsetA;
     networkServer.offsetB = parent.offsetB;
-}" coords="437,303,479,364">
+    @display(&quot;p=745,200;i=miot/broker&quot;);
+}" coords="592,184,637,249">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="miot.examples.schc.LiveSchcNetwork-usage.png" width="779" height="114" usemap="#miot.examples.schc.LiveSchcNetwork-usage"/>
 <map id="miot.examples.schc.LiveSchcNetwork-usage" name="miot.examples.schc.LiveSchcNetwork-usage">
-<area shape="rect" id="node1" href="miot.examples.schc.LiveSchcNetwork.html" target="_parent" title="Network LiveSchcNetwork" alt="" coords="340,6,474,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="6,81,115,109"/>
-<area shape="rect" id="node3" href="miot.applications.lorawan.LoRaGateway.html" target="_parent" title="Compound Module LoRaGateway" alt="" coords="139,81,251,109"/>
-<area shape="rect" id="node4" href="ned.DatarateChannel.html" target="_parent" title="Channel DatarateChannel" alt="" coords="275,81,406,109"/>
-<area shape="rect" id="node5" href="miot.examples.schc.LiveServer.html" target="_parent" title="Compound Module LiveServer" alt="" coords="430,81,520,109"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.RadioMedium.html" target="_parent" title="Compound Module RadioMedium [from inet] ↗" alt="" coords="545,81,656,109"/>
-<area shape="rect" id="node7" href="miot.examples.schc.LiveDevice.html" target="_parent" title="Compound Module LiveDevice" alt="" coords="680,81,774,109"/>
+<area shape="rect" id="node1" href="miot.examples.schc.LiveSchcNetwork.html" target="_parent" title="Network LiveSchcNetwork" alt="" coords="345,6,479,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.RadioMedium.html" target="_parent" title="Compound Module RadioMedium [from inet] ↗" alt="" coords="6,81,117,109"/>
+<area shape="rect" id="node3" href="ned.DatarateChannel.html" target="_parent" title="Channel DatarateChannel" alt="" coords="141,81,272,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="296,81,405,109"/>
+<area shape="rect" id="node5" href="miot.examples.schc.LiveServer.html" target="_parent" title="Compound Module LiveServer" alt="" coords="429,81,520,109"/>
+<area shape="rect" id="node6" href="miot.applications.lorawan.LoRaGateway.html" target="_parent" title="Compound Module LoRaGateway" alt="" coords="544,81,656,109"/>
+<area shape="rect" id="node7" href="miot.examples.schc.LiveDevice.html" target="_parent" title="Compound Module LiveDevice" alt="" coords="680,81,773,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -309,6 +346,12 @@ Unresolved types are missing from the diagram.</p>
       <td></td>
    </tr>
    <tr class="local">
+      <td>deviceCount</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr class="local">
       <td>returnDelay</td>
       <td>double</td>
       <td>10ms</td>
@@ -360,6 +403,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=970,420,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -687,6 +735,60 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.uncompressed</td>
       <td>bool</td>
       <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.fragmentation</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.ackEachWindow</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.retransmissionTime</td>
+      <td>double</td>
+      <td>12h</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.receiverInactivity</td>
+      <td>double</td>
+      <td>12h</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.opportunityFactor</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.dropFinalAcks</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.downlink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.fragmentDownlink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveDevice" href="miot.examples.schc.LiveDevice.html">device</a>.<a title="miot.examples.schc.LiveSensor" href="miot.examples.schc.LiveSensor.html">sensor</a>.gatewayInactivity</td>
+      <td>double</td>
+      <td>36h</td>
       <td></td>
    </tr>
    <tr>
@@ -1359,6 +1461,532 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
    </tr>
    <tr>
       <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{stateStr}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td>string</td>
+      <td>"UP"</td>
+      <td>
+<p>TODO @signal, @statistic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.initStage</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Initialization stage for the setup command</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.globalNamespace</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Create new network namespaces under /var/run/netns/ (Linux only)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.namespace</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Name of the host OS network namespace (optional) (Linux only)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.setupCommand</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>A host OS system command</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.teardownCommand</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>A host OS system command</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"rec: %n pks"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.verbose</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Whether to log packets on the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.recordEmptyPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if zero length packets are recorded or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.enableConvertingPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if converting packets to link type is allowed or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.pcapFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The PCAP file to be written, suggested value: pcapFile = "${resultdir}/${configname}-#${runnumber}" + fullpath() + ".pcap"</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.fileFormat</td>
+      <td>string</td>
+      <td>"pcapng"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.snaplen</td>
+      <td>int</td>
+      <td>65535</td>
+      <td>
+<p>Maximum number of bytes to record per packet</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.timePrecision</td>
+      <td>int</td>
+      <td>6</td>
+      <td>
+<p>Time precision in recorded file. pcap supports only 6 (usec) or 9 (nanosec), pcapng supports more values (see 'if_tsresol' option in pcapng file format).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpBadFrames</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enable dump of frames with hasBitError</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.moduleNamePatterns</td>
+      <td>string</td>
+      <td>"wlan[*] eth[*] ppp[*]"</td>
+      <td>
+<p>Space-separated list of sibling module names to listen on</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.sendingSignalNames</td>
+      <td>string</td>
+      <td>"transmissionEnded"</td>
+      <td>
+<p>Space-separated list of outbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.receivingSignalNames</td>
+      <td>string</td>
+      <td>"receptionEnded"</td>
+      <td>
+<p>Space-separated list of inbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpProtocols</td>
+      <td>string</td>
+      <td>"ethernetmac ethernetmacnofcs ppp ieee80211mac"</td>
+      <td>
+<p>Space-separated list of protocol names as defined in the Protocol class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.packetFilter</td>
+      <td>object</td>
+      <td>"*"</td>
+      <td>
+<p>Which packets are considered, matches all packets by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.helpers</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Usable PcapRecorder::IHelper helpers for accept packettype and store/convert packet as specified linktype
+currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
+"inet::physicallayer::Ieee80211RadiotapPcapRecorderHelper" (IEEE 802.11 frames as Radiotap records)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.alwaysFlush</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Flush the pcapFile after each write to ensure that all packets are captured in case of a crash</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">interfaceTable</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{numInterfaces} interfaces"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">interfaceTable</a>.displayAddresses</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Whether to display IP addresses on links</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.linklayer.contract.IEthernetInterface [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.contract.IEthernetInterface.html">eth</a>.bitrate</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">nl</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">tn</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Module path to the <a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.node.inet.StandardHost [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">source2</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">at</a>.protocolMapping</td>
       <td>object</td>
       <td>{}</td>
       <td>
@@ -3746,6 +4374,24 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td></td>
    </tr>
    <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.applications.lorawan.LoRaNetworkServer" href="miot.applications.lorawan.LoRaNetworkServer.html">networkServer</a>.applicationDownlink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.applications.lorawan.LoRaNetworkServer" href="miot.applications.lorawan.LoRaNetworkServer.html">networkServer</a>.applicationQueueLifetime</td>
+      <td>double</td>
+      <td>30s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.applications.lorawan.LoRaNetworkServer" href="miot.applications.lorawan.LoRaNetworkServer.html">networkServer</a>.applicationQueueLimit</td>
+      <td>int</td>
+      <td>16</td>
+      <td></td>
+   </tr>
+   <tr>
       <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.applications.lorawan.LoRaNetworkServer" href="miot.applications.lorawan.LoRaNetworkServer.html">networkServer</a>.preparation</td>
       <td>double</td>
       <td>10ms</td>
@@ -3866,6 +4512,78 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td></td>
    </tr>
    <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.fragmentation</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.ackEachWindow</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.inactivityTime</td>
+      <td>double</td>
+      <td>12h</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.inactivityAfterExpiry</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.dropRegularAcks</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.dropFinalDownlinkAcks</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.corruptDownlinkRcs</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.dropRegular</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.corruptRcs</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.downlink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.fragmentDownlink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.gatewayInactivity</td>
+      <td>double</td>
+      <td>36h</td>
+      <td></td>
+   </tr>
+   <tr>
       <td><a title="miot.examples.schc.LiveServer" href="miot.examples.schc.LiveServer.html">server</a>.<a title="miot.examples.schc.LiveSink" href="miot.examples.schc.LiveSink.html">sink</a>.rules</td>
       <td>string</td>
       <td>""</td>
@@ -3877,6 +4595,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 <span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">LiveSchcNetwork</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">NetworkBase</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deviceCount</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">returnDelay</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">extraDelay</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reportA</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
@@ -3884,32 +4603,51 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">offsetA</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">offsetB</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=970,420,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">divider</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">195</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">195</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">395</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">BCD0DB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">field</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">215</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">38</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">245</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">344</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E5F3EE</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">C6E3D8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">backhaul</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">540</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">38</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">395</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">344</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E6F0F8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">CBDDEB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RadioMedium</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">device</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">LiveDevice</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">firstChannel</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,155;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
-        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">destination</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">device</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">deviceCount</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">LiveDevice</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">firstChannel</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=410,120,col,160;i=miot/temperature&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=275,120;i=miot/display&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">source2</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deviceCount</span><span style="color: #1a1a1a; font-style: italic; "> &gt; </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=275,280;i=miot/display&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">destination</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=870,200;i=miot/display&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">gatewayA</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaGateway</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">gatewayId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">serverAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;server%ppp0&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">clockOffset</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetA</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=605,120;i=miot/gateway&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">gatewayB</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaGateway</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">gatewayId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">serverAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;server%ppp1&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">clockOffset</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetB</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=605,280;i=miot/gateway&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">server</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LiveServer</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">returnA</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">returnDelay</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">returnB</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">returnDelay</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetA</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetA</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetB</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetB</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=745,200;i=miot/broker&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">$</span><span style="color: #1a1a1a; ">o</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ned</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">DatarateChannel</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">device</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">].</span><span style="color: #1a1a1a; ">ipIn</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">$</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ned</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">DatarateChannel</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">device</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">].</span><span style="color: #1a1a1a; ">ipOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">source2</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">$</span><span style="color: #1a1a1a; ">o</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ned</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">DatarateChannel</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">device</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">].</span><span style="color: #1a1a1a; ">ipIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deviceCount</span><span style="color: #1a1a1a; font-style: italic; "> &gt; </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">source2</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">$</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ned</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">DatarateChannel</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">device</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">].</span><span style="color: #1a1a1a; ">ipOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deviceCount</span><span style="color: #1a1a1a; font-style: italic; "> &gt; </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">destination</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">$</span><span style="color: #1a1a1a; ">o</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ned</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">DatarateChannel</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">server</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ipIn</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">destination</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">$</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ned</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">DatarateChannel</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">server</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ipOut</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">gatewayA</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">$</span><span style="color: #1a1a1a; ">o</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ned</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">DatarateChannel</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">reportA</span><span style="color: #1a1a1a; font-style: italic; "> - </span><span style="color: #006400; ">6400</span><span style="color: #1a1a1a; ">ns</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">server</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">$</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">++;

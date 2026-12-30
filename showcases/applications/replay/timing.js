@@ -2,6 +2,44 @@
 // Keep measured traffic separate from scheduled inputs and replay decisions.
 const violet='#c5a6ff';
 const tracks={
+  alpine:r=>[
+    ['Sensor sends',mint,r.samples.map(d=>d.sent)],
+    ['Link fails',gold,[r.fault]],
+    ['Parent changes',mint,r.switch_time===null?[]:[r.switch_time]],
+    ['Via relay A',mint,r.samples.filter(d=>d.relay==='A').map(d=>d.relay_received)],
+    ['Via relay B',mint,r.samples.filter(d=>d.relay==='B').map(d=>d.relay_received)],
+    ['Valley receives',mint,r.samples.filter(d=>d.received!==null).map(d=>d.received)],
+    ['Gust starts',gold,[r.gust]]],
+  ramen:r=>[
+    ['Orders sent',mint,r.orders.map(o=>o.sent)],
+    ...[1,2].map(n=>['At station '+n,mint,r.orders.flatMap(o=>o.deliveries.filter(d=>d.station===n).map(d=>d.received))]),
+    ['Cooking starts',violet,r.orders.flatMap(o=>o.deliveries.map(d=>d.cook_start))],
+    ['Bowls ready',violet,r.orders.flatMap(o=>o.deliveries.map(d=>d.cook_end))]],
+  observatory:r=>[
+    ['Registered',mint,[r.registration]],
+    ['Write due',gold,[r.queued]],
+    ['Original expiry',gold,[r.expiry]],
+    ['Update sent',mint,[r.wake]],
+    ['Write arrives',mint,r.action===null?[]:[r.action]],
+    ['Reply arrives',mint,r.result===null?[]:[r.result]],
+    ['Shower bounds',gold,[r.meteor_start,r.meteor_end]]],
+  fireworks:r=>[
+    ['Cues sent',mint,r.cues.map(c=>c.sent)],
+    ['Stop / restart',gold,[r.offline,r.restart]],
+    ['Cues expired',mint,r.cues.filter(c=>c.expired!==null).map(c=>c.expired)],
+    ['Queue released',mint,[r.release]],
+    ['Session resumed',mint,[r.resumed]],
+    ['Cues received',mint,r.cues.filter(c=>c.received!==null).map(c=>c.received)]],
+  manta:r=>[
+    ['Camera sends',mint,r.readings.map(p=>p.sent)],
+    ['Deadlines',gold,r.readings.map(p=>p.sent+r.deadline)],
+    ['At display',mint,r.readings.filter(p=>p.received!==null).map(p=>p.received)],
+    ['Late arrivals',violet,r.readings.filter(p=>p.received!==null&&p.received-p.sent>r.deadline).map(p=>p.received)]],
+  finish:r=>[
+    ['GET attempts',mint,r.shot.attempts],
+    ['Link restored',gold,[r.recovery]],
+    ['At camera',mint,r.shot.camera===null?[]:[r.shot.camera]],
+    ['At desk',mint,r.shot.received===null?[]:[r.shot.received]]],
   cadence:r=>[
     ['Crank turns',gold,r.turns],
     ['Samples',mint,r.sent.map(([t])=>t)],

@@ -3,7 +3,7 @@ var searchData=
   ['leaf_0',['Leaf',['../structinet_1_1rpl_1_1Rpl_1_1Leaf.html',1,'inet::rpl::Rpl']]],
   ['legacyhandshake_1',['LegacyHandshake',['../structinet_1_1dtls_1_1DtlsAssociation_1_1LegacyHandshake.html',1,'inet::dtls::DtlsAssociation']]],
   ['light_2',['Light',['../structinet_1_1showcases_1_1StreetlightMonitor_1_1Light.html',1,'inet::showcases::StreetlightMonitor']]],
-  ['link_3',['Link',['../structinet_1_1Ieee802154TschSchedule_1_1Link.html',1,'inet::Ieee802154TschSchedule']]],
+  ['link_3',['Link',['../structinet_1_1coap_1_1CoapResourceDirectory_1_1Link.html',1,'inet::coap::CoapResourceDirectory::Link'],['../structinet_1_1Ieee802154TschSchedule_1_1Link.html',1,'inet::Ieee802154TschSchedule::Link'],['../structinet_1_1thread_1_1ThreadDiscovery_1_1Link.html',1,'inet::thread::ThreadDiscovery::Link']]],
   ['livesensor_4',['LiveSensor',['../classinet_1_1schc_1_1LiveSensor.html',1,'inet::schc']]],
   ['livesink_5',['LiveSink',['../classinet_1_1schc_1_1LiveSink.html',1,'inet::schc']]],
   ['liveudp_6',['LiveUdp',['../classinet_1_1schc_1_1LiveUdp.html',1,'inet::schc']]],

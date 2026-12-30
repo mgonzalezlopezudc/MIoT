@@ -1,4 +1,67 @@
 const catalog = {
+  alpine: {
+    title:'The broken mountain link', protocol:'RPL  /  6LoWPAN', still:11.2, key:10.45, posterRun:1,
+    question:'A radio link fails just before a gust. What wind speed reaches the valley?',
+    captures:[
+      ['alpine','Adaptive','Reading 11 takes two radio hops. Node 3 transmits at #4836 and relay B, node 2, forwards it at #4864. Each event lists three other radios. Check the event record for the successful receptions at B and the valley.']
+    ],
+    watch:'At 9 s the summit loses its link to A. The replay slows down for the first reading that makes it through B. Look at the strip below each mountain. Each square marks one report. Green means delivered, amber means waiting and red means still missing after half a second.',
+    limits:'The radio network measures routes and packet times. The illustrated wind jumps from 8 to 24 m/s at 10 s. The valley holds the value from the most recent delivery. The scenery and cable cars have no effect on the radio links.',
+    // Expand 14 ms around reading 11, including both radio hops.
+    playback:[[0,0],[2,4],[7,9],[8,9.499],[11,9.513],[13,10.5],[19,18]]
+  },
+  ramen: {
+    title:'The midnight ramen counter', protocol:'MQTT 5  /  Shared subscriptions', still:8.8, key:11.1,
+    question:'Six customers order ramen. Why do the two cooks make twelve bowls?',
+    captures:[
+      ['ramen','Shared','Follow the first two orders on ramen/orders. At #426 the switch forwards the first order to station[0]. At #497 it forwards the second to station[1]. Each set of four hops carries one order from the terminal through the broker to a cook.']
+    ],
+    watch:'Each coloured ticket marks an order that reached that cook. Watch ticket 1 light up twice in A. In B, the broker gives each order to one member of a shared group. At 11.1 s the group has finished all six bowls. Both independent cooks are still busy.',
+    limits:'The one-byte order numbers and arrival times come from MQTT clients. Each cook takes 2.2 s per ticket in arrival order. That kitchen rule and the resulting bowls are illustrations. Both runs keep the two clients connected at QoS 0.'
+  },
+  observatory: {
+    title:'A window for meteors', protocol:'LwM2M  /  Queue Mode', still:330, key:330, posterRun:1,
+    question:'Both controllers wake before the meteor shower. Why does only one dome open?',
+    captures:[
+      ['observatory','Timely','The controller sends an Update at #54. The server answers at #81 and releases the waiting Write at #84. Follow message ID 57043 to the reply at #115. The response code 2.04 means Changed.']
+    ],
+    watch:'The server queues a Write at 121 s. The original registration runs out at 301 s unless the device renews it. In A the controller wakes ten seconds late. In B it wakes ten seconds early and the server sends the command. Watch the shutters part before the first meteor.',
+    limits:'The simulation measures one wired management exchange. A successful Write of 1 to a local resource triggers the illustrated dome. The eight-second opening and the shower from 320 to 340 s are scripted. The deadline marker stays at the original expiry time in both panels.',
+    playback:[[0,0],[3,121],[7,290],[9,295],[13,320],[18,340],[19,350]]
+  },
+  fireworks: {
+    title:'Fireworks on the harbour', protocol:'MQTT 5  /  Message expiry', still:8.68, key:8.68,
+    question:'The display comes back online. Should it play every cue it missed?',
+    captures:[
+      ['fireworks-history','History','At 8.006052 s the broker accepts the returning display. At its application boundary, event #789 sends one connection acknowledgement (type 2) and five publications (type 3). The switch can carry several publications in one TCP segment.'],
+      ['fireworks-fresh','FreshOnly','At #793 the broker forwards just cue 6. The MQTT packet identifier is 2 on this connection. The number 6 is in the delivered payload. The broker starts delivery before expiry, even though the cue reaches the display after its one-second lifetime.']
+    ],
+    watch:'Look at the numbered lights. Gold rings mark sent cues still waiting for delivery. Crossed numbers have expired. At 8.21 s five colours burst together in A. In B, just the rose cue survives the wait.',
+    limits:'Both displays resume a saved MQTT session after the same six-second interruption. Only B puts a one-second expiry on each publication. Each received byte triggers a digital firework. The sky and ferry are illustrations.',
+    playback:[[0,0],[3,2],[6,7.9],[7,8.2],[10,9.1],[16,15]]
+  },
+  manta: {
+    title:'Manta after dark', protocol:'6TiSCH  /  Radio scheduling', still:4.55, key:6.78,
+    question:'Every update arrives. Why does one tracker lose sight of the manta ray?',
+    captures:[
+      ['manta-retry','Hopping','Follow the second update. At #569 and #570 two radios send towards node 1 almost simultaneously. The camera, node 0, tries again one slotframe later at #654. Node 1 acknowledges at #665. The display gets the update 336 ms after sampling.'],
+      ['manta-cell','Adaptive','With extra scheduled cells, node 0 sends the second update earlier, at 1.272120 s. Its acknowledgement starts at 1.275040 s. The display receives the update at 1.276288 s, just 76 ms after sampling.']
+    ],
+    watch:'The finder jumps to the position in the latest delivered update. Each square marks one reading. Grey means in flight, green means it arrived within 250 ms and amber means late. Both networks hop between channels. B also negotiates dedicated time slots.',
+    limits:'A camera above the tank reports every 200 ms. A third radio sends competing traffic. The replay maps packet numbers to positions on a scripted path, which stops at the last sample. The 250 ms target is a choice for this tracking display.',
+    playback:[[0,0],[1,1],[13,8.8],[16,11.5],[17,18]]
+  },
+  finish: {
+    title:'The photo finish', protocol:'CoAP  /  Retransmission', still:2.96, key:5.82,
+    question:'Two cars cross the line together. Can the timing desk recover the missing photo?',
+    captures:[
+      ['finish-non','NonConfirmable','At 3 s the desk sends a non-confirmable GET. The first Ethernet link corrupts it, so there is no corresponding hop from the switch to the server. No second request follows.'],
+      ['finish-get','Confirmable','Find message ID 45891. After the failed attempt at #7, the desk sends the same GET at #16. The switch forwards it at #23. The camera returns the content in an acknowledgement at #34, which the switch forwards at #41.']
+    ],
+    watch:'At 3 s the camera freezes the race. Both requests fail. Restoring the link at 3.5 s leaves both desk screens blank. Watch B send the GET again at 5.646 s. The replay slows down for the two-millisecond round trip.',
+    limits:'The camera serves a fixed 12-byte marker for the stored photo. The cars and image are illustrative. Both runs use the same scripted one-way outage. The replay shows eight seconds. The simulation checks for delivery through 25 s.',
+    playback:[[0,0],[3,2.7],[5,3],[8,5.6458],[12,5.648],[15,8]]
+  },
   stadium: {
     title:'The stadium light show', protocol:'MQTT', still:2.646, key:2.651,
     question:'If every wristband receives the cue, why does the crowd light up in a wave?',
@@ -143,7 +206,7 @@ function gallery() {
       '<div class="copy"><h2>'+data.title+'</h2><p>'+data.question+'</p></div>'+
       '<div class="tag">'+data.protocol+'<span aria-hidden="true">↗</span></div>';
     $('grid').append(tile);
-    const run=traces[id][id==='greenhouse'||id==='firmware'?1:0];
+    const run=traces[id][data.posterRun??(id==='greenhouse'||id==='firmware'?1:0)];
     render(tile.querySelector('canvas'),id,run,data.still,true);
   });
 }
@@ -261,9 +324,9 @@ function details(id) {
   });
   times=[...new Set(pair.flatMap(r=>r.events.map(e=>e[0])))].sort((a,b)=>a-b);
   // Wall seconds → simulation seconds. Stretch short cue bursts equally on both sides.
-  knots=id==='stadium'?[[0,0],[1,1.10],[4,1.26],[5,2.6],[8,2.76],[9,4.1],[12,4.26],[13,5]]:
+  knots=data.playback??(id==='stadium'?[[0,0],[1,1.10],[4,1.26],[5,2.6],[8,2.76],[9,4.1],[12,4.26],[13,5]]:
         id==='espresso'?[[0,0],[7,24.5],[14,26.5],[15,duration]]:
-        id==='firmware'?[[0,0],[1,.2],[14,.48],[15,duration]]:[[0,0],[id==='conveyor'?22:15,duration]];
+        id==='firmware'?[[0,0],[1,.2],[14,.48],[15,duration]]:[[0,0],[id==='conveyor'?22:15,duration]]);
   jump(reduced?data.key:0);
   if(!reduced) play();
 }

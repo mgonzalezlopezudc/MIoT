@@ -1,15 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="335" viewBox="0 0 900 335" role="img">
-<rect width="900" height="335" fill="#fffaf0"/>
-<style>text{font-family:DejaVu Sans,sans-serif;fill:#123847;font-size:20px} .title{font-size:25px;font-weight:700}.small{font-size:18px}.white{fill:#fffaf0}.bold{font-weight:700}.label{font-size:18px;font-weight:700}</style>
-<text class="title" x="35" y="42">Can the scan finish before the listening window closes?</text>
-<text x="35" y="82">After the advertisement ends</text>
-<rect x="35" y="101" width="155" height="70" rx="8" fill="#a44a16"/><text class="white label" x="51" y="129">Gap</text><text class="white small" x="51" y="154">150 µs</text>
-<rect x="196" y="101" width="181" height="70" rx="8" fill="#006d68"/><text class="white label" x="212" y="129">Request</text><text class="white small" x="212" y="154">176 µs</text>
-<rect x="383" y="101" width="155" height="70" rx="8" fill="#a44a16"/><text class="white label" x="399" y="129">Gap</text><text class="white small" x="399" y="154">150 µs</text>
-<rect x="544" y="101" width="165" height="70" rx="8" fill="#123847"/><text class="white label" x="560" y="129">Response</text><text class="white small" x="560" y="154">160 µs</text>
-<text class="bold" x="728" y="132">636 µs</text><text class="small" x="728" y="157">needed</text>
-<path d="M 35 205 H 564 M 35 197 V 213 M 564 197 V 213" fill="none" stroke="#006d68" stroke-width="3"/>
-<text class="bold" x="35" y="241">500 µs remains in the example window</text>
-<text class="small" x="35" y="276">The address was heard, but this window ends before the full response arrives.</text>
-<text class="small" x="35" y="306">LE 1M · 22-byte request · 20-byte response · gaps measured from packet end</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="378" viewBox="0 0 900 378" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" fill="#193956" font-size="19">
+  <title id="title">Can the scan finish before the listening window closes?</title>
+  <desc id="desc">The exchange needs another 636 microseconds after the advertisement. The listening window closes 24 microseconds into the 160-microsecond response.</desc>
+  <rect width="900" height="378" rx="18" fill="#f3f8fc"/>
+  <rect x="12" y="12" width="876" height="354" rx="14" fill="white" stroke="#d4e1ed"/>
+  <text x="35" y="52" font-weight="bold" font-size="23">Can the scan finish before the listening window closes?</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNMzcgMjRWMTBxMC01IDUtNWgxNnE1IDAgNSA1djE0IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTI5IDg1djltNDIgMHYtOSIgc3Ryb2tlLXdpZHRoPSI4Ii8+CiAgPHJlY3QgeD0iMTQiIHk9IjE5IiB3aWR0aD0iNzIiIGhlaWdodD0iNjgiIHJ4PSIxMSIgZmlsbD0iIzY5OWZjOSIvPgogIDxyZWN0IHg9IjE0IiB5PSIxOSIgd2lkdGg9IjYxIiBoZWlnaHQ9IjY4IiByeD0iMTEiIGZpbGw9IiNiOWRkZjUiLz4KICA8cGF0aCBkPSJNMjggMzR2MzhtMTUtMzh2MzhtMTUtMzh2MzgiIHN0cm9rZT0iIzRkN2RhMCIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgPHBhdGggZD0iTTY2IDMxbC00LTEwTDczIDExbDIwIDE5LTE3IDE0WiIgZmlsbD0iI2ZmY2U3NyIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPGNpcmNsZSBjeD0iNjkiIGN5PSIyMyIgcj0iMyIgc3Ryb2tlPSJub25lIiBmaWxsPSIjMjAzYzU3Ii8+Cjwvc3ZnPgo=" x="30" y="74" width="51" height="51"/>
+  <text x="94" y="107">After the advertisement ends</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgMjBWNk0zOSA2aDIybTE3IDE4IDctNyIgc3Ryb2tlLXdpZHRoPSI3Ii8+CiAgPGNpcmNsZSBjeD0iNTAiIGN5PSI1NSIgcj0iMzkiIGZpbGw9IiNmZmZkZjciLz4KICA8cGF0aCBkPSJNNTAgMjV2NW0wIDUwdjVNMjAgNTVoNW01MCAwaDUiIHN0cm9rZT0iIzY3OWFiYSIvPgogIDxwYXRoIGQ9Ik01MCAzNHYyMWwxNyAxMCIgc3Ryb2tlPSIjYjI1NzE3IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjU1IiByPSI1IiBmaWxsPSIjZmZjMTZkIi8+Cjwvc3ZnPgo=" x="606" y="75" width="46" height="46"/>
+  <text x="667" y="107" fill="#235aab" font-weight="bold">636 µs needed</text>
+  <!-- From x=37, each microsecond spans 1.3 units. The response starts at 476 µs. -->
+  <rect x="37" y="137" width="195" height="74" rx="7" fill="#e7eef6"/>
+  <rect x="232" y="137" width="228.8" height="74" rx="7" fill="#235aab"/>
+  <rect x="460.8" y="137" width="195" height="74" rx="7" fill="#e7eef6"/>
+  <rect x="655.8" y="137" width="208" height="74" rx="7" fill="#087466"/>
+  <g text-anchor="middle" font-weight="bold">
+    <text x="134" y="167">Gap</text><text x="346" y="167" fill="white">Request</text>
+    <text x="558" y="167">Gap</text><text x="774" y="167" fill="white">Response</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="134" y="195">150 µs</text><text x="346" y="195" fill="white">176 µs</text>
+    <text x="558" y="195">150 µs</text><text x="774" y="195" fill="white">160 µs</text>
+  </g>
+  <path d="M687 127V235" stroke="#ffe0a2" stroke-width="5"/>
+  <path d="M687 127V235" stroke="#a64b13" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <path d="M37 220v12h650v-12" fill="none" stroke="#087466" stroke-width="3"/>
+  <path d="M687 232H864v-12" fill="none" stroke="#bf601d" stroke-width="3"/>
+  <g text-anchor="middle" font-size="18" font-weight="bold">
+    <text x="362" y="261" fill="#087466">500 µs left in the listening window</text>
+    <text x="775" y="261" fill="#9e460f">136 µs short</text>
+  </g>
+  <text x="35" y="306">The reader hears the address, then leaves the channel before the name arrives.</text>
+  <text x="35" y="339" font-size="17" fill="#496680">LE 1M · 22-byte request · 20-byte response · gaps measured from packet end</text>
 </svg>

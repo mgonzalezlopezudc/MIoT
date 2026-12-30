@@ -163,91 +163,119 @@ macForwardingTableConfigurator: &lt;default(hasGlobalArp ? &quot;MacForwardingTa
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-sensor: StandardHost;" alt="sensor : StandardHost
+sensor: StandardHost {
+    @display(&quot;p=300,110;i=miot/temperature&quot;);
+}" alt="sensor : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-sensor: StandardHost;" coords="329,105,376,170">
+sensor: StandardHost {
+    @display(&quot;p=300,110;i=miot/temperature&quot;);
+}" coords="329,105,376,170">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="secondSensor : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-secondSensor: StandardHost;" alt="secondSensor : StandardHost
+secondSensor: StandardHost {
+    @display(&quot;p=300,340;i=miot/temperature&quot;);
+}" alt="secondSensor : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-secondSensor: StandardHost;" coords="304,225,400,290">
+secondSensor: StandardHost {
+    @display(&quot;p=300,340;i=miot/temperature&quot;);
+}" coords="304,225,400,290">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="gateway : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-gateway: StandardHost;" alt="gateway : StandardHost
+gateway: StandardHost {
+    @display(&quot;p=525,65;i=miot/gateway&quot;);
+}" alt="gateway : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-gateway: StandardHost;" coords="604,105,661,170">
+gateway: StandardHost {
+    @display(&quot;p=525,65;i=miot/gateway&quot;);
+}" coords="604,105,661,170">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="alternative : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-alternative: StandardHost;" alt="alternative : StandardHost
+alternative: StandardHost {
+    @display(&quot;p=525,385;i=miot/gateway&quot;);
+}" alt="alternative : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-alternative: StandardHost;" coords="596,225,668,290">
+alternative: StandardHost {
+    @display(&quot;p=525,385;i=miot/gateway&quot;);
+}" coords="596,225,668,290">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="broker : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-broker: StandardHost;" alt="broker : StandardHost
+broker: StandardHost {
+    @display(&quot;p=750,110;i=miot/broker&quot;);
+}" alt="broker : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-broker: StandardHost;" coords="609,345,656,410">
+broker: StandardHost {
+    @display(&quot;p=750,110;i=miot/broker&quot;);
+}" coords="609,345,656,410">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="observer : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-observer: StandardHost;" alt="observer : StandardHost
+observer: StandardHost {
+    @display(&quot;p=750,340;i=miot/display&quot;);
+}" alt="observer : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-observer: StandardHost;" coords="322,345,382,410">
+observer: StandardHost {
+    @display(&quot;p=750,340;i=miot/display&quot;);
+}" coords="322,345,382,410">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetSwitch.html" title="switch : EthernetSwitch
 [from inet] ↗
 
 EthernetSwitch models a Layer 2 Ethernet switch with support for various IEEE 802.1 protocols and...
 
 Source:
-switch: EthernetSwitch;" alt="switch : EthernetSwitch
+switch: EthernetSwitch {
+    @display(&quot;p=525,225;i=miot/switch&quot;);
+}" alt="switch : EthernetSwitch
 [from inet] ↗
 
 EthernetSwitch models a Layer 2 Ethernet switch with support for various IEEE 802.1 protocols and...
 
 Source:
-switch: EthernetSwitch;" coords="470,232,516,284">
+switch: EthernetSwitch {
+    @display(&quot;p=525,225;i=miot/switch&quot;);
+}" coords="470,225,516,290">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -336,6 +364,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=875,465,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -4160,14 +4193,30 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=875,465,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">divider</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">195</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">195</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">440</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">BCD0DB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">secondSensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">gateway</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">alternative</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">broker</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">observer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">switch</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">EthernetSwitch</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,110;i=miot/temperature&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">secondSensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,340;i=miot/temperature&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">gateway</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=525,65;i=miot/gateway&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">alternative</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=525,385;i=miot/gateway&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">broker</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=750,110;i=miot/broker&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">observer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=750,340;i=miot/display&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">switch</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">EthernetSwitch</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=525,225;i=miot/switch&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">EthernetLink</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">switch</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++;
         </span><span style="color: #1a1a1a; ">secondSensor</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">EthernetLink</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">switch</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++;

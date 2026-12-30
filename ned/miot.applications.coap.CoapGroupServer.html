@@ -1,0 +1,553 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>CoapGroupServer</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">CoapGroupServer</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_applications_coap">miot.applications.coap</a></p>
+<h2 class="comptitle" style="float: left;">CoapGroupServer</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #ff000040;">
+    <span class="mdl-chip__text">simple module</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.applications.coap.CoapGroupServer-type.png" width="166" height="40" alt="CoapGroupServer"/>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.applications.coap.CoapGroupServer-inheritance.png" width="146" height="114" usemap="#miot.applications.coap.CoapGroupServer-inheritance"/>
+<map id="miot.applications.coap.CoapGroupServer-inheritance" name="miot.applications.coap.CoapGroupServer-inheritance">
+<area shape="rect" id="node1" href="miot.applications.coap.CoapGroupServer.html" target="_parent" title="Simple Module CoapGroupServer" alt="" coords="6,81,141,109"/>
+<area shape="rect" id="node2" href="miot.applications.coap.CoapServer.html" target="_parent" title="Simple Module CoapServer" alt="" coords="25,6,121,33"/>
+</map>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapServer" href="miot.applications.coap.CoapServer.html">CoapServer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>CoAP over UDP server application hosting configurable XML resources and
+serving CoAP requests per RFC 7252.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>interfaceTableModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>dtlsModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>localAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>localPort</td>
+      <td>int</td>
+      <td>5683</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>timeToLive</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>dscp</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>tos</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>rngStream</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>ackTimeout</td>
+      <td>double</td>
+      <td>2s</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>ackRandomFactor</td>
+      <td>double</td>
+      <td>1.5</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>maxRetransmit</td>
+      <td>int</td>
+      <td>4</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>nstart</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>probingRate</td>
+      <td>double</td>
+      <td>8bps</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>maxLatency</td>
+      <td>double</td>
+      <td>100s</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>processingDelay</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>maxPendingRequests</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>maxPendingOutboundPerEndpoint</td>
+      <td>int</td>
+      <td>64</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>maxIncomingBlockSize</td>
+      <td>int</td>
+      <td>65536B</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>preferredBlockSize</td>
+      <td>int</td>
+      <td>1024B</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>maxIncomingBlockTransfers</td>
+      <td>int</td>
+      <td>16</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>maxObservers</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>stopOperationExtraTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>stopOperationTimeout</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>supersedeOnTimeout</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>RFC 7641 section 4.5.2. Replace a timed-out CON with the latest pending representation.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>resources</td>
+      <td>xml</td>
+      <td>xml("<resources/>")</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>responseDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>defaultMaxAge</td>
+      <td>double</td>
+      <td>60s</td>
+      <td>
+</td>
+   </tr>
+   <tr class="local">
+      <td>groupAddress</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>leisure</td>
+      <td>double</td>
+      <td>5s</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>CoapGroupServer</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=block/app</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>lifecycleSupport</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>socketIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>socketOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>packetSent</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetReceived</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetSentToLower</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetReceivedFromLower</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>retransmission</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>duplicateReceived</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>malformedReceived</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>capacityRejected</td>
+      <td>long</td>
+      <td></td>
+      <td>
+</td>
+   </tr>
+   <tr class="local">
+      <td>requestHandled</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>activeObservers</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>notificationSent</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Statistics</h3>
+<table class="statisticstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="title">Title</th>
+      <th class="source">Source</th>
+      <th class="record">Record</th>
+      <th class="unit">Unit</th>
+      <th class="interpolationmode">Interpolation Mode</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>packetSent</td>
+      <td>packets sent</td>
+      <td>packetSent</td>
+      <td>count, sum(packetBytes), vector(packetBytes)</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetReceived</td>
+      <td>packets received</td>
+      <td>packetReceived</td>
+      <td>count, sum(packetBytes), vector(packetBytes)</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>retransmission</td>
+      <td>retransmissions</td>
+      <td>retransmission</td>
+      <td>count, sum</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>duplicateReceived</td>
+      <td>duplicate messages received</td>
+      <td>duplicateReceived</td>
+      <td>count, sum</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>malformedReceived</td>
+      <td>malformed messages received</td>
+      <td>malformedReceived</td>
+      <td>count, sum</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>capacityRejected</td>
+      <td>capacity rejections</td>
+      <td>capacityRejected</td>
+      <td>count, sum</td>
+      <td></td>
+      <td>none</td>
+      <td>
+</td>
+   </tr>
+   <tr class="local">
+      <td>requestHandled</td>
+      <td>server requests handled</td>
+      <td>requestHandled</td>
+      <td>count, sum</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>activeObservers</td>
+      <td>active observers</td>
+      <td>activeObservers</td>
+      <td>vector, last, max</td>
+      <td></td>
+      <td>sample-hold</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>notificationSent</td>
+      <td>notifications sent</td>
+      <td>notificationSent</td>
+      <td>count, sum</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapGroupServer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoapServer</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">CoapGroupServer</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">groupAddress</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">leisure</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+}
+</span></pre>
+File: <a href="src-miot-applications-coap-CoapGroupServer.ned.html">src/miot/applications/coap/CoapGroupServer.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

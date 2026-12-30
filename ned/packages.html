@@ -74,7 +74,14 @@
       <td><a title="miot.applications.ble.BleHost" href="miot.applications.ble.BleHost.html">BleHost</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>A GAP policy and a single fixed ATT bearer per connection.</p>
+<p>A GAP policy with a fixed ATT bearer or a scripted credit-based channel.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.ble.BleMeshFlood" href="miot.applications.ble.BleMeshFlood.html">BleMeshFlood</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Modeled Mesh network and advertising bearer over ideal explicit links.</p>
 </td>
    </tr>
 </table>
@@ -100,6 +107,37 @@ requests to a peer endpoint with configurable timing and options.</p>
       <td>
 <p>Base module for CoAP-over-UDP endpoints implementing RFC 7252 message encoding,
 deduplication, token/MID allocation, response matching, and error handling.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapForwardProxyClient" href="miot.applications.coap.CoapForwardProxyClient.html">CoapForwardProxyClient</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sends requestUri as a Proxy-Uri option to peerAddress.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapGroupClient" href="miot.applications.coap.CoapGroupClient.html">CoapGroupClient</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapGroupServer" href="miot.applications.coap.CoapGroupServer.html">CoapGroupServer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapProxy" href="miot.applications.coap.CoapProxy.html">CoapProxy</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>UDP proxy for individual requests, blocks and observations, see examples/coap/README.md.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.coap.CoapResourceDirectory" href="miot.applications.coap.CoapResourceDirectory.html">CoapResourceDirectory</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Bounded RFC 9176 registration and resource-lookup profile.</p>
 </td>
    </tr>
    <tr>
@@ -303,6 +341,23 @@ rebind-dtls (port attribute) and authenticate-dtls on its current association.</
 </td>
    </tr>
 </table>
+<span id="miot_applications_matter"> </span>
+<h2 class="subtitle">miot.applications.matter</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.matter.MatterEndpoint" href="miot.applications.matter.MatterEndpoint.html">MatterEndpoint</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Preconfigured operational sessions on UDP port 5540.
+The session header and trailer model overhead only. Payloads are plaintext.</p>
+</td>
+   </tr>
+</table>
 <span id="miot_applications_mqtt"> </span>
 <h2 class="subtitle">miot.applications.mqtt</h2>
 <table class="typestable">
@@ -350,6 +405,35 @@ Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use he
 </td>
    </tr>
 </table>
+<span id="miot_examples_access"> </span>
+<h2 class="subtitle">miot.examples.access</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.access.CellularUplink" href="miot.examples.access.CellularUplink.html">CellularUplink</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.access.HalowUplink" href="miot.examples.access.HalowUplink.html">HalowUplink</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.access.MobileAccess" href="miot.examples.access.MobileAccess.html">MobileAccess</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.access.PacketAccess" href="miot.examples.access.PacketAccess.html">PacketAccess</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
 <span id="miot_examples_ble"> </span>
 <h2 class="subtitle">miot.examples.ble</h2>
 <table class="typestable">
@@ -361,6 +445,31 @@ Each subscribe/unsubscribe waits for its acknowledgement. Binary payloads use he
    <tr>
       <td><a title="miot.examples.ble.BleDevice" href="miot.examples.ble.BleDevice.html">BleDevice</a></td>
       <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleFloodNetwork" href="miot.examples.ble.BleFloodNetwork.html">BleFloodNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Network" href="miot.examples.ble.BleIpv6Network.html">BleIpv6Network</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleIpv6Node" href="miot.examples.ble.BleIpv6Node.html">BleIpv6Node</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleMeshRadioDevice" href="miot.examples.ble.BleMeshRadioDevice.html">BleMeshRadioDevice</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.ble.BleMeshRadioNetwork" href="miot.examples.ble.BleMeshRadioNetwork.html">BleMeshRadioNetwork</a></td>
+      <td><i>network</i></td>
       <td><i>(no description)</i></td>
    </tr>
    <tr>
@@ -442,6 +551,22 @@ through an Ethernet switch.</p>
       <td><i>network</i></td>
       <td>
 <p>Application actions are opt-in; the original demonstration topology is unchanged.</p>
+</td>
+   </tr>
+</table>
+<span id="miot_examples_energy"> </span>
+<h2 class="subtitle">miot.examples.energy</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.energy.LifecycleNetwork" href="miot.examples.energy.LifecycleNetwork.html">LifecycleNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>AdhocHost extends StandardHost with an ad hoc wireless interface.</p>
 </td>
    </tr>
 </table>
@@ -542,9 +667,21 @@ through an Ethernet switch.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
+      <td><a title="miot.examples.rpl.RplCrashNetwork" href="miot.examples.rpl.RplCrashNetwork.html">RplCrashNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
       <td><a title="miot.examples.rpl.RplNetwork" href="miot.examples.rpl.RplNetwork.html">RplNetwork</a></td>
       <td><i>network</i></td>
       <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.rpl.RplRankedNetwork" href="miot.examples.rpl.RplRankedNetwork.html">RplRankedNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Five nodes expose two alternative DODAGs at different advertised ranks.</p>
+</td>
    </tr>
 </table>
 <span id="miot_examples_schc"> </span>
@@ -611,6 +748,27 @@ through an Ethernet switch.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
+      <td><a title="miot.examples.thread.ThreadBorder" href="miot.examples.thread.ThreadBorder.html">ThreadBorder</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Router 1 connects the Thread line to a wired IPv6 host.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.thread.ThreadControls" href="miot.examples.thread.ThreadControls.html">ThreadControls</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Node 0 moves between parents; 4 reuses its former ID; 5 is a control child.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.examples.thread.ThreadLine" href="miot.examples.thread.ThreadLine.html">ThreadLine</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Node 0 is the child. Nodes 1 through 3 are routers.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="miot.examples.thread.ThreadTrio" href="miot.examples.thread.ThreadTrio.html">ThreadTrio</a></td>
       <td><i>network</i></td>
       <td>
@@ -637,6 +795,30 @@ through an Ethernet switch.</p>
       <td><i>(no description)</i></td>
    </tr>
 </table>
+<span id="miot_linklayer_access"> </span>
+<h2 class="subtitle">miot.linklayer.access</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.access.AccessRadio" href="miot.linklayer.access.AccessRadio.html">AccessRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.access.ScheduledInterface" href="miot.linklayer.access.ScheduledInterface.html">ScheduledInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.access.ScheduledMac" href="miot.linklayer.access.ScheduledMac.html">ScheduledMac</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
 <span id="miot_linklayer_ble"> </span>
 <h2 class="subtitle">miot.linklayer.ble</h2>
 <table class="typestable">
@@ -650,6 +832,50 @@ through an Ethernet switch.</p>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>One radio and at most one connection. Addresses are public, in host order.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ble.BleNetworkAdapter" href="miot.linklayer.ble.BleNetworkAdapter.html">BleNetworkAdapter</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.ble.BleNetworkInterface" href="miot.linklayer.ble.BleNetworkInterface.html">BleNetworkInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Point-to-point IPv6 bridge over a single LE credit-based channel.</p>
+</td>
+   </tr>
+</table>
+<span id="miot_linklayer_cellular"> </span>
+<h2 class="subtitle">miot.linklayer.cellular</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.cellular.CellularAccess" href="miot.linklayer.cellular.CellularAccess.html">CellularAccess</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>One independently scheduled narrowband carrier. Input gate index identifies a UE.</p>
+</td>
+   </tr>
+</table>
+<span id="miot_linklayer_halow"> </span>
+<h2 class="subtitle">miot.linklayer.halow</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.halow.HalowRaw" href="miot.linklayer.halow.HalowRaw.html">HalowRaw</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>One AP and a group of associated S1G stations. Input i has AID i+1.</p>
 </td>
    </tr>
 </table>
@@ -1036,6 +1262,30 @@ neighbors name interface, ipv6 and native attributes.</p>
       <td><i>(no description)</i></td>
    </tr>
 </table>
+<span id="miot_power"> </span>
+<h2 class="subtitle">miot.power</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.power.DelayedEpEnergyGenerator" href="miot.power.DelayedEpEnergyGenerator.html">DelayedEpEnergyGenerator</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Alternates like INET's generator, starting with the sleep interval.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.power.OperationEpEnergyConsumer" href="miot.power.OperationEpEnergyConsumer.html">OperationEpEnergyConsumer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Synthetic independent component load driven by packet events. Concurrent
+operations on this component contribute one active interval, not a sum.</p>
+</td>
+   </tr>
+</table>
 <span id="miot_routing_rpl"> </span>
 <h2 class="subtitle">miot.routing.rpl</h2>
 <table class="typestable">
@@ -1075,11 +1325,72 @@ neighbors name interface, ipv6 and native attributes.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
+      <td><a title="miot.routing.thread.ThreadAddressService" href="miot.routing.thread.ThreadAddressService.html">ThreadAddressService</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>One outstanding ML-EID lookup per router, with a bounded data queue.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.thread.ThreadCommissioning" href="miot.routing.thread.ThreadCommissioning.html">ThreadCommissioning</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Deliberately unsecured provisioning exchange for the simulation profile.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="miot.routing.thread.ThreadDiscovery" href="miot.routing.thread.ThreadDiscovery.html">ThreadDiscovery</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Backwards-compatible example with a dedicated UDP probe and fault injection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.thread.ThreadMle" href="miot.routing.thread.ThreadMle.html">ThreadMle</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>MLE discovery and optional child attachment on a provisioned PAN.</p>
 </td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.thread.ThreadResolver" href="miot.routing.thread.ThreadResolver.html">ThreadResolver</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Example traffic generator and scripted notification age.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.thread.ThreadResource" href="miot.routing.thread.ThreadResource.html">ThreadResource</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A minimal CoAP resource on a mobile child.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="miot.routing.thread.ThreadService" href="miot.routing.thread.ThreadService.html">ThreadService</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A single unsigned DNS UPDATE and DNS-SD PTR lookup over unicast UDP.</p>
+</td>
+   </tr>
+</table>
+<span id="miot_showcases"> </span>
+<h2 class="subtitle">miot.showcases</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.ReportCollector" href="miot.showcases.ReportCollector.html">ReportCollector</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.ReportSource" href="miot.showcases.ReportSource.html">ReportSource</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
    </tr>
 </table>
 <span id="miot_showcases_applications"> </span>
@@ -1140,6 +1451,22 @@ neighbors name interface, ipv6 and native attributes.</p>
       <td><a title="miot.showcases.applications.TagHost" href="miot.showcases.applications.TagHost.html">TagHost</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="miot_showcases_applications_alpine"> </span>
+<h2 class="subtitle">miot.showcases.applications.alpine</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.alpine.AlpineNetwork" href="miot.showcases.applications.alpine.AlpineNetwork.html">AlpineNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The radio coordinates are set in the INI; the canvas positions are schematic.</p>
+</td>
    </tr>
 </table>
 <span id="miot_showcases_applications_baggage"> </span>
@@ -1259,6 +1586,20 @@ neighbors name interface, ipv6 and native attributes.</p>
       <td><i>(no description)</i></td>
    </tr>
 </table>
+<span id="miot_showcases_applications_finish"> </span>
+<h2 class="subtitle">miot.showcases.applications.finish</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.finish.FinishNetwork" href="miot.showcases.applications.finish.FinishNetwork.html">FinishNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
 <span id="miot_showcases_applications_fire"> </span>
 <h2 class="subtitle">miot.showcases.applications.fire</h2>
 <table class="typestable">
@@ -1272,6 +1613,70 @@ neighbors name interface, ipv6 and native attributes.</p>
       <td><i>network</i></td>
       <td>
 <p>Each row of four sensors sends alarms to the same 6LoWPAN gateway.</p>
+</td>
+   </tr>
+</table>
+<span id="miot_showcases_applications_fireworks"> </span>
+<h2 class="subtitle">miot.showcases.applications.fireworks</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.fireworks.FireworksNetwork" href="miot.showcases.applications.fireworks.FireworksNetwork.html">FireworksNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The same switched network and link order as the MQTT example.</p>
+</td>
+   </tr>
+</table>
+<span id="miot_showcases_applications_manta"> </span>
+<h2 class="subtitle">miot.showcases.applications.manta</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.manta.MantaNetwork" href="miot.showcases.applications.manta.MantaNetwork.html">MantaNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Keep the module order of JoinNetwork so the same workload remains comparable.</p>
+</td>
+   </tr>
+</table>
+<span id="miot_showcases_applications_observatory"> </span>
+<h2 class="subtitle">miot.showcases.applications.observatory</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.observatory.ObservatoryNetwork" href="miot.showcases.applications.observatory.ObservatoryNetwork.html">ObservatoryNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The wired example topology, arranged around the two management roles.</p>
+</td>
+   </tr>
+</table>
+<span id="miot_showcases_applications_ramen"> </span>
+<h2 class="subtitle">miot.showcases.applications.ramen</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.showcases.applications.ramen.RamenNetwork" href="miot.showcases.applications.ramen.RamenNetwork.html">RamenNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>One order terminal, a broker and two independent cooking-station clients.</p>
 </td>
    </tr>
 </table>

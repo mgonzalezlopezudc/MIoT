@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" aria-labelledby="title desc">
   <title id="title">Two chances to start a Class A reply</title>
   <desc id="desc">The example counts the first and second seconds from the end of the uplink. Network processing and gateway preparation leave 955 milliseconds for the first return path and 1,955 for the second.</desc>
-  <rect width="900" height="330" fill="#fffaf0"/>
+  <rect width="900" height="330" fill="#f4f8fc"/>
   <g font-family="DejaVu Sans,sans-serif" fill="#123847" font-size="20">
-    <text x="26" y="39" font-size="24" font-weight="bold">How long can the return path take?</text>
+    <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgMjBWNk0zOSA2aDIybTE3IDE4IDctNyIgc3Ryb2tlLXdpZHRoPSI3Ii8+CiAgPGNpcmNsZSBjeD0iNTAiIGN5PSI1NSIgcj0iMzkiIGZpbGw9IiNmZmZkZjciLz4KICA8cGF0aCBkPSJNNTAgMjV2NW0wIDUwdjVNMjAgNTVoNW01MCAwaDUiIHN0cm9rZT0iIzY3OWFiYSIvPgogIDxwYXRoIGQ9Ik01MCAzNHYyMWwxNyAxMCIgc3Ryb2tlPSIjYjI1NzE3IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjU1IiByPSI1IiBmaWxsPSIjZmZjMTZkIi8+Cjwvc3ZnPgo=" x="20" y="5" width="45" height="45"/>
+    <text x="76" y="39" font-size="24" font-weight="bold">How long can the return path take?</text>
     <g text-anchor="middle" font-weight="bold">
       <text x="170" y="87">Uplink ends</text>
       <text x="496" y="87">RX1 · 1 s</text>

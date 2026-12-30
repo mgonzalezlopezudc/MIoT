@@ -1,5 +1,9 @@
 <map id="inet::IIeee802154ManagementServiceClient" name="inet::IIeee802154ManagementServiceClient">
-<area shape="rect" id="Node000001" title=" " alt="" coords="16,5,236,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="141,5,362,50"/>
 <area shape="rect" id="Node000002" href="$classinet_1_1Ieee802154ManagementApp.html" title=" " alt="" coords="5,98,247,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="128,64,128,99,124,96,124,68"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="204,60,148,100,145,95,208,57"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1thread_1_1ThreadDiscovery.html" title=" " alt="" coords="271,98,485,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="298,56,360,97,355,98,297,61"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1thread_1_1ThreadProbe.html" title=" " alt="" coords="285,174,471,201"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="380,140,380,175,376,172,376,143"/>
 </map>

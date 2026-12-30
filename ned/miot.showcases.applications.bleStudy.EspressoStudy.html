@@ -132,13 +132,17 @@ scale: BleEndpoint {
 A network node that generates periodic noise transmissions that can interfere with wireless...
 
 Source:
-noise: NoiseSource;" alt="noise : NoiseSource
+noise: NoiseSource {
+    @display(&quot;p=70,230;i=miot/radio&quot;);
+}" alt="noise : NoiseSource
 [from inet] ↗
 
 A network node that generates periodic noise transmissions that can interfere with wireless...
 
 Source:
-noise: NoiseSource;" coords="416,167,456,228">
+noise: NoiseSource {
+    @display(&quot;p=70,230;i=miot/radio&quot;);
+}" coords="50,246,94,311">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -601,7 +605,9 @@ Unresolved types are missing from the diagram.</p>
 <span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">EspressoStudy</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">EspressoNetwork</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">noise</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">NoiseSource</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">noise</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">NoiseSource</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=70,230;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
 }
 
 </span></pre>

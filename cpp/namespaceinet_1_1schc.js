@@ -1,16 +1,28 @@
 var namespaceinet_1_1schc =
 [
     [ "anonymous_namespace{Rule30.cc}", "namespaceinet_1_1schc_1_1anonymous__namespace_02Rule30_8cc_03.html", "namespaceinet_1_1schc_1_1anonymous__namespace_02Rule30_8cc_03" ],
+    [ "anonymous_namespace{UplinkFragment.cc}", "namespaceinet_1_1schc_1_1anonymous__namespace_02UplinkFragment_8cc_03.html", [
+      [ "regularSize", "namespaceinet_1_1schc_1_1anonymous__namespace_02UplinkFragment_8cc_03.html#a6a66a775e7e1777acddbdb365fe8359b", null ],
+      [ "validWindow", "namespaceinet_1_1schc_1_1anonymous__namespace_02UplinkFragment_8cc_03.html#ac93bbcb9b4cac7209bd683aebc7bd9cd", null ],
+      [ "ALL_1", "namespaceinet_1_1schc_1_1anonymous__namespace_02UplinkFragment_8cc_03.html#a12d82f4eba61e33f5c488dc5810081fd", null ],
+      [ "TILE_BYTES", "namespaceinet_1_1schc_1_1anonymous__namespace_02UplinkFragment_8cc_03.html#a759cc0a185bf543e3d8b47c6fd095d48", null ],
+      [ "TILES", "namespaceinet_1_1schc_1_1anonymous__namespace_02UplinkFragment_8cc_03.html#ac54500991ffaff2f265696ccbbe39ed2", null ],
+      [ "WINDOWS", "namespaceinet_1_1schc_1_1anonymous__namespace_02UplinkFragment_8cc_03.html#a73ba343d23a6a2572e30be07b19be2b2", null ]
+    ] ],
+    [ "DownlinkFragment", "structinet_1_1schc_1_1DownlinkFragment.html", "structinet_1_1schc_1_1DownlinkFragment" ],
     [ "Encoded", "structinet_1_1schc_1_1Encoded.html", "structinet_1_1schc_1_1Encoded" ],
     [ "Descriptor", "structinet_1_1schc_1_1Descriptor.html", "structinet_1_1schc_1_1Descriptor" ],
     [ "Rule", "structinet_1_1schc_1_1Rule.html", "structinet_1_1schc_1_1Rule" ],
     [ "Context", "classinet_1_1schc_1_1Context.html", "classinet_1_1schc_1_1Context" ],
     [ "SchcSensor", "classinet_1_1schc_1_1SchcSensor.html", "classinet_1_1schc_1_1SchcSensor" ],
     [ "SchcSink", "classinet_1_1schc_1_1SchcSink.html", null ],
-    [ "LiveSensor", "classinet_1_1schc_1_1LiveSensor.html", null ],
-    [ "LiveSink", "classinet_1_1schc_1_1LiveSink.html", null ],
+    [ "LiveSensor", "classinet_1_1schc_1_1LiveSensor.html", "classinet_1_1schc_1_1LiveSensor" ],
+    [ "LiveSink", "classinet_1_1schc_1_1LiveSink.html", "classinet_1_1schc_1_1LiveSink" ],
     [ "LiveUdp", "classinet_1_1schc_1_1LiveUdp.html", "classinet_1_1schc_1_1LiveUdp" ],
+    [ "UplinkFragment", "structinet_1_1schc_1_1UplinkFragment.html", "structinet_1_1schc_1_1UplinkFragment" ],
+    [ "UplinkAck", "structinet_1_1schc_1_1UplinkAck.html", "structinet_1_1schc_1_1UplinkAck" ],
     [ "PortData", "classinet_1_1schc_1_1PortData.html", "classinet_1_1schc_1_1PortData" ],
+    [ "Bits", "namespaceinet_1_1schc.html#afe5d2f2eb501fc3d6acf6d361e3eccf8", null ],
     [ "Bytes", "namespaceinet_1_1schc.html#a7c278aaf1cd1cab3ff4c722ddc27c7de", null ],
     [ "Action", "namespaceinet_1_1schc.html#a80e7a395a0dfab6f971530e8e76b3c24", [
       [ "NotSent", "namespaceinet_1_1schc.html#a80e7a395a0dfab6f971530e8e76b3c24a33132d33c684a0231c3a10a10beea260", null ],
@@ -41,6 +53,7 @@ var namespaceinet_1_1schc =
       [ "Equal", "namespaceinet_1_1schc.html#a04c13340da1b32254026c855470db38baf5f286e73bda105e538310b3190f75c5", null ],
       [ "Ignore", "namespaceinet_1_1schc.html#a04c13340da1b32254026c855470db38bafd038fc7f319e48f3115d92bf5bdbef9", null ]
     ] ],
+    [ "appendBits", "namespaceinet_1_1schc.html#a123b469a20a9eaf3ce0294f8ae853670", null ],
     [ "compress", "namespaceinet_1_1schc.html#aa8aaed00b9107314fcf6e2db687a87a6", null ],
     [ "decompress", "namespaceinet_1_1schc.html#ad376471d7f2e5789eb2cb5dd5830c9c0", null ],
     [ "defaultContext", "namespaceinet_1_1schc.html#a714b015034697912875eb9c38312fae1", null ],
@@ -49,5 +62,11 @@ var namespaceinet_1_1schc =
     [ "Define_Module", "namespaceinet_1_1schc.html#a5a18e709c687d8c6f8fdc415589c6d74", null ],
     [ "Define_Module", "namespaceinet_1_1schc.html#a3ededf955d26447a8af5f1be0f72f240", null ],
     [ "Define_Module", "namespaceinet_1_1schc.html#ae45afb45721e316854676864f93abf87", null ],
-    [ "Define_Module", "namespaceinet_1_1schc.html#ac1af31312e0281eed4b3ee8fc91d7b1e", null ]
+    [ "Define_Module", "namespaceinet_1_1schc.html#ac1af31312e0281eed4b3ee8fc91d7b1e", null ],
+    [ "fragmentDownlink", "namespaceinet_1_1schc.html#a5c5b21d55b2be71042b8f1266d30128d", null ],
+    [ "fragmentUplink", "namespaceinet_1_1schc.html#a340e5dcd5a0861647474bcc7eacc7753", null ],
+    [ "packBits", "namespaceinet_1_1schc.html#ad2298cf03d73f60bc59c35033df43d80", null ],
+    [ "uplinkRcs", "namespaceinet_1_1schc.html#a4f2a37d198640b24fbd8a594e66c9824", null ],
+    [ "maxDownlinkBytes", "namespaceinet_1_1schc.html#a39fcbbf4decf3f3fced8f7db6e5437a6", null ],
+    [ "maxDownlinkRequests", "namespaceinet_1_1schc.html#a8316cb982394ce81b9b661968c1db785", null ]
 ];

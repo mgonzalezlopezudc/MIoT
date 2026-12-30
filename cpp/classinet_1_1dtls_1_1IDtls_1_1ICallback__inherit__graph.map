@@ -1,17 +1,33 @@
 <map id="inet::dtls::IDtls::ICallback" name="inet::dtls::IDtls::ICallback">
-<area shape="rect" id="Node000001" title=" " alt="" coords="359,5,484,50"/>
-<area shape="rect" id="Node000002" href="$classinet_1_1coap_1_1CoapEndpointBase.html" title=" " alt="" coords="206,98,421,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="379,61,333,99,329,95,383,58"/>
-<area shape="rect" id="Node000008" href="$classinet_1_1dtls_1_1DtlsSocketIo.html" title=" " alt="" coords="446,98,613,126"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="462,57,515,97,509,97,462,62"/>
-<area shape="rect" id="Node000003" href="$classinet_1_1coap_1_1CoapClient.html" title=" " alt="" coords="137,174,301,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="282,137,237,175,234,171,287,134"/>
-<area shape="rect" id="Node000007" href="$classinet_1_1coap_1_1CoapServer.html" title=" " alt="" coords="325,174,494,201"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="343,133,395,173,390,173,342,138"/>
-<area shape="rect" id="Node000004" href="$classinet_1_1lwm2m_1_1LwM2mEndpoint.html" title=" " alt="" coords="109,249,328,277"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="220,215,221,250,216,248,217,219"/>
-<area shape="rect" id="Node000005" href="$classinet_1_1lwm2m_1_1LwM2mClient.html" title=" " alt="" coords="5,325,206,353"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="189,285,127,327,124,322,183,286"/>
-<area shape="rect" id="Node000006" href="$classinet_1_1lwm2m_1_1LwM2mServer.html" title=" " alt="" coords="230,325,434,353"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="253,283,315,325,309,324,251,288"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,200,130,245"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1coap_1_1CoapEndpointBase.html" title=" " alt="" coords="178,182,393,210"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="144,210,179,208,175,210,146,215"/>
+<area shape="rect" id="Node000016" href="$classinet_1_1dtls_1_1DtlsSocketIo.html" title=" " alt="" coords="202,234,369,262"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="144,229,203,237,199,239,145,234"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1coap_1_1CoapClient.html" title=" " alt="" coords="464,51,628,79"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="314,170,370,129,440,89,477,78,472,81,442,94,373,133,317,174"/>
+<area shape="rect" id="Node000008" href="$classinet_1_1coap_1_1CoapGroupClient.html" title=" " alt="" coords="444,103,647,131"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="340,174,440,141,488,131,483,132,442,146,342,179"/>
+<area shape="rect" id="Node000009" href="$classinet_1_1coap_1_1CoapProxy.html" title=" " alt="" coords="464,155,627,183"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="408,180,466,177,461,178,409,186"/>
+<area shape="rect" id="Node000010" href="$classinet_1_1coap_1_1CoapServer.html" title=" " alt="" coords="462,207,630,235"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="408,205,464,212,458,213,408,210"/>
+<area shape="rect" id="Node000013" href="$classinet_1_1thread_1_1ThreadAddressService.html" title=" " alt="" coords="445,259,646,303"/>
+<area shape="poly" id="edge12_Node000002_Node000013" title=" " alt="" coords="368,211,394,220,442,244,474,258,469,258,440,249,392,225,368,217"/>
+<area shape="rect" id="Node000015" href="$classinet_1_1thread_1_1ThreadResource.html" title=" " alt="" coords="441,327,650,355"/>
+<area shape="poly" id="edge14_Node000002_Node000015" title=" " alt="" coords="386,214,395,220,406,232,413,244,420,268,426,292,432,303,443,314,462,327,457,326,439,318,428,306,421,294,414,270,408,246,402,235,391,224,385,220"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1coap_1_1CoapForwardProxyClient.html" title=" " alt="" coords="700,5,916,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="643,49,702,42,697,44,644,54"/>
+<area shape="rect" id="Node000005" href="$classinet_1_1lwm2m_1_1LwM2mEndpoint.html" title=" " alt="" coords="698,74,918,102"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="643,71,701,78,695,79,644,76"/>
+<area shape="rect" id="Node000006" href="$classinet_1_1lwm2m_1_1LwM2mClient.html" title=" " alt="" coords="968,48,1168,76"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="933,73,970,72,965,73,934,78"/>
+<area shape="rect" id="Node000007" href="$classinet_1_1lwm2m_1_1LwM2mServer.html" title=" " alt="" coords="966,100,1170,128"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="933,98,968,104,963,104,933,103"/>
+<area shape="rect" id="Node000011" href="$classinet_1_1coap_1_1CoapGroupServer.html" title=" " alt="" coords="704,147,912,175"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="623,201,747,175,741,176,625,206"/>
+<area shape="rect" id="Node000012" href="$classinet_1_1coap_1_1CoapResourceDirectory.html" title=" " alt="" coords="715,199,901,243"/>
+<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="645,218,717,221,712,221,645,224"/>
+<area shape="rect" id="Node000014" href="$classinet_1_1thread_1_1ThreadResolver.html" title=" " alt="" coords="705,267,911,295"/>
+<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="662,278,707,281,702,281,662,284"/>
 </map>

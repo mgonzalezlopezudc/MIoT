@@ -1,25 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-label="An accepted DATA request transfers packet ownership to the local MAC. Confirmation comes later, and the peer can receive data even if an acknowledgement is lost.">
-<title>An accepted DATA request transfers packet ownership to the local MAC. Confirmation comes later, and the peer can receive data even if an acknowledgement is lost.</title>
-<defs>
-<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-<path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/></marker>
-</defs>
-<rect width="900" height="340" fill="#fffaf0"/>
-<g font-family="Arial, sans-serif">
-<text x="30" y="38" font-size="20" fill="#006d68" font-weight="bold" text-anchor="start">ADMISSION AND DELIVERY ARE DIFFERENT EVENTS</text>
-<rect x="30" y="91" width="225" height="100" rx="12" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="142" y="129" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Client</text>
-<text x="142" y="161" font-size="20" fill="#123847" font-weight="normal" text-anchor="middle">submits DATA</text>
-<line x1="255" y1="140" x2="334" y2="140" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-<rect x="342" y="91" width="225" height="100" rx="12" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="454" y="129" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Local MAC</text>
-<text x="454" y="161" font-size="20" fill="#006d68" font-weight="bold" text-anchor="middle">ACCEPTED</text>
-<line x1="567" y1="140" x2="646" y2="140" stroke="#006d68" stroke-width="3" marker-end="url(#arrow)"/>
-<rect x="654" y="91" width="216" height="100" rx="12" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<text x="762" y="129" font-size="22" fill="#123847" font-weight="bold" text-anchor="middle">Peer MAC</text>
-<text x="762" y="161" font-size="20" fill="#123847" font-weight="normal" text-anchor="middle">receives data</text>
-<text x="30" y="246" font-size="20" fill="#006d68" font-weight="bold" text-anchor="start">1  Admission transfers ownership</text>
-<text x="30" y="282" font-size="20" fill="#123847" font-weight="normal" text-anchor="start">2  Confirmation reports the eventual local outcome</text>
-<text x="30" y="318" font-size="19" fill="#a44a16" font-weight="normal" text-anchor="start">The peer can receive data even if its acknowledgement is lost.</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="410" viewBox="0 0 900 410" role="img" aria-label="An accepted DATA request transfers packet ownership to the local MAC. Confirmation comes later, and the peer can receive data even if an acknowledgement is lost.">
+  <title>An accepted DATA request transfers packet ownership to the local MAC. Confirmation comes later, and the peer can receive data even if an acknowledgement is lost.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#087466"/>
+    </marker>
+  </defs>
+  <rect width="900" height="410" rx="18" fill="#f1f7fb"/>
+  <rect x="12" y="12" width="876" height="386" rx="14" fill="white" stroke="#d4e1ed" stroke-width="1.5"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="33" y="48" font-size="22" fill="#087466" font-weight="bold">Admission and delivery are different events</text>
+    <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cmVjdCB4PSI1IiB5PSIxOCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjY0IiByeD0iOCIgZmlsbD0iI2E1ZDdmYiIvPgogIDxwYXRoIGQ9Ik0xMCA3OCA0NyA0NXEzLTMgNiAwbDM3IDMzIiBmaWxsPSIjZDJlZGZmIi8+CiAgPHBhdGggZD0ibTggMjMgMzcgMzFxNSA0IDEwIDBsMzctMzFxMC01LTctNUgxNXEtNyAwLTcgNVoiIGZpbGw9IiNmZmYiLz4KPC9zdmc+Cg==" x="107" y="66" width="70" height="70"/>
+    <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="419" y="66" width="70" height="70"/>
+    <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNNTAgNDQgMzEgOTBoMzhaTTI2IDkwaDQ4TTQwIDY4bDIyIDE0TTYwIDY4IDM4IDgyIiBmaWxsPSIjYzBkZWVjIi8+CiAgPHBhdGggZD0iTTI0IDdhMzcgMzcgMCAwIDAgMCA1NE03NiA3YTM3IDM3IDAgMCAxIDAgNTRNMzIgMTZhMjUgMjUgMCAwIDAgMCAzNk02OCAxNmEyNSAyNSAwIDAgMSAwIDM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyODY3YTciIHN0cm9rZS13aWR0aD0iNSIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzQiIHI9IjEwIiBmaWxsPSIjZmZhYjUxIi8+Cjwvc3ZnPgo=" x="727" y="66" width="70" height="70"/>
+    <g transform="translate(0 60)">
+      <rect x="30" y="91" width="225" height="100" rx="12" fill="#e3efff"/>
+      <text x="142" y="129" font-size="22" fill="#193956" font-weight="bold" text-anchor="middle">Client</text>
+      <text x="142" y="161" font-size="20" fill="#193956" font-weight="normal" text-anchor="middle">submits DATA</text>
+      <line x1="255" y1="140" x2="334" y2="140" stroke="#087466" stroke-width="3" marker-end="url(#arrow)"/>
+      <rect x="342" y="91" width="225" height="100" rx="12" fill="#dff5ee"/>
+      <text x="454" y="129" font-size="22" fill="#193956" font-weight="bold" text-anchor="middle">Local MAC</text>
+      <text x="454" y="161" font-size="20" fill="#087466" font-weight="bold" text-anchor="middle">ACCEPTED</text>
+      <line x1="567" y1="140" x2="646" y2="140" stroke="#087466" stroke-width="3" marker-end="url(#arrow)"/>
+      <rect x="654" y="91" width="216" height="100" rx="12" fill="#dff5ee"/>
+      <text x="762" y="129" font-size="22" fill="#193956" font-weight="bold" text-anchor="middle">Peer MAC</text>
+      <text x="762" y="161" font-size="20" fill="#193956" font-weight="normal" text-anchor="middle">receives data</text>
+      <text x="30" y="246" font-size="20" fill="#087466" font-weight="bold" text-anchor="start">1  Admission transfers ownership</text>
+      <text x="30" y="282" font-size="20" fill="#193956" font-weight="normal" text-anchor="start">2  Confirmation reports the eventual local outcome</text>
+      <text x="30" y="318" font-size="19" fill="#a64b13" font-weight="normal" text-anchor="start">The peer can receive data even if its acknowledgement is lost.</text>
+    </g>
+  </g>
 </svg>

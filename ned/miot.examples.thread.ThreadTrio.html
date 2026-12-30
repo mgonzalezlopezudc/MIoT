@@ -68,40 +68,52 @@
 </span><div style="clear: both;"/>
 
 <p>One extra peer competes as a parent or for a slot in the child table.</p>
-<img src="miot.examples.thread.ThreadTrio-type.png" width="402" height="333" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.thread.ThreadTrio-type.png" width="800" height="294" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium.html" title="radioMedium : Ieee802154NarrowbandScalarRadioMedium
 [from inet] ↗
 
 Source:
-radioMedium: Ieee802154NarrowbandScalarRadioMedium;" alt="radioMedium : Ieee802154NarrowbandScalarRadioMedium
+radioMedium: Ieee802154NarrowbandScalarRadioMedium {
+    @display(&quot;p=88,75;is=s&quot;);
+}" alt="radioMedium : Ieee802154NarrowbandScalarRadioMedium
 [from inet] ↗
 
 Source:
-radioMedium: Ieee802154NarrowbandScalarRadioMedium;" coords="162,216,255,270">
+radioMedium: Ieee802154NarrowbandScalarRadioMedium {
+    @display(&quot;p=88,75;is=s&quot;);
+}" coords="43,104,136,149">
 <area shape="rect" href="miot.linklayer.lowpan.LowpanNativeLinkDomain.html" title="domain : LowpanNativeLinkDomain
 
 Static native PAN membership and routed next-hop bindings, without aliases.
 
 Source:
-domain: LowpanNativeLinkDomain;" alt="domain : LowpanNativeLinkDomain
+domain: LowpanNativeLinkDomain {
+    @display(&quot;p=88,165;is=s&quot;);
+}" alt="domain : LowpanNativeLinkDomain
 
 Static native PAN membership and routed next-hop bindings, without aliases.
 
 Source:
-domain: LowpanNativeLinkDomain;" coords="6,54,59,115">
+domain: LowpanNativeLinkDomain {
+    @display(&quot;p=88,165;is=s&quot;);
+}" coords="63,192,116,241">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="node[3] : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-node[3]: StandardHost;" alt="node[3] : StandardHost
+node[3]: StandardHost {
+    @display(&quot;p=300,115,row,190;i=miot/router&quot;);
+}" alt="node[3] : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-node[3]: StandardHost;" coords="343,260,396,321">
+node[3]: StandardHost {
+    @display(&quot;p=300,115,row,190;i=miot/router&quot;);
+}" coords="274,134,327,199">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -123,6 +135,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=800,250,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -690,10 +707,20 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 <span style="color: #a9a9a9; font-style: italic; ">// One extra peer competes as a parent or for a slot in the child table.
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ThreadTrio</span><span style="color: #1a1a1a; font-style: italic; ">
 {
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=800,250,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">divider</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">175</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">175</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">225</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">BCD0DB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">mesh</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">205</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">42</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">565</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">166</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E5F3EE</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">C6E3D8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154NarrowbandScalarRadioMedium</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">domain</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanNativeLinkDomain</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">node</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ieee802154NarrowbandScalarRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=88,75;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">domain</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LowpanNativeLinkDomain</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=88,165;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">node</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,115,row,190;i=miot/router&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
 }
 </span></pre>
 File: <a href="examples-thread-ThreadTrio.ned.html">examples/thread/ThreadTrio.ned</a>

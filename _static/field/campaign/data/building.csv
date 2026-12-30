@@ -1,0 +1,7 @@
+case,configuration,poll_interval_s,cache_enabled,seed,run_id,seconds,offered,completed,origin_receipts
+building-162,ReverseProxyCache,1,0,0,ReverseProxyCache-0-20261230-00:41:31-2676015,29.0,20,20,20
+building-163,ReverseProxyCache,1,1,0,ReverseProxyCache-0-20261230-00:41:34-2676179,29.0,20,20,1
+building-164,ReverseProxyCache,20,0,0,ReverseProxyCache-0-20261230-00:41:34-2676205,390.0,20,20,20
+building-165,ReverseProxyCache,20,1,0,ReverseProxyCache-0-20261230-00:41:38-2676378,390.0,20,20,5
+building-166,ReverseProxyCache,75,0,0,ReverseProxyCache-0-20261230-00:41:39-2676546,1435.0,20,20,20
+building-167,ReverseProxyCache,75,1,0,ReverseProxyCache-0-20261230-00:41:42-2676677,1435.0,20,20,20

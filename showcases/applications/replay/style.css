@@ -110,7 +110,7 @@ code {color:var(--sea);overflow-wrap:anywhere}
 @media(min-width:1200px) {
   #grid {grid-template-columns:repeat(6,minmax(0,1fr))}
   .tile {grid-column:span 2}
-  .tile:nth-child(1),.tile:nth-child(2),.tile:nth-child(9),.tile:nth-child(10) {grid-column:span 3}
+  .tile[href="#stadium"],.tile[href="#fire"],.tile[href="#river"],.tile[href="#parking"] {grid-column:span 3}
 }
 @media(max-width:980px) {
   #grid {grid-template-columns:repeat(2,minmax(0,1fr))}

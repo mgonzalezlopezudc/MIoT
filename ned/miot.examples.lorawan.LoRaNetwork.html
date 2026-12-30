@@ -67,7 +67,7 @@
     <span class="mdl-chip__text">network</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="miot.examples.lorawan.LoRaNetwork-type.png" width="800" height="462" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.lorawan.LoRaNetwork-type.png" width="800" height="428" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html" title="pcapRecorder[numPcapRecorders] : PcapRecorder
 [from inet] ↗
 
@@ -88,7 +88,7 @@ pcapRecorder[numPcapRecorders]: PcapRecorder {
     parameters:
         moduleNamePatterns = &quot;.^&quot;;
         @display(&quot;p=100,100;is=s&quot;);
-}" coords="14,77,253,126">
+}" coords="-3,71,236,120">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" title="visualizer : like IIntegratedVisualizer
 
 IIntegratedVisualizer [from inet] ↗: Interface allows configuring different ~IIntegratedVisualizer submodules from INI files.
@@ -105,7 +105,7 @@ Source:
 visualizer: &lt;default(firstAvailableOrEmpty(&quot;IntegratedCanvasVisualizer&quot;))&gt; like IIntegratedVisualizer if typename != &quot;&quot; {
     parameters:
         @display(&quot;p=100,200;is=s&quot;);
-}" coords="101,145,165,194">
+}" coords="84,130,148,179">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : like IL3NetworkConfigurator
 
 Ipv4NetworkConfigurator [from inet] ↗: Assigns IPv4 addresses and sets up static routing for an IPv4 network.
@@ -126,7 +126,7 @@ Source:
 configurator: &lt;default(&quot;Ipv4NetworkConfigurator&quot;)&gt; like IL3NetworkConfigurator if typename != &quot;&quot; {
     parameters:
         @display(&quot;p=100,300;is=s&quot;);
-}" coords="90,213,176,262">
+}" coords="73,189,159,238">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.misc.ModuleDump.html" title="moduleDump[numModuleDumps] : ModuleDump
 [from inet] ↗
 
@@ -141,7 +141,7 @@ Source:
 moduleDump[numModuleDumps]: ModuleDump {
     parameters:
         @display(&quot;p=100,400;is=s&quot;);
-}" coords="13,281,253,330">
+}" coords="-4,248,236,297">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.RadioMedium.html" title="radioMedium : RadioMedium
 [from inet] ↗
 
@@ -149,7 +149,7 @@ The medium model describes the shared physical medium where communication takes 
 
 Source:
 radioMedium: RadioMedium {
-    @display(&quot;p=100,100&quot;);
+    @display(&quot;p=100,155;is=s&quot;);
 }" alt="radioMedium : RadioMedium
 [from inet] ↗
 
@@ -157,34 +157,34 @@ The medium model describes the shared physical medium where communication takes 
 
 Source:
 radioMedium: RadioMedium {
-    @display(&quot;p=100,100&quot;);
-}" coords="46,114,139,172">
+    @display(&quot;p=100,155;is=s&quot;);
+}" coords="34,152,127,197">
 <area shape="rect" href="miot.applications.lorawan.LoRaDevice.html" title="device[devices] : LoRaDevice
 
 Source:
 device[devices]: LoRaDevice {
     mac.firstChannel = default(0);
-    @display(&quot;p=260,220,column,70&quot;);
+    @display(&quot;p=${410 - 45 * (parent.devices &lt;= 4 ? parent.devices - 1 : 3)},${parent.devices &lt;= 4 ? 235 : 130},matrix,4,91,112&quot;);
 }" alt="device[devices] : LoRaDevice
 
 Source:
 device[devices]: LoRaDevice {
     mac.firstChannel = default(0);
-    @display(&quot;p=260,220,column,70&quot;);
-}" coords="186,219,289,284">
+    @display(&quot;p=${410 - 45 * (parent.devices &lt;= 4 ? parent.devices - 1 : 3)},${parent.devices &lt;= 4 ? 235 : 130},matrix,4,91,112&quot;);
+}" coords="318,225,421,286">
 <area shape="rect" href="miot.applications.lorawan.LoRaPeer.html" title="peer[peers] : LoRaPeer
 
 Source:
 peer[peers]: LoRaPeer {
     mobility.initialX = 50m;
-    @display(&quot;p=260,90,row,70&quot;);
+    @display(&quot;p=410,78,row,100;i=miot/radio&quot;);
 }" alt="peer[peers] : LoRaPeer
 
 Source:
 peer[peers]: LoRaPeer {
     mobility.initialX = 50m;
-    @display(&quot;p=260,90,row,70&quot;);
-}" coords="198,101,277,166">
+    @display(&quot;p=410,78,row,100;i=miot/radio&quot;);
+}" coords="286,81,365,146">
 <area shape="rect" href="miot.applications.lorawan.LoRaGateway.html" title="gatewayA : LoRaGateway
 
 Source:
@@ -192,7 +192,7 @@ gatewayA: LoRaGateway {
     forwarder.gatewayId = 0;
     forwarder.serverAddress = &quot;server%ppp0&quot;;
     forwarder.clockOffset = parent.offsetA;
-    @display(&quot;p=492,120&quot;);
+    @display(&quot;p=755,130;i=miot/gateway&quot;);
 }" alt="gatewayA : LoRaGateway
 
 Source:
@@ -200,8 +200,8 @@ gatewayA: LoRaGateway {
     forwarder.gatewayId = 0;
     forwarder.serverAddress = &quot;server%ppp0&quot;;
     forwarder.clockOffset = parent.offsetA;
-    @display(&quot;p=492,120&quot;);
-}" coords="414,128,480,193">
+    @display(&quot;p=755,130;i=miot/gateway&quot;);
+}" coords="564,122,630,187">
 <area shape="rect" href="miot.applications.lorawan.LoRaGateway.html" title="gatewayB : LoRaGateway
 
 Source:
@@ -209,7 +209,7 @@ gatewayB: LoRaGateway {
     forwarder.gatewayId = 1;
     forwarder.serverAddress = &quot;server%ppp1&quot;;
     forwarder.clockOffset = parent.offsetB;
-    @display(&quot;p=492,320&quot;);
+    @display(&quot;p=755,335;i=miot/gateway&quot;);
 }" alt="gatewayB : LoRaGateway
 
 Source:
@@ -217,8 +217,8 @@ gatewayB: LoRaGateway {
     forwarder.gatewayId = 1;
     forwarder.serverAddress = &quot;server%ppp1&quot;;
     forwarder.clockOffset = parent.offsetB;
-    @display(&quot;p=492,320&quot;);
-}" coords="414,309,481,374">
+    @display(&quot;p=755,335;i=miot/gateway&quot;);
+}" coords="564,284,631,349">
 <area shape="rect" href="miot.applications.lorawan.LoRaServer.html" title="server : LoRaServer
 
 Source:
@@ -227,7 +227,7 @@ server: LoRaServer {
     networkServer.returnB = parent.returnDelay;
     networkServer.offsetA = parent.offsetA;
     networkServer.offsetB = parent.offsetB;
-    @display(&quot;p=752,220;i=device/server&quot;);
+    @display(&quot;p=910,232;i=miot/broker&quot;);
 }" alt="server : LoRaServer
 
 Source:
@@ -236,21 +236,21 @@ server: LoRaServer {
     networkServer.returnB = parent.returnDelay;
     networkServer.offsetA = parent.offsetA;
     networkServer.offsetB = parent.offsetB;
-    @display(&quot;p=752,220;i=device/server&quot;);
-}" coords="661,220,703,283">
+    @display(&quot;p=910,232;i=miot/broker&quot;);
+}" coords="698,203,743,268">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.examples.lorawan.LoRaNetwork-usage.png" width="763" height="114" usemap="#miot.examples.lorawan.LoRaNetwork-usage"/>
+<img src="miot.examples.lorawan.LoRaNetwork-usage.png" width="762" height="114" usemap="#miot.examples.lorawan.LoRaNetwork-usage"/>
 <map id="miot.examples.lorawan.LoRaNetwork-usage" name="miot.examples.lorawan.LoRaNetwork-usage">
-<area shape="rect" id="node1" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="347,6,456,33"/>
-<area shape="rect" id="node2" href="miot.applications.lorawan.LoRaDevice.html" target="_parent" title="Compound Module LoRaDevice" alt="" coords="6,81,104,109"/>
-<area shape="rect" id="node3" href="miot.applications.lorawan.LoRaGateway.html" target="_parent" title="Compound Module LoRaGateway" alt="" coords="128,81,240,109"/>
-<area shape="rect" id="node4" href="ned.DatarateChannel.html" target="_parent" title="Channel DatarateChannel" alt="" coords="264,81,395,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.RadioMedium.html" target="_parent" title="Compound Module RadioMedium [from inet] ↗" alt="" coords="419,81,530,109"/>
-<area shape="rect" id="node6" href="miot.applications.lorawan.LoRaServer.html" target="_parent" title="Compound Module LoRaServer" alt="" coords="555,81,650,109"/>
-<area shape="rect" id="node7" href="miot.applications.lorawan.LoRaPeer.html" target="_parent" title="Compound Module LoRaPeer" alt="" coords="675,81,757,109"/>
+<area shape="rect" id="node1" href="miot.examples.lorawan.LoRaNetwork.html" target="_parent" title="Network LoRaNetwork" alt="" coords="312,6,421,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.RadioMedium.html" target="_parent" title="Compound Module RadioMedium [from inet] ↗" alt="" coords="6,81,117,109"/>
+<area shape="rect" id="node3" href="miot.applications.lorawan.LoRaPeer.html" target="_parent" title="Compound Module LoRaPeer" alt="" coords="141,81,224,109"/>
+<area shape="rect" id="node4" href="miot.applications.lorawan.LoRaDevice.html" target="_parent" title="Compound Module LoRaDevice" alt="" coords="248,81,346,109"/>
+<area shape="rect" id="node5" href="ned.DatarateChannel.html" target="_parent" title="Channel DatarateChannel" alt="" coords="370,81,502,109"/>
+<area shape="rect" id="node6" href="miot.applications.lorawan.LoRaServer.html" target="_parent" title="Compound Module LoRaServer" alt="" coords="526,81,621,109"/>
+<area shape="rect" id="node7" href="miot.applications.lorawan.LoRaGateway.html" target="_parent" title="Compound Module LoRaGateway" alt="" coords="646,81,757,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -365,8 +365,11 @@ Unresolved types are missing from the diagram.</p>
    </tr>
    <tr>
       <td>class</td>
-      <td>NetworkBase</td>
-      <td></td>
+      <td>::inet::Module</td>
+      <td>
+<p>NetworkBase stacks every gateless device below the configurator.
+Keep the NED grid for the radio-only devices and peers.</p>
+</td>
    </tr>
    <tr>
       <td>isNetwork</td>
@@ -375,7 +378,7 @@ Unresolved types are missing from the diagram.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=880,460</td>
+      <td>bgb=1010,485,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -2868,6 +2871,24 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td></td>
    </tr>
    <tr>
+      <td><a title="miot.applications.lorawan.LoRaServer" href="miot.applications.lorawan.LoRaServer.html">server</a>.<a title="miot.applications.lorawan.LoRaNetworkServer" href="miot.applications.lorawan.LoRaNetworkServer.html">networkServer</a>.applicationDownlink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaServer" href="miot.applications.lorawan.LoRaServer.html">server</a>.<a title="miot.applications.lorawan.LoRaNetworkServer" href="miot.applications.lorawan.LoRaNetworkServer.html">networkServer</a>.applicationQueueLifetime</td>
+      <td>double</td>
+      <td>30s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="miot.applications.lorawan.LoRaServer" href="miot.applications.lorawan.LoRaServer.html">server</a>.<a title="miot.applications.lorawan.LoRaNetworkServer" href="miot.applications.lorawan.LoRaNetworkServer.html">networkServer</a>.applicationQueueLimit</td>
+      <td>int</td>
+      <td>16</td>
+      <td></td>
+   </tr>
+   <tr>
       <td><a title="miot.applications.lorawan.LoRaServer" href="miot.applications.lorawan.LoRaServer.html">server</a>.<a title="miot.applications.lorawan.LoRaNetworkServer" href="miot.applications.lorawan.LoRaNetworkServer.html">networkServer</a>.preparation</td>
       <td>double</td>
       <td>10ms</td>
@@ -3001,38 +3022,44 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reportB</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">offsetA</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">offsetB</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #a9a9a9; font-style: italic; ">// NetworkBase stacks every gateless device below the configurator.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #a9a9a9; font-style: italic; ">// Keep the NED grid for the radio-only devices and peers.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(::</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">Module</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=880,460&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1010,485,#F8FBFC&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">divider</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">195</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">195</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">460</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">BCD0DB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">field</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">216</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">35</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">388</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">415</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E5F3EE</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">C6E3D8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">backhaul</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">680</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">35</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">300</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">415</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">E6F0F8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">CBDDEB</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,155;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">device</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">devices</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">LoRaDevice</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">firstChannel</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=260,220,column,70&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=${410 - 45 * (parent.devices &lt;= 4 ? parent.devices - 1 : 3)},${parent.devices &lt;= 4 ? 235 : 130},matrix,4,91,112&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">peer</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">peers</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">LoRaPeer</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">initialX</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">50</span><span style="color: #1a1a1a; ">m</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=260,90,row,70&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=410,78,row,100;i=miot/radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">gatewayA</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaGateway</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">gatewayId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">serverAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;server%ppp0&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">clockOffset</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetA</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=492,120&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=755,130;i=miot/gateway&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">gatewayB</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaGateway</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">gatewayId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">serverAddress</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;server%ppp1&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">forwarder</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">clockOffset</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetB</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=492,320&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=755,335;i=miot/gateway&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">server</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">LoRaServer</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">returnA</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">returnDelay</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">returnB</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">returnDelay</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetA</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetA</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">networkServer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetB</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">offsetB</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=752,220;i=device/server&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=910,232;i=miot/broker&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #a9a9a9; font-style: italic; ">// At 100 Mbps, 7 PPP + 20 IPv4 + 8 UDP + 20 metadata + 25/14 radio octets.

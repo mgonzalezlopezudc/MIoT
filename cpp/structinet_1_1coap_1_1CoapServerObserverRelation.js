@@ -11,5 +11,6 @@ var structinet_1_1coap_1_1CoapServerObserverRelation =
     [ "negotiatedContentFormat", "structinet_1_1coap_1_1CoapServerObserverRelation.html#ad33193f845cfbd972205e9fb249878e4", null ],
     [ "pathSegments", "structinet_1_1coap_1_1CoapServerObserverRelation.html#ac8e0a9a550bd9f788c79c4afe0445b58", null ],
     [ "pending", "structinet_1_1coap_1_1CoapServerObserverRelation.html#a626e2c3a51623f9eee1714e1af34ca20", null ],
-    [ "resourcePath", "structinet_1_1coap_1_1CoapServerObserverRelation.html#a40f0cedf880bd6e1909be58b45d70597", null ]
+    [ "resourcePath", "structinet_1_1coap_1_1CoapServerObserverRelation.html#a40f0cedf880bd6e1909be58b45d70597", null ],
+    [ "supersededMids", "structinet_1_1coap_1_1CoapServerObserverRelation.html#a2e701b228502db802d89c652f54bdf56", null ]
 ];

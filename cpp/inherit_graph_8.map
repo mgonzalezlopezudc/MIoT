@@ -1,5 +1,13 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="5,5,151,33"/>
-<area shape="rect" id="Node000001" href="$classinet_1_1rpl_1_1ScheduledPathLoss.html" title=" " alt="" coords="199,5,402,33"/>
-<area shape="poly" id="edge122_Node000000_Node000001" title=" " alt="" coords="166,17,201,19,196,19,166,22"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,109,127,137"/>
+<area shape="rect" id="Node000001" href="$classinet_1_1CellularAccess.html" title=" " alt="" coords="184,5,333,33"/>
+<area shape="poly" id="edge125_Node000000_Node000001" title=" " alt="" coords="94,97,131,69,173,43,206,32,202,35,176,48,134,74,97,101"/>
+<area shape="rect" id="Node000002" href="$classinet_1_1HalowRaw.html" title=" " alt="" coords="197,57,320,85"/>
+<area shape="poly" id="edge126_Node000000_Node000002" title=" " alt="" coords="134,102,207,84,202,87,136,107"/>
+<area shape="rect" id="Node000003" href="$classinet_1_1ReportCollector.html" title=" " alt="" coords="181,109,336,137"/>
+<area shape="poly" id="edge127_Node000000_Node000003" title=" " alt="" coords="141,121,183,122,178,124,143,126"/>
+<area shape="rect" id="Node000004" href="$classinet_1_1ReportSource.html" title=" " alt="" coords="188,161,329,189"/>
+<area shape="poly" id="edge128_Node000000_Node000004" title=" " alt="" coords="135,139,207,160,202,162,135,144"/>
+<area shape="rect" id="Node000005" href="$classinet_1_1ble_1_1BleController.html" title=" " alt="" coords="175,213,342,241"/>
+<area shape="poly" id="edge129_Node000000_Node000005" title=" " alt="" coords="96,145,134,172,176,198,207,213,202,213,173,203,131,177,95,150"/>
 </map>

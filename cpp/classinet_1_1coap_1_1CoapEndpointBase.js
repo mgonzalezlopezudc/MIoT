@@ -98,6 +98,7 @@ var classinet_1_1coap_1_1CoapEndpointBase =
     [ "socketDataArrived", "classinet_1_1coap_1_1CoapEndpointBase.html#a127b73f65f573767ec21919104ac0fc7", null ],
     [ "socketErrorArrived", "classinet_1_1coap_1_1CoapEndpointBase.html#a6f5f0e6cb72b7c72bff286ea6053972f", null ],
     [ "submitOutboundMessage", "classinet_1_1coap_1_1CoapEndpointBase.html#a81d4df941ec3940052cadeebcc13c8fa", null ],
+    [ "supersedeNotification", "classinet_1_1coap_1_1CoapEndpointBase.html#a5accb2faaa4952b223aeea81fd3ca54e", null ],
     [ "ackRandomFactor", "classinet_1_1coap_1_1CoapEndpointBase.html#a5828ba4109c15dd6f24a578bb61b1b48", null ],
     [ "ackTimeout", "classinet_1_1coap_1_1CoapEndpointBase.html#a450dd5fbbf957474b01e6508764a22c1", null ],
     [ "activeClientDtlsByAddrPort", "classinet_1_1coap_1_1CoapEndpointBase.html#acfdb86bcd28dc4cc2563d02ef6c86154", null ],

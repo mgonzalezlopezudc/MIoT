@@ -1,0 +1,601 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>AccessRadio</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a href="../index.html">MIoT documentation</a><nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">AccessRadio</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#miot_linklayer_access">miot.linklayer.access</a></p>
+<h2 class="comptitle" style="float: left;">AccessRadio</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="miot.linklayer.access.AccessRadio-type.png" width="204" height="563" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.antenna.IsotropicAntenna.html" title="antenna : like IAntenna
+
+IsotropicAntenna [from inet] ↗: This antenna model describes the theoretical point source which radiates the same intensity of...
+
+IAntenna [from inet] ↗: The antenna model describes the physical device (a part of the radio) which converts electric...
+
+Source:
+antenna: &lt;default(&quot;IsotropicAntenna&quot;)&gt; like IAntenna {
+    parameters:
+        @display(&quot;p=100,100&quot;);
+}" alt="antenna : like IAntenna
+
+IsotropicAntenna [from inet] ↗: This antenna model describes the theoretical point source which radiates the same intensity of...
+
+IAntenna [from inet] ↗: The antenna model describes the physical device (a part of the radio) which converts electric...
+
+Source:
+antenna: &lt;default(&quot;IsotropicAntenna&quot;)&gt; like IAntenna {
+    parameters:
+        @display(&quot;p=100,100&quot;);
+}" coords="74,120,130,185">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter.html" title="transmitter : like ITransmitter
+
+ITransmitter [from inet] ↗: The transmitter model models the physical process which converts packets into electrical signals.
+
+Source:
+transmitter: &lt;&gt; like ITransmitter {
+    parameters:
+        @display(&quot;p=100,200&quot;);
+}" alt="transmitter : like ITransmitter
+
+ITransmitter [from inet] ↗: The transmitter model models the physical process which converts packets into electrical signals.
+
+Source:
+transmitter: &lt;&gt; like ITransmitter {
+    parameters:
+        @display(&quot;p=100,200&quot;);
+}" coords="64,220,141,285">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.IReceiver.html" title="receiver : like IReceiver
+
+IReceiver [from inet] ↗: The receiver model describes the physical process that converts electric signals into packets.
+
+Source:
+receiver: &lt;&gt; like IReceiver {
+    parameters:
+        @display(&quot;p=100,300&quot;);
+}" alt="receiver : like IReceiver
+
+IReceiver [from inet] ↗: The receiver model describes the physical process that converts electric signals into packets.
+
+Source:
+receiver: &lt;&gt; like IReceiver {
+    parameters:
+        @display(&quot;p=100,300&quot;);
+}" coords="75,320,129,385">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyConsumer.html" title="energyConsumer : like IEnergyConsumer
+
+IEnergyConsumer [from inet] ↗: The energy consumer models describe the energy consumption process of devices over time.
+
+Source:
+energyConsumer: &lt;default(&quot;&quot;)&gt; like IEnergyConsumer if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,400&quot;);
+}" alt="energyConsumer : like IEnergyConsumer
+
+IEnergyConsumer [from inet] ↗: The energy consumer models describe the energy consumption process of devices over time.
+
+Source:
+energyConsumer: &lt;default(&quot;&quot;)&gt; like IEnergyConsumer if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,400&quot;);
+}" coords="43,420,161,485">
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="miot.linklayer.access.AccessRadio-inheritance.png" width="141" height="114" usemap="#miot.linklayer.access.AccessRadio-inheritance"/>
+<map id="miot.linklayer.access.AccessRadio-inheritance" name="miot.linklayer.access.AccessRadio-inheritance">
+<area shape="rect" id="node1" href="miot.linklayer.access.AccessRadio.html" target="_parent" title="Compound Module AccessRadio" alt="" coords="19,81,122,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.apsk.packetlevel.ApskScalarRadio.html" target="_parent" title="Compound Module ApskScalarRadio [from inet] ↗" alt="" coords="6,6,136,33"/>
+</map>
+<h3 class="subtitle">Used in compound modules</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="miot.linklayer.access.ScheduledInterface" href="miot.linklayer.access.ScheduledInterface.html">ScheduledInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.physicallayer.wireless.apsk.packetlevel.ApskScalarRadio [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.apsk.packetlevel.ApskScalarRadio.html">ApskScalarRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>radioMediumModule</td>
+      <td>string</td>
+      <td>"radioMedium"</td>
+      <td>
+<p>Module path of the medium module where this radio communicates</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>energySourceModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Module path of the energy source module which provides energy to the radio</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>initialRadioMode</td>
+      <td>string</td>
+      <td>"off"</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>switchingTimes</td>
+      <td>string</td>
+      <td>"ms 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"</td>
+      <td>
+<p>Time parameters to switch between radio modes</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>sendRawBytes</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When true packets are serialized into a sequence of bytes before sending out</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>separateTransmissionParts</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When enabled the transmission of preamble, header and data part are simulated separately</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>separateReceptionParts</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When enabled the reception of preamble, header and data part are simulated separately</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>allowConcurrentTransmissions</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When enabled the radio may transmit any number of signals at the same time; otherwise a packet from above while transmitting is an error</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>allowConcurrentReceptions</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When enabled every reception the receiver decides to attempt is attempted alongside the ones in progress; otherwise a newly attempted reception replaces the one in progress</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>displayCommunicationRange</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>If true communication range is displayed as a blue circle around the node</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>displayInterferenceRange</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>If true interference range is displayed as a gray circle around the node</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>signalAnalogRepresentation</td>
+      <td>string</td>
+      <td>"scalar"</td>
+      <td>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>centerFrequency</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Center frequency of the band where the radio transmits and receives signals on the medium</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>bandwidth</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Bandwidth of the band where the radio transmits and receives signals on the medium</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>protocol</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>symbolBits</td>
+      <td>int</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>AccessRadio</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=block/wrxtx</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>upperLayerIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>upperLayerOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>radioIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>packetSentToUpper</td>
+      <td>cPacket</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetReceivedFromUpper</td>
+      <td>cPacket</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetSentToLower</td>
+      <td>cPacket</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetReceivedFromLower</td>
+      <td>cPacket</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetDropped</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>radioModeChanged</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>listeningChanged</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>receptionStateChanged</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>transmissionStateChanged</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>receivedSignalPartChanged</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>transmittedSignalPartChanged</td>
+      <td>long</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>transmissionStarted</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>transmissionEnded</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>receptionStarted</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>receptionEnded</td>
+      <td></td>
+      <td></td>
+      <td>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Statistics</h3>
+<table class="statisticstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="title">Title</th>
+      <th class="source">Source</th>
+      <th class="record">Record</th>
+      <th class="unit">Unit</th>
+      <th class="interpolationmode">Interpolation Mode</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>radioMode</td>
+      <td>Radio mode</td>
+      <td>radioModeChanged</td>
+      <td>count, vector</td>
+      <td></td>
+      <td>sample-hold</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>receptionState</td>
+      <td>Radio reception state</td>
+      <td>receptionStateChanged</td>
+      <td>count, vector</td>
+      <td></td>
+      <td>sample-hold</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>transmissionState</td>
+      <td>Radio transmission state</td>
+      <td>transmissionStateChanged</td>
+      <td>count, vector</td>
+      <td></td>
+      <td>sample-hold</td>
+      <td>
+</td>
+   </tr>
+   <tr class="local">
+      <td>minSnir</td>
+      <td>Min SNIR</td>
+      <td>minimumSnir(packetSentToUpper)</td>
+      <td>histogram</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetErrorRate</td>
+      <td>Packet error rate</td>
+      <td>packetErrorRate(packetSentToUpper)</td>
+      <td>histogram</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>bitErrorRate</td>
+      <td>Bit error rate</td>
+      <td>bitErrorRate(packetSentToUpper)</td>
+      <td>histogram</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>symbolErrorRate</td>
+      <td>Symbol error rate</td>
+      <td>symbolErrorRate(packetSentToUpper)</td>
+      <td>histogram</td>
+      <td></td>
+      <td></td>
+      <td>
+</td>
+   </tr>
+   <tr class="local">
+      <td>packetDropped</td>
+      <td>packets dropped</td>
+      <td></td>
+      <td>count, sum(packetBytes), vector(packetBytes)</td>
+      <td></td>
+      <td>none</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AccessRadio</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ApskScalarRadio</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">AccessRadio</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">symbolBits</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span></pre>
+File: <a href="src-miot-linklayer-access-ScheduledInterface.ned.html">src/miot/linklayer/access/ScheduledInterface.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

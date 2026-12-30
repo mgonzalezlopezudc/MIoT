@@ -68,7 +68,7 @@
 </span><div style="clear: both;"/>
 
 <p>Application actions are opt-in; the original demonstration topology is unchanged.</p>
-<img src="miot.examples.dtls.DtlsScenarioNetwork-type.png" width="625" height="473" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="miot.examples.dtls.DtlsScenarioNetwork-type.png" width="628" height="473" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html" title="pcapRecorder[numPcapRecorders] : PcapRecorder
 [from inet] ↗
 
@@ -166,7 +166,7 @@ IEthernetNetworkNode [from inet] ↗: Interface for all network nodes that have 
 
 Source:
 client: &lt;default(&quot;StandardHost&quot;)&gt; like IEthernetNetworkNode {
-    @display(&quot;p=300,200&quot;);
+    @display(&quot;p=340,215;i=miot/temperature&quot;);
 }" alt="client : like IEthernetNetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -175,8 +175,8 @@ IEthernetNetworkNode [from inet] ↗: Interface for all network nodes that have 
 
 Source:
 client: &lt;default(&quot;StandardHost&quot;)&gt; like IEthernetNetworkNode {
-    @display(&quot;p=300,200&quot;);
-}" coords="324,220,363,285">
+    @display(&quot;p=340,215;i=miot/temperature&quot;);
+}" coords="322,220,366,285">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="server : like IEthernetNetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -185,7 +185,7 @@ IEthernetNetworkNode [from inet] ↗: Interface for all network nodes that have 
 
 Source:
 server: &lt;default(&quot;StandardHost&quot;)&gt; like IEthernetNetworkNode {
-    @display(&quot;p=600,200&quot;);
+    @display(&quot;p=635,215;i=miot/broker&quot;);
 }" alt="server : like IEthernetNetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -194,21 +194,25 @@ IEthernetNetworkNode [from inet] ↗: Interface for all network nodes that have 
 
 Source:
 server: &lt;default(&quot;StandardHost&quot;)&gt; like IEthernetNetworkNode {
-    @display(&quot;p=600,200&quot;);
-}" coords="556,220,598,285">
+    @display(&quot;p=635,215;i=miot/broker&quot;);
+}" coords="556,220,601,285">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" title="scenarioManager : ScenarioManager
 [from inet] ↗
 
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenarioManager: ScenarioManager;" alt="scenarioManager : ScenarioManager
+scenarioManager: ScenarioManager {
+    @display(&quot;p=100,100;i=block/control;is=s&quot;);
+}" alt="scenarioManager : ScenarioManager
 [from inet] ↗
 
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenarioManager: ScenarioManager;" coords="398,100,517,165">
+scenarioManager: ScenarioManager {
+    @display(&quot;p=100,100;i=block/control;is=s&quot;);
+}" coords="398,108,517,157">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -303,6 +307,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=780,455,#F8FBFC</td>
       <td></td>
    </tr>
 </table>
@@ -504,7 +513,9 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">DtlsScenarioNetwork</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">DtlsNetwork</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">scenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">scenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,100;i=block/control;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
 }
 </span></pre>
 File: <a href="examples-dtls-DtlsScenarioNetwork.ned.html">examples/dtls/DtlsScenarioNetwork.ned</a>

@@ -184,7 +184,7 @@ A mobile wireless node that participates in ad hoc networks without centralized 
 
 Source:
 sensor[5]: AdhocHost {
-    @display(&quot;p=379,312;i=miot/soilmoisture&quot;);
+    @display(&quot;p=${379 + index * 120},${240 + (index % 2 == 0 ? 1 : -1) * (4 + index) * 18};i=miot/soilmoisture&quot;);
 }" alt="sensor[5] : AdhocHost
 [from inet] ↗
 
@@ -192,7 +192,7 @@ A mobile wireless node that participates in ad hoc networks without centralized 
 
 Source:
 sensor[5]: AdhocHost {
-    @display(&quot;p=379,312;i=miot/soilmoisture&quot;);
+    @display(&quot;p=${379 + index * 120},${240 + (index % 2 == 0 ? 1 : -1) * (4 + index) * 18};i=miot/soilmoisture&quot;);
 }" coords="340,305,404,370">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.ISceneVisualizer.html" title="scene : like ISceneVisualizer
 
@@ -213,12 +213,12 @@ scene: &lt;default(firstAvailableOrEmpty(&quot;SceneCanvasVisualizer&quot;))&gt;
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="miot.showcases.applications.drone.DroneNetwork-usage.png" width="446" height="114" usemap="#miot.showcases.applications.drone.DroneNetwork-usage"/>
+<img src="miot.showcases.applications.drone.DroneNetwork-usage.png" width="445" height="114" usemap="#miot.showcases.applications.drone.DroneNetwork-usage"/>
 <map id="miot.showcases.applications.drone.DroneNetwork-usage" name="miot.showcases.applications.drone.DroneNetwork-usage">
-<area shape="rect" id="node1" href="miot.showcases.applications.drone.DroneNetwork.html" target="_parent" title="Network DroneNetwork" alt="" coords="184,6,299,33"/>
+<area shape="rect" id="node1" href="miot.showcases.applications.drone.DroneNetwork.html" target="_parent" title="Network DroneNetwork" alt="" coords="145,6,261,33"/>
 <area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.ISceneVisualizer.html" target="_parent" title="Module Interface ISceneVisualizer [from inet] ↗" alt="" coords="6,81,134,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.UnitDiskRadioMedium.html" target="_parent" title="Compound Module UnitDiskRadioMedium [from inet] ↗" alt="" coords="158,81,325,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.AdhocHost.html" target="_parent" title="Compound Module AdhocHost [from inet] ↗" alt="" coords="349,81,441,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.AdhocHost.html" target="_parent" title="Compound Module AdhocHost [from inet] ↗" alt="" coords="157,81,249,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.UnitDiskRadioMedium.html" target="_parent" title="Compound Module UnitDiskRadioMedium [from inet] ↗" alt="" coords="273,81,440,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -1559,7 +1559,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=259,240;i=misc/drone&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">AdhocHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=379,312;i=miot/soilmoisture&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=${379 + index * 120},${240 + (index % 2 == 0 ? 1 : -1) * (4 + index) * 18};i=miot/soilmoisture&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">scene</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">firstAvailableOrEmpty</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;SceneCanvasVisualizer&quot;</span><span style="color: #1a1a1a; font-style: italic; ">))&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ISceneVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> != </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,300;i=block/app;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);

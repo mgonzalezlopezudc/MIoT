@@ -157,8 +157,24 @@ article figure.chapter-scene img {
 #energy-budget, #route-replay {
   margin: 1.5rem 0;
   padding: 1rem;
-  background: #fffaf0;
-  color: #123847;
+  background: linear-gradient(white, #eef5fb);
+  border: 1px solid #d4e1ed;
+  border-radius: .9rem;
+  color: #193956;
+}
+#energy-budget label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  padding-left: 3rem;
+  background: url(icons/timer.svg) no-repeat left center / 2.4rem;
+  font-weight: bold;
+}
+#energy-budget p {
+  padding-left: 3rem;
+  background: url(icons/packet.svg) no-repeat left center / 2.4rem;
+  line-height: 1.9;
 }
 #energy-budget select, #route-replay button {
   color: #123847;

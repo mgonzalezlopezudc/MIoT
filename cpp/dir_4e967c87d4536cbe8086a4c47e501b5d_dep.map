@@ -1,7 +1,10 @@
 <map id="miot/applications/ble" name="miot/applications/ble">
-<area shape="rect" id="node1" href="dir_4e967c87d4536cbe8086a4c47e501b5d.html" title="ble" alt="" coords="45,54,86,82"/>
-<area shape="rect" id="node2" href="dir_2590b0e83623eee32ab29c9c7f2f9ef4.html" title="linklayer" alt="" coords="26,130,104,158"/>
-<area shape="poly" id="edge1" href="dir_000001_000018.html" alt="" coords="67,80,68,115,63,114,64,85"/>
-<area shape="rect" id="edge1-headlabel" href="dir_000001_000018.html" title="1" alt="" coords="70,103,78,120"/>
-<area shape="rect" id="clust1" href="dir_ba70f3fe23775c2c6366862680e5b96c.html" title="applications" alt="" coords="16,16,116,93"/>
+<area shape="rect" id="node1" href="dir_4e967c87d4536cbe8086a4c47e501b5d.html" title="ble" alt="" coords="82,54,124,82"/>
+<area shape="rect" id="node2" href="dir_2590b0e83623eee32ab29c9c7f2f9ef4.html" title="linklayer" alt="" coords="5,130,84,158"/>
+<area shape="poly" id="edge1" href="dir_000002_000021.html" alt="" coords="95,81,66,120,62,116,90,84"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000002_000021.html" title="2" alt="" coords="69,112,77,129"/>
+<area shape="rect" id="node3" href="dir_29517def57d589e3325f87691358dca8.html" title="physicallayer" alt="" coords="108,130,216,158"/>
+<area shape="poly" id="edge2" href="dir_000002_000033.html" alt="" coords="115,80,145,118,139,118,113,85"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000002_000033.html" title="1" alt="" coords="143,102,151,119"/>
+<area shape="rect" id="clust1" href="dir_ba70f3fe23775c2c6366862680e5b96c.html" title="applications" alt="" coords="54,16,154,93"/>
 </map>

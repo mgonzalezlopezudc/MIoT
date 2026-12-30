@@ -1,21 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-label="The first fragment covers bytes 0 through 95 of a 112-byte datagram. Wire offset 12 places the second fragment at byte 96.">
-<title>The first fragment covers bytes 0 through 95 of a 112-byte datagram. Wire offset 12 places the second fragment at byte 96.</title>
-<defs>
-<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-<path d="M 0 0 L 10 5 L 0 10 z" fill="#006d68"/></marker>
-</defs>
-<rect width="900" height="340" fill="#fffaf0"/>
-<g font-family="Arial, sans-serif">
-<text x="30" y="38" font-size="20" fill="#006d68" font-weight="bold" text-anchor="start">FRAGMENT OFFSETS COUNT GROUPS OF EIGHT</text>
-<text x="30" y="82" font-size="21" fill="#123847" font-weight="bold" text-anchor="start">Original datagram · 112 bytes</text>
-<rect x="30" y="100" width="720" height="70" rx="12" fill="#e7f2ef" stroke="#006d68" stroke-width="2"/>
-<rect x="750" y="100" width="120" height="70" rx="12" fill="#f9ead9" stroke="#a44a16" stroke-width="2"/>
-<text x="390" y="130" font-size="21" fill="#123847" font-weight="bold" text-anchor="middle">first fragment</text>
-<text x="390" y="156" font-size="20" fill="#006d68" font-weight="normal" text-anchor="middle">bytes 0–95</text>
-<text x="810" y="130" font-size="20" fill="#123847" font-weight="bold" text-anchor="middle">last</text>
-<text x="810" y="156" font-size="19" fill="#a44a16" font-weight="normal" text-anchor="middle">16 bytes</text>
-<line x1="750" y1="185" x2="750" y2="215" stroke="#006d68" stroke-width="3"/>
-<text x="750" y="250" font-size="20" fill="#123847" font-weight="bold" text-anchor="middle">offset 12 × 8 = byte 96</text>
-<text x="30" y="305" font-size="20" fill="#123847" font-weight="normal" text-anchor="start">A 104-byte link payload budget also includes the fragment header.</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="336" viewBox="0 0 900 336" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" fill="#193956" font-size="20">
+  <title id="title">Fragment offsets count groups of eight</title>
+  <desc id="desc">The first fragment covers bytes 0 through 95 of a 112-byte datagram. Wire offset 12 places the second fragment at byte 96.</desc>
+  <rect width="900" height="336" rx="18" fill="#f3f8fc"/>
+  <rect x="12" y="12" width="876" height="312" rx="14" fill="white" stroke="#d4e1ed"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNMTIgMThIODdNMTIgNTBINzBNMTIgODJIMzgiIHN0cm9rZS13aWR0aD0iMjAiLz4KICA8cGF0aCBkPSJNMTIgMThIODdNMTIgNTBINzBNMTIgODJIMzgiIHN0cm9rZT0iI2NhZjJlYyIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogIDxwYXRoIGQ9Ik0xMiAxOGgxNE0xMiA1MGgxNE0xMiA4MmgxNCIgc3Ryb2tlPSIjODM3NGQ5IiBzdHJva2Utd2lkdGg9IjEyIi8+Cjwvc3ZnPgo=" x="30" y="26" width="58" height="58"/>
+  <text x="104" y="50" font-size="23" font-weight="bold" fill="#087466">Fragment offsets count groups of eight</text>
+  <text x="104" y="80">Original datagram · 112 bytes</text>
+  <rect x="30" y="108" width="720" height="97" rx="9" fill="#d9f6ec"/>
+  <rect x="750" y="108" width="120" height="97" rx="9" fill="#ffefdb"/>
+  <path d="M37 121H745" stroke="#087466" stroke-width="12" stroke-dasharray="48 12"/>
+  <path d="M757 121H865" stroke="#b65617" stroke-width="12" stroke-dasharray="48 12"/>
+  <g text-anchor="middle">
+    <text x="390" y="158" font-size="21" font-weight="bold">First fragment</text>
+    <text x="390" y="188" fill="#07695d">Bytes 0–95</text>
+    <text x="810" y="158" font-weight="bold">Last</text>
+    <text x="810" y="188" fill="#a64b13">16 bytes</text>
+  </g>
+  <path d="M750 100V245H642" fill="none" stroke="#ac531d" stroke-width="3"/>
+  <circle cx="750" cy="107" r="6" fill="#ac531d"/>
+  <text x="625" y="252" text-anchor="end" fill="#97430d" font-weight="bold">Offset 12 × 8 = byte 96</text>
+  <text x="450" y="299" text-anchor="middle" fill="#496680">A 104-byte link payload budget also includes the fragment header.</text>
 </svg>

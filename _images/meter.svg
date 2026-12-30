@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="365" viewBox="0 0 920 365" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#14373f">
   <title id="title">Which data rate lets gateway A hear the alarm?</title>
   <desc id="desc">At minus 127.35 dBm the alarm is 4.35 decibels below the DR5 threshold and 4.65 above the DR2 threshold. DR2 increases the frame duration by 308.992 milliseconds.</desc>
-  <rect width="920" height="365" rx="14" fill="#f3f8f7"/>
-  <text x="28" y="39" font-size="22" font-weight="bold">Gateway A</text>
+  <rect width="920" height="365" rx="14" fill="#f4f8fc"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2U9IiMyMDNjNTciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8cGF0aCBkPSJNMjMgNTVWMzFNNzcgNTVWMzEiIHN0cm9rZS13aWR0aD0iNiIvPgogIDxwYXRoIGQ9Ik05IDM1US01IDIxIDkgN005MSAzNXExNC0xNCAwLTI4TTE1IDI5cS04LTggMC0xNk04NSAyOXE4LTggMC0xNiIgc3Ryb2tlPSIjMjQ3NGI1IiBmaWxsPSJub25lIi8+CiAgPGNpcmNsZSBjeD0iMjMiIGN5PSIyMSIgcj0iNSIgZmlsbD0iIzY3ZDVkNCIvPgogIDxjaXJjbGUgY3g9Ijc3IiBjeT0iMjEiIHI9IjUiIGZpbGw9IiM2N2Q1ZDQiLz4KICA8cGF0aCBkPSJtNiA2MyAxMy0xNmg2MmwxMyAxNiIgZmlsbD0iI2JlZGRmMCIvPgogIDxyZWN0IHg9IjUiIHk9IjYwIiB3aWR0aD0iOTAiIGhlaWdodD0iMzAiIHJ4PSI3IiBmaWxsPSIjNDU2NzhiIi8+CiAgPHBhdGggZD0iTTE2IDc0aDI0IiBzdHJva2U9IiNhZWQ1ZjEiLz4KICA8cGF0aCBkPSJNNjIgNzVoMW0xMCAwaDFtOSAwaDEiIHN0cm9rZT0iIzgyZjdjZCIgc3Ryb2tlLXdpZHRoPSI2Ii8+Cjwvc3ZnPgo=" x="22" y="5" width="45" height="45"/>
+  <text x="78" y="39" font-size="22" font-weight="bold">Gateway A</text>
   <text x="890" y="39" text-anchor="end">Received power in dBm → stronger</text>
   <g stroke="#c1d5d1" stroke-width="1.5">
     <path d="M190 60V250M356 60V250M522 60V250M688 60V250M854 60V250"/>
