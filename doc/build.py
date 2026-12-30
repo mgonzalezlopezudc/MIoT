@@ -85,7 +85,7 @@ def stage_manual(source):
         text = text.replace("](showcases/field/)", f"]({REPO}/tree/main/showcases/field/)")
         text = text.replace("](showcases/applications)", "](showcases/applications/index.rst)")
         text = re.sub(rf"\]\({re.escape(SITE)}([\w/-]+)\.html\)", r"](\1.rst)", text)
-        text = re.sub(r"\]\(((?:examples/|tests/|src/|doc/|showcases/field/campaign/|LICENSE.md|COPYING)[^)]*)\)", repository_link, text)
+        text = re.sub(r"\]\(((?:examples/|tests/|src/|doc/|showcases/field/campaign/|tools/coap-browser/|LICENSE.md|COPYING)[^)]*)\)", repository_link, text)
         (source / name).write_text(text)
 
 
