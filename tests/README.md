@@ -50,22 +50,37 @@ python3 tests/runner/check_selection.py --full | JOBS=1 xargs -0 -n1 -P4 tests/r
 ## Continuous integration
 
 [GitHub Actions](../.github/workflows/verification.yml) checks reviews
-before building OMNeT++ 6.5.0, INET 4.8.0 and MIoT. If a push or pull request changes only files under `doc/` and both revisions
-are available, the workflow stops after the review checks. Each simulation
-job runs the examples, the [integration list](integration-tests.txt) and
-`check-iot-smoke`. Scheduled and full manual jobs expand the scenario
-checks to `check-iot`. On pull requests
-and pushes to main it adds new and changed native fixtures, including
-claim-only edits. A change to a recognized shared input, including a
-C++ helper, NED network or the runner, selects all native fixtures in
-both builds. The same applies to changes under `src/` or `bin/`, the
-root Makefile, `setenv`, `.nedfolders`, and NED, INI or XML files in
-examples and showcases. An invalid comparison revision selects the full suite.
-A manual run without a comparison uses the integration list by default.
+before building OMNeT++ 6.5.0, INET 4.8.0 and MIoT. If a push or pull
+request changes only files under `doc/` and both revisions are available,
+the workflow stops after the review checks.
+
+Both modes start with the [integration list](integration-tests.txt).
+For pull requests and pushes to main, the selector adds new or changed
+native fixtures, including claim-only edits. Changes to shared inputs
+such as C++ helpers, NED networks, the runner, the root Makefile,
+`setenv`, `.nedfolders`, files under `src/` or `bin/`, and NED, INI or XML
+files in examples and showcases select the full inventory. CI also runs
+all fixtures when the comparison revision is unavailable or the
+verification workflow, selector or shard planner changes. A manual run
+without a comparison uses the integration list by default.
+
+For a partial selection, one runner per mode runs all selected fixtures.
+For a full selection of at least two fixtures, the [planner](runner/check_shards.py)
+assigns alternating paths to two runners per mode. The first takes
+positions 1, 3, 5 and so on, while the second takes positions 2, 4, 6
+and so on. Each runner checks the SHA-256 digest of its ordered path
+list against the plan before dispatch. A mismatch or a failing fixture
+fails the job. The split balances fixture counts. Runtime can still
+differ, and each additional runner needs its own build environment.
+
+The first or only runner in each mode also checks the examples, LoRaWAN
+uplinks and `check-iot-smoke`. Scheduled and full manual runs expand
+the scenario checks to `check-iot`. To inspect the job plan for a
+comparison, run `python3 tests/runner/check_shards.py --plan --base HEAD^`.
 
 Every Monday at 03:37 UTC both builds run every tracked fixture.
 Select **Run workflow** and enable **Run every native fixture in debug
-and release** to repeat this manually. The release job also checks that
+and release** to repeat this manually. The first or only release runner checks that
 a deliberately false assertion fails, verifies the application gallery
 and runs the DTLS demonstrations. Full jobs add serialized DTLS records
 and challenge seven application measurements. Full release jobs also
