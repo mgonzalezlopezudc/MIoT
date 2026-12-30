@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Exercise native CI selection with real Git trees and no simulator."""
 import runpy
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-select = runpy.run_path(str(Path(__file__).with_name("check_selection.py")))["select"]
+SELECTOR = Path(__file__).with_name("check_selection.py")
+select = runpy.run_path(str(SELECTOR))["select"]
 
 
 class SelectionTest(unittest.TestCase):
@@ -43,6 +46,27 @@ class SelectionTest(unittest.TestCase):
         self.assertEqual(select(self.root, None, False), {"tests/Smoke.test"})
         self.assertEqual(select(self.root, "HEAD^", False),
                          {f"tests/{name}.test" for name in ("Smoke", "Added", "Changed", "New name", "Claim")})
+
+    def test_queue_order(self):
+        script = self.tests / "runner/check_selection.py"
+        script.parent.mkdir()
+        shutil.copyfile(SELECTOR, script)
+        slow = "tests/protocol/mqtt/MqttIdentifierExhaustion.test"
+        (self.root / slow).parent.mkdir(parents=True)
+        (self.root / slow).touch()
+        (self.tests / "MqttIdentifierExhaustion.test").touch()
+        (self.tests / "A new case.test").touch()
+        self.commit()
+
+        def output(*args):
+            return subprocess.check_output([sys.executable, script, *args], cwd=self.root)
+
+        self.assertEqual(output(), b"tests/Smoke.test\0")
+        self.assertEqual(output("--base", "HEAD^"),
+                         b"tests/protocol/mqtt/MqttIdentifierExhaustion.test\0"
+                         b"tests/A new case.test\0tests/MqttIdentifierExhaustion.test\0tests/Smoke.test\0")
+        rest = sorted(f"tests/{path.name}" for path in self.tests.glob("*.test"))
+        self.assertEqual(output("--full"), b"".join(path.encode() + b"\0" for path in [slow, *rest]))
 
     def test_production_and_runtime_inputs(self):
         all_files = {f"tests/{path.name}" for path in self.tests.glob("*.test")}

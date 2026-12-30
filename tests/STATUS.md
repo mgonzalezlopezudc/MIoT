@@ -333,11 +333,11 @@ Files with a [per-file review](quality/reviews.csv) · **792**. Files matching t
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 284 | 628 |
-| Regression | 587 | 837 |
+| Regression | 587 | 840 |
 | Mixed | 88 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **959** | **1465** |
+| **Total** | **959** | **1468** |
 
 ## Open claims
 
@@ -590,7 +590,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-thread-sleepy.py](check-thread-sleepy.py) | gpt-6.2-sol | Regression | 0 | 10 | 0 | A frame queued 100 ms after an empty poll reaches the sleepy child after the following poll at persistence 128 and expires before the parent sees that poll at 32. |
 | [check-uplink-grants.py](check-uplink-grants.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In four run-zero scenarios six sends and six grants produce six acknowledgments and sink receptions with the exact grant and zero with one fewer subframe. The shorter grants record six deferrals and drops. |
 | [integration-tests.txt](integration-tests.txt) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The integration list selects 36 native fixture paths including seven protocol subdirectories. |
-| [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 5 | 0 | Each fixture is generated and run in a separate temporary directory. |
+| [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 6 | 0 | Each fixture is generated and run in a separate temporary directory. |
 
 ### `tests/interop`
 
@@ -1476,10 +1476,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check_mutations.py](runner/check_mutations.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release mutation job requires passing originals and targeted failures of seven temporary probe variants. |
 | [check_probe.py](runner/check_probe.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release control requires two assertion side effects and rejects a deliberately false assertion. |
 | [check_runs.py](runner/check_runs.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Explicit ranges and protocol verdicts require ordered, contiguous run starts and the expected completion count in each successful run. |
-| [check_selection.py](runner/check_selection.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Given two comparable Git trees the selector adds changed surviving native fixtures and fixture claims to the integration list. Recognized shared inputs select all native fixtures. |
+| [check_selection.py](runner/check_selection.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | With a valid integration list and a comparable base, the selector adds current native fixture paths changed directly or named by changed claims. Recognized shared inputs select all native fixtures. |
 | [test_quality.py](runner/test_quality.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | Discovery includes tracked and untracked tests and C++ helpers. |
 | [test_runs.py](runner/test_runs.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Synthetic protocol transcripts distinguish missing, repeated, out-of-order and conflicting results from complete runs. |
-| [test_selection.py](runner/test_selection.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The CI selection controls exercise a rename, deletion, additions, a claim edit and shared-input changes against temporary Git commits. |
+| [test_selection.py](runner/test_selection.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | The CI selection controls exercise a rename, deletion, additions, a claim edit and shared-input changes against temporary Git commits. |
 | [test_standards.py](runner/test_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Synthetic mutations exercise the standards gate and distinguish a related claim from a direct example. |
 
 ### `tests/serializer`

@@ -276,18 +276,18 @@ flags='-fdebug-prefix-map=$(CURDIR)=.'
 make -j4 MODE=release CFLAGS_EXTRA="$flags"
 ```
 
-For a C++ fixture, build MIoT and INET in debug mode first. Pass the
-same option to the fixture's own build each time you run it.
+The [fixture runner](tests/run-test) supplies this mapping by default for
+temporary C++ probes. After building MIoT and INET in debug mode, run
+`tests/run-test tests/protocol/mqtt/Mqtt311FirstPing.test` twice and
+compare `ccache -s` before and after the second run. A cache hit reuses
+the compiled object. The runner still links the probe, executes the
+simulation and checks its output.
 
-```bash
-CFLAGS_EXTRA="$flags" tests/run-test tests/unit/DtlsRecordState_1.test
-```
-
-The single quotes let Make expand `$(CURDIR)` inside each build directory.
-If you already pass extra flags, append this option to them. The first
-compilation still does the work. Compare `ccache -s` before and after a
-rerun to see the hits. Debuggers may need a source search path for these
-objects. Omit the option if you need absolute paths in debug information.
+Setting `CFLAGS_EXTRA` replaces the probe default. To combine your own
+flags with the mapping, include the option above and keep the single
+quotes so Make expands `$(CURDIR)` in the generated directory. If your
+debugger needs absolute source paths, set `CFLAGS_EXTRA=''` for the
+fixture invocation.
 
 ## License
 
