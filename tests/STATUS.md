@@ -328,16 +328,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **792**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
+Files with a [per-file review](quality/reviews.csv) · **794**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 284 | 628 |
-| Regression | 587 | 840 |
+| Regression | 589 | 843 |
 | Mixed | 88 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **959** | **1468** |
+| **Total** | **961** | **1471** |
 
 ## Open claims
 
@@ -392,7 +392,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 37 | 21 | 15 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
-| [`tests/runner`](#testsrunner) | 11 | 0 | 11 | 0 | 0 | 0 |
+| [`tests/runner`](#testsrunner) | 13 | 0 | 13 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
@@ -405,7 +405,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [verification.yml](../.github/workflows/verification.yml) | gpt-6.2-sol | Regression | 0 | 2 | 0 | After the review checks pass both modes request the native selection unless the push or PR comparison establishes a manual-only change. Scheduled and full manual jobs request all fixtures. |
+| [verification.yml](../.github/workflows/verification.yml) | gpt-6.2-sol | Regression | 0 | 2 | 0 | After reviews, the workflow requests each planned native group in debug and release unless a nonempty push or PR diff is confined to the manual. |
 
 ### `examples/ble`
 
@@ -1477,9 +1477,11 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check_probe.py](runner/check_probe.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release control requires two assertion side effects and rejects a deliberately false assertion. |
 | [check_runs.py](runner/check_runs.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Explicit ranges and protocol verdicts require ordered, contiguous run starts and the expected completion count in each successful run. |
 | [check_selection.py](runner/check_selection.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | With a valid integration list and a comparable base, the selector adds current native fixture paths changed directly or named by changed claims. Recognized shared inputs select all native fixtures. |
+| [check_shards.py](runner/check_shards.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The planner alternates the ordered paths of a complete inventory of at least two fixtures between two groups. A subset or singleton stays together. |
 | [test_quality.py](runner/test_quality.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | Discovery includes tracked and untracked tests and C++ helpers. |
 | [test_runs.py](runner/test_runs.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Synthetic protocol transcripts distinguish missing, repeated, out-of-order and conflicting results from complete runs. |
 | [test_selection.py](runner/test_selection.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | The CI selection controls exercise a rename, deletion, additions, a claim edit and shared-input changes against temporary Git commits. |
+| [test_shards.py](runner/test_shards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Temporary Git trees exercise single and split native plans, byte-exact worker output and rejection of incorrect group inputs. |
 | [test_standards.py](runner/test_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Synthetic mutations exercise the standards gate and distinguish a related claim from a direct example. |
 
 ### `tests/serializer`

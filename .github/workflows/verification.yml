@@ -22,10 +22,11 @@ jobs:
     timeout-minutes: 5
     outputs:
       manual_only: ${{ steps.changes.outputs.manual_only }}
+      shards: ${{ steps.native.outputs.shards }}
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Check whether only the manual changed
         id: changes
         if: github.event_name == 'pull_request' || github.event_name == 'push'
@@ -33,7 +34,6 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         shell: bash
         run: |
-          # Depth two includes the PR merge parents and single-commit push bases.
           # Keep simulations for unknown bases, empty diffs and mixed changes.
           if [[ -n "$BASE" ]] &&
              before=$(git rev-parse --quiet --verify "$BASE^{tree}") &&
@@ -43,8 +43,21 @@ jobs:
             echo "manual_only=true" >> "$GITHUB_OUTPUT"
           fi
       - run: make check-python
+      - name: Plan native fixtures
+        id: native
+        if: steps.changes.outputs.manual_only != 'true'
+        env:
+          FULL: ${{ github.event_name == 'schedule' || inputs.full || false }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+        shell: bash
+        run: |
+          args=(--base "$BASE")
+          if [[ "$FULL" == true ]]; then args=(--full); fi
+          shards=$(python3 tests/runner/check_shards.py --plan "${args[@]}")
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
 
   simulation:
+    name: simulation (${{ matrix.mode }}, ${{ matrix.shard.name }})
     needs: reviews
     if: needs.reviews.outputs.manual_only != 'true'
     runs-on: ubuntu-24.04
@@ -53,6 +66,7 @@ jobs:
       fail-fast: false
       matrix:
         mode: [debug, release]
+        shard: ${{ fromJSON(needs.reviews.outputs.shards) }}
     env:
       MODE: ${{ matrix.mode }}
       OMNETPP_ROOT: ${{ github.workspace }}/omnetpp
@@ -110,22 +124,30 @@ jobs:
           opp_featuretool enable -f VisualizationOsg
           make -j"$(nproc)" MODE="$MODE"
       - name: Pack framework builds
-        if: steps.framework-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.shard.name != 'second' && steps.framework-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         # Keep checkout credentials and intermediate objects out of the archive.
         run: tar --exclude=.git --exclude=inet/out --exclude=omnetpp/out -cf "$RUNNER_TEMP/frameworks.tar" omnetpp inet
       - name: Save framework builds
-        if: steps.framework-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.shard.name != 'second' && steps.framework-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v5
         with:
           path: ${{ runner.temp }}/frameworks.tar
           key: ${{ steps.framework-key.outputs.key }}
+      - name: Build MIoT for the second shard
+        if: matrix.shard.name == 'second'
+        working-directory: miot
+        run: |
+          source ./setenv
+          make -j"$(nproc)" MODE="$MODE"
       - name: Build MIoT and check examples
+        if: matrix.shard.name != 'second'
         working-directory: miot
         run: |
           source ./setenv
           make -j"$(nproc)" check MODE="$MODE"
           python3 tests/validation/lorawan/check_uplinks.py --mode "$MODE"
       - name: Check energy, SCHC and Thread scenarios
+        if: matrix.shard.name != 'second'
         working-directory: miot
         env:
           FULL: ${{ github.event_name == 'schedule' || inputs.full || false }}
@@ -137,6 +159,8 @@ jobs:
       - name: Run integration and changed fixtures, or the full suite
         working-directory: miot
         env:
+          SHARD: ${{ matrix.shard.name }}
+          EXPECTED: ${{ matrix.shard.sha256 }}
           FULL: ${{ github.event_name == 'schedule' || inputs.full || false }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
         shell: bash
@@ -144,24 +168,24 @@ jobs:
           source ./setenv
           args=(--base "$BASE")
           if [[ "$FULL" == true ]]; then args=(--full); fi
-          python3 tests/runner/check_selection.py "${args[@]}" > "$RUNNER_TEMP/fixtures"
+          python3 tests/runner/check_shards.py --shard "$SHARD" "$EXPECTED" "${args[@]}" > "$RUNNER_TEMP/fixtures"
           tests/build-protocol-lib
-          JOBS=1 xargs -0 -n1 -P"$(nproc)" tests/run-test < "$RUNNER_TEMP/fixtures"
+          JOBS=1 xargs -0 -t -n1 -P"$(nproc)" tests/run-test < "$RUNNER_TEMP/fixtures"
       - name: Verify release probe assertions
-        if: matrix.mode == 'release'
+        if: matrix.shard.name != 'second' && matrix.mode == 'release'
         working-directory: miot
         run: |
           source ./setenv
           python3 tests/runner/check_probe.py
       - name: Verify the application gallery and endpoint callbacks
-        if: matrix.mode == 'release'
+        if: matrix.shard.name != 'second' && matrix.mode == 'release'
         working-directory: miot
         run: |
           source ./setenv
           python3 showcases/applications/run.py --check --output "$RUNNER_TEMP/gallery"
           python3 examples/dtls/verify.py --mode release --output "$RUNNER_TEMP/dtls"
       - name: Challenge application measurements and check serialized records
-        if: github.event_name == 'schedule' || inputs.full
+        if: matrix.shard.name != 'second' && (github.event_name == 'schedule' || inputs.full)
         working-directory: miot
         run: |
           source ./setenv
