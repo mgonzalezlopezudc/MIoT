@@ -106,6 +106,26 @@ command to reproduce the original INET 4.8.0 failure.
 The [DTLS and CoAP follow-up](reports/black-box/04/README.md) records
 the reruns of the three protocol fixtures that also failed in review 03.
 
+### Diagnosing a framework cache miss
+
+Compare the six `Framework input` digests in the **Identify framework
+build inputs** step of two jobs in the same mode. A different `runner`
+digest can reflect the workspace, image, architecture or mode. The other
+digests cover the two framework revisions, the four setup commands,
+selected build flags, compiler and linker version output, and installed
+package versions. A changed package digest can explain a miss even when
+both runners use the same image. The digests identify which group changed
+without listing every installed package.
+
+The [workflow](../.github/workflows/verification.yml) shares the install,
+build, pack and unpack commands with the [key helper](runner/framework_cache.py)
+through YAML aliases. Keep framework options in those commands so the key
+changes with the build. Editing unrelated test steps leaves it unchanged.
+The original commands with no tracked flags reuse the exact v1 key from
+`a699c471`. A changed recipe or a tracked flag selects v2. Both versions
+require an exact cache hit, and only a push to main can publish a build.
+The jobs still install packages, build MIoT and run the selected checks.
+
 ## Multi-run fixtures
 
 Declare a numeric range such as `%extraargs: -r 0..2` when a fixture should

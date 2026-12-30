@@ -328,16 +328,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **792**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
+Files with a [per-file review](quality/reviews.csv) · **794**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 284 | 628 |
-| Regression | 587 | 840 |
+| Regression | 589 | 842 |
 | Mixed | 88 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **959** | **1468** |
+| **Total** | **961** | **1470** |
 
 ## Open claims
 
@@ -392,7 +392,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 37 | 21 | 15 | 1 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
-| [`tests/runner`](#testsrunner) | 11 | 0 | 11 | 0 | 0 | 0 |
+| [`tests/runner`](#testsrunner) | 13 | 0 | 13 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
@@ -1477,6 +1477,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check_probe.py](runner/check_probe.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The release control requires two assertion side effects and rejects a deliberately false assertion. |
 | [check_runs.py](runner/check_runs.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | Explicit ranges and protocol verdicts require ordered, contiguous run starts and the expected completion count in each successful run. |
 | [check_selection.py](runner/check_selection.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | With a valid integration list and a comparable base, the selector adds current native fixture paths changed directly or named by changed claims. Recognized shared inputs select all native fixtures. |
+| [framework_cache.py](runner/framework_cache.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The helper reports six input digests and derives the framework cache key independently of unrelated workflow text. |
+| [test_framework_cache.py](runner/test_framework_cache.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Synthetic runner records exercise exact v1 key compatibility and sensitivity to changes in the recipe, seven build flags, runner fields and tool outputs. |
 | [test_quality.py](runner/test_quality.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | Discovery includes tracked and untracked tests and C++ helpers. |
 | [test_runs.py](runner/test_runs.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Synthetic protocol transcripts distinguish missing, repeated, out-of-order and conflicting results from complete runs. |
 | [test_selection.py](runner/test_selection.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | The CI selection controls exercise a rename, deletion, additions, a claim edit and shared-input changes against temporary Git commits. |
