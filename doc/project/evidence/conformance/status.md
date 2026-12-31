@@ -1,14 +1,14 @@
 # MIoT conformance by profile
 
-The [register](../../../../tests/quality/requirements.csv) contains **610 requirements**. Each appears once, including entries that cite several [editions](../standard/index.md). Counts describe the selected register. Different projects use different units, so these totals cannot measure relative compliance.
+The [register](../../../../tests/quality/requirements.csv) contains **620 requirements**. Each appears once, including entries that cite several [editions](../standard/index.md). Counts describe the selected register. Different projects use different units, so these totals cannot measure relative compliance.
 
 | Dimension | Register counts |
 | --- | --- |
-| Applicability | outside 12 · selected 598 |
-| Sources | pinned 610 |
-| Evidence | example 583 · none 23 · related 4 |
-| Execution | recorded 582 · some 1 · unlinked 27 |
-| Verdict | missing 10 · unassessed 600 |
+| Applicability | outside 12 · selected 608 |
+| Sources | pinned 620 |
+| Evidence | example 593 · none 23 · related 4 |
+| Execution | recorded 548 · some 5 · unlinked 67 |
+| Verdict | missing 10 · unassessed 610 |
 
 An example records a reviewed observation for selected inputs. Partial scope can refer to a profile limit. Neither establishes a requirement verdict. Recorded means each direct example file has a matching hash and a run in [review 60](../../../../tests/reports/black-box/60/README.md) or [review 57](../../../../tests/reports/black-box/57/checks.csv). Some means only a subset matches. A file match establishes neither a common build nor execution of every branch.
 
@@ -52,14 +52,14 @@ The group follows the local register. Run links count rows with at least one mat
 
 | Group | Rows | Selected | Run links | Local status |
 | --- | ---: | ---: | ---: | --- |
-| ble54 | 15 | 15 | 14 | example 14 · partial 1 |
+| ble54 | 16 | 16 | 14 | example 15 · partial 1 |
 | ieee80211-2024 | 1 | 1 | 0 | partial 1 |
 | ieee802154 | 97 | 97 | 96 | example 96 · unsupported 1 |
 | lorawan104 | 11 | 11 | 11 | example 11 |
 | lwm2m122 | 7 | 7 | 7 | example 7 |
 | mqtt-sn-v1.2 | 21 | 21 | 21 | example 21 |
-| mqtt311 | 141 | 134 | 131 | example 131 · outside 7 · unsupported 3 |
-| mqtt5 | 38 | 38 | 38 | example 38 |
+| mqtt311 | 141 | 134 | 106 | example 131 · outside 7 · unsupported 3 |
+| mqtt5 | 44 | 44 | 38 | example 44 |
 | rfc4944 | 20 | 20 | 19 | example 19 · unsupported 1 |
 | rfc5246 | 1 | 1 | 1 | example 1 |
 | rfc6282 | 26 | 26 | 25 | example 25 · unsupported 1 |
@@ -67,7 +67,7 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc6520 | 1 | 1 | 1 | example 1 |
 | rfc6690 | 3 | 3 | 3 | example 3 |
 | rfc6775 | 22 | 21 | 21 | example 21 · outside 1 |
-| rfc7252 | 26 | 26 | 26 | example 26 |
+| rfc7252 | 26 | 26 | 21 | example 26 |
 | rfc7641 | 7 | 7 | 7 | example 7 |
 | rfc7959 | 7 | 7 | 7 | example 7 |
 | rfc8025 | 7 | 7 | 7 | example 7 |
@@ -81,7 +81,7 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc9147 | 17 | 17 | 17 | example 17 |
 | rfc9175 | 3 | 3 | 3 | example 3 |
 | rpl | 17 | 17 | 16 | example 16 · partial 1 |
-| sixtisch | 13 | 13 | 13 | example 13 |
+| sixtisch | 16 | 16 | 13 | example 16 |
 | tsch | 7 | 7 | 7 | example 7 |
 
 ## Reproduce

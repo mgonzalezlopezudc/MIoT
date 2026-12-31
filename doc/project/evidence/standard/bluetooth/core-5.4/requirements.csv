@@ -14,3 +14,4 @@ ble54,BLE54-CONN-MAP-MINIMUM,Vol 6 Part B §§2.3.3.1 and 4.5.8.1,Minimum used c
 ble54,BLE54-PACKET-CRC,Vol 6 Part B §3.1.1,24-bit BLE CRC initialization and validation
 ble54,BLE54-ACL-DATA-HEADER,Vol 6 Part B §§2.4 and 2.4.1,ACL empty and continuation PDU header
 ble54,BLE54-ENHANCED-RTX,"Vol 3 Part A §§3.4.3, 4.25–4.28, 6.2 and 7.11",Response timers for enhanced credit setup and reconfiguration
+ble54,BLE54-DISCONNECT,"Vol 3 Part A §§4.1, 4.6 and 4.7",Respond to recognized and unknown channel identifiers in disconnect requests

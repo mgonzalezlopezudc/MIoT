@@ -1,0 +1,124 @@
+%description:
+Compare the two schedules in a scripted three-step ADD. Inject a concurrent
+COUNT before the response, or drop the confirmation and replay it after
+the responder timeout. Finish with CLEAR and a new COUNT at sequence zero.
+
+%includes:
+#include <algorithm>
+#include "miot/linklayer/sixtisch/SixTop.h"
+
+using namespace inet;
+using namespace inet::sixtisch;
+using Bytes = std::vector<uint8_t>;
+using Address = Ieee802154Address;
+using Schedule = Ieee802154TschSchedule;
+
+%global:
+#define REQUIRE_6P(condition) do { if (!(condition)) throw cRuntimeError("6P peer check failed at line %d: %s", __LINE__, #condition); } while (false)
+
+static Schedule bootstrap()
+{
+    Schedule schedule;
+    schedule.setChannels({11, 12, 13, 14});
+    schedule.setSlotframe(0, 301);
+    schedule.addLink({0, 0, 0, true, true, true, {}});
+    return schedule;
+}
+
+static void checkCells(const Schedule& schedule, const Address& neighbor, bool tx, const Bytes& chosen = {})
+{
+    int count = 0;
+    for (const auto& link : schedule.getLinks()) {
+        if (!link.negotiated)
+            continue;
+        ++count;
+        REQUIRE_6P(chosen.size() == 9);
+        REQUIRE_6P(link.handle == 2 && !link.shared && link.peer == neighbor);
+        REQUIRE_6P(link.tx == tx && link.rx != tx);
+        REQUIRE_6P(link.offset == (chosen[5] | (chosen[6] << 8)));
+        REQUIRE_6P(link.channel == (chosen[7] | (chosen[8] << 8)));
+    }
+    REQUIRE_6P(count == (chosen.empty() ? 0 : 1));
+}
+
+static Bytes dequeue6p(SixTop& sender, const Address& destination)
+{
+    REQUIRE_6P(sender.nextDestination() == destination);
+    return sender.takeMessage();
+}
+
+%activity:
+const auto child = Address::fromExtended(0x0201020304050607ULL);
+const auto parent = Address::fromExtended(0x0201020304050608ULL);
+for (bool drop : {false, true}) {
+    auto a = bootstrap(), b = bootstrap();
+    // SFID 128 selects MIoT's scripted scheduling function.
+    SixTop sender(a, child, 100, 256, SimTime(1), 1, "ADD3 CLEAR COUNT");
+    SixTop receiver(b, parent, 100, 256, SimTime(1), 1, "listen");
+    auto compare = [&](const Bytes& chosen = {}) {
+        checkCells(a, parent, true, chosen);
+        checkCells(b, child, false, chosen);
+    };
+    sender.update(parent, {});
+    auto request = dequeue6p(sender, parent);
+    REQUIRE_6P(request == Bytes({1, 0, 1, 128, 0, 0, 0, 1, 1}));
+    sender.sent(true);
+    receiver.receive(child, request, true);
+    receiver.receive(child, {1, 0, 4, 128, 0, 0, 0, 1}, true);
+    compare();
+    auto response = dequeue6p(receiver, child);
+    REQUIRE_6P(response.size() >= 9 && (response.size() - 5) % 4 == 0);
+    REQUIRE_6P(Bytes(response.begin(), response.begin() + 5) == Bytes({1, 16, 0, 128, 0}));
+    receiver.sent(true);
+    REQUIRE_6P(dequeue6p(receiver, child) == Bytes({1, 16, 3, 128, 0}));
+    receiver.sent(true);
+    sender.receive(parent, response, true);
+    auto confirmation = dequeue6p(sender, parent);
+    REQUIRE_6P(confirmation.size() == 9);
+    REQUIRE_6P(Bytes(confirmation.begin(), confirmation.begin() + 5) == Bytes({1, 32, 0, 128, 0}));
+    bool offered = false;
+    for (size_t i = 5; i < response.size(); i += 4)
+        offered |= std::equal(confirmation.begin() + 5, confirmation.end(), response.begin() + i);
+    REQUIRE_6P(offered);
+    compare();
+    if (drop) {
+        sender.sent(false);
+        // Beyond the local timeout for 301 slots and one attempt.
+        wait(SimTime(383));
+        receiver.update({}, {});
+        compare();
+        receiver.receive(child, confirmation, true);
+        compare();
+    }
+    else {
+        receiver.receive(child, confirmation, true);
+        sender.sent(true);
+        compare(confirmation);
+    }
+    sender.update(parent, {});
+    auto clear = dequeue6p(sender, parent);
+    REQUIRE_6P(clear == Bytes({1, 0, 7, 128, 1, 0, 0}));
+    sender.sent(true);
+    receiver.receive(child, clear, true);
+    auto cleared = dequeue6p(receiver, child);
+    REQUIRE_6P(cleared == Bytes({1, 16, 0, 128, 1}));
+    receiver.sent(true);
+    sender.receive(parent, cleared, true);
+    compare();
+
+    sender.update(parent, {});
+    auto count = dequeue6p(sender, parent);
+    REQUIRE_6P(count == Bytes({1, 0, 4, 128, 0, 0, 0, 1}));
+    sender.sent(true);
+    receiver.receive(child, count, true);
+    auto result = dequeue6p(receiver, child);
+    REQUIRE_6P(result == Bytes({1, 16, 0, 128, 0, 0, 0}));
+    receiver.sent(true);
+    sender.receive(parent, result, true);
+    compare();
+    REQUIRE_6P(sender.nextDestination().isNone() && receiver.nextDestination().isNone());
+}
+EV << "6P peer schedules checked after delivery and timeout\n";
+
+%contains: stdout
+6P peer schedules checked after delivery and timeout

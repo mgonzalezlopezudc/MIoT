@@ -14,12 +14,19 @@ complete image. The fifth PUT completes the first 178-byte image and the sixth
 completes the second 173-byte image. The peer sends a 2.04 Changed reply for
 each, and the script compares both images byte for byte with their inputs.
 
-The script saves each captured PUT beside the raw UDP reply and then runs
-an OMNeT++ codec probe. For each of the six replies, MIoT must decode an ACK
-with the expected code, the corresponding PUT's message ID and token, an
-empty payload and one Block1 option. The decoded Block1 values represent
-64-byte blocks with numbers 0, 0, 1, 1, 2 and 2. The more-blocks flag is set
-for the first four replies and clear for the final two.
+The script checks each reply's ACK type, response code, message ID, token,
+empty payload and sole Block1 option. The option values represent 64-byte
+blocks with numbers 0, 0, 1, 1, 2 and 2. The more-blocks flag is set for the
+first four replies and clear for the final two.
+
+A second simulation starts the two clients together and replaces the server
+with a scripted UDP peer. Before sending a saved aiocoap reply, the peer
+compares the corresponding PUT from the proxy byte for byte with the capture.
+It delays the second upload's final reply by 250 ms of simulation time. While
+that upstream ACK is pending, the first client must have completed with a
+separate 2.04 Changed response from the proxy and the second must still be
+waiting. At the end, each client must have one such response and no failed
+or aborted requests.
 
 After building and activating MIoT, run from the repository root with TShark
 and uv on the path. Use a fresh output directory for each run.
@@ -37,7 +44,6 @@ done
 In the output, `0.out` and `0.in` are the first captured PUT and the reply
 received from aiocoap. The other five pairs follow the same naming scheme.
 The directories also contain the original packet capture, simulation results
-and generated probe source. Python determines the replay timing and hands
-the replies to the codec after the simulation has ended. The check covers
-assembly and decoding. It does not exercise a simulated client's response
-handling, retransmission timers or server storage.
+and generated fixture. The loopback exchange and the simulated response
+handling run in separate stages. The 250 ms hold exercises overlapping
+exchanges before the configured retransmission deadline.

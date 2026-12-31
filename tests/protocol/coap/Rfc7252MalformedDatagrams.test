@@ -53,7 +53,25 @@ Define_ProtocolTest(coap_malformed_datagrams)
                     0x70, 0x00, uint8_t(messageId >> 8), uint8_t(messageId)};
             }).within(0.2);
     };
-    return ProtocolTest("coap_malformed_datagrams")
+    ProtocolTest test("coap_malformed_datagrams");
+    // Silence at the sender only tests rejection if the UDP payload reached the server.
+    const std::vector<std::vector<uint8_t>> ignoredOrRejectedDatagrams{
+        {}, {0x40, 0x01, 0x12}, {0x80, 0x01, 0x12, 0x34},
+        {0x50, 0x01, 0x10, 0x05, 0xFF}, {0x50, 0x00, 0x10, 0x06}, {0x70, 0x45, 0x10, 0x07},
+        {0x51, 0x01, 0x10, 0x0A, 0x43, 0xD1, 86, 0x01}, // NON GET, token 0x43, option 99
+        {0x61, 0x00, 0x11, 0x01, 0xAA}, {0x70, 0x00, 0x11, 0x02, 0xBB},
+        {0x60, 0x01, 0x11, 0x03}, {0x71, 0x45, 0x11, 0x04, 0x01},
+    };
+    for (const auto& datagram : ignoredOrRejectedDatagrams) {
+        test.meanwhile(exactlyTimes(1, on("hostB.app[0]").signal("packetReceivedFromLower")
+            .filterEvent([datagram](const MatchContext& ctx) {
+                const auto* packet = ctx.event.packet;
+                return packet != nullptr && !packet->hasBitError()
+                    && extractAppCoapWireBytes(packet) == datagram;
+            }).within(4.5)));
+    }
+
+    return test
         // 1. 0-byte empty datagram -> silent ignore, NO reply.
         .act(action().at(0.5).run<CoapTestPeer>("hostA.app[0]", [](CoapTestPeer& peer) {
             peer.sendRawNow("hostB", 5683, {}, "EmptyDatagram");

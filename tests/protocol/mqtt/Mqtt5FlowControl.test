@@ -1,0 +1,268 @@
+%description:
+A literal TCP peer holds MQTT 5 acknowledgements while a client or broker
+sends at its configured quota of one or two. Observe PUBLISH at the sender
+before TCP, then compare the peer stream. Resume the session with the
+opposite limit and use terminal acknowledgements to advance publication.
+
+%extraargs: -r 0..3
+
+%includes:
+#include "ProtocolTest.h"
+#include "TcpTestApp.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "miot/applications/mqtt/MqttPacket_m.h"
+
+%global:
+using namespace inet;
+using namespace inet::mqtt;
+using namespace inet::protocoltest;
+using Bytes = std::vector<uint8_t>;
+
+class QuotaPeer : public TcpTestApp, public cListener {
+    struct Publication {
+        int qos;
+        int identifier;
+        bool duplicate;
+        char payload;
+    };
+    std::vector<Publication> sent;
+    std::map<char, int> identifiers;
+    std::map<int, Bytes> streams;
+
+    int firstLimit() const { return par("firstLimit"); }
+    bool broker() const { return par("broker"); }
+    TcpSocket& connection(int leg) { return broker() ? socket() : accepted(leg); }
+
+  protected:
+    void socketDataArrived(TcpSocket *link, Packet *packet, bool) override {
+        auto part = packet->peekDataAsBytes()->getBytes();
+        auto& stream = streams[link->getSocketId()];
+        stream.insert(stream.end(), part.begin(), part.end());
+        delete packet;
+    }
+    void socketPeerClosed(TcpSocket *link) override {
+        TcpTestApp::socketPeerClosed(link);
+        link->close();
+    }
+    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
+        auto publication = check_and_cast<Packet *>(object)->peekAtFront<MqttPacket>();
+        if (publication->getType() != PUBLISH) return;
+        if (std::string(publication->getTopic()) != "x" || publication->getPayloadArraySize() != 1)
+            throw cRuntimeError("Unexpected outgoing MQTT publication");
+        sent.push_back({publication->getQos(), publication->getPacketIdentifier(),
+                        publication->getDuplicate(), char(publication->getPayload(0))});
+    }
+
+  public:
+    static void append(Bytes& target, const Bytes& source) {
+        target.insert(target.end(), source.begin(), source.end());
+    }
+    static Bytes control(uint8_t type, int identifier) {
+        if (identifier <= 0 || identifier > 65535)
+            throw cRuntimeError("Illegal MQTT Packet Identifier %d", identifier);
+        return {type,2,uint8_t(identifier >> 8),uint8_t(identifier)};
+    }
+    void open() {
+        Enter_Method("open");
+        socketMap.removeSocket(&mainSocket);
+        mainSocket.renewSocket();
+        socketMap.addSocket(&mainSocket);
+        mainSocket.connect(addressOf("broker"), 1883);
+    }
+    void start() {
+        auto *sender = getSimulation()->getSystemModule()->getModuleByPath(
+            broker() ? "broker.app[0]" : "subscriber.app[0]");
+        sender->subscribe("packetSentToLower", this);
+        if (!broker()) {
+            socket().bind(1883);
+            socket().listen();
+        }
+    }
+    void sendWire(const Bytes& data, int leg = 0) {
+        Enter_Method("send");
+        connection(leg).send(new Packet("literal MQTT", makeShared<BytesChunk>(data)));
+    }
+    void expect(const char *phase, int leg, Bytes expected, const std::string& payloads = "",
+                const std::string& duplicates = "") {
+        if (sent.size() != payloads.size())
+            throw cRuntimeError("%s saw %zu PUBLISH sends before TCP, expected %zu",
+                                phase, sent.size(), payloads.size());
+        for (size_t i = 0; i < sent.size(); ++i) {
+            char payload = payloads[i];
+            bool duplicate = duplicates.find(payload) != std::string::npos;
+            int qos = payload == 'A' || payload == 'D' ? 2 : 1;
+            const auto& publication = sent[i];
+            if (publication.payload != payload || publication.qos != qos || publication.duplicate != duplicate)
+                throw cRuntimeError("%s unexpected PUBLISH at position %zu", phase, i);
+            int id = publication.identifier;
+            Bytes frame = control(0, id);
+            if (duplicate) {
+                if (identifiers.at(payload) != id)
+                    throw cRuntimeError("%s did not replay %c with its original identifier", phase, payload);
+            }
+            else identifiers[payload] = id;
+            append(expected, {uint8_t(0x30 | (duplicate ? 8 : 0) | (qos << 1)),7,
+                              0,1,'x',frame[2],frame[3],0,uint8_t(payload)});
+        }
+        auto& actual = streams[connection(leg).getSocketId()];
+        if (actual != expected)
+            throw cRuntimeError("%s received %zu wire bytes, expected %zu", phase, actual.size(), expected.size());
+        actual.clear();
+        sent.clear();
+    }
+    void negotiate(int leg) {
+        uint8_t limit = leg ? 3 - firstLimit() : firstLimit();
+        uint8_t clean = leg ? 0 : 2;
+        uint8_t present = leg ? 1 : 0;
+        if (broker())
+            sendWire({0x10,22,0,4,'M','Q','T','T',5,clean,0,0,8,0x21,0,limit,0x11,0,0,0,30,0,1,'s'});
+        else {
+            if (getNumAccepted() != leg + 1)
+                throw cRuntimeError("Expected accepted connection %d", leg + 1);
+            expect("CONNECT", leg, {0x10,19,0,4,'M','Q','T','T',5,clean,0,0,5,0x11,0,0,0,30,0,1,'c'});
+            sendWire({0x20,6,present,0,3,0x21,0,limit}, leg);
+        }
+    }
+    void arm() {
+        if (broker()) {
+            expect("first CONNACK", 0, {0x20,3,0,0,0});
+            sendWire({0x82,7,0,7,0,0,1,'x',2});
+        }
+    }
+    void initial() {
+        expect("initial quota", 0, {}, firstLimit() == 1 ? "A" : "AB");
+        sendWire(control(0x50, identifiers.at('A')));
+    }
+    void full() {
+        expect("PUBREL while full", 0, control(0x62, identifiers.at('A')));
+        // Probe dispatch of an unrelated packet while QoS 2 awaits PUBCOMP.
+        sendWire(broker() ? Bytes{0xc0,0} : Bytes{0x32,7,0,1,'y',0,19,0,'Z'});
+    }
+    void completeFirst() {
+        expect("unrelated response while full", 0,
+               broker() ? Bytes{0xd0,0} : control(0x40, 19));
+        sendWire(control(0x70, identifiers.at('A')));
+    }
+    void breakConnection() {
+        Enter_Method("breakConnection");
+        expect("first replenishment", 0, {}, firstLimit() == 1 ? "B" : "C");
+        connection(0).close();
+    }
+    void afterResume() {
+        expect("resumed quota", 1, broker() ? Bytes{0x20,3,1,0,0} : Bytes{},
+               firstLimit() == 1 ? "BC" : "B", "B");
+        sendWire(control(0x40, identifiers.at('B')), 1);
+    }
+    void completeC() {
+        expect("quota after PUBACK B", 1, {}, firstLimit() == 1 ? "D" : "C",
+               firstLimit() == 1 ? "" : "C");
+        sendWire(control(0x40, identifiers.at('C')), 1);
+    }
+    void refuseD() {
+        expect("quota after PUBACK C", 1, {}, firstLimit() == 1 ? "E" : "D");
+        Bytes refusal = control(0x50, identifiers.at('D'));
+        refusal[1] = 3;
+        refusal.push_back(0x80);
+        sendWire(refusal, 1);
+    }
+    void finishSequence() {
+        expect("quota after negative PUBREC D", 1, {}, firstLimit() == 1 ? "F" : "E");
+        sendWire(control(0x40, identifiers.at('E')), 1);
+    }
+    void finalAck() {
+        expect("quota after PUBACK E", 1, {}, firstLimit() == 1 ? "" : "F");
+        sendWire(control(0x40, identifiers.at('F')), 1);
+    }
+};
+Define_Module(QuotaPeer);
+
+Define_ProtocolTestProgram()
+{
+    const char *path = "observer.app[0]";
+    const char *upstream = "publisher.app[0]";
+    auto peer = getSimulation()->getSystemModule()->getModuleByPath(path);
+    bool broker = peer->par("broker");
+    ProtocolTest test("mqtt5_flow_control");
+    test.act(action().at(0.01).run<QuotaPeer>(path, [](auto& app) { app.start(); }));
+    if (broker)
+        test.act(action().at(0.1).run<QuotaPeer>(path, [](auto& app) { app.open(); }))
+            .act(action().at(0.1).run<QuotaPeer>(upstream, [](auto& app) { app.open(); }))
+            .act(action().at(0.25).run<QuotaPeer>(upstream, [](auto& app) {
+                app.sendWire({0x10,14,0,4,'M','Q','T','T',5,2,0,0,0,0,1,'p'});
+            }));
+    test.act(action().at(0.4).run<QuotaPeer>(path, [](auto& app) { app.negotiate(0); }))
+        .act(action().at(0.55).run<QuotaPeer>(path, [](auto& app) { app.arm(); }));
+    if (broker)
+        test.act(action().at(0.7).run<QuotaPeer>(path, [](auto& app) {
+                app.expect("SUBACK", 0, {0x90,4,0,7,0,2});
+            }))
+            .act(action().at(0.7).run<QuotaPeer>(upstream, [](auto& app) {
+                app.expect("publisher CONNACK", 0, {0x20,3,0,0,0});
+                app.sendWire({0x34,7,0,1,'x',0,31,0,'A', 0x32,7,0,1,'x',0,32,0,'B',
+                          0x32,7,0,1,'x',0,33,0,'C', 0x34,7,0,1,'x',0,34,0,'D',
+                          0x32,7,0,1,'x',0,35,0,'E', 0x32,7,0,1,'x',0,36,0,'F'});
+            }))
+            .act(action().at(0.9).run<QuotaPeer>(upstream, [](auto& app) {
+                app.expect("all publications reached the broker", 0,
+                           {0x50,2,0,31, 0x40,2,0,32, 0x40,2,0,33, 0x50,2,0,34,
+                            0x40,2,0,35, 0x40,2,0,36});
+                app.sendWire({0x62,2,0,31, 0x62,2,0,34});
+            }))
+            .act(action().at(1.05).run<QuotaPeer>(upstream, [](auto& app) {
+                app.expect("upstream completion", 0, {0x70,2,0,31, 0x70,2,0,34});
+            }));
+    test.act(action().at(1.05).run<QuotaPeer>(path, [](auto& app) { app.initial(); }))
+        .act(action().at(1.25).run<QuotaPeer>(path, [](auto& app) { app.full(); }))
+        .act(action().at(1.45).run<QuotaPeer>(path, [](auto& app) { app.completeFirst(); }))
+        .act(action().at(1.65).run<QuotaPeer>(path, [](auto& app) { app.breakConnection(); }));
+    if (broker)
+        test.act(action().at(1.95).run<QuotaPeer>(path, [](auto& app) { app.open(); }));
+    return test.act(action().at(2.15).run<QuotaPeer>(path, [](auto& app) { app.negotiate(1); }))
+        .act(action().at(2.35).run<QuotaPeer>(path, [](auto& app) { app.afterResume(); }))
+        .act(action().at(2.55).run<QuotaPeer>(path, [](auto& app) { app.completeC(); }))
+        .act(action().at(2.75).run<QuotaPeer>(path, [](auto& app) { app.refuseD(); }))
+        .act(action().at(2.95).run<QuotaPeer>(path, [](auto& app) { app.finishSequence(); }))
+        .act(action().at(3.15).run<QuotaPeer>(path, [](auto& app) { app.finalAck(); }))
+        .act(action().at(3.35).run<QuotaPeer>(path, [](auto& app) { app.expect("settled", 1, {}); }));
+}
+
+%activity:
+EV << "MQTT 5 flow control compiled\n";
+
+%file: test.ned
+import inet.protocoltest.TcpTestApp;
+simple QuotaPeer extends TcpTestApp {
+    parameters:
+        int firstLimit = default(1);
+        bool broker = default(true);
+        @class(::Mqtt5FlowControl::QuotaPeer);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = miot.tests.mqtt.MqttTestNetwork
+seed-set = 0
+**.tcp.nagleEnabled = false
+**.tcp.delayedAcksEnabled = false
+sim-time-limit = 3.5s
+*.observer.numApps = 1
+*.observer.app[0].typename = "QuotaPeer"
+*.observer.app[0].firstLimit = ${firstLimit=1,2}
+*.observer.app[0].broker = ${testBroker=false,true}
+*.broker.numApps = ${numBrokers=0,1 ! testBroker}
+*.broker.app[0].typename = "MqttBroker"
+*.broker.app[0].acceptLevel5 = true
+*.publisher.numApps = ${numPublishers=0,1 ! testBroker}
+*.publisher.app[0].typename = "QuotaPeer"
+*.subscriber.numApps = ${numSubscribers=1,0 ! testBroker}
+*.subscriber.app[0].typename = "MqttClient"
+*.subscriber.app[0].protocolLevel = 5
+*.subscriber.app[0].startTime = 0.1s
+*.subscriber.app[0].reconnectInterval = 0.2s
+*.subscriber.app[0].sessionExpiryInterval = 30s
+*.subscriber.app[0].clientIdentifier = "c"
+*.subscriber.app[0].connectAddress = "observer"
+*.subscriber.app[0].workload = xml("<mqtt><publish at='0s' qos='2' topic='x' payload='41'/><publish at='0s' qos='1' topic='x' payload='42'/><publish at='0s' qos='1' topic='x' payload='43'/><publish at='0s' qos='2' topic='x' payload='44'/><publish at='0s' qos='1' topic='x' payload='45'/><publish at='0s' qos='1' topic='x' payload='46'/></mqtt>")
+
+%contains: stdout
+PROTOCOLTEST mqtt5_flow_control: PASS

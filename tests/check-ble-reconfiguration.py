@@ -137,6 +137,17 @@ def check_reconfiguration_targets(mode, directory, size):
 
     host = rf"(?m)^{profiles.TIME} BleNetwork\.scanner\[0\]\.host: "
     receptions = re.findall(host + r"BLE host event=\d+ llid=(\d+) bytes=([0-9a-f]+)$", log)
+    if size == 65:
+        # The scripted peer never installs the channel it advertised. The
+        # oversized frame triggers disconnect, then an Invalid CID reply.
+        request = "080005000651040061005100"
+        reject = "0a00050001510600020061005100"
+        received, = re.findall(rf"(?m)^{profiles.TIME} BleNetwork\.advertiser\.host: "
+                               rf"BLE host event=\d+ llid=2 bytes={request}$", log)
+        rejected, llid, data = receptions.pop()
+        profiles.require((llid, data) == ("2", reject)
+                         and Decimal(receptions[-1][0]) < Decimal(received) < Decimal(rejected),
+                         (receptions, received, rejected, llid, data))
     receptions = receptions[-len(probes):]
     profiles.require([(int(llid), bytes.fromhex(wire)) for _, llid, wire in receptions] == probes, receptions)
     boundary = events[-1][0] if success else sent + 1

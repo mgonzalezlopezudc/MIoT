@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Replay captured Block1 uploads to aiocoap and check its replies in MIoT."""
+"""Round-trip captured Block1 uploads through aiocoap and simulated MIoT clients."""
 
 import argparse
 import asyncio
@@ -50,6 +50,10 @@ async def replay(datagrams, directory):
                 if (response.mtype != aiocoap.ACK or response.code != code
                         or response.mid != request.mid or response.token != request.token):
                     raise ValueError(f"Unexpected reply to datagram {index}: {answer.hex()}")
+                block = response.opt.block1
+                if (response.payload or len(list(response.opt.option_list())) != 1
+                        or block != (index // 2, index < 4, 2)):
+                    raise ValueError(f"Unexpected Block1 option or payload in reply {index}: {answer.hex()}")
                 if firmware.bodies != peer.BODIES[:max(0, index - 3)]:
                     raise ValueError(f"Unexpected assembled body history after datagram {index}")
                 (directory / f"{index}.out").write_bytes(data)
@@ -62,7 +66,11 @@ async def replay(datagrams, directory):
 def check(mode, directory):
     asyncio.run(replay(peer.capture(mode, directory), directory))
     probe = directory / "CoapUploadReplies.test"
-    probe.write_text(REPLY_PROBE, encoding="utf-8")
+    peer_ned = (peer.ROOT / "tests/protocol/coap/ned/CoapTestPeer.ned").read_text(encoding="utf-8")
+    fixture = REPLY_PROBE.replace("PEER_NED", peer_ned.replace("package inet.protocoltest.coap;\n", ""))
+    for index, body in enumerate(peer.BODIES):
+        fixture = fixture.replace(f"UPLOAD_BODY_{index}", body.decode("ascii"))
+    probe.write_text(fixture, encoding="utf-8")
     subprocess.run(
         ["tests/run-test", probe],
         cwd=peer.ROOT,
@@ -70,70 +78,150 @@ def check(mode, directory):
         check=True,
         timeout=180,
     )
-    print(f"PASS {mode}: aiocoap assembled both uploads and MIoT decoded all six replies")
+    print(f"PASS {mode}: aiocoap assembled both uploads and both MIoT clients completed")
 
 
 REPLY_PROBE = r"""
 %description:
-Check the wire replies from the aiocoap upload replay. Run through
-tests/check-coap-aiocoap.py, which supplies the captured PUTs and UDP replies.
+Send aiocoap's raw UDP replies through the simulated network, waiting for the
+first client to complete while the second client's final reply is held back.
 
 %includes:
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
-#include "miot/applications/coap/CoapHeaderSerializer.h"
+#include "inet/networklayer/common/L3AddressResolver.h"
+#include "miot/applications/coap/CoapClient.h"
+#include "protocol/coap/CoapTestPeer.cc"
 
-%activity:
+%global:
 using namespace inet;
 using namespace inet::coap;
+using namespace inet::protocoltest;
 using Bytes = std::vector<uint8_t>;
 
-const char *directory = std::getenv("MIOT_COAP_UPLOAD_PAIRS");
-if (!directory || !*directory)
-    throw cRuntimeError("Run tests/check-coap-aiocoap.py to supply the wire pairs");
+class UploadReplyPeer : public CoapTestPeer
+{
+    size_t matchedRequests = 0;
+    bool delayedReplySent = false;
 
-auto load = [](const std::string& path) {
-    std::ifstream input(path, std::ios::binary);
-    if (!input)
-        throw cRuntimeError("Missing wire input %s", path.c_str());
-    return Bytes(std::istreambuf_iterator<char>(input), {});
-};
-
-const std::vector<uint32_t> expectedBlock1{0x0a, 0x0a, 0x1a, 0x1a, 0x22, 0x22};
-for (size_t i = 0; i < expectedBlock1.size(); ++i) {
-    const auto base = std::string(directory) + "/" + std::to_string(i);
-    const auto request = load(base + ".out");
-    const auto reply = load(base + ".in");
-    if (request.size() < 4)
-        throw cRuntimeError("Short captured request %zu", i);
-    const size_t tokenLength = request[0] & 15;
-    if (tokenLength > 8 || request.size() < 4 + tokenLength)
-        throw cRuntimeError("Invalid token length in captured request %zu", i);
-
-    Ptr<CoapHeader> header;
-    Bytes payload;
-    const auto expectedCode = i < 4 ? COAP_CODE_CONTINUE : COAP_CODE_CHANGED;
-    const auto expectedMessageId = (request[2] << 8) | request[3];
-    if (!parseCoapDatagramBytes(reply, header, payload) ||
-            header->getMessageType() != COAP_TYPE_ACK || header->getCode() != expectedCode ||
-            header->getMessageId() != expectedMessageId || header->getTokenArraySize() != tokenLength ||
-            !payload.empty())
-        throw cRuntimeError("Unexpected ACK or payload in peer reply %zu", i);
-    for (size_t j = 0; j < tokenLength; ++j) {
-        if (header->getToken(j) != request[4 + j])
-            throw cRuntimeError("Unexpected token in peer reply %zu", i);
+    static Bytes load(const std::string& path) {
+        std::ifstream input(path, std::ios::binary);
+        if (!input)
+            throw cRuntimeError("Missing wire input %s", path.c_str());
+        return Bytes(std::istreambuf_iterator<char>(input), {});
     }
 
-    uint32_t block = 0;
-    if (header->getOptionsArraySize() != 1 || header->getOptions(0).getNumber() != COAP_OPT_BLOCK1 ||
-            !decodeCoapUintValue(header->getOptions(0), block, 1) || block != expectedBlock1[i])
-        throw cRuntimeError("Unexpected Block1 option in peer reply %zu", i);
+    void expectClient(int index, bool completed) {
+        auto* host = getParentModule()->getParentModule()->getSubmodule("client");
+        auto* client = check_and_cast<CoapClient *>(host->getSubmodule("app", index));
+        const auto& responses = client->getCompletedResponses();
+        if (client->getFailedCount() != 0 || client->getAbortedCount() != 0 ||
+                responses.size() != size_t(completed) ||
+                (completed && (responses.front().code != COAP_CODE_CHANGED ||
+                               responses.front().messageType != COAP_TYPE_CON ||
+                               !responses.front().payload.empty())))
+            throw cRuntimeError("Unexpected client %d response state (expected %s)", index,
+                                completed ? "separate Changed response" : "pending");
+    }
+
+  protected:
+    void initialize(int stage) override {
+        CoapTestPeer::initialize(stage);
+        if (stage != INITSTAGE_LOCAL)
+            return;
+        const char* directory = std::getenv("MIOT_COAP_UPLOAD_PAIRS");
+        if (!directory || !*directory)
+            throw cRuntimeError("Run tests/check-coap-aiocoap.py to supply the wire pairs");
+        setInboundCallback([this, directory = std::string(directory)](CoapTestPeer&, const ReceivedDatagram& datagram) {
+            if (matchedRequests >= 6)
+                throw cRuntimeError("Unexpected extra upload datagram");
+            const auto base = directory + "/" + std::to_string(matchedRequests);
+            if (datagram.srcPort != 5683 || datagram.srcAddr != L3AddressResolver().resolve("updater") ||
+                    datagram.bytes != load(base + ".out"))
+                throw cRuntimeError("Datagram %zu differs from the request answered by aiocoap", matchedRequests);
+
+            if (matchedRequests == 4) {
+                expectClient(0, false);
+                expectClient(1, false);
+            }
+            const auto reply = load(base + ".in");
+            // The proxy permits one active upstream CON. Delay the last ACK
+            // so the hold does not prevent the sixth request from being sent.
+            if (matchedRequests == 5)
+                scheduleRawSend(simTime() + SimTime(250, SIMTIME_MS), "updater", datagram.srcPort, reply, "DelayedAiocoapReply");
+            else
+                sendRawNow(datagram.srcAddr, datagram.srcPort, reply, "AiocoapReply");
+            ++matchedRequests;
+        });
+    }
+
+    void handleMessageWhenUp(cMessage* msg) override {
+        if (msg == sendTimer) {
+            expectClient(0, true);
+            expectClient(1, false);
+            delayedReplySent = true;
+        }
+        CoapTestPeer::handleMessageWhenUp(msg);
+    }
+
+    void finish() override {
+        if (matchedRequests != 6 || !delayedReplySent)
+            throw cRuntimeError("Expected five immediate aiocoap replies and one delayed aiocoap reply");
+        expectClient(0, true);
+        expectClient(1, true);
+        EV << "Both CoAP clients completed with aiocoap replies\n";
+    }
+};
+
+Define_Module(UploadReplyPeer);
+
+%activity:
+EV << "aiocoap reply peer compiled\n";
+
+%file: UploadReplyPeer.ned
+PEER_NED
+
+simple UploadReplyPeer extends CoapTestPeer
+{
+    parameters:
+        @class(UploadReplyPeer);
 }
-EV << "Checked six aiocoap upload replies\n";
+
+%inifile: omnetpp.ini
+[General]
+network = miot.examples.coap.CoapNetwork
+sim-time-limit = 5s
+seed-set = 0
+**.arp.typename = "GlobalArp"
+**.checksumMode = "computed"
+**.fcsMode = "computed"
+*.server.numApps = 1
+*.server.app[0].typename = "UploadReplyPeer"
+*.server.app[0].localPort = 5683
+*.updater.numApps = 1
+*.updater.app[0].typename = "CoapProxy"
+*.updater.app[0].upstreamAddress = "server"
+*.updater.app[0].nstart = 1
+*.client.numApps = 2
+*.client.app[*].typename = "CoapClient"
+*.client.app[0].localPort = 16000
+*.client.app[1].localPort = 16001
+*.client.app[*].peerAddress = "updater"
+*.client.app[*].peerPort = 5683
+*.client.app[*].preferredBlockSize = 64B
+*.client.app[*].confirmable = true
+*.client.app[*].requestMethod = "PUT"
+*.client.app[*].requestUri = "/firmware/image"
+*.client.app[*].useRequestTag = true
+*.client.app[*].contentFormat = 0
+*.client.app[0].requestBody = "UPLOAD_BODY_0"
+*.client.app[1].requestBody = "UPLOAD_BODY_1"
+*.client.app[*].startTime = 1s
+*.client.app[*].numRequests = 1
 
 %contains: stdout
-Checked six aiocoap upload replies
+Both CoAP clients completed with aiocoap replies
 """
 
 

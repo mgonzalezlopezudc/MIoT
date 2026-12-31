@@ -1,0 +1,376 @@
+%description:
+Two MQTT 5 receiving roles advertise Topic Alias Maximum 2 and Maximum
+Packet Size 40. Compare alias lookup, reconnect scope and the packet size
+boundary. In the reverse direction, peers advertise alias limit 2 and packet
+size 30. A third run probes broker message expiry in a resumed session.
+
+%extraargs: -r 0..2
+
+%includes:
+#include "ProtocolTest.h"
+#include "TcpTestApp.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+using Bytes = std::vector<uint8_t>;
+
+class PropertyPeer : public TcpTestApp, public cListener {
+    struct Stream {
+        Bytes bytes;
+        std::map<int, std::string> aliases;
+        bool closed = false;
+    };
+    std::map<int, Stream> streams;
+    std::vector<Bytes> delivered;
+
+    TcpSocket& connection(int leg) {
+        return mode() == "client" ? accepted(leg) : socket();
+    }
+    Stream& stream(int leg) { return streams[connection(leg).getSocketId()]; }
+
+  protected:
+    void socketDataArrived(TcpSocket *link, Packet *packet, bool) override {
+        append(streams[link->getSocketId()].bytes, packet->peekDataAsBytes()->getBytes());
+        delete packet;
+    }
+    void socketPeerClosed(TcpSocket *link) override {
+        streams[link->getSocketId()].closed = true;
+        TcpTestApp::socketPeerClosed(link);
+        link->close();
+    }
+    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override {
+        delivered.push_back(check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes());
+    }
+
+  public:
+    std::string mode() const { return par("mode").stdstringValue(); }
+    static void append(Bytes& target, const Bytes& source) {
+        target.insert(target.end(), source.begin(), source.end());
+    }
+    static Bytes publish(std::string topic, Bytes payload, Bytes properties = {}, int id = 0) {
+        Bytes packet{uint8_t(id ? 0x32 : 0x30),0,0,uint8_t(topic.size())};
+        packet.insert(packet.end(), topic.begin(), topic.end());
+        if (id) append(packet, {uint8_t(id >> 8),uint8_t(id)});
+        packet.push_back(properties.size());
+        append(packet, properties);
+        append(packet, payload);
+        packet[1] = packet.size() - 2;
+        return packet;
+    }
+    static Bytes connect(char id, bool resume, const Bytes& properties) {
+        Bytes packet{0x10,uint8_t(14 + properties.size()),
+                     0,4,'M','Q','T','T',5,uint8_t(resume ? 0 : 2),0,0,uint8_t(properties.size())};
+        append(packet, properties);
+        append(packet, {0,1,uint8_t(id)});
+        return packet;
+    }
+    void listen() {
+        socket().bind(1883);
+        socket().listen();
+        auto *client = getSimulation()->getSystemModule()->getModuleByPath("subscriber.app[0]");
+        client->subscribe("packetSentToUpper", this);
+    }
+    void open() {
+        Enter_Method("open");
+        socketMap.removeSocket(&mainSocket);
+        mainSocket.renewSocket();
+        socketMap.addSocket(&mainSocket);
+        mainSocket.connect(addressOf("broker"), 1883);
+    }
+    void closeNetwork(int leg) {
+        Enter_Method("closeNetwork");
+        connection(leg).close();
+    }
+    void sendWire(const Bytes& data, int leg = 0) {
+        Enter_Method("sendWire");
+        connection(leg).send(new Packet("literal MQTT", makeShared<BytesChunk>(data)));
+    }
+    void verify(const char *phase, int leg, const Bytes& expected = {}) {
+        auto& bytes = stream(leg).bytes;
+        if (bytes != expected)
+            throw cRuntimeError("%s received %zu wire bytes, expected %zu",
+                                phase, bytes.size(), expected.size());
+        bytes.clear();
+    }
+    void verifyDelivery(const std::vector<Bytes>& expected) {
+        if (delivered != expected)
+            throw cRuntimeError("Got %zu application deliveries, expected %zu", delivered.size(), expected.size());
+        delivered.clear();
+    }
+    void handshake(int leg) {
+        const Bytes expiry{0x11,0,0,0,30};
+        const Bytes localLimits{0x27,0,0,0,40,0x22,0,2};
+        const Bytes peerLimits{0x27,0,0,0,30,0x22,0,2};
+        bool resumed = leg != 0;
+        if (mode() == "client") {
+            if (getNumAccepted() != leg + 1)
+                throw cRuntimeError("Expected accepted connection %d", leg + 1);
+            auto properties = localLimits;
+            // CONNECT property order carries no meaning.
+            append(properties, expiry);
+            verify("client CONNECT", leg, connect('c', resumed, properties));
+            auto reply = Bytes{0x20,11,uint8_t(resumed),0,8};
+            append(reply, peerLimits);
+            sendWire(reply, leg);
+        }
+        else {
+            auto properties = expiry;
+            if (mode() == "broker") {
+                append(properties, peerLimits);
+                append(properties, {0x21,0,1});
+            }
+            sendWire(connect('s', resumed, properties), leg);
+        }
+    }
+    void checkConnack(int leg) {
+        if (mode() != "client")
+            verify("broker CONNACK", leg, {0x20,11,uint8_t(leg != 0),0,8,0x27,0,0,0,40,0x22,0,2});
+    }
+    void discardPrefix(int leg, const Bytes& expected) {
+        auto& bytes = stream(leg).bytes;
+        if (bytes.size() < expected.size() || !std::equal(expected.begin(), expected.end(), bytes.begin()))
+            throw cRuntimeError("Missing or incorrect MQTT control response");
+        bytes.erase(bytes.begin(), bytes.begin() + expected.size());
+    }
+
+    // Only the fields used in these short PUBLISH frames are accepted here.
+    int checkPublication(int leg, const std::string& topic, const Bytes& payload,
+                         bool qos1 = false, int minExpiry = -1, int maxExpiry = -1) {
+        auto& state = stream(leg);
+        auto& bytes = state.bytes;
+        if (bytes.size() < 5 || bytes[0] != (qos1 ? 0x32 : 0x30) || bytes[1] >= 128)
+            throw cRuntimeError("Expected PUBLISH for %s", topic.c_str());
+        size_t end = 2 + bytes[1], topicLength = bytes[3], cursor = 4 + topicLength;
+        if (bytes[2] || end > bytes.size() || cursor + (qos1 ? 2 : 0) >= end ||
+                (mode() != "expiry" && end > 30))
+            throw cRuntimeError("Invalid PUBLISH frame length %zu for %s", end, topic.c_str());
+        std::string resolved(bytes.begin() + 4, bytes.begin() + cursor);
+        int id = 0;
+        if (qos1) {
+            id = (bytes[cursor] << 8) | bytes[cursor + 1];
+            cursor += 2;
+            if (!id) throw cRuntimeError("PUBLISH has Packet Identifier zero");
+        }
+        size_t propertiesEnd = cursor + 1 + bytes[cursor];
+        ++cursor;
+        int remaining = -1;
+        if (propertiesEnd > end) throw cRuntimeError("Invalid PUBLISH property length");
+        if (propertiesEnd == cursor + 3 && bytes[cursor] == 0x23) {
+            int alias = (bytes[cursor + 1] << 8) | bytes[cursor + 2];
+            if (alias < 1 || alias > 2) throw cRuntimeError("Topic Alias %d outside peer limit", alias);
+            if (resolved.empty()) resolved = state.aliases.at(alias);
+            else state.aliases[alias] = resolved;
+        }
+        else if (propertiesEnd == cursor + 5 && bytes[cursor] == 0x02) {
+            if (bytes[cursor + 1] || bytes[cursor + 2] || bytes[cursor + 3])
+                throw cRuntimeError("Unexpected Message Expiry Interval");
+            remaining = bytes[cursor + 4];
+        }
+        else if (propertiesEnd != cursor) throw cRuntimeError("Unexpected PUBLISH properties");
+        if (resolved != topic || Bytes(bytes.begin() + propertiesEnd, bytes.begin() + end) != payload ||
+                remaining < minExpiry || remaining > maxExpiry)
+            throw cRuntimeError("Wrong PUBLISH topic, payload or expiry for %s (remaining %d)",
+                                topic.c_str(), remaining);
+        bytes.erase(bytes.begin(), bytes.begin() + end);
+        return id;
+    }
+    void checkFailure(int leg, uint8_t reason) {
+        const auto& state = stream(leg);
+        if (!state.closed)
+            throw cRuntimeError("Peer did not close after protocol error 0x%02x", reason);
+        // Section 4.13 recommends a diagnostic. Also accept immediate close.
+        const auto& bytes = state.bytes;
+        if (!bytes.empty() && (bytes.size() < 3 || bytes.size() > 30 || bytes[0] != 0xe0 ||
+                bytes[1] != bytes.size() - 2 || bytes[2] != reason ||
+                (bytes.size() > 3 && bytes[3] != bytes.size() - 4)))
+            throw cRuntimeError("Unexpected response after protocol error 0x%02x", reason);
+        verifyDelivery({});
+    }
+};
+Define_Module(PropertyPeer);
+
+Define_ProtocolTestProgram()
+{
+    const char *path = "observer.app[0]";
+    const char *upstream = "publisher.app[0]";
+    auto *observer = getSimulation()->getSystemModule()->getModuleByPath(path);
+    auto mode = observer->par("mode").stdstringValue();
+    bool client = mode == "client";
+    bool expiry = mode == "expiry";
+    ProtocolTest test("mqtt5_negotiated_properties");
+    if (client)
+        test.act(action().at(0.01).run<PropertyPeer>(path, [](auto& app) { app.listen(); }));
+    else
+        test.act(action().at(0.1).run<PropertyPeer>(path, [](auto& app) { app.open(); }))
+            .act(action().at(0.1).run<PropertyPeer>(upstream, [](auto& app) { app.open(); }))
+            .act(action().at(0.25).run<PropertyPeer>(upstream, [](auto& app) {
+                app.sendWire(app.connect('p', false, {}));
+            }));
+    test.act(action().at(0.4).run<PropertyPeer>(path, [](auto& app) { app.handshake(0); }))
+        .act(action().at(0.55).run<PropertyPeer>(path, [client](auto& app) {
+            app.checkConnack(0);
+            if (!client)
+                app.sendWire({0x82,7,0,7,0,0,1,'#',1});
+        }));
+    if (!client)
+        test.act(action().at(0.69).run<PropertyPeer>(path, [](auto& app) {
+                app.verify("SUBACK", 0, {0x90,4,0,7,0,1});
+            }))
+            .act(action().at(0.7).run<PropertyPeer>(upstream, [](auto& app) {
+                app.verify("upstream CONNACK", 0, {0x20,11,0,0,8,0x27,0,0,0,40,0x22,0,2});
+            }));
+    if (expiry) {
+        return test.act(action().at(0.75).run<PropertyPeer>(path, [](auto& app) {
+                app.sendWire({0xe0,0});
+            }))
+            .once(on(path).signal("socketPeerClosed").within(0.2))
+            .act(action().at(1).run<PropertyPeer>(upstream, [](auto& app) {
+                auto frames = app.publish("x", {'E'}, {0x02,0,0,0,1}, 9);
+                app.append(frames, app.publish("x", {'L'}, {0x02,0,0,0,8}, 10));
+                app.append(frames, app.publish("x", {'N'}, {}, 11));
+                app.sendWire(frames);
+            }))
+            .act(action().at(1.15).run<PropertyPeer>(upstream, [](auto& app) {
+                app.verify("broker received all three messages", 0, {0x40,2,0,9, 0x40,2,0,10, 0x40,2,0,11});
+            }))
+            .act(action().at(1.2).run<PropertyPeer>(path, [](auto& app) { app.verify("offline", 0); }))
+            .act(action().at(3.2).run<PropertyPeer>(path, [](auto& app) { app.open(); }))
+            .act(action().at(3.4).run<PropertyPeer>(path, [](auto& app) { app.handshake(1); }))
+            .act(action().at(3.6).run<PropertyPeer>(path, [](auto& app) {
+                app.discardPrefix(1, {0x20,11,1,0,8,0x27,0,0,0,40,0x22,0,2});
+                // Ingress occurred in [1.0, 1.15] and onward delivery started in
+                // [3.4, 3.6]. Subtract the 2–3 seconds of residence from 8.
+                int live = app.checkPublication(1, "x", {'L'}, true, 5, 6);
+                int timeless = app.checkPublication(1, "x", {'N'}, true);
+                if (live == timeless) throw cRuntimeError("Packet Identifier reused before PUBACK");
+                app.verify("resumed queue", 1);
+                app.sendWire({0x40,2,uint8_t(live >> 8),uint8_t(live),
+                              0x40,2,uint8_t(timeless >> 8),uint8_t(timeless)}, 1);
+            }))
+            .act(action().at(3.8).run<PropertyPeer>(path, [](auto& app) { app.verify("settled", 1); }));
+    }
+    if (!client)
+        test.act(action().at(0.72).run<PropertyPeer>(upstream, [](auto& app) {
+            auto frames = app.publish("x", Bytes(24, 'A'), {}, 0);
+            // The one-credit subscriber can receive C even though B was also QoS 1.
+            app.append(frames, app.publish("x", Bytes(23, 'B'), {}, 31));
+            app.append(frames, app.publish("x", {'C'}, {}, 32));
+            app.append(frames, {0xc0,0});
+            app.sendWire(frames);
+        }))
+        .act(action().at(0.87).run<PropertyPeer>(upstream, [](auto& app) {
+            app.verify("upstream receipts and continued connection", 0,
+                       {0x40,2,0,31, 0x40,2,0,32, 0xd0,0});
+        }));
+    test.act(action().at(0.9).run<PropertyPeer>(path, [client](auto& app) {
+            app.checkPublication(0, "x", Bytes(24, 'A'));
+            int identifier = app.checkPublication(0, "x", {'C'}, !client);
+            if (!client) {
+                app.verify("outgoing packet size limit", 0);
+                app.sendWire({0x40,2,uint8_t(identifier >> 8),uint8_t(identifier)});
+            }
+        }));
+    if (!client)
+        test.act(action().at(0.95).run<PropertyPeer>(upstream, [](auto& app) {
+            auto frames = app.publish("alpha", {'D'});
+            app.append(frames, app.publish("alpha", {'E'}));
+            app.append(frames, app.publish("bravo", {'F'}));
+            app.append(frames, app.publish("charlie", {'T'}));
+            app.sendWire(frames);
+        }));
+    test.act(action().at(1.05).run<PropertyPeer>(path, [](auto& app) {
+            app.checkPublication(0, "alpha", {'D'});
+            app.checkPublication(0, "alpha", {'E'});
+            app.checkPublication(0, "bravo", {'F'});
+            app.checkPublication(0, "charlie", {'T'});
+            app.verify("outgoing alias limits", 0);
+            auto frames = app.publish("alpha", {'G'}, {0x23,0,1});
+            app.append(frames, app.publish("bravo", {'H'}, {0x23,0,2}));
+            app.append(frames, app.publish("", {'I'}, {0x23,0,1}));
+            app.append(frames, app.publish("", {'J'}, {0x23,0,2}));
+            app.append(frames, app.publish("chili", {'K'}, {0x23,0,1}));
+            app.append(frames, app.publish("", {'L'}, {0x23,0,1}));
+            app.sendWire(frames);
+        }))
+        .act(action().at(1.25).run<PropertyPeer>(path, [client](auto& app) {
+            if (client)
+                app.verifyDelivery({{'G'},{'H'},{'I'},{'J'},{'K'},{'L'}});
+            else {
+                app.checkPublication(0, "alpha", {'G'});
+                app.checkPublication(0, "bravo", {'H'});
+                app.checkPublication(0, "alpha", {'I'});
+                app.checkPublication(0, "bravo", {'J'});
+                app.checkPublication(0, "chili", {'K'});
+                app.checkPublication(0, "chili", {'L'});
+            }
+            app.verify("inbound aliases", 0);
+            app.closeNetwork(0);
+        }));
+    if (!client)
+        test.act(action().at(1.4).run<PropertyPeer>(path, [](auto& app) { app.open(); }));
+    test.act(action().at(1.6).run<PropertyPeer>(path, [](auto& app) { app.handshake(1); }))
+        .act(action().at(1.8).run<PropertyPeer>(path, [](auto& app) {
+            app.checkConnack(1);
+            app.sendWire(app.publish("", {'M'}, {0x23,0,1}), 1);
+        }))
+        .act(action().at(2).run<PropertyPeer>(path, [](auto& app) { app.checkFailure(1, 0x82); }));
+    if (!client)
+        test.act(action().at(2.15).run<PropertyPeer>(path, [](auto& app) { app.open(); }));
+    return test.act(action().at(2.25).run<PropertyPeer>(path, [](auto& app) { app.handshake(2); }))
+        .act(action().at(2.45).run<PropertyPeer>(path, [](auto& app) {
+            app.checkConnack(2);
+            app.sendWire(app.publish("x", Bytes(32, 'X'), {}, 23), 2);
+        }))
+        .act(action().at(2.65).run<PropertyPeer>(path, [client](auto& app) {
+            // Fixed header (2), topic (3), identifier (2), properties length (1), payload (32).
+            app.verify("40-byte boundary accepted", 2, {0x40,2,0,23});
+            if (client) app.verifyDelivery({Bytes(32, 'X')});
+            app.sendWire(app.publish("x", Bytes(33, 'Y'), {}, 24), 2);
+        }))
+        .act(action().at(2.85).run<PropertyPeer>(path, [](auto& app) { app.checkFailure(2, 0x95); }));
+}
+
+%activity:
+EV << "MQTT 5 negotiated properties compiled\n";
+
+%file: test.ned
+import inet.protocoltest.TcpTestApp;
+simple PropertyPeer extends TcpTestApp {
+    parameters:
+        string mode = default("broker");
+        @class(::Mqtt5NegotiatedProperties::PropertyPeer);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = miot.tests.mqtt.MqttTestNetwork
+seed-set = 0
+**.tcp.nagleEnabled = false
+**.tcp.delayedAcksEnabled = false
+sim-time-limit = 4s
+*.observer.numApps = 1
+*.observer.app[0].typename = "PropertyPeer"
+*.observer.app[0].mode = ${role="client","broker","expiry"}
+*.broker.numApps = ${numBrokers=0,1,1 ! role}
+*.broker.app[0].typename = "MqttBroker"
+*.broker.app[0].acceptLevel5 = true
+*.broker.app[0].topicAliasMaximum = 2
+*.broker.app[0].maximumPacketSize = 40B
+*.publisher.numApps = ${numPublishers=0,1,1 ! role}
+*.publisher.app[0].typename = "PropertyPeer"
+*.subscriber.numApps = ${numSubscribers=1,0,0 ! role}
+*.subscriber.app[0].typename = "MqttClient"
+*.subscriber.app[0].protocolLevel = 5
+*.subscriber.app[0].startTime = 0.1s
+*.subscriber.app[0].reconnectInterval = 0.2s
+*.subscriber.app[0].sessionExpiryInterval = 30s
+*.subscriber.app[0].clientIdentifier = "c"
+*.subscriber.app[0].connectAddress = "observer"
+*.subscriber.app[0].topicAliasMaximum = 2
+*.subscriber.app[0].maximumPacketSize = 40B
+*.subscriber.app[0].workload = xml("<mqtt><publish at='0s' qos='0' topic='x' payload='414141414141414141414141414141414141414141414141'/><publish at='0s' qos='0' topic='x' payload='42424242424242424242424242424242424242424242424242'/><publish at='0s' qos='0' topic='x' payload='43'/><publish at='0s' qos='0' topic='alpha' payload='44'/><publish at='0s' qos='0' topic='alpha' payload='45'/><publish at='0s' qos='0' topic='bravo' payload='46'/><publish at='0s' qos='0' topic='charlie' payload='54'/></mqtt>")
+
+%contains: stdout
+PROTOCOLTEST mqtt5_negotiated_properties: PASS

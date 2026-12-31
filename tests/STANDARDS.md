@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**583 of 610 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**593 of 620 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -16,14 +16,14 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 
 | Catalog | Example | Implemented | Partial | Unsupported | Outside | Unverified | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [ble54](#ble54) | 14 | 0 | 1 | 0 | 0 | 0 | 15 |
+| [ble54](#ble54) | 15 | 0 | 1 | 0 | 0 | 0 | 16 |
 | [ieee80211-2024](#ieee80211-2024) | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | [ieee802154](#ieee802154) | 96 | 0 | 0 | 1 | 0 | 0 | 97 |
 | [lorawan104](#lorawan104) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
 | [lwm2m122](#lwm2m122) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [mqtt-sn-v1.2](#mqtt-sn-v12) | 21 | 0 | 0 | 0 | 0 | 0 | 21 |
 | [mqtt311](#mqtt311) | 131 | 0 | 0 | 3 | 7 | 0 | 141 |
-| [mqtt5](#mqtt5) | 38 | 0 | 0 | 0 | 0 | 0 | 38 |
+| [mqtt5](#mqtt5) | 44 | 0 | 0 | 0 | 0 | 0 | 44 |
 | [rfc4944](#rfc4944) | 19 | 0 | 0 | 1 | 0 | 0 | 20 |
 | [rfc5246](#rfc5246) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc6282](#rfc6282) | 25 | 0 | 0 | 1 | 0 | 0 | 26 |
@@ -45,9 +45,9 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc9147](#rfc9147) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
 | [rfc9175](#rfc9175) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | [rpl](#rpl) | 16 | 0 | 1 | 0 | 0 | 0 | 17 |
-| [sixtisch](#sixtisch) | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
+| [sixtisch](#sixtisch) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 583 | 2 | 3 | 10 | 12 | 0 | 610 |
+| All | 593 | 2 | 3 | 10 | 12 | 0 | 620 |
 
 ## Change since each review
 
@@ -89,9 +89,9 @@ The running total uses the last available row for each requirement through that 
 | [58](reports/black-box/58/requirements.csv) | 583 | 610 |
 | [59](reports/black-box/59/requirements.csv) | 583 | 610 |
 | [60](reports/black-box/60/requirements.csv) | 583 | 610 |
-| Current | 583 | 610 |
+| Current | 593 | 620 |
 
-**Gained since the last snapshot** — none.
+**Gained since the last snapshot** — BLE54-DISCONNECT, MQTT5-ALIAS-LIFETIME, MQTT5-CONTROL-PROGRESS, MQTT5-MAX-PACKET-SEND, MQTT5-QUEUED-EXPIRY, MQTT5-RESUME-QUOTA, MQTT5-SEND-QUOTA, SIXTISCH-6P-CLEAR-PEERS, SIXTISCH-6P-LATE-CONFIRMATION, SIXTISCH-6P-THREE-STEP.
 
 **Lost since the last snapshot** — none.
 
@@ -117,13 +117,14 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | BLE54-CONN-MAP-MINIMUM | Vol 6 Part B §§2.3.3.1 and 4.5.8.1 | Minimum used channels in the ACL map | [lr-radio-ble-conn-map-minimum](../tests/unit/BlePeerPackets.test) |
 | BLE54-PACKET-CRC | Vol 6 Part B §3.1.1 | 24-bit BLE CRC initialization and validation | [lr-radio-ble-packet-crc](../tests/unit/BlePeerPackets.test) |
 | BLE54-ACL-DATA-HEADER | Vol 6 Part B §§2.4 and 2.4.1 | ACL empty and continuation PDU header | [lr-radio-ble-acl-data-header](../tests/unit/BlePeerPackets.test) |
-| BLE54-ENHANCED-RTX | Vol 3 Part A §§3.4.3, 4.25–4.28, 6.2 and 7.11 | Response timers for enhanced credit setup and reconfiguration | **partial** — In these runs RTX expires one second after the inferred first transmission. A matching final reply cancels the wait. Pending starts a 60-second extended wait. Probes distinguish a listed channel from a later channel. Repeated Pending responses and disconnect signaling remain open. |
+| BLE54-ENHANCED-RTX | Vol 3 Part A §§3.4.3, 4.25–4.28, 6.2 and 7.11 | Response timers for enhanced credit setup and reconfiguration | **partial** — The local timers use one second for RTX and 60 seconds from the first Pending for ERTX. A second Pending leaves that deadline unchanged. Explicit link termination prevents an observed expiry through both candidate deadlines. Other timer values and supervision loss remain open. |
+| BLE54-DISCONNECT | Vol 3 Part A §§4.1, 4.6 and 4.7 | Respond to recognized and unknown channel identifiers in disconnect requests | [campaign-ble-disconnect-pairs](../tests/check-radio-standards.py), [campaign-ble-invalid-disconnect](../tests/check-radio-standards.py) |
 
 ### ieee80211-2024
 
 | ID | Clause | Topic | Direct examples or gap |
 | --- | --- | --- | --- |
-| S1G-RAW-GROUP | §9.4.2.190 Figure 9-775 and §10.23.5.1 | Restricted access group membership by page and inclusive AID range | **partial** — Private beacon chunks encode the group bounds and page. Two stations exercise the derived slots. Full RPS encoding remains outside this model. |
+| S1G-RAW-GROUP | §9.4.2.190 Figure 9-775 and §10.23.5.1 | Restricted access group membership by page and inclusive AID range | **partial** — Private beacons select AIDs 65 and 66 while excluding 64 and 67. Page one excludes all four page-zero stations. Full RPS encoding and the standard slot offset calculation remain outside this check. |
 
 ### ieee802154
 
@@ -425,7 +426,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTT-7.1.1-1 | 7.1.1 | Server transport support | [gk-H-broker-stream](../tests/protocol/mqtt/Mqtt311Admission.test) |
 | MQTT-7.1.2-1 | 7.1.2 | Client transport support | [gk-H-client-connect](../tests/protocol/mqtt/Mqtt311ClientStream.test) |
 | MQTT-3.1.2.7 | 3.1.2.4 | Retained data survives session end | [sz-mqtt311-retained](../tests/protocol/mqtt/Mqtt311Admission.test) |
-| MQTT-3-8.3-4 | 3.8.3 | Malformed Requested QoS in SUBSCRIBE | [sz-mqtt311-options](../tests/protocol/mqtt/Mqtt311Admission.test) |
+| MQTT-3-8.3-4 | 3.8.3 | Malformed Requested QoS in SUBSCRIBE | [sz-mqtt311-options](../tests/protocol/mqtt/Mqtt311Admission.test), [campaign61-mqtt311-options-second](../tests/protocol/mqtt/Mqtt311Admission.test) |
 
 ### mqtt5
 
@@ -469,6 +470,12 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTT5-1.5.4-3 | 1.5.4 | Preservation of U+FEFF | [mqtt5-bom-matrix](../tests/unit/Mqtt5FieldBoundaries.test) |
 | MQTT5-1.5.7-1 | 1.5.7 | Validity of both strings in a UTF-8 String Pair | [mqtt5-text-matrix](../tests/unit/Mqtt5FieldBoundaries.test) |
 | MQTT5-2.1.3-1 | 2.1.3 | Reserved bits of fixed headers | [mqtt5-reserved-matrix](../tests/unit/Mqtt5FieldBoundaries.test) |
+| MQTT5-SEND-QUOTA | §§3.3.4 and 4.9 | Limit outstanding QoS 1 and 2 publications in each direction | [campaign61-mqtt5-quota-initial](../tests/protocol/mqtt/Mqtt5FlowControl.test), [campaign61-mqtt5-quota-hold](../tests/protocol/mqtt/Mqtt5FlowControl.test), [campaign61-mqtt5-quota-release](../tests/protocol/mqtt/Mqtt5FlowControl.test) |
+| MQTT5-CONTROL-PROGRESS | §§3.3.4 and 4.9 | Process other control traffic at zero publication quota | [campaign61-mqtt5-quota-controls](../tests/protocol/mqtt/Mqtt5FlowControl.test) |
+| MQTT5-RESUME-QUOTA | §§3.3.1.1, 4.4 and 4.9 | Resend outstanding QoS 1 publications under the new connection limit | [campaign61-mqtt5-quota-resume](../tests/protocol/mqtt/Mqtt5FlowControl.test) |
+| MQTT5-MAX-PACKET-SEND | §§3.1.2.11.4 and 3.2.2.3.6 | Respect the negotiated maximum when sending PUBLISH | [campaign61-mqtt5-size-send](../tests/protocol/mqtt/Mqtt5NegotiatedProperties.test) |
+| MQTT5-ALIAS-LIFETIME | §§3.1.2.11.5, 3.2.2.3.8, 3.3.2.3.4 and 3.3.4 | Bound aliases, resolve mappings and discard them on reconnect | [campaign61-mqtt5-alias-send](../tests/protocol/mqtt/Mqtt5NegotiatedProperties.test), [campaign61-mqtt5-alias-receive](../tests/protocol/mqtt/Mqtt5NegotiatedProperties.test), [campaign61-mqtt5-alias-reset](../tests/protocol/mqtt/Mqtt5NegotiatedProperties.test) |
+| MQTT5-QUEUED-EXPIRY | §3.3.2.3.3 | Omit expired queued messages and reduce the remaining lifetime of a live message | [campaign61-mqtt5-expiry-queue](../tests/protocol/mqtt/Mqtt5NegotiatedProperties.test), [campaign61-mqtt5-expiry-remaining](../tests/protocol/mqtt/Mqtt5NegotiatedProperties.test) |
 
 ### rfc4944
 
@@ -832,7 +839,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RPL-COUNTER-WINDOW | RFC 6550 (March 2012) §7.2 rule 3 | RPL counter ordering changes at the 16-step boundary across regions. | [lr-mesh-rpl-counter-window](../tests/unit/RplControlProfile.test) |
 | RPL-SRH-6LORH | RFC 8138 (April 2017) §§3.2.2, 5.1 | The 6LoRH parser locates both ordered compressed hops in a two-entry type-0 source route. | [lr-mesh-rpl-srh-6lorh](../tests/unit/RplControlProfile.test) |
 | RPL-RPI-6LORH | RFC 8138 (April 2017) §§6.1–6.3 | The RPI-6LoRH parser reads explicit instance and rank and reconstructs the zero components when elided. | [lr-mesh-rpl-rpi-6lorh](../tests/unit/RplControlProfile.test) |
-| RPL-DODAG-CHOICE | RFC 6550 §§8.2.2.7 and 8.4 | DODAG choice after parent loss | **partial** — Only the MRHOF case requires a relay ACK before or at parent installation. In these runs the child follows the relay to a different root unless pinned. A surviving parent in the original graph remains untested. |
+| RPL-DODAG-CHOICE | RFC 6550 §§8.2.2.7 and 8.4 | DODAG choice after parent loss | **partial** — The unpinned OF0 child keeps its original root via a reachable alternate after the original relay migrates. The first successful relay DIO reception after the outage coincides with the logged alternate DODAG and next-hop change. Full parent sets and version tuples are unobserved. |
 
 ### sixtisch
 
@@ -851,6 +858,9 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | SIXTISCH-MSF-FIRST-ADD | RFC 9033 (May 2021) §§4.6 and 8 | MSF requests one TX-only cell from its selected parent and offers at least five candidates. | [lr-mesh-msf-first-add](../tests/unit/SixTischProfile.test) |
 | SIXTISCH-JOIN-INFORMATION | RFC 8137 (May 2017) §5; RFC 9032 (May 2021) §2 | The Join Information codec handles an optional proxy IID, empty and 16-octet network IDs and reserved receive bits. | [lr-mesh-join-information](../tests/unit/SixTischProfile.test), [six-join-reserved](../tests/unit/SixTischJoinReserved.test) |
 | SIXTISCH-6P-CONCURRENT-RESET | RFC 8480 (November 2018) §§3.4.3, 3.4.7, 6.2.4 Figure 38 | A second same-direction Request before the first Response receives RC_RESET and has no scheduling effect. | [lr-mesh-6p-concurrent-reset](../tests/unit/SixTischConcurrentRequest.test) |
+| SIXTISCH-6P-THREE-STEP | RFC 8480 §§3.1.2, 3.2, 3.3.1 and 3.4.3 | Install complementary cells after a three-step ADD | [campaign-6p-peers](../tests/unit/SixTischPeerSchedules.test) |
+| SIXTISCH-6P-LATE-CONFIRMATION | RFC 8480 §3.4.4 | Prevent a late confirmation from installing a cell after the wait for confirmation | [campaign-6p-timeout](../tests/unit/SixTischPeerSchedules.test) |
+| SIXTISCH-6P-CLEAR-PEERS | RFC 8480 §§3.3.4, 3.3.6 and 3.4.6 | Clear negotiated cells and restart the next transaction at sequence zero | [campaign-6p-clear](../tests/unit/SixTischPeerSchedules.test) |
 
 ### tsch
 

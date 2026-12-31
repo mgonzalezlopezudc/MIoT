@@ -183,6 +183,24 @@ Define_ProtocolTestProgram()
         }
     }
 
+    // A valid first filter must not mask malformed Requested QoS later in the packet.
+    // Exercise both an invalid QoS value and a nonzero reserved bit in filter two.
+    for (uint8_t qos : {1, 3, 0x80}) {
+        accepted("twoFilters");
+        send({0x82,10,0,8,0,1,'x',2,0,1,'y',qos});
+        if (qos == 1) {
+            test.act(action().after(0.1).run<AdmissionPeer>(path, [](auto& app) {
+                app.verify("both filters accepted", {0x90,4,0,8,2,1});
+                app.sendWire({0xc0,0});
+            })).act(action().after(0.1).run<AdmissionPeer>(path, [](auto& app) {
+                app.verify("both filters continued", {0xd0,0});
+            }));
+            disconnect();
+        }
+        else
+            closed("malformed second Requested QoS " + std::to_string(qos), {});
+    }
+
     // Establish the QoS 2 exchange first so the PUBREL identifier is valid.
     for (bool valid : {true, false}) {
         accepted("a");

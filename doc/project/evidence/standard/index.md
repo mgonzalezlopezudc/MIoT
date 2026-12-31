@@ -6,14 +6,14 @@ A dash means there is no corresponding record here.
 
 | Family | Edition | Sources | Catalog | Requirement rows | Related records |
 | --- | --- | --- | --- | ---: | --- |
-| bluetooth | [core-5.4](bluetooth/core-5.4/) | [Pins](bluetooth/core-5.4/sources.csv) | — | [15](bluetooth/core-5.4/requirements.csv) | — |
+| bluetooth | [core-5.4](bluetooth/core-5.4/) | [Pins](bluetooth/core-5.4/sources.csv) | — | [16](bluetooth/core-5.4/requirements.csv) | — |
 | ibm | [mqtt-sn-v1.2](ibm/mqtt-sn-v1.2/) | [Pins](ibm/mqtt-sn-v1.2/sources.csv) | — | [21](ibm/mqtt-sn-v1.2/requirements.csv) | — |
 | ieee | [802.11-2024](ieee/802.11-2024/) | [Pins](ieee/802.11-2024/sources.csv) | — | [1](ieee/802.11-2024/requirements.csv) | — |
 | ieee | [802.15.4-2024](ieee/802.15.4-2024/) | [Pins](ieee/802.15.4-2024/sources.csv) | — | [104](ieee/802.15.4-2024/requirements.csv) | — |
 | lora-alliance | [rp002-1.0.4](lora-alliance/rp002-1.0.4/) | [Pins](lora-alliance/rp002-1.0.4/sources.csv) | — | — | — |
 | lora-alliance | [ts001-1.0.4](lora-alliance/ts001-1.0.4/) | [Pins](lora-alliance/ts001-1.0.4/sources.csv) | — | [11](lora-alliance/ts001-1.0.4/requirements.csv) | — |
 | oasis | [mqtt-3.1.1](oasis/mqtt-3.1.1/) | [Pins](oasis/mqtt-3.1.1/sources.csv) | — | [141](oasis/mqtt-3.1.1/requirements.csv) | [Interpretations](oasis/mqtt-3.1.1/interpretations.md) |
-| oasis | [mqtt-5.0](oasis/mqtt-5.0/) | [Pins](oasis/mqtt-5.0/sources.csv) | — | [38](oasis/mqtt-5.0/requirements.csv) | — |
+| oasis | [mqtt-5.0](oasis/mqtt-5.0/) | [Pins](oasis/mqtt-5.0/sources.csv) | — | [44](oasis/mqtt-5.0/requirements.csv) | — |
 | oma | [lwm2m-1.2.2-core](oma/lwm2m-1.2.2-core/) | [Pins](oma/lwm2m-1.2.2-core/sources.csv) | — | [4](oma/lwm2m-1.2.2-core/requirements.csv) | — |
 | oma | [lwm2m-1.2.2-transport](oma/lwm2m-1.2.2-transport/) | [Pins](oma/lwm2m-1.2.2-transport/sources.csv) | — | [6](oma/lwm2m-1.2.2-transport/requirements.csv) | — |
 | rfc | [rfc1191](rfc/rfc1191/) | [Pins](rfc/rfc1191/sources.csv) | — | — | — |
@@ -74,7 +74,7 @@ A dash means there is no corresponding record here.
 | rfc | [rfc8428](rfc/rfc8428/) | [Pins](rfc/rfc8428/sources.csv) | — | [1](rfc/rfc8428/requirements.csv) | — |
 | rfc | [rfc8446](rfc/rfc8446/) | [Pins](rfc/rfc8446/sources.csv) | — | [11](rfc/rfc8446/requirements.csv) | — |
 | rfc | [rfc8449](rfc/rfc8449/) | [Pins](rfc/rfc8449/sources.csv) | — | — | — |
-| rfc | [rfc8480](rfc/rfc8480/) | [Pins](rfc/rfc8480/sources.csv) | — | [10](rfc/rfc8480/requirements.csv) | — |
+| rfc | [rfc8480](rfc/rfc8480/) | [Pins](rfc/rfc8480/sources.csv) | — | [13](rfc/rfc8480/requirements.csv) | — |
 | rfc | [rfc8505](rfc/rfc8505/) | [Pins](rfc/rfc8505/sources.csv) | — | [19](rfc/rfc8505/requirements.csv) | — |
 | rfc | [rfc8610](rfc/rfc8610/) | [Pins](rfc/rfc8610/sources.csv) | — | — | — |
 | rfc | [rfc8613](rfc/rfc8613/) | [Pins](rfc/rfc8613/sources.csv) | — | — | — |

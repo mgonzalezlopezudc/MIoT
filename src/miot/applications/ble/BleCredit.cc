@@ -84,7 +84,14 @@ void BleHost::creditSignal(const Bytes& pdu)
         int dcid = read(pdu, 4, 2), scid = read(pdu, 6, 2);
         int local = code == 0x06 ? dcid : scid;
         auto it = creditChannels.find(local);
-        if (it == creditChannels.end() || !it->second.open ||
+        if (it == creditChannels.end()) {
+            // Core 5.4 Vol 3 Part A §§4.1 and 4.6. An unknown destination
+            // requires Invalid CID, with the disputed endpoints in request order.
+            if (code == 0x06)
+                sendL2cap(5, {0x01, uint8_t(id), 6, 0, 2, 0, pdu[4], pdu[5], pdu[6], pdu[7]});
+            return;
+        }
+        if (!it->second.open ||
                 it->second.peerCid != (code == 0x06 ? scid : dcid) ||
                 (code == 0x07 && (!it->second.disconnecting || it->second.requestId != id))) return;
         if (code == 0x06)
