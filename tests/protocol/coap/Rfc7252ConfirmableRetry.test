@@ -1,9 +1,9 @@
 %description:
 
 RFC 7252 Sections 4.2, 4.4, 4.8 -- Confirmable request retransmission,
-exponential backoff (0, T, 3T, 7T, 15T; fail at 31T with T in [2s,3s]) across
-seeds 0, 1, 2 for IPv4 & IPv6, post-failure stale response rejection, and
-endpoint recovery.
+exponential backoff (0, T, 3T, 7T, 15T; fail at 31T with T in [2s,3s]) on IPv4,
+IPv6 completion after initial loss, and handling of a late response.
+The three seeds sample the configured timers.
 
 %includes:
 #include <cmath>
@@ -61,8 +61,7 @@ class RetryTestClient : public CoapClient
 {
   public:
     std::vector<simtime_t> txTimes;
-    std::vector<uint16_t> txMids;
-    std::vector<std::vector<uint8_t>> txTokens;
+    std::vector<std::vector<uint8_t>> txRequests;
     std::vector<uint8_t> lastBlackholeToken;
     uint16_t lastBlackholeMid = 0;
 
@@ -71,10 +70,19 @@ class RetryTestClient : public CoapClient
                 COAP_CODE_GET, true, uri, {});
     }
 
+    void checkRequests(const std::string& path) const {
+        RawCoapMessage initial;
+        if (txRequests.empty() || !decodeRawCoap(txRequests.front(), initial) ||
+                initial.code != COAP_CODE_GET || getRawOptionStrings(initial, COAP_OPT_URI_PATH) != std::vector<std::string>{path})
+            throw cRuntimeError("Expected initial CON GET for /%s", path.c_str());
+        for (const auto& request : txRequests)
+            if (request != txRequests.front())
+                throw cRuntimeError("CON retry changed request bytes");
+    }
+
     void resetCapture() {
         txTimes.clear();
-        txMids.clear();
-        txTokens.clear();
+        txRequests.clear();
     }
 
   protected:
@@ -82,8 +90,7 @@ class RetryTestClient : public CoapClient
         RawCoapMessage raw;
         if (decodeRawCoap(packet->peekDataAsBytes()->getBytes(), raw) && raw.type == 0) {
             txTimes.push_back(simTime());
-            txMids.push_back(raw.messageId);
-            txTokens.push_back(raw.token);
+            txRequests.push_back(packet->peekDataAsBytes()->getBytes());
             lastBlackholeMid = raw.messageId;
             lastBlackholeToken = raw.token;
         }
@@ -98,14 +105,13 @@ Define_ProtocolTest(coap_confirmable_retry)
 {
     return ProtocolTest("coap_confirmable_retry")
         // Phase 1 (t=1s): IPv4 & IPv6 recovery after dropping 1st CON transmission.
+        .meanwhile(exactlyTimes(1, on("host6A.app[0]").signal("requestCompleted").within(6.0)))
         .once(on("hostA.app[0]").signal("requestCompleted").within(5.0))
-        .once(on("host6A.app[0]").signal("requestCompleted").within(5.0))
         .act(action().after(0.01).run<RetryTestClient>("hostA.app[0]", [](RetryTestClient& cli) {
             if (cli.getCompletedResponses().size() != 1 || cli.txTimes.size() != 2)
                 throw cRuntimeError("Expected 1 completed response and 2 CON transmissions (1 drop + 1 retry), got %zu / %zu",
                         cli.getCompletedResponses().size(), cli.txTimes.size());
-            if (cli.txMids[0] != cli.txMids[1] || cli.txTokens[0] != cli.txTokens[1])
-                throw cRuntimeError("Retry changed MID or Token");
+            cli.checkRequests("ok");
             cli.resetCapture();
         }))
         .act(action().after(0.01).run<RetryTestServer>("hostB.app[0]", [](RetryTestServer& srv) {
@@ -136,17 +142,15 @@ Define_ProtocolTest(coap_confirmable_retry)
                 throw cRuntimeError("Failure occurred at offset %s instead of 31*T=%s",
                         failOffset.str().c_str(), (31 * T).str().c_str());
 
-            for (size_t i = 1; i < cli.txTimes.size(); ++i) {
-                if (cli.txMids[i] != cli.txMids[0] || cli.txTokens[i] != cli.txTokens[0])
-                    throw cRuntimeError("Retransmission %zu mutated MID or Token", i);
-            }
+            cli.checkRequests("blackhole");
         }))
 
-        // Phase 3: Assert no retry through 100s after t0=10s (i.e. up to t=110s).
+        // Phase 3: Watch for another send for ten seconds after the failure check.
         .never(on("hostA.app[0]").signal("packetSentToLower").within(10.0))
 
-        // Inject late stale CON response from (hostB, 5683) matching timed-out token -> client sends RST and does NOT complete.
-        .act(action().at(112.0).run<RetryTestClient>("hostA.app[0]", [](RetryTestClient& cli) {
+        // Even at T=3 s the full guard ends before this injection at 115 s.
+        // Match the timed-out token and require an Empty Reset for this MID.
+        .act(action().at(115.0).run<RetryTestClient>("hostA.app[0]", [](RetryTestClient& cli) {
             auto *srv = check_and_cast<RetryTestServer *>(getSimulation()->getModuleByPath("hostB.app[0]"));
             RawCoapMessage stale;
             stale.type = 0; stale.code = COAP_CODE_CONTENT;
@@ -155,9 +159,20 @@ Define_ProtocolTest(coap_confirmable_retry)
             stale.payload = asciiBytes("too-late");
             srv->sendRawFromServerPort("hostA", cli.par("localPort").intValue(), encodeRawCoap(stale));
         }))
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([](const MatchContext& ctx) {
+                RawCoapMessage raw;
+                return extractRawCoapFromAppEvent(ctx.event, raw) && raw.type == 0
+                        && raw.messageId == 0x5555 && raw.code == COAP_CODE_CONTENT
+                        && rawPayloadString(raw) == "too-late";
+            }).within(0.1))
+        .once(on("hostA.app[0]").signal("packetSentToLower")
+            .assertEvent([](const MatchContext& ctx) {
+                return extractAppCoapWireBytes(ctx.event.packet) == std::vector<uint8_t>{0x70, 0, 0x55, 0x55};
+            }).within(0.1))
         .never(on("hostA.app[0]").signal("requestCompleted").within(0.5))
 
-        // Phase 4: Re-enable server and verify client still completes a fresh CON GET after max retry+probing window.
+        // Phase 4: Re-enable server and verify client still completes a fresh CON GET in the configured recovery scenario.
         .act(action().at(125.0).run<RetryTestServer>("hostB.app[0]", [](RetryTestServer& srv) {
             srv.setBlackhole(false);
         }))

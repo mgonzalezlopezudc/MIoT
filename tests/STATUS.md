@@ -336,7 +336,7 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **800**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
+Files with a [per-file review](quality/reviews.csv) · **801**. Files matching the [initial batch audit](quality/baseline.sha256) · **166**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
@@ -847,7 +847,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [ObserveLateReset.test](protocol/coap/ObserveLateReset.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | For updates 100 microseconds apart the peer receives three copies of 21 with the same MID and Observe value, then 22 with a different MID and a serial increment of one. After sending a reset for the original MID it sees only the ordinary GET reply for 23 through 1.6 s. |
 | [ObserveRefreshDuringRetry.test](protocol/coap/ObserveRefreshDuringRetry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The peer renews token 7 while 21 is outstanding and receives 22 before the original timeout. After sending a reset for the earlier MID and an ACK for 22 it receives a notification for 23. |
 | [Rfc6690ObservableLinks.test](protocol/coap/Rfc6690ObservableLinks.test) | gpt-6.2-sol | Mixed | 7 | 1 | 0 | The discovery GET returns the two configured links as CoRE Link Format. |
-| [Rfc6690ResourceDiscovery.test](protocol/coap/Rfc6690ResourceDiscovery.test) | Baseline | Regression | 0 | 1 | 0 | The discovery listing and selected resource filters return the expected links and errors. |
+| [Rfc6690ResourceDiscovery.test](protocol/coap/Rfc6690ResourceDiscovery.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The discovery listing and selected resource filters return the expected links and errors. |
 | [Rfc7252ConfirmableRetry.test](protocol/coap/Rfc7252ConfirmableRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the tested IPv4 confirmable requests, the client retains the Message ID on retries and doubles the retransmission interval under sustained loss. |
 | [Rfc7252CongestionAdmission.test](protocol/coap/Rfc7252CongestionAdmission.test) | gpt-6.2-sol | Mixed | 1 | 2 | 0 | With NSTART one the client waits for the Empty ACK of q1 before sending q2 to the same endpoint. |
 | [Rfc7252DuplicateSuppression.test](protocol/coap/Rfc7252DuplicateSuppression.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the scripted Confirmable GET and POST exchanges with 200 ms retries, consecutive acknowledgements carry identical CoAP bytes and the duplicate does not add a resource effect. |
@@ -1477,7 +1477,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 610 requirements from review 60 remain in the register. Ten new topics have direct examples from reviewed tests. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 620 topics from the first boundary checks remain in the register. Four direct evidence fingerprints change after the CoAP review. |
 
 ### `tests/runner`
 

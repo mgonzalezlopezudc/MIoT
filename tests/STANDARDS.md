@@ -623,7 +623,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 
 | ID | Clause | Topic | Direct examples or gap |
 | --- | --- | --- | --- |
-| RFC7641-CANCEL-1 | 3.6, 4.2, 4.3.1 | Cancellation and termination | [radio-067](../tests/protocol/coap/Rfc7641ObserveCancellation.test), [radio-068](../tests/protocol/coap/Rfc7641ObserveCancellation.test), [radio-069](../tests/protocol/coap/Rfc7641ObserveCancellation.test) |
+| RFC7641-CANCEL-1 | 3.5–3.6, 4.1–4.2 and 4.5 | Cancellation and termination | [radio-067](../tests/protocol/coap/Rfc7641ObserveCancellation.test), [radio-068](../tests/protocol/coap/Rfc7641ObserveCancellation.test), [radio-069](../tests/protocol/coap/Rfc7641ObserveCancellation.test) |
 | RFC7641-FRESH-1 | 3.3.1 | Freshness and recommended jitter before refreshing | [radio-070](../tests/protocol/coap/Rfc7641ObserveFreshness.test) |
 | RFC7641-NOTIFY-1 | 3.2, 4.2 | Notification on change | [radio-071](../tests/protocol/coap/Rfc7641ObserveNotifications.test) |
 | RFC7641-ORDER-1 | 3.4 | Serial number comparison and time fallback | [radio-073](../tests/protocol/coap/Rfc7641ObserveReordering.test) |

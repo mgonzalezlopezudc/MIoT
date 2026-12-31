@@ -70,6 +70,9 @@ Define_ProtocolTest(coap_observe_freshness)
                 RawCoapMessage response;
                 if (!extractRawCoapFromAppEvent(ctx.event, response) || response.token != registration->token)
                     return false;
+                auto observe = getRawOptionValues(response, COAP_OPT_OBSERVE);
+                if (response.code != COAP_CODE_CONTENT || observe.size() != 1 || observe.front().size() > 3)
+                    return false;
                 auto ages = getRawOptionValues(response, COAP_OPT_MAX_AGE);
                 uint32_t age = 0;
                 if (ages.size() != 1 || !rawDecodeUint(ages.front(), age) || age != 10)

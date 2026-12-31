@@ -7,7 +7,7 @@ The [register](../../../../tests/quality/requirements.csv) contains **620 requir
 | Applicability | outside 12 · selected 608 |
 | Sources | pinned 620 |
 | Evidence | example 593 · none 23 · related 4 |
-| Execution | recorded 548 · some 5 · unlinked 67 |
+| Execution | recorded 544 · some 7 · unlinked 69 |
 | Verdict | missing 10 · unassessed 610 |
 
 An example records a reviewed observation for selected inputs. Partial scope can refer to a profile limit. Neither establishes a requirement verdict. Recorded means each direct example file has a matching hash and a run in [review 60](../../../../tests/reports/black-box/60/README.md) or [review 57](../../../../tests/reports/black-box/57/checks.csv). Some means only a subset matches. A file match establishes neither a common build nor execution of every branch.
@@ -68,7 +68,7 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc6690 | 3 | 3 | 3 | example 3 |
 | rfc6775 | 22 | 21 | 21 | example 21 · outside 1 |
 | rfc7252 | 26 | 26 | 21 | example 26 |
-| rfc7641 | 7 | 7 | 7 | example 7 |
+| rfc7641 | 7 | 7 | 5 | example 7 |
 | rfc7959 | 7 | 7 | 7 | example 7 |
 | rfc8025 | 7 | 7 | 7 | example 7 |
 | rfc8066 | 7 | 5 | 4 | example 4 · outside 2 · unsupported 1 |

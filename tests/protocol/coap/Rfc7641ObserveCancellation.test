@@ -106,8 +106,20 @@ Define_ProtocolTest(coap_observe_cancellation)
                               && getRawOptionValues(*registration, COAP_OPT_OBSERVE) == std::vector<std::vector<uint8_t>>{{}}
                               && getRawOptionStrings(*registration, COAP_OPT_URI_PATH) == std::vector<std::string>{"res1"};
                   }).within(0.5))
-        .once(on("hostA.app[0]").signal("packetReceivedFromLower").within(0.5))
-        .act(action().after(0.05).run<CancelTestClient>("hostA.app[0]", [](CancelTestClient& cli) {
+        .once(on("hostA.app[0]").signal("packetReceivedFromLower")
+                  .assertEvent([registration](const MatchContext& ctx) {
+                      RawCoapMessage raw;
+                      if (!extractRawCoapFromAppEvent(ctx.event, raw))
+                          return false;
+                      auto observe = getRawOptionValues(raw, COAP_OPT_OBSERVE);
+                      return raw.code == COAP_CODE_CONTENT && raw.token == registration->token
+                              && observe.size() == 1 && observe.front().size() <= 3;
+                  }).within(0.5))
+        .act(action().after(0.01).run<CoapServer>("hostB.app[0]", [registration](CoapServer& srv) {
+            if (srv.getObservers().size() != 1 || srv.getObservers().begin()->first.token != registration->token)
+                throw cRuntimeError("Expected the registered token before cancellation");
+        }))
+        .act(action().after(0.04).run<CancelTestClient>("hostA.app[0]", [](CancelTestClient& cli) {
             cli.cancel(1, true);
         }))
         .once(on("hostB.app[0]").signal("packetReceivedFromLower")
@@ -125,10 +137,10 @@ Define_ProtocolTest(coap_observe_cancellation)
                               && getRawOptionValues(raw, COAP_OPT_ETAG).empty();
                   }).within(0.5))
         .once(on("hostA.app[0]").signal("packetReceivedFromLower")
-                  .assertEvent([](const MatchContext& ctx) {
+                  .assertEvent([registration](const MatchContext& ctx) {
                       RawCoapMessage raw;
                       return extractRawCoapFromAppEvent(ctx.event, raw)
-                              && raw.code == COAP_CODE_CONTENT
+                              && raw.token == registration->token && raw.code == COAP_CODE_CONTENT
                               && getRawOptionValues(raw, COAP_OPT_OBSERVE).empty();
                   }).within(0.5))
         .act(action().after(0.05).run<CoapServer>("hostB.app[0]", [](CoapServer& srv) {

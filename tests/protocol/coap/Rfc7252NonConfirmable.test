@@ -1,9 +1,8 @@
 %description:
 
-RFC 7252 Sections 4.3, 4.6, 5.2.3, 5.5 and 5.10 -- non-confirmable GET
-over IPv4 and IPv6, duplicate NON suppression within NON_LIFETIME (145s)
-and fresh execution after 145s, 4.04/4.05/4.06 status codes, and
-unmatched NON response -> RST.
+RFC 7252 sections 4.3, 4.5, 4.8.2, 5.2.3 and 5.10. Check NON replies
+over IPv4 and IPv6, a repeated NON GET after one second, later reuse of
+the Message ID with a different token, and selected 4.xx error responses.
 
 %includes:
 #include "miot/applications/coap/CoapClient.h"
@@ -54,6 +53,10 @@ Define_ProtocolTest(coap_non_confirmable_ipv4_and_dedup)
 
         // 2. Peer sends NON GET with MID 0x4242 at t=2.0 -> handled once; duplicate at t=3.0 -> suppressed;
         //    after NON_LIFETIME (t=150.0 -> elapsed 148s > 145s) -> handled again.
+        .act(action().after(0).run<CountingCoapServer>("hostB.app[0]", [](CountingCoapServer& srv) {
+            if (srv.getHandledCount != 1)
+                throw cRuntimeError("Expected only the initial client GET");
+        }))
         .act(action().at(2.0).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& peer) {
             RawCoapMessage req;
             req.type = 1; req.code = 1; req.messageId = 0x4242; req.token = {0x11};
@@ -61,8 +64,17 @@ Define_ProtocolTest(coap_non_confirmable_ipv4_and_dedup)
             req.options.push_back({11, asciiBytes("temp")});
             peer.sendRawNow("hostB", 5683, encodeRawCoap(req), "PeerNonGet1");
         }))
+        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([](const MatchContext& ctx) {
+                return extractAppCoapWireBytes(ctx.event.packet) == std::vector<uint8_t>{
+                    0x51, 1, 0x42, 0x42, 0x11, 0xb6, 's','e','n','s','o','r', 0x04, 't','e','m','p'};
+            }).within(0.1))
         .once(on("hostA.app[1]").signal("packetReceivedFromLower").within(0.5))
 
+        .act(action().after(0).run<CountingCoapServer>("hostB.app[0]", [](CountingCoapServer& srv) {
+            if (srv.getHandledCount != 2)
+                throw cRuntimeError("Expected the first peer GET to reach the handler before its duplicate");
+        }))
         .act(action().at(3.0).run<CoapTestPeer>("hostA.app[1]", [](CoapTestPeer& peer) {
             RawCoapMessage req;
             req.type = 1; req.code = 1; req.messageId = 0x4242; req.token = {0x11};
@@ -70,6 +82,11 @@ Define_ProtocolTest(coap_non_confirmable_ipv4_and_dedup)
             req.options.push_back({11, asciiBytes("temp")});
             peer.sendRawNow("hostB", 5683, encodeRawCoap(req), "PeerNonGetDup");
         }))
+        .once(on("hostB.app[0]").signal("packetReceivedFromLower")
+            .assertEvent([](const MatchContext& ctx) {
+                return extractAppCoapWireBytes(ctx.event.packet) == std::vector<uint8_t>{
+                    0x51, 1, 0x42, 0x42, 0x11, 0xb6, 's','e','n','s','o','r', 0x04, 't','e','m','p'};
+            }).within(0.1))
         .never(on("hostA.app[1]").signal("packetReceivedFromLower").within(0.5))
         .act(action().after(0.01).run<CountingCoapServer>("hostB.app[0]", [](CountingCoapServer& srv) {
             // 1 from CoapClient + 1 from PeerNonGet1 = 2 (duplicate NOT counted)

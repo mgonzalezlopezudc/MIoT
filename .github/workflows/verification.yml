@@ -124,6 +124,7 @@ jobs:
           source ./setenv
           make -j"$(nproc)" check MODE="$MODE"
           python3 tests/validation/lorawan/check_uplinks.py --mode "$MODE"
+          python3 tests/check-radio-standards.py --mode "$MODE"
       - name: Install packet analysis tools for the full suite
         if: github.event_name == 'schedule' || inputs.full
         run: sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tshark
