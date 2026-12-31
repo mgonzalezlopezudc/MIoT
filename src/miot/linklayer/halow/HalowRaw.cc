@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <algorithm>
 #include <deque>
+#include <set>
 #include <vector>
 #include <omnetpp.h>
 
@@ -16,11 +17,15 @@ class HalowRaw : public cSimpleModule
         int retries = 0;
     };
     std::vector<Station> stations;
+    // Live nonempty queues, ordered so the slot snapshot preserves draw order.
+    std::vector<std::set<int>> occupied;
     cMessage *open = nullptr, *complete = nullptr;
     std::vector<int> contenders, transmitting;
     simtime_t duration, boundary;
     int slot = 0, slots = 0, offset = 0;
     long collisions = 0, attempts = 0, expired = 0, overflow = 0, deferred = 0;
+
+    int slotFor(int i) const { return (i + 1 + offset) % slots; }
 
     // 1 MHz BCC, one stream, long GI. Eight SERVICE bits and six tail bits.
     simtime_t ppdu(int bytes) const {
@@ -72,8 +77,10 @@ class HalowRaw : public cSimpleModule
             }
             s.queue.pop_front();
             s.retries = 0;
-            if (s.queue.empty())
+            if (s.queue.empty()) {
+                occupied[slotFor(i)].erase(i);
                 contenders.erase(std::find(contenders.begin(), contenders.end(), i));
+            }
         }
         contend();
     }
@@ -92,6 +99,7 @@ class HalowRaw : public cSimpleModule
         if (SimTime(par("rawStart")) + slots * duration > SimTime(par("beaconInterval")))
             throw cRuntimeError("RAW extends beyond the beacon interval");
         stations.resize(gateSize("in"));
+        occupied.resize(slots);
         complete = new cMessage("ackOrTimeout");
         open = new cMessage("rawSlot");
         open->setSchedulingPriority(1); // Finish exchanges at an exact slot boundary first.
@@ -101,10 +109,8 @@ class HalowRaw : public cSimpleModule
         if (msg == complete) finishExchange();
         else if (msg == open) {
             boundary = simTime() + duration;
-            contenders.clear();
-            for (int i = 0; i < gateSize("in"); ++i)
-                if ((i + 1 + offset) % slots == slot && !stations[i].queue.empty())
-                    contenders.push_back(i);
+            // Later arrivals wait for the next opening, as in the full scan.
+            contenders.assign(occupied[slot].begin(), occupied[slot].end());
             contend();
             slot = (slot + 1) % slots;
             scheduleAt(slot ? boundary : boundary + SimTime(par("beaconInterval")) - slots * duration, open);
@@ -112,12 +118,16 @@ class HalowRaw : public cSimpleModule
         else {
             auto packet = check_and_cast<cPacket *>(msg);
             if (packet->getByteLength() > 2274) throw cRuntimeError("Report exceeds S1G profile");
-            auto& queue = stations[msg->getArrivalGate()->getIndex()].queue;
+            int i = msg->getArrivalGate()->getIndex();
+            auto& queue = stations[i].queue;
             if (queue.size() >= size_t(par("queueCapacity").intValue())) {
                 delete packet;
                 ++overflow;
             }
-            else queue.push_back(packet);
+            else {
+                if (queue.empty()) occupied[slotFor(i)].insert(i);
+                queue.push_back(packet);
+            }
         }
     }
     void finish() override {

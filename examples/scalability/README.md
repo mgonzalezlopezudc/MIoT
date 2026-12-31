@@ -49,6 +49,12 @@ that each simulation reached its time limit and that the expected scalar
 files and fields exist; it records delivery outcomes rather than assuming
 them.
 
+Pass `--radio-mode-filter` to enable the radio mode filter and bound
+transmission duration at 100 ms. This accommodates the 61.696 ms uplinks in
+this workload. Longer frames may fail. Filtering changes the radio signal
+and event counts, so treat this as a separate benchmark. The filtered run
+writes to `measurements-filtered.csv` unless you specify `--output`.
+
 `events` is the final event number printed by Cmdenv. `gateway_reports` is
 the server's count of received gateway copies; `unique_readings` counts
 accepted new application readings sent onward by the network server, while

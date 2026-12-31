@@ -3,6 +3,7 @@
 #define __INET_MQTTSNSESSION_H
 
 #include <deque>
+#include <map>
 #include <set>
 #include "miot/applications/mqttsn/MqttSnProtocol.h"
 
@@ -15,10 +16,42 @@ struct INET_API MqttSnTransaction
     int retries = 0;
 };
 
+// A name may have several IDs. The lowest ID wins, as in an ordered ID scan.
+class INET_API MqttSnTopics
+{
+    std::map<int, std::string> entries;
+    std::set<std::pair<std::string, int>> byName;
+
+  public:
+    void set(int id, const std::string& name);
+    // Keep indexed assignments synchronized without exposing a mutable string.
+    class Reference {
+        MqttSnTopics& owner;
+        int id;
+      public:
+        Reference(MqttSnTopics& owner, int id) : owner(owner), id(id) {}
+        Reference& operator=(const std::string& name) { owner.set(id, name); return *this; }
+        Reference& operator=(const Reference& other) { return *this = static_cast<const std::string&>(other); }
+        operator const std::string&() const { return owner.entries.at(id); }
+    };
+
+    Reference operator[](int id) {
+        if (!entries.count(id)) set(id, {});
+        return Reference(*this, id);
+    }
+    const std::string& at(int id) const { return entries.at(id); }
+    size_t size() const { return entries.size(); }
+    size_t count(int id) const { return entries.count(id); }
+    void erase(int id);
+    void clear();
+    int findName(const std::string& name) const;
+    std::string resolve(int id) const;
+};
+
 // No scheduled event or socket lives in a session. Their module owns that lifetime.
 struct INET_API MqttSnSession
 {
-    std::map<int, std::string> topics;
+    MqttSnTopics topics;
     std::map<int, std::string> predefinedTopics;
     std::map<std::string, int> subscriptions;
     std::set<std::string> excludedTopics;

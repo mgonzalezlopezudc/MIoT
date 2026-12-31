@@ -32,6 +32,9 @@ bool MqttTopicFilter::isValidFilter(const std::string& filter)
 }
 bool MqttTopicFilter::matches(const std::string& filter, const std::string& topic)
 {
+    // Equal literal names need only one validation, including the UTF-8 check.
+    if (filter.find('+') == std::string::npos && filter.find('#') == std::string::npos)
+        return filter == topic && isValidTopic(topic);
     // Section 4.7: wildcards at the first level do not match the '$' namespace.
     if (!isValidFilter(filter) || !isValidTopic(topic)) return false;
     if (topic.front() == '$' && (filter.front() == '#' || filter.front() == '+')) return false;

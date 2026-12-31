@@ -5,6 +5,54 @@
 
 namespace inet::mqttsn {
 
+void MqttSnTopics::set(int id, const std::string& name)
+{
+    // At about 128 topics, building the index pays for itself over one
+    // registration and lookup per topic. Keep it until the table empties.
+    constexpr size_t indexThreshold = 128;
+    const bool indexed = !byName.empty();
+    auto [it, inserted] = entries.try_emplace(id, name);
+    if (!inserted) {
+        if (it->second == name) return;
+        if (indexed) byName.erase({it->second, id});
+        it->second = name;
+    }
+    if (indexed)
+        byName.emplace(name, id);
+    else if (entries.size() >= indexThreshold)
+        for (const auto& entry : entries) byName.emplace(entry.second, entry.first);
+}
+
+void MqttSnTopics::erase(int id)
+{
+    auto it = entries.find(id);
+    if (it == entries.end()) return;
+    if (!byName.empty()) byName.erase({it->second, id});
+    entries.erase(it);
+}
+
+void MqttSnTopics::clear()
+{
+    entries.clear();
+    byName.clear();
+}
+
+int MqttSnTopics::findName(const std::string& name) const
+{
+    if (byName.empty()) {
+        for (const auto& entry : entries) if (entry.second == name) return entry.first;
+        return 0;
+    }
+    auto it = byName.lower_bound({name, 0});
+    return it != byName.end() && it->first == name ? it->second : 0;
+}
+
+std::string MqttSnTopics::resolve(int id) const
+{
+    auto found = entries.find(id);
+    return found == entries.end() ? std::string() : found->second;
+}
+
 int MqttSnSession::allocateMessageId()
 {
     for (int count = 0; count < 65535; count++) {
@@ -17,8 +65,7 @@ int MqttSnSession::allocateMessageId()
 
 int MqttSnSession::findTopic(const std::string& name) const
 {
-    for (const auto& entry : topics) if (entry.second == name) return entry.first;
-    return 0;
+    return topics.findName(name);
 }
 
 int MqttSnSession::allocateTopic(const std::string& name)
@@ -28,7 +75,7 @@ int MqttSnSession::allocateTopic(const std::string& name)
     for (int count = 0; count < 65534; count++) {
         int candidate = nextTopicId;
         nextTopicId = candidate == 65534 ? 1 : candidate + 1;
-        if (!topics.count(candidate)) { topics[candidate] = name; return candidate; }
+        if (!topics.count(candidate)) { topics.set(candidate, name); return candidate; }
     }
     return 0;
 }
@@ -40,9 +87,9 @@ std::string MqttSnSession::resolveTopic(const MqttSnPacket& packet) const
         name.push_back(packet.getTopicId() >> 8); name.push_back(packet.getTopicId() & 255);
         return mqtt::MqttTopicFilter::isValidTopic(name) ? name : std::string();
     }
-    const auto& table = topicKind(packet) == PREDEFINED_TOPIC ? predefinedTopics : topics;
-    auto found = table.find(packet.getTopicId());
-    return found == table.end() ? std::string() : found->second;
+    if (topicKind(packet) != PREDEFINED_TOPIC) return topics.resolve(packet.getTopicId());
+    auto found = predefinedTopics.find(packet.getTopicId());
+    return found == predefinedTopics.end() ? std::string() : found->second;
 }
 
 void MqttSnSession::clearExchanges()

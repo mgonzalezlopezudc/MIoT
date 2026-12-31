@@ -35,7 +35,13 @@ diff -u examples/energy/link-budget/observations.csv out/link-budget.csv
 ```
 
 The [runner](study.py) uses the [calibration workload](../calibration/lorawan.ini)
-with its configured seed. It compares 10, 100 and 1,000 metres in free
+with its configured seed. One simulator process runs all 27 cases,
+with a separate temporary result directory for each run. The runner checks
+completion, run identity, seed and input parameters before writing the CSV.
+Full recording remains the default. Pass `--focused-recording` to record only
+the scalars and power vector used by the comparison.
+
+The study compares 10, 100 and 1,000 metres in free
 space, then varies the exponent at 1,000 metres. Distances and exponents
 are sensitivity choices. The simulator uses zero propagation time, so
 the delay difference between rates comes from airtime. The sink delay

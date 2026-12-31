@@ -55,16 +55,21 @@ struct Reader {
         }
         throw cRuntimeError("Invalid MQTT Variable Byte Integer");
     }
-    std::vector<uint8_t> binary() {
+    unsigned binaryLength() {
         auto length = word();
         require(length <= data.size() - position, "truncated binary field");
+        return length;
+    }
+    std::vector<uint8_t> binary() {
+        auto length = binaryLength();
         std::vector<uint8_t> value(data.begin() + position, data.begin() + position + length);
         position += length;
         return value;
     }
     std::string text() {
-        auto value = binary();
-        std::string text(value.begin(), value.end());
+        auto length = binaryLength();
+        std::string text(data.begin() + position, data.begin() + position + length);
+        position += length;
         require(MqttPacketSerializer::isValidUtf8(text), "invalid UTF-8");
         return text;
     }
@@ -413,25 +418,36 @@ Ptr<MqttPacket> MqttPacketSerializer::decode(const std::vector<uint8_t>& bytes, 
                 if (input.position < bytes.size()) readProperties(input, *packet);
             }
             break;
-        case SUBSCRIBE: case UNSUBSCRIBE:
+        case SUBSCRIBE: case UNSUBSCRIBE: {
             identifier(); readProperties(input, *packet);
-            while (input.position < bytes.size()) {
-                auto index = packet->getFiltersArraySize(); auto filter = input.text();
-                packet->setFiltersArraySize(index + 1); packet->setFilters(index, filter.c_str());
-                if (packet->getType() == SUBSCRIBE) {
-                    packet->setResultsArraySize(index + 1); packet->setResults(index, input.byte());
-                }
+            // Generated array setters copy every prior element on resize. Walk
+            // the length prefixes first so each array is allocated only once.
+            bool subscribe = packet->getType() == SUBSCRIBE;
+            Reader scan = input;
+            size_t count = 0;
+            while (scan.position < bytes.size()) {
+                auto length = scan.binaryLength();
+                scan.position += length;
+                if (subscribe) scan.byte();
+                ++count;
+            }
+            packet->setFiltersArraySize(count);
+            if (subscribe) packet->setResultsArraySize(count);
+            for (size_t i = 0; i < count; ++i) {
+                packet->setFilters(i, input.text().c_str());
+                if (subscribe) packet->setResults(i, input.byte());
             }
             break;
-        case SUBACK: case UNSUBACK:
+        }
+        case SUBACK: case UNSUBACK: {
             identifier();
             if (level == 4 && packet->getType() == UNSUBACK) break;
             readProperties(input, *packet);
-            while (input.position < bytes.size()) {
-                auto index = packet->getResultsArraySize(); packet->setResultsArraySize(index + 1);
-                packet->setResults(index, input.byte());
-            }
+            auto count = bytes.size() - input.position;
+            packet->setResultsArraySize(count);
+            for (size_t i = 0; i < count; ++i) packet->setResults(i, input.byte());
             break;
+        }
         case PINGREQ: case PINGRESP: break;
         default: throw cRuntimeError("Malformed MQTT packet: reserved type");
     }

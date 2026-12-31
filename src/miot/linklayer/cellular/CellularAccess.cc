@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <deque>
 #include <map>
+#include <set>
 #include <vector>
 #include <omnetpp.h>
 
@@ -20,6 +21,9 @@ class CellularAccess : public cSimpleModule
         cMessage *step = nullptr;
     };
     std::vector<Device> devices;
+    // Ordered indices preserve random draw order and round-robin grant order.
+    // Waiting devices are idle with reports. Ready devices are connected with reports.
+    std::set<int> waiting, ready;
     cMessage *occasion = nullptr, *grant = nullptr;
     int serving = -1;
     simtime_t preamble;
@@ -29,15 +33,16 @@ class CellularAccess : public cSimpleModule
         // Equal initial NPRACH subcarriers (or PRACH preambles) share
         // a response and a Msg3 grant. Assume no capture at the receiver.
         std::map<int, std::vector<int>> groups;
-        for (int i = 0; i < gateSize("in"); ++i) {
+        for (int i : waiting) {
             auto& ue = devices[i];
-            if (ue.state == IDLE && !ue.reports.empty() && ue.eligible <= simTime())
+            if (ue.eligible <= simTime())
                 groups[intuniform(0, par("signatures").intValue() - 1)].push_back(i);
         }
         for (auto& [signature, members] : groups) {
             EV_INFO << "Random access signature=" << signature << " devices=" << members.size() << endl;
             for (int i : members) {
                 auto& ue = devices[i];
+                waiting.erase(i);
                 ++requests;
                 ++ue.attempts;
                 ue.collision = members.size() > 1;
@@ -49,6 +54,7 @@ class CellularAccess : public cSimpleModule
     }
 
     void advance(Device& ue) {
+        int i = &ue - devices.data();
         switch (ue.state) {
             case PREAMBLE:
                 ue.state = RESPONSE;
@@ -68,11 +74,13 @@ class CellularAccess : public cSimpleModule
                         ue.reports.pop_front();
                         ue.attempts = 0;
                     }
+                    if (!ue.reports.empty()) waiting.insert(i);
                     ue.eligible = simTime() + uniform(0, par("backoff").doubleValue());
                 }
                 else {
                     ++established;
                     ue.state = CONNECTED;
+                    ready.insert(i);
                     ue.attempts = 0;
                     scheduleGrant();
                 }
@@ -86,16 +94,12 @@ class CellularAccess : public cSimpleModule
     }
 
     void scheduleGrant() {
-        if (grant->isScheduled()) return;
-        for (int n = 1; n <= gateSize("in"); ++n) {
-            int i = (serving + n) % gateSize("in");
-            auto& ue = devices[i];
-            if (ue.state != CONNECTED || ue.reports.empty()) continue;
-            serving = i;
-            if (!ue.remaining) ue.remaining = ue.reports.front()->getByteLength();
-            scheduleAfter(SimTime(par("grantDuration")) * par("repetitions").intValue(), grant);
-            break;
-        }
+        if (grant->isScheduled() || ready.empty()) return;
+        auto it = ready.upper_bound(serving);
+        serving = *(it == ready.end() ? ready.begin() : it);
+        auto& ue = devices[serving];
+        if (!ue.remaining) ue.remaining = ue.reports.front()->getByteLength();
+        scheduleAfter(SimTime(par("grantDuration")) * par("repetitions").intValue(), grant);
     }
 
     void finishGrant() {
@@ -106,7 +110,10 @@ class CellularAccess : public cSimpleModule
             ue.remaining = 0;
             send(ue.reports.front(), "out");
             ue.reports.pop_front();
-            if (ue.reports.empty()) scheduleAfter(par("inactivityTimer"), ue.step);
+            if (ue.reports.empty()) {
+                ready.erase(serving);
+                scheduleAfter(par("inactivityTimer"), ue.step);
+            }
         }
         scheduleGrant();
     }
@@ -145,7 +152,8 @@ class CellularAccess : public cSimpleModule
         else if (msg == grant) finishGrant();
         else if (msg->isSelfMessage()) advance(*static_cast<Device *>(msg->getContextPointer()));
         else {
-            auto& ue = devices[msg->getArrivalGate()->getIndex()];
+            int i = msg->getArrivalGate()->getIndex();
+            auto& ue = devices[i];
             auto packet = check_and_cast<cPacket *>(msg);
             if (packet->getByteLength() <= 0) throw cRuntimeError("Empty cellular report");
             if (ue.reports.size() >= size_t(par("queueCapacity").intValue())) {
@@ -154,7 +162,9 @@ class CellularAccess : public cSimpleModule
                 return;
             }
             ue.reports.push_back(packet);
+            if (ue.state == IDLE) waiting.insert(i);
             if (ue.state == CONNECTED) {
+                ready.insert(i);
                 cancelEvent(ue.step);
                 scheduleGrant();
             }

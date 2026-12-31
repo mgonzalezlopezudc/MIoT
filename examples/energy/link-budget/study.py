@@ -13,12 +13,23 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SENSITIVITY_DBM = {0: -137, 3: -129, 5: -123}
+# Distance in metres and path loss exponent vary together within each data rate.
+LINKS = [(10, 2), (100, 2)] + [(1000, alpha) for alpha in (2, 3, 3.5, 3.6, 3.8, 4, 4.1)]
+FOCUSED_RECORDING = """**.param-recording=false
+**.powerConsumption.statistic-recording=true
+**.statistic-recording=false
+*.server.sink.deliveries.scalar-recording=true
+*.device[0].radio.airtime.scalar-recording=true
+**.scalar-recording=false
+"""
 
 
-def integrate(vector, start, end):
+def integrate(vector, run_id, start, end):
     """Integrate the right-continuous power trace over the transmission."""
     meter = "LoRaNetwork.device[0].radio.energyConsumer"
     lines = vector.read_text().splitlines()
+    if f"run {run_id}" not in lines:
+        raise ValueError(f"Unexpected run ID in {vector}")
     identifier, = [line.split()[1] for line in lines if line.startswith("vector ")
                    and line.split()[2:4] == [meter, "powerConsumption:vector"]]
     points = [(float(t), float(p)) for line in lines if line.startswith(identifier + "\t")
@@ -29,23 +40,27 @@ def integrate(vector, start, end):
                       for (t, power), (stop, _) in zip(points, points[1:]))
 
 
-def sample(mode, rate, distance, exponent):
-    with tempfile.TemporaryDirectory() as work:
-        args = [ROOT / "bin/miot", "--" + mode, "-u", "Cmdenv", "-f", "calibration/lorawan.ini",
-                "-c", "Reading", "-r", "0", f"--result-dir={work}", f"--*.device[0].mac.dataRate={rate}",
-                f"--*.gateway*.mobility.initialX={distance}m", f"--*.radioMedium.pathLoss.alpha={exponent}"]
-        log = subprocess.check_output(args, cwd=HERE.parent, text=True, stderr=subprocess.STDOUT)
-        scalar, = Path(work).glob("*.sca")
-        vector, = Path(work).glob("*.vec")
-        start, end, hz, dr, size, dbm = map(float, re.findall(
-            r"LoRa TX start=([\d.]+) end=([\d.]+) hz=(\d+) dr=(\d+) bytes=(\d+) dBm=([\d.-]+)", log)[0])
-        if (dr, size, dbm, hz) != (rate, 29, 16, 868100000):
-            raise ValueError("Unexpected transmission profile")
-        energy = integrate(vector, start, end)
-        airtime, = re.findall(r"^scalar LoRaNetwork\.device\[0\]\.radio airtime (\S+)", scalar.read_text(), re.M)
-        delivered, = re.findall(r"^scalar LoRaNetwork\.server\.sink deliveries (\d+)", scalar.read_text(), re.M)
-        powers = re.findall(r"gateway[AB]\.forwarder Forward .*? power=([\d.-]+)", log)
-        arrival = re.findall(r"time=([\d.]+) module=LoRaNetwork.server.sink Delivery port=", log)
+def sample(work, log, number, rate, distance, exponent):
+    scalar, = work.glob("*.sca")
+    vector, = work.glob("*.vec")
+    run_id, = re.findall(r"Assigned runID=(\S+)", log)
+    records = scalar.read_text()
+    expected = {f"run {run_id}", "attr configname Reading", "attr seedset 0", f"attr runnumber {number}",
+                f"itervar rate {rate}", f"itervar dist {distance}", f"itervar loss {exponent}"}
+    if not expected.issubset(records.splitlines()):
+        raise ValueError(f"Unexpected run identity or inputs in {scalar}")
+    transmissions = re.findall(
+        r"LoRa TX start=([\d.]+) end=([\d.]+) hz=(\d+) dr=(\d+) bytes=(\d+) dBm=([\d.-]+)", log)
+    if len(transmissions) != 1:
+        raise ValueError(f"Expected one transmission in {work}, found {len(transmissions)}")
+    start, end, hz, dr, size, dbm = map(float, transmissions[0])
+    if (dr, size, dbm, hz) != (rate, 29, 16, 868100000):
+        raise ValueError("Unexpected transmission profile")
+    energy = integrate(vector, run_id, start, end)
+    airtime, = re.findall(r"^scalar LoRaNetwork\.device\[0\]\.radio airtime (\S+)", records, re.M)
+    delivered, = re.findall(r"^scalar LoRaNetwork\.server\.sink deliveries (\d+)", records, re.M)
+    powers = re.findall(r"gateway[AB]\.forwarder Forward .*? power=([\d.-]+)", log)
+    arrival = re.findall(r"time=([\d.]+) module=LoRaNetwork.server.sink Delivery port=", log)
 
     sf = 12 - rate
     # Explicit header, uplink CRC, CR 4/5, eight preamble symbols and 125 kHz.
@@ -61,13 +76,44 @@ def sample(mode, rate, distance, exponent):
                 sink_delay_ms=round((float(arrival[0]) - start) * 1000, 6) if arrival else "")
 
 
+def sweep(work, mode, focused):
+    # OMNeT++ advances loss in parallel with dist, keeping each pair intact.
+    rates = ",".join(map(str, SENSITIVITY_DBM))
+    distances = ",".join(str(distance) for distance, _ in LINKS)
+    exponents = ",".join(str(alpha) for _, alpha in LINKS)
+    ini = work / "study.ini"
+    ini.write_text(f"""[Config Reading]
+*.device[0].mac.dataRate=${{rate={rates}}}
+*.gateway*.mobility.initialX=${{dist={distances}}}m
+*.radioMedium.pathLoss.alpha=${{loss={exponents} ! dist}}
+result-dir={work}/${{runnumber}}
+{FOCUSED_RECORDING if focused else ""}include {HERE.parent / "calibration/lorawan.ini"}
+""")
+    cmd = [ROOT / "bin/miot", "--" + mode, "-u", "Cmdenv", "-f", ini, "-c", "Reading"]
+    result = subprocess.run(cmd, cwd=HERE.parent, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if result.returncode:
+        raise RuntimeError(f"Study failed (status {result.returncode}):\n{result.stdout[-5000:]}")
+    logs = result.stdout.split("Preparing for running configuration Reading, run #")[1:]
+    cases = [(rate, distance, alpha) for rate in SENSITIVITY_DBM for distance, alpha in LINKS]
+    if len(logs) != len(cases):
+        raise ValueError(f"Expected {len(cases)} runs, found {len(logs)}")
+    rows = []
+    for number, (log, case) in enumerate(zip(logs, cases)):
+        if not log.startswith(f"{number}...") or "Simulation time limit reached -- at t=6s," not in log:
+            raise ValueError(f"Run {number} did not complete as expected: {log[-1000:]}")
+        rows.append(sample(work / str(number), log, number, *case))
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["debug", "release"], default="release")
     parser.add_argument("--output", type=Path, default=HERE / "observations.csv")
+    parser.add_argument("--focused-recording", action="store_true",
+                        help="record only the scalars and power vector used by this study")
     args = parser.parse_args()
-    settings = [(10, 2), (100, 2)] + [(1000, alpha) for alpha in (2, 3, 3.5, 3.6, 3.8, 4, 4.1)]
-    rows = [sample(args.mode, dr, distance, alpha) for dr in SENSITIVITY_DBM for distance, alpha in settings]
+    with tempfile.TemporaryDirectory(dir=ROOT / "out", prefix="miot-link-budget-") as tmp:
+        rows = sweep(Path(tmp), args.mode, args.focused_recording)
     with args.output.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()

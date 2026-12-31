@@ -249,7 +249,7 @@ void MqttSnClient::receiveControlPacket(const Ptr<MqttSnPacket>& packet, const L
         // MQTT-SN v1.2 (2013), 6.5 and 6.10: bind the concrete downlink topic before publishing.
         auto reply = MqttSnSession::makePacket(REGACK, id); reply->setTopicId(packet->getTopicId());
         bool valid = packet->getTopicId() > 0 && packet->getTopicId() < 65535 && mqtt::MqttTopicFilter::isValidTopic(packet->getTopic());
-        if (valid) session.topics[packet->getTopicId()] = packet->getTopic();
+        if (valid) session.topics.set(packet->getTopicId(), packet->getTopic());
         reply->setReturnCode(valid ? ACCEPTED : INVALID_TOPIC); transmit(reply); return;
     }
     if (type == PUBLISH) {
@@ -288,7 +288,7 @@ void MqttSnClient::receiveControlPacket(const Ptr<MqttSnPacket>& packet, const L
     if (type == REGACK && request->getType() == REGISTER) {
         // MQTT-SN v1.2 (2013), 6.5 and 6.9: match registration/subscription replies by message id.
         if (packet->getReturnCode() == ACCEPTED && packet->getTopicId() > 0 && packet->getTopicId() < 65535)
-            session.topics[packet->getTopicId()] = request->getTopic();
+            session.topics.set(packet->getTopicId(), request->getTopic());
         else session.publishAfter = simTime() + par("congestionWait");
         complete(id); return;
     }
@@ -298,7 +298,7 @@ void MqttSnClient::receiveControlPacket(const Ptr<MqttSnPacket>& packet, const L
             auto filter = topicKind(*request) == NORMAL_TOPIC ? std::string(request->getTopic()) : session.resolveTopic(*request);
             session.subscriptions[filter] = qos(*packet);
             if (topicKind(*request) == NORMAL_TOPIC && packet->getTopicId() > 0 && packet->getTopicId() < 65535)
-                session.topics[packet->getTopicId()] = request->getTopic();
+                session.topics.set(packet->getTopicId(), request->getTopic());
         }
         else if (type == UNSUBACK) session.subscriptions.erase(request->getTopic());
         if (type == SUBACK && packet->getReturnCode() == CONGESTION) session.publishAfter = simTime() + par("congestionWait");
