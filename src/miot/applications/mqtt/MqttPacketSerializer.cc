@@ -180,9 +180,10 @@ void readProperties(Reader& input, MqttPacket& p, bool will = false)
     auto length = input.variable();
     require(length <= input.data.size() - input.position, "property length");
     auto end = input.position + length;
+    std::vector<MqttProperty> fields;
     while (input.position < end) {
         auto id = input.variable();
-        MqttProperty field;
+        auto& field = fields.emplace_back();
         field.setId(id);
         field.setWill(will);
         switch (propertyType(id, p.getType(), will)) {
@@ -203,7 +204,11 @@ void readProperties(Reader& input, MqttPacket& p, bool will = false)
             }
         }
         require(input.position <= end, "property exceeds length");
-        p.appendProperties(field);
+    }
+    if (!fields.empty()) {
+        auto offset = p.getPropertiesArraySize();
+        p.setPropertiesArraySize(offset + fields.size());
+        for (auto& field : fields) p.setProperties(offset++, field);
     }
 }
 }

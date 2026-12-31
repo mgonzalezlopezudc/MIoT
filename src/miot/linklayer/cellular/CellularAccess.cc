@@ -26,8 +26,17 @@ class CellularAccess : public cSimpleModule
     std::set<int> waiting, ready;
     cMessage *occasion = nullptr, *grant = nullptr;
     int serving = -1;
-    simtime_t preamble;
+    simtime_t preamble, opportunityPeriod;
+    bool skipIdlePeriods = false;
     long requests = 0, collisions = 0, established = 0, accessDrops = 0, overflow = 0, grants = 0;
+
+    void waitForAccess(int i) {
+        waiting.insert(i);
+        // Keep the grid anchored at t=0. Priority 1 lets all reports at the
+        // exact boundary join the same draw, even when the timer was idle.
+        if (!occasion->isScheduled())
+            scheduleAt(ceil(simTime(), opportunityPeriod), occasion);
+    }
 
     void randomAccess() {
         // Equal initial NPRACH subcarriers (or PRACH preambles) share
@@ -50,7 +59,8 @@ class CellularAccess : public cSimpleModule
                 scheduleAfter(preamble, ue.step);
             }
         }
-        scheduleAfter(par("opportunityPeriod"), occasion);
+        if (!skipIdlePeriods || !waiting.empty())
+            scheduleAfter(opportunityPeriod, occasion);
     }
 
     void advance(Device& ue) {
@@ -74,8 +84,8 @@ class CellularAccess : public cSimpleModule
                         ue.reports.pop_front();
                         ue.attempts = 0;
                     }
-                    if (!ue.reports.empty()) waiting.insert(i);
                     ue.eligible = simTime() + uniform(0, par("backoff").doubleValue());
+                    if (!ue.reports.empty()) waitForAccess(i);
                 }
                 else {
                     ++established;
@@ -134,7 +144,9 @@ class CellularAccess : public cSimpleModule
         // NPRACH format 0 uses four 1.4 ms symbol groups. LTE-M
         // reserves one subframe per PRACH repetition in this profile.
         preamble = SimTime((nb ? 5600 : 1000) * repeats, SIMTIME_US);
-        if (preamble > SimTime(par("opportunityPeriod")))
+        opportunityPeriod = par("opportunityPeriod");
+        skipIdlePeriods = par("skipIdlePeriods");
+        if (preamble > opportunityPeriod)
             throw cRuntimeError("Random access repetitions overlap the next opportunity");
         devices.resize(gateSize("in"));
         for (auto& ue : devices) {
@@ -144,7 +156,7 @@ class CellularAccess : public cSimpleModule
         grant = new cMessage("uplinkGrantEnd");
         occasion = new cMessage(nb ? "NPRACH" : "PRACH");
         occasion->setSchedulingPriority(1);
-        scheduleAt(SIMTIME_ZERO, occasion);
+        if (!skipIdlePeriods) scheduleAt(SIMTIME_ZERO, occasion);
     }
 
     void handleMessage(cMessage *msg) override {
@@ -162,7 +174,7 @@ class CellularAccess : public cSimpleModule
                 return;
             }
             ue.reports.push_back(packet);
-            if (ue.state == IDLE) waiting.insert(i);
+            if (ue.state == IDLE) waitForAccess(i);
             if (ue.state == CONNECTED) {
                 ready.insert(i);
                 cancelEvent(ue.step);

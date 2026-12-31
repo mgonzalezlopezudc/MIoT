@@ -22,6 +22,14 @@ module's `queued`, `queueDrops` and retry or access drops. A packet
 still waiting at the four-second cutoff has no delay sample. The queue
 count includes packets in service until the exchange completes.
 
+For long gaps between reports, the cellular access timer pauses when
+no device is waiting for random access. HaLow pauses slot openings when
+all station queues are empty. Both resume on the original schedule,
+including an opening exactly at the arrival time. This saves simulation
+work but changes event numbers. Without a time limit, a run can finish
+once there are no events left. Set `*.access.skipIdlePeriods = false` in
+these seven configurations to reproduce the original periodic events.
+
 ## NB-IoT and LTE-M
 
 An idle device waits for the next random access opportunity. Devices that

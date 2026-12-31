@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <unordered_map>
 #include "inet/common/clock/ClockUserModuleMixin.h"
 #include "miot/linklayer/ieee802154/Ieee802154Frame_m.h"
 #include "miot/linklayer/ieee802154/Ieee802154InformationElements.h"
@@ -38,6 +39,9 @@ class INET_API Ieee802154TschSchedule
   private:
     std::map<int,int> lengths;
     std::vector<Link> links;
+    // Indices preserve configuration order within a cell, including after a schedule copy.
+    std::unordered_map<int,std::vector<size_t>> linksByCell;
+    void rebuildCellIndex();
     std::vector<int> hopping;
 
   public:

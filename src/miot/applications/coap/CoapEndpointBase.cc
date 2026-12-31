@@ -402,6 +402,13 @@ bool CoapEndpointBase::allocateMessageId(uint16_t& midOut, bool emitOnFailure)
     simtime_t now = simTime();
     purgeExpiredMidReservations(now);
 
+    // Purging first ensures a full table contains no reusable IDs.
+    if (reservedOutgoingMids.size() == 65536U) {
+        if (emitOnFailure)
+            emit(capacityRejectedSignal, 1L);
+        return false;
+    }
+
     for (uint32_t offset = 0; offset < 65536U; ++offset) {
         uint16_t candidate = static_cast<uint16_t>(nextMessageId + offset);
         auto it = reservedOutgoingMids.find(candidate);

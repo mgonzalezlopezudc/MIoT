@@ -7,6 +7,7 @@
 #include "miot/applications/coap/CoapClient.h"
 #include "miot/applications/DeliveredPayload.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 
@@ -475,33 +476,49 @@ uint64_t CoapClient::submitWireExchange(const CoapPeerEndpoint& peer, bool peerM
     for (size_t i = 0; i < token.size(); ++i)
         header->setToken(i, token[i]);
 
+    std::vector<CoapOption> options;
+    options.reserve(parsedUri.pathSegments.size() + parsedUri.querySegments.size() + extraOptions.size() + 4);
+    auto addOption = [&](uint16_t number, const auto& value) {
+        auto& option = options.emplace_back();
+        option.setNumber(number);
+        option.setValueArraySize(value.size());
+        for (size_t i = 0; i < value.size(); ++i)
+            option.setValue(i, value[i]);
+    };
+    auto addUint = [&](uint16_t number, uint32_t value) {
+        addOption(number, encodeCoapUintValue(value));
+    };
+
     if (parsedUri.hasAuthority && !parsedUri.host.empty()) {
         L3Address parsedAddr;
         bool isIpLiteral = parsedAddr.tryParse(parsedUri.host.c_str());
         if (!isIpLiteral || parsedAddr != peer.address)
-            addCoapOptionString(header, COAP_OPT_URI_HOST, parsedUri.host);
+            addOption(COAP_OPT_URI_HOST, parsedUri.host);
     }
 
     if (parsedUri.hasAuthority && parsedUri.port >= 0 && parsedUri.port != peer.port)
-        addCoapOptionUint(header, COAP_OPT_URI_PORT, static_cast<uint32_t>(parsedUri.port));
+        addUint(COAP_OPT_URI_PORT, static_cast<uint32_t>(parsedUri.port));
 
     for (const auto& seg : parsedUri.pathSegments)
-        addCoapOptionString(header, COAP_OPT_URI_PATH, seg);
+        addOption(COAP_OPT_URI_PATH, seg);
 
     if (reqContentFormat >= 0)
-        addCoapOptionUint(header, COAP_OPT_CONTENT_FORMAT, static_cast<uint32_t>(reqContentFormat));
+        addUint(COAP_OPT_CONTENT_FORMAT, static_cast<uint32_t>(reqContentFormat));
 
     for (const auto& q : parsedUri.querySegments)
-        addCoapOptionString(header, COAP_OPT_URI_QUERY, q);
+        addOption(COAP_OPT_URI_QUERY, q);
 
     if (reqAccept >= 0)
-        addCoapOptionUint(header, COAP_OPT_ACCEPT, static_cast<uint32_t>(reqAccept));
+        addUint(COAP_OPT_ACCEPT, static_cast<uint32_t>(reqAccept));
 
-    for (const auto& opt : extraOptions) {
-        std::vector<uint8_t> val(opt.getValueArraySize());
-        for (size_t i = 0; i < opt.getValueArraySize(); ++i)
-            val[i] = opt.getValue(i);
-        addCoapOption(header, opt.getNumber(), val);
+    options.insert(options.end(), extraOptions.begin(), extraOptions.end());
+    auto byNumber = [](const CoapOption& a, const CoapOption& b) { return a.getNumber() < b.getNumber(); };
+    if (!std::is_sorted(options.begin(), options.end(), byNumber))
+        std::stable_sort(options.begin(), options.end(), byNumber);
+    if (!options.empty()) {
+        header->setOptionsArraySize(options.size());
+        for (size_t i = 0; i < options.size(); ++i)
+            header->setOptions(i, options[i]);
     }
 
     if (!submitOutboundMessage(peer, peerMulticast, isConfirmable, /*isRequest=*/true, subRequestId,

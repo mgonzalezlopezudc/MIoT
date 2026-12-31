@@ -92,8 +92,100 @@ def energy(path, radio):
                      zip(events, events[1:] + [(4, 0)])), 3)
 
 
+def matching_lines(data, marker):
+    """Extract whole lines without splitting or decoding the entire radio trace."""
+    start = 0
+    while (index := data.find(marker, start)) != -1:
+        end = data.find(b"\n", index)
+        if end == -1:
+            end = len(data)
+        yield data[data.rfind(b"\n", 0, index) + 1:end]
+        start = end + 1
+
+
+def check_field_run(data, path, run_id, config, run, seed):
+    for key, value in ((b"run", run_id), (b"attr configname", config.encode()),
+                       (b"attr runnumber", str(run).encode()), (b"attr seedset", seed)):
+        if re.findall(rb"\n" + key + rb" ([^\r\n]*)", data) != [value]:
+            raise ValueError(f"Unmatched {key.decode()} in {path}")
+
+
+def field_vectors(path, run_id, config, run, seed):
+    """Read only application timestamps from single-run version 3 text results."""
+    vector, = path.glob("*.vec")
+    data = vector.read_bytes()
+    if not data.startswith(b"version 3\n"):
+        return None
+    check_field_run(data, vector, run_id, config, run, seed)
+    headers = [line.split() for line in re.findall(rb"\nvector ([^\n]*)", data)]
+    series = []
+    for module, name in ((compare.SOURCE + ".app[0]", "packetSent:vector(packetBytes)"),
+                         (compare.SINK + ".app[0]", "packetReceived:vector(packetBytes)")):
+        matches = [h for h in headers if h[1:3] == [module.encode(), name.encode()]]
+        if len(matches) > 1:
+            raise ValueError(f"Duplicate vector {module} {name} in {vector}")
+        if not matches or matches[0][3:] != [b"ETV"]:
+            return None
+        key = matches[0][0]
+        if not key.isdigit():
+            return None
+        if sum(h[:1] == [key] for h in headers) != 1:
+            raise ValueError(f"Duplicate vector ID {key.decode()} in {vector}")
+        times = []
+        for sample in re.findall(rb"\n" + key + rb"[ \t]([^\n]*)", data):
+            event, timestamp, value = sample.split()
+            int(event)
+            float(value)
+            times.append(float(timestamp))
+        if not times:
+            return None
+        series.append(times)
+    return series
+
+
+def summarize_field(path, case, run):
+    study, directory, config, label, options = case
+    log = (path / "log").read_bytes()
+    scalar, = path.glob("*.sca")
+    sca = scalar.read_bytes()
+    run_id, = [line.split(b"=", 1)[1].strip() for line in matching_lines(log, b"Assigned runID=")
+               if line.startswith(b"Assigned runID=")]
+    limit = b"Simulation time limit reached -- at t="
+    stop, = re.findall(re.escape(limit) + rb"([\d.]+)s", b"\n".join(matching_lines(log, limit)))
+    seed, = re.findall(rb"\nattr seedset (\S+)", sca)
+    check_field_run(sca, scalar, run_id, config, run, seed)
+    vectors = field_vectors(path, run_id, config, run, seed)
+    if vectors is None:
+        records = compare.read_results(path)
+        sent, _ = records[compare.SOURCE + ".app[0]", "packetSent:vector(packetBytes)"]
+        received, _ = records[compare.SINK + ".app[0]", "packetReceived:vector(packetBytes)"]
+    else:
+        sent, received = vectors
+    for node, name, samples in ((compare.SOURCE, "packetSent", sent), (compare.SINK, "packetReceived", received)):
+        counter = f"scalar {node}.app[0] {name}:count ".encode()
+        counts = [int(line.split()[3]) for line in matching_lines(sca, counter) if line.startswith(counter)]
+        if counts and counts != [len(samples)]:
+            raise ValueError(f"Unmatched {name} sample count at {path}")
+
+    # Reuse the sequence decoder without parsing the radio trace or computing overlaps.
+    dispatches = matching_lines(log, (compare.SINK + ".at ").encode())
+    sequences, *_ = compare.observations(b"\n".join(dispatches).decode())
+    # Keep missing deliveries in sequence order and retain the offered denominator.
+    delays = [None] * len(sent)
+    for seq, arrival in zip(sequences, received, strict=True):
+        if not 0 <= seq < len(sent) or delays[seq] is not None or arrival < sent[seq]:
+            raise ValueError(f"Unmatched arrival for reading {seq} at {path}")
+        delays[seq] = round(1000 * (arrival - sent[seq]), 9)
+    metrics = {"Offered": len(sent), "Received": len(received),
+               "By 250 ms": sum(ms is not None and ms <= 250 for ms in delays)}
+    return dict(study=study, label=label, config=config, directory=directory,
+                run=run_id.decode(), seed=seed.decode(), seconds=float(stop), metrics=metrics, delayMs=delays)
+
+
 def summarize(path, case, run=0):
     study, directory, config, label, options = case
+    if directory == "sixtisch":
+        return summarize_field(path, case, run)
     log = (path / "log").read_text()
     scalar, = path.glob("*.sca")
     lines = scalar.read_text().splitlines()
@@ -130,21 +222,6 @@ def summarize(path, case, run=0):
     elif directory == "access":
         metrics = {"Echoes at UDP": count("PacketAccess.device[0].udp", "packetReceived:count"),
                    "At application": count("PacketAccess.device[0].app[0]", "packetReceived:count")}
-    elif directory == "sixtisch":
-        # Missing deliveries stay in sequence order so changing the display
-        # deadline never changes the denominator or imputes arrival times.
-        records = compare.read_results(path)
-        sent, _ = records[compare.SOURCE + ".app[0]", "packetSent:vector(packetBytes)"]
-        received, _ = records[compare.SINK + ".app[0]", "packetReceived:vector(packetBytes)"]
-        sequences, *_ = compare.observations(log)
-        delays = [None] * len(sent)
-        for seq, arrival in zip(sequences, received, strict=True):
-            if not 0 <= seq < len(sent) or delays[seq] is not None or arrival < sent[seq]:
-                raise ValueError(f"Unmatched arrival for reading {seq} at {path}")
-            delays[seq] = round(1000 * (arrival - sent[seq]), 9)
-        extra["delayMs"] = delays
-        metrics = {"Offered": len(sent), "Received": len(received),
-                   "By 250 ms": sum(ms is not None and ms <= 250 for ms in delays)}
     elif directory == "thread":
         metrics = {"Completed": count("ThreadBorder.backbone.app[1]", "completed"),
                    "Discovered": count("ThreadBorder.backbone.app[0]", "discoveries"),

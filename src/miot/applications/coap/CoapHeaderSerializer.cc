@@ -272,11 +272,20 @@ void CoapHeaderSerializer::serializeExtended(MemoryOutputStream& stream, const C
 static Ptr<CoapHeader> readHeader(MemoryInputStream& stream, size_t maxToken)
 {
     auto header = makeShared<CoapHeader>();
+    std::vector<CoapOption> options;
+    auto finish = [&]() -> Ptr<CoapHeader> {
+        if (!options.empty()) {
+            header->setOptionsArraySize(options.size());
+            for (size_t i = 0; i < options.size(); ++i)
+                header->setOptions(i, options[i]);
+        }
+        return header;
+    };
     auto failAndConsume = [&]() -> Ptr<CoapHeader> {
         header->markIncorrect();
         header->setPayloadMarkerPresent(false);
         consumeRemainingBytes(stream);
-        return header;
+        return finish();
     };
 
     if (stream.getRemainingLength() < B(4))
@@ -300,7 +309,7 @@ static Ptr<CoapHeader> readHeader(MemoryInputStream& stream, size_t maxToken)
     if (code == COAP_CODE_EMPTY) {
         if (tkl != 0 || stream.getRemainingLength() != b(0))
             return failAndConsume();
-        return header;
+        return finish();
     }
 
     if (stream.getRemainingLength() < B(tkl))
@@ -317,7 +326,7 @@ static Ptr<CoapHeader> readHeader(MemoryInputStream& stream, size_t maxToken)
             if (stream.getRemainingLength() <= b(0))
                 return failAndConsume();
             header->setPayloadMarkerPresent(true);
-            return header;
+            return finish();
         }
 
         uint8_t deltaNibble = static_cast<uint8_t>((optByte >> 4U) & 0x0FU);
@@ -340,19 +349,18 @@ static Ptr<CoapHeader> readHeader(MemoryInputStream& stream, size_t maxToken)
         if (stream.getRemainingLength() < B(optLen))
             return failAndConsume();
 
-        CoapOption opt;
+        auto& opt = options.emplace_back();
         opt.setNumber(static_cast<uint16_t>(nextNumber));
         opt.setValueArraySize(optLen);
         for (uint32_t i = 0; i < optLen; ++i)
             opt.setValue(i, stream.readByte());
-        header->appendOptions(opt);
         currentNumber = static_cast<uint16_t>(nextNumber);
     }
 
     if (stream.getRemainingLength() > b(0))
         return failAndConsume();
 
-    return header;
+    return finish();
 }
 
 static bool validStructure(const CoapHeader& header, size_t payloadSize, size_t maxToken)

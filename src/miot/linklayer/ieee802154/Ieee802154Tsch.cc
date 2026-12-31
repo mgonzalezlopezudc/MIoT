@@ -40,11 +40,22 @@ void Ieee802154TschSchedule::setSlotframe(int handle, int length)
     lengths[handle] = length;
 }
 
+// Slotframe handles are 8 bits and timeslot offsets are 16 bits.
+static int cellKey(int handle, int offset) { return (handle << 16) | offset; }
+
+void Ieee802154TschSchedule::rebuildCellIndex()
+{
+    linksByCell.clear();
+    for (size_t i = 0; i < links.size(); ++i)
+        linksByCell[cellKey(links[i].handle,links[i].offset)].push_back(i);
+}
+
 void Ieee802154TschSchedule::removeSlotframe(int handle)
 {
     if (!lengths.erase(handle))
         throw cRuntimeError("Unknown TSCH slotframe");
     links.erase(std::remove_if(links.begin(),links.end(),[&](const auto& link) { return link.handle == handle; }),links.end());
+    rebuildCellIndex();
 }
 
 void Ieee802154TschSchedule::addLink(const Link& link)
@@ -52,9 +63,11 @@ void Ieee802154TschSchedule::addLink(const Link& link)
     if (!lengths.count(link.handle) || link.offset < 0 || link.offset >= lengths.at(link.handle) ||
             link.channel < 0 || link.channel > 65535 || !(link.tx || link.rx) || (link.shared && !link.tx))
         throw cRuntimeError("Invalid TSCH link");
-    for (auto& other : links)
-        if (other.handle == link.handle && other.offset == link.offset && other.peer == link.peer)
+    auto& cell = linksByCell[cellKey(link.handle,link.offset)];
+    for (auto index : cell)
+        if (links[index].peer == link.peer)
             throw cRuntimeError("Duplicate TSCH link");
+    cell.push_back(links.size());
     links.push_back(link);
 }
 
@@ -66,6 +79,7 @@ void Ieee802154TschSchedule::removeLink(int handle, int offset, const Ieee802154
     if (it == links.end())
         throw cRuntimeError("Unknown TSCH link");
     links.erase(it);
+    rebuildCellIndex();
 }
 
 std::optional<Ieee802154TschSchedule::Selection> Ieee802154TschSchedule::select(uint64_t asn,
@@ -76,19 +90,30 @@ std::optional<Ieee802154TschSchedule::Selection> Ieee802154TschSchedule::select(
         throw cRuntimeError("Cannot select a link without a TSCH hopping sequence");
     bool backoff = skippedShared;
     skippedShared = false;
-    for (auto& link : links) {
-        if (asn % lengths.at(link.handle) != uint64_t(link.offset))
-            continue;
+    auto consider = [&](const Link& link) {
         bool tx = link.tx && !destination.isNone() && (link.peer.isNone() || link.peer == destination);
         if (tx && link.shared && backoff) {
             skippedShared = true;
             tx = false;
         }
         if (!tx && !link.rx)
-            continue;
+            return;
         // IEEE 802.15.4-2024 10.3.2.3.4. Equal-priority ties retain configuration order.
         if (!best || (tx != best->transmit ? tx : link.handle < best->link.handle))
             best = Selection{link,tx,hopping.at((asn + link.channel) % hopping.size())};
+    };
+    if (links.size() <= 2 * lengths.size()) {
+        for (auto& link : links)
+            if (asn % lengths.at(link.handle) == uint64_t(link.offset))
+                consider(link);
+    }
+    else {
+        for (auto [handle,length] : lengths) {
+            auto cell = linksByCell.find(cellKey(handle,asn % length));
+            if (cell != linksByCell.end())
+                for (auto index : cell->second)
+                    consider(links[index]);
+        }
     }
     return best;
 }

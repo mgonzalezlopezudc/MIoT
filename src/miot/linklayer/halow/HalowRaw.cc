@@ -21,11 +21,25 @@ class HalowRaw : public cSimpleModule
     std::vector<std::set<int>> occupied;
     cMessage *open = nullptr, *complete = nullptr;
     std::vector<int> contenders, transmitting;
-    simtime_t duration, boundary;
+    simtime_t duration, boundary, rawStart, beaconInterval;
+    bool skipIdlePeriods = false;
     int slot = 0, slots = 0, offset = 0;
     long collisions = 0, attempts = 0, expired = 0, overflow = 0, deferred = 0;
 
     int slotFor(int i) const { return (i + 1 + offset) % slots; }
+
+    void resumeSlots() {
+        // The first window starts at rawStart. After the last opening in
+        // each window there may be a gap before the next beacon.
+        auto first = floor(simTime(), beaconInterval, rawStart);
+        slot = 0;
+        while (slot < slots && first + slot * duration < simTime()) ++slot;
+        if (slot == slots) {
+            first += beaconInterval;
+            slot = 0;
+        }
+        scheduleAt(first + slot * duration, open);
+    }
 
     // 1 MHz BCC, one stream, long GI. Eight SERVICE bits and six tail bits.
     simtime_t ppdu(int bytes) const {
@@ -96,24 +110,30 @@ class HalowRaw : public cSimpleModule
             gateSize("in") > 8191 || par("rawStart").doubleValue() < 0)
             throw cRuntimeError("Invalid S1G RAW profile");
         duration = SimTime(500 + 120 * count, SIMTIME_US);
-        if (SimTime(par("rawStart")) + slots * duration > SimTime(par("beaconInterval")))
+        rawStart = par("rawStart");
+        beaconInterval = par("beaconInterval");
+        skipIdlePeriods = par("skipIdlePeriods");
+        if (rawStart + slots * duration > beaconInterval)
             throw cRuntimeError("RAW extends beyond the beacon interval");
         stations.resize(gateSize("in"));
         occupied.resize(slots);
         complete = new cMessage("ackOrTimeout");
         open = new cMessage("rawSlot");
         open->setSchedulingPriority(1); // Finish exchanges at an exact slot boundary first.
-        scheduleAt(par("rawStart"), open);
+        scheduleAt(rawStart, open);
     }
     void handleMessage(cMessage *msg) override {
         if (msg == complete) finishExchange();
         else if (msg == open) {
+            if (skipIdlePeriods && std::all_of(occupied.begin(), occupied.end(),
+                    [](const auto& group) { return group.empty(); }))
+                return;
             boundary = simTime() + duration;
             // Later arrivals wait for the next opening, as in the full scan.
             contenders.assign(occupied[slot].begin(), occupied[slot].end());
             contend();
             slot = (slot + 1) % slots;
-            scheduleAt(slot ? boundary : boundary + SimTime(par("beaconInterval")) - slots * duration, open);
+            scheduleAt(slot ? boundary : boundary + beaconInterval - slots * duration, open);
         }
         else {
             auto packet = check_and_cast<cPacket *>(msg);
@@ -127,6 +147,7 @@ class HalowRaw : public cSimpleModule
             else {
                 if (queue.empty()) occupied[slotFor(i)].insert(i);
                 queue.push_back(packet);
+                if (!open->isScheduled()) resumeSlots();
             }
         }
     }

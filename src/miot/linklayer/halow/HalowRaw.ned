@@ -6,6 +6,7 @@ simple HalowRaw
 {
     parameters:
         double beaconInterval @unit(s) = default(102400us);
+        bool skipIdlePeriods = default(true); // Set false to schedule every slot opening.
         double rawStart @unit(s) = default(2ms);
         int slotCount = default(4);
         int durationCount = default(200);

@@ -133,11 +133,17 @@ void MqttClient::readWorkload()
             if (element->getAttribute("subscriptionId")) addProperty(*packet, SUBSCRIPTION_ID, numeric("subscriptionId", 268435455));
             packet->setResults(0, options);
         }
-        for (auto child : element->getChildren()) {
+        auto children = element->getChildren();
+        auto offset = packet->getPropertiesArraySize();
+        if (!children.empty()) packet->setPropertiesArraySize(offset + children.size());
+        for (auto child : children) {
             if (par("protocolLevel").intValue() != 5 || std::string(child->getTagName()) != "userProperty" ||
                     !child->getAttribute("name") || !child->getAttribute("value"))
                 throw cRuntimeError("Invalid User Property");
-            addText(*packet, USER_PROPERTY, child->getAttribute("value"), child->getAttribute("name"));
+            auto& field = packet->getPropertiesForUpdate(offset++);
+            field.setId(USER_PROPERTY);
+            field.setName(child->getAttribute("name"));
+            field.setValue(child->getAttribute("value"));
         }
         simtime_t at = SimTime::parse(attribute("at"));
         if (at < SIMTIME_ZERO || (!actions.empty() && at < actions.back().offset))

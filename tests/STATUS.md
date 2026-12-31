@@ -352,16 +352,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **817**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
+Files with a [per-file review](quality/reviews.csv) · **818**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 286 | 648 |
-| Regression | 591 | 858 |
+| Regression | 592 | 861 |
 | Mixed | 90 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **967** | **1506** |
+| **Total** | **968** | **1509** |
 
 ## Open claims
 
@@ -421,7 +421,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer/tools`](#testsserializertools) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 85 | 49 | 29 | 7 | 0 | 0 |
+| [`tests/unit`](#testsunit) | 86 | 49 | 30 | 7 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 | [`tests/validation/lorawan`](#testsvalidationlorawan) | 1 | 1 | 0 | 0 | 0 | 0 |
 
@@ -587,7 +587,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
 | [build-protocol-lib](build-protocol-lib) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol harness stages and patches its own copy of the INET support sources. |
-| [check-access.py](check-access.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | NbIot, LteM and Coverage each record 48 collector deliveries, with 96, 48 and 96 uplink grants respectively. |
+| [check-access.py](check-access.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | NbIot, LteM and Coverage each record 48 collector deliveries, with 96, 48 and 96 uplink grants respectively. |
 | [check-ble-reconfiguration.py](check-ble-reconfiguration.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | The scanner records five enhanced channels opened and reports one RTX expiry for reconfiguration identifier 2 one second after the inferred request transmission start with silence or a reply for identifier 3. A matching reply records successful reconfiguration with no RTX or ERTX expiry through 5 s, including when it arrives more than one second after setup acceptance and before the reconfiguration deadline. With capacity-one scanner admission, a successful reply received before the first transmission of setup request identifier 1 opens no channels. Setup RTX expires one second after the inferred first request transmission, both in the deferred-admission case and when a second copy of the setup request is observed before the first deadline under the receiver-full override. |
 | [check-coap-aiocoap.py](check-coap-aiocoap.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | aiocoap assembles both interleaved proxy uploads byte for byte when the captured requests are replayed in order over one loopback socket. |
 | [check-coap-peer.py](check-coap-peer.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Six captured PUT datagrams with Block1 numbers 0,0,1,1,2,2 replayed through one loopback socket receive four Continue ACKs then Created and Changed ACKs. Separate libcoap reads return the expected 178-byte and 173-byte bodies in order. |
@@ -1632,6 +1632,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [TlsHandshakeSerializer_1.test](unit/TlsHandshakeSerializer_1.test) | Baseline | Regression | 0 | 1 | 0 | TLS and DTLS bodies preserve different cookie framing and selected lengths. |
 | [TlsNewSessionTicket_1.test](unit/TlsNewSessionTicket_1.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | Session ticket serialization preserves fields and rejects truncation. |
 | [TschProfile.test](unit/TschProfile.test) | gpt-6.2-sol | Supported | 7 | 0 | 0 | The three-slot transmit link recurs at ASNs 4 and 7 when the five-slot link is inactive. |
+| [TschScheduleChanges.test](unit/TschScheduleChanges.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | At ASN 0 without backoff, selection favors the shared link initially and the dedicated link after removing and re-adding the shared link. With backoff the dedicated link wins and the skip flag reflects whether the shared link is present. |
 
 ### `tests/validation/ieee802154`
 

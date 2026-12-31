@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/applications/mqtt/MqttBroker.h"
+#include <algorithm>
 
 #include "miot/applications/mqtt/MqttProtocol.h"
 #include "miot/applications/mqtt/MqttProperties.h"
@@ -246,7 +247,13 @@ void MqttBroker::receiveControl(TcpSocket *socket, const Ptr<MqttPacket>& packet
             response->setResults(i, granted);
             int handling = options >> 4;
             if (shared || handling == 2 || (handling == 1 && existed)) continue;
-            for (auto& entry : retained) {
+            auto wildcard = filter.find_first_of("+#");
+            auto prefix = filter.substr(0, wildcard);
+            // A trailing /# also matches the parent without its final slash.
+            if (wildcard != std::string::npos && filter[wildcard] == '#' && !prefix.empty()) prefix.pop_back();
+            for (auto it = retained.lower_bound(prefix); it != retained.end(); ++it) {
+                auto& entry = *it;
+                if (wildcard == std::string::npos ? entry.first != filter : entry.first.compare(0, prefix.size(), prefix) != 0) break;
                 if (!MqttTopicFilter::matches(filter, entry.first)) continue;
                 if ((options & 4) && entry.second->getPublisherId() == connection.clientIdentifier) continue;
                 auto copy = staticPtrCast<MqttPacket>(entry.second->dupShared());
@@ -298,6 +305,44 @@ void MqttBroker::receiveControl(TcpSocket *socket, const Ptr<MqttPacket>& packet
     }
     else throw cRuntimeError("Unexpected MQTT packet in active broker connection");
 }
+
+// Each matching filter is either literal or has its first wildcard at a level
+// boundary. Keep the table's iteration order for overlapping subscriptions.
+template<typename Visitor>
+static void visitCandidates(const MqttSession& session, const std::string& topic, bool indexableTopic, Visitor visit)
+{
+    const auto& table = session.subscriptions;
+    if (session.level != 5 && table.size() >= 32 && indexableTopic) {
+        using Iter = decltype(MqttSession::subscriptions)::const_iterator;
+        std::vector<Iter> hits;
+        // Broad wildcard ranges are cheaper to scan than to collect and sort.
+        const size_t limit = table.size() / 4;
+        auto exact = [&](const std::string& key) {
+            auto it = table.find(key);
+            if (it != table.end()) hits.push_back(it);
+        };
+        exact(topic);
+        exact(topic + "/#"); // The parent also matches this filter.
+        for (size_t pos = 0; hits.size() < limit;) {
+            auto prefix = topic.substr(0, pos);
+            exact(prefix + "#");
+            auto plus = prefix + "+";
+            for (auto it = table.lower_bound(plus); hits.size() < limit && it != table.end() &&
+                    it->first.compare(0, plus.size(), plus) == 0; ++it)
+                hits.push_back(it);
+            auto sep = topic.find('/', pos);
+            if (sep == std::string::npos) break;
+            pos = sep + 1;
+        }
+        if (hits.size() < limit) {
+            std::sort(hits.begin(), hits.end(), [](auto a, auto b) { return a->first < b->first; });
+            for (auto it : hits) visit(*it);
+            return;
+        }
+    }
+    for (auto& entry : table) visit(entry);
+}
+
 void MqttBroker::route(const Ptr<const MqttPacket>& packet)
 {
     auto publication = staticPtrCast<MqttPacket>(packet->dupShared());
@@ -334,19 +379,25 @@ void MqttBroker::route(const Ptr<const MqttPacket>& packet)
         }
     };
     std::map<std::string, std::vector<std::string>> workers;
-    for (auto& [id, session] : sessions) {
+    const std::string topic = packet->getTopic();
+    // Many levels would require many tree lookups even for a selective table.
+    const bool indexableTopic = topic.size() <= 512 && std::count(topic.begin(), topic.end(), '/') <= 16;
+    for (auto& sessionEntry : sessions) {
+        const auto& id = sessionEntry.first;
+        auto& session = sessionEntry.second;
         int best = -1;
         std::vector<uint32_t> ids;
-        for (auto& [filter, options] : session.subscriptions) {
+        visitCandidates(session, topic, indexableTopic, [&](const auto& entry) {
+            const auto& [filter, options] = entry;
             if (session.level == 5 && filter.rfind("$share/", 0) == 0) {
-                if (MqttTopicFilter::matches(filter.substr(filter.find('/', 7) + 1), packet->getTopic()))
+                if (MqttTopicFilter::matches(filter.substr(filter.find('/', 7) + 1), topic))
                     workers[filter].push_back(id);
             }
-            else if (MqttTopicFilter::matches(filter, packet->getTopic()) && (!(options & 4) || id != packet->getPublisherId())) {
+            else if (MqttTopicFilter::matches(filter, topic) && (!(options & 4) || id != packet->getPublisherId())) {
                 if (best < 0 || (options & 3) > (best & 3)) best = options;
                 ids.push_back(session.subscriptionIds.at(filter));
             }
-        }
+        });
         if (best >= 0) deliver(id, best, ids);
     }
     for (auto& [filter, candidates] : workers) {
