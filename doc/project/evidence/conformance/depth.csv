@@ -1,5 +1,17 @@
 profile,scope,target,achieved,evidence
-Live register,current,undeclared,undeclared,depth.md
+CoAP over UDP and DTLS,live messaging and extensions,edge,undeclared,depth.md#application-protocols
+MQTT 3.1.1,live client and broker over TCP,core,undeclared,depth.md#application-protocols
+MQTT 5.0,live client and broker over TCP,core,undeclared,depth.md#application-protocols
+MQTT-SN 1.2,live sensor and gateway,core,undeclared,depth.md#application-protocols
+LwM2M 1.2.2,live UDP registration and reads,core,undeclared,depth.md#application-protocols
+DTLS,live 1.2 and 1.3 protocol state,edge,undeclared,depth.md#transport-and-network
+IPv6 and 6LoWPAN,live adaptation and forwarding,core,undeclared,depth.md#transport-and-network
+RPL,live routing control and recovery,core,undeclared,depth.md#transport-and-network
+IEEE 802.15.4,live MAC and PHY service,core,undeclared,depth.md#radio-and-scheduling
+TSCH and 6TiSCH,live cell scheduling and 6P,core,undeclared,depth.md#radio-and-scheduling
+Bluetooth LE 5.4,live link layer and enhanced channels,core,undeclared,depth.md#radio-and-scheduling
+LoRaWAN 1.0.4,live Class A exchanges,core,undeclared,depth.md#radio-and-scheduling
+IEEE 802.11-2024 HaLow,live restricted access windows,survey,undeclared,depth.md#radio-and-scheduling
 CoAP over UDP and DTLS,original CoAP branch,edge,edge,../model/coap/coverage.md#achieved-level
 IEEE 802.15.4,INET survey 2026-09-18,survey,survey,../model/ieee802154/conformance.md#scope-and-result
 DTLS,original model ledger,undeclared,undeclared,../model/dtls/coverage.md

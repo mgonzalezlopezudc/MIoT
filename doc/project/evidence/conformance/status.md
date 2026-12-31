@@ -18,7 +18,19 @@ Selected means the register addresses that behavior within its stated scope. A p
 
 | Profile | Scope | Target | Achieved |
 | --- | --- | --- | --- |
-| [Live register](depth.md) | current | undeclared | undeclared |
+| [CoAP over UDP and DTLS](depth.md#application-protocols) | live messaging and extensions | edge | undeclared |
+| [MQTT 3.1.1](depth.md#application-protocols) | live client and broker over TCP | core | undeclared |
+| [MQTT 5.0](depth.md#application-protocols) | live client and broker over TCP | core | undeclared |
+| [MQTT-SN 1.2](depth.md#application-protocols) | live sensor and gateway | core | undeclared |
+| [LwM2M 1.2.2](depth.md#application-protocols) | live UDP registration and reads | core | undeclared |
+| [DTLS](depth.md#transport-and-network) | live 1.2 and 1.3 protocol state | edge | undeclared |
+| [IPv6 and 6LoWPAN](depth.md#transport-and-network) | live adaptation and forwarding | core | undeclared |
+| [RPL](depth.md#transport-and-network) | live routing control and recovery | core | undeclared |
+| [IEEE 802.15.4](depth.md#radio-and-scheduling) | live MAC and PHY service | core | undeclared |
+| [TSCH and 6TiSCH](depth.md#radio-and-scheduling) | live cell scheduling and 6P | core | undeclared |
+| [Bluetooth LE 5.4](depth.md#radio-and-scheduling) | live link layer and enhanced channels | core | undeclared |
+| [LoRaWAN 1.0.4](depth.md#radio-and-scheduling) | live Class A exchanges | core | undeclared |
+| [IEEE 802.11-2024 HaLow](depth.md#radio-and-scheduling) | live restricted access windows | survey | undeclared |
 | [CoAP over UDP and DTLS](../model/coap/coverage.md#achieved-level) | original CoAP branch | edge | edge |
 | [IEEE 802.15.4](../model/ieee802154/conformance.md#scope-and-result) | INET survey 2026-09-18 | survey | survey |
 | [DTLS](../model/dtls/coverage.md) | original model ledger | undeclared | undeclared |

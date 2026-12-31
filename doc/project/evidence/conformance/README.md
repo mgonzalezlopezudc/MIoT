@@ -6,7 +6,9 @@ The two have different units. A packet format can occupy a table without a
 single modal verb. One sentence can impose several duties on different peers.
 
 See the [conformance summary](status.md) for a breakdown of the live
-register by profile, evidence and run links.
+register by profile, evidence and run links. The [depth plan](depth.md)
+sets priorities for the live port. The [CoAP and MQTT campaign](campaigns/2026-12-31/README.md)
+records its first assessments and the files executed in both modes.
 
 ## Start with the edition
 

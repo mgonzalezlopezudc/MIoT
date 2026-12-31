@@ -1,0 +1,226 @@
+profile,requirement,scope,claims,runs
+CoAP,RFC6690-CORE-1,example,gk-G-core,F05
+CoAP,RFC6690-CORE-2,example,gk-G-filter,F05
+CoAP,RFC6690-CORE-3,example,gk-G-obs,F05
+CoAP,RFC7252-CC-1,example,gk-G-nstart,F07
+CoAP,RFC7252-CON-1,example,radio-053 radio-093,F06 F30
+CoAP,RFC7252-CON-2,example,radio-058 radio-062,F09 F14
+CoAP,RFC7252-COND-1,example,radio-061,F12
+CoAP,RFC7252-DTLS-1,example,gk-G-secure,F28
+CoAP,RFC7252-DTLS-2,example,gk-G-multicast,F28
+CoAP,RFC7252-DTLS-3,example,radio-094,F31
+CoAP,RFC7252-DUP-1,example,radio-056 radio-060,F08 F11
+CoAP,RFC7252-ERR-1,example,radio-057,F09
+CoAP,RFC7252-FMT-1,example,radio-059,F10
+CoAP,RFC7252-FMT-2,example,radio-057,F09
+CoAP,RFC7252-FMT-3,example,radio-059 coap-option-extensions,F10 F56
+CoAP,RFC7252-FMT-4,example,radio-057 coap-option-reserved,F09 F56
+CoAP,RFC7252-FMT-5,example,radio-057 radio-059 coap-option-reserved coap-option-extensions,F09 F10 F56
+CoAP,RFC7252-FMT-6,example,radio-057,F09
+CoAP,RFC7252-FMT-7,example,radio-058,F09
+CoAP,RFC7252-FMT-8,example,radio-057,F09
+CoAP,RFC7252-MATCH-1,example,radio-064,F15
+CoAP,RFC7252-METH-1,example,radio-091,F29
+CoAP,RFC7252-NON-1,example,coap-reply-types,F13
+CoAP,RFC7252-OPT-1,example,coap-overlong-tag radio-057 radio-061,F04 F09 F12
+CoAP,RFC7252-PIGGY-1,example,coap-reply-types,F13
+CoAP,RFC7252-PING-1,example,radio-062,F14
+CoAP,RFC7252-PROXY-1,example,gk-G-proxy,F05
+CoAP,RFC7252-SEP-1,example,radio-066,F16
+CoAP,RFC7252-URI-1,example,radio-059 radio-061,F10 F12
+CoAP,RFC7641-CANCEL-1,example,radio-067 radio-068 radio-069,F17
+CoAP,RFC7641-FRESH-1,example,radio-070,F18
+CoAP,RFC7641-NOTIFY-1,example,radio-071,F19
+CoAP,RFC7641-ORDER-1,example,radio-073,F20
+CoAP,RFC7641-REG-1,example,gk-G-registration,F05
+CoAP,RFC7641-REG-2,example,gk-G-refresh,F05
+CoAP,RFC7641-SUPER-1,example,observe-timeout-supersession,F21
+CoAP,RFC7959-B1-1,example,coap-size-estimate radio-074 radio-075 radio-079 radio-083 radio-098,F04 F22 F24 F27 F32
+CoAP,RFC7959-B2-1,example,radio-076 radio-077,F23
+CoAP,RFC7959-COMB-1,example,gk-G-combined,F25
+CoAP,RFC7959-ERR-1,example,radio-079,F24
+CoAP,RFC7959-NEG-1,example,gk-G-offset,F25
+CoAP,RFC7959-OBS-1,example,radio-081,F26
+CoAP,RFC7959-OPT-1,example,radio-075 radio-076 radio-077,F22 F23
+CoAP,RFC9175-RTAG-1,example,coap-overlong-tag radio-083 radio-084 radio-098,F04 F27 F32
+CoAP,RFC9175-TOKEN-1,example,gk-G-tokens,F30
+CoAP,RFC9175-PROXY-TAG,example,boundary-proxy-tags,F02
+MQTT 3.1.1,MQTT-1.5.3-1,example,gk-H-utf-close,F33
+MQTT 3.1.1,MQTT-1.5.3-2,example,gk-H-utf-close,F33
+MQTT 3.1.1,MQTT-1.5.3-3,example,mqtt311-topic-bytes,F58
+MQTT 3.1.1,MQTT-2.2.2-1,example,gk-H-flags,F57
+MQTT 3.1.1,MQTT-2.2.2-2,example,mqtt-024,F44
+MQTT 3.1.1,MQTT-2.3.1-1,example,mqtt-025 mqtt-031 mqtt-032,F45 F47 F48
+MQTT 3.1.1,MQTT-2.3.1-2,example,mqtt-025,F45
+MQTT 3.1.1,MQTT-2.3.1-3,example,mqtt-025,F45
+MQTT 3.1.1,MQTT-2.3.1-4,example,mqtt-019,F41
+MQTT 3.1.1,MQTT-2.3.1-5,example,gk-H-qos-zero,F57
+MQTT 3.1.1,MQTT-2.3.1-6,example,mqtt-031 mqtt-032,F47 F48
+MQTT 3.1.1,MQTT-2.3.1-7,example,mqtt-036,F52
+MQTT 3.1.1,MQTT-3.1.0-1,example,gk-H-client-connect,F34
+MQTT 3.1.1,MQTT-3.1.0-2,example,gk-H-repeat,F33
+MQTT 3.1.1,MQTT-3.1.2-1,example,gk-H-name,F33
+MQTT 3.1.1,MQTT-3.1.2-10,example,gk-H-cancel,F37
+MQTT 3.1.1,MQTT-3.1.2-11,example,gk-H-no-will,F57
+MQTT 3.1.1,MQTT-3.1.2-12,example,gk-H-cancel,F37
+MQTT 3.1.1,MQTT-3.1.2-13,example,gk-H-no-will,F57
+MQTT 3.1.1,MQTT-3.1.2-14,example,gk-H-will-fields,F57
+MQTT 3.1.1,MQTT-3.1.2-15,example,gk-H-no-will,F57
+MQTT 3.1.1,MQTT-3.1.2-16,example,gk-H-will-live,F37
+MQTT 3.1.1,MQTT-3.1.2-17,example,gk-H-will-retain,F37
+MQTT 3.1.1,MQTT-3.1.2-18,example,gk-H-credentials,F57
+MQTT 3.1.1,MQTT-3.1.2-19,example,gk-H-credentials,F57
+MQTT 3.1.1,MQTT-3.1.2-2,example,gk-H-refusal,F33
+MQTT 3.1.1,MQTT-3.1.2-20,example,gk-H-credentials,F57
+MQTT 3.1.1,MQTT-3.1.2-21,example,gk-H-credentials,F57
+MQTT 3.1.1,MQTT-3.1.2-22,example,gk-H-credentials,F57
+MQTT 3.1.1,MQTT-3.1.2-23,example,gk-H-first-ping gk-H-pings,F34 F36
+MQTT 3.1.1,MQTT-3.1.2-24,example,mqtt-017,F40
+MQTT 3.1.1,MQTT-3.1.2-3,example,gk-H-malformed,F33
+MQTT 3.1.1,MQTT-3.1.2-4,example,gk-H-resume,F37
+MQTT 3.1.1,MQTT-3.1.2-5,example,mqtt-037,F53
+MQTT 3.1.1,MQTT-3.1.2-6,example,gk-H-clean,F37
+MQTT 3.1.1,MQTT-3.1.2-8,example,mqtt-030 mqtt-038,F46 F54
+MQTT 3.1.1,MQTT-3.1.2-9,example,gk-H-will-fields,F57
+MQTT 3.1.1,MQTT-3.1.3-1,example,gk-H-will-fields,F57
+MQTT 3.1.1,MQTT-3.1.3-10,example,gk-H-utf8,F57
+MQTT 3.1.1,MQTT-3.1.3-11,example,gk-H-utf8,F57
+MQTT 3.1.1,MQTT-3.1.3-2,example,gk-H-resume,F37
+MQTT 3.1.1,MQTT-3.1.3-3,example,mqtt-039,F55
+MQTT 3.1.1,MQTT-3.1.3-4,example,gk-H-utf8,F57
+MQTT 3.1.1,MQTT-3.1.3-5,example,gk-H-accept,F33
+MQTT 3.1.1,MQTT-3.1.3-6,outside,,
+MQTT 3.1.1,MQTT-3.1.3-7,example,gk-H-client-connect,F34
+MQTT 3.1.1,MQTT-3.1.3-8,example,gk-H-refusal,F33
+MQTT 3.1.1,MQTT-3.1.3-9,example,gk-H-refusal,F33
+MQTT 3.1.1,MQTT-3.1.4-1,example,gk-H-malformed,F33
+MQTT 3.1.1,MQTT-3.1.4-2,example,gk-H-takeover,F37
+MQTT 3.1.1,MQTT-3.1.4-3,example,gk-H-clean,F37
+MQTT 3.1.1,MQTT-3.1.4-4,example,gk-H-accept,F33
+MQTT 3.1.1,MQTT-3.1.4-5,example,gk-H-refused-tail,F33
+MQTT 3.1.1,MQTT-3.10.1-1,example,gk-H-bad-flags,F33
+MQTT 3.1.1,MQTT-3.10.3-1,example,gk-H-filters,F57
+MQTT 3.1.1,MQTT-3.10.3-2,example,gk-H-filters,F57
+MQTT 3.1.1,MQTT-3.10.4-1,example,gk-H-unsubscribe,F35
+MQTT 3.1.1,MQTT-3.10.4-2,example,mqtt-036,F52
+MQTT 3.1.1,MQTT-3.10.4-3,example,gk-H-inflight,F35
+MQTT 3.1.1,MQTT-3.10.4-4,example,mqtt-036,F52
+MQTT 3.1.1,MQTT-3.10.4-5,example,gk-H-unsubscribe,F35
+MQTT 3.1.1,MQTT-3.10.4-6,example,gk-H-unsubscribe,F35
+MQTT 3.1.1,MQTT-3.12.4-1,example,gk-H-pong,F33
+MQTT 3.1.1,MQTT-3.14.1-1,example,gk-H-will-retain,F37
+MQTT 3.1.1,MQTT-3.14.4-1,example,gk-H-disconnect,F34
+MQTT 3.1.1,MQTT-3.14.4-2,example,gk-H-disconnect,F34
+MQTT 3.1.1,MQTT-3.14.4-3,example,gk-H-cancel,F37
+MQTT 3.1.1,MQTT-3.2.0-1,example,gk-H-accept,F33
+MQTT 3.1.1,MQTT-3.2.2-1,example,mqtt-022,F43
+MQTT 3.1.1,MQTT-3.2.2-2,example,mqtt-session-present,F41
+MQTT 3.1.1,MQTT-3.2.2-3,example,mqtt-session-present,F41
+MQTT 3.1.1,MQTT-3.2.2-4,example,gk-H-refusal,F33
+MQTT 3.1.1,MQTT-3.2.2-5,example,gk-H-refusal,F33
+MQTT 3.1.1,MQTT-3.2.2-6,unsupported,,
+MQTT 3.1.1,MQTT-3.3.1-1,example,mqtt-019 mqtt-025 mqtt-033,F41 F45 F49
+MQTT 3.1.1,MQTT-3.3.1-10,example,mqtt-035,F51
+MQTT 3.1.1,MQTT-3.3.1-11,example,gk-H-retained-clear,F35
+MQTT 3.1.1,MQTT-3.3.1-12,example,gk-H-retained,F35
+MQTT 3.1.1,MQTT-3.3.1-2,example,gk-H-qos-zero,F57
+MQTT 3.1.1,MQTT-3.3.1-3,example,gk-H-forward,F35
+MQTT 3.1.1,MQTT-3.3.1-4,example,gk-H-violations,F33
+MQTT 3.1.1,MQTT-3.3.1-5,example,gk-H-retained,F35
+MQTT 3.1.1,MQTT-3.3.1-6,example,gk-H-retained,F35
+MQTT 3.1.1,MQTT-3.3.1-7,example,gk-H-retained-zero,F35
+MQTT 3.1.1,MQTT-3.3.1-8,example,mqtt-035,F51
+MQTT 3.1.1,MQTT-3.3.1-9,example,mqtt-035,F51
+MQTT 3.1.1,MQTT-3.3.2-1,example,mqtt311-topic-bytes,F58
+MQTT 3.1.1,MQTT-3.3.2-2,example,gk-H-wildcards,F57
+MQTT 3.1.1,MQTT-3.3.2-3,example,gk-H-forward,F35
+MQTT 3.1.1,MQTT-3.3.4-1,example,gk-H-client-acks,F34
+MQTT 3.1.1,MQTT-3.3.5-1,example,gk-H-overlap,F35
+MQTT 3.1.1,MQTT-3.3.5-2,unsupported,,
+MQTT 3.1.1,MQTT-3.6.1-1,example,gk-H-bad-flags,F33
+MQTT 3.1.1,MQTT-3.8.1-1,example,gk-H-bad-flags,F33
+MQTT 3.1.1,MQTT-3.8.3-1,example,gk-H-filters,F57
+MQTT 3.1.1,MQTT-3.8.3-2,outside,,
+MQTT 3.1.1,MQTT-3.8.3-3,example,gk-H-filters,F57
+MQTT 3.1.1,MQTT-3.8.4-1,example,gk-H-subscribe,F35
+MQTT 3.1.1,MQTT-3.8.4-2,example,gk-H-subscribe,F35
+MQTT 3.1.1,MQTT-3.8.4-3,example,gk-H-replacement,F35
+MQTT 3.1.1,MQTT-3.8.4-4,example,gk-H-subscribe,F35
+MQTT 3.1.1,MQTT-3.8.4-5,example,gk-H-subscribe,F35
+MQTT 3.1.1,MQTT-3.8.4-6,example,gk-H-overlap,F35
+MQTT 3.1.1,MQTT-3.9.3-1,example,gk-H-subscribe,F35
+MQTT 3.1.1,MQTT-3.9.3-2,example,gk-H-suback-code,F57
+MQTT 3.1.1,MQTT-4.1.0-1,example,gk-H-resume,F37
+MQTT 3.1.1,MQTT-4.1.0-2,example,gk-H-resume,F37
+MQTT 3.1.1,MQTT-4.3.1-1,example,gk-H-send-zero,F34
+MQTT 3.1.1,MQTT-4.3.2-1,example,mqtt-031,F47
+MQTT 3.1.1,MQTT-4.3.2-2,example,mqtt-031,F47
+MQTT 3.1.1,MQTT-4.3.3-1,example,mqtt-032 mqtt-release-after-retry,F48 F49
+MQTT 3.1.1,MQTT-4.3.3-2,example,mqtt-032 mqtt-034 mqtt-client-duplicate,F42 F48 F50
+MQTT 3.1.1,MQTT-4.4.0-1,example,mqtt-019 mqtt-025 mqtt-033,F41 F45 F49
+MQTT 3.1.1,MQTT-4.5.0-1,example,gk-H-forward,F35
+MQTT 3.1.1,MQTT-4.5.0-2,example,gk-H-client-acks,F34
+MQTT 3.1.1,MQTT-4.6.0-1,example,mqtt-025,F45
+MQTT 3.1.1,MQTT-4.6.0-2,example,gk-H-client-acks,F34
+MQTT 3.1.1,MQTT-4.6.0-3,example,gk-H-client-acks,F34
+MQTT 3.1.1,MQTT-4.6.0-4,example,gk-H-client-release,F34
+MQTT 3.1.1,MQTT-4.6.0-5,example,gk-H-ordered,F35
+MQTT 3.1.1,MQTT-4.6.0-6,example,mqtt-037,F53
+MQTT 3.1.1,MQTT-4.7.1-1,example,gk-H-wildcards,F57
+MQTT 3.1.1,MQTT-4.7.1-2,example,gk-H-wildcards,F57
+MQTT 3.1.1,MQTT-4.7.1-3,example,gk-H-wildcards,F57
+MQTT 3.1.1,MQTT-4.7.2-1,example,gk-H-dollar,F35
+MQTT 3.1.1,MQTT-4.7.3-1,example,gk-H-length,F57
+MQTT 3.1.1,MQTT-4.7.3-2,example,gk-H-length,F57
+MQTT 3.1.1,MQTT-4.7.3-3,example,gk-H-length,F57
+MQTT 3.1.1,MQTT-4.7.3-4,example,gk-H-normalization,F35
+MQTT 3.1.1,MQTT-4.8.0-1,example,gk-H-violations,F33
+MQTT 3.1.1,MQTT-4.8.0-2,unsupported,,
+MQTT 3.1.1,MQTT-6.0.0-1,outside,,
+MQTT 3.1.1,MQTT-6.0.0-2,outside,,
+MQTT 3.1.1,MQTT-6.0.0-3,outside,,
+MQTT 3.1.1,MQTT-6.0.0-4,outside,,
+MQTT 3.1.1,MQTT-7.0.0-1,outside,,
+MQTT 3.1.1,MQTT-7.0.0-2,example,gk-H-broker-stream,F33
+MQTT 3.1.1,MQTT-7.1.1-1,example,gk-H-broker-stream,F33
+MQTT 3.1.1,MQTT-7.1.2-1,example,gk-H-client-connect,F34
+MQTT 3.1.1,MQTT-3.1.2.7,example,sz-mqtt311-retained,F33
+MQTT 3.1.1,MQTT-3-8.3-4,example,sz-mqtt311-options,F33
+MQTT 5.0,MQTT5-CREDENTIALS,example,gk-K-credentials,F03
+MQTT 5.0,MQTT5-RECEIVE-MAX,example,gk-K-maximum,F03
+MQTT 5.0,MQTT5-TOPIC-ALIAS,example,gk-K-alias,F03
+MQTT 5.0,MQTT5-VBI,example,mqtt5-minimum,F60
+MQTT 5.0,MQTT5-CONNECTION-PROPERTIES,example,lr-mqtt-connection-properties,F61
+MQTT 5.0,MQTT5-CONNECT-EXPIRY,example,lr-mqtt-connect-expiry,F61
+MQTT 5.0,MQTT5-CONNECT-USER-PROPERTY,example,lr-mqtt-connect-user-property,F61
+MQTT 5.0,MQTT5-CONNECT-AUTH-FIELDS,example,lr-mqtt-connect-auth-fields,F61
+MQTT 5.0,MQTT5-WILL-PROPERTIES,example,lr-mqtt-will-properties,F61
+MQTT 5.0,MQTT5-CONNACK-SESSION-EXPIRY,example,lr-mqtt-connack-session-expiry,F61
+MQTT 5.0,MQTT5-CONNACK-MAX-QOS,example,lr-mqtt-connack-max-qos,F61
+MQTT 5.0,MQTT5-CONNACK-RETAIN,example,lr-mqtt-connack-retain,F61
+MQTT 5.0,MQTT5-CONNACK-MAX-PACKET,example,lr-mqtt-connack-max-packet,F61
+MQTT 5.0,MQTT5-CONNACK-SERVER-FIELDS,example,lr-mqtt-connack-server-fields,F61
+MQTT 5.0,MQTT5-PROPERTY-SCOPE,example,lr-mqtt-property-scope,F61
+MQTT 5.0,MQTT5-PROPERTY-LENGTH,example,lr-mqtt-property-length,F61
+MQTT 5.0,MQTT5-PUBLISH-PAYLOAD-FORMAT,example,lr-mqtt-publish-payload-format,F61
+MQTT 5.0,MQTT5-PUBLISH-METADATA,example,lr-mqtt-publish-metadata,F61
+MQTT 5.0,MQTT5-RESPONSE-TOPIC,example,lr-mqtt-response-topic,F61
+MQTT 5.0,MQTT5-CORRELATION-DATA,example,lr-mqtt-correlation-data,F61
+MQTT 5.0,MQTT5-ALIAS-ONLY,example,lr-mqtt-alias-only,F61
+MQTT 5.0,MQTT5-PUBLISH-SUB-ID,example,lr-mqtt-publish-sub-id,F61
+MQTT 5.0,MQTT5-SUBSCRIBE-SUB-ID,example,lr-mqtt-subscribe-sub-id,F61
+MQTT 5.0,MQTT5-SUBSCRIBE-OPTIONS,example,lr-mqtt-subscribe-options,F61
+MQTT 5.0,MQTT5-UNSUBSCRIBE,example,lr-mqtt-unsubscribe,F61
+MQTT 5.0,MQTT5-SUBACK-REASONS,example,lr-mqtt-suback-reasons,F61
+MQTT 5.0,MQTT5-UNSUBACK-REASONS,example,lr-mqtt-unsuback-reasons,F61
+MQTT 5.0,MQTT5-ACK-DEFAULTS,example,lr-mqtt-ack-defaults,F61
+MQTT 5.0,MQTT5-PUBREC-REASON,example,lr-mqtt-pubrec-reason,F61
+MQTT 5.0,MQTT5-PUBREL-REASON,example,lr-mqtt-pubrel-reason,F61
+MQTT 5.0,MQTT5-DISCONNECT-EXPIRY,example,lr-mqtt-disconnect-expiry,F61
+MQTT 5.0,MQTT5-AUTH,example,lr-mqtt-auth,F61
+MQTT 5.0,MQTT5-DISCONNECT-FLAGS,example,lr-disconnect-broker lr-disconnect-client,F38
+MQTT 5.0,MQTT5-1.5.4-1,example,mqtt5-text-matrix,F59
+MQTT 5.0,MQTT5-1.5.4-2,example,mqtt5-text-matrix,F59
+MQTT 5.0,MQTT5-1.5.4-3,example,mqtt5-bom-matrix,F59
+MQTT 5.0,MQTT5-1.5.7-1,example,mqtt5-text-matrix,F59
+MQTT 5.0,MQTT5-2.1.3-1,example,mqtt5-reserved-matrix,F59
