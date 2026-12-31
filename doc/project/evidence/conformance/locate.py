@@ -6,7 +6,9 @@ import collections
 import csv
 import hashlib
 import json
+import os
 import re
+import subprocess
 from itertools import islice
 from pathlib import Path
 
@@ -14,11 +16,9 @@ from bs4 import BeautifulSoup
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
-    "corpus", type=Path, help="Local reference files listed in sources.csv"
-)
-parser.add_argument(
     "--register", type=Path, default=Path("tests/quality/requirements.csv")
 )
+parser.add_argument("--archive", type=Path, default=os.environ.get("MIOT_STANDARDS_ROOT"))
 parser.add_argument("output", type=Path, help="Directory for regenerated CSVs")
 parser.add_argument(
     "--worksheet",
@@ -28,7 +28,6 @@ parser.add_argument(
 args = parser.parse_args()
 root = args.output
 root.mkdir(parents=True, exist_ok=True)
-corpus = args.corpus
 srcs = []
 here = Path(__file__).parent
 with (here / "questions.csv").open() as stream:
@@ -38,6 +37,15 @@ with (here / "sources.csv").open() as stream:
 if [row["edition"] for row in questions] != list(manifest):
     parser.error("Expected one review question per source in manifest order")
 project = here.resolve().parents[3]
+corpus = args.archive
+if corpus is None:
+    common = Path(
+        subprocess.check_output(
+            ["git", "-C", str(project), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            text=True,
+        ).strip()
+    )
+    corpus = common.parent.parent / "MIoT-standards"
 if (
     args.worksheet
     and root.resolve().is_relative_to(project)
@@ -46,13 +54,31 @@ if (
     parser.error("Use a private output directory for the worksheet")
 
 
-def load(path, edition):
+def load(edition):
+    relative = Path(manifest[edition]["input"])
+    if relative.parts[:1] not in {("processed",), ("source",)} or ".." in relative.parts:
+        parser.error(f"Invalid archive path for {edition}")
+    path = corpus / relative
     data = path.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
-    if args.worksheet and manifest[edition]["sha256"] != digest:
+    if relative.parts[0] == "processed":
+        if len(relative.parts) != 5 or relative.parts[2] != "documents" or relative.name != "text.txt":
+            parser.error(f"Invalid processed text path for {edition}")
+        organization, doc_id = relative.parts[1], relative.parts[3]
+        metadata = json.loads((corpus / "processed" / organization / "corpus.json").read_text())
+        document = next((d for d in metadata["documents"] if d["document_id"] == doc_id), None)
+        if document is None:
+            parser.error(f"Missing document {doc_id} in {organization} corpus")
+        source = corpus / "source" / organization / Path(document["source_path"]).name
+        if hashlib.sha256(source.read_bytes()).hexdigest() != document["source_sha256"]:
+            parser.error(f"Source differs from corpus metadata: {source}")
+        artifact = str(Path(*relative.parts[2:]))
+        if digest != metadata["artifact_sha256"][artifact]:
+            parser.error(f"Extraction differs from corpus metadata: {path}")
+    if manifest[edition]["sha256"] != digest:
         parser.error(f"{path} differs from the published extraction for {edition}")
-    srcs.append((edition, path.name, digest))
-    return data.decode("cp1252" if path.name == "mqtt5.html" else "utf-8-sig")
+    srcs.append((edition, str(path.relative_to(corpus)), digest))
+    return data.decode("cp1252" if edition in ("OASIS MQTT 3.1.1", "OASIS MQTT 5.0") else "utf-8-sig")
 
 
 def normalize(text):
@@ -371,28 +397,17 @@ groups = {
     "CoJP": "9031 9032",
     "LwM2M": "8428 8949",
 }
-refs = []
-for prof, ids in groups.items():
-    for id in ids.split():
-        f = "rfc" + id + ".txt"
-        refs.append((prof, "RFC " + id, corpus / f, rfc))
+refs = [(prof, "RFC " + number, rfc) for prof, ids in groups.items() for number in ids.split()]
 refs += [
-    ("MQTT-SN", "MQTT-SN 1.2", corpus / "sn.txt", sn),
-    ("IEEE 802.15.4", "IEEE 802.15.4-2024", corpus / "ieee.txt", ieee),
-    ("LoRaWAN", "TS001-1.0.4", corpus / "lora.txt", lora),
-    ("LwM2M", "OMA Core 1.2.2", corpus / "core.html", html),
-    ("LwM2M", "OMA Transport 1.2.2", corpus / "transport.html", html),
-    ("BLE LL", "Core 5.4 Vol 6 B", corpus / "ble.html", bluetooth),
+    ("MQTT-SN", "MQTT-SN 1.2", sn),
+    ("IEEE 802.15.4", "IEEE 802.15.4-2024", ieee),
+    ("LoRaWAN", "TS001-1.0.4", lora),
+    ("LwM2M", "OMA Core 1.2.2", html),
+    ("LwM2M", "OMA Transport 1.2.2", html),
+    ("BLE LL", "Core 5.4 Vol 6 B", bluetooth),
 ]
-for part, fn in [
-    ("A", "logical-link-control-and-adaptation-protocol-specification"),
-    ("C", "generic-access-profile"),
-    ("F", "attribute-protocol--att-"),
-    ("G", "generic-attribute-profile--gatt-"),
-]:
-    refs.append(
-        ("BLE host", "Core 5.4 Vol 3 " + part, corpus / (fn + ".html"), bluetooth)
-    )
+for part in "ACFG":
+    refs.append(("BLE host", "Core 5.4 Vol 3 " + part, bluetooth))
 
 
 # Only exact printed clause numbers are leads. A common prefix or a table
@@ -400,7 +415,6 @@ for part, fn in [
 def locators(row):
     catalog, locator = row["catalog"], row["catalog_locator"]
     edition = {
-        "ble54": "Core 5.4 Vol 6 B",
         "lorawan104": "TS001-1.0.4",
         "ieee802154": "IEEE 802.15.4-2024",
         "tsch": "IEEE 802.15.4-2024",
@@ -410,8 +424,14 @@ def locators(row):
         edition = "RFC " + catalog[3:]
     if catalog in ("mqtt311", "mqtt5"):
         return
+    if catalog == "ble54":
+        part = re.search(r"Vol\s+(\d+)\s+Part\s+([A-Z])", locator)
+        if not part:
+            return
+        edition = f"Core 5.4 Vol {part[1]} {part[2]}"
+        locator = locator[:part.start()] + locator[part.end():]
     locator = re.sub(
-        r"IEEE (?:Std )?802\.15\.4-2024|Vol 6 Part B|\(\w+ 20\d\d\)", "", locator
+        r"IEEE (?:Std )?802\.15\.4-2024|\(\w+ 20\d\d\)", "", locator
     )
     locator = re.sub(r"(?i)\b(?:figure|table)s?\s+[\d.–-]+", "", locator)
     for token in re.findall(r"RFC \d+|Core|Transport|\d+(?:\.\d+)*", locator):
@@ -430,24 +450,21 @@ for row in register:
     for key in locators(row):
         leads[key].add(row["requirement"])
 
-def mqtt311_markers(text):
-    # Both sections use two nonstandard separators. Keep those printed
-    # identifiers intact. The DUP marker alone has two printed spellings.
-    lines = text.split("\n")
+
+def mqtt311_markers(document):
     found = collections.defaultdict(list)
-    for i, line in enumerate(lines):
-        if "MQTT-" not in line:
+    for block in document.find_all(["p", "li"]):
+        if not block.select('span[style*="red"]'):
             continue
-        tail = re.sub(r"^\d+ +", "", lines[i + 1]) if i + 1 < len(lines) else ""
-        for match in re.finditer(r"\[(MQTT-\d[\d.-]+)\]", line + tail):
-            if match.start() < len(line):
-                key = match[1].replace("3.3.1.-1", "3.3.1-1")
-                found[key].append({"line": i + 1, "context": lines[max(0, i - 8):i + 3]})
+        text = normalize(block.get_text())
+        for marker in re.findall(r"MQTT-\d[\d.-]+", text):
+            key = marker.replace("3.3.1.-1", "3.3.1-1")
+            found[key].append({"context": text})
     return found
 
 
 def mqtt_contexts(document):
-    yield "mqtt.txt", "requirement", mqtt311, markers
+    yield "mqtt311.html", "requirement", mqtt311, markers
 
     # In 5.0 the red markers belong to the body, while Appendix B repeats
     # the identifiers in black. One body marker has a truncated prefix.
@@ -467,15 +484,22 @@ def mqtt_contexts(document):
 
 # OASIS publishes its own statement identifiers. Keep those stable keys
 # instead of numbering modal verbs, which can occur in compound rules.
-mqtt = load(corpus / "mqtt.txt", "OASIS MQTT 3.1.1")
-body, appendix = mqtt.split("This Appendix is non-normative and is provided as a convenient summary")
-markers = mqtt311_markers(body)
+mqtt = BeautifulSoup(load("OASIS MQTT 3.1.1"), "lxml")
+markers = mqtt311_markers(mqtt)
 mqtt311 = [r for r in register if r["catalog"] == "mqtt311"]
-for origin, inventory in (("Appendix", mqtt311_markers(appendix)), ("register", {r["requirement"] for r in mqtt311})):
+appendix = mqtt.find("a", attrs={"name": "_Toc385349409"})
+if appendix is None:
+    parser.error("MQTT 3.1.1 appendix anchor is missing")
+appendix_ids = {
+    marker.replace("3.3.1.-1", "3.3.1-1")
+    for block in appendix.find_all_next("p")
+    for marker in re.findall(r"MQTT-\d[\d.-]+", block.get_text())
+}
+for origin, inventory in (("appendix", appendix_ids), ("register", {r["requirement"] for r in mqtt311})):
     difference = markers.keys() ^ inventory
     if difference:
         parser.error(f"MQTT 3.1.1 {origin} differs from body: {sorted(difference)}")
-mqtt5 = BeautifulSoup(load(corpus / "mqtt5.html", "OASIS MQTT 5.0"), "lxml")
+mqtt5 = BeautifulSoup(load("OASIS MQTT 5.0"), "lxml")
 ids = set(re.findall(r"MQTT-\d+(?:\.\d+)+-\d+", mqtt5.get_text()))
 with Path(__file__).with_name("mqtt5.csv").open() as stream:
     statements = list(csv.DictReader(stream))
@@ -500,7 +524,7 @@ if args.worksheet:
 # split negation, table header or adjacent exception can be inspected.
 def worksheet(edition, sections, prompts):
     question = next(row for row in questions if row["edition"] == edition)
-    name = manifest[edition]["input"] + ".jsonl"
+    name = re.sub(r"[^a-z0-9]+", "-", edition.lower()).strip("-") + ".jsonl"
     with (root / name).open("w", encoding="utf-8") as stream:
         for section, blocks in sections.items():
             entry = {
@@ -533,8 +557,8 @@ with dest.open("w") as stream:
             "work",
         ]
     )
-    for prof, ed, path, reader in refs:
-        doc = load(path, ed)
+    for prof, ed, reader in refs:
+        doc = load(ed)
         counter = collections.Counter()
         sections = collections.defaultdict(list)
         prompts = collections.defaultdict(list)

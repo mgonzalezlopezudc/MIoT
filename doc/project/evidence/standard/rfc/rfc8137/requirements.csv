@@ -1,0 +1,3 @@
+catalog,requirement,catalog_locator,topic
+sixtisch,SIXTISCH-6P-ADD,"RFC 8137 (May 2017) §5; RFC 8480 (November 2018) §§3.1.1, 3.2.1–3.2.4, 3.3.1",A two-step 6P ADD responder reports a usable candidate and installs the complementary receive cell after the Response ACK.
+sixtisch,SIXTISCH-JOIN-INFORMATION,RFC 8137 (May 2017) §5; RFC 9032 (May 2021) §2,"The Join Information codec handles an optional proxy IID, empty and 16-octet network IDs and reserved receive bits."

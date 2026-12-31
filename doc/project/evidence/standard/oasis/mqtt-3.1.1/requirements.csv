@@ -1,0 +1,142 @@
+catalog,requirement,catalog_locator,topic
+mqtt311,MQTT-1.5.3-1,1.5.3,UTF-8 validity and closure
+mqtt311,MQTT-1.5.3-2,1.5.3,Null character rejection
+mqtt311,MQTT-1.5.3-3,1.5.3,Preserving the byte order mark as data
+mqtt311,MQTT-2.2.2-1,2.2.2,Required fixed-header flag values
+mqtt311,MQTT-2.2.2-2,2.2.2,Closure on illegal flag patterns
+mqtt311,MQTT-2.3.1-1,2.3.1,Nonzero 16-bit packet identifiers
+mqtt311,MQTT-2.3.1-2,2.3.1,Unused identifier for each new request
+mqtt311,MQTT-2.3.1-3,2.3.1,Stable identifier on client retries
+mqtt311,MQTT-2.3.1-4,2.3.1,Server publication identifier rules
+mqtt311,MQTT-2.3.1-5,2.3.1,No identifier for QoS 0
+mqtt311,MQTT-2.3.1-6,2.3.1,Publication identifier in acknowledgements
+mqtt311,MQTT-2.3.1-7,2.3.1,Subscription change identifiers in replies
+mqtt311,MQTT-3.1.0-1,3.1.0,First client packet is CONNECT
+mqtt311,MQTT-3.1.0-2,3.1.0,Repeated CONNECT on one connection
+mqtt311,MQTT-3.1.2-1,3.1.2,Handling an unknown protocol name
+mqtt311,MQTT-3.1.2-10,3.1.2,Will removal after publication or disconnect
+mqtt311,MQTT-3.1.2-11,3.1.2,Unused Will fields when disabled
+mqtt311,MQTT-3.1.2-12,3.1.2,No Will publication when disabled
+mqtt311,MQTT-3.1.2-13,3.1.2,Zero QoS when Will disabled
+mqtt311,MQTT-3.1.2-14,3.1.2,Allowed Will QoS values
+mqtt311,MQTT-3.1.2-15,3.1.2,Cleared retain flag when Will disabled
+mqtt311,MQTT-3.1.2-16,3.1.2,Non-retained Will publication
+mqtt311,MQTT-3.1.2-17,3.1.2,Retained Will publication
+mqtt311,MQTT-3.1.2-18,3.1.2,No username when flag cleared
+mqtt311,MQTT-3.1.2-19,3.1.2,Username present when flag set
+mqtt311,MQTT-3.1.2-2,3.1.2,Refusing an unsupported protocol level
+mqtt311,MQTT-3.1.2-20,3.1.2,No password when flag cleared
+mqtt311,MQTT-3.1.2-21,3.1.2,Password present when flag set
+mqtt311,MQTT-3.1.2-22,3.1.2,Password flag requires username flag
+mqtt311,MQTT-3.1.2-23,3.1.2,Client keepalive transmission deadline
+mqtt311,MQTT-3.1.2-24,3.1.2,Server disconnect after 1.5 keepalive intervals
+mqtt311,MQTT-3.1.2-3,3.1.2,Checking the CONNECT reserved bit
+mqtt311,MQTT-3.1.2-4,3.1.2,Resuming an existing persistent session
+mqtt311,MQTT-3.1.2-5,3.1.2,Queueing QoS 1 and 2 for offline persistent subscribers
+mqtt311,MQTT-3.1.2-6,3.1.2,State lifetime for clean sessions
+mqtt311,MQTT-3.1.2-8,3.1.2,Will storage and publication on connection loss
+mqtt311,MQTT-3.1.2-9,3.1.2,Will fields when enabled
+mqtt311,MQTT-3.1.3-1,3.1.3,CONNECT payload field order
+mqtt311,MQTT-3.1.3-10,3.1.3,Will topic UTF-8 validity
+mqtt311,MQTT-3.1.3-11,3.1.3,Username UTF-8 validity
+mqtt311,MQTT-3.1.3-2,3.1.3,Client identifier as session key
+mqtt311,MQTT-3.1.3-3,3.1.3,Client identifier appears first
+mqtt311,MQTT-3.1.3-4,3.1.3,Client identifier UTF-8 validity
+mqtt311,MQTT-3.1.3-5,3.1.3,Required alphanumeric client identifier range
+mqtt311,MQTT-3.1.3-6,3.1.3,Assignment on permitted empty client identifier
+mqtt311,MQTT-3.1.3-7,3.1.3,Clean session required for empty client identifier
+mqtt311,MQTT-3.1.3-8,3.1.3,Refusing persistent session with empty identifier
+mqtt311,MQTT-3.1.3-9,3.1.3,Refusal response for rejected identifier
+mqtt311,MQTT-3.1.4-1,3.1.4,Close on malformed CONNECT
+mqtt311,MQTT-3.1.4-2,3.1.4,Takeover of connected client identifier
+mqtt311,MQTT-3.1.4-3,3.1.4,Apply clean session choice on acceptance
+mqtt311,MQTT-3.1.4-4,3.1.4,Acknowledge accepted connection
+mqtt311,MQTT-3.1.4-5,3.1.4,Ignore data following refused CONNECT
+mqtt311,MQTT-3.10.1-1,3.10.1,UNSUBSCRIBE fixed flags
+mqtt311,MQTT-3.10.3-1,3.10.3,UTF-8 in unsubscribe filters
+mqtt311,MQTT-3.10.3-2,3.10.3,Nonempty unsubscribe list
+mqtt311,MQTT-3.10.4-1,3.10.4,Exact comparison of filters for removal
+mqtt311,MQTT-3.10.4-2,3.10.4,Stop adding deliveries after removal
+mqtt311,MQTT-3.10.4-3,3.10.4,Complete outstanding acknowledged deliveries
+mqtt311,MQTT-3.10.4-4,3.10.4,UNSUBACK reply
+mqtt311,MQTT-3.10.4-5,3.10.4,UNSUBACK even when nothing matched
+mqtt311,MQTT-3.10.4-6,3.10.4,Processing multiple unsubscribe filters
+mqtt311,MQTT-3.12.4-1,3.12.4,PINGRESP on PINGREQ
+mqtt311,MQTT-3.14.1-1,3.14.1,DISCONNECT reserved bits
+mqtt311,MQTT-3.14.4-1,3.14.4,Client closes after DISCONNECT
+mqtt311,MQTT-3.14.4-2,3.14.4,No packets after DISCONNECT
+mqtt311,MQTT-3.14.4-3,3.14.4,Will cancellation on graceful disconnect
+mqtt311,MQTT-3.2.0-1,3.2.0,CONNACK as first server packet
+mqtt311,MQTT-3.2.2-1,3.2.2,No prior session flag with clean session
+mqtt311,MQTT-3.2.2-2,3.2.2,Session Present for persisted state
+mqtt311,MQTT-3.2.2-3,3.2.2,No prior session flag when state absent
+mqtt311,MQTT-3.2.2-4,3.2.2,Session Present on refusal
+mqtt311,MQTT-3.2.2-5,3.2.2,Close after refusal response
+mqtt311,MQTT-3.2.2-6,3.2.2,Failure without a matching return code
+mqtt311,MQTT-3.3.1-1,3.3.1,DUP flag when retrying PUBLISH
+mqtt311,MQTT-3.3.1-10,3.3.1,Deleting retained state with empty payload
+mqtt311,MQTT-3.3.1-11,3.3.1,No storage for empty retained publication
+mqtt311,MQTT-3.3.1-12,3.3.1,Leave retained state unchanged on ordinary publication
+mqtt311,MQTT-3.3.1-2,3.3.1,No DUP flag for QoS 0
+mqtt311,MQTT-3.3.1-3,3.3.1,Independent DUP handling when forwarding
+mqtt311,MQTT-3.3.1-4,3.3.1,Invalid QoS bit pair
+mqtt311,MQTT-3.3.1-5,3.3.1,Retained publication storage
+mqtt311,MQTT-3.3.1-6,3.3.1,Last retained value on subscription
+mqtt311,MQTT-3.3.1-7,3.3.1,Retained QoS 0 replacement
+mqtt311,MQTT-3.3.1-8,3.3.1,Retain flag on subscription replay
+mqtt311,MQTT-3.3.1-9,3.3.1,Retain flag on live delivery
+mqtt311,MQTT-3.3.2-1,3.3.2,Topic name position in PUBLISH
+mqtt311,MQTT-3.3.2-2,3.3.2,Wildcards prohibited in topic names
+mqtt311,MQTT-3.3.2-3,3.3.2,Delivered topic matches the subscription
+mqtt311,MQTT-3.3.4-1,3.3.4,Acknowledgement according to publication QoS
+mqtt311,MQTT-3.3.5-1,3.3.5,Delivery QoS for overlapping subscriptions
+mqtt311,MQTT-3.3.5-2,3.3.5,Unauthorized publication handling
+mqtt311,MQTT-3.6.1-1,3.6.1,PUBREL fixed flags
+mqtt311,MQTT-3.8.1-1,3.8.1,SUBSCRIBE fixed flags
+mqtt311,MQTT-3.8.3-1,3.8.3,Filter UTF-8 validity
+mqtt311,MQTT-3.8.3-2,3.8.3,Response when wildcards unsupported
+mqtt311,MQTT-3.8.3-3,3.8.3,Nonempty subscription list
+mqtt311,MQTT-3.8.4-1,3.8.4,SUBACK in response to SUBSCRIBE
+mqtt311,MQTT-3.8.4-2,3.8.4,SUBACK identifier echo
+mqtt311,MQTT-3.8.4-3,3.8.4,Replacement of identical subscription
+mqtt311,MQTT-3.8.4-4,3.8.4,Processing multiple filters
+mqtt311,MQTT-3.8.4-5,3.8.4,One acknowledgement code per filter
+mqtt311,MQTT-3.8.4-6,3.8.4,Delivery at granted QoS or lower
+mqtt311,MQTT-3.9.3-1,3.9.3,SUBACK return code order
+mqtt311,MQTT-3.9.3-2,3.9.3,Allowed SUBACK return codes
+mqtt311,MQTT-4.1.0-1,4.1.0,State retained throughout the session
+mqtt311,MQTT-4.1.0-2,4.1.0,Session lasts through the connection
+mqtt311,MQTT-4.3.1-1,4.3.1,QoS 0 sender behavior
+mqtt311,MQTT-4.3.2-1,4.3.2,QoS 1 sender state and identifier
+mqtt311,MQTT-4.3.2-2,4.3.2,QoS 1 receiver acknowledgement
+mqtt311,MQTT-4.3.3-1,4.3.3,QoS 2 sender exchange
+mqtt311,MQTT-4.3.3-2,4.3.3,QoS 2 receiver exchange and duplicates
+mqtt311,MQTT-4.4.0-1,4.4.0,Reconnection retransmissions with persistent state
+mqtt311,MQTT-4.5.0-1,4.5.0,Server delivery obligations on taking ownership
+mqtt311,MQTT-4.5.0-2,4.5.0,Client acknowledgement duties
+mqtt311,MQTT-4.6.0-1,4.6.0,PUBLISH retransmission order
+mqtt311,MQTT-4.6.0-2,4.6.0,PUBACK ordering
+mqtt311,MQTT-4.6.0-3,4.6.0,PUBREC ordering
+mqtt311,MQTT-4.6.0-4,4.6.0,PUBREL ordering
+mqtt311,MQTT-4.6.0-5,4.6.0,Topics ordered by default
+mqtt311,MQTT-4.6.0-6,4.6.0,Server delivery order on ordered topics
+mqtt311,MQTT-4.7.1-1,4.7.1,Wildcard restriction to filters
+mqtt311,MQTT-4.7.1-2,4.7.1,Multi-level wildcard placement
+mqtt311,MQTT-4.7.1-3,4.7.1,Single-level wildcard placement
+mqtt311,MQTT-4.7.2-1,4.7.2,Leading wildcard and dollar-prefixed names
+mqtt311,MQTT-4.7.3-1,4.7.3,Minimum topic and filter length
+mqtt311,MQTT-4.7.3-2,4.7.3,Null exclusion from topics and filters
+mqtt311,MQTT-4.7.3-3,4.7.3,UTF-8 byte limit on topics and filters
+mqtt311,MQTT-4.7.3-4,4.7.3,No normalization during matching
+mqtt311,MQTT-4.8.0-1,4.8.0,Handling protocol violations
+mqtt311,MQTT-4.8.0-2,4.8.0,Handling transient failures
+mqtt311,MQTT-6.0.0-1,6.0.0,WebSocket binary frame type
+mqtt311,MQTT-6.0.0-2,6.0.0,Packet boundaries across WebSocket frames
+mqtt311,MQTT-6.0.0-3,6.0.0,WebSocket client subprotocol offer
+mqtt311,MQTT-6.0.0-4,6.0.0,WebSocket server subprotocol selection
+mqtt311,MQTT-7.0.0-1,7.0.0,Combined client and server roles
+mqtt311,MQTT-7.0.0-2,7.0.0,No dependency on extra protocol extensions
+mqtt311,MQTT-7.1.1-1,7.1.1,Server transport support
+mqtt311,MQTT-7.1.2-1,7.1.2,Client transport support
+mqtt311,MQTT-3.1.2.7,3.1.2.4,Retained data survives session end
+mqtt311,MQTT-3-8.3-4,3.8.3,Malformed Requested QoS in SUBSCRIBE

@@ -1,0 +1,6 @@
+document_id,source,manifest,source_sha256,pages
+bluetooth-5.4-att,source/bluetooth-sig/core-5.4-attribute-protocol--att-.html,processed/bluetooth-sig/corpus.json,22999e85c3fb0644a90f870b4829dd458d1c8f4c6c19bc71a343ae5d78e70d20,all
+bluetooth-5.4-gap,source/bluetooth-sig/core-5.4-generic-access-profile.html,processed/bluetooth-sig/corpus.json,1d53c78b03690f44d487f78782a4e93d1009ca9107d7074481b372ac726bcb41,all
+bluetooth-5.4-gatt,source/bluetooth-sig/core-5.4-generic-attribute-profile--gatt-.html,processed/bluetooth-sig/corpus.json,41593bba2868d3ea3717bba8d14d28c1f621f714f2cab4299a846c80bbaf4f54,all
+bluetooth-5.4-ll,source/bluetooth-sig/core-5.4-link-layer.html,processed/bluetooth-sig/corpus.json,fa3542675e761452fb306be289f25fc7eb67dd14346eaf0afbba6d7e6058e3d1,all
+bluetooth-5.4-l2cap,source/bluetooth-sig/core-5.4-logical-link-control-and-adaptation-protocol-specification.html,processed/bluetooth-sig/corpus.json,0d984a424479458ae617b1d75e8e7fdeed7c970ab40de66a131fecaa8366c8d7,all

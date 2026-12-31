@@ -5,9 +5,12 @@ reviewed decisions. Use this index to find obligations the register may miss.
 The two have different units. A packet format can occupy a table without a
 single modal verb. One sentence can impose several duties on different peers.
 
+See the [conformance summary](status.md) for a breakdown of the live
+register by profile, evidence and run links.
+
 ## Start with the edition
 
-[Source fingerprints](sources.csv) identify 74 reference inputs. Keep edition
+[Source fingerprints](sources.csv) identify 74 reference inputs in the local archive. The [standards inventory](../standard/README.md) provides edition navigation. Keep edition
 boundaries intact. For example, a test of the TLS 1.3 structures cited by DTLS
 1.3 against RFC 8446 does not automatically cover RFC 9846. RFC numbers refer
 to the [RFC Editor text editions](https://www.rfc-editor.org/).
@@ -21,9 +24,7 @@ Core and Transport dated 13 June 2024.
 
 ### MQTT
 
-For 3.1.1, filter the register on `mqtt311`. The body and the summary
-appendix independently yield the same 141 identifiers after normalizing
-the extra dot in `MQTT-3.3.1.-1`. Two identifiers break the usual pattern.
+For 3.1.1, filter the register on `mqtt311`. The HTML body and the summary appendix independently yield the same 141 identifiers after normalizing the extra dot in `MQTT-3.3.1.-1`. Two identifiers break the usual pattern.
 Both texts print `MQTT-3.1.2.7` for the retained-message rule in §3.1.2.4
 and `MQTT-3-8.3-4` for the SUBSCRIBE rule in §3.8.3. Read the latter
 across the line break in the body. The printed ID alone cannot reliably
@@ -98,16 +99,16 @@ encoding. It leaves the choice of compression mode and checksum handling
 open.
 
 To work from the original text, generate a **private worksheet** using the
-command below. The 72 documents without OASIS statement IDs yield 4,985
-numbered sections in these extractions. Of these, 2,114 have no matched
+command below. The 72 documents without OASIS statement IDs yield 4,976
+numbered sections in these extractions. Of these, 2,108 have no matched
 modal expression. Include them when checking field definitions, enumerated
 values, diagrams and tables. Look back at the original when text
 extraction loses the layout.
 
 ~~~sh
 dir=doc/project/evidence/conformance
-uv run --no-project --with beautifulsoup4 --with lxml python "$dir/locate.py" /path/to/corpus out/standards --worksheet
-jq 'select(.clause == "4.3")' out/standards/rfc6282.txt.jsonl
+uv run --no-project --with beautifulsoup4 --with lxml python "$dir/locate.py" out/standards --worksheet
+jq 'select(.clause == "4.3")' out/standards/rfc-6282.jsonl
 ~~~
 
 For these 72 inputs each JSON line groups the extracted blocks in one numbered section.
@@ -116,14 +117,13 @@ the exact spelling in the local text. Ordinals in the public index start
 at one. Read surrounding blocks for conditions, negation and exceptions.
 The example question applies only to its stated focus. A section with
 no matched words has an empty occurrences list. For MQTT, each line instead pairs an inventory entry with the occurrences
-of its printed identifier. The 3.1.1 worksheet includes nearby PDF lines
-and the 5.0 worksheet uses the enclosing paragraph or list item. Check
+of its printed identifier. Both MQTT worksheets use the enclosing HTML paragraph or list item. Check
 the original section for conditions outside that excerpt. The two
 identifiers for the ordered stream rule share one paragraph.
 
 ~~~sh
 jq 'select(.entry.statement == "MQTT-3.1.2-20")' out/standards/mqtt5.html.jsonl
-jq 'select(.entry.requirement == "MQTT-3-8.3-4")' out/standards/mqtt.txt.jsonl
+jq 'select(.entry.requirement == "MQTT-3-8.3-4")' out/standards/mqtt311.html.jsonl
 ~~~
 
 Keep the worksheet under ignored `out/` or outside the repository. It
@@ -133,15 +133,23 @@ edition, keep its decisions and fingerprints separate.
 
 ## Rebuild the index
 
-Use the named local files in the manifest, including layout-preserving UTF-8
-text extracts of the PDFs and the named HTML editions. Keep licensed inputs
-local. Changing a text extraction can change line numbers and hashes. The
-MQTT 5.0 assessments are hand-curated input. The script checks the identifier
-sets and evidence references, then writes the source manifest and locations.
+The locator uses `../MIoT-standards` beside the main checkout, including when
+run in a linked worktree. Use `--archive PATH` or set `MIOT_STANDARDS_ROOT` to use another archive.
+[Sources](sources.csv) identifies the archive paths and pins each input. For
+PDF extracts, the script also checks `corpus.json` against both the original
+PDF and processed text. It refuses mismatched fingerprints on every run.
+Keep licensed inputs and worksheets local.
+
+The archive replaces the older MQTT 3.1.1 PDF text with the OASIS HTML and
+uses new MQTT-SN and LoRaWAN PDF extractions. Their previous fingerprints are
+retained in [sources-historical.csv](sources-historical.csv). Physical line
+numbers in the current index refer to the current extracts. The modal counts
+remain unchanged. The MQTT 5.0 assessments are hand-curated input. The script
+checks the identifier sets and evidence references against the register.
 
 ```sh
 dir=doc/project/evidence/conformance
-uv run --no-project --with beautifulsoup4 --with lxml python "$dir/locate.py" /path/to/corpus /tmp/miot-index
-diff "$dir/sources.csv" /tmp/miot-index/sources.csv
-diff "$dir/locations.csv" /tmp/miot-index/locations.csv
+uv run --no-project --with beautifulsoup4 --with lxml python "$dir/locate.py" out/miot-index
+diff "$dir/sources.csv" out/miot-index/sources.csv
+diff "$dir/locations.csv" out/miot-index/locations.csv
 ```

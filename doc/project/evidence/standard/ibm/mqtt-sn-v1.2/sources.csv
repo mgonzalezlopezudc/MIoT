@@ -1,0 +1,2 @@
+document_id,source,manifest,source_sha256,pages
+mqtt-sn-v1.2,source/ibm/mqtt-sn-v1.2.pdf,processed/ibm/corpus.json,6a74113800a2869cad7e76058a892d55b7b4fb3d21cd2f451ade802e91eedcc3,all

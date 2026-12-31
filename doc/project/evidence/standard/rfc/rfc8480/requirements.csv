@@ -1,0 +1,11 @@
+catalog,requirement,catalog_locator,topic
+sixtisch,SIXTISCH-6P-ERR-VERSION,RFC 8480 (November 2018) §3.4.1,A 6P responder returns a version-zero error Response to an unsupported version Request.
+sixtisch,SIXTISCH-6P-ERR-SFID,RFC 8480 (November 2018) §3.4.2,A 6P responder returns RC_ERR_SFID echoing an unsupported SFID.
+sixtisch,SIXTISCH-6P-ADD,"RFC 8137 (May 2017) §5; RFC 8480 (November 2018) §§3.1.1, 3.2.1–3.2.4, 3.3.1",A two-step 6P ADD responder reports a usable candidate and installs the complementary receive cell after the Response ACK.
+sixtisch,SIXTISCH-6P-COUNT,"RFC 8480 (November 2018) §§3.2.3, 3.3.4",A 6P COUNT response gives the number of cells matching the initiator's options and neighbor identity.
+sixtisch,SIXTISCH-6P-LIST-EOL,RFC 8480 (November 2018) §3.3.5,A 6P LIST reply identifies the matching cell and uses RC_EOL when it returns the last cell.
+sixtisch,SIXTISCH-6P-RELOCATE,RFC 8480 (November 2018) §3.3.3,Two-step 6P RELOCATE changes the selected slot after the Response ACK.
+sixtisch,SIXTISCH-6P-DELETE,RFC 8480 (November 2018) §3.3.2,A two-step 6P DELETE reports a peer's matching cell and removes it on success.
+sixtisch,SIXTISCH-6P-CLEAR,RFC 8480 (November 2018) §3.3.6; RFC 9033 (May 2021) §3,"A 6P CLEAR ignores SeqNum mismatch, resets the neighbor counter and preserves the autonomous receive cell."
+sixtisch,SIXTISCH-6P-SEQNUM,RFC 8480 (November 2018) §3.4.6,A 6P responder keeps separate neighbor SeqNum values and wraps from 255 to 1.
+sixtisch,SIXTISCH-6P-CONCURRENT-RESET,"RFC 8480 (November 2018) §§3.4.3, 3.4.7, 6.2.4 Figure 38",A second same-direction Request before the first Response receives RC_RESET and has no scheduling effect.

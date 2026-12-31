@@ -1,0 +1,2 @@
+catalog,requirement,catalog_locator,topic
+sixtisch,SIXTISCH-JOIN-INFORMATION,RFC 8137 (May 2017) §5; RFC 9032 (May 2021) §2,"The Join Information codec handles an optional proxy IID, empty and 16-octet network IDs and reserved receive bits."

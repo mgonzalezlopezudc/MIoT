@@ -1,0 +1,8 @@
+catalog,requirement,catalog_locator,topic
+rfc8066,RFC8066-ESC-1,3,The ESC dispatch octet is 0x40
+rfc8066,RFC8066-ESC-2,3,The octet immediately after ESC identifies the extension type
+rfc8066,RFC8066-ESC-3,3,Extensions cannot redefine existing ESC extension codes
+rfc8066,RFC8066-ESC-4,3,An extension does not change existing dispatch semantics
+rfc8066,RFC8066-ESC-5,3.1,Processing an unknown EET drops the packet
+rfc8066,RFC8066-ESC-6,3.1,A router should forward an EET-bearing packet when it does not process unknown extension octets
+rfc8066,RFC8066-ORDER-1,3.2,ESC dispatches precede LOWPAN_IPHC

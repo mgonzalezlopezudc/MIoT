@@ -1,0 +1,4 @@
+catalog,requirement,catalog_locator,topic
+rfc6690,RFC6690-CORE-1,"1.2, 4",Discovery response and link format
+rfc6690,RFC6690-CORE-2,4.1,Filtering the discovery resource
+rfc6690,RFC6690-CORE-3,2 and RFC 7641 §6,Advertising observable resources

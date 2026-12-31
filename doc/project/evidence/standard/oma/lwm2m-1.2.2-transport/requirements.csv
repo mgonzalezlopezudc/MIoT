@@ -1,0 +1,7 @@
+catalog,requirement,catalog_locator,topic
+lwm2m122,LWM2M122-REGISTER,Core §6.2.1 and Transport §6.4.3,"The UDP client registers by POST to /rd with version 1.2, lifetime, binding and object links."
+lwm2m122,LWM2M122-CREATED,Transport §§6.4.3 and 6.7,The server acknowledges registration with Created and returns a location.
+lwm2m122,LWM2M122-UPDATE,Core §6.2.2 and Transport §6.4.3,The client posts a registration update to the location assigned by the manager.
+lwm2m122,LWM2M122-READ,Core §6.3.1 and Transport §§6.4.4 and 6.8.1,The server issues GET for two individually addressed Device resources.
+lwm2m122,LWM2M122-CONTENT,Transport §§6.4.4 and 6.7 and RFC 7252 §§4.2 and 5.3.1,A Read of an available resource returns matching Content.
+lwm2m122,LWM2M122-ABSENT,Transport §§6.4.4 and 6.7 and RFC 7252 §§4.2 and 5.3.1,A Read of an absent resource returns matching Not Found.

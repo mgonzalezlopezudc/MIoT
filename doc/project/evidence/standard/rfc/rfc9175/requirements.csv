@@ -1,0 +1,4 @@
+catalog,requirement,catalog_locator,topic
+rfc9175,RFC9175-RTAG-1,3,Request-Tag 292 and separation of concurrent bodies
+rfc9175,RFC9175-TOKEN-1,4,Token reuse across secure exchanges
+rfc9175,RFC9175-PROXY-TAG,§3.5.3,Client-unique Request-Tag as an option for separating proxied block-wise requests

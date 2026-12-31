@@ -1,0 +1,8 @@
+catalog,requirement,catalog_locator,topic
+rfc7959,RFC7959-B1-1,"2.3, 2.5",Sequential Block1 upload
+rfc7959,RFC7959-B2-1,"2.4, 4",Sequential Block2 download
+rfc7959,RFC7959-COMB-1,"2.7, 3.3",Block1 request with Block2 response
+rfc7959,RFC7959-ERR-1,"2.4, 2.5, 2.9",Incomplete and excessive uploads
+rfc7959,RFC7959-NEG-1,"2.2, 2.3, 2.5 and 3.2 Figure 9",Block size reduction and byte offsets
+rfc7959,RFC7959-OBS-1,"2.6, 3.4",Observation of a blockwise resource
+rfc7959,RFC7959-OPT-1,2.2,"Encoding NUM, M and SZX"

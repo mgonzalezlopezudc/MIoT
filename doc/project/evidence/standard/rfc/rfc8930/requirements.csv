@@ -1,0 +1,10 @@
+catalog,requirement,catalog_locator,topic
+rfc8930,RFC8930-FWD-1,5,First-fragment forwarding and state creation are atomic
+rfc8930,RFC8930-FWD-2,5,Each forwarding hop rewrites the tag using its own namespace
+rfc8930,RFC8930-FWD-3,5,Later fragments use source-address and tag state. Missing state causes a drop
+rfc8930,RFC8930-FWD-4,5,The first fragment is transmitted before later fragments
+rfc8930,RFC8930-GAP-1,5,Consecutive fragments are separated to allow progress beyond the next hop and interference domain
+rfc8930,RFC8930-SEC-1,7,A firewall should reassemble and inspect uncompressed IP packets before forwarding fragments
+rfc8930,RFC8930-SEC-2,7,A firewall drops a datagram whose overlapping fragments disagree
+rfc8930,RFC8930-TAG-1,7,Tags should be assigned pseudorandomly to reduce prediction attacks
+rfc8930,RFC8930-VRB-1,7,VRB allocation is capacity-bounded and old VRBs expire on a timer

@@ -1,0 +1,2 @@
+catalog,requirement,catalog_locator,topic
+rpl,RPL-DIO-COMPRESSION-ENABLE,"RFC 9035 (April 2021) §3, Figure 1",The MOP 1 DODAG Configuration codec preserves the T bit.

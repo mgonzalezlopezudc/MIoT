@@ -1,0 +1,12 @@
+catalog,requirement,catalog_locator,topic
+lorawan104,LORA104-ACK,4.3.1.2,Acknowledging a confirmed message
+lorawan104,LORA104-ADR,4.3.1.1,Adaptive data rate and acknowledgement requests
+lorawan104,LORA104-COUNTER,4.3.1.5,Frame counter fields and continuity
+lorawan104,LORA104-FOPTS,4.3.1.6,Frame options length and position
+lorawan104,LORA104-PORT,4.3.2,Port field for a nonempty application payload
+lorawan104,LORA104-JOIN-REQUEST-LAYOUT,"§§1.1, 4.2.1 and 6.2.5",Join-Request header and little-endian payload
+lorawan104,LORA104-DATA-FTYPE,"§§4.2, 4.2.1 and 4.2.2",LoRaWAN R1 data frame type and direction
+lorawan104,LORA104-FHDR-ONLY,§§4.3 and 4.3.1,Data frame with only FHDR
+lorawan104,LORA104-FCTRL-LAYOUT,§4.3.1 Tables 7 and 8,Direction-specific FCtrl bit layout
+lorawan104,LORA104-COMMAND-LOCATION,§§4.3.1.6 and 4.3.2,Exclusion of simultaneous downlink command locations
+lorawan104,LORA104-RXTIMING-COMMAND,§5.7 Tables 43–45,RXTimingSetupReq interpretation and answer body

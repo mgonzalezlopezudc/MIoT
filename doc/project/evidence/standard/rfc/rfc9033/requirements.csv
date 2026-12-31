@@ -1,0 +1,4 @@
+catalog,requirement,catalog_locator,topic
+sixtisch,SIXTISCH-6P-CLEAR,RFC 8480 (November 2018) §3.3.6; RFC 9033 (May 2021) §3,"A 6P CLEAR ignores SeqNum mismatch, resets the neighbor counter and preserves the autonomous receive cell."
+sixtisch,SIXTISCH-MSF-AUTONOMOUS,RFC 9033 (May 2021) §3 and Appendix A,The two reference SAX examples yield the expected autonomous RX and TX coordinates and flags.
+sixtisch,SIXTISCH-MSF-FIRST-ADD,RFC 9033 (May 2021) §§4.6 and 8,MSF requests one TX-only cell from its selected parent and offers at least five candidates.

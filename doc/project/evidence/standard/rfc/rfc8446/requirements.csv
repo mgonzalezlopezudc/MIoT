@@ -1,0 +1,12 @@
+catalog,requirement,catalog_locator,topic
+rfc8446,RFC8446-ALERT,6,Closure and fatal error distinctions
+rfc8446,RFC8446-CERTIFICATE,"4.4.2, 4.6.2",Post-handshake context echo and an empty certificate list
+rfc8446,RFC8446-EARLY,4.2.10,Omit early_data after retry or incompatible suite selection
+rfc8446,RFC8446-FINISHED,"4.4.4, B.4",Finished verify_data length by selected cipher suite
+rfc8446,RFC8446-MESSAGES,4,"Handshake bodies, extension vectors and ordering"
+rfc8446,RFC8446-MISPLACED,"4.2, 6.2",Recognized extension in the wrong message requires alert 47 if sent
+rfc8446,RFC8446-NEGOTIATION,4.1,Offered parameters and compatible selections
+rfc8446,RFC8446-PROTECTION,5.2,"Inner type, padding, tag and usage limits"
+rfc8446,RFC8446-RETRY,4.1.4,One combined HelloRetryRequest
+rfc8446,RFC8446-UNSOLICITED,"4.1.4, 4.2, 6.2",Alert code for an unsolicited extension in HelloRetryRequest
+rfc8446,RFC8446-UPDATE,4.6.3,KeyUpdate request/response flags

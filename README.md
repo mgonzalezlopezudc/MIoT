@@ -261,7 +261,11 @@ The [fixture runner](tests/README.md) defaults to debug mode so that assertions
 execute. It needs INET's test sources and GNU patch. On first use it
 prepares the protocol test library under `out/test-support` and leaves
 INET untouched.
-The [original evidence](doc/project/evidence) records results in the source
+
+Browse the [standards inventory](doc/project/evidence/standard/README.md)
+by edition or use the [requirement register](tests/quality/requirements.csv)
+to trace a behavior to its reviewed examples and limits. The
+[original evidence](doc/project/evidence) records results in the source
 branches. Those results and historical paths predate this port.
 
 ### Retaining simulation results

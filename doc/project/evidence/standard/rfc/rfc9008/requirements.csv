@@ -1,0 +1,2 @@
+catalog,requirement,catalog_locator,topic
+rpl,RPL-DIO-RPI-ENABLE,"RFC 9008 (April 2021) §4.1.3, Table 1",The MOP 1 DODAG Configuration codec preserves the RPI 0x23 enable bit.

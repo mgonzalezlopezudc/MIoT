@@ -19,6 +19,7 @@ clean:
 check-python:
 	python3 tests/quality/report.py
 	python3 tests/quality/check_standards.py
+	python3 doc/project/evidence/standard/requirements.py
 	python3 -m unittest discover -s tests/runner
 
 check: check-python all

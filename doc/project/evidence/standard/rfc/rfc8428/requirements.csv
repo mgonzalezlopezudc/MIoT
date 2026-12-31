@@ -1,0 +1,2 @@
+catalog,requirement,catalog_locator,topic
+lwm2m122,LWM2M122-SENML-CBOR,Core §7.5.7 and RFC 8428 §§4.3 and 6,SenML CBOR basic value labels and types

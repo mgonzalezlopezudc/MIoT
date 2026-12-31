@@ -1,0 +1,6 @@
+profile,scope,target,achieved,evidence
+Live register,current,undeclared,undeclared,depth.md
+CoAP over UDP and DTLS,original CoAP branch,edge,edge,../model/coap/coverage.md#achieved-level
+IEEE 802.15.4,INET survey 2026-09-18,survey,survey,../model/ieee802154/conformance.md#scope-and-result
+DTLS,original model ledger,undeclared,undeclared,../model/dtls/coverage.md
+6LoWPAN,capability inventory,undeclared,undeclared,../protocol/6lowpan/standards.md

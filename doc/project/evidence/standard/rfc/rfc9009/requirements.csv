@@ -1,0 +1,3 @@
+catalog,requirement,catalog_locator,topic
+rpl,RPL-DCO-BASE,"RFC 9009 (April 2021) §§4.3, 4.3.2, 5",The unsecured DCO codec recognizes the assigned code and carries the selected base and option fields.
+rpl,RPL-DCO-ACK-BASE,"RFC 9009 (April 2021) §§4.3.4, 5","The DCO-ACK codec carries the supplied instance, sequence and status under the assigned code."

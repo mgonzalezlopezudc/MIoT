@@ -1,0 +1,10 @@
+catalog,requirement,catalog_locator,topic
+rpl,RPL-DIO-BASE,"RFC 6550 (March 2012) §§6, 6.3.1","An unsecured DIO carries its instance, version, rank, mode, DTSN and DODAGID in the base format."
+rpl,RPL-DIO-CONFIG,RFC 6550 (March 2012) §6.7.6,"The DODAG Configuration option carries the selected interval, rank, objective function and lifetime fields."
+rpl,RPL-UNKNOWN-OPTION,RFC 6550 (March 2012) §§6.7.1–6.7.2,The RPL message decoder steps over an unknown option and accepts a single-octet Pad1.
+rpl,RPL-DIS-SOLICITED,"RFC 6550 (March 2012) §§6.2.1, 6.7.9",The unsecured DIS codec handles the base object and decodes the Solicited Information fields.
+rpl,RPL-DAO-TARGET-TRANSIT,"RFC 6550 (March 2012) §§6.4.1, 6.7.7–6.7.8","The unsecured non-storing DAO encodes the acknowledgement request, sequence number, /128 Target and Transit fields."
+rpl,RPL-DAO-ACK-BASE,RFC 6550 (March 2012) §6.5.1,"The unsecured DAO-ACK codec carries the instance, sequence and status fields."
+rpl,RPL-COUNTER-WRAP,RFC 6550 (March 2012) §7.2 rule 2,RPL increments wrap at both the linear and circular maxima.
+rpl,RPL-COUNTER-WINDOW,RFC 6550 (March 2012) §7.2 rule 3,RPL counter ordering changes at the 16-step boundary across regions.
+rpl,RPL-DODAG-CHOICE,RFC 6550 §§8.2.2.7 and 8.4,DODAG choice after parent loss

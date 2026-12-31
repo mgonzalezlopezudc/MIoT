@@ -1,0 +1,4 @@
+catalog,requirement,catalog_locator,topic
+rfc6347,RFC6347-RETRY-SEQUENCE,4.2.2,Same message sequence in a fresh record on retransmission
+rfc6347,RFC6347-INITIAL-RECORD,RFC 6347 §4.1,"A first OpenSSL handshake record yields the expected content type, wire version, zero epoch and sequence, and 119-byte length."
+rfc6347,RFC6347-HANDSHAKE-RANGE,RFC 6347 §4.2.2,A first unfragmented ClientHello header carries message sequence zero and a full range.

@@ -1,0 +1,2 @@
+document_id,source,manifest,source_sha256,pages
+rfc7627,source/ietf/rfc7627.txt,processed/ietf/corpus.json,3e908b1a511f5894b64b2c7867c5e0e8db43896add4d99a340fe67a07ee11a59,all
