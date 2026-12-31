@@ -114,10 +114,30 @@ security, blockwise multicast, Observe and multicast routing across domains.
 
 `ResourceDirectory` registers an absolute link using POST `/rd?ep=sensor&lt=60`
 and retrieves stored links from `/rd-lookup/res`. A successful registration
-returns its location as Location-Path. POST to that location refreshes its
-lifetime and DELETE removes it. Re-registering the same endpoint from the
-same source replaces its links at the existing location. The directory
-expires entries when it next receives a request.
+returns its location as Location-Path. An empty POST to that location
+refreshes the lifetime and can update the base and endpoint attributes.
+DELETE removes the registration. Registering the same endpoint in the
+same sector again from the same source replaces its links and parameters
+at the existing location. The directory expires entries when it next
+receives a request.
+
+For example, an update with `base=coap://new.example` changes the lookup
+result for `</temp>` to `<coap://new.example/temp>`. An absolute target
+keeps its original authority. With no explicit base, the directory uses
+the request scheme, source address and any nondefault port. The supported
+bases have a CoAP or CoAPS scheme and authority, with no path, query,
+fragment or IPv6 link-local literal. The target parser accepts
+root-relative paths and absolute `coap://` targets.
+
+Use repeated `et` parameters for multiple endpoint types. Each updated
+key replaces its previous values. Omitted keys survive an update. Extra
+attributes use nonempty names made of letters, digits and `-._~`, with
+nonempty values excluding controls, quotes and backslashes. Reserved
+selectors cannot double as extension names. The directory applies
+`maxRegistrationBytes` separately to the registration payload and to the
+base value plus each retained `key=value` extension, including repeated
+keys. A metadata update over budget returns 4.00 and leaves the previous
+values available.
 
 `DirectoryDiscovery` advertises registration, resource lookup and endpoint
 lookup via `/.well-known/core?rt=core.rd*`. `DirectoryFilter` selects resources
@@ -125,7 +145,8 @@ by endpoint name and `DirectoryExpired` queries after lease expiry.
 `DirectoryPage` registers three root-relative links against a coap:// base.
 Filtering for `rt=temp` before applying `page=1&count=1` returns the second
 temperature resource, `<coap://sensor.example/inside>;rt=temp`.
-`DirectoryEndpoints` selects `rt=water` and returns `</rd/1>;ep="sensor"`.
+`DirectoryEndpoints` selects `rt=water` and returns
+`</rd/1>;ep="sensor";base="coap://sensor.example";rt="core.rd-ep"`.
 `DirectorySector` tests the combined endpoint, sector, interface, resource
 type and resolved target filters. A trailing asterisk selects a prefix,
 and each term in a quoted resource type list is compared separately.

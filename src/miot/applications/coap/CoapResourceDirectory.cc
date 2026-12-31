@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/applications/coap/CoapResourceDirectory.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <limits>
+#include <set>
 #include <sstream>
+
+#include "inet/networklayer/contract/ipv6/Ipv6Address.h"
 
 #include "miot/applications/coap/CoapHeaderSerializer.h"
 
@@ -27,6 +31,59 @@ static bool matchesTerm(const std::string& terms, const std::string& pattern)
     for (std::string term; input >> term; )
         if (matches(term, pattern)) return true;
     return false;
+}
+
+// This profile accepts an authority only. Root-relative paths then need
+// no path merging when the endpoint changes its base (RFC 9176 §5.3.1).
+static bool validBase(const std::string& base)
+{
+    auto scheme = base.find("://");
+    if (scheme == std::string::npos || (base.substr(0, scheme) != "coap" && base.substr(0, scheme) != "coaps"))
+        return false;
+    auto authority = base.substr(scheme + 3);
+    if (authority.empty())
+        return false;
+    auto port = authority.find(':');
+    if (authority.front() == '[') {
+        auto end = authority.find(']');
+        Ipv6Address address;
+        if (end == std::string::npos || !address.tryParse(authority.substr(1, end - 1).c_str()) || address.isLinkLocal())
+            return false;
+        port = end + 1;
+    }
+    else {
+        auto host = authority.substr(0, port);
+        if (host.empty() || host.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._") != std::string::npos)
+            return false;
+    }
+    if (port == std::string::npos || port == authority.size())
+        return true;
+    auto number = authority.substr(port + 1);
+    return authority[port] == ':' && !number.empty() && number.size() <= 5 &&
+            number.find_first_not_of("0123456789") == std::string::npos && std::stoi(number) <= 65535;
+}
+
+static std::string peerBase(const CoapPeerEndpoint& peer)
+{
+    auto host = peer.address.str();
+    if (peer.address.getType() == L3Address::IPv6)
+        host = "[" + host + "]";
+    auto port = peer.port == (peer.sessionId ? 5684 : 5683) ? "" : ":" + std::to_string(peer.port);
+    return (peer.sessionId ? "coaps://" : "coap://") + host + port;
+}
+
+static bool extraAttribute(const std::string& key, const std::string& value)
+{
+    // Defined selectors and singleton parameters must never fall through
+    // as extensions on a duplicate or in the wrong interface.
+    static const std::set<std::string> reserved = {
+        "ep", "d", "lt", "base", "page", "count", "href", "rt", "if", "anchor", "rel", "ct", "obs", "title"
+    };
+    return !key.empty() && !reserved.count(key) &&
+            key.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~") == std::string::npos &&
+            !value.empty() && std::none_of(value.begin(), value.end(), [](unsigned char ch) {
+                return ch < 32 || ch == 127 || ch == '"' || ch == '\\';
+            });
 }
 
 void CoapResourceDirectory::parseAndValidateParameters()
@@ -71,6 +128,9 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
     };
     std::string endpoint, discoveryType, resourceType, base, sector, target, interfaceName;
     bool lookup = path == "rd-lookup/res" || path == "rd-lookup/ep";
+    bool update = path.compare(0, 3, "rd/") == 0 && method == COAP_CODE_POST;
+    bool registration = path == "rd" && method == COAP_CODE_POST;
+    Attributes attributes;
     int page = -1, count = -1;
     uint32_t lifetime = 90000;
     bool hasLifetime = false, hasFormat = false, bad = false;
@@ -91,7 +151,8 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
                 target = value.substr(5);
             else if (lookup && value.compare(0, 3, "if=") == 0 && value.size() > 3 && interfaceName.empty())
                 interfaceName = value.substr(3);
-            else if (path == "rd" && value.compare(0, 5, "base=") == 0 && base.empty())
+            else if ((registration || update || lookup) && value.compare(0, 5, "base=") == 0 &&
+                    base.empty() && value.size() > 5)
                 base = value.substr(5);
             else if (lookup && (value.compare(0, 5, "page=") == 0 || value.compare(0, 6, "count=") == 0)) {
                 bool isPage = value.front() == 'p';
@@ -115,6 +176,15 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
                     lifetime = static_cast<uint32_t>(number);
                     hasLifetime = true;
                 }
+            }
+            else if (lookup || registration || update) {
+                auto split = value.find('=');
+                auto key = value.substr(0, split);
+                auto item = split == std::string::npos ? "" : value.substr(split + 1);
+                if (extraAttribute(key, item))
+                    attributes[key].push_back(item);
+                else
+                    bad = true;
             }
             else
                 bad = true;
@@ -173,16 +243,36 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
             body.insert(body.end(), link.begin(), link.end());
         };
         for (const auto& [id, entry] : registrations) {
-            if (!matches(entry.endpoint, endpoint) || !matches(entry.sector, sector)) continue;
+            if (!matches(entry.endpoint, endpoint) || !matches(entry.sector, sector) || !matches(entry.base, base))
+                continue;
+            bool selected = true;
+            for (const auto& [key, patterns] : attributes) {
+                auto stored = entry.attributes.find(key);
+                for (const auto& pattern : patterns)
+                    if (stored == entry.attributes.end() || std::none_of(stored->second.begin(), stored->second.end(),
+                            [&](const auto& item) { return matches(item, pattern); }))
+                        selected = false;
+            }
+            if (!selected)
+                continue;
             for (const auto& link : entry.links) {
-                if (!matchesTerm(link.type, resourceType) || !matchesTerm(link.interfaceName, interfaceName) ||
-                        (!matches(link.target, target) && !matches("/rd/" + id, target))) continue;
+                auto resolved = link.target.front() == '/' ? entry.base + link.target : link.target;
+                // A resource can also match its endpoint's resource type (§6.2).
+                if ((!matches("core.rd-ep", resourceType) && !matchesTerm(link.type, resourceType)) ||
+                        !matchesTerm(link.interfaceName, interfaceName) ||
+                        (!matches(resolved, target) && !matches("/rd/" + id, target))) continue;
                 if (path == "rd-lookup/ep") {
-                    appendLink("</rd/" + id + ">;ep=\"" + entry.endpoint + "\"" +
-                            (entry.sector.empty() ? "" : ";d=\"" + entry.sector + "\""));
+                    auto text = "</rd/" + id + ">;ep=\"" + entry.endpoint + "\"";
+                    if (!entry.sector.empty())
+                        text += ";d=\"" + entry.sector + "\"";
+                    text += ";base=\"" + entry.base + "\";rt=\"core.rd-ep\"";
+                    for (const auto& [key, values] : entry.attributes)
+                        for (const auto& value : values)
+                            text += ";" + key + "=\"" + value + "\"";
+                    appendLink(text);
                     break;
                 }
-                appendLink(link.text);
+                appendLink("<" + resolved + ">" + link.attributes);
             }
         }
         addCoapOptionUint(response, COAP_OPT_CONTENT_FORMAT, 40);
@@ -191,8 +281,18 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
         reply(COAP_CODE_CONTENT);
         return;
     }
-    if (path == "rd" && method == COAP_CODE_POST) {
-        // Resolve root-relative targets once, at registration time.
+    // Bound the retained query data independently of the link payload.
+    // Repeated updates must not grow an entry without limit.
+    auto fits = [&](const std::string& uri, const Attributes& fields) {
+        size_t bytes = uri.size();
+        for (const auto& [key, values] : fields)
+            for (const auto& value : values)
+                bytes += key.size() + 1 + value.size();
+        return bytes <= static_cast<size_t>(maxRegistrationBytes);
+    };
+    if (registration) {
+        if (base.empty())
+            base = peerBase(peer);
         if (payload.size() > static_cast<size_t>(maxRegistrationBytes)) {
             reply(COAP_CODE_REQUEST_ENTITY_TOO_LARGE);
             return;
@@ -200,8 +300,7 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
         if (sector.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._") != std::string::npos ||
                 endpoint.empty() || endpoint.find_first_not_of(
                 "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._") != std::string::npos ||
-                !hasFormat || payload.empty() || (!base.empty() && (base.rfind("coap://", 0) != 0 ||
-                base.size() <= 7 || base.find_first_of("/?# <>", 7) != std::string::npos))) {
+                !hasFormat || payload.empty() || !validBase(base) || !fits(base, attributes)) {
             reply(COAP_CODE_BAD_REQUEST);
             return;
         }
@@ -215,13 +314,13 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
                 return;
             }
             auto target = encoded.substr(pos + 1, close - pos - 1);
-            if (target[0] == '/' && !base.empty()) target = base + target;
-            if (target.rfind("coap://", 0) != 0 || target.size() <= 7 || target[7] == '/' ||
+            bool relative = target[0] == '/' && target.rfind("//", 0) != 0;
+            if ((!relative && (target.rfind("coap://", 0) != 0 || target.size() <= 7 || target[7] == '/')) ||
                     target.find_first_of(" <>\r\n") != std::string::npos) {
                 reply(COAP_CODE_BAD_REQUEST);
                 return;
             }
-            Link link{"<" + target + ">", "", "", target};
+            Link link{target, "", "", ""};
             pos = close + 1;
             while (pos < encoded.size() && encoded[pos] == ';') {
                 auto start = pos++;
@@ -240,9 +339,9 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
                         field = field.substr(1, field.size() - 2);
                     if (field.empty()) { reply(COAP_CODE_BAD_REQUEST); return; }
                 }
-                link.text += attribute;
+                link.attributes += attribute;
             }
-            links.push_back(link);
+            links.push_back(std::move(link));
             if (pos == encoded.size()) break;
             if (encoded[pos++] != ',' || pos == encoded.size()) { reply(COAP_CODE_BAD_REQUEST); return; }
             while (pos < encoded.size() && encoded[pos] == ' ') ++pos;
@@ -266,7 +365,7 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
             }
             id = std::to_string(nextRegistration++);
         }
-        registrations[id] = {endpoint, sector, links, simTime() + SimTime(lifetime, SIMTIME_S), lifetime, peer};
+        registrations[id] = {endpoint, sector, base, std::move(attributes), std::move(links), simTime() + SimTime(lifetime, SIMTIME_S), lifetime, peer};
         addCoapOptionString(response, COAP_OPT_LOCATION_PATH, "rd");
         addCoapOptionString(response, COAP_OPT_LOCATION_PATH, id);
         reply(COAP_CODE_CREATED);
@@ -287,14 +386,25 @@ void CoapResourceDirectory::handleInboundRequest(const CoapPeerEndpoint& peer, b
             reply(COAP_CODE_DELETED);
             return;
         }
-        if (method == COAP_CODE_POST && endpoint.empty()) {
-            if (!payload.empty() || hasFormat) {
+        if (update && endpoint.empty()) {
+            if (!payload.empty() || hasFormat || (!base.empty() && !validBase(base))) {
                 reply(COAP_CODE_BAD_REQUEST);
                 return;
             }
+            auto& entry = it->second;
+            auto merged = entry.attributes;
+            for (auto& [key, values] : attributes)
+                merged[key] = std::move(values);
+            if (!fits(base.empty() ? entry.base : base, merged)) {
+                reply(COAP_CODE_BAD_REQUEST);
+                return;
+            }
+            if (!base.empty())
+                entry.base = base;
+            entry.attributes = std::move(merged);
             if (hasLifetime)
-                it->second.lifetime = lifetime;
-            it->second.expires = simTime() + SimTime(it->second.lifetime, SIMTIME_S);
+                entry.lifetime = lifetime;
+            entry.expires = simTime() + SimTime(entry.lifetime, SIMTIME_S);
             reply(COAP_CODE_CHANGED);
             return;
         }

@@ -20,7 +20,7 @@ jobs:
   standards:
     permissions:
       contents: read
-    uses: mgonzalezlopezudc/standards-tools/.github/workflows/validate-project.yml@bc7df386279140d975f961ad8df1c8a27d6c7645
+    uses: mgonzalezlopezudc/standards-tools/.github/workflows/validate-project.yml@f9a264707c0df8e54b2f9eeca951834a64666bf6
 
   reviews:
     runs-on: ubuntu-24.04

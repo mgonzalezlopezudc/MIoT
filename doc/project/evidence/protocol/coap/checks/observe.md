@@ -1,12 +1,12 @@
 # CoAP — English check procedures: Observe resource observation
 
-> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7641/catalog.md](../../../standard/rfc7641/catalog.md)
+> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7641/catalog.md](../../../standard/rfc/rfc7641/catalog.md)
 
 The common mockups, the scenario constants, and the index are in [`checks.md`](../checks.md). The procedures come from the specifications only and name no simulation model and no code.
 
 ## Observe registration and initial notification
 
-- **Checks** — [RFC7641-REG-1](../../../standard/rfc7641/catalog.md#rfc7641-reg-1), [RFC7641-REG-2](../../../standard/rfc7641/catalog.md#rfc7641-reg-2), [RFC7641-NOTIFY-1](../../../standard/rfc7641/catalog.md#rfc7641-notify-1).
+- **Checks** — [RFC7641-REG-1](../../../standard/rfc/rfc7641/catalog.md#rfc7641-reg-1), [RFC7641-REG-2](../../../standard/rfc/rfc7641/catalog.md#rfc7641-reg-2), [RFC7641-NOTIFY-1](../../../standard/rfc/rfc7641/catalog.md#rfc7641-notify-1).
 - **Requirement** — `GET` with `Observe=0` registers the `(client endpoint, token)` on an observable resource and returns `2.05 Content` (or `2.03 Valid` on matching `ETag`) with an `Observe` option; re-registering with the same `(client endpoint, token)` updates the entry without duplicating it; non-observable resources or full observer tables return `2.05` without `Observe`; and resource state changes emit notifications carrying the registration Token and increasing 24-bit `Observe` sequence numbers.
 
 ### Procedure
@@ -23,7 +23,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Notification ordering and 128-second rule
 
-- **Checks** — [RFC7641-ORDER-1](../../../standard/rfc7641/catalog.md#rfc7641-order-1).
+- **Checks** — [RFC7641-ORDER-1](../../../standard/rfc/rfc7641/catalog.md#rfc7641-order-1).
 - **Requirement** — a client accepts a notification with `Observe` value `V2` at local time `T2` over the previous accepted `(V1, T1)` if and only if `(V1 < V2 && V2 - V1 < 2^23) || (V1 > V2 && V1 - V2 > 2^23) || (T2 > T1 + 128s)`.
 
 ### Procedure
@@ -39,7 +39,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Notification freshness and re-registration
 
-- **Checks** — [RFC7641-FRESH-1](../../../standard/rfc7641/catalog.md#rfc7641-fresh-1).
+- **Checks** — [RFC7641-FRESH-1](../../../standard/rfc/rfc7641/catalog.md#rfc7641-fresh-1).
 - **Requirement** — when no notification arrives before the representation's `Max-Age` plus a random jitter in `[5s, 15s]` expires, the client re-registers by sending a new `GET` request with `Observe=0` and the same registration Token.
 
 ### Procedure
@@ -54,7 +54,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Confirmable notification supersession and retry removal
 
-- **Checks** — [RFC7641-SUPER-1](../../../standard/rfc7641/catalog.md#rfc7641-super-1).
+- **Checks** — [RFC7641-SUPER-1](../../../standard/rfc/rfc7641/catalog.md#rfc7641-super-1).
 - **Requirement** — if an observed resource changes while a `CON` notification is awaiting `ACK`, the server supersedes the pending representation and updates the `Observe` option and Message ID on the next retransmission attempt without resetting the retry backoff schedule; if a `CON` notification exhausts `MAX_RETRANSMIT` without `ACK`, the server removes the observer registration.
 
 ### Procedure
@@ -70,7 +70,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Observation cancellation by Observe=1, Reset, and error
 
-- **Checks** — [RFC7641-CANCEL-1](../../../standard/rfc7641/catalog.md#rfc7641-cancel-1).
+- **Checks** — [RFC7641-CANCEL-1](../../../standard/rfc/rfc7641/catalog.md#rfc7641-cancel-1).
 - **Requirement** — an observation is cancelled when the client sends `GET` with `Observe=1` and the registration Token, when the client rejects a notification with `RST`, or when the server sends a non-`2.xx` notification (`4.04 Not Found` on resource deletion or `4.06 Not Acceptable` on incompatible format change).
 
 ### Procedure

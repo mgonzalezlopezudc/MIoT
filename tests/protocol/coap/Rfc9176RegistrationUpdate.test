@@ -1,0 +1,126 @@
+%description:
+RFC 9176 registration, update and lookup over UDP. The model uses /rd/1
+for its first registration and renders the selected attributes in fixed order.
+
+%includes:
+#include "CoapChecks.h"
+#include "CoapTestPeer.h"
+#include "CoapTestPeer.cc"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+
+Define_ProtocolTestProgram() {
+    ProtocolTest test("rd_update");
+    const char *owner = "hostA.app[0]";
+    const char *reader = "hostA.app[1]";
+    uint16_t mid = 0x4100;
+    using Strings = std::vector<std::string>;
+    auto exchange = [&](const char *client, uint8_t method, Strings path, Strings query,
+                        std::string payload, uint8_t code, std::string expected = "") {
+        RawCoapMessage request;
+        request.type = 0;
+        request.messageId = ++mid;
+        request.token = {0xd1, uint8_t(mid)};
+        request.code = method;
+        for (auto& segment : path)
+            request.options.push_back({11, asciiBytes(segment)});
+        if (!payload.empty())
+            request.options.push_back({12, {40}});
+        for (auto& item : query)
+            request.options.push_back({15, asciiBytes(item)});
+        request.payload = asciiBytes(payload);
+        test.act(action().after(0.05).run<CoapTestPeer>(client, [request](CoapTestPeer& peer) {
+            peer.sendRawNow("hostB", 5683, encodeRawCoap(request), "RD");
+        }));
+        test.once(on(client).signal("packetReceivedFromLower").assertEvent([=](const MatchContext& ctx) {
+            RawCoapMessage reply;
+            if (!extractRawCoapFromAppEvent(ctx.event, reply) || reply.version != 1 || reply.type != 2 ||
+                    reply.messageId != request.messageId || reply.token != request.token || reply.code != code)
+                return false;
+            if (code == 65 && (getRawOptionStrings(reply, 8) != Strings{"rd", "1"} ||
+                    !getRawOptionValues(reply, 20).empty()))
+                return false;
+            if (code == 69 && getRawOptionValues(reply, 12) != std::vector<std::vector<uint8_t>>{{40}})
+                return false;
+            return rawPayloadString(reply) == expected;
+        }).within(0.2));
+    };
+
+    const Strings location{"rd", "1"}, resources{"rd-lookup", "res"}, endpoints{"rd-lookup", "ep"};
+    const std::string absolute = "<coap://old.example/fixed>;rt=status";
+    const std::string before = "<coap://old.example/temp>;rt=temp";
+    const std::string after = "<coap://new.example/temp>;rt=temp";
+    exchange(owner, 2, {"rd"}, {"ep=meter", "base=coap://old.example", "et=urn:example:meter",
+            "et=urn:example:outdoor", "zone=north"}, "</temp>;rt=temp," + absolute, 65);
+    exchange(reader, 1, resources, {"rt=temp", "et=urn:example:meter", "zone=north"}, "", 69, before);
+    exchange(reader, 1, resources, {"et=urn:example:outdoor", "rt=status"}, "", 69, absolute);
+    exchange(reader, 1, endpoints, {"ep=meter", "rt=core.rd-ep"}, "", 69,
+            R"(</rd/1>;ep="meter";base="coap://old.example";rt="core.rd-ep";et="urn:example:meter";et="urn:example:outdoor";zone="north")");
+
+    // A different source port cannot change the owner's registration.
+    exchange(reader, 2, location, {"base=coap://other.example", "zone=west"}, "", 131);
+    exchange(reader, 1, resources, {"zone=north", "rt=temp"}, "", 69, before);
+    exchange(owner, 2, location, {"base=coap://new.example", "et=urn:example:indoor", "et=urn:example:monitor"}, "", 68);
+    exchange(reader, 1, resources, {"rt=temp", "et=urn:example:indoor", "zone=north"}, "", 69, after);
+    exchange(reader, 1, resources, {"rt=status", "et=urn:example:monitor"}, "", 69, absolute);
+    exchange(reader, 1, resources, {"href=coap://old.example/temp"}, "", 69);
+    exchange(reader, 1, resources, {"et=urn:example:meter"}, "", 69);
+    exchange(reader, 1, endpoints, {"et=urn:example:outdoor"}, "", 69);
+
+    exchange(owner, 2, location, {"zone=south"}, "", 68);
+    auto checkStored = [&] {
+        exchange(reader, 1, resources, {"zone=south", "rt=temp"}, "", 69, after);
+    };
+    exchange(owner, 2, location, {"zone=bad", "base=coap://"}, "", 128);
+    checkStored();
+    exchange(owner, 2, location, {"zone=bad", "base=coap://a", "base=coap://b"}, "", 130);
+    checkStored();
+    exchange(owner, 2, location, {}, "", 68);
+    exchange(reader, 1, resources, {"zone=north"}, "", 69);
+    exchange(reader, 1, resources, {"zone=nor*", "href=coap://new.example/temp"}, "", 69);
+    exchange(reader, 1, endpoints, {"et=urn:example:out*", "zone=south"}, "", 69);
+    exchange(reader, 1, resources, {"base=coap://old.example", "rt=status"}, "", 69);
+    exchange(reader, 1, resources, {"base=coap://new.example", "rt=status"}, "", 69, absolute);
+    exchange(reader, 1, resources, {"zone=sou*", "href=coap://new.example/temp"}, "", 69, after);
+    exchange(reader, 1, endpoints, {"et=urn:example:mon*", "zone=south"}, "", 69,
+            R"(</rd/1>;ep="meter";base="coap://new.example";rt="core.rd-ep";et="urn:example:indoor";et="urn:example:monitor";zone="south")");
+    // 18 bytes of base + 43 of endpoint types + 10 of zone + 6 of "extra=".
+    const std::string limit = "extra=" + std::string(19, 'x');
+    exchange(owner, 2, location, {limit}, "", 68);
+    exchange(reader, 1, resources, {limit, "rt=temp"}, "", 69, after);
+    exchange(owner, 2, location, {limit + "x"}, "", 128);
+    exchange(reader, 1, resources, {limit, "rt=temp"}, "", 69, after);
+    exchange(reader, 1, resources, {limit + "x"}, "", 69);
+
+    // A replacement registration omits both the old attributes and the base.
+    exchange(owner, 2, {"rd"}, {"ep=meter"}, "</battery>;rt=power", 65);
+    exchange(reader, 1, resources, {"zone=south"}, "", 69);
+    exchange(reader, 1, resources, {"ep=meter"}, "", 69, "<coap://10.0.0.1:16000/battery>;rt=power");
+    return test;
+}
+
+%activity:
+EV << "Directory exchanges compiled\n";
+
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.coap.CoapPairNetwork
+sim-time-limit = 6s
+seed-set = 0
+*.configurator.config = xml("<config><interface hosts='hostA' address='10.0.0.1' netmask='255.255.255.0'/><interface hosts='hostB' address='10.0.0.2' netmask='255.255.255.0'/></config>")
+*.hostA.numApps = 2
+*.hostA.app[*].typename = "CoapTestPeer"
+*.hostA.app[0].localPort = 16000
+*.hostA.app[1].localPort = 16001
+*.hostB.numApps = 1
+*.hostB.app[0].typename = "CoapResourceDirectory"
+*.hostB.app[0].localPort = 5683
+*.hostB.app[0].maxRegistrationBytes = 96B
+
+%contains: stdout
+PROTOCOLTEST rd_update: PASS
+
+%not-contains: stdout
+FAIL

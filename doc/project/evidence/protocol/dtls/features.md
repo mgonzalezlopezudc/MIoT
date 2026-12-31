@@ -16,4 +16,4 @@ These features describe the selected protocol mechanisms, independent of any imp
 | DTLS-F-UPDATE | Reliable directional epoch update | RFC9147-UPDATE; RFC8446-UPDATE |
 | DTLS-F-CLOSE | Alerts and closure | RFC9147-CLOSE; RFC8446-ALERT |
 
-The per-document statements live in the [DTLS catalog](../../standard/rfc9147/catalog.md) and [TLS content catalog](../../standard/rfc8446/catalog.md). Coverage belongs to the separate model ledger.
+The per-document statements live in the [DTLS catalog](../../standard/rfc/rfc9147/catalog.md) and [TLS content catalog](../../standard/rfc/rfc8446/catalog.md). Coverage belongs to the separate model ledger.

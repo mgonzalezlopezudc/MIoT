@@ -1,6 +1,6 @@
 # Enhanced-frame English checks
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** `IEEE802154-C-ENHANCED-*` · **Stands on:** [../../standard/ieee802154/enhanced-catalog.md](../../standard/ieee802154/enhanced-catalog.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** `IEEE802154-C-ENHANCED-*` · **Stands on:** [../../standard/ieee/802.15.4-2024/interpretations.md](../../standard/ieee/802.15.4-2024/interpretations.md)
 
 These checks state protocol observations independently of an implementation. They do not report executable results. Implementation mapping and test ownership are in the [enhanced-frame profile](../../model/ieee802154/enhanced-frame-profile.md).
 

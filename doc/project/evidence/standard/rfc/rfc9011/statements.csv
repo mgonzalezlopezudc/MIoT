@@ -1,0 +1,16 @@
+statement,clause,force,condition,rule
+rfc9011-ports,5.1–5.2,Required,Peers provision SCHC rules,"Share the eight-bit RuleID in advance, carry it in FPort and use different fragmentation identifiers for each direction."
+rfc9011-numbers,5.2,Recommended,Peers choose interoperable identifiers,"Use 20 for uplink fragmentation, 21 for downlink fragmentation and 22 for uncompressed traffic."
+rfc9011-support,5.3,Required,Implementation supports the profile,Provide the specified device interface identifier computation.
+rfc9011-use,5.3,Recommended,Peers select a device interface identifier,Use the specified computation for the device identifier.
+rfc9011-shared,5.3,Required,Peers use another source of interface identifiers,Use the same device identifier at the compressor and decompressor.
+rfc9011-zero,5.4,Required,Sender pads a SCHC message,Set every padding bit to zero.
+rfc9011-uplink,5.6.2,Format,Device fragments an uplink in ACK-on-Error mode,"Use 10-byte regular tiles, 63 tiles per window and at most four windows."
+rfc9011-last,5.6.2,Required,Device places the final tile,Do not deliver that tile through both a regular fragment and All-1 in one session. If included in All-1 it must fit the current budget.
+rfc9011-policy,5.6.2,Required,Peers select the acknowledgment policy in the rule context,Support both per-window acknowledgment and feedback at the end of all windows.
+rfc9011-unicast,5.6.3,Format,Gateway fragments a unicast downlink,Use ACK-Always with one tile per window and a one-bit window number.
+rfc9011-device,5.6.3,Required,Device implements downlink fragmentation,Support multicast reception in No-ACK mode.
+rfc9011-gateway,5.6.3,Permitted,Gateway selects multicast capability,"Multicast transmission is optional. If implemented, use No-ACK."
+rfc9011-regular,5.6.3.5.1,Required,Class A device receives All-0,Send an acknowledgment and retry up to the request limit of eight before aborting if progress stops.
+rfc9011-final,5.6.3.5.1,Required,Class A gateway times out waiting for final feedback,Request retransmission of the acknowledgment.
+rfc9011-opportunity,5.6.3.5.1,Required,Class A device creates opportunities after All-1,"Send uplinks at the retransmission interval divided by eight and by the opportunity factor, which must exceed one."

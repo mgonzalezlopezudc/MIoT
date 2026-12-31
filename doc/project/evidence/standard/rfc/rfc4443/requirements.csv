@@ -1,0 +1,5 @@
+catalog,requirement,catalog_locator,topic
+rpl,RPL-RH3-COUNT,RFC 6554 §4.2 and RFC 4443 §§2.4 and 3.4,Reject an excessive count and point to Segments Left
+rpl,RPL-RH3-LOOP,RFC 6554 §4.2 and RFC 4443 §3.4,Reject separated local aliases in the routing header
+rpl,RPL-RH3-BROADCAST,RFC 4443 §2.4(e.5),Reject an excessive count tagged as a link-layer broadcast without an observed error
+rpl,RPL-RH3-HOP,RFC 6554 §4.2 and RFC 4443 §§2.4 and 3.3,Report expired Hop Limit on a source-routed transit packet

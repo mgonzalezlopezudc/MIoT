@@ -1,0 +1,5 @@
+catalog,requirement,catalog_locator,topic
+rfc9176,RFC9176-BASE-1,"5.3.1, 6.1",Resolve relative targets again on update and preserve absolute targets
+rfc9176,RFC9176-FILTER-1,RFC 9176 6.2 and RFC 6690 4.1,Combine an attribute prefix and another criterion in endpoint and resource lookup
+rfc9176,RFC9176-REPLACE-1,"5, 6.1",Replace a registration at its stable location and resolve a new link against the requester
+rfc9176,RFC9176-TYPES-1,"5, 5.3.1, 6.2, 6.4, 9.3.1",Expose repeated endpoint types and replace values of an updated attribute

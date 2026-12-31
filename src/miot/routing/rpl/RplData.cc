@@ -44,21 +44,32 @@ static uint8_t octet(const Ipv6Address& address, int i)
     return address.words()[i / 4] >> (24 - 8 * (i % 4));
 }
 
+struct SegmentResult {
+    bool valid;
+    int problemOffset = -1; // Byte within RH3, or no Parameter Problem.
+};
+
 // RFC 6554 sections 3 and 4. Prefix octets are implicit in the current
 // IPv6 destination. Swap in place so the reverse portion remains on wire.
-static bool advanceSegment(Bytes& bytes, Ipv6Address& destination, Ipv6Address *finalDestination = nullptr)
+static SegmentResult advanceSegment(Bytes& bytes, Ipv6Address& destination,
+        const Ipv6RoutingTable *localTable, Ipv6Address *finalDestination = nullptr)
 {
     int intermediate = bytes[4] >> 4, final = bytes[4] & 15, padding = bytes[5] >> 4;
     int length = 8 * bytes[1] - padding - (16 - final);
     if (padding > 7 || (!intermediate && !final && padding) || length < 0 || length % (16 - intermediate))
-        return false;
+        return {false};
     int count = 1 + length / (16 - intermediate);
-    if (bytes[3] > count || count > 255 || !destination.isGlobal())
-        return false;
+    if (count > 255 || !destination.isGlobal())
+        return {false};
+    if (bytes[3] > count)
+        return {false, 3};
     int offset = 8;
+    bool seenLocal = false, leftLocal = false, duplicate = false;
+    int loopOffset = -1;
     Ipv6Address next;
     std::set<Ipv6Address> seen{destination};
     for (int i = 0; i < count; i++) {
+        int entry = offset;
         int omitted = i == count - 1 ? final : intermediate;
         auto address = destination.getPrefix(8 * omitted);
         for (int j = omitted; j < 16; ++j) {
@@ -67,18 +78,33 @@ static bool advanceSegment(Bytes& bytes, Ipv6Address& destination, Ipv6Address *
                 bytes[offset] = octet(destination, j);
             ++offset;
         }
-        if (!address.isGlobal() || !seen.insert(address).second)
-            return false;
+        if (!address.isGlobal())
+            return {false};
+        if (!seen.insert(address).second)
+            duplicate = true;
+        // The loop test concerns the address vector before the swap.
+        // A quoted route belongs to the reporting router, not this node.
+        if (localTable && bytes[3]) {
+            if (localTable->isLocalAddress(address)) {
+                if (leftLocal && loopOffset < 0)
+                    loopOffset = entry;
+                seenLocal = true;
+            }
+            else if (seenLocal)
+                leftLocal = true;
+        }
         if (finalDestination && i == count - 1)
             *finalDestination = bytes[3] ? address : destination;
         if (i == count - bytes[3])
             next = address;
     }
+    if (duplicate || loopOffset >= 0)
+        return {false, loopOffset};
     if (bytes[3]) {
         --bytes[3];
         destination = next;
     }
-    return true;
+    return {true};
 }
 
 static void replaceExtensions(Packet *packet, B remove, const Bytes& extensions,
@@ -96,7 +122,7 @@ static void replaceExtensions(Packet *packet, B remove, const Bytes& extensions,
     insertNetworkProtocolHeader(packet, Protocol::ipv6, header);
 }
 
-void Rpl::reportSourceRouteError(Packet *packet, B extensions, IpProtocolId protocol)
+void Rpl::reportSourceRouteError(Packet *packet, B extensions, IpProtocolId protocol, RouteError reason, int problemOffset)
 {
     // RFC 4443 section 2.4. This profile originates RH3 only at the root,
     // for UDP or ICMPv6. Never respond to errors, redirects or broadcasts.
@@ -121,19 +147,36 @@ void Rpl::reportSourceRouteError(Packet *packet, B extensions, IpProtocolId prot
         return;
     recentRouteErrors.push_back(simTime());
 
-    auto error = makeShared<Icmpv6DestUnreachableMsg>();
-    error->setCode(SOURCE_ROUTE_ERROR);
-    error->setChecksumMode(CHECKSUM_COMPUTED);
-    auto response = new Packet("RPL source route error", error);
-    // Include the updated IPv6 and RH3 headers. Reserve the return RPI too.
+    Packet *response;
+    if (reason == RouteError::InvalidHeader) {
+        auto error = makeShared<Icmpv6ParamProblemMsg>();
+        error->setCode(ERROREOUS_HDR_FIELD);
+        // RFC 4443 section 3.4 counts from the invoking IPv6 header.
+        error->setPointer(IPv6_HEADER_BYTES.get() + 8 + problemOffset);
+        error->setChecksumMode(CHECKSUM_COMPUTED);
+        response = new Packet("RPL parameter problem", error);
+    }
+    else if (reason == RouteError::HopLimit) {
+        auto error = makeShared<Icmpv6TimeExceededMsg>();
+        error->setCode(ND_HOP_LIMIT_EXCEEDED);
+        error->setChecksumMode(CHECKSUM_COMPUTED);
+        response = new Packet("RPL time exceeded", error);
+    }
+    else {
+        auto error = makeShared<Icmpv6DestUnreachableMsg>();
+        error->setCode(SOURCE_ROUTE_ERROR);
+        error->setChecksumMode(CHECKSUM_COMPUTED);
+        response = new Packet("RPL source route error", error);
+        ++routeErrorsSent;
+        EV_INFO << "Sending source route error to " << dodag << " failedHop=" << header->getDestAddress() << endl;
+    }
+    // Reserve room for the return RPI as well as the IPv6 and ICMPv6 headers.
     b quoteLimit = B(IPv6_MIN_MTU) - IPv6_HEADER_BYTES - B(8) - ICMPv6_HEADER_BYTES;
     response->insertAtBack(packet->peekDataAt(b(0), std::min(packet->getDataLength(), quoteLimit)));
     auto addresses = response->addTag<L3AddressReq>();
     addresses->setSrcAddress(global);
     addresses->setDestAddress(dodag);
-    ++routeErrorsSent;
     controlBytes += response->getDataLength().get<B>();
-    EV_INFO << "Sending source route error to " << dodag << " failedHop=" << header->getDestAddress() << endl;
     send(response, "out");
 }
 
@@ -158,7 +201,7 @@ bool Rpl::processSourceRouteError(Packet *packet, const Ipv6Address& sender)
     auto routing = packet->peekDataAt<BytesChunk>(payload + B(8), extensions - B(8))->getBytes();
     auto destination = header->getDestAddress();
     Ipv6Address final;
-    if (!advanceSegment(routing, destination, &final))
+    if (!advanceSegment(routing, destination, nullptr, &final).valid)
         return false;
     ++routeErrorsReceived;
     if (fixed[0] == IP_PROT_UDP) {
@@ -283,11 +326,19 @@ bool Rpl::receiveData(Packet *packet, const NetworkInterface *&out, Ipv6Address&
         auto routing = packet->peekDataAt<BytesChunk>(B(48), length)->getBytes();
         protocol = IpProtocolId(fixed[0]);
         localDelivery = fixed[3] == 0;
-        if (!advanceSegment(routing, destination))
+        auto result = advanceSegment(routing, destination, table);
+        if (!result.valid) {
+            // Quote the original packet before the failed hop is consumed.
+            if (result.problemOffset >= 0)
+                reportSourceRouteError(packet, incomingLength + length, protocol, RouteError::InvalidHeader, result.problemOffset);
             return false;
+        }
         if (!localDelivery) {
-            if (header->getHopLimit() <= 1)
+            if (header->getHopLimit() <= 1) {
+                // This drop precedes normal IPv6 forwarding and its Hop Limit check.
+                reportSourceRouteError(packet, incomingLength + length, protocol, RouteError::HopLimit);
                 return false;
+            }
             out = interface;
             next = linkLocal(destination);
         }
@@ -310,7 +361,7 @@ bool Rpl::receiveData(Packet *packet, const NetworkInterface *&out, Ipv6Address&
                 // before quoting the packet. Never use a default route.
                 ext.insert(ext.end(), routing.begin(), routing.end());
                 replaceExtensions(packet, incomingLength, ext, IP_PROT_IPv6EXT_HOP, destination);
-                reportSourceRouteError(packet, incomingLength, protocol);
+                reportSourceRouteError(packet, incomingLength, protocol, RouteError::MissingHop);
                 return false;
             }
         }

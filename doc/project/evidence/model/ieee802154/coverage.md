@@ -1,6 +1,6 @@
 # IEEE 802.15.4 — coverage ledger
 
-> **Kind:** ledger · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [conformance.md](conformance.md), [derive-tests-from-a-standard.md](../../../guide/derive-tests-from-a-standard.md)
+> **Kind:** ledger · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [conformance.md](conformance.md), [derive-tests-from-a-standard.md](https://github.com/mgonzalezlopezudc/inet/blob/d32fbda99f64004f9797f40da6626b1b390cf033/doc/project/guide/derive-tests-from-a-standard.md)
 
 The legacy model-family survey remains at **1 (Survey)**. The replacement has executed
 native integration, codec, PHY/access and production protocol evidence recorded in
@@ -45,7 +45,7 @@ corpus retrieval validates tooling, not simulation behavior.
 
 Initial baseline: `fd6f800222`; latest continuation baseline: `5f3845f055`, 2026-09-19. Scope and open dependencies are in
 [applicability.md](applicability.md); commands, source findings and capture inspection are in
-[results.md](results.md). The [catalog](../../standard/ieee802154/catalog.md),
+[results.md](results.md). The [catalog](../../standard/ieee/802.15.4-2024/catalog.md),
 [feature map](../../protocol/ieee802154/features.md) and
 [English checks](../../protocol/ieee802154/checks.md) define the bounded engineering audit. **Step 0 passed independent review on 2026-09-19;
 this verdict covered the applicability audit, not implementation.**
@@ -64,93 +64,93 @@ Neither selection is an applicability exclusion or a current execution verdict.
 
 | Statement | Initial selection | Delivery | English check | Initial executable / verdict |
 | --- | --- | --- | --- | --- |
-| [IEEE802154-ADDRESS-1](../../standard/ieee802154/catalog.md#ieee802154-address-1) | selected; owed | 1a, 1d, 2 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-ADDRESS-2](../../standard/ieee802154/catalog.md#ieee802154-address-2) | selected; owed | 1a, 1d, 2 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-1](../../standard/ieee802154/catalog.md#ieee802154-wire-1) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-2](../../standard/ieee802154/catalog.md#ieee802154-wire-2) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-3](../../standard/ieee802154/catalog.md#ieee802154-wire-3) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-4](../../standard/ieee802154/catalog.md#ieee802154-wire-4) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-5](../../standard/ieee802154/catalog.md#ieee802154-wire-5) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-6](../../standard/ieee802154/catalog.md#ieee802154-wire-6) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-ACCESS-1](../../standard/ieee802154/catalog.md#ieee802154-access-1) | selected; owed | 5 | [IEEE802154-C-ACCESS](../../protocol/ieee802154/checks.md#ieee802154-c-access) | None / `NOT_RUN` |
-| [IEEE802154-ACCESS-2](../../standard/ieee802154/catalog.md#ieee802154-access-2) | selected; owed | 5 | [IEEE802154-C-ACCESS](../../protocol/ieee802154/checks.md#ieee802154-c-access) | None / `NOT_RUN` |
-| [IEEE802154-SEQUENCE-1](../../standard/ieee802154/catalog.md#ieee802154-sequence-1) | selected; owed | 6 | [IEEE802154-C-SEQUENCE](../../protocol/ieee802154/checks.md#ieee802154-c-sequence) | None / `NOT_RUN` |
-| [IEEE802154-SEQUENCE-2](../../standard/ieee802154/catalog.md#ieee802154-sequence-2) | selected; owed | 6 | [IEEE802154-C-SEQUENCE](../../protocol/ieee802154/checks.md#ieee802154-c-sequence) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-1](../../standard/ieee802154/catalog.md#ieee802154-receive-1) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-2](../../standard/ieee802154/catalog.md#ieee802154-receive-2) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-3](../../standard/ieee802154/catalog.md#ieee802154-receive-3) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-4](../../standard/ieee802154/catalog.md#ieee802154-receive-4) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-ACK-1](../../standard/ieee802154/catalog.md#ieee802154-ack-1) | selected; owed | 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
-| [IEEE802154-ACK-2](../../standard/ieee802154/catalog.md#ieee802154-ack-2) | selected; owed | 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
-| [IEEE802154-ACK-3](../../standard/ieee802154/catalog.md#ieee802154-ack-3) | selected; owed | 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
-| [IEEE802154-ACK-4](../../standard/ieee802154/catalog.md#ieee802154-ack-4) | selected; owed | 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
-| [IEEE802154-ACK-5](../../standard/ieee802154/catalog.md#ieee802154-ack-5) | later; owed | M2 step 7 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
-| [IEEE802154-SECURITY-1](../../standard/ieee802154/catalog.md#ieee802154-security-1) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
-| [IEEE802154-SECURITY-2](../../standard/ieee802154/catalog.md#ieee802154-security-2) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
-| [IEEE802154-SECURITY-3](../../standard/ieee802154/catalog.md#ieee802154-security-3) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
-| [IEEE802154-SECURITY-4](../../standard/ieee802154/catalog.md#ieee802154-security-4) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
-| [IEEE802154-SECURITY-5](../../standard/ieee802154/catalog.md#ieee802154-security-5) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
-| [IEEE802154-PHY-1](../../standard/ieee802154/catalog.md#ieee802154-phy-1) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-2](../../standard/ieee802154/catalog.md#ieee802154-phy-2) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-3](../../standard/ieee802154/catalog.md#ieee802154-phy-3) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-4](../../standard/ieee802154/catalog.md#ieee802154-phy-4) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-5](../../standard/ieee802154/catalog.md#ieee802154-phy-5) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-6](../../standard/ieee802154/catalog.md#ieee802154-phy-6) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-7](../../standard/ieee802154/catalog.md#ieee802154-phy-7) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-8](../../standard/ieee802154/catalog.md#ieee802154-phy-8) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-SERVICE-1](../../standard/ieee802154/catalog.md#ieee802154-service-1) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-PIB-1](../../standard/ieee802154/catalog.md#ieee802154-pib-1) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-PIB-2](../../standard/ieee802154/catalog.md#ieee802154-pib-2) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-PIB-3](../../standard/ieee802154/catalog.md#ieee802154-pib-3) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-SCAN-1](../../standard/ieee802154/catalog.md#ieee802154-scan-1) | later; owed | M2 step 8 | [IEEE802154-C-SCAN](../../protocol/ieee802154/checks.md#ieee802154-c-scan) | None / `NOT_RUN` |
-| [IEEE802154-SCAN-2](../../standard/ieee802154/catalog.md#ieee802154-scan-2) | later; owed | M2 step 8 | [IEEE802154-C-SCAN](../../protocol/ieee802154/checks.md#ieee802154-c-scan) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-7](../../standard/ieee802154/catalog.md#ieee802154-wire-7) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-8](../../standard/ieee802154/catalog.md#ieee802154-wire-8) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-9](../../standard/ieee802154/catalog.md#ieee802154-wire-9) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-10](../../standard/ieee802154/catalog.md#ieee802154-wire-10) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-11](../../standard/ieee802154/catalog.md#ieee802154-wire-11) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-12](../../standard/ieee802154/catalog.md#ieee802154-wire-12) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-13](../../standard/ieee802154/catalog.md#ieee802154-wire-13) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-14](../../standard/ieee802154/catalog.md#ieee802154-wire-14) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-15](../../standard/ieee802154/catalog.md#ieee802154-wire-15) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-16](../../standard/ieee802154/catalog.md#ieee802154-wire-16) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-5](../../standard/ieee802154/catalog.md#ieee802154-receive-5) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-6](../../standard/ieee802154/catalog.md#ieee802154-receive-6) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-7](../../standard/ieee802154/catalog.md#ieee802154-receive-7) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-8](../../standard/ieee802154/catalog.md#ieee802154-receive-8) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-9](../../standard/ieee802154/catalog.md#ieee802154-receive-9) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-10](../../standard/ieee802154/catalog.md#ieee802154-receive-10) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-11](../../standard/ieee802154/catalog.md#ieee802154-receive-11) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-12](../../standard/ieee802154/catalog.md#ieee802154-receive-12) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-13](../../standard/ieee802154/catalog.md#ieee802154-receive-13) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-14](../../standard/ieee802154/catalog.md#ieee802154-receive-14) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-15](../../standard/ieee802154/catalog.md#ieee802154-receive-15) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-PHY-9](../../standard/ieee802154/catalog.md#ieee802154-phy-9) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-10](../../standard/ieee802154/catalog.md#ieee802154-phy-10) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-11](../../standard/ieee802154/catalog.md#ieee802154-phy-11) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-12](../../standard/ieee802154/catalog.md#ieee802154-phy-12) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-13](../../standard/ieee802154/catalog.md#ieee802154-phy-13) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-14](../../standard/ieee802154/catalog.md#ieee802154-phy-14) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PHY-15](../../standard/ieee802154/catalog.md#ieee802154-phy-15) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
-| [IEEE802154-PIB-4](../../standard/ieee802154/catalog.md#ieee802154-pib-4) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-PIB-5](../../standard/ieee802154/catalog.md#ieee802154-pib-5) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-PIB-6](../../standard/ieee802154/catalog.md#ieee802154-pib-6) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-PIB-7](../../standard/ieee802154/catalog.md#ieee802154-pib-7) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-PIB-8](../../standard/ieee802154/catalog.md#ieee802154-pib-8) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-PIB-9](../../standard/ieee802154/catalog.md#ieee802154-pib-9) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-SERVICE-2](../../standard/ieee802154/catalog.md#ieee802154-service-2) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-SERVICE-3](../../standard/ieee802154/catalog.md#ieee802154-service-3) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-SERVICE-4](../../standard/ieee802154/catalog.md#ieee802154-service-4) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-SERVICE-5](../../standard/ieee802154/catalog.md#ieee802154-service-5) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-SERVICE-6](../../standard/ieee802154/catalog.md#ieee802154-service-6) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-SERVICE-7](../../standard/ieee802154/catalog.md#ieee802154-service-7) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-WIRE-17](../../standard/ieee802154/catalog.md#ieee802154-wire-17) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-RECEIVE-16](../../standard/ieee802154/catalog.md#ieee802154-receive-16) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
-| [IEEE802154-SERVICE-8](../../standard/ieee802154/catalog.md#ieee802154-service-8) | selected; owed | 1a, 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
-| [IEEE802-ADDRESS-1](../../standard/ieee802/catalog.md#ieee802-address-1) | selected; owed | 1a, 2, 6 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802-ADDRESS-2](../../standard/ieee802/catalog.md#ieee802-address-2) | selected; owed | 1a, 2, 6 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
-| [IEEE802154-SERVICE-9](../../standard/ieee802154/catalog.md#ieee802154-service-9) | selected; owed | 1a, 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
-| [IEEE802154-ACCESS-3](../../standard/ieee802154/catalog.md#ieee802154-access-3) | selected; owed | 1c, 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
+| [IEEE802154-ADDRESS-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-address-1) | selected; owed | 1a, 1d, 2 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-ADDRESS-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-address-2) | selected; owed | 1a, 1d, 2 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-1) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-2) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-3) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-4) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-5) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-6) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-ACCESS-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-access-1) | selected; owed | 5 | [IEEE802154-C-ACCESS](../../protocol/ieee802154/checks.md#ieee802154-c-access) | None / `NOT_RUN` |
+| [IEEE802154-ACCESS-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-access-2) | selected; owed | 5 | [IEEE802154-C-ACCESS](../../protocol/ieee802154/checks.md#ieee802154-c-access) | None / `NOT_RUN` |
+| [IEEE802154-SEQUENCE-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-sequence-1) | selected; owed | 6 | [IEEE802154-C-SEQUENCE](../../protocol/ieee802154/checks.md#ieee802154-c-sequence) | None / `NOT_RUN` |
+| [IEEE802154-SEQUENCE-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-sequence-2) | selected; owed | 6 | [IEEE802154-C-SEQUENCE](../../protocol/ieee802154/checks.md#ieee802154-c-sequence) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-1) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-2) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-3) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-4) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-ACK-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-1) | selected; owed | 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
+| [IEEE802154-ACK-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-2) | selected; owed | 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
+| [IEEE802154-ACK-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-3) | selected; owed | 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
+| [IEEE802154-ACK-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-4) | selected; owed | 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
+| [IEEE802154-ACK-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-5) | later; owed | M2 step 7 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
+| [IEEE802154-SECURITY-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-1) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
+| [IEEE802154-SECURITY-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-2) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
+| [IEEE802154-SECURITY-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-3) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
+| [IEEE802154-SECURITY-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-4) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
+| [IEEE802154-SECURITY-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-5) | selected; owed | 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
+| [IEEE802154-PHY-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-1) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-2) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-3) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-4) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-5) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-6) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-7) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-8) | selected; owed | 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-SERVICE-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-1) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-PIB-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-1) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-PIB-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-2) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-PIB-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-3) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-SCAN-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-scan-1) | later; owed | M2 step 8 | [IEEE802154-C-SCAN](../../protocol/ieee802154/checks.md#ieee802154-c-scan) | None / `NOT_RUN` |
+| [IEEE802154-SCAN-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-scan-2) | later; owed | M2 step 8 | [IEEE802154-C-SCAN](../../protocol/ieee802154/checks.md#ieee802154-c-scan) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-7) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-8) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-9) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-10](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-10) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-11](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-11) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-12](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-12) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-13](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-13) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-14](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-14) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-15](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-15) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-16](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-16) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-5) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-6) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-7) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-8) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-9) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-10](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-10) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-11](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-11) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-12](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-12) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-13](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-13) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-14](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-14) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-15](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-15) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-PHY-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-9) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-10](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-10) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-11](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-11) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-12](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-12) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-13](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-13) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-14](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-14) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PHY-15](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-15) | selected; owed | 1c, 4 | [IEEE802154-C-PHY](../../protocol/ieee802154/checks.md#ieee802154-c-phy) | None / `NOT_RUN` |
+| [IEEE802154-PIB-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-4) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-PIB-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-5) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-PIB-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-6) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-PIB-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-7) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-PIB-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-8) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-PIB-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-9) | selected; owed | 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-SERVICE-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-2) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-SERVICE-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-3) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-SERVICE-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-4) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-SERVICE-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-5) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-SERVICE-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-6) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-SERVICE-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-7) | selected; owed | 1a, 3, 6 | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-WIRE-17](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-17) | selected; owed | 2–3 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-RECEIVE-16](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-16) | selected; owed | 6 | [IEEE802154-C-RECEIVE](../../protocol/ieee802154/checks.md#ieee802154-c-receive) | None / `NOT_RUN` |
+| [IEEE802154-SERVICE-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-8) | selected; owed | 1a, 6 | [IEEE802154-C-SECURITY](../../protocol/ieee802154/checks.md#ieee802154-c-security) | None / `NOT_RUN` |
+| [IEEE802-ADDRESS-1](../../standard/ieee/802.15.4-2024/addresses.md#ieee802-address-1) | selected; owed | 1a, 2, 6 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802-ADDRESS-2](../../standard/ieee/802.15.4-2024/addresses.md#ieee802-address-2) | selected; owed | 1a, 2, 6 | [IEEE802154-C-WIRE](../../protocol/ieee802154/checks.md#ieee802154-c-wire) | None / `NOT_RUN` |
+| [IEEE802154-SERVICE-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-9) | selected; owed | 1a, 1b | [IEEE802154-C-SERVICE](../../protocol/ieee802154/checks.md#ieee802154-c-service) | None / `NOT_RUN` |
+| [IEEE802154-ACCESS-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-access-3) | selected; owed | 1c, 6 | [IEEE802154-C-ACK](../../protocol/ieee802154/checks.md#ieee802154-c-ack) | None / `NOT_RUN` |
 
 ### Current executable support
 

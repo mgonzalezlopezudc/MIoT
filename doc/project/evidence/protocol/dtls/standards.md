@@ -1,6 +1,6 @@
 # DTLS standards and selected profile
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [derive-tests-from-a-standard.md](../../../guide/derive-tests-from-a-standard.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [derive-tests-from-a-standard.md](https://github.com/mgonzalezlopezudc/inet/blob/d32fbda99f64004f9797f40da6626b1b390cf033/doc/project/guide/derive-tests-from-a-standard.md)
 
 The base specification is [RFC 9147](https://www.rfc-editor.org/rfc/rfc9147.html), April 2022. Its TLS 1.3 dependency was originally [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html), August 2018; [RFC 9846](https://www.rfc-editor.org/rfc/rfc9846.html), July 2026, replaces that document with a backward-compatible revision. Source texts were downloaded from the RFC Editor to the sibling `standards/RFC/` repository on 2026-11-16. The catalogs paraphrase selected requirements; they do not reproduce the standards.
 

@@ -97,6 +97,8 @@ void Rpl::initialize(int stage)
     if (!mrhof && strcmp(par("objective"), "OF0"))
         throw cRuntimeError("Unknown RPL objective");
     minHop = mrhof ? 128 : 256;
+    if (!mrhof)
+        rankFactor = parameter("rankFactor", 1, 4);
     parameter("cmprI", 0, 15);
     parameter("cmprE", 0, 15);
     if (root)
@@ -422,7 +424,7 @@ void Rpl::setRoute(const Ipv6Address& target, const Ipv6Address& via)
 
 // Sliding window over actual MAC transmissions. Four consecutive missed
 // ACKs invalidate the estimate until an acknowledged probe is received.
-int Rpl::Neighbor::cost(bool mrhof) const
+int Rpl::Neighbor::cost(bool mrhof, int rankFactor) const
 {
     if (unreachable())
         return INFINITE_RANK;
@@ -433,7 +435,7 @@ int Rpl::Neighbor::cost(bool mrhof) const
     if (etx > 512)
         return INFINITE_RANK;
     int step = std::clamp((3 * etx + 64) / 128 - 2, 1, 9);
-    return std::min(INFINITE_RANK, rank + (mrhof ? etx : 256 * step));
+    return std::min(INFINITE_RANK, rank + (mrhof ? etx : 256 * rankFactor * step));
 }
 
 void Rpl::receiveSignal(cComponent *, simsignal_t, bool success, cObject *details)
@@ -454,7 +456,7 @@ void Rpl::receiveSignal(cComponent *, simsignal_t, bool success, cObject *detail
             n.attempts.push_back(success);
             if (n.attempts.size() > 16)
                 n.attempts.pop_front();
-            EV_INFO << "RPL attempt peer=" << address << " ack=" << success << " cost=" << n.cost(mrhof) << endl;
+            EV_INFO << "RPL attempt peer=" << address << " ack=" << success << " cost=" << n.cost(mrhof, rankFactor) << endl;
             // Do not re-enter the MAC from its synchronous signal callback.
             if (!recompute->isScheduled())
                 scheduleAfter(SIMTIME_ZERO, recompute);
@@ -467,7 +469,7 @@ std::vector<Ipv6Address> Rpl::getEligibleParents() const
 {
     std::vector<Ipv6Address> result;
     for (const auto& [address, n] : neighbors)
-        if (n.rank / minHop < rank / minHop && n.cost(mrhof) < INFINITE_RANK)
+        if (n.rank / minHop < rank / minHop && n.cost(mrhof, rankFactor) < INFINITE_RANK)
             result.push_back(address);
     return result;
 }
@@ -479,7 +481,7 @@ void Rpl::selectParent(const char *cause)
     Ipv6Address best;
     int cost = INFINITE_RANK;
     for (auto& address : getEligibleParents()) {
-        int candidate = neighbors.at(address).cost(mrhof);
+        int candidate = neighbors.at(address).cost(mrhof, rankFactor);
         if (candidate < cost || (candidate == cost && address == preferred)) {
             best = address;
             cost = candidate;
@@ -487,7 +489,7 @@ void Rpl::selectParent(const char *cause)
     }
     if (mrhof && neighbors.count(preferred)) {
         auto& current = neighbors.at(preferred);
-        int old = current.cost(true);
+        int old = current.cost(true, rankFactor);
         if (current.rank / minHop < rank / minHop && old < INFINITE_RANK && old - cost < par("switchThreshold").intValue()) {
             best = preferred;
             cost = old;

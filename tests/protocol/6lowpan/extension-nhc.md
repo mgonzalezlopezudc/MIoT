@@ -1,6 +1,6 @@
 # Native extension-header compression
 
-> **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [RFC 6282 section 4.2](../../../doc/project/evidence/standard/rfc6282/rfc6282.txt), [6lowpan-completion.md](../../../plan/done/6lowpan-publication-plan.md)
+> **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [RFC 6282 section 4.2](https://www.rfc-editor.org/rfc/rfc6282.txt), [6lowpan-completion.md](../../../plan/done/6lowpan-publication-plan.md)
 
 Publication association: [C11](../../../plan/done/6lowpan-publication-plan.md#c11); donor `68b2b07355`. The retained setup, assertions and parent explanation below describe this behavior. Original run counts, PASS statements and temporary artifact locations refer to the donor cohort. New-prefix results are recorded separately in the publication verification manifest; none is inferred from those historical statements. Exact-parent runtime execution is not claimed unless that manifest records it.
 

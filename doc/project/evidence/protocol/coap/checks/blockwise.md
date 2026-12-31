@@ -1,12 +1,12 @@
 # CoAP — English check procedures: Block-wise transfers and Request-Tag
 
-> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7959/catalog.md](../../../standard/rfc7959/catalog.md), [rfc9175/catalog.md](../../../standard/rfc9175/catalog.md)
+> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7959/catalog.md](../../../standard/rfc/rfc7959/catalog.md), [rfc9175/catalog.md](../../../standard/rfc/rfc9175/catalog.md)
 
 The common mockups, the scenario constants, and the index are in [`checks.md`](../checks.md). The procedures come from the specifications only and name no simulation model and no code.
 
 ## Block1 atomic request upload
 
-- **Checks** — [RFC7959-B1-1](../../../standard/rfc7959/catalog.md#rfc7959-b1-1).
+- **Checks** — [RFC7959-B1-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-b1-1).
 - **Requirement** — a `PUT` or `POST` payload exceeding the block size is uploaded in sequential `Block1` (`27`) blocks with `Size1` (`60`) on `NUM=0`; intermediate blocks (`M=1`) draw `2.31 Continue` echoing `Block1` without modifying the target resource, and the final block (`M=0`) applies the assembled payload atomically and returns `2.04 Changed` or `2.01 Created`.
 
 ### Procedure
@@ -23,7 +23,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Block2 response download and ETag consistency
 
-- **Checks** — [RFC7959-B2-1](../../../standard/rfc7959/catalog.md#rfc7959-b2-1), [RFC7959-ERR-1](../../../standard/rfc7959/catalog.md#rfc7959-err-1).
+- **Checks** — [RFC7959-B2-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-b2-1), [RFC7959-ERR-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-err-1).
 - **Requirement** — a resource representation larger than the block size is transferred across sequential `GET` requests carrying `Block2` (`23`), with `M=1` on intermediate blocks, `M=0` on the final block, `Size2` (`28`) indicating total length, and `ETag` (`4`) identifying the version; if `ETag` changes mid-download, the client discards partial data and restarts once from `NUM=0`.
 
 ### Procedure
@@ -39,7 +39,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Block size negotiation for Block1 and Block2
 
-- **Checks** — [RFC7959-NEG-1](../../../standard/rfc7959/catalog.md#rfc7959-neg-1).
+- **Checks** — [RFC7959-NEG-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-neg-1).
 - **Requirement** — when a server answers `Block1(NUM=0, SZX_c)` or `Block2(NUM=0, SZX_c)` with a smaller `SZX_s < SZX_c`, the client switches to `SZX_s` (`blockSize = 1 << (SZX_s + 4)`) and recomputes `NUM = byteOffset / blockSize` for all subsequent blocks.
 
 ### Procedure
@@ -55,7 +55,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Blockwise transfer error responses 4.00, 4.08, 4.13, and 5.03
 
-- **Checks** — [RFC7959-OPT-1](../../../standard/rfc7959/catalog.md#rfc7959-opt-1), [RFC7959-ERR-1](../../../standard/rfc7959/catalog.md#rfc7959-err-1).
+- **Checks** — [RFC7959-OPT-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-opt-1), [RFC7959-ERR-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-err-1).
 - **Requirement** — `SZX == 7` returns `4.00 Bad Request`; `Block1` starting at `NUM > 0`, skipping a block, falling short of `Size1` on `M=0`, or arriving after upload state expiry returns `4.08 Request Entity Incomplete`; payloads or `Size1` exceeding `maxPayloadSize` return `4.13 Request Entity Too Large` with `Size1`; and exhausting retained `POST` result slots returns `5.03 Service Unavailable` with `Max-Age`.
 
 ### Procedure
@@ -72,7 +72,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Combined Block1 upload and Block2 response transfer
 
-- **Checks** — [RFC7959-COMB-1](../../../standard/rfc7959/catalog.md#rfc7959-comb-1).
+- **Checks** — [RFC7959-COMB-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-comb-1).
 - **Requirement** — when a multi-block `POST` or `PUT` upload (`Block1`) produces a response body larger than the block size (`Block2`), all `Block1(M=1)` blocks receive `2.31 Continue`, the response to the final `Block1(M=0)` carries both `Block1(M=0)` and `Block2(NUM=0, M=1)` with the first response block, and follow-up requests retrieve `Block2(NUM >= 1)` without re-uploading the request body.
 
 ### Procedure
@@ -89,7 +89,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Request-Tag concurrent Block1 uploads
 
-- **Checks** — [RFC9175-RTAG-1](../../../standard/rfc9175/catalog.md#rfc9175-rtag-1).
+- **Checks** — [RFC9175-RTAG-1](../../../standard/rfc/rfc9175/catalog.md#rfc9175-rtag-1).
 - **Requirement** — the repeatable `Request-Tag` option (`38`, `0..8` octets) keys concurrent `Block1` assemblies from the same client endpoint so interleaved uploads do not corrupt each other; a new `Request-Tag` starting at `NUM > 0` returns `4.08`, and a `Request-Tag` longer than `8` octets returns `4.02 Bad Option`.
 
 ### Procedure
@@ -105,7 +105,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Observe notification with Block2 follow-up retrieval
 
-- **Checks** — [RFC7959-OBS-1](../../../standard/rfc7959/catalog.md#rfc7959-obs-1).
+- **Checks** — [RFC7959-OBS-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-obs-1).
 - **Requirement** — when an observed resource's representation exceeds the block size, the server sends the first block (`Block2(NUM=0, M=1)`) in the `Observe` notification using the registration Token, and the client retrieves the remaining blocks (`NUM >= 1`) with normal `GET` requests carrying `Block2`, no `Observe` option, and a fresh exchange Token distinct from the registration Token.
 
 ### Procedure
@@ -122,7 +122,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Observe and Block2 version change supersession and recovery
 
-- **Checks** — [RFC7959-OBS-1](../../../standard/rfc7959/catalog.md#rfc7959-obs-1).
+- **Checks** — [RFC7959-OBS-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-obs-1).
 - **Requirement** — if a newer `Observe` notification arrives while a `Block2` retrieval for an earlier notification is in flight, the client aborts the old assembly and switches to the newer notification; if a follow-up `Block2` block returns a different `ETag` without a superseding notification having arrived, the client aborts the inconsistent assembly and schedules a re-registration `GET` (`Observe=0`) after the `[5s, 15s]` jitter window.
 
 ### Procedure

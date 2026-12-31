@@ -1,16 +1,16 @@
 # MIoT conformance by profile
 
-The [register](../../../../tests/quality/requirements.csv) contains **620 requirements**. Each appears once, including entries that cite several [editions](../standard/index.md). Counts describe the selected register. Different projects use different units, so these totals cannot measure relative compliance.
+The [register](../../../../tests/quality/requirements.csv) contains **630 requirements**. Each appears once, including entries that cite several [editions](../standard/index.md). Counts describe the selected register. Different projects use different units, so these totals cannot measure relative compliance.
 
 | Dimension | Register counts |
 | --- | --- |
-| Applicability | outside 12 · selected 608 |
-| Sources | pinned 620 |
-| Evidence | example 596 · none 23 · related 1 |
-| Execution | recorded 502 · some 10 · unlinked 108 |
-| Verdict | missing 10 · unassessed 610 |
+| Applicability | outside 12 · selected 618 |
+| Sources | pinned 630 |
+| Evidence | example 606 · none 23 · related 1 |
+| Execution | recorded 606 · unlinked 24 |
+| Verdict | missing 10 · unassessed 620 |
 
-An example records a reviewed observation for selected inputs. Partial scope can refer to a profile limit. Neither establishes a requirement verdict. Recorded means each direct example file has a matching hash and a run in [review 60](../../../../tests/reports/black-box/60/README.md) or [review 57](../../../../tests/reports/black-box/57/checks.csv). Some means only a subset matches. A file match establishes neither a common build nor execution of every branch.
+An example records a reviewed observation for selected inputs. Partial scope can refer to a profile limit. Neither establishes a requirement verdict. Recorded means each direct example file matches a [reviewed run](../../../../tests/reports/README.md) by SHA-256. The reader uses review 57 and paired debug and release results from review 60 onward. The [offline capture checks](../../../../tests/reports/black-box/61/sender.csv) match both the checker and the originating fixture. Some means only a subset matches. Inspect the exported run records for outcomes. A file match establishes neither a common build nor execution of every branch.
 
 Selected means the register addresses that behavior within its stated scope. A pin identifies the archived edition. Unlinked means this report has no matching run record. Missing denotes an absent or unexposed capability. Unassessed preserves an open verdict, including rows outside the selected profile.
 
@@ -52,36 +52,37 @@ The group follows the local register. Run links count rows with at least one mat
 
 | Group | Rows | Selected | Run links | Local status |
 | --- | ---: | ---: | ---: | --- |
-| ble54 | 16 | 16 | 14 | example 16 |
-| ieee80211-2024 | 1 | 1 | 0 | example 1 |
-| ieee802154 | 97 | 97 | 92 | example 96 · unsupported 1 |
+| ble54 | 16 | 16 | 16 | example 16 |
+| ieee80211-2024 | 1 | 1 | 1 | example 1 |
+| ieee802154 | 97 | 97 | 96 | example 96 · unsupported 1 |
 | lorawan104 | 11 | 11 | 11 | example 11 |
 | lwm2m122 | 7 | 7 | 7 | example 7 |
-| mqtt-sn-v1.2 | 21 | 21 | 20 | example 21 |
-| mqtt311 | 141 | 134 | 106 | example 131 · outside 7 · unsupported 3 |
-| mqtt5 | 44 | 44 | 38 | example 44 |
-| rfc4944 | 20 | 20 | 14 | example 19 · unsupported 1 |
+| mqtt-sn-v1.2 | 21 | 21 | 21 | example 21 |
+| mqtt311 | 141 | 134 | 131 | example 131 · outside 7 · unsupported 3 |
+| mqtt5 | 44 | 44 | 44 | example 44 |
+| rfc4944 | 20 | 20 | 19 | example 19 · unsupported 1 |
 | rfc5246 | 1 | 1 | 1 | example 1 |
-| rfc6282 | 26 | 26 | 22 | example 25 · unsupported 1 |
+| rfc6282 | 26 | 26 | 25 | example 25 · unsupported 1 |
 | rfc6347 | 3 | 3 | 3 | example 3 |
 | rfc6520 | 1 | 1 | 1 | example 1 |
 | rfc6690 | 3 | 3 | 3 | example 3 |
-| rfc6775 | 22 | 21 | 13 | example 21 · outside 1 |
-| rfc7252 | 26 | 26 | 21 | example 26 |
-| rfc7641 | 7 | 7 | 5 | example 7 |
+| rfc6775 | 22 | 21 | 21 | example 21 · outside 1 |
+| rfc7252 | 26 | 26 | 26 | example 26 |
+| rfc7641 | 7 | 7 | 7 | example 7 |
 | rfc7959 | 7 | 7 | 7 | example 7 |
 | rfc8025 | 7 | 7 | 7 | example 7 |
 | rfc8066 | 7 | 5 | 4 | example 4 · outside 2 · unsupported 1 |
-| rfc8200 | 33 | 33 | 17 | example 32 · unsupported 1 |
+| rfc8200 | 33 | 33 | 32 | example 32 · unsupported 1 |
 | rfc8446 | 11 | 11 | 11 | example 11 |
-| rfc8505 | 19 | 19 | 15 | example 17 · implemented 1 · unsupported 1 |
+| rfc8505 | 19 | 19 | 17 | example 17 · implemented 1 · unsupported 1 |
 | rfc8899 | 2 | 2 | 2 | example 2 |
 | rfc8930 | 9 | 7 | 6 | example 6 · implemented 1 · outside 2 |
 | rfc8931 | 18 | 18 | 17 | example 17 · unsupported 1 |
 | rfc9147 | 17 | 17 | 17 | example 17 |
 | rfc9175 | 3 | 3 | 3 | example 3 |
-| rpl | 17 | 17 | 16 | example 17 |
-| sixtisch | 16 | 16 | 12 | example 16 |
+| rfc9176 | 4 | 4 | 4 | example 4 |
+| rpl | 23 | 23 | 23 | example 23 |
+| sixtisch | 16 | 16 | 16 | example 16 |
 | tsch | 7 | 7 | 7 | example 7 |
 
 ## Reproduce

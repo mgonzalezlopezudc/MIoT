@@ -1,6 +1,6 @@
 # MQTT requirement-to-check map
 
-> **Kind:** ledger · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [standard catalog](../../standard/mqtt311/catalog.md), [model profile](conformance.md), [execution ledger](coverage.md)
+> **Kind:** ledger · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [standard catalog](../../standard/oasis/mqtt-3.1.1/catalog.md), [model profile](conformance.md), [execution ledger](coverage.md)
 
 Every one of the catalog's 139 normative identifiers is assigned below by its clause prefix. A row includes every identifier listed under that prefix in the catalog, not unlisted numbers in a numerical range. The four WebSocket requirements are outside the TCP profile. The other rows name the production owner and the checks that exercise its relevant normal, boundary or failure behavior. This is an assignment map; executed verdicts come from the coverage ledger. A passing test is evidence for its stated assertions, not a claim that every possible packet permutation was exercised.
 

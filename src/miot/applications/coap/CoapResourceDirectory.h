@@ -7,8 +7,18 @@ namespace inet { namespace coap {
 class INET_API CoapResourceDirectory : public CoapServer
 {
   protected:
-    struct Link { std::string text, type, interfaceName, target; };
-    struct Registration { std::string endpoint, sector; std::vector<Link> links; simtime_t expires; uint32_t lifetime; CoapPeerEndpoint owner; };
+    using Attributes = std::map<std::string, std::vector<std::string>>;
+    struct Link {
+        std::string target, attributes, type, interfaceName;
+    };
+    struct Registration {
+        std::string endpoint, sector, base;
+        Attributes attributes;
+        std::vector<Link> links;
+        simtime_t expires;
+        uint32_t lifetime;
+        CoapPeerEndpoint owner;
+    };
     std::map<std::string, Registration> registrations;
     uint64_t nextRegistration = 1;
     int maxRegistrations = 64;

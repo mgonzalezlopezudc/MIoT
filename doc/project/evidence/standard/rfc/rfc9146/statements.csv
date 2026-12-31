@@ -1,0 +1,6 @@
+statement,clause,force,condition,rule
+rfc9146-offer,3,Required,Client offers extension 54,Encode the identifier the client wants to receive. An empty value still offers to send with an identifier.
+rfc9146-send,"3, 4",Required,DTLS 1.2 sender selects the record header,Use outer type 25 for encrypted records with a negotiated nonempty destination identifier. Use the ordinary header for plaintext or an absent or empty directional identifier.
+rfc9146-length,3,Required,Endpoint fixes the length of its own receive identifier,Still support sending identifiers of different peer-selected lengths.
+rfc9146-receive,3,Required,Ordinary protected record maps by tuple to an association expecting a nonempty identifier,Treat the datagram as invalid.
+rfc9146-path,6,Required,Receiver sees a new source address on an identified record,"Do not replace the send address without verification, a newer record in epoch and sequence order, and a strategy for confirming peer reachability."

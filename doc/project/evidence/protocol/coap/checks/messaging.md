@@ -1,12 +1,12 @@
 # CoAP — English check procedures: messaging and congestion control
 
-> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7252/catalog.md](../../../standard/rfc7252/catalog.md)
+> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7252/catalog.md](../../../standard/rfc/rfc7252/catalog.md)
 
 The common mockups, the scenario constants, and the index are in [`checks.md`](../checks.md). The procedures come from the specifications only and name no simulation model and no code.
 
 ## Non-confirmable request and response
 
-- **Checks** — [RFC7252-NON-1](../../../standard/rfc7252/catalog.md#rfc7252-non-1).
+- **Checks** — [RFC7252-NON-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-non-1).
 - **Requirement** — a Non-confirmable (`NON`) request carries a Message ID and Token, is answered with a `NON` response echoing the request Token, and neither endpoint sends an `ACK`.
 
 ### Procedure
@@ -23,7 +23,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Response matching by endpoint and token
 
-- **Checks** — [RFC7252-MATCH-1](../../../standard/rfc7252/catalog.md#rfc7252-match-1).
+- **Checks** — [RFC7252-MATCH-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-match-1).
 - **Requirement** — a client matches responses by source endpoint address/port and exact Token (`0..8` octets, including zero-length Token `TKL=0`), ignores a response from an unexpected source endpoint or a `NON` response with an unknown Token, and rejects an unexpected `CON` response with an unknown Token by sending `RST`.
 
 ### Procedure
@@ -40,7 +40,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Confirmable retransmission and exponential backoff
 
-- **Checks** — [RFC7252-CON-1](../../../standard/rfc7252/catalog.md#rfc7252-con-1), [RFC7252-CON-2](../../../standard/rfc7252/catalog.md#rfc7252-con-2), [RFC7252-PIGGY-1](../../../standard/rfc7252/catalog.md#rfc7252-piggy-1).
+- **Checks** — [RFC7252-CON-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-con-1), [RFC7252-CON-2](../../../standard/rfc/rfc7252/catalog.md#rfc7252-con-2), [RFC7252-PIGGY-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-piggy-1).
 - **Requirement** — a `CON` request is answered with a piggybacked `ACK` echoing its Message ID and Token; when the `CON` is lost, the sender retransmits with the identical Message ID and Token at an initial timeout in `[ACK_TIMEOUT, ACK_TIMEOUT * ACK_RANDOM_FACTOR]` (`[2s, 3s]`) that doubles on each retry up to `MAX_RETRANSMIT` (`4`) times.
 
 ### Procedure
@@ -57,7 +57,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Deferred separate response exchange
 
-- **Checks** — [RFC7252-SEP-1](../../../standard/rfc7252/catalog.md#rfc7252-sep-1), [RFC7252-CON-2](../../../standard/rfc7252/catalog.md#rfc7252-con-2).
+- **Checks** — [RFC7252-SEP-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-sep-1), [RFC7252-CON-2](../../../standard/rfc/rfc7252/catalog.md#rfc7252-con-2).
 - **Requirement** — when a server defers its response to a `CON` request, it sends an Empty `ACK` (`0.00`, `TKL=0`) echoing the request Message ID to stop client request retransmissions, and later sends the response as a separate `CON` with a new Message ID and the client's Token, which the client acknowledges with an Empty `ACK` (`0.00`).
 
 ### Procedure
@@ -74,7 +74,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Duplicate suppression and cached acknowledgment
 
-- **Checks** — [RFC7252-DUP-1](../../../standard/rfc7252/catalog.md#rfc7252-dup-1).
+- **Checks** — [RFC7252-DUP-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-dup-1).
 - **Requirement** — an endpoint deduplicates incoming `CON` and `NON` messages by `(source endpoint, Message ID)` within `EXCHANGE_LIFETIME` or `NON_LIFETIME`, executing a request at most once, re-sending the cached `ACK` (or piggybacked response) when a duplicate `CON` arrives, and suppressing duplicate responses at the client.
 
 ### Procedure
@@ -91,7 +91,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Empty Confirmable ping and Reset handling
 
-- **Checks** — [RFC7252-PING-1](../../../standard/rfc7252/catalog.md#rfc7252-ping-1), [RFC7252-CON-2](../../../standard/rfc7252/catalog.md#rfc7252-con-2).
+- **Checks** — [RFC7252-PING-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-ping-1), [RFC7252-CON-2](../../../standard/rfc/rfc7252/catalog.md#rfc7252-con-2).
 - **Requirement** — an Empty (`0.00`, `TKL=0`) `CON` message provokes an Empty `RST` (`0.00`, `TKL=0`) echoing its Message ID, whereas an Empty `NON`, `ACK`, or `RST` elicits no packet; a `RST` answering an active `CON` request immediately cancels retransmission.
 
 ### Procedure
@@ -108,7 +108,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Congestion admission and probing rate limit
 
-- **Checks** — [RFC7252-CC-1](../../../standard/rfc7252/catalog.md#rfc7252-cc-1).
+- **Checks** — [RFC7252-CC-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-cc-1).
 - **Requirement** — a client maintains at most `NSTART` (`1`) simultaneous outstanding interaction per destination endpoint, queuing subsequent requests until the in-flight interaction completes, and after an interaction to a non-responding peer times out, delays the next transmission to that peer by at least `lastAttemptWireBytes / PROBING_RATE`.
 
 ### Procedure

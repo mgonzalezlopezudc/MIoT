@@ -1,0 +1,10 @@
+statement,clause,force,condition,rule
+rfc9176-create,5,Required,Directory accepts a CoAP registration,Return 2.01 with a stable Location-Path and no location query or fragment.
+rfc9176-attributes,"5, 9.3.1",Required,Directory receives an additional registered attribute whose semantics it does not know,Store the key and values as an endpoint attribute for lookup.
+rfc9176-lifetime,"5, 5.3.1",Recommended,Registrant omits lifetime,Default to 90000 seconds initially. Reuse the last lifetime on update.
+rfc9176-renew,5.3.1,Algorithm,Owner successfully updates a registration by empty POST to its location,Refresh the registration and return 2.04 Changed.
+rfc9176-base,5.3.1,Algorithm,Owner supplies a new valid base on update,Use the new base to interpret the original relative links. Retain the prior explicit base if omitted.
+rfc9176-expire,5.3,Recommended,Registration lifetime expires,Suppress discovery for the expired endpoint.
+rfc9176-retain,5.3,Recommended,Expired registration has not yet been garbage collected,Keep the location accessible for refresh. Eventual garbage collection is permitted.
+rfc9176-delete,5.3.2,Algorithm,Owner removes a registration using DELETE,Return 2.02 on success and 4.04 for a nonexistent registration.
+rfc9176-filter,"6, 6.2",Required,Lookup supplies multiple criteria,Return only matches satisfying all criteria and keep endpoint and resource result types distinct.

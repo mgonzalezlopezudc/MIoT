@@ -1,0 +1,7 @@
+statement,clause,force,condition,rule
+rfc6552-step,"4.1, 6.3",Required,OF0 computes a stretched step,Keep the result between 1 and 9 inclusive.
+rfc6552-rank,4.1,Algorithm,OF0 computes rank through a parent,Add (rank factor × step + stretch) × MinHopRankIncrease to parent rank.
+rfc6552-factor,4.1,Recommended,Operator configures OF0,Allow a configurable rank factor across links and peers.
+rfc6552-eligible,4.2.1 (1),Required,OF0 considers a parent,Exclude candidates violating RFC 6550 §8 reparenting rules.
+rfc6552-tie,4.2.1 (8–11),Recommended,Earlier preferences tie under the default policy,"Prefer lower resulting rank, then consider optional alternate availability, incumbency and recency in order. Configured policy can vary the order."
+rfc6552-backup,4.2.2 (1–3),Required,OF0 selects a backup feasible successor,Select a different parent in the same or a later version. In the same version exclude rank above the node’s computed rank.

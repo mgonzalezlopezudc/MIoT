@@ -33,13 +33,13 @@ The separate [enhanced-frame checks](enhanced-checks.md) own `IEEE802154-C-ENHAN
 
 ## IEEE802154-C-WIRE
 
-Imported definitions: [IEEE802-ADDRESS-1](../../standard/ieee802/catalog.md#ieee802-address-1), [IEEE802-ADDRESS-2](../../standard/ieee802/catalog.md#ieee802-address-2).
+Imported definitions: [IEEE802-ADDRESS-1](../../standard/ieee/802.15.4-2024/addresses.md#ieee802-address-1), [IEEE802-ADDRESS-2](../../standard/ieee/802.15.4-2024/addresses.md#ieee802-address-2).
 
 **Native address and legacy data/ACK encoding.**
 
-Checks: [IEEE802154-ADDRESS-1](../../standard/ieee802154/catalog.md#ieee802154-address-1), [IEEE802154-ADDRESS-2](../../standard/ieee802154/catalog.md#ieee802154-address-2), [IEEE802154-WIRE-1](../../standard/ieee802154/catalog.md#ieee802154-wire-1), [IEEE802154-WIRE-2](../../standard/ieee802154/catalog.md#ieee802154-wire-2), [IEEE802154-WIRE-3](../../standard/ieee802154/catalog.md#ieee802154-wire-3), [IEEE802154-WIRE-4](../../standard/ieee802154/catalog.md#ieee802154-wire-4), [IEEE802154-WIRE-5](../../standard/ieee802154/catalog.md#ieee802154-wire-5), [IEEE802154-WIRE-6](../../standard/ieee802154/catalog.md#ieee802154-wire-6); strengths are retained in those entries.
+Checks: [IEEE802154-ADDRESS-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-address-1), [IEEE802154-ADDRESS-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-address-2), [IEEE802154-WIRE-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-1), [IEEE802154-WIRE-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-2), [IEEE802154-WIRE-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-3), [IEEE802154-WIRE-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-4), [IEEE802154-WIRE-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-5), [IEEE802154-WIRE-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-6); strengths are retained in those entries.
 
-Additional checked statements: [IEEE802154-WIRE-7](../../standard/ieee802154/catalog.md#ieee802154-wire-7), [IEEE802154-WIRE-8](../../standard/ieee802154/catalog.md#ieee802154-wire-8), [IEEE802154-WIRE-9](../../standard/ieee802154/catalog.md#ieee802154-wire-9), [IEEE802154-WIRE-10](../../standard/ieee802154/catalog.md#ieee802154-wire-10), [IEEE802154-WIRE-11](../../standard/ieee802154/catalog.md#ieee802154-wire-11), [IEEE802154-WIRE-12](../../standard/ieee802154/catalog.md#ieee802154-wire-12), [IEEE802154-WIRE-13](../../standard/ieee802154/catalog.md#ieee802154-wire-13), [IEEE802154-WIRE-14](../../standard/ieee802154/catalog.md#ieee802154-wire-14), [IEEE802154-WIRE-15](../../standard/ieee802154/catalog.md#ieee802154-wire-15), [IEEE802154-WIRE-16](../../standard/ieee802154/catalog.md#ieee802154-wire-16).
+Additional checked statements: [IEEE802154-WIRE-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-7), [IEEE802154-WIRE-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-8), [IEEE802154-WIRE-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-9), [IEEE802154-WIRE-10](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-10), [IEEE802154-WIRE-11](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-11), [IEEE802154-WIRE-12](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-12), [IEEE802154-WIRE-13](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-13), [IEEE802154-WIRE-14](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-14), [IEEE802154-WIRE-15](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-15), [IEEE802154-WIRE-16](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-16).
 
 Mockup: Two devices A and B with native short and extended identities, an octet observer O, and an independent frame decoder. Configure one PAN and then two distinct PAN IDs.
 
@@ -79,7 +79,7 @@ bytes from the standard, independently of any implementation's CRC helper. The f
 is `02 00 6A E4 79`, five octets, and its O-QPSK PPDU duration is 352 microseconds.
 This one vector does not exhaust data-frame CRC/length checks.
 
-Additional checked statement: [IEEE802154-WIRE-17](../../standard/ieee802154/catalog.md#ieee802154-wire-17).
+Additional checked statement: [IEEE802154-WIRE-17](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-wire-17).
 
 Inject FCF bit 7 set with a recomputed valid FCS. Observe the bit in the stimulus and verify that normal receive/ACK behavior matches the bit-clear control. The reserved bit is not a reserved frame-type or version value.
 
@@ -104,7 +104,7 @@ with group reception disabled (filter discard/no ACK) and all-ones broadcast (no
 
 **Unslotted channel access.**
 
-Checks: [IEEE802154-ACCESS-1](../../standard/ieee802154/catalog.md#ieee802154-access-1), [IEEE802154-ACCESS-2](../../standard/ieee802154/catalog.md#ieee802154-access-2); strengths are retained in those entries.
+Checks: [IEEE802154-ACCESS-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-access-1), [IEEE802154-ACCESS-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-access-2); strengths are retained in those entries.
 
 Mockup: A transmits to B in a nonperiodic-beacon PAN. An energy source J controls whether each CCA observes busy or idle; O observes CCA decisions, backoff state and actual transmissions.
 
@@ -126,7 +126,7 @@ Arithmetic and scope: Figure 6-2 uses NB > macMaxCsmaBackoffs, not equality. Thu
 
 **Device-wide sequence allocation and wrap.**
 
-Checks: [IEEE802154-SEQUENCE-1](../../standard/ieee802154/catalog.md#ieee802154-sequence-1), [IEEE802154-SEQUENCE-2](../../standard/ieee802154/catalog.md#ieee802154-sequence-2); strengths are retained in those entries.
+Checks: [IEEE802154-SEQUENCE-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-sequence-1), [IEEE802154-SEQUENCE-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-sequence-2); strengths are retained in those entries.
 
 Mockup: A sends data alternately to B and C; O captures serialized data and immediate ACKs. All peers remain reachable.
 
@@ -148,9 +148,9 @@ Arithmetic and scope: The DSN is not a universal duplicate identifier. These che
 
 **Filtering, immediate ACK eligibility and data indication.**
 
-Checks: [IEEE802154-RECEIVE-1](../../standard/ieee802154/catalog.md#ieee802154-receive-1), [IEEE802154-RECEIVE-2](../../standard/ieee802154/catalog.md#ieee802154-receive-2), [IEEE802154-RECEIVE-3](../../standard/ieee802154/catalog.md#ieee802154-receive-3), [IEEE802154-RECEIVE-4](../../standard/ieee802154/catalog.md#ieee802154-receive-4); strengths are retained in those entries.
+Checks: [IEEE802154-RECEIVE-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-1), [IEEE802154-RECEIVE-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-2), [IEEE802154-RECEIVE-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-3), [IEEE802154-RECEIVE-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-4); strengths are retained in those entries.
 
-Additional checked statements: [IEEE802154-RECEIVE-5](../../standard/ieee802154/catalog.md#ieee802154-receive-5), [IEEE802154-RECEIVE-6](../../standard/ieee802154/catalog.md#ieee802154-receive-6), [IEEE802154-RECEIVE-7](../../standard/ieee802154/catalog.md#ieee802154-receive-7), [IEEE802154-RECEIVE-8](../../standard/ieee802154/catalog.md#ieee802154-receive-8), [IEEE802154-RECEIVE-9](../../standard/ieee802154/catalog.md#ieee802154-receive-9), [IEEE802154-RECEIVE-10](../../standard/ieee802154/catalog.md#ieee802154-receive-10), [IEEE802154-RECEIVE-11](../../standard/ieee802154/catalog.md#ieee802154-receive-11), [IEEE802154-RECEIVE-12](../../standard/ieee802154/catalog.md#ieee802154-receive-12), [IEEE802154-RECEIVE-13](../../standard/ieee802154/catalog.md#ieee802154-receive-13), [IEEE802154-RECEIVE-14](../../standard/ieee802154/catalog.md#ieee802154-receive-14), [IEEE802154-RECEIVE-15](../../standard/ieee802154/catalog.md#ieee802154-receive-15).
+Additional checked statements: [IEEE802154-RECEIVE-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-5), [IEEE802154-RECEIVE-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-6), [IEEE802154-RECEIVE-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-7), [IEEE802154-RECEIVE-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-8), [IEEE802154-RECEIVE-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-9), [IEEE802154-RECEIVE-10](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-10), [IEEE802154-RECEIVE-11](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-11), [IEEE802154-RECEIVE-12](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-12), [IEEE802154-RECEIVE-13](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-13), [IEEE802154-RECEIVE-14](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-14), [IEEE802154-RECEIVE-15](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-15).
 
 Mockup: A sends to B; O can inject exact frames and observe both the link and B's upper indications. Each injection is confirmed at the receive boundary.
 
@@ -188,17 +188,17 @@ Promiscuous acceptance and normal ACK eligibility must be tested as separate obs
 create a valid timestamp when that capability is absent. The four-field indication validity rule means a monitor cannot treat the
 ordinary Dsn, SrcAddr or AckSent parameters as valid; it must inspect the raw MHR if needed.
 
-Additional checked statement: [IEEE802154-RECEIVE-16](../../standard/ieee802154/catalog.md#ieee802154-receive-16).
+Additional checked statement: [IEEE802154-RECEIVE-16](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-receive-16).
 
 In promiscuous mode inject correctly received foreign-address input and observe the raw MHR+payload indication separately from ACK behavior. Do not equate monitor delivery with a normal addressed-data acceptance decision; the source cross-reference interpretation must be stated.
 
 ## IEEE802154-C-ACK
 
-Interframe spacing: [IEEE802154-ACCESS-3](../../standard/ieee802154/catalog.md#ieee802154-access-3).
+Interframe spacing: [IEEE802154-ACCESS-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-access-3).
 
 **Acknowledgment and direct/indirect retry distinction.**
 
-Checks: [IEEE802154-ACK-1](../../standard/ieee802154/catalog.md#ieee802154-ack-1), [IEEE802154-ACK-2](../../standard/ieee802154/catalog.md#ieee802154-ack-2), [IEEE802154-ACK-3](../../standard/ieee802154/catalog.md#ieee802154-ack-3), [IEEE802154-ACK-4](../../standard/ieee802154/catalog.md#ieee802154-ack-4), [IEEE802154-ACK-5](../../standard/ieee802154/catalog.md#ieee802154-ack-5); strengths are retained in those entries.
+Checks: [IEEE802154-ACK-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-1), [IEEE802154-ACK-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-2), [IEEE802154-ACK-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-3), [IEEE802154-ACK-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-4), [IEEE802154-ACK-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-ack-5); strengths are retained in those entries.
 
 Mockup: A sends to B with observer O and selective ACK loss. For the indirect variant, coordinator A already holds a pending frame and B issues Data Requests.
 
@@ -228,11 +228,11 @@ Arithmetic and scope: At 250 kbit/s and 4 bits/symbol, one symbol is 16 microsec
 
 ## IEEE802154-C-SECURITY
 
-Service routing: [IEEE802154-SERVICE-8](../../standard/ieee802154/catalog.md#ieee802154-service-8).
+Service routing: [IEEE802154-SERVICE-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-8).
 
 **Unsecured-profile security outcomes.**
 
-Checks: [IEEE802154-SECURITY-1](../../standard/ieee802154/catalog.md#ieee802154-security-1), [IEEE802154-SECURITY-2](../../standard/ieee802154/catalog.md#ieee802154-security-2), [IEEE802154-SECURITY-3](../../standard/ieee802154/catalog.md#ieee802154-security-3), [IEEE802154-SECURITY-4](../../standard/ieee802154/catalog.md#ieee802154-security-4), [IEEE802154-SECURITY-5](../../standard/ieee802154/catalog.md#ieee802154-security-5); strengths are retained in those entries.
+Checks: [IEEE802154-SECURITY-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-1), [IEEE802154-SECURITY-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-2), [IEEE802154-SECURITY-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-3), [IEEE802154-SECURITY-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-4), [IEEE802154-SECURITY-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-security-5); strengths are retained in those entries.
 
 Mockup: A and B have macSecurityEnabled=false. O observes outgoing requests/results and injects structurally valid secured and unsecured legacy frames.
 
@@ -254,9 +254,9 @@ Arithmetic and scope: Table 8-5 continuation routes incoming security errors to 
 
 **O-QPSK timing, CCA, ED and LQI.**
 
-Checks: [IEEE802154-PHY-1](../../standard/ieee802154/catalog.md#ieee802154-phy-1), [IEEE802154-PHY-2](../../standard/ieee802154/catalog.md#ieee802154-phy-2), [IEEE802154-PHY-3](../../standard/ieee802154/catalog.md#ieee802154-phy-3), [IEEE802154-PHY-4](../../standard/ieee802154/catalog.md#ieee802154-phy-4), [IEEE802154-PHY-5](../../standard/ieee802154/catalog.md#ieee802154-phy-5), [IEEE802154-PHY-6](../../standard/ieee802154/catalog.md#ieee802154-phy-6), [IEEE802154-PHY-7](../../standard/ieee802154/catalog.md#ieee802154-phy-7), [IEEE802154-PHY-8](../../standard/ieee802154/catalog.md#ieee802154-phy-8); strengths are retained in those entries.
+Checks: [IEEE802154-PHY-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-1), [IEEE802154-PHY-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-2), [IEEE802154-PHY-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-3), [IEEE802154-PHY-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-4), [IEEE802154-PHY-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-5), [IEEE802154-PHY-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-6), [IEEE802154-PHY-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-7), [IEEE802154-PHY-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-8); strengths are retained in those entries.
 
-Additional checked statements: [IEEE802154-PHY-9](../../standard/ieee802154/catalog.md#ieee802154-phy-9), [IEEE802154-PHY-10](../../standard/ieee802154/catalog.md#ieee802154-phy-10), [IEEE802154-PHY-11](../../standard/ieee802154/catalog.md#ieee802154-phy-11), [IEEE802154-PHY-12](../../standard/ieee802154/catalog.md#ieee802154-phy-12), [IEEE802154-PHY-13](../../standard/ieee802154/catalog.md#ieee802154-phy-13), [IEEE802154-PHY-14](../../standard/ieee802154/catalog.md#ieee802154-phy-14), [IEEE802154-PHY-15](../../standard/ieee802154/catalog.md#ieee802154-phy-15).
+Additional checked statements: [IEEE802154-PHY-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-9), [IEEE802154-PHY-10](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-10), [IEEE802154-PHY-11](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-11), [IEEE802154-PHY-12](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-12), [IEEE802154-PHY-13](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-13), [IEEE802154-PHY-14](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-14), [IEEE802154-PHY-15](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-phy-15).
 
 Mockup: PHY A receives from B and energy source J on the selected 2450 MHz channel. O observes timed PHY operations and PPDU boundaries.
 
@@ -293,13 +293,13 @@ contribution to the default backoff unit is rounded to nine symbols.
 
 ## IEEE802154-C-SERVICE
 
-Parameter support: [IEEE802154-SERVICE-9](../../standard/ieee802154/catalog.md#ieee802154-service-9).
+Parameter support: [IEEE802154-SERVICE-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-9).
 
 **PIB access, reset and request capacity.**
 
-Checks: [IEEE802154-SERVICE-1](../../standard/ieee802154/catalog.md#ieee802154-service-1), [IEEE802154-PIB-1](../../standard/ieee802154/catalog.md#ieee802154-pib-1), [IEEE802154-PIB-2](../../standard/ieee802154/catalog.md#ieee802154-pib-2), [IEEE802154-PIB-3](../../standard/ieee802154/catalog.md#ieee802154-pib-3); strengths are retained in those entries.
+Checks: [IEEE802154-SERVICE-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-1), [IEEE802154-PIB-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-1), [IEEE802154-PIB-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-2), [IEEE802154-PIB-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-3); strengths are retained in those entries.
 
-Additional checked statements: [IEEE802154-PIB-4](../../standard/ieee802154/catalog.md#ieee802154-pib-4), [IEEE802154-PIB-5](../../standard/ieee802154/catalog.md#ieee802154-pib-5), [IEEE802154-PIB-6](../../standard/ieee802154/catalog.md#ieee802154-pib-6), [IEEE802154-PIB-7](../../standard/ieee802154/catalog.md#ieee802154-pib-7), [IEEE802154-PIB-8](../../standard/ieee802154/catalog.md#ieee802154-pib-8), [IEEE802154-PIB-9](../../standard/ieee802154/catalog.md#ieee802154-pib-9), [IEEE802154-SERVICE-2](../../standard/ieee802154/catalog.md#ieee802154-service-2), [IEEE802154-SERVICE-3](../../standard/ieee802154/catalog.md#ieee802154-service-3), [IEEE802154-SERVICE-4](../../standard/ieee802154/catalog.md#ieee802154-service-4), [IEEE802154-SERVICE-5](../../standard/ieee802154/catalog.md#ieee802154-service-5), [IEEE802154-SERVICE-6](../../standard/ieee802154/catalog.md#ieee802154-service-6), [IEEE802154-SERVICE-7](../../standard/ieee802154/catalog.md#ieee802154-service-7).
+Additional checked statements: [IEEE802154-PIB-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-4), [IEEE802154-PIB-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-5), [IEEE802154-PIB-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-6), [IEEE802154-PIB-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-7), [IEEE802154-PIB-8](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-8), [IEEE802154-PIB-9](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-pib-9), [IEEE802154-SERVICE-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-2), [IEEE802154-SERVICE-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-3), [IEEE802154-SERVICE-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-4), [IEEE802154-SERVICE-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-5), [IEEE802154-SERVICE-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-6), [IEEE802154-SERVICE-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-service-7).
 
 Mockup: An upper client U issues requests to MAC A; O observes returned statuses, PIB values and transmissions. Select a known read-only attribute and a writable attribute with documented bounds/default.
 
@@ -338,7 +338,7 @@ Test each specified status using a request with only that defect. Where several 
 a precedence order requires an explicit source or implementation contract; this procedure does
 not invent precedence by the order of rows above.
 
-Use the [PIB field domains](../../standard/ieee802154/catalog.md#pib-field-domains) as the
+Use the [PIB field domains](../../standard/ieee/802.15.4-2024/interpretations.md#pib-field-domains) as the
 parameterized validation fixture: for each supported writable bounded integer, probe both
 endpoints and each adjacent out-of-range value; for Boolean/enumerated attributes, probe each
 supported value and an invalid encoding. Test read-only markers separately from fixed PHY
@@ -354,7 +354,7 @@ declared configuration or applicable PHY clause, not inferred zero values.
 
 **Passive scan obligation and channel order.**
 
-Checks: [IEEE802154-SCAN-1](../../standard/ieee802154/catalog.md#ieee802154-scan-1), [IEEE802154-SCAN-2](../../standard/ieee802154/catalog.md#ieee802154-scan-2); strengths are retained in those entries.
+Checks: [IEEE802154-SCAN-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-scan-1), [IEEE802154-SCAN-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-scan-2); strengths are retained in those entries.
 
 Mockup: Device A scans channels containing beacon sources B and C. O observes A's channel visits, transmissions and scan result.
 
@@ -372,23 +372,23 @@ Arithmetic and scope: This check covers the universal capability and order only.
 
 ## IEEE802154-C-SUPERFRAME
 
-**Periodic beacon and tracking.** Checks [IEEE802154-SUPERFRAME-1](../../standard/ieee802154/catalog.md#ieee802154-superframe-1), [IEEE802154-SUPERFRAME-2](../../standard/ieee802154/catalog.md#ieee802154-superframe-2), [IEEE802154-SUPERFRAME-3](../../standard/ieee802154/catalog.md#ieee802154-superframe-3), [IEEE802154-SUPERFRAME-4](../../standard/ieee802154/catalog.md#ieee802154-superframe-4), and [IEEE802154-SUPERFRAME-5](../../standard/ieee802154/catalog.md#ieee802154-superframe-5).
+**Periodic beacon and tracking.** Checks [IEEE802154-SUPERFRAME-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-superframe-1), [IEEE802154-SUPERFRAME-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-superframe-2), [IEEE802154-SUPERFRAME-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-superframe-3), [IEEE802154-SUPERFRAME-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-superframe-4), and [IEEE802154-SUPERFRAME-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-superframe-5).
 
 An associated child and coordinator use the selected symbol duration; an observer records actual beacon PPDU boundaries. Request BO/SO configurations including ordinary, BO 15 and SO 15 cases. Compare actual intervals and active-slot bounds to the source formula, and observe a realignment's old beacon, broadcast command and later activation. Request tracking and independently suppress one through four expected beacons. Require loss only at the applicable boundary, correct native loss indication and no use of stale scheduled activity. Compare transmitted and received local timestamps at the declared symbol boundary, including nonzero clock offset, drift and rollover. This check does not infer emitted beacons from configured PIB values.
 
 ## IEEE802154-C-SLOTTED
 
-**CAP contention.** Checks [IEEE802154-SUPERFRAME-6](../../standard/ieee802154/catalog.md#ieee802154-superframe-6), [IEEE802154-SUPERFRAME-7](../../standard/ieee802154/catalog.md#ieee802154-superframe-7), and [IEEE802154-GTS-5](../../standard/ieee802154/catalog.md#ieee802154-gts-5).
+**CAP contention.** Checks [IEEE802154-SUPERFRAME-6](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-superframe-6), [IEEE802154-SUPERFRAME-7](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-superframe-7), and [IEEE802154-GTS-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-gts-5).
 
 Two synchronized peers contend while an independent energy source controls each CCA. Record actual beacon starts, CCA windows, backoff draws and PPDU starts. Require beacon-grid alignment, two clear CCAs, busy reset and the BLE exponent rule. With BLE disabled, separately force an unfinished countdown across CAP end and a completed countdown whose exchange is too late; observe retained versus renewed backoff. With BLE enabled, exhaust the early countdown window and require a further random draw in the next CAP. Probe full-exchange completion immediately before, at and after CAP end. A transaction too large for the entire CAP returns FRAME_TOO_LONG; a transaction that only misses the current remainder defers. The clock and simulation-time resolutions are part of the observation.
 
 ## IEEE802154-C-GTS
 
-**Allocation, reservation and lifecycle.** Checks [IEEE802154-GTS-1](../../standard/ieee802154/catalog.md#ieee802154-gts-1), [IEEE802154-GTS-2](../../standard/ieee802154/catalog.md#ieee802154-gts-2), [IEEE802154-GTS-3](../../standard/ieee802154/catalog.md#ieee802154-gts-3), [IEEE802154-GTS-4](../../standard/ieee802154/catalog.md#ieee802154-gts-4), and [IEEE802154-GTS-5](../../standard/ieee802154/catalog.md#ieee802154-gts-5).
+**Allocation, reservation and lifecycle.** Checks [IEEE802154-GTS-1](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-gts-1), [IEEE802154-GTS-2](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-gts-2), [IEEE802154-GTS-3](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-gts-3), [IEEE802154-GTS-4](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-gts-4), and [IEEE802154-GTS-5](../../standard/ieee/802.15.4-2024/catalog.md#ieee802154-gts-5).
 
 An associated device requests a transmit or receive reservation and the observer records the command, ACK, following beacons and native confirmation. Require a matching positive descriptor before device grant use, and exercise denial, descriptor timeout and capacity. Exchange real DATA in both directions inside the advertised slots without CCA; probe fit/deferral and missed-beacon suppression. Initiate removal separately from device and coordinator, capture removed and relocated descriptors across their four-superframe lifetime, and verify the appropriate native indications. Stop the evidence used by the inactivity rule at the BO 0/8/9 boundaries and observe removal. Unacknowledged downlink cannot prove receive-GTS inactivity. No helper-only ledger observation substitutes for on-air evidence.
 
 ## Statements without a procedure
 
 None in the current bounded catalog. This does not cover statements not yet extracted; see the
-[catalog extraction boundary](../../standard/ieee802154/catalog.md#extraction-boundary).
+[catalog extraction boundary](../../standard/ieee/802.15.4-2024/interpretations.md#extraction-boundary).

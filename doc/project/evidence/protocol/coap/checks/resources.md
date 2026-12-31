@@ -1,12 +1,12 @@
 # CoAP — English check procedures: resource methods, options, and discovery
 
-> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7252/catalog.md](../../../standard/rfc7252/catalog.md), [rfc6690/catalog.md](../../../standard/rfc6690/catalog.md)
+> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7252/catalog.md](../../../standard/rfc/rfc7252/catalog.md), [rfc6690/catalog.md](../../../standard/rfc/rfc6690/catalog.md)
 
 The common mockups, the scenario constants, and the index are in [`checks.md`](../checks.md). The procedures come from the specifications only and name no simulation model and no code.
 
 ## Resource methods GET, POST, PUT, and DELETE
 
-- **Checks** — [RFC7252-METH-1](../../../standard/rfc7252/catalog.md#rfc7252-meth-1), [RFC7252-URI-1](../../../standard/rfc7252/catalog.md#rfc7252-uri-1).
+- **Checks** — [RFC7252-METH-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-meth-1), [RFC7252-URI-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-uri-1).
 - **Requirement** — `GET` returns `2.05 Content` with the resource representation and `ETag`; `POST` creates a child resource (`2.01 Created` with `Location-Path`) or updates an existing resource (`2.04 Changed`); `PUT` creates (`2.01 Created`) or replaces (`2.04 Changed`) a resource; `DELETE` removes a resource (`2.02 Deleted` whether present or already absent); requests to missing resources for `GET`/`POST` return `4.04 Not Found`; and disallowed methods return `4.05 Method Not Allowed`.
 
 ### Procedure
@@ -23,7 +23,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Critical options, conditional requests, and content negotiation
 
-- **Checks** — [RFC7252-URI-1](../../../standard/rfc7252/catalog.md#rfc7252-uri-1), [RFC7252-OPT-1](../../../standard/rfc7252/catalog.md#rfc7252-opt-1), [RFC7252-COND-1](../../../standard/rfc7252/catalog.md#rfc7252-cond-1), [RFC7252-PROXY-1](../../../standard/rfc7252/catalog.md#rfc7252-proxy-1).
+- **Checks** — [RFC7252-URI-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-uri-1), [RFC7252-OPT-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-opt-1), [RFC7252-COND-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-cond-1), [RFC7252-PROXY-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-proxy-1).
 - **Requirement** — `ETag` (`4`) in `GET` validates a cached representation (`2.03 Valid` without payload on match, `2.05 Content` on mismatch); `If-Match` (`1`) and `If-None-Match` (`5`) enforce conditional updates (`4.12 Precondition Failed` on failure); `Accept` (`17`) returns `4.06 Not Acceptable` when the resource format differs; unrecognized critical (odd) options cause `4.02 Bad Option` in `CON` requests and `RST` in `CON` responses, whereas unrecognized elective (even) options are ignored; `Proxy-Uri` (`35`) and `Proxy-Scheme` (`39`) return `5.05 Proxying Not Supported`; and percent-encoded `Uri-Path` segments are decoded after segment splitting.
 
 ### Procedure
@@ -40,7 +40,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## CoRE Link Format resource discovery
 
-- **Checks** — [RFC6690-CORE-1](../../../standard/rfc6690/catalog.md#rfc6690-core-1), [RFC6690-CORE-2](../../../standard/rfc6690/catalog.md#rfc6690-core-2), [RFC6690-CORE-3](../../../standard/rfc6690/catalog.md#rfc6690-core-3).
+- **Checks** — [RFC6690-CORE-1](../../../standard/rfc/rfc6690/catalog.md#rfc6690-core-1), [RFC6690-CORE-2](../../../standard/rfc/rfc6690/catalog.md#rfc6690-core-2), [RFC6690-CORE-3](../../../standard/rfc/rfc6690/catalog.md#rfc6690-core-3).
 - **Requirement** — `GET /.well-known/core` returns `2.05 Content` with `Content-Format` `40` (`application/link-format`), listing hosted resources with their `rt`, `if`, `ct`, `title`, and `obs` attributes, and filters entries when `Uri-Query` (`15`) specifies `href`, `rt`, or `if` (with exact or prefix `*` matching).
 
 ### Procedure

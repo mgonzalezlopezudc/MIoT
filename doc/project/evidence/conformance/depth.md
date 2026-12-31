@@ -9,6 +9,7 @@ initial decisions. The [profile assessment](campaigns/assessment-61/README.md)
 records the later checks and unresolved evidence gaps. No single depth describes the
 whole simulator.
 
+The [feature map](features.md) connects each profile to its implementation.
 Each profile starts from the named groups in the [register](../../../../tests/quality/requirements.csv).
 Use the [edition index](../standard/index.md) to check the original clauses,
 including tables, exclusions and updates. Extend the catalog wherever a

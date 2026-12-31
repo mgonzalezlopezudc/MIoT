@@ -16,6 +16,7 @@ simple Rpl extends SimpleModule
         int mode = default(0); // 0 upward only, 1 non-storing, 2 storing, 3 storing with multicast
         string multicastGroup = default(""); // one configured realm-local multicast group
         string objective = default("OF0"); // OF0 or MRHOF
+        int rankFactor = default(1); // OF0 only, 1..4 across all links of this instance
         bool recoverStaleRoutes = default(false); // storing mode forwarding errors
         bool use6LoRH = default(false); // root setting, propagated in DIO
         bool useRpi23 = default(false); // RFC 9008 option type, independent of compression

@@ -1,6 +1,6 @@
 # MQTT-SN features
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** `MQTTSN-F-*` · **Stands on:** [requirement catalog](../../standard/mqtt-sn-v1.2/catalog.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** `MQTTSN-F-*` · **Stands on:** [requirement catalog](../../standard/ibm/mqtt-sn-v1.2/catalog.md)
 
 This inventory describes protocol behavior independently of implementation class names. The [coverage ledger](../../model/mqttsn/coverage.md) distinguishes planned behavior from execution evidence.
 

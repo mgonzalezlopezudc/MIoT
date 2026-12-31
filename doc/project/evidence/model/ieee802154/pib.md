@@ -1,6 +1,6 @@
 # Selected MAC PIB mutation contract
 
-> **Kind:** design · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [applicability.md](applicability.md), [catalog.md](../../standard/ieee802154/catalog.md#pib-field-domains)
+> **Kind:** design · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [applicability.md](applicability.md), [PIB field domains](../../standard/ieee/802.15.4-2024/interpretations.md#pib-field-domains)
 
 Package 1b defines the store used by `Ieee802154StandardMac`. The store owns validated values;
 the operational provider owns admission, request IDs,

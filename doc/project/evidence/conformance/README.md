@@ -5,6 +5,10 @@ reviewed decisions. Use this index to find obligations the register may miss.
 The two have different units. A packet format can occupy a table without a
 single modal verb. One sentence can impose several duties on different peers.
 
+Use the [feature map](features.md) to trace a decision to a peer, a clause
+and the relevant part of MIoT. The [implementation review](inspection.md) covers
+selected statements from eleven additional editions and the TLS update.
+
 See the [conformance summary](status.md) for a breakdown of the live
 register by profile, evidence and run links. The [depth plan](depth.md)
 sets priorities for the live port. The [CoAP and MQTT campaign](campaigns/2026-12-31/README.md)
@@ -17,9 +21,75 @@ subsequent rechecks and the first direct examples for three more topics.
 See the [remaining work](../../../../tests/reports/black-box/66/topics.csv)
 for the current scope and next check for each of the 27 former gaps.
 
+## Static inspection
+
+The [edition decisions](campaigns/assessment-61/editions.csv) identified
+eleven additions and an update. The [matrix](inspection.md) pairs each
+selected statement with one inspection of MIoT at `d775d3ab`, including
+the [review 67 changes](../../../../tests/reports/black-box/67/README.md)
+for the CoAP directory. The [RPL follow-up](../../../../tests/reports/black-box/68/README.md)
+identifies the sources used to reassess rank, source routing and ICMPv6
+diagnostics.
+
+The [inspection table](inspection.csv) records a source path, a text fragment
+to find in that file, the observation and a proposed check. A fragment
+can occur more than once. Its continued presence cannot establish that
+the code still behaves the same way.
+
+| Assessment | Interpretation |
+| --- | --- |
+| Located | The indicated code handles the decision. Its effect on an exchange still needs observation. |
+| Choice | The model selects a particular policy, option or default. Check whether the governing rule allows it. |
+| Scoped | The path covers part of the decision or depends on another component. |
+| Gap | The inspected path appears to lack behavior described by the clause. Confirm applicability, other paths and observable consequences before assigning a verdict. |
+| Outside | This role or operation falls outside the inspected simulation profile. |
+
+### Which gaps to investigate first
+
+The [resource directory](inspection.md#rfc9176) now resolves relative
+targets against the current base and stores endpoint attributes.
+[Review 67](../../../../tests/reports/black-box/67/README.md) covers
+replacement, rebasing, repeated types and selected prefix filters.
+Registration expiry and refresh timing need separate observations.
+Retaining an expired registration for a late refresh is a recommendation
+and the directory may eventually garbage collect the entry.
+
+[Review 68](../../../../tests/reports/black-box/68/README.md) checks
+the four [OF0 rank factors](inspection.md#rfc6552) on one chain and
+the [source routing](inspection.md#rfc6554) decisions at the relay.
+A malformed segment count and separated local aliases lead to different
+Parameter Problem pointers. A transit packet with Hop Limit zero or one
+elicits Time Exceeded. The next check is delivery of the diagnostic to
+an identifiable process at the root.
+
+The [Bluetooth LE adapter](inspection.md#rfc7668) relies on a configured
+address pair. Look for non-link-local address registration in the connected
+IPv6 stack before deciding which component should provide it. For
+[SCHC over LoRaWAN](inspection.md#rfc9011), distinguish the required
+identifier computation capability from the recommended choice to use it.
+A device also needs multicast No-ACK reception even if its gateway only
+offers unicast transmission.
+
+### Edition boundaries
+
+The [TLS update](inspection.md#rfc9846) follows selected changes listed in
+RFC 9846 §1.2. Preserve [RFC 8446](../standard/rfc/rfc8446/catalog.md) for
+earlier evidence and apply [RFC 9147](../standard/rfc/rfc9147/catalog.md)
+to DTLS flight, record and usage-limit behavior. An acknowledgment can
+complete a flight while the sender is still waiting for the peer’s
+KeyUpdate. Those events control different decisions. The simulation
+represents message structure and state, with no cryptographic assurance.
+The revised terminology for asymmetric exchange, guidance for future
+transcripts and removal of the earlier RSA-PSS requirement supply no
+additional observable exchange in this selection.
+
+These inspections are independent of the reviewed register. The proposed
+checks add no execution records or verification depth. A new test or
+claim follows the [review workflow](../../../../tests/quality/README.md#review-a-change).
+
 ## Start with the edition
 
-[Source fingerprints](sources.csv) identify 74 reference inputs in the local archive. The [standards inventory](../standard/README.md) provides edition navigation. Keep edition
+[Source fingerprints](sources.csv) identify 75 reference inputs in the local archive. The [standards inventory](../standard/README.md) provides edition navigation. Keep edition
 boundaries intact. For example, a test of the TLS 1.3 structures cited by DTLS
 1.3 against RFC 8446 does not automatically cover RFC 9846. RFC numbers refer
 to the [RFC Editor text editions](https://www.rfc-editor.org/).
@@ -56,7 +126,7 @@ there is no assigned example for this statement.
 ### Other profiles
 
 [Clause locations](locations.csv) record explicit modal occurrences in
-72 inputs. For instance, find RFC 8200, clause 4.5. The first and later
+73 inputs. For instance, find RFC 8200, clause 4.5. The first and later
 fragments can carry different header chains. Compare the conditions on the
 particular occurrence with the linked reassembly examples. A test of overlap
 does not provide evidence about the timeout. The links are deliberately
@@ -93,7 +163,7 @@ coverage percentage.
 ## Design a discriminating check
 
 The [review questions](questions.csv) give one worked starting point for each
-of the 74 inputs. Filter by edition. The focus names the relevant section
+of the 75 inputs. Filter by edition. The focus names the relevant section
 for that question, the role identifies who acts, and the trigger defines a
 situation to construct. The counterexample describes a result worth trying
 to provoke. Read the qualification before treating it as a violation.
@@ -108,8 +178,8 @@ encoding. It leaves the choice of compression mode and checksum handling
 open.
 
 To work from the original text, generate a **private worksheet** using the
-command below. The 72 documents without OASIS statement IDs yield 4,976
-numbered sections in these extractions. Of these, 2,108 have no matched
+command below. The 73 documents without OASIS statement IDs yield 5,034
+numbered sections in these extractions. Of these, 2,143 have no matched
 modal expression. Include them when checking field definitions, enumerated
 values, diagrams and tables. Look back at the original when text
 extraction loses the layout.
@@ -120,7 +190,7 @@ uv run --no-project --with beautifulsoup4 --with lxml python "$dir/locate.py" ou
 jq 'select(.clause == "4.3")' out/standards/rfc-6282.jsonl
 ~~~
 
-For these 72 inputs each JSON line groups the extracted blocks in one numbered section.
+For these 73 inputs each JSON line groups the extracted blocks in one numbered section.
 The occurrence's zero-based block index and character offset point at
 the exact spelling in the local text. Ordinals in the public index start
 at one. Read surrounding blocks for conditions, negation and exceptions.
@@ -141,6 +211,12 @@ source fingerprints before using the extracts. To review a different
 edition, keep its decisions and fingerprints separate.
 
 ## Rebuild the index
+
+After changing a locator or adding a topic, regenerate the index and review
+the differences below. The offline [edition check](../standard/requirements.py)
+recomputes the related identifiers and follow-up instructions on every
+indexed row. Only a rebuild against the archive can check source positions
+and discover changes in the set of rows.
 
 The locator uses `../MIoT-standards` beside the main checkout, including when
 run in a linked worktree. Use `--archive PATH` or set `MIOT_STANDARDS_ROOT` to use another archive.

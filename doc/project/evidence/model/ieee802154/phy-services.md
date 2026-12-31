@@ -1,6 +1,6 @@
 # IEEE 802.15.4 — PHY service contract
 
-> **Kind:** design · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [applicability.md](applicability.md), [coverage.md](coverage.md), [catalog.md](../../standard/ieee802154/catalog.md)
+> **Kind:** design · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [applicability.md](applicability.md), [coverage.md](coverage.md), [catalog.md](../../standard/ieee/802.15.4-2024/catalog.md)
 
 Package **IEEE802154-1C** defines the boundary between the replacement MAC and a substitutable
 PHY provider. The paired C++/NED roles are `IIeee802154PhyServiceProvider` and

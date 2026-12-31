@@ -1,12 +1,12 @@
 # CoAP — standards family and in-scope set
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [derive-tests-from-a-standard.md](../../../guide/derive-tests-from-a-standard.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [derive-tests-from-a-standard.md](https://github.com/mgonzalezlopezudc/inet/blob/d32fbda99f64004f9797f40da6626b1b390cf033/doc/project/guide/derive-tests-from-a-standard.md)
 
 Step 2 artifact of the standards test workflow. This document maps the family of standards around the Constrained Application Protocol (CoAP), records which specification governs each shared mechanism, and pins the in-scope UDP (`NoSec`) and DTLS 1.3 (`coaps://`) profiles.
 
 ## Target level
 
-**Level 3 — Edge** (see [the levels of the guide](../../../guide/derive-tests-from-a-standard.md#levels-of-depth)). The in-scope set covers the base CoAP over UDP protocol and DTLS binding (RFC 7252 including §9), CoRE Link Format discovery (RFC 6690), resource observation (RFC 7641), block-wise transfers including combined Observe + `Block2` (RFC 7959), `Request-Tag` blockwise correlation and secure Token processing (RFC 9175 §3–§4), and DTLS 1.3 transport behavior via INET's DTLS model (RFC 9147).
+**Level 3 — Edge** (see [the levels of the guide](https://github.com/mgonzalezlopezudc/inet/blob/d32fbda99f64004f9797f40da6626b1b390cf033/doc/project/guide/derive-tests-from-a-standard.md#levels-of-depth)). The in-scope set covers the base CoAP over UDP protocol and DTLS binding (RFC 7252 including §9), CoRE Link Format discovery (RFC 6690), resource observation (RFC 7641), block-wise transfers including combined Observe + `Block2` (RFC 7959), `Request-Tag` blockwise correlation and secure Token processing (RFC 9175 §3–§4), and DTLS 1.3 transport behavior via INET's DTLS model (RFC 9147).
 
 | To reach | Add to the in-scope set | Why |
 | --- | --- | --- |
@@ -43,11 +43,11 @@ What the pass actually reached is recorded in [`model/coap/coverage.md`](../../m
 
 | Document | Scope | Catalog file |
 | --- | --- | --- |
-| RFC 7252 | CoAP over UDP (`NoSec` mode on port `5683` and `coaps://` DTLS mode on port `5684`, unicast client/server endpoints, no forward/reverse/cross-protocol proxying) | [`standard/rfc7252/catalog.md`](../../standard/rfc7252/catalog.md) |
-| RFC 6690 | CoRE Link Format (`/.well-known/core`, `Content-Format` `40`, `href`/`rt`/`if` query filtering, `obs` attribute) | [`standard/rfc6690/catalog.md`](../../standard/rfc6690/catalog.md) |
-| RFC 7641 | CoAP Observe (`Observe` option `6`, registration, 24-bit serial ordering, freshness re-registration, supersession, cancellation) | [`standard/rfc7641/catalog.md`](../../standard/rfc7641/catalog.md) |
-| RFC 7959 | CoAP Block-Wise Transfers (`Block1` `27`, `Block2` `23`, `Size1` `60`, `Size2` `28`, `2.31 Continue`, `SZX` negotiation, `4.08`/`4.13`, Observe + `Block2`) | [`standard/rfc7959/catalog.md`](../../standard/rfc7959/catalog.md) |
-| RFC 9175 | `Request-Tag` option (`38`, `0..8` octets) for concurrent `Block1` correlation (§3) and non-reused client Tokens over DTLS (§4) | [`standard/rfc9175/catalog.md`](../../standard/rfc9175/catalog.md) |
+| RFC 7252 | CoAP over UDP (`NoSec` mode on port `5683` and `coaps://` DTLS mode on port `5684`, unicast client/server endpoints, no forward/reverse/cross-protocol proxying) | [`standard/rfc/rfc7252/catalog.md`](../../standard/rfc/rfc7252/catalog.md) |
+| RFC 6690 | CoRE Link Format (`/.well-known/core`, `Content-Format` `40`, `href`/`rt`/`if` query filtering, `obs` attribute) | [`standard/rfc/rfc6690/catalog.md`](../../standard/rfc/rfc6690/catalog.md) |
+| RFC 7641 | CoAP Observe (`Observe` option `6`, registration, 24-bit serial ordering, freshness re-registration, supersession, cancellation) | [`standard/rfc/rfc7641/catalog.md`](../../standard/rfc/rfc7641/catalog.md) |
+| RFC 7959 | CoAP Block-Wise Transfers (`Block1` `27`, `Block2` `23`, `Size1` `60`, `Size2` `28`, `2.31 Continue`, `SZX` negotiation, `4.08`/`4.13`, Observe + `Block2`) | [`standard/rfc/rfc7959/catalog.md`](../../standard/rfc/rfc7959/catalog.md) |
+| RFC 9175 | `Request-Tag` option (`38`, `0..8` octets) for concurrent `Block1` correlation (§3) and non-reused client Tokens over DTLS (§4) | [`standard/rfc/rfc9175/catalog.md`](../../standard/rfc/rfc9175/catalog.md) |
 
 Out of scope, with the reason:
 

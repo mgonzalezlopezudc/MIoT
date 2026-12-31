@@ -1,6 +1,6 @@
 # 6LoWPAN data-plane checks
 
-> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [features.md](../features.md), [RFC 4944 catalog](../../../standard/rfc4944/catalog.md), [RFC 6282 catalog](../../../standard/rfc6282/catalog.md)
+> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [features.md](../features.md), [RFC 4944 catalog](../../../standard/rfc/rfc4944/catalog.md), [RFC 6282 catalog](../../../standard/rfc/rfc6282/catalog.md)
 
 Use two endpoints A and B on one PAN; add router R and a second PAN for forwarding.
 Observe supplied IPv6 bytes, transmitted frames and delivered IPv6 bytes independently.

@@ -1,0 +1,114 @@
+# IEEE Std 802.15.4-2024 · selected topics
+
+Use the [source manifest](sources.csv) to identify the edition. The [edition table](requirements.csv) lists the same entries. Follow a register group to see the reviewed examples and exclusions.
+
+These topics may cover several rules or cite another edition. Check the original clause for conditions, roles and exceptions.
+
+See the [edition notes](interpretations.md) for additional references.
+
+| Identifier | Locator | Topic | Register group |
+| --- | --- | --- | --- |
+| <a name="ieee802154-access-1"></a>IEEE802154-ACCESS-1 | 6.3.2.1 | Initialize attempt-local backoff state | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-access-2"></a>IEEE802154-ACCESS-2 | 6.6.1 | Nonperiodic-beacon transmission follows successful unslotted access | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-access-3"></a>IEEE802154-ACCESS-3 | 6.3.1 | Interframe spacing depends on the preceding MPDU length | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-ack-1"></a>IEEE802154-ACK-1 | 6.6.3.1 | Broadcast and group-addressed frames do not request ACK | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-ack-2"></a>IEEE802154-ACK-2 | 6.6.3.2 | AR-clear frames receive no ACK | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-ack-3"></a>IEEE802154-ACK-3 | 6.6.3.3 | Outside-CAP ACK start is measured from the received last symbol | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-ack-4"></a>IEEE802154-ACK-4 | 6.6.3.4 | Direct retransmissions retain the DSN | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-ack-5"></a>IEEE802154-ACK-5 | 6.6.3.4 | Failed indirect transmission waits for a new poll | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-address-1"></a>IEEE802154-ADDRESS-1 | 7.1 | Device extended identity uses EUI-64 | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-address-2"></a>IEEE802154-ADDRESS-2 | 4.5.1 | Address octets are transmitted from rightmost to leftmost | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-gts-1"></a>IEEE802154-GTS-1 | 10.25.1, 10.25.2, 10.25.3 | Allocation is coordinator-owned and advertised in beacons | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-gts-2"></a>IEEE802154-GTS-2 | 10.25.4 | GTS DATA and ACK/IFS fit in the matching reserved interval | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-gts-3"></a>IEEE802154-GTS-3 | 10.25.5, 10.25.6, figure 10-167 | Removal, relocation and descriptor persistence follow the initiating party | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-gts-4"></a>IEEE802154-GTS-4 | 10.25.7, table 10-121 | Inactivity expiry uses the BO-dependent bound and observable evidence | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-gts-5"></a>IEEE802154-GTS-5 | 8.3.5, 10.25.4 and Table 8-31 | FRAME_TOO_LONG when a transaction cannot fit the CAP or GTS | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-1"></a>IEEE802154-PHY-1 | 11.2.8 | CCA Mode 1 detects energy above its threshold | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-10"></a>IEEE802154-PHY-10 | 11.2.3 | RX-to-TX turnaround is bounded | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-11"></a>IEEE802154-PHY-11 | 11.2.6 | ED zero identifies sufficiently low power | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-12"></a>IEEE802154-PHY-12 | 11.2.6 | ED spans at least 40 dB with linear decibel mapping | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-13"></a>IEEE802154-PHY-13 | 11.2.7 | LQI is measured for every received packet | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-14"></a>IEEE802154-PHY-14 | 11.1.3.3 | 2450 MHz channels use the specified center frequencies | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-15"></a>IEEE802154-PHY-15 | 11.1.3.1 | Supported PHY channels include those allowed in the operating region | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-2"></a>IEEE802154-PHY-2 | 11.2.8 | A CCA request during PPDU reception reports busy | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-3"></a>IEEE802154-PHY-3 | 11.2.8 | CCA observes for phyCcaDuration | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-4"></a>IEEE802154-PHY-4 | 11.2.6 | ED averages over the selected measurement interval | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-5"></a>IEEE802154-PHY-5 | 11.2.7 | LQI uses at least eight values | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-6"></a>IEEE802154-PHY-6 | 13.1.2.2 | O-QPSK preamble is eight zero symbols | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-7"></a>IEEE802154-PHY-7 | 13.1.3.2 | PHR length counts the complete PSDU | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-8"></a>IEEE802154-PHY-8 | 13.2.2 | 2450 MHz O-QPSK operates at 250 kbit/s | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-phy-9"></a>IEEE802154-PHY-9 | 11.2.2 | TX-to-RX readiness is bounded by turnaround | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-pib-1"></a>IEEE802154-PIB-1 | 8.4.3.1 | Dagger-marked MAC attributes are read-only to the upper layer | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-pib-2"></a>IEEE802154-PIB-2 | table 8-9 | Unknown PIB reads return unsupported attribute | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-pib-3"></a>IEEE802154-PIB-3 | table 8-12 | Reset can preserve or restore MAC PIB values | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-pib-4"></a>IEEE802154-PIB-4 | 12.3.1 | PHY PIB read-only markers restrict upper writes | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-pib-5"></a>IEEE802154-PIB-5 | table 8-11 | Read-only writes report READ_ONLY | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-pib-6"></a>IEEE802154-PIB-6 | table 8-11 | Unknown writes report UNSUPPORTED_ATTRIBUTE | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-pib-7"></a>IEEE802154-PIB-7 | table 8-11 | Out-of-range writes report INVALID_PARAMETER | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-pib-8"></a>IEEE802154-PIB-8 | table 8-11 | Invalid hierarchical indices have a distinct status | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-pib-9"></a>IEEE802154-PIB-9 | table 8-13 | Reset success is reported on completion | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-1"></a>IEEE802154-RECEIVE-1 | 6.6.2 | An incorrect FCS causes discard | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-10"></a>IEEE802154-RECEIVE-10 | 6.6.2 | PAN coordinators accept matching source-only data | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-11"></a>IEEE802154-RECEIVE-11 | 6.6.2 | An omitted source PAN can be inferred from destination PAN | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-12"></a>IEEE802154-RECEIVE-12 | 6.6.2 | Idle receiver control is restored after a transceiver task | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-13"></a>IEEE802154-RECEIVE-13 | 10.23.1 | Promiscuous entry enables reception | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-14"></a>IEEE802154-RECEIVE-14 | 10.23.1 | Promiscuous indications contain MAC header plus payload | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-15"></a>IEEE802154-RECEIVE-15 | 10.23.1 | Promiscuous exit restores the idle receiver policy | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-16"></a>IEEE802154-RECEIVE-16 | table 10-114 | Promiscuous mode accepts received frames for monitor delivery | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-2"></a>IEEE802154-RECEIVE-2 | 6.6.2 | A present destination PAN must match or be broadcast | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-3"></a>IEEE802154-RECEIVE-3 | 6.6.2 | Valid legacy unicast AR frames require immediate ACK | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-4"></a>IEEE802154-RECEIVE-4 | 6.6.2 | Data delivery requires successful incoming security processing | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-5"></a>IEEE802154-RECEIVE-5 | 6.6.2 | Reserved frame types fail filtering | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-6"></a>IEEE802154-RECEIVE-6 | 6.6.2 | Reserved frame versions fail filtering | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-7"></a>IEEE802154-RECEIVE-7 | 6.6.2 | Short destination acceptance includes local and broadcast addresses | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-8"></a>IEEE802154-RECEIVE-8 | 6.6.2 | Extended destination acceptance includes enabled group addresses | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-receive-9"></a>IEEE802154-RECEIVE-9 | 6.6.2 | Implicit broadcast is an explicit receive predicate | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-scan-1"></a>IEEE802154-SCAN-1 | 6.4.1.1 | All devices support passive scan | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-scan-2"></a>IEEE802154-SCAN-2 | 6.4.1.1 | Scan visits channels in ascending order | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-security-1"></a>IEEE802154-SECURITY-1 | 9.2.2 | Security level zero returns the outgoing frame unchanged | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-security-2"></a>IEEE802154-SECURITY-2 | 9.2.2 | A nonzero outgoing security request fails when security is disabled | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-security-3"></a>IEEE802154-SECURITY-3 | 9.2.4 | Incoming secured version zero reports unsupported legacy security | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-security-4"></a>IEEE802154-SECURITY-4 | 9.2.4 | Incoming nonlegacy secured frames fail when security is disabled | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-security-5"></a>IEEE802154-SECURITY-5 | 9.2.5 | Unsecured input succeeds when security is disabled | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-sequence-1"></a>IEEE802154-SEQUENCE-1 | 6.6.1 | Sequence allocation is device-wide | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-sequence-2"></a>IEEE802154-SEQUENCE-2 | 6.6.1 | Sequence counters wrap at their representable maximum | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-service-1"></a>IEEE802154-SERVICE-1 | table 8-31 | Oversize MPDUs fail before transmission | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-service-2"></a>IEEE802154-SERVICE-2 | table 8-31 | Legacy data cannot omit both addresses | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-service-3"></a>IEEE802154-SERVICE-3 | table 8-31 | Direct retry exhaustion reports NO_ACK | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-service-4"></a>IEEE802154-SERVICE-4 | 8.3.5, Table 8-31 | Direct access exhaustion reports CHANNEL_ACCESS_FAILURE | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-service-5"></a>IEEE802154-SERVICE-5 | table 8-32 | Indications expose received DSN when present | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-service-6"></a>IEEE802154-SERVICE-6 | table 8-32 | AckSent indicates an ACK actually sent | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-service-7"></a>IEEE802154-SERVICE-7 | 8.3.3 and table 8-32 | O-QPSK service DataRate uses the default selector | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-service-8"></a>IEEE802154-SERVICE-8 | table 8-5 | Incoming security errors generate a communication-status indication | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-service-9"></a>IEEE802154-SERVICE-9 | 8.2.2 | Unsupported or out-of-range MLME request parameters report INVALID_PARAMETER | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-superframe-1"></a>IEEE802154-SUPERFRAME-1 | 10.2.1, 10.2.2.1 | BO and SO define the beacon interval and active duration | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-superframe-2"></a>IEEE802154-SUPERFRAME-2 | 10.2.2.5, 10.2.2.6, table 10-1 | START updates the configuration and observes the special BO/SO cases | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-superframe-3"></a>IEEE802154-SUPERFRAME-3 | 10.2.3.2, figure 10-3 | Coordinator realignment uses an old-configuration beacon and broadcast command before activation | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-superframe-4"></a>IEEE802154-SUPERFRAME-4 | 10.2.4, 10.2.6, 10.2.7 | Beacon tracking uses the local clock and reports synchronization loss | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-superframe-5"></a>IEEE802154-SUPERFRAME-5 | 6.5.3, table 8-36, 10.2.4, 10.2.6 | Beacon timestamps use the specified common symbol boundary | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-superframe-6"></a>IEEE802154-SUPERFRAME-6 | 10.11, figure 10-127 | Slotted access uses a beacon-aligned grid and two-clear-CCA contention window | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-superframe-7"></a>IEEE802154-SUPERFRAME-7 | 10.2.2.2, 10.11 | CAP-fit deferral distinguishes remaining backoff from an exchange that cannot fit | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-1"></a>IEEE802154-WIRE-1 | 7.2.2.6 | Legacy same-PAN dual addressing omits the source PAN | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-10"></a>IEEE802154-WIRE-10 | 7.2.2.11 | Legacy source omission implies a present destination | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-11"></a>IEEE802154-WIRE-11 | table 7-3 | Legacy destination omission implies a present source | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-12"></a>IEEE802154-WIRE-12 | 7.2.2.3 | Security control and auxiliary-header presence are related | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-13"></a>IEEE802154-WIRE-13 | 7.2.11 | FCS covers MAC header and payload | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-14"></a>IEEE802154-WIRE-14 | 7.2.11 | Two-octet FCS uses the specified polynomial division | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-15"></a>IEEE802154-WIRE-15 | 7.3.3, figure 7-15 | Immediate ACK FCF contains only its permitted fields | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-16"></a>IEEE802154-WIRE-16 | 7.2.2.4 | Frame Pending is clear outside its specified mechanisms | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-17"></a>IEEE802154-WIRE-17 | 4.6 | Reserved fields are zero on transmission and ignored on reception | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-2"></a>IEEE802154-WIRE-2 | 7.2.2.6 | Legacy different-PAN dual addressing includes both PAN IDs | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-3"></a>IEEE802154-WIRE-3 | 7.2.2.6 | Legacy single addressing includes its PAN without compression | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-4"></a>IEEE802154-WIRE-4 | 7.3.3 | Immediate ACKs have the Figure 7-15 layout | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-5"></a>IEEE802154-WIRE-5 | 7.3.2.3 | A data payload preserves the supplied octets | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-6"></a>IEEE802154-WIRE-6 | 8.3.4, Table 8-29 | LegacyTx selects version 1 data | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-7"></a>IEEE802154-WIRE-7 | 7.2.2.7 | Legacy frames cannot suppress their sequence number | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-8"></a>IEEE802154-WIRE-8 | 7.2.2.8 | Legacy frames cannot advertise IEs | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="ieee802154-wire-9"></a>IEEE802154-WIRE-9 | 7.2.2.9 | Destination addressing mode must not be reserved | [ieee802154](../../../../../../tests/STANDARDS.md#ieee802154) |
+| <a name="tsch-slotframe-repetition"></a>TSCH-SLOTFRAME-REPETITION | IEEE 802.15.4-2024 §§10.3.2.3.1–10.3.2.3.3 | The three-slot transmit link recurs at ASNs 4 and 7 when the five-slot link is inactive. | [tsch](../../../../../../tests/STANDARDS.md#tsch) |
+| <a name="tsch-hopping-formula"></a>TSCH-HOPPING-FORMULA | IEEE 802.15.4-2024 §10.3.2.3.3 | The selected TSCH link uses the channel indexed by ASN plus channel offset modulo sequence length. | [tsch](../../../../../../tests/STANDARDS.md#tsch) |
+| <a name="tsch-slotframe-precedence"></a>TSCH-SLOTFRAME-PRECEDENCE | IEEE 802.15.4-2024 §10.3.2.3.4 | For overlapping TSCH slotframes, a ready TX takes priority over RX, then the lower eligible handle takes priority. | [tsch](../../../../../../tests/STANDARDS.md#tsch) |
+| <a name="tsch-sync-ie-format"></a>TSCH-SYNC-IE-FORMAT | IEEE 802.15.4-2024 §10.3.9.1 | An enhanced beacon's nested Synchronization IE exposes the five ASN octets and one Join Metric octet. | [tsch](../../../../../../tests/STANDARDS.md#tsch) |
+| <a name="tsch-slotframe-link-ie-format"></a>TSCH-SLOTFRAME-LINK-IE-FORMAT | IEEE 802.15.4-2024 §10.3.9.2 | The nested Slotframe and Link IE exposes the descriptor in the TSCH beacon format. | [tsch](../../../../../../tests/STANDARDS.md#tsch) |
+| <a name="tsch-template-hopping-ie-format"></a>TSCH-TEMPLATE-HOPPING-IE-FORMAT | IEEE 802.15.4-2024 §§10.3.9.3, 10.16.2.1 | The enhanced beacon decoder exposes nested Timeslot and Channel Hopping IEs in their defined wire forms. | [tsch](../../../../../../tests/STANDARDS.md#tsch) |
+| <a name="tsch-time-correction-format"></a>TSCH-TIME-CORRECTION-FORMAT | IEEE 802.15.4-2024 §10.3.8.1, Table 10-6 | The Time Correction IE carries a signed 12-bit correction and independent NACK flag. | [tsch](../../../../../../tests/STANDARDS.md#tsch) |

@@ -1,6 +1,6 @@
 # CoAP — English check procedures
 
-> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [rfc7252/catalog.md](../../standard/rfc7252/catalog.md), [rfc6690/catalog.md](../../standard/rfc6690/catalog.md), [rfc7641/catalog.md](../../standard/rfc7641/catalog.md), [rfc7959/catalog.md](../../standard/rfc7959/catalog.md), [rfc9175/catalog.md](../../standard/rfc9175/catalog.md), [features.md](features.md)
+> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [rfc7252/catalog.md](../../standard/rfc/rfc7252/catalog.md), [rfc6690/catalog.md](../../standard/rfc/rfc6690/catalog.md), [rfc7641/catalog.md](../../standard/rfc/rfc7641/catalog.md), [rfc7959/catalog.md](../../standard/rfc/rfc7959/catalog.md), [rfc9175/catalog.md](../../standard/rfc/rfc9175/catalog.md), [features.md](features.md)
 
 Step 5 artifact of the standards test workflow. The procedures come from the specifications only and name no simulation model and no code. This file holds the common mockups, the scenario constants, the rules every check obeys, and the index. The checks themselves live in five files under [`checks/`](checks); the section names are the anchors that the coverage ledger links to.
 

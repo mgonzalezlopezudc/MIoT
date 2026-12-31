@@ -1,6 +1,6 @@
 # MQTT-SN wire format
 
-> **Kind:** report · **Status:** draft · **Seal:** none · **Owns:** — · **Stands on:** [plan C2](../../../plan/pending/mqtt-sn.md), [wire catalog](../../../doc/project/evidence/standard/mqtt-sn-v1.2/catalog.md)
+> **Kind:** report · **Status:** draft · **Seal:** none · **Owns:** — · **Stands on:** [plan C2](../../../plan/pending/mqtt-sn.md), [wire catalog](../../../doc/project/evidence/standard/ibm/mqtt-sn-v1.2/catalog.md)
 
 C2, “Add MQTT-SN packet encoding and inspection”, introduces the production wire codec, typed message, serializer and inspection registrations. Before C2 these artifacts do not exist, so the fixture cannot initialize; that is a missing capability, not an observed runtime assertion failure on the parent.
 

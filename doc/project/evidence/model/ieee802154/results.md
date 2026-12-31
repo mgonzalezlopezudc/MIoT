@@ -126,7 +126,7 @@ initial pass nor the later value/store/contract fixtures establish a conformance
 
 ## Reproducible retrieval
 
-Run from `/home/user/omnetpp_ws/inet-skills`. The launcher checkout is `d36cf47585eef165ba2cc7642fe4d0965616d6b8`; the source identity remains the hash in [source.md](../../standard/ieee802154/source.md).
+Run from `/home/user/omnetpp_ws/inet-skills`. The launcher checkout is `d36cf47585eef165ba2cc7642fe4d0965616d6b8`; the source identity remains the hash in [source manifest](../../standard/ieee/802.15.4-2024/sources.csv).
 Generated corpus output stays ignored and is not part of the evidence source tree.
 
 ```sh
@@ -347,7 +347,7 @@ resolved. This was documentation verification; all executable checks remain NOT_
 ## Companion IEEE 802 source closure
 
 The supplied `standards/802-2024.pdf` resolves the earlier retrieval failure. Its pinned identity
-is in the [companion source record](../../standard/ieee802/source.md). The tracked processor's
+is in the [companion source record](../../standard/ieee/802.15.4-2024/addresses.md#source). The tracked processor's
 reviewed document list does not include this document, so direct PDF fallback was used without
 inventing a processed-corpus node ID or modifying the shared processor.
 

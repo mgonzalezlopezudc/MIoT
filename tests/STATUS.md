@@ -1,5 +1,12 @@
 # MIoT test status
 
+[Review 68](reports/black-box/68/README.md) checks OF0 rank and compact
+source routes at a relay in both builds. The [live register](STANDARDS.md)
+has 606 topics with examples out of 630.
+
+[Review 67](reports/black-box/67/README.md) adds four RFC 9176 examples
+from one resource directory fixture. Both builds passed.
+
 [Review 66](reports/black-box/66/README.md) rechecks the remaining
 35 findings from review 61. The [topic decisions](reports/black-box/66/topics.csv)
 explain three new direct examples and the 24 remaining gaps.
@@ -352,16 +359,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **820**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
+Files with a [per-file review](quality/reviews.csv) · **822**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 286 | 648 |
-| Regression | 594 | 864 |
-| Mixed | 90 | — |
+| Supported | 287 | 658 |
+| Regression | 594 | 866 |
+| Mixed | 91 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **970** | **1512** |
+| **Total** | **972** | **1524** |
 
 ## Open claims
 
@@ -407,7 +414,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol`](#testsprotocol) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 37 | 18 | 18 | 1 | 0 | 0 |
-| [`tests/protocol/coap`](#testsprotocolcoap) | 36 | 18 | 11 | 7 | 0 | 0 |
+| [`tests/protocol/coap`](#testsprotocolcoap) | 37 | 18 | 11 | 8 | 0 | 0 |
 | [`tests/protocol/coap/ned`](#testsprotocolcoapned) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 12 | 2 | 7 | 3 | 0 | 0 |
 | [`tests/protocol/dtls`](#testsprotocoldtls) | 377 | 103 | 244 | 30 | 0 | 0 |
@@ -415,6 +422,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 39 | 22 | 15 | 2 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
+| [`tests/protocol/rpl`](#testsprotocolrpl) | 1 | 1 | 0 | 0 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/runner`](#testsrunner) | 13 | 0 | 13 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
@@ -429,7 +437,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [verification.yml](../.github/workflows/verification.yml) | gpt-6.2-sol | Regression | 0 | 3 | 0 | After the review checks pass both modes request the native selection unless the push or PR comparison establishes a manual-only change. Scheduled and full manual jobs request all fixtures. |
+| [verification.yml](../.github/workflows/verification.yml) | gpt-6.2-sol | Regression | 0 | 3 | 0 | After the review job succeeds, both modes request native fixtures unless the push or pull request comparison identifies a documentation-only change. Scheduled and full manual jobs select all native fixtures. |
 
 ### `examples/ble`
 
@@ -890,6 +898,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc7959ObserveBlock2.test](protocol/coap/Rfc7959ObserveBlock2.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured 64-byte Block2 observation, the client delivers the initial patterned 150-byte representation and omits the Observe option on its two Block2 continuation requests. |
 | [Rfc7959ObserveVersionChange.test](protocol/coap/Rfc7959ObserveVersionChange.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | New versions replace delayed or inconsistent partial representations. |
 | [Rfc9175RequestTag.test](protocol/coap/Rfc9175RequestTag.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | For two interleaved tagged Block1 PUTs to the same resource from one endpoint, the server stores both bodies separately and omits Request-Tag from the checked responses. |
+| [Rfc9176RegistrationUpdate.test](protocol/coap/Rfc9176RegistrationUpdate.test) | gpt-6.2-sol | Mixed | 4 | 2 | 0 | The directory changes the resolved root-relative link on a base update and retains the absolute URI. |
 
 ### `tests/protocol/coap/ned`
 
@@ -1488,13 +1497,19 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [MqttSnWillRetry.test](protocol/mqttsn/MqttSnWillRetry.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After one retry of each unanswered Will prompt the gateway accepts setup and completes a subscription. |
 | [MqttSnWireFormat.test](protocol/mqttsn/MqttSnWireFormat.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The codec accepts and re-encodes short and extended WILLMSG lengths at 255 and 256 total octets. |
 
+### `tests/protocol/rpl`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [RplRankAndSourceRoute.test](protocol/rpl/RplRankAndSourceRoute.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The relay supports the recommended OF0 rank factor setting. The observed ranks follow the unit-step example for each factor from 1 to 4. |
+
 ### `tests/quality`
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 620 topics from d3550f36 retain their existing direct evidence. Three gain a first example and five evidence digests change. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 624 previous topics retain their scope and evidence links. Six new RPL topics each link one supported claim. |
 
 ### `tests/runner`
 

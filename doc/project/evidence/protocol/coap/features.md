@@ -1,6 +1,6 @@
 # CoAP — feature map
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** `COAP-F-*` · **Stands on:** [standards.md](standards.md), [rfc7252/catalog.md](../../standard/rfc7252/catalog.md), [rfc6690/catalog.md](../../standard/rfc6690/catalog.md), [rfc7641/catalog.md](../../standard/rfc7641/catalog.md), [rfc7959/catalog.md](../../standard/rfc7959/catalog.md), [rfc9175/catalog.md](../../standard/rfc9175/catalog.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** `COAP-F-*` · **Stands on:** [standards.md](standards.md), [rfc7252/catalog.md](../../standard/rfc/rfc7252/catalog.md), [rfc6690/catalog.md](../../standard/rfc/rfc6690/catalog.md), [rfc7641/catalog.md](../../standard/rfc/rfc7641/catalog.md), [rfc7959/catalog.md](../../standard/rfc/rfc7959/catalog.md), [rfc9175/catalog.md](../../standard/rfc/rfc9175/catalog.md)
 
 Step 4 artifact of the standards test workflow. This document maps the protocol capabilities defined by the in-scope CoAP specifications to their catalog statements. The support state of each feature in the simulation model is recorded in [`coverage.md`](../../model/coap/coverage.md).
 

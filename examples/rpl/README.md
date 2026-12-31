@@ -317,8 +317,8 @@ Unreachable, code 7. The quoted IPv6 destination ends in `6603` (relay 2).
 For a GET, `segmentsLeft=1` means the sensor remains in the route.
 This follows [RFC 6550 §11.2.2.3](https://www.rfc-editor.org/rfc/rfc6550.html#section-11.2.2.3)
 and [RFC 6554 §4.2](https://www.rfc-editor.org/rfc/rfc6554.html#section-4.2).
-The model allows four such errors per router in a rolling second, a
-local choice for [ICMPv6 rate limiting](https://www.rfc-editor.org/rfc/rfc4443.html#section-2.4).
+The model shares a budget of four errors per RPL instance in a rolling
+second across all three route diagnostics, a local choice for [ICMPv6 rate limiting](https://www.rfc-editor.org/rfc/rfc4443.html#section-2.4).
 The failure occurs before transmission. Radio ACK loss after a successful
 address lookup does not trigger this error.
 
@@ -331,6 +331,23 @@ Search for `type=1 code=7` and `UDP error indication received` to follow
 each report to the CoAP client. To identify the socket, the root
 recovers the original destination ending in `6604` from RH3
 ([RFC 4443 §3.1](https://www.rfc-editor.org/rfc/rfc4443.html#section-3.1)).
+
+### What if the source route itself is wrong?
+
+The [relay fixture](../../tests/reports/black-box/68/README.md) supplies
+a compact type 3 routing header (RH3) with three entries. A Segments
+Left value of four cannot select a next hop. The relay rejects the packet
+and sends an eligible source ICMPv6 Parameter Problem, code 0. Its pointer
+is 51 because the count follows the 40-byte IPv6 header, the eight-byte
+RPL hop-by-hop header and three bytes of RH3.
+
+The relay also checks which addresses belong to its own interfaces. Two
+local addresses separated by a nonlocal one require a discard, even if
+the local addresses differ. The diagnostic is recommended in this case.
+MIoT points to the first transmitted byte of the second local entry.
+For a transit packet with Hop Limit zero or one, the relay instead reports
+Time Exceeded, code 0. Both diagnostics quote the original packet. The
+code 7 case above quotes the packet after consuming the failed segment.
 
 ### Where does fragmentation begin?
 
@@ -376,7 +393,15 @@ ACKs cost 171 in units of 1/128 transmission. MRHOF adds that cost to
 the parent's advertised rank and retains a usable current parent for
 improvements below 192 units. An unmeasured link is ineligible.
 OF0 starts unmeasured links at one transmission, then rounds
-`3 × ETX − 2` to a step in 1 through 9 and multiplies by 256.
+`3 × ETX − 2` to a step in 1 through 9. The increment is
+`256 × rankFactor × step`, with zero stretch. Set
+`*.node[1].ipv6.rpl.rankFactor = 2` to double the increment on every
+link considered by that instance. With a parent at rank 256 and a unit
+step, this changes the relay rank from 512 to 768.
+[RFC 6552 §4.1](https://www.rfc-editor.org/rfc/rfc6552.html#section-4.1)
+recommends configurability and limits the factor to 1 through 4.
+It defaults to 1 and has no effect on MRHOF.
+
 These are model choices for a single preferred parent. Watch the
 `rank` vector, per-code counters, ICMPv6 control bytes and
 `parentChanged` signal for each node. A send counter records a handoff

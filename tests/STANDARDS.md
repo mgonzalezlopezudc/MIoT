@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**596 of 620 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**606 of 630 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -44,10 +44,11 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc8931](#rfc8931) | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | [rfc9147](#rfc9147) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
 | [rfc9175](#rfc9175) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| [rpl](#rpl) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
+| [rfc9176](#rfc9176) | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
+| [rpl](#rpl) | 23 | 0 | 0 | 0 | 0 | 0 | 23 |
 | [sixtisch](#sixtisch) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 596 | 2 | 0 | 10 | 12 | 0 | 620 |
+| All | 606 | 2 | 0 | 10 | 12 | 0 | 630 |
 
 ## Change since each review
 
@@ -94,7 +95,9 @@ The running total uses the last available row for each requirement through that 
 | [63](reports/black-box/63/requirements.csv) | 593 | 620 |
 | [64](reports/black-box/64/requirements.csv) | 593 | 620 |
 | [66](reports/black-box/66/requirements.csv) | 596 | 620 |
-| Current | 596 | 620 |
+| [67](reports/black-box/67/requirements.csv) | 600 | 624 |
+| [68](reports/black-box/68/requirements.csv) | 606 | 630 |
+| Current | 606 | 630 |
 
 **Gained since the last snapshot** — none.
 
@@ -824,6 +827,15 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC9175-TOKEN-1 | 4 | Token reuse across secure exchanges | [gk-G-tokens](../tests/protocol/coapdtls/Rfc7252DtlsReliabilityAndRekey.test) |
 | RFC9175-PROXY-TAG | §3.5.3 | Client-unique Request-Tag as an option for separating proxied block-wise requests | [boundary-proxy-tags](../tests/check-profile-boundaries.py) |
 
+### rfc9176
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| RFC9176-BASE-1 | 5.3.1, 6.1 | Resolve relative targets again on update and preserve absolute targets | [rd-rebase](../tests/protocol/coap/Rfc9176RegistrationUpdate.test) |
+| RFC9176-FILTER-1 | RFC 9176 6.2 and RFC 6690 4.1 | Combine an attribute prefix and another criterion in endpoint and resource lookup | [rd-filter](../tests/protocol/coap/Rfc9176RegistrationUpdate.test) |
+| RFC9176-REPLACE-1 | 5, 6.1 | Replace a registration at its stable location and resolve a new link against the requester | [rd-replace](../tests/protocol/coap/Rfc9176RegistrationUpdate.test) |
+| RFC9176-TYPES-1 | 5, 5.3.1, 6.2, 6.4, 9.3.1 | Expose repeated endpoint types and replace values of an updated attribute | [rd-types](../tests/protocol/coap/Rfc9176RegistrationUpdate.test) |
+
 ### rpl
 
 | ID | Clause | Topic | Direct examples or gap |
@@ -845,6 +857,12 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RPL-SRH-6LORH | RFC 8138 (April 2017) §§3.2.2, 5.1 | The 6LoRH parser locates both ordered compressed hops in a two-entry type-0 source route. | [lr-mesh-rpl-srh-6lorh](../tests/unit/RplControlProfile.test) |
 | RPL-RPI-6LORH | RFC 8138 (April 2017) §§6.1–6.3 | The RPI-6LoRH parser reads explicit instance and rank and reconstructs the zero components when elided. | [lr-mesh-rpl-rpi-6lorh](../tests/unit/RplControlProfile.test) |
 | RPL-DODAG-CHOICE | RFC 6550 §§8.2.2.7 and 8.4 | DODAG choice after parent loss | [campaign-rpl-migrating-parent](../tests/check-radio-standards.py) |
+| RPL-OF0-FACTOR | RFC 6552 §§4.1, 6.2, 6.3 and 7.1 | Configure the OF0 rank factor on a relay | [rpl-of0-factor](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
+| RPL-RH3-SWAP | RFC 6554 §§3 and 4.2 | Advance a compact three-entry type 3 route at counts 1 through 3 | [rpl-rh3-swap](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
+| RPL-RH3-COUNT | RFC 6554 §4.2 and RFC 4443 §§2.4 and 3.4 | Reject an excessive count and point to Segments Left | [rpl-rh3-count](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
+| RPL-RH3-LOOP | RFC 6554 §4.2 and RFC 4443 §3.4 | Reject separated local aliases in the routing header | [rpl-rh3-loop](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
+| RPL-RH3-BROADCAST | RFC 4443 §2.4(e.5) | Reject an excessive count tagged as a link-layer broadcast without an observed error | [rpl-rh3-broadcast](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
+| RPL-RH3-HOP | RFC 6554 §4.2 and RFC 4443 §§2.4 and 3.3 | Report expired Hop Limit on a source-routed transit packet | [rpl-rh3-hop](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
 
 ### sixtisch
 

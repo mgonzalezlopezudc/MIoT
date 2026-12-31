@@ -1,0 +1,7 @@
+statement,clause,force,condition,rule
+rfc6206-start,4.2 (1),Algorithm,Node starts Trickle,"Choose an interval between the configured minimum and maximum, inclusive."
+rfc6206-schedule,4.2 (2),Algorithm,Node begins an interval of length I,"Clear the consistency count and choose a random transmission time in [I/2, I)."
+rfc6206-count,4.2 (3),Algorithm,Node hears a consistent transmission,Increment the count using the embedding protocol’s consistency definition.
+rfc6206-suppress,4.2 (4),Algorithm,Node reaches the transmission time with positive redundancy k,Send exactly when the count is below k.
+rfc6206-double,4.2 (5),Algorithm,Node completes an interval,Double its duration up to the configured upper bound.
+rfc6206-reset,4.2 (6),Algorithm,Node hears an inconsistency,"Above the minimum, restart at the minimum. At the minimum, leave the interval running. External resets are separate."

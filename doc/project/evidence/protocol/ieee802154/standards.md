@@ -1,17 +1,17 @@
 # IEEE 802.15.4 — standards family and extraction scope
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [derive-tests-from-a-standard.md](../../../guide/derive-tests-from-a-standard.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [derive-tests-from-a-standard.md](https://github.com/mgonzalezlopezudc/inet/blob/d32fbda99f64004f9797f40da6626b1b390cf033/doc/project/guide/derive-tests-from-a-standard.md)
 
 ## In-scope set
 
 The in-scope set pins **IEEE Std 802.15.4-2024, IEEE Standard for Low-Rate Wireless
 Networks**, without later amendments. Its scope includes the MAC and the PHY variants defined
-by that edition. The family-wide survey is complemented by a bounded legacy-data/O-QPSK requirement extraction. The [source record](../../standard/ieee802154/source.md) identifies the exact PDF.
-The versionless document folder follows the naming convention in the derivation guide.
+by that edition. The family-wide survey is complemented by a bounded legacy-data/O-QPSK requirement extraction. The [source record](../../standard/ieee/802.15.4-2024/sources.csv) identifies the exact PDF.
+The [edition notes](../../standard/ieee/802.15.4-2024/interpretations.md) preserve the earlier enhanced-frame identifiers.
 
 The extraction targets normal data/ACK operation plus negative-input and timing requirements for
 nonperiodic-beacon O-QPSK operation. This is preparation toward Levels 2–4 for those mechanisms,
-not a complete Level 2 catalog of the base standard. The [catalog](../../standard/ieee802154/catalog.md),
+not a complete Level 2 catalog of the base standard. The [catalog](../../standard/ieee/802.15.4-2024/catalog.md),
 [features](features.md) and [checks](checks.md) state the current extraction boundaries. Achieved
 levels and execution results remain in the model ledger; the wider survey scope is retained.
 
@@ -54,7 +54,7 @@ The model-side survey is [conformance.md](../../model/ieee802154/conformance.md)
 ## Imported addressing reference
 
 IEEE Std 802-2024 supplies the group-address definition referenced by base clause 2 and
-6.6.2. Its [source identity](../../standard/ieee802/source.md) and
-[address catalog](../../standard/ieee802/catalog.md) are separate from the IEEE 802.15.4
+6.6.2. Its [source identity](../../standard/ieee/802.15.4-2024/addresses.md#source) and
+[address catalog](../../standard/ieee/802.15.4-2024/addresses.md) are separate from the IEEE 802.15.4
 catalog. This resolves the bounded address-definition dependency without changing the selected
 IEEE 802.15.4 edition or importing an unrelated PHY/MAC conformance claim.

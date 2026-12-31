@@ -1,6 +1,6 @@
 # 6LoWPAN base IPHC and NHC encoding profile
 
-> **Kind:** design · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [RFC 6282 catalog](../../standard/rfc6282/catalog.md)
+> **Kind:** design · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [RFC 6282 catalog](../../standard/rfc/rfc6282/catalog.md)
 
 This records the implemented stateless IPHC, optional stateful contexts and extension NHC encoding contract. Execution evidence is kept separately in the [coverage](coverage.md) and [completion](completion.md) ledgers. Inline fields follow RFC 6282 order. Decode accepts legal supported encodings even when encode would choose a smaller representation. Missing bytes fail before any read beyond input.
 

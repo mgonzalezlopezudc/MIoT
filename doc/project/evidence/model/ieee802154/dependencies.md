@@ -1,6 +1,6 @@
 # IEEE 802.15.4 — bounded reference dispositions
 
-> **Kind:** report · **Status:** snapshot 2026-09-19 · **Seal:** none · **Owns:** — · **Stands on:** [applicability.md](applicability.md), [catalog.md](../../standard/ieee802154/catalog.md)
+> **Kind:** report · **Status:** snapshot 2026-09-19 · **Seal:** none · **Owns:** — · **Stands on:** [applicability.md](applicability.md), [catalog.md](../../standard/ieee/802.15.4-2024/catalog.md)
 
 Baseline `5f3845f055`. This is the explicit disposition of the earlier catalog's 122 extracted
 reference occurrences: 106 distinct source-to-target edges and 86 distinct targets, from 50 source

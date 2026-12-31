@@ -14,6 +14,8 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from leads import clause_leads, link_fields
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
     "--register", type=Path, default=Path("tests/quality/requirements.csv")
@@ -191,6 +193,7 @@ def owner(profile, ed, n):
     section = n.split(".")[0]
     by_edition = {
         "RFC 7641": "CoapObservation",
+        "RFC 9176": "CoapResourceDirectory",
         "RFC 7959": "CoapBlockwiseTransfer",
         "RFC 7252": "CoapHeaderSerializer" if section == "3" else "CoapEndpointBase",
         "RFC 6520": "DtlsHeartbeat",
@@ -387,7 +390,7 @@ def classify(profile, ed, n, line):
 
 
 groups = {
-    "CoAP": "6690 7252 7641 7959 9175",
+    "CoAP": "6690 7252 7641 7959 9175 9176",
     "DTLS": "6347 6520 8899 9146 9147 9853",
     "TLS": "4279 5077 5246 5288 5487 5705 5746 6066 7250 7301 7366 7627 7685 7925 8422 8446 8449 9846",
     "IPv6": "4443 4861 4862 8200 8201",
@@ -410,45 +413,9 @@ for part in "ACFG":
     refs.append(("BLE host", "Core 5.4 Vol 3 " + part, bluetooth))
 
 
-# Only exact printed clause numbers are leads. A common prefix or a table
-# number does not demonstrate that a test exercises a particular obligation.
-def locators(row):
-    catalog, locator = row["catalog"], row["catalog_locator"]
-    edition = {
-        "lorawan104": "TS001-1.0.4",
-        "ieee802154": "IEEE 802.15.4-2024",
-        "tsch": "IEEE 802.15.4-2024",
-        "mqtt-sn-v1.2": "MQTT-SN 1.2",
-    }.get(catalog)
-    if catalog.startswith("rfc"):
-        edition = "RFC " + catalog[3:]
-    if catalog in ("mqtt311", "mqtt5"):
-        return
-    if catalog == "ble54":
-        part = re.search(r"Vol\s+(\d+)\s+Part\s+([A-Z])", locator)
-        if not part:
-            return
-        edition = f"Core 5.4 Vol {part[1]} {part[2]}"
-        locator = locator[:part.start()] + locator[part.end():]
-    locator = re.sub(
-        r"IEEE (?:Std )?802\.15\.4-2024|\(\w+ 20\d\d\)", "", locator
-    )
-    locator = re.sub(r"(?i)\b(?:figure|table)s?\s+[\d.–-]+", "", locator)
-    for token in re.findall(r"RFC \d+|Core|Transport|\d+(?:\.\d+)*", locator):
-        if token.startswith("RFC"):
-            edition = token
-        elif token in ("Core", "Transport"):
-            edition = "OMA " + token + " 1.2.2"
-        elif edition:
-            yield edition, token
-
-
 with args.register.open() as stream:
     register = list(csv.DictReader(stream))
-leads = collections.defaultdict(set)
-for row in register:
-    for key in locators(row):
-        leads[key].add(row["requirement"])
+leads = clause_leads(register)
 
 
 def mqtt311_markers(document):
@@ -612,12 +579,7 @@ with dest.open("w") as stream:
                         boundary,
                         line or "",
                         hashlib.sha256(normalize(text).encode()).hexdigest(),
-                        " ".join(sorted(leads[ed, n])),
-                        "verify exclusion"
-                        if scope == "outside"
-                        else "check exact trigger against leads"
-                        if leads[ed, n]
-                        else "check applicability and find or add evidence",
+                        *link_fields(leads[ed, n], scope),
                     )
                 )
         if args.worksheet:

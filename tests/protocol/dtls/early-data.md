@@ -1,6 +1,6 @@
 # Explicit DTLS 1.3 early data
 
-> **Kind:** report · **Status:** snapshot 2026-11-16 · **Seal:** none · **Owns:** — · **Stands on:** [extension plan](https://github.com/mgonzalezlopezudc/inet/blob/5284847df92eea8451bf056d8722fabb0ddf65bd/plan/pending/dtls-extensions.md), [early-data obligation](../../../doc/project/evidence/standard/rfc9147/extensions.md#dtls-ext-early)
+> **Kind:** report · **Status:** snapshot 2026-11-16 · **Seal:** none · **Owns:** — · **Stands on:** [extension plan](https://github.com/mgonzalezlopezudc/inet/blob/5284847df92eea8451bf056d8722fabb0ddf65bd/plan/pending/dtls-extensions.md), [early-data obligation](../../../doc/project/evidence/standard/rfc/rfc9147/extensions.md#dtls-ext-early)
 
 Publication association: C22. The retained execution statements refer to their original donor revisions. Fresh reconstructed results and exact-parent execution status are recorded separately; no historical PASS is attributed to this prefix.
 

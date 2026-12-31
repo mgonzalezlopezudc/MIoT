@@ -1,6 +1,6 @@
 # ICMPv6 registration wire prerequisite
 
-> **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [6lowpan-completion.md](../../../../../plan/done/6lowpan-publication-plan.md), [RFC 6775](../../standard/rfc6775/rfc6775.txt), [RFC 8505](../../standard/rfc8505/rfc8505.txt)
+> **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [6lowpan-completion.md](../../../../../plan/done/6lowpan-publication-plan.md), [RFC 6775](https://www.rfc-editor.org/rfc/rfc6775.txt), [RFC 8505](https://www.rfc-editor.org/rfc/rfc8505.txt)
 
 Publication association: [C13](../../../../../plan/done/6lowpan-publication-plan.md#c13); donor `9e670b6fd4`. The retained setup, assertions and parent explanation below describe this behavior. Original run counts, PASS statements and temporary artifact locations refer to the donor cohort. New-prefix results are recorded separately in the publication verification manifest; none is inferred from those historical statements. Exact-parent runtime execution is not claimed unless that manifest records it.
 

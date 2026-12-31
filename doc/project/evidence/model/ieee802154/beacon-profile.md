@@ -1,6 +1,6 @@
 # IEEE 802.15.4 conventional superframe and GTS profile
 
-> **Kind:** design · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [source.md](../../standard/ieee802154/source.md), [catalog.md](../../standard/ieee802154/catalog.md), [checks.md](../../protocol/ieee802154/checks.md), [802154-superframe-gts-plan.md](../../../../../plan/pending/802154-superframe-gts-plan.md)
+> **Kind:** design · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [source manifest](../../standard/ieee/802.15.4-2024/sources.csv), [catalog.md](../../standard/ieee/802.15.4-2024/catalog.md), [checks.md](../../protocol/ieee802154/checks.md), [802154-superframe-gts-plan.md](../../../../../plan/pending/802154-superframe-gts-plan.md)
 
 This record defines the selected conventional beacon/GTS profile: unsecured legacy frames over the 2450-MHz O-QPSK packet-level PHY, page 0 channels 11–26. The [execution record](followup-results.md) and [statement mapping](statement-results.md#conventional-superframe-extension) distinguish implemented behavior and actual validation from the source/model decisions here. Enhanced beacons, cryptography, TSCH, DSME, alternative access mechanisms and other PHYs are outside this profile. The source is IEEE Std 802.15.4-2024 without amendments, PDF SHA-256 `851d81127297f898c956fdd1ce92929324d68cd696fd338d1e876f6a372f22d3`. IDs below are prefixed `ieee802154-2024:`; pages are one-based physical PDF pages.
 

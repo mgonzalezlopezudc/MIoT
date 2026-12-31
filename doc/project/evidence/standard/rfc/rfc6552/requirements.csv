@@ -1,0 +1,2 @@
+catalog,requirement,catalog_locator,topic
+rpl,RPL-OF0-FACTOR,"RFC 6552 §§4.1, 6.2, 6.3 and 7.1",Configure the OF0 rank factor on a relay

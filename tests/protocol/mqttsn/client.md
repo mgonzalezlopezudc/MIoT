@@ -1,6 +1,6 @@
 # MQTT-SN client review
 
-> **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [publication map P4](../../../plan/pending/mqtt-sn.md), [requirements](../../../doc/project/evidence/standard/mqtt-sn-v1.2/catalog.md)
+> **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [publication map P4](../../../plan/pending/mqtt-sn.md), [requirements](../../../doc/project/evidence/standard/ibm/mqtt-sn-v1.2/catalog.md)
 
 The client commit supplies the previously absent sensor endpoint over the wire/session contracts introduced by its parent. Its UDP socket, selected gateway, workload cursor, request deadlines and lifecycle paths are owned by one application. QoS 0/1/2, registration/subscription, Will setup/updates, sleep/poll and discovery use the same retained exchange records. The complete endpoint stays together because partially enabling those paths would create untested intermediate behavior.
 

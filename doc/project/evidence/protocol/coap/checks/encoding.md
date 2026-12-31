@@ -1,12 +1,12 @@
 # CoAP — English check procedures: encoding and format errors
 
-> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7252/catalog.md](../../../standard/rfc7252/catalog.md), [rfc7959/catalog.md](../../../standard/rfc7959/catalog.md)
+> **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [checks.md](../checks.md), [rfc7252/catalog.md](../../../standard/rfc/rfc7252/catalog.md), [rfc7959/catalog.md](../../../standard/rfc/rfc7959/catalog.md)
 
 The common mockups, the scenario constants, and the index are in [`checks.md`](../checks.md). The procedures come from the specifications only and name no simulation model and no code.
 
 ## Message encoding and option delta framing
 
-- **Checks** — [RFC7252-FMT-1](../../../standard/rfc7252/catalog.md#rfc7252-fmt-1), [RFC7252-FMT-3](../../../standard/rfc7252/catalog.md#rfc7252-fmt-3), [RFC7252-FMT-5](../../../standard/rfc7252/catalog.md#rfc7252-fmt-5), [RFC7959-OPT-1](../../../standard/rfc7959/catalog.md#rfc7959-opt-1).
+- **Checks** — [RFC7252-FMT-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-fmt-1), [RFC7252-FMT-3](../../../standard/rfc/rfc7252/catalog.md#rfc7252-fmt-3), [RFC7252-FMT-5](../../../standard/rfc/rfc7252/catalog.md#rfc7252-fmt-5), [RFC7959-OPT-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-opt-1).
 - **Requirement** — a CoAP message starts with a 4-octet header (`Ver=1`, `T`, `TKL` in `0..8`, `Code`, `Message ID`), followed by `TKL` token octets, options encoded in ascending option-number order using nibble (`0..12`), 1-byte (`13`), and 2-byte (`14`) extended delta/length fields, and a `0xFF` payload marker before any non-empty payload; `Observe` (`6`) and `Block1`/`Block2` (`27`/`23`) use variable-length big-endian unsigned integer encoding (`0..3` octets).
 
 ### Procedure
@@ -24,7 +24,7 @@ The common mockups, the scenario constants, and the index are in [`checks.md`](.
 
 ## Malformed datagram rejection and silent discard
 
-- **Checks** — [RFC7252-FMT-2](../../../standard/rfc7252/catalog.md#rfc7252-fmt-2), [RFC7252-FMT-4](../../../standard/rfc7252/catalog.md#rfc7252-fmt-4), [RFC7252-FMT-5](../../../standard/rfc7252/catalog.md#rfc7252-fmt-5), [RFC7252-FMT-6](../../../standard/rfc7252/catalog.md#rfc7252-fmt-6), [RFC7252-FMT-7](../../../standard/rfc7252/catalog.md#rfc7252-fmt-7), [RFC7252-FMT-8](../../../standard/rfc7252/catalog.md#rfc7252-fmt-8), [RFC7252-ERR-1](../../../standard/rfc7252/catalog.md#rfc7252-err-1), [RFC7959-OPT-1](../../../standard/rfc7959/catalog.md#rfc7959-opt-1).
+- **Checks** — [RFC7252-FMT-2](../../../standard/rfc/rfc7252/catalog.md#rfc7252-fmt-2), [RFC7252-FMT-4](../../../standard/rfc/rfc7252/catalog.md#rfc7252-fmt-4), [RFC7252-FMT-5](../../../standard/rfc/rfc7252/catalog.md#rfc7252-fmt-5), [RFC7252-FMT-6](../../../standard/rfc/rfc7252/catalog.md#rfc7252-fmt-6), [RFC7252-FMT-7](../../../standard/rfc/rfc7252/catalog.md#rfc7252-fmt-7), [RFC7252-FMT-8](../../../standard/rfc/rfc7252/catalog.md#rfc7252-fmt-8), [RFC7252-ERR-1](../../../standard/rfc/rfc7252/catalog.md#rfc7252-err-1), [RFC7959-OPT-1](../../../standard/rfc/rfc7959/catalog.md#rfc7959-opt-1).
 - **Requirement** — datagrams shorter than 4 octets and datagrams with `Ver != 1` MUST be silently ignored; format errors (`TKL` in `9..15`, truncated token, option delta `15` when byte != `0xFF`, option length `15`, truncated extended option delta/length/value, `0xFF` payload marker with zero payload bytes, Code `0.00` with `TKL > 0` or trailing bytes, reserved code classes `1`, `6`, `7`) MUST be silently ignored on `NON`/`ACK`/`RST` and rejected with `RST` on `CON` when a full 4-octet header is present; overlong `Observe` (`> 3` octets) or `Block1`/`Block2` (`> 3` octets) options cause `4.02 Bad Option`, and `SZX == 7` causes `4.00 Bad Request`.
 
 ### Procedure

@@ -1,6 +1,6 @@
 # IEEE 802.15.4 — M1 applicability audit
 
-> **Kind:** report · **Status:** snapshot 2026-09-19 · **Seal:** none · **Owns:** — · **Stands on:** [coverage.md](coverage.md), [catalog.md](../../standard/ieee802154/catalog.md)
+> **Kind:** report · **Status:** snapshot 2026-09-19 · **Seal:** none · **Owns:** — · **Stands on:** [coverage.md](coverage.md), [catalog.md](../../standard/ieee/802.15.4-2024/catalog.md)
 
 Latest audit baseline: `5f3845f055` (initial pass: `fd6f800222`). This is the continuing extraction for step 0 of the
 [implementation plan](../../../../../plan/pending/802154-implementation-plan.md).
@@ -95,7 +95,7 @@ from immediate ACK, not all groups. Clause 6.6.3.1 requires transmitters to clea
 but adds no receive-filter predicate. M1 never generates group AR=1; this receive decision does
 not declare the injected transmitter conformant. All-ones broadcast retains its ACK exclusion.
 
-The [imported IEEE Std 802 definitions](../../standard/ieee802/catalog.md) now close the
+The [imported IEEE Std 802 definitions](../../standard/ieee/802.15.4-2024/addresses.md) now close the
 group-address source dependency. The native 64-bit address representation must not silently
 substitute MacAddress group tests or call group addresses EUI-64 device identities. Ordinary
 MCPS-DATA.indication AckSent is true only after an ACK has been sent (Table 8-32), not on AR
@@ -121,8 +121,8 @@ ownership outcomes are implementation-contract obligations in step 1, not extra 
 Concrete package-1b access, mutation, startup and reset choices are in the
 [selected MAC PIB contract](pib.md).
 
-The complete source rows of Tables 8-36, 8-37 and 12-2 are now recorded in the
-[catalog field domains](../../standard/ieee802154/catalog.md#pib-field-domains), including
+The original INET inventory linked from the
+[catalog field domains](../../standard/ieee/802.15.4-2024/interpretations.md#pib-field-domains) covers
 31 base MAC attributes, 22 functional-organization flags and 13 generic PHY attributes. The following is the M1 implementation selection;
 it does not change source access markers or turn deferred capability into a normative exclusion.
 

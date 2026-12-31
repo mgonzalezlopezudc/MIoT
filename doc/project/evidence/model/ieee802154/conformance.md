@@ -1,6 +1,6 @@
 # IEEE 802.15.4 — Level 1 model claim survey
 
-> **Kind:** report · **Status:** snapshot 2026-09-18 · **Seal:** none · **Owns:** — · **Stands on:** [standards.md](../../protocol/ieee802154/standards.md), [derive-tests-from-a-standard.md](../../../guide/derive-tests-from-a-standard.md)
+> **Kind:** report · **Status:** snapshot 2026-09-18 · **Seal:** none · **Owns:** — · **Stands on:** [standards.md](../../protocol/ieee802154/standards.md), [derive-tests-from-a-standard.md](https://github.com/mgonzalezlopezudc/inet/blob/d32fbda99f64004f9797f40da6626b1b390cf033/doc/project/guide/derive-tests-from-a-standard.md)
 
 ## Scope and result
 

@@ -28,7 +28,7 @@ class INET_API Rpl : public OperationalBase, public cListener
         static constexpr unsigned FAILURE_LIMIT = 4;
         unsigned failures = 0;
         bool unreachable() const { return failures >= FAILURE_LIMIT; }
-        int cost(bool mrhof) const;
+        int cost(bool mrhof, int rankFactor) const;
     };
     struct Path {
         Ipv6Address next;
@@ -68,7 +68,7 @@ class INET_API Rpl : public OperationalBase, public cListener
     Ipv6Address local, global, dodag, preferred;
     Ipv6Address configuredDodag;
     bool root = false, mrhof = false, advertiseSelf = true;
-    int rank = INFINITE_RANK, minHop = 256, consistent = 0;
+    int rank = INFINITE_RANK, minHop = 256, rankFactor = 1, consistent = 0;
     uint8_t configurationFlags = 0, cleanupSequence = 240;
     int lifetimeUnit = 1;
     uint8_t instance = 0, mode = 0, version = 240, sequence = 240, pathSequence = 240;
@@ -108,7 +108,8 @@ class INET_API Rpl : public OperationalBase, public cListener
     bool processCleanup(const RplMessage& dco, const Ipv6Address& source);
     void completeLeaf(const RplMessage& dao, uint8_t status, bool cleanup);
     bool process(Packet *packet);
-    void reportSourceRouteError(Packet *packet, B extensions, IpProtocolId protocol);
+    enum class RouteError { MissingHop, InvalidHeader, HopLimit };
+    void reportSourceRouteError(Packet *packet, B extensions, IpProtocolId protocol, RouteError reason, int problemOffset = 0);
     bool processSourceRouteError(Packet *packet, const Ipv6Address& sender);
     bool processDio(const RplMessage& dio, const Ipv6Address& source);
     bool processDao(const RplMessage& dao, const Ipv6Address& source);

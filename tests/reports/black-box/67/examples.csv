@@ -1,0 +1,19 @@
+config,mode,run,seed,limit,registration_code,lookup_code,lookup_body,log_sha256
+ResourceDirectory,debug,0,0,20s,65,69,<coap://sensor.example/sensors/temp>;rt=temperature,154b22ed5153f3f2375875a15bcca6cf5087d0c45a60c546fdb7e13909a17d0c
+DirectoryFilter,debug,0,0,20s,65,69,<coap://sensor.example/sensors/temp>;rt=temperature,72ad3810dccb3f71d365463ed3048765d672c2009252de42103e59f296958ec8
+DirectoryPage,debug,0,0,20s,65,69,<coap://sensor.example/inside>;rt=temp,ced61d6c4d7307529dacb7784794cadd0cffb640f735855ef63df3dade6dfedc
+DirectoryEndpoints,debug,0,0,20s,65,69,"</rd/1>;ep=""sensor"";base=""coap://sensor.example"";rt=""core.rd-ep""",dc8e373b046772572697241881f1ee9dd8c921efef7d15e04138fbd9bac69887
+DirectorySector,debug,0,0,20s,65,69,"<coap://sensor.example/inside>;rt=""temp internal"";if=sensor",6fe4d4a84a02846afc16a8885af0f44bbb7157340b64a92d41c9ccfac47c2d33
+DirectoryExpired,debug,0,0,20s,65,69,,8294972aee0134b8808ef80f750c807705cf0599f20b162715f56e5969a87b97
+DirectoryOtherSector,debug,0,0,20s,65,69,,8a819578ee6b61737ea8a4982ea07bd9c48e1440f9f0e83b4473ddf08105a4f3
+DirectoryBadLink,debug,0,0,20s,128,69,,78f3aefe11b51419247526d28e4613b9a728b86b0ac9502ddcfb2802a967cf8a
+DirectoryDiscovery,debug,0,0,20s,65,69,"</rd>;rt=core.rd;ct=40,</rd-lookup/res>;rt=core.rd-lookup-res;ct=40,</rd-lookup/ep>;rt=core.rd-lookup-ep;ct=40",b33f63659696349972b09a202278f07d0a1d6d025bfb8790c0e781e47eaf3cc2
+ResourceDirectory,release,0,0,20s,65,69,<coap://sensor.example/sensors/temp>;rt=temperature,f3f45200053b72cce0a5fb25a82141dd48ec54a713aebdd2eb8f9d7d20f9ae51
+DirectoryFilter,release,0,0,20s,65,69,<coap://sensor.example/sensors/temp>;rt=temperature,6b044d306274e9d6e84d8862ba10ec03621ba4b340250f9810733102ec368eaf
+DirectoryPage,release,0,0,20s,65,69,<coap://sensor.example/inside>;rt=temp,9986c9fa5164d8f48ebc4a7ea5dea8f7ab0db4c04a805001010dc6d27c1348a3
+DirectoryEndpoints,release,0,0,20s,65,69,"</rd/1>;ep=""sensor"";base=""coap://sensor.example"";rt=""core.rd-ep""",c6a357620fddcf873bac75743bd8a0a89abea2f316e70ac5042078728c054f67
+DirectorySector,release,0,0,20s,65,69,"<coap://sensor.example/inside>;rt=""temp internal"";if=sensor",b4a450d995cbed4403ca3ba7949e2c7559812f6ed4f771bf9a7776e5972bb743
+DirectoryExpired,release,0,0,20s,65,69,,6c74bfb191fedea453ff8959533ce8784d98718cfb331f1a7071b4e48ca5f950
+DirectoryOtherSector,release,0,0,20s,65,69,,fb2a75f67c1f412353f459c2288fdb949b173c3fa4902a952f88ce96af5d5b6b
+DirectoryBadLink,release,0,0,20s,128,69,,c197ddd8559df9d07e269e5d41f8da7ff28a9d2be11e7b60a9a812163921e89b
+DirectoryDiscovery,release,0,0,20s,65,69,"</rd>;rt=core.rd;ct=40,</rd-lookup/res>;rt=core.rd-lookup-res;ct=40,</rd-lookup/ep>;rt=core.rd-lookup-ep;ct=40",b2ed27bab394f13d0d105d67653db667bc56b43537e2dc48439125df7e645e28
