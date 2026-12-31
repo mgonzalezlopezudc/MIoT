@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [65 · 6P fault detection](black-box/65/README.md) | [Release driver review](black-box/65/reviews.csv) and [claim](black-box/65/claims.csv) | The driver now checks the sequence number of the conflicting ADD. |
 | [64 · Protocol order and peer roles](black-box/64/README.md) | [Seven reviews](black-box/64/reviews.csv) covering [13 claims](black-box/64/claims.csv) | [Six fixtures](black-box/64/checks.csv) passed both modes. The checks separate 6P concurrency from duplicates and test MQTT-SN retry and DTLS message order. |
 | [63 · MQTT, radio timing and adaptation](black-box/63/README.md) | [Two admission reviews](black-box/63/admission-reviews.csv) and [seven radio and adaptation reviews](black-box/63/link-reviews.csv) | [Seven fixtures](black-box/63/checks.csv) passed both modes after changes to packet order, MAC timing, input filtering and fragment observations. |
 | [62 · Protocol boundaries and CoAP](black-box/62/README.md) | [Nine boundary reviews](black-box/62/boundary-reviews.csv) and [seven follow-up reviews](black-box/62/followup-reviews.csv) | Fixed the BLE Invalid CID response. All [811 native fixtures](black-box/62/native.csv) passed both modes before the five CoAP refinements. |

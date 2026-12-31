@@ -36,7 +36,7 @@ FAULTS = (
           "uint32_t selector = 7;", ERRORS, "e[47] == pointers[i]"),
     Fault("wrong 6P conflict response", "linklayer/sixtisch/SixTop.cc",
           "!active.acknowledged ? 3 : 8", "!active.acknowledged ? 8 : 8",
-          "unit/SixTischConcurrentRequest.test", "expected RC_RESET (3), got return code 8, SeqNum 0"),
+          "unit/SixTischConcurrentRequest.test", "expected RC_RESET (3), got return code 8, SeqNum 1"),
     Fault("wrong MQTT 5 reason", "applications/mqtt/MqttPacketSerializer.cc",
           '0x81, "Malformed MQTT DISCONNECT flags"', '0x82, "Malformed MQTT DISCONNECT flags"',
           "protocol/mqtt/Mqtt5DisconnectFlags.test", "Unexpected stream at MqttTestNetwork.publisher.app[0], received 3 bytes, expected 3"),

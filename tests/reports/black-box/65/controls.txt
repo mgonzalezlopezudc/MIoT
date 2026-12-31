@@ -1,0 +1,7 @@
+- late IPv6 expiry — detected
+- accept zero UDP checksum — detected
+- duplicate local UDP delivery — detected
+- wrong ICMPv6 pointer — detected
+- wrong 6P conflict response — detected
+- wrong MQTT 5 reason — detected
+- omit immediate ACK — detected

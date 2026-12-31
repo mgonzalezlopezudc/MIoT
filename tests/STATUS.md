@@ -1,5 +1,8 @@
 # MIoT test status
 
+[Review 65](reports/black-box/65/README.md) aligns the release fault
+check with the sequence number of the second 6P request.
+
 [Review 64](reports/black-box/64/README.md) revisits 6P concurrency,
 MQTT-SN retries, MQTT disconnect roles and DTLS ordering.
 [Review 63](reports/black-box/63/README.md) covers MQTT subscription order,
