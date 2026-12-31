@@ -95,6 +95,7 @@ void BleHost::connected()
             channel.rxCredits = 1;
             channel.tx = data;
             if (enhanced) {
+                channel.enhanced = true;
                 channel.requestId = pendingEnhanced;
                 channel.receiveMps = par("enhancedMps");
                 append(bundle, cid, 2);
@@ -104,9 +105,8 @@ void BleHost::connected()
                           uint8_t(cid), 0, uint8_t(networkProfile ? 1 : 0), 5, 23, 0, 1, 0});
         }
         if (enhanced) {
-            sendL2cap(5, bundle);
             extendedWait = false;
-            scheduleAfter(1, enhancedTimer);
+            sendL2cap(5, bundle, pendingEnhanced);
         }
     }
     if (subscriber) {
@@ -156,13 +156,20 @@ void BleHost::handleMessage(cMessage *message)
         return;
     }
     if (message == enhancedTimer) {
-        // No signaling retransmissions in this profile. Close only the
-        // locally requested channels, leaving independent ATT traffic alone.
+        // No signaling retransmissions in this profile. Close the channels
+        // named in the unanswered request, including channels opened by the peer.
         ++enhancedTimeouts;
         EV_WARN << "Enhanced L2CAP " << (extendedWait ? "ERTX" : "RTX")
                 << " expired for identifier " << (pendingEnhanced ? pendingEnhanced : pendingReconfigure) << endl;
-        for (int i = 0; i < par("creditChannels").intValue(); ++i)
-            creditChannels.erase(0x40 + i);
+        for (auto it = creditChannels.begin(); it != creditChannels.end();) {
+            const auto& channel = it->second;
+            bool timedOut = pendingEnhanced ? channel.enhanced && !channel.open && channel.requestId == pendingEnhanced
+                                            : channel.reconfiguring;
+            if (timedOut)
+                it = creditChannels.erase(it);
+            else
+                ++it;
+        }
         pendingEnhanced = pendingReconfigure = 0;
         return;
     }
@@ -215,6 +222,11 @@ void BleHost::handleMessage(cMessage *message)
         if (msg->type == M::RECEIVE) {
             EV_INFO << "BLE host event=" << msg->event << " llid=" << msg->llid << " bytes=" << hex(msg->bytes) << endl;
             fragment(*msg);
+        }
+        else if (msg->type == M::TRANSMITTED) {
+            int identifier = pendingEnhanced ? pendingEnhanced : pendingReconfigure;
+            if (identifier && msg->transmissionId == identifier && !enhancedTimer->isScheduled())
+                scheduleAfter(1, enhancedTimer);
         }
         else if (msg->type == M::EVENT_END) {
             queueFull = false;

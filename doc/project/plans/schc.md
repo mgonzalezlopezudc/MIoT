@@ -274,9 +274,11 @@ No-ACK reception is required for the device in §5.6.3 and is also outside
 this initial unicast profile. Defer context distribution, multiple
 SCHC gateways, roaming and device provisioning.
 
-Before advertising general IPv6 service, exercise 1280-byte packets in
-both directions, enforce a bounded reassembly allocation and test
-oversize failure. Keep the [existing LoRaWAN checks](../../../examples/lorawan/README.md)
+The [large-packet study](../../../examples/schc/README.md#return-a-1280-byte-ipv6-packet)
+now exercises 1280-byte IPv6 in both directions, including overlapping
+transfers, loss, repair and adjacent size limits. The per-packet budget
+is 2520 SCHC bytes. Before extending the service, measure aggregate
+storage under many concurrent sessions and compete for downlink slots. Keep the [existing LoRaWAN checks](../../../examples/lorawan/README.md)
 as controls. Follow the [shared verification procedure](README.md#how-to-verify-each-implementation-change)
 and retain wire bytes, per-session traces and actual application
 outcomes under `out/`.

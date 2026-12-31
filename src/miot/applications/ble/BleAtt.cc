@@ -15,7 +15,7 @@ void BleHost::sendAtt(const Bytes& pdu)
     sendL2cap(4, pdu);
 }
 
-void BleHost::sendL2cap(int cid, const Bytes& pdu)
+void BleHost::sendL2cap(int cid, const Bytes& pdu, int transmissionId)
 {
     Bytes frame;
     append(frame, pdu.size(), 2);
@@ -23,14 +23,14 @@ void BleHost::sendL2cap(int cid, const Bytes& pdu)
     frame.insert(frame.end(), pdu.begin(), pdu.end());
     for (size_t i = 0; i < frame.size(); i += 27) {
         Bytes part(frame.begin() + i, frame.begin() + std::min(frame.size(), i + 27));
-        submitFragment(i ? 1 : 2, part);
+        submitFragment(i ? 1 : 2, part, i + part.size() == frame.size() ? transmissionId : 0);
     }
 }
 
-void BleHost::submitFragment(int llid, const Bytes& part)
+void BleHost::submitFragment(int llid, const Bytes& part, int transmissionId)
 {
     if (enhanced) {
-        outgoingFragments.emplace_back(llid, part);
+        outgoingFragments.push_back({llid, part, transmissionId});
         pumpFragments();
     }
     else {
@@ -46,8 +46,9 @@ void BleHost::pumpFragments()
     // a K-frame. Keep that fragment at the head until admission succeeds.
     if (awaitingAdmission || queueFull || outgoingFragments.empty()) return;
     auto& fragment = outgoingFragments.front();
-    auto msg = new M(M::SEND, handle, fragment.second);
-    msg->llid = fragment.first;
+    auto msg = new M(M::SEND, handle, fragment.bytes);
+    msg->llid = fragment.llid;
+    msg->transmissionId = fragment.transmissionId;
     awaitingAdmission = true;
     send(msg, "controllerOut");
 }

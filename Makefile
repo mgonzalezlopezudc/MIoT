@@ -47,6 +47,12 @@ check-iot: check-iot-smoke
 	python3 tests/check-schc-fragmented-downlinks.py --mode $(MODE)
 	python3 tests/check-thread-routing.py --mode $(MODE)
 	python3 tests/check-thread-services.py --mode $(MODE)
+	python3 tests/check-protocols.py --mode $(MODE)
+	python3 tests/check-profile-boundaries.py --mode $(MODE)
+	python3 tests/check-rpl-asymmetric.py --mode $(MODE)
+	python3 tests/check-ble-reconfiguration.py --mode $(MODE)
+	python3 tests/check-schc-ipv6.py --mode $(MODE)
+	python3 tests/check-thread-continuity.py --mode $(MODE)
 
 # Match the debug default of tests/run-test for local integration runs.
 check-integration: MODE = debug

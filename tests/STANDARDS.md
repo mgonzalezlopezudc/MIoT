@@ -88,6 +88,7 @@ The running total uses the last available row for each requirement through that 
 | [57](reports/black-box/57/requirements.csv) | 581 | 610 |
 | [58](reports/black-box/58/requirements.csv) | 583 | 610 |
 | [59](reports/black-box/59/requirements.csv) | 583 | 610 |
+| [60](reports/black-box/60/requirements.csv) | 583 | 610 |
 | Current | 583 | 610 |
 
 **Gained since the last snapshot** — none.
@@ -116,7 +117,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | BLE54-CONN-MAP-MINIMUM | Vol 6 Part B §§2.3.3.1 and 4.5.8.1 | Minimum used channels in the ACL map | [lr-radio-ble-conn-map-minimum](../tests/unit/BlePeerPackets.test) |
 | BLE54-PACKET-CRC | Vol 6 Part B §3.1.1 | 24-bit BLE CRC initialization and validation | [lr-radio-ble-packet-crc](../tests/unit/BlePeerPackets.test) |
 | BLE54-ACL-DATA-HEADER | Vol 6 Part B §§2.4 and 2.4.1 | ACL empty and continuation PDU header | [lr-radio-ble-acl-data-header](../tests/unit/BlePeerPackets.test) |
-| BLE54-ENHANCED-RTX | Vol 3 Part A §§4.25–4.28 and 6.2 | Response timers for enhanced credit setup and reconfiguration | **partial** — Setup and reconfiguration traces distinguish expiry from a matching response. The local reconfiguration deadline uses setup reception and does not establish the RTX start instant. |
+| BLE54-ENHANCED-RTX | Vol 3 Part A §§3.4.3, 4.25–4.28, 6.2 and 7.11 | Response timers for enhanced credit setup and reconfiguration | **partial** — In these runs RTX expires one second after the inferred first transmission. A matching final reply cancels the wait. Pending starts a 60-second extended wait. Probes distinguish a listed channel from a later channel. Repeated Pending responses and disconnect signaling remain open. |
 
 ### ieee80211-2024
 
@@ -831,7 +832,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RPL-COUNTER-WINDOW | RFC 6550 (March 2012) §7.2 rule 3 | RPL counter ordering changes at the 16-step boundary across regions. | [lr-mesh-rpl-counter-window](../tests/unit/RplControlProfile.test) |
 | RPL-SRH-6LORH | RFC 8138 (April 2017) §§3.2.2, 5.1 | The 6LoRH parser locates both ordered compressed hops in a two-entry type-0 source route. | [lr-mesh-rpl-srh-6lorh](../tests/unit/RplControlProfile.test) |
 | RPL-RPI-6LORH | RFC 8138 (April 2017) §§6.1–6.3 | The RPI-6LoRH parser reads explicit instance and rank and reconstructs the zero components when elided. | [lr-mesh-rpl-rpi-6lorh](../tests/unit/RplControlProfile.test) |
-| RPL-DODAG-CHOICE | RFC 6550 §8.4 | DODAG choice after parent loss | **partial** — OF0 and MRHOF recover via a relay after receiving a DIO despite missing outbound ACKs. Only the MRHOF case requires a relay ACK before or at parent installation. |
+| RPL-DODAG-CHOICE | RFC 6550 §§8.2.2.7 and 8.4 | DODAG choice after parent loss | **partial** — Only the MRHOF case requires a relay ACK before or at parent installation. In these runs the child follows the relay to a different root unless pinned. A surviving parent in the original graph remains untested. |
 
 ### sixtisch
 

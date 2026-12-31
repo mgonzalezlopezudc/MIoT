@@ -4,6 +4,10 @@ A controller sends Toggle to a light that starts off. The light turns on,
 but its reply goes missing. If the controller repeats the command, should
 the light turn off again?
 
+The [continuity study](continuity.md) follows the request and its retries
+when the light also changes Thread parents. It pairs a successful retry
+with a shorter retry budget and a lost reply after execution.
+
 Run the example from the MIoT root after building the release library.
 
 ```bash

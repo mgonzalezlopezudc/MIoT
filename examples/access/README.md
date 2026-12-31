@@ -147,6 +147,21 @@ subfield within a private frame. The beacon omits the surrounding Restricted
 Access Window Parameter Set (RPS) element and FCS. Existing configurations
 retain the original per-station offset and unrestricted group by default.
 
+Before sending, the station allows time for the data, the spacing between
+frames, the ACK and propagation in both directions. The AP creates each
+beacon as it transmits it. Subtracting its creation time from the start
+of reception gives the one-way propagation delay in this fixed, reciprocal
+link model. The station uses twice that delay for the exchange.
+
+The [packet checks](../../tests/check-packet-profiles.py) isolate one
+40-byte UDP report and one station. At 12 m the station defers with a
+5180 µs slot and receives the ACK about 11.92 µs before a 5300 µs slot
+closes. A diagnostic 5288 µs slot leaves exactly enough time for
+backoff, data, spacing and the ACK on colocated radios. At 12 m the
+extra 80.056 ns of round-trip propagation would put the end of the ACK
+outside the slot, so the station defers. The exact-fit value tests a
+simulator boundary. It is not a proposed RPS encoding.
+
 The cellular model exchanges a preamble, response, connection request,
 setup, scheduling request and uplink grant. Each resource block carries
 an assumed 120 bits per millisecond. Repetition lengthens occupancy.

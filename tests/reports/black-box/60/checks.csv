@@ -1,0 +1,36 @@
+library,check,debug,release,scope
+revised,tests/check-energy-lifecycle.py,PASS,PASS,check-iot
+revised,tests/check-schc-uplink.py,PASS,PASS,check-iot
+revised,tests/check-thread-recovery.py,PASS,PASS,check-iot
+revised,tests/check-thread-sleepy.py,PASS,PASS,check-iot
+revised,tests/check-matter.py,PASS,PASS,check-iot
+revised,tests/check-access.py,PASS,PASS,check-iot
+revised,tests/check-packet-profiles.py,PASS,PASS,check-iot
+revised,tests/check-field-delivery.py,PASS,PASS,check-iot
+revised,tests/check-credit-and-paging.py,PASS,PASS,check-iot
+revised,tests/check-protocol-recovery.py,PASS,PASS,check-iot
+revised,tests/check-uplink-grants.py,PASS,PASS,check-iot
+revised,tests/check-iot-profiles.py,PASS,PASS,check-iot
+revised,tests/check-iot-extensions.py,PASS,PASS,check-iot
+revised,tests/check-device-energy.py,PASS,PASS,check-iot
+revised,tests/check-energy-calibration.py,PASS,PASS,check-iot
+revised,tests/check-schc-downlinks.py,PASS,PASS,check-iot
+revised,tests/check-schc-fragmented-downlinks.py,PASS,PASS,check-iot
+revised,tests/check-thread-routing.py,PASS,PASS,check-iot
+revised,tests/check-thread-services.py,PASS,PASS,check-iot
+revised,tests/check-protocols.py,PASS,PASS,check-iot
+revised,tests/check-profile-boundaries.py,PASS,PASS,check-iot
+revised,tests/check-rpl-asymmetric.py,PASS,PASS,check-iot
+revised,tests/check-ble-reconfiguration.py,PASS,PASS,check-iot
+revised,tests/check-schc-ipv6.py,PASS,PASS,check-iot
+revised,tests/check-thread-continuity.py,PASS,PASS,check-iot
+revised,tests/check-examples.py,PASS,PASS,20 runs
+revised,tests/validation/lorawan/check_uplinks.py,PASS,PASS,4 checks
+revised,tests/check-coap-aiocoap.py,PASS,PASS,6 replies from aiocoap 0.4.18
+original and revised,showcases/applications/run.py --check,,PASS,38 matching traces
+original and revised,examples/dtls/verify.py,,PASS,16 runs
+original and revised,tests/runner/check_controls.py,,PASS,7 rejected changes
+original and revised,tests/runner/check_model_mutations.py,,PASS,7 detected source changes
+original and revised,tests/runner/check_mutations.py,,PASS,7 detected probe changes
+original and revised,tests/runner/check_probe.py,,PASS,release assertion control
+original and revised,examples/dtls/verify.py --serialize-records,PASS,PASS,16 runs per mode

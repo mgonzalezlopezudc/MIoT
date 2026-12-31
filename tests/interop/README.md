@@ -102,6 +102,8 @@ the tags and block bytes on each side of the proxy.
 The peer returns four Continue replies while the callback history stays
 empty. After each of the last two PUTs, the Changed reply accompanies a
 new complete body in the callback history, first 178 bytes and then 173.
-The comparison covers every byte, message ID and token for the selected
-observations. The loopback replies never enter the simulation. The
-experiment leaves persistent storage and live retransmission untested.
+The comparison covers every body byte, message ID and token. The check
+passes the raw replies to MIoT's CoAP decoder, which checks the response
+code and Block1 option for each PUT. See the [roundtrip
+example](../../examples/coap/roundtrip.md) for the packet pairs and the
+limits of the check.

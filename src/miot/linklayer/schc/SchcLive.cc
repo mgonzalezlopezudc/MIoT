@@ -167,7 +167,12 @@ class LiveSensor : public cSimpleModule {
         if (ack.abort) { EV_WARN << "SCHC Receiver-Abort" << endl; active = false; pending.clear(); cancelEvent(timeout); return; }
         if (ack.complete && ack.window == lastWindow) {
             EV_INFO << "SCHC transfer complete window=" << ack.window << endl;
-            active = false; pending.clear(); awaiting = false; cancelEvent(timeout); return;
+            active = false; pending.clear(); awaiting = false; cancelEvent(timeout);
+            // The final SCHC ACK consumed this Class A opportunity. Ask the MAC
+            // for a fresh one, subject to the same duty limit as a data frame.
+            if (par("pollAfterUplink").boolValue())
+                send(new lorawan::OpportunityUplink(), "out");
+            return;
         }
         if (ack.complete || ack.received.size() != 63) return;
         cancelEvent(timeout); awaiting = false; attempts = 0;
@@ -446,7 +451,14 @@ class LiveSink : public cSimpleModule {
         p->insertAtFront(h); p->insertAtBack(makeShared<PppTrailer>()); send(p, "ipOut");
     }
     void feedback(const Key& key, Assembly& a) {
-        if (++a.requests > 8) { ack(key, {a.lastWindow, false, {}, true}); assemblies.erase(key); scheduleExpiry(); return; }
+        // A nonempty All-1 uses part of the same packet budget as the
+        // numbered tiles. Check the combined size before joining the bytes.
+        if (++a.requests > 8 || a.tiles.size() * uplinkTileBytes + a.last.size() > maxUplinkBytes) {
+            ack(key, {a.lastWindow, false, {}, true});
+            assemblies.erase(key);
+            scheduleExpiry();
+            return;
+        }
         if (a.delivered) { ack(key, {a.lastWindow, true, {}, false}); return; }
         Bytes candidate;
         int expected = 0; bool contiguous = true;

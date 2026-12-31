@@ -5,7 +5,9 @@ Use `Discovery` to see how a child identifies a candidate, or jump to
 and a UDP round trip. In the [three-router example](#find-a-child-across-three-routers),
 a remote sender learns which parent can reach the child. In the
 [sleepy-child example](#deliver-to-a-sleepy-child), the parent waits for
-the child to wake and request its downlink.
+the child to wake and request its downlink. The [Matter continuity
+study](../matter/continuity.md) follows a controller through a stale
+address lookup, a retry and a change of parent.
 
 ## Discover a candidate
 

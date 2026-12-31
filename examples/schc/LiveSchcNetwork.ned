@@ -15,6 +15,8 @@ simple LiveSensor
         @class(::inet::schc::LiveSensor);
         bool uncompressed = default(false);
         bool fragmentation = default(false);
+        // Request one more Class A exchange after a fragmented uplink is acknowledged.
+        bool pollAfterUplink = default(false);
         bool ackEachWindow = default(false);
         double retransmissionTime @unit(s) = default(12h);
         double receiverInactivity @unit(s) = default(12h);

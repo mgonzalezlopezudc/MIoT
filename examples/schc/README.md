@@ -3,7 +3,9 @@
 Static Context Header Compression (SCHC) lets the two endpoints agree on
 header fields in advance. Start with one uplink, then try
 [live UDP sockets](#live-ipv6-endpoints) and a
-[Class A echo](#return-a-udp-sample-through-class-a).
+[Class A echo](#return-a-udp-sample-through-class-a). To see why a
+delivered uplink can leave the reply waiting, [return a 1280-byte IPv6
+packet](#return-a-1280-byte-ipv6-packet).
 
 ## Send one compressed uplink
 
@@ -293,3 +295,55 @@ Run all six fixed-seed cases from the repository root after building.
 ```bash
 python3 tests/check-schc-fragmented-downlinks.py --mode debug
 ```
+
+## Return a 1280-byte IPv6 packet
+
+A successful uplink can leave the echo waiting at the server. In this
+experiment a 1232-byte UDP reading plus 48 bytes of headers gives a
+1280-byte IPv6 packet. At data rate DR0 the device sends 27 LoRaWAN
+frames to carry it. The server reserves the final frame's Class A
+receive opportunity for the SCHC completion acknowledgment. The first
+fragment of the echo reaches the queue just after that reservation.
+
+Run the [eight cases](../../tests/check-schc-ipv6.py) from the repository
+root with either build. The script prints the directory under `out/`
+that holds each case's log and scalars.
+
+```bash
+source setenv
+python3 tests/check-schc-ipv6.py --mode release
+```
+
+Compare the first three runs at the same 1% band duty limit. The echo
+enters the queue at 7036.169 s of simulated time. With
+`pollAfterUplink=true`, the device requests one empty uplink when it
+receives the completion acknowledgment at 7038.289 s. The MAC can first
+transmit that poll at 7182.927 s.
+
+| Case | Extra poll | Queue lifetime | Observed outcome |
+| --- | --- | --- | --- |
+| `no-poll` | No | 600 s | The first queued fragment expires at 7636.169 s. |
+| `expired` | Yes | 30 s | The fragment expires at 7066.169 s, before the poll. |
+| `reply` | Yes | 600 s | The first fragment arrives at 7187.875 s. The source verifies the echo at 9959.065 s and the gateway records completion at 10071.797 s. |
+
+The default keeps the additional poll disabled and the queue lifetime
+at 30 s. The 600 s setting isolates the effect of the next opportunity
+in this run. Other traffic, data rates and duty limits change the wait.
+The extra poll is separate from the periodic opportunities used after
+a successful fragmented downlink.
+
+In `repair` the gateway drops the second regular fragment. The device
+resends the five missing tiles individually and later repeats the last
+fragment after losing a completion acknowledgment. Each application
+receives the reading once. In `overlap` two devices start 33 s apart,
+and both receive their own echoed IPv6 datagrams. Their application
+payloads are identical. The addresses distinguish the exchanges.
+
+The final three runs set `bandDuty=1` to isolate the 2520-byte limit per
+SCHC packet. For this rule the upload adds three bytes to the reading,
+including the inner RuleID, and the reply adds four because it also
+carries the hop limit. A 2516-byte reading returns intact. At 2517 bytes
+the upload succeeds, but the gateway reports a busy or oversized reply
+and submits no fragment. At 2518 bytes the sender rejects the upload
+before radio access. These are boundaries for this rule and these
+endpoints. A different residue changes the largest reading that fits.

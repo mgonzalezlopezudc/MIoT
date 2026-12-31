@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "miot/applications/ble/BleHost.h"
 
+#include <algorithm>
 #include <set>
 
 namespace inet::ble {
@@ -57,6 +58,7 @@ void BleHost::enhancedSignal(const Bytes& pdu, bool deferred)
                     continue;
                 }
                 auto& channel = creditChannels[local];
+                channel.enhanced = true;
                 channel.open = true;
                 channel.localCid = local;
                 channel.peerCid = remote;
@@ -74,7 +76,8 @@ void BleHost::enhancedSignal(const Bytes& pdu, bool deferred)
             return;
         }
 
-        if (id != pendingEnhanced || count != par("creditChannels").intValue()) return;
+        if (id != pendingEnhanced || !enhancedTimer->isScheduled() ||
+                count != par("creditChannels").intValue()) return;
         int result = read(pdu, 10, 2);
         if (result >= 13 && result <= 15) {
             // Core 5.4, Vol 3 Part A section 6.2. Repeating a Pending
@@ -120,14 +123,22 @@ void BleHost::enhancedSignal(const Bytes& pdu, bool deferred)
         }
         if (creditChannels.empty()) return;
         if (par("reconfigureMps").intValue()) {
-            pendingReconfigure = 2;
-            Bytes request{0x19, 2, uint8_t(4 + creditChannels.size() * 2), 0};
+            // Core 5.4 Vol 3 Part A §4.27 names the endpoints on the
+            // sender of the request. Ordinary LE channels can share this link.
+            Bytes request{0x19, 2, 4, 0};
             append(request, 1280, 2);
             append(request, par("reconfigureMps").intValue(), 2);
-            for (const auto& entry : creditChannels) append(request, entry.second.peerCid, 2);
-            sendL2cap(5, request);
-            scheduleAfter(1, enhancedTimer);
-            return;
+            for (auto& [cid, channel] : creditChannels) {
+                if (!channel.enhanced || !channel.open || channel.disconnecting) continue;
+                channel.reconfiguring = true;
+                append(request, cid, 2);
+            }
+            if (request.size() > 8) {
+                request[2] = request.size() - 4;
+                pendingReconfigure = request[1];
+                sendL2cap(5, request, pendingReconfigure);
+                return;
+            }
         }
     }
     else if (code == 0x19) {
@@ -137,9 +148,11 @@ void BleHost::enhancedSignal(const Bytes& pdu, bool deferred)
         std::set<int> targets;
         for (size_t pos = 8; pos < pdu.size() && !result; pos += 2) {
             int cid = read(pdu, pos, 2);
-            auto it = creditChannels.find(cid);
-            if (!targets.insert(cid).second || it == creditChannels.end() || !it->second.open ||
-                    it->second.disconnecting) result = 3;
+            auto it = std::find_if(creditChannels.begin(), creditChannels.end(), [cid](const auto& entry) {
+                return entry.second.enhanced && entry.second.open && entry.second.peerCid == cid;
+            });
+            if (it == creditChannels.end() || it->second.disconnecting || !targets.insert(it->first).second)
+                result = 3;
             else if (mtu < it->second.peerMtu) result = 1;
             else if (pdu.size() > 10 && mps < it->second.peerMps) result = 2;
         }
@@ -156,15 +169,18 @@ void BleHost::enhancedSignal(const Bytes& pdu, bool deferred)
         return;
     }
     else {
-        if (id != pendingReconfigure || pdu.size() != 6) return;
-        if (read(pdu, 4, 2) > 4) return;
+        if (id != pendingReconfigure || !enhancedTimer->isScheduled() || pdu.size() != 6) return;
+        int result = read(pdu, 4, 2);
+        if (result > 4) return;
         cancelEvent(enhancedTimer);
         pendingReconfigure = 0;
-        if (read(pdu, 4, 2) == 0) {
-            for (auto& entry : creditChannels)
-                entry.second.receiveMps = par("reconfigureMps");
-            ++reconfigured;
+        for (auto& entry : creditChannels) {
+            auto& channel = entry.second;
+            if (!channel.reconfiguring) continue;
+            channel.reconfiguring = false;
+            if (result == 0) channel.receiveMps = par("reconfigureMps");
         }
+        if (result == 0) ++reconfigured;
         else ++reconfigureFailed;
     }
     for (auto& entry : creditChannels) {

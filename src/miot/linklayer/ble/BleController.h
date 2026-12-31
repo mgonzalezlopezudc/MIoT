@@ -17,7 +17,11 @@ class BleController : public cSimpleModule
     enum State { IDLE, ADVERTISING, SCANNING, INITIATING, CENTRAL, PERIPHERAL };
     enum Timer { ADVANCE, WINDOW_END, TRANSMIT, TX_END, LISTEN, RESPONSE_END,
                  PREPARE, ANCHOR, EVENT_END, SUPERVISION, TERMINATE, TIMER_COUNT };
-    struct Fragment { int llid; Bytes bytes; };
+    struct Fragment {
+        int llid;
+        Bytes bytes;
+        int transmissionId = 0;
+    };
     Radio *radio = nullptr;
     State state = IDLE;
     cMessage *timers[TIMER_COUNT] = {};

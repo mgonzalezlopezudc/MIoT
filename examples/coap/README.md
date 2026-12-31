@@ -95,6 +95,9 @@ resource on the fresh libcoap server. MIoT starts with that resource
 already present, so both modeled writes return Changed. The replay omits
 capture timing and the simulated client does not process libcoap responses.
 
+The [aiocoap roundtrip](roundtrip.md) feeds all six loopback replies into
+MIoT's CoAP decoder and checks their Block1 fields and request identities.
+
 The model omits block resizing, shared subscriptions, general
 client preconditions, authentication and encrypted forwarding. Use trusted
 simulation peers.

@@ -119,7 +119,10 @@ jobs:
           source ./setenv
           make -j"$(nproc)" check MODE="$MODE"
           python3 tests/validation/lorawan/check_uplinks.py --mode "$MODE"
-      - name: Check energy, SCHC and Thread scenarios
+      - name: Install packet analysis tools for the full suite
+        if: github.event_name == 'schedule' || inputs.full
+        run: sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tshark
+      - name: Check IoT scenarios
         working-directory: miot
         env:
           FULL: ${{ github.event_name == 'schedule' || inputs.full || false }}
@@ -128,6 +131,13 @@ jobs:
           target=check-iot-smoke
           if [[ "$FULL" == true ]]; then target=check-iot; fi
           make -j"$(nproc)" "$target" MODE="$MODE"
+      - name: Replay captured uploads and decode the peer replies
+        if: github.event_name == 'schedule' || inputs.full
+        working-directory: miot
+        run: |
+          source ./setenv
+          python3 -m pip install --target "$RUNNER_TEMP/peer" aiocoap==0.4.18
+          PYTHONPATH="$RUNNER_TEMP/peer${PYTHONPATH:+:$PYTHONPATH}" python3 tests/check-coap-aiocoap.py --mode "$MODE"
       - name: Run integration and changed fixtures, or the full suite
         working-directory: miot
         env:

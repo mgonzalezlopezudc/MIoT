@@ -118,6 +118,7 @@ Contents
    users-guide/lab-sixtisch
    users-guide/lab-thread
    users-guide/lab-energy
+   users-guide/lab-delivery
 
 .. toctree::
    :caption: VII · Designing IoT systems

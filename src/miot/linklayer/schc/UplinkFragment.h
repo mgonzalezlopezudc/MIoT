@@ -4,6 +4,10 @@
 
 namespace inet::schc {
 
+// Four windows of 63 ten-byte tiles, including the final tile in All-1.
+constexpr int uplinkTileBytes = 10;
+constexpr size_t maxUplinkBytes = 4 * 63 * uplinkTileBytes;
+
 // RFC 9011 section 5.6.2. The outer RuleID is the LoRaWAN FPort.
 // Each byte vector here starts immediately after that port.
 struct UplinkFragment {

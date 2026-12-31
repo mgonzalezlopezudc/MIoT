@@ -28,12 +28,13 @@ Follow the [Linux build instructions](../README.md#build-on-linux). Source
 | `make check MODE=release` | Validate reviews, build MIoT and check the receiver scalars in 20 example simulations. |
 | `make check MODE=debug` | Run those same checks with debug libraries. |
 | `make check-iot-smoke MODE=release` | Build MIoT and check device shutdown and recharge, fragmented SCHC uplinks, Thread recovery and sleepy children. |
-| `make check-iot MODE=debug` | Run the smoke checks plus the initial and extended profiles, device energy, SCHC downlinks, Thread routing and 58 packet, field, credit, paging, grant and recovery runs. Both targets accept either mode. |
+| `make check-iot MODE=debug` | Run 25 scripts including smoke, protocol boundaries, BLE timers, RPL failover, [large SCHC echoes](../examples/schc/README.md#return-a-1280-byte-ipv6-packet) and [Matter over Thread](../examples/matter/continuity.md). Requires TShark with CoAP Request-Tag support. Both targets accept either mode. |
+| `python3 tests/check-coap-aiocoap.py --mode release` | [Replay six PUTs](../examples/coap/roundtrip.md) with aiocoap 0.4.18 and decode its replies with MIoT. Requires TShark and a matching build. |
 | `python3 tests/check-coap-peer.py --mode release` | Replay captured PUTs against a loopback libcoap server. This optional [peer check](../examples/coap/) requires TShark and the libcoap tools. |
 | `make check-integration` | Validate reviews, build debug MIoT and run the [selected fixtures](integration-tests.txt). |
 | `tests/run-test tests/protocol/mqtt/MqttConnect.test` | Run one fixture using the existing debug build. Supply more paths to run them in order. |
 | `python3 examples/dtls/verify.py --mode release --output "$(mktemp -d)/dtls"` | Check the 16 DTLS scenarios and keep their logs and measurements. |
-| `python3 showcases/applications/run.py --check` | Compare the 26 release traces with the application gallery. |
+| `python3 showcases/applications/run.py --check` | Compare the 38 release traces with the application gallery. |
 
 [The runner](run-test) builds each probe in a temporary directory. It uses
 the INET test sources and GNU patch to prepare the private protocol library
@@ -61,8 +62,21 @@ before building OMNeT++ 6.5.0, INET 4.8.0 and MIoT. If a push or pull request ch
 are available, the workflow stops after the review checks. Each simulation
 job runs the examples, the [integration list](integration-tests.txt) and
 `check-iot-smoke`. Scheduled and full manual jobs expand the scenario
-checks to `check-iot`. On pull requests
-and pushes to main it adds new and changed native fixtures, including
+checks to `check-iot` and install TShark in both modes. They also run
+the aiocoap replay separately, with the package installed in a temporary
+directory. To reproduce that step after sourcing `setenv` and building
+both modes, run the following in the repository root.
+
+```bash
+peer=$(mktemp -d "$PWD/out/peer.XXXXXXXX")
+python3 -m pip install --target "$peer" aiocoap==0.4.18
+for mode in release debug; do
+    PYTHONPATH="$peer${PYTHONPATH:+:$PYTHONPATH}" python3 tests/check-coap-aiocoap.py --mode "$mode" || exit 1
+done
+```
+
+On pull requests
+and pushes to main the workflow adds new and changed native fixtures, including
 claim-only edits. A change to a recognized shared input, including a
 C++ helper, NED network or the runner, selects all native fixtures in
 both builds. The same applies to changes under `src/` or `bin/`, the

@@ -17,7 +17,7 @@ Thread 1.4.1 clauses remain unverified.
 | TH9 · ThreadCommissioning | ProvisionedAttach accepts one grant and attaches. UnknownJoiner receives none. | The scenario models an admission decision using a private unsigned exchange. MeshCoP, authentication and credential delivery remain open. |
 | TH10 · ThreadBorder | BorderUdp returns two echoes from an attached light to Ethernet. | The IPv6 routes are provisioned in border.xml. No automatic infrastructure route or prefix management is tested. |
 | TH11 · ThreadService | ServiceDiscovery performs an unsigned update and unicast browse. BorderMdns advertises an endpoint via a PTR response with SRV, TXT and AAAA records. Expired and absent registrations yield zero discoveries. | [RFC 2136 §2](https://www.rfc-editor.org/rfc/rfc2136.html#section-2), [RFC 6763 §§4–6](https://www.rfc-editor.org/rfc/rfc6763.html#section-4) and [RFC 6762 §§5–6, 18](https://www.rfc-editor.org/rfc/rfc6762.html#section-5) guide the formats. No authenticated SRP, conflict handling or external DNS peer was exercised. |
-| TH12 · ThreadResolver and indirect delivery | RoutedSleepyLight records two completions. RoutedReparent records three, one retry and one light command. SleepyExpiryBefore, SleepyExpiryBoundary and SleepyExpiryAfter compare poll timing. | The parent change uses a scheduled link failure. Counts alone cannot identify the cause of an individual retry. |
+| TH12 · ThreadResolver and indirect delivery | RoutedSleepyLight records two completions. RoutedReparent records three, one retry and one light command. SleepyExpiryBefore, SleepyExpiryBoundary and SleepyExpiryAfter compare poll timing. | The [paired continuity runs](../../../examples/matter/continuity.md) distinguish a stale locator, exhausted retries, duplicate command handling and service expiry. Parent loss is scheduled. |
 | TH13 · MatterEndpoint | [BorderMatter](../../../examples/thread/#discover-a-thread-light-from-ethernet) discovers the child before sending. With an expired registration the light stays off. Suppressing a reply produces one duplicate and a single state change. In TwoControllers, two toggles leave the light off at version 2. The first controller’s retry is recognized as a duplicate. | Sessions are preconfigured. Security and arbitrary Matter clusters remain outside the experiment. |
 
 ## Other protocols
@@ -60,7 +60,7 @@ bash showcases/field/capture.sh
 The first five checks cover 58 runs in total, with 6, 19, 8, 21 and 4 runs respectively.
 Each can select the debug binary with `--mode debug`. The full `make check-iot` target includes all five checks. Their
 [claims](../../../tests/quality/claims.csv) and [independent reviews](../../../tests/quality/reviews.csv)
-concern fixed regressions. The [standards register](../../../tests/STANDARDS.md) lists the enhanced credit timer, RAW Group, DODAG selection and proxy Request-Tag as partial topics. Their related regression checks leave direct standards evidence open.
+concern fixed regressions. The [standards register](../../../tests/STANDARDS.md) retains partial coverage for the enhanced credit timer, RAW Group and DODAG selection. For Request-Tag, the proxy capture provides a direct example of appending one distinct tag per UDP endpoint.
 A passing scalar comparison cannot establish the exact bytes or timing of
 an unobserved packet.
 
@@ -82,4 +82,6 @@ block numbers were 0, 0, 1, 1, 2, 2. Four Continue acknowledgments preceded
 Created and Changed. Independent reads returned both expected bodies byte
 for byte. The replay checks what a separate origin can reconstruct from
 the captured requests. It does not feed its replies back into MIoT.
+The [aiocoap replay](../../../examples/coap/roundtrip.md) also passes
+six real replies through the MIoT decoder outside the simulated client.
 See the [CoAP guide](../../../examples/coap/) for prerequisites and commands.

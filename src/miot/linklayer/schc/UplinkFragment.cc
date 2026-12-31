@@ -7,7 +7,7 @@ namespace inet::schc {
 
 namespace {
 constexpr int TILES = 63;
-constexpr int TILE_BYTES = 10;
+constexpr int TILE_BYTES = uplinkTileBytes;
 constexpr int WINDOWS = 4;
 constexpr int ALL_1 = 63;
 
@@ -40,7 +40,8 @@ uint32_t uplinkRcs(const Bytes& fullPacket)
 
 std::vector<UplinkFragment> fragmentUplink(const Bytes& fullPacket, int budget)
 {
-    if (fullPacket.empty() || fullPacket.size() > WINDOWS * TILES * TILE_BYTES)
+    static_assert(maxUplinkBytes == WINDOWS * TILES * TILE_BYTES);
+    if (fullPacket.empty() || fullPacket.size() > maxUplinkBytes)
         throw std::invalid_argument("SCHC uplink requires 1..2520 bytes including the inner RuleID");
     int last = (int(fullPacket.size()) - 1) / TILE_BYTES;
     int tail = int(fullPacket.size()) - last * TILE_BYTES;

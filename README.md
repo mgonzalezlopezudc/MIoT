@@ -50,7 +50,8 @@ build both projects with `MODE=debug` and use `miot --debug`.
 | Framework | Stock INET 4.8.0 with matching compiler and build mode |
 | Release | `libINET.so` and `libMIoT.so` |
 | Debug | `libINET_dbg.so` and `libMIoT_dbg.so` |
-| Optional peer experiments | TShark, aiocoap 0.4.18, Paho MQTT 2.1.0, Mosquitto and libcoap as described in the [peer guide](tests/interop/README.md) |
+| Full scenario checks | TShark with CoAP Request-Tag support for `make check-iot`. The [test guide](tests/README.md) lists the separate peer replay. |
+| Peer experiments | aiocoap 0.4.18, Paho MQTT 2.1.0, Mosquitto and libcoap as described in the [peer guide](tests/interop/README.md) |
 
 Use the [release downloads](https://github.com/mgonzalezlopezudc/MIoT/releases)
 for the source archive, offline gallery and SHA-256 manifest. When all

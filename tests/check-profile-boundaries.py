@@ -107,11 +107,17 @@ def ble_signaling(log):
     return messages
 
 
+def ble_transmission_start(reception, command):
+    # These colocated radios use LE 1M and a single fragment. Add the L2CAP
+    # header (4 octets) and the Link Layer overhead (10) to the command length.
+    return reception - Decimal((14 + len(command)) * 8) / 1_000_000
+
+
 def check_ble_timers(mode, output):
     request = bytes.fromhex("17011200800000054000010040004100420043004400")
     pending = bytes.fromhex("180112000000000000000d0000000000000000000000")
     accepted = bytes.fromhex("18011200000540000100000050005100520053005400")
-    reconfigure = bytes.fromhex("19020e000005600050005100520053005400")
+    reconfigure = bytes.fromhex("19020e000005600040004100420043004400")
     reconfigured = bytes.fromhex("1a0202000000")
     for config in ("EnhancedTimeout", "EnhancedPending", "EnhancedPendingExpiry"):
         log, expect = run(mode, "ble", config, output / config)
@@ -124,7 +130,10 @@ def check_ble_timers(mode, output):
         require([(receiver, command) for _, receiver, command in events] == expected, config)
 
         connected, = re.findall(rf"(?m)^{TIME} BleNetwork\.scanner\[0\]\.controller: BLE established ", log)
-        original_deadline = Decimal(connected) + 1
+        request_time = events[0][0]
+        request_sent = ble_transmission_start(request_time, request)
+        require(Decimal(connected) < request_sent < request_time, (connected, request_sent, request_time))
+        original_deadline = request_sent + 1
         expiry = re.findall(
             rf"(?m)^{TIME} BleNetwork\.scanner\[0\]\.host: "
             r"Enhanced L2CAP (E?RTX) expired for identifier (\d+)$", log)
@@ -137,10 +146,10 @@ def check_ble_timers(mode, output):
             print(f"{config}: identifier 1 RTX at {original_deadline} s")
             continue
 
-        request_time, pending_time, final_time = [event[0] for event in events[:3]]
+        pending_time, final_time = [event[0] for event in events[1:3]]
         extended_deadline = pending_time + 60
-        require(Decimal(connected) < request_time < pending_time < original_deadline < final_time,
-                (connected, request_time, pending_time, final_time))
+        require(request_time < pending_time < original_deadline < final_time,
+                (request_time, pending_time, final_time))
         if opened:
             require(final_time < extended_deadline and not expiry, (final_time, expiry))
             print(f"{config}: identifier 1 Pending at {pending_time} s, final at {final_time} s")

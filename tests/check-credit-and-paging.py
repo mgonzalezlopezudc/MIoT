@@ -27,7 +27,7 @@ def check_credit(mode):
         wanted = [
             signal(0x17, 1, [128, 1280, initial, 1, *local]),
             signal(0x18, 1, [1280, 64, 1, 4 if count < 5 else 0, *responses]),
-            signal(0x19, 2, [1280, requested, *remote]),
+            signal(0x19, 2, [1280, requested, *local[:count]]),
             signal(0x1a, 2, [result]),
         ]
         if frames[:4] != wanted:

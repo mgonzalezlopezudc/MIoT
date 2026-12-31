@@ -14,9 +14,9 @@ checks and the remaining implementation limits.
 
 | Plan | Runnable profile | Next milestone |
 | --- | --- | --- |
-| [Energy consumption](energy.md) | E1 and E2 measure radio loads for TSCH, LoRaWAN and BLE. [E3](../../../examples/energy/README.md#whole-device-illustration-e3) adds optional CPU and sensor loads to the 6TiSCH comparison. [E4](../../../examples/energy/README.md#depletion-and-recharge-illustration-e4) measures shutdown and recharge on a Wi-Fi node. [E5](../../../examples/energy/calibration/README.md) compares a 16-byte reading with idle controls on four networks using hardware measurements and state-current models. | Reconcile the Thread poll charge with a trace from the same device and configuration before estimating lifetime. |
-| [SCHC over LoRaWAN](schc.md) | S1 and S2 compress IPv6/UDP, check frame budgets and deliver to an INET socket. [S3](../../../examples/schc/README.md#return-a-udp-sample-through-class-a) returns an echo through a Class A receive window. [S4](../../../examples/schc/README.md#recover-a-fragmented-uplink) repairs missing uplink tiles. [S5](../../../examples/schc/README.md#recover-a-fragmented-downlink) returns a fragmented echo through Class A windows and exercises lost acknowledgments and aborts. | Exercise 1280-byte packets and bounded reassembly in both directions. |
-| [Thread](thread.md) | TH1 and TH2 select a parent and maintain a child registration. [TH3](../../../examples/thread/README.md#find-a-child-across-three-routers) discovers the parent across three routers and forwards probes to the child. [TH4](../../../examples/thread/README.md#recover-after-a-parent-change) measures CoAP recovery after a parent change. [TH5](../../../examples/thread/README.md#deliver-to-a-sleepy-child) queues frames until a sleepy child polls. [Transaction checks](../../../examples/thread/README.md#follow-a-transaction-across-a-change-of-state) cover simultaneous polls, removal, late callbacks, reuse, reparenting and expiry. | Exercise application traffic during route changes. |
+| [Energy consumption](energy.md) | E1 and E2 measure radio loads for TSCH, LoRaWAN and BLE. [E3](../../../examples/energy/README.md#whole-device-illustration-e3) adds optional CPU and sensor loads to the 6TiSCH comparison. [E4](../../../examples/energy/README.md#depletion-and-recharge-illustration-e4) measures shutdown and recharge on a Wi-Fi node. [E5](../../../examples/energy/calibration/README.md) compares a 16-byte reading with idle controls on four networks using hardware measurements and state-current models. | Use synchronized current and packet traces to explain the [empty-poll charge gap](../../../examples/energy/calibration/thread-poll.md) before estimating lifetime. |
+| [SCHC over LoRaWAN](schc.md) | S1 and S2 compress IPv6/UDP, check frame budgets and deliver to an INET socket. [S3](../../../examples/schc/README.md#return-a-udp-sample-through-class-a) returns an echo through a Class A receive window. [S4](../../../examples/schc/README.md#recover-a-fragmented-uplink) repairs missing uplink tiles. [S5](../../../examples/schc/README.md#recover-a-fragmented-downlink) returns a fragmented echo through Class A windows and exercises lost acknowledgments and aborts. | Extend the [1280-byte exchange](../../../examples/schc/README.md#return-a-1280-byte-ipv6-packet) to competing downlinks and simultaneous queue expiry. |
+| [Thread](thread.md) | TH1 and TH2 select a parent and maintain a child registration. [TH3](../../../examples/thread/README.md#find-a-child-across-three-routers) discovers the parent across three routers and forwards probes to the child. [TH4](../../../examples/thread/README.md#recover-after-a-parent-change) measures CoAP recovery after a parent change. [TH5](../../../examples/thread/README.md#deliver-to-a-sleepy-child) queues frames until a sleepy child polls. [Transaction checks](../../../examples/thread/README.md#follow-a-transaction-across-a-change-of-state) cover simultaneous polls, removal, late callbacks, reuse, reparenting and expiry. | Extend the [Matter continuity study](../../../examples/matter/continuity.md) to concurrent controllers and multiple parent changes. |
 
 The [environmental reading showcase](../../../showcases/lorawan/environment/README.md)
 combines the LoRaWAN power profile and SCHC. Each representation
@@ -39,11 +39,15 @@ After building both modes, run the [ten initial cases](../../../tests/check-iot-
 [energy calibration](../../../tests/check-energy-calibration.py),
 [SCHC uplinks](../../../tests/check-schc-uplink.py),
 [downlinks](../../../tests/check-schc-downlinks.py),
-[fragmented downlinks](../../../tests/check-schc-fragmented-downlinks.py), and Thread
+[fragmented downlinks](../../../tests/check-schc-fragmented-downlinks.py),
+[large exchanges](../../../tests/check-schc-ipv6.py), and Thread
 [routing](../../../tests/check-thread-routing.py),
 [recovery](../../../tests/check-thread-recovery.py),
 [sleepy children](../../../tests/check-thread-sleepy.py) and
-[application services](../../../tests/check-thread-services.py) from the repository root.
+[application services](../../../tests/check-thread-services.py), including
+[continuity during reattachment](../../../tests/check-thread-continuity.py), from the repository root.
+The full target also needs TShark for the proxy capture in the
+[profile checks](../../../tests/check-profile-boundaries.py).
 The [SCHC datagrams](../../../tests/unit/SchcDatagrams.test) and
 [Thread MLE messages](../../../tests/unit/ThreadMleMessages.test)
 also have fixed byte examples that exercise the codecs in isolation.

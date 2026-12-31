@@ -1,5 +1,12 @@
 # MIoT test status
 
+[Review 60](reports/black-box/60/README.md) follows large SCHC echoes,
+Matter retries during a Thread parent change and six aiocoap replies.
+The [reviewed claims](reports/black-box/60/claims.csv) also cover BLE
+request timing and channel selection, RPL relay migration and HaLow
+ACK timing. The [poll study](../examples/energy/calibration/thread-poll.md)
+compares the simulated radio with published hardware measurements.
+
 [Review 59](reports/black-box/59/README.md) traces RPL recovery over an
 asymmetric radio link and distinguishes BLE reconfiguration responses by
 identifier. Both topics retain partial coverage in the [register](reports/black-box/59/requirements.csv).
@@ -304,11 +311,12 @@ supported and regression claims without an open finding.
 
 ## Execution evidence
 
-The [latest complete runs](reports/black-box/47/native.csv) pair each
-source hash with debug and release outcomes. See the [scenario
-results](reports/black-box/47/scenarios.csv) for application checks,
-peer exchanges and deliberate faults. The [report index](reports/README.md)
-lists later focused reruns separately.
+The [latest complete runs](reports/black-box/60/native.csv) pair each
+of 808 fixture hashes with passing debug and release outcomes before
+and after the changes in [review 60](reports/black-box/60/README.md).
+The [scenario results](reports/black-box/60/checks.csv) distinguish the
+two builds, application checks, peer replay and deliberate faults.
+The [report index](reports/README.md) lists earlier reviews and reruns.
 
 ### Initial execution evidence
 
@@ -328,16 +336,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **794**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
+Files with a [per-file review](quality/reviews.csv) · **796**. Files matching the [initial batch audit](quality/baseline.sha256) · **167**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 284 | 628 |
-| Regression | 589 | 842 |
+| Regression | 591 | 855 |
 | Mixed | 88 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **961** | **1470** |
+| **Total** | **963** | **1483** |
 
 ## Open claims
 
@@ -374,7 +382,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 30 | 0 | 29 | 1 | 0 | 0 |
+| [`tests`](#tests) | 32 | 0 | 31 | 1 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -564,8 +572,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsTestAssertions.h](DtlsTestAssertions.h) | Baseline | Regression | 0 | 1 | 0 | Failed test conditions remain active in both build modes. |
 | [build-protocol-lib](build-protocol-lib) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol harness stages and patches its own copy of the INET support sources. |
 | [check-access.py](check-access.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | NbIot, LteM and Coverage each record 48 collector deliveries, with 96, 48 and 96 uplink grants respectively. |
-| [check-ble-reconfiguration.py](check-ble-reconfiguration.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | After five enhanced channels open, the scanner reports one RTX expiry for reconfiguration identifier 2 with silence or a reply for identifier 3. A reply for identifier 2 yields a scanner reconfigured count of one and no logged expiry through 5 s. |
-| [check-coap-aiocoap.py](check-coap-aiocoap.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | aiocoap assembles both interleaved proxy uploads byte for byte when the captured requests are replayed in order over one loopback socket. |
+| [check-ble-reconfiguration.py](check-ble-reconfiguration.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | The scanner records five enhanced channels opened and reports one RTX expiry for reconfiguration identifier 2 one second after the inferred request transmission start with silence or a reply for identifier 3. A matching reply records successful reconfiguration with no RTX or ERTX expiry through 5 s, including when it arrives more than one second after setup acceptance and before the reconfiguration deadline. With capacity-one scanner admission, a successful reply received before the first transmission of setup request identifier 1 opens no channels. Setup RTX expires one second after the inferred first request transmission, both in the deferred-admission case and when a second copy of the setup request is observed before the first deadline under the receiver-full override. |
+| [check-coap-aiocoap.py](check-coap-aiocoap.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | aiocoap assembles both interleaved proxy uploads byte for byte when the captured requests are replayed in order over one loopback socket. |
 | [check-coap-peer.py](check-coap-peer.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Six captured PUT datagrams with Block1 numbers 0,0,1,1,2,2 replayed through one loopback socket receive four Continue ACKs then Created and Changed ACKs. Separate libcoap reads return the expected 178-byte and 173-byte bodies in order. |
 | [check-credit-and-paging.py](check-credit-and-paging.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In the four enhanced examples the first four logged LLID 2 frames match the configured connection and reconfiguration byte sequences. The limited case opens two channels and refuses three. The reduction case records one reconfiguration failure on each peer. |
 | [check-device-energy.py](check-device-energy.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Over 18 s at seed 0, Fixed, Hopping, Adaptive, EmptyFixed and OverlapFixed offer 40, 40, 40, 0 and 40 readings, deliver 20, 40, 40, 0 and 20 unique readings and deliver 1, 1, 40, 0 and 1 within 250 ms, respectively. All record zero duplicates. |
@@ -576,14 +584,16 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-iot-extensions.py](check-iot-extensions.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | Ten seed-0 cases reproduce per-radio energy for Class A windows, BLE scanning and notifications, and TSCH schedules. |
 | [check-iot-profiles.py](check-iot-profiles.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In seed 0 Hopping and Adaptive both deliver 40 readings. One and 40 respectively meet the 250 ms deadline under the illustrative two-radio profile. |
 | [check-matter.py](check-matter.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Light records four ordered OnOff reports and completes seven interactions for each radio representation. |
-| [check-packet-profiles.py](check-packet-profiles.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | In run zero S1gRetry and NbHarq each record one retry, six acknowledgements, one duplicate and six sink receptions. NbHarq records seven grants. LteRadio records six grants, one PSM entry and six receptions. |
-| [check-profile-boundaries.py](check-profile-boundaries.py) | gpt-6.2-sol | Mixed | 1 | 4 | 0 | For two three-block PUTs to the same origin resource configured to start at the same time, the proxy preserves each inbound Request-Tag 01 and appends a different stable tag for each client, producing ordered tag lists 01,01 and 01,02. |
+| [check-packet-profiles.py](check-packet-profiles.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | In run zero S1gRetry and NbHarq each record one retry, six acknowledgements, one duplicate and six sink receptions. NbHarq records seven grants. LteRadio records six grants, one PSM entry and six receptions. |
+| [check-profile-boundaries.py](check-profile-boundaries.py) | gpt-6.2-sol | Mixed | 1 | 4 | 0 | For two three-block PUTs to the same origin resource configured to start at the same time, the proxy preserves each inbound Request-Tag 01 and appends a different stable tag for each client UDP endpoint, producing ordered tag lists 01,01 and 01,02. |
 | [check-protocol-recovery.py](check-protocol-recovery.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | In both Thread packet modes node 0 logs allocation then release of ID 3 and two role changes in DynamicRouterId. DynamicRouterIdExhausted records zero changes and neither event. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
-| [check-rpl-asymmetric.py](check-rpl-asymmetric.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | For OF0 and MRHOF node 1 hears a DIO from node 4 after four missing ACKs. It later selects the DODAG of node 3 via node 2 and node 3 receives UDP data from node 1. |
+| [check-rpl-asymmetric.py](check-rpl-asymmetric.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | For OF0 and MRHOF node 1 hears a DIO from node 4 after four missing ACKs. It later selects the DODAG of node 3 via node 2 and node 3 receives UDP data from node 1. |
 | [check-schc-downlinks.py](check-schc-downlinks.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | At seed zero LiveEcho delivers one verified 12-byte echo in RX1 and LiveEchoRx2 delivers one in RX2 with a configured 1 s processing delay. The network server and device MAC each advance their downlink counter once. |
 | [check-schc-fragmented-downlinks.py](check-schc-fragmented-downlinks.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | LiveDownlink returns a 49-byte UDP echo in two RX1 fragments on port 21. LiveDownlinkReuse repeats the exchange twice in total. |
+| [check-schc-ipv6.py](check-schc-ipv6.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | One 1280-byte uplink leaves a queued echo after completion. With the optional empty uplink and 600 s queue lifetime the echo returns once. Without polling or with a 30 s lifetime the queue entry expires. |
 | [check-schc-uplink.py](check-schc-uplink.py) | gpt-6.2-sol | Regression | 0 | 7 | 0 | LiveFragment carries a 50-byte reading in two port-20 frames and reports one verified UDP delivery. |
+| [check-thread-continuity.py](check-thread-continuity.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | With the scheduled link cut, the warm-up Read succeeds, the old child registration expires before the first Toggle attempt, and a quoted no-route error is followed by resolution through the replacement parent on the retry. The unchanged script with the cut deferred completes without invalidation or retries. |
 | [check-thread-recovery.py](check-thread-recovery.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | In Reparent, the child retries Child Update and reattaches from locator 0x0401 at router 1 to 0x0801 at router 2. Router 1 later expires the original registration. Unbroken stays with router 1. |
 | [check-thread-routing.py](check-thread-routing.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | In RouterLine the third router reports a cost-three path through router 2. Two probes reach the child of router 1 with IPv6 Hop Limit 31. |
 | [check-thread-services.py](check-thread-services.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | Both sleepy children begin their second polls at the same instant with a frame waiting for each. Each receives its own addressed echo. |
@@ -1464,7 +1474,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 610 requirement IDs from review 58 remain in the register, with direct evidence linked to supported claims and file fingerprints. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 610 requirement IDs from review 59 remain in the register, with direct evidence linked to supported claims and file fingerprints. |
 
 ### `tests/runner`
 

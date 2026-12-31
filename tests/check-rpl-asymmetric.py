@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Check recovery when the better-ranked root advertises over a one-way link."""
+"""Check RPL recovery across one-way links and a relay changing roots."""
 
 import argparse
 from decimal import Decimal
@@ -58,6 +58,54 @@ def check(mode, directory, objective):
           f"first delivery {arrivals[0]} s, {len(arrivals)} packets")
 
 
+def check_migration(mode, directory, pinned):
+    # The child misses the relay's withdrawal. After reconnection the
+    # same relay advertises a different root.
+    root = "2001:db8:1:0:211:2233:4455:660"
+    relay = "fe80::211:2233:4455:6602"
+    selected = root + "1" if pinned else ""
+    log, expect = profiles.run(
+        mode, "rpl", "RootCrash", directory / ("pinned" if pinned else "follow"),
+        f'--*.node[2].ipv6.rpl.dodagId="{selected}"',
+        "--*.node[2].ipv6.rpl.parentLifetime=16s", "--*.node[2].ipv6.rpl.probeInterval=6s",
+        "--*.radioMedium.pathLoss.primary=2", "--*.radioMedium.pathLoss.breakAt=6.9s",
+        "--*.radioMedium.pathLoss.restoreAt=11.15s",
+        "--*.node[3].mobility.initialX=10m", "--*.node[3].mobility.initialY=10m",
+        "--*.node[1].numApps=0", "--*.node[2].numApps=1",
+        "--*.node[2].app[0].startTime=13s", "--*.node[2].app[0].stopTime=19s")
+    prefix = rf"(?m)^{profiles.TIME} RplCrashNetwork\."
+    child = r"node\[2\]\.ipv6\.rpl: RPL "
+
+    def times(pattern):
+        return [Decimal(t) for t in re.findall(prefix + pattern, log)]
+
+    crash, = times(r"scenario: processing <crash> command")
+    switch, = times(r"node\[1\]\.ipv6\.rpl: RPL selecting alternative DODAG=" + root + "4 ")
+    installed = times(child + f"parent <unspec> -> {relay} rank=768 ")
+    loss, = times(child + f"parent {relay} -> <unspec> rank=65535 cause=DODAG change$")
+    profiles.require(installed[0] < crash == 7 and crash < switch < loss < 13, (installed, crash, switch, loss))
+    sent = set(re.findall(
+        r"(?m)^[0-9.]+ RplCrashNetwork\.node\[1\]\.wlan\[0\]\.radio: "
+        r"Transmission started: .*Signal\)DIO .*Transmission, id = (\d+),", log))
+    heard = [Decimal(t) for t, packet in re.findall(
+        prefix + r"node\[2\]\.wlan\[0\]\.radio: Reception ended: successfully for .*Signal\)DIO "
+        r".*transmissionId = (\d+),", log) if packet in sent and Decimal(t) >= crash]
+    profiles.require(heard and heard[0] == loss, (heard, loss))
+    arrivals = re.findall(prefix + r"node\[3\]\.app\[0\]: Received packet: \(inet::Packet\)UdpBasicAppData-(\d+) "
+                          + rf".*{root}3:\d+ --> {root}4:61631 ", log)
+    count = 0 if pinned else 24
+    expect("RplCrashNetwork.node[2].app[0]", **{"packetSent:count": 24})
+    expect("RplCrashNetwork.node[3].app[0]", **{"packetReceived:count": count})
+    profiles.require([int(i) for _, i in arrivals] == list(range(count)), arrivals)
+    if pinned:
+        profiles.require(len(installed) == 1 and not times(child + "selecting alternative DODAG="), installed)
+    else:
+        chosen, = times(child + f"selecting alternative DODAG={root}4 via={relay} ")
+        profiles.require(len(installed) == 2 and loss < chosen == installed[1] < Decimal(arrivals[0][0]),
+                         (installed, chosen, arrivals))
+    print(f"RootCrash pinned={pinned}: relay switched {switch} s, child detached {loss} s, {count} deliveries")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["debug", "release"], required=True)
@@ -65,3 +113,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="rpl-asymmetric-") as directory:
         for objective in ("OF0", "MRHOF"):
             check(args.mode, Path(directory), objective)
+        for pinned in (False, True):
+            check_migration(args.mode, Path(directory), pinned)

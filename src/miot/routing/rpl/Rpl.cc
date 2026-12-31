@@ -664,15 +664,21 @@ bool Rpl::process(Packet *packet)
 
 bool Rpl::processDio(const RplMessage& dio, const Ipv6Address& source)
 {
-    if (!dio.dodag.isGlobal() || (!configuredDodag.isUnspecified() && configuredDodag != dio.dodag) ||
+    if (!dio.dodag.isGlobal() ||
             dio.ocp != mrhof || dio.minHop != minHop || dio.mode != mode || dio.rank < minHop ||
             dio.intervalMin != par("intervalMin").intValue() || dio.doublings != par("intervalDoublings").intValue() ||
             dio.redundancy != par("redundancy").intValue() || dio.lifetime != par("lifetime").intValue()) {
         alternatives.erase(source);
         return false;
     }
+    // A neighbor advertising a different DODAG can no longer be a
+    // parent in this one, even when policy pins us to the old root.
+    if (dodag != dio.dodag && neighbors.erase(source))
+        selectParent("DODAG change");
+    if (!configuredDodag.isUnspecified() && configuredDodag != dio.dodag)
+        return false;
     if (!dodag.isUnspecified() && dodag != dio.dodag) {
-        if (root || !configuredDodag.isUnspecified())
+        if (root)
             return false;
         // A poison or a change of DODAG from this sender invalidates its
         // previous advertisement; do not allow unbounded candidate growth.

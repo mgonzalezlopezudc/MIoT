@@ -64,6 +64,12 @@ void BleController::handleMessage(cMessage *message)
             auto packet = new Packet("LE 1M", makeShared<BytesChunk>(scheduledPacket));
             packet->addTag<PacketProtocolTag>()->setProtocol(&bleProtocol);
             send(packet, "radioOut");
+            if (connected() && pending && pending->transmissionId) {
+                auto notification = new M(M::TRANSMITTED, handle);
+                notification->transmissionId = pending->transmissionId;
+                pending->transmissionId = 0; // Report the first send, even if the Link Layer retries.
+                send(notification, "hostOut");
+            }
             at(TX_END, simTime() + airtime(scheduledPacket));
             break;
         }
@@ -96,7 +102,7 @@ void BleController::command(const M& cmd)
     else if (!connected() || cmd.handle != handle || queue.size() >= size_t(par("queueCapacity").intValue()))
         ok = false;
     else if (cmd.type == M::SEND && (cmd.llid == 1 || cmd.llid == 2) && !cmd.bytes.empty() && cmd.bytes.size() <= 27)
-        queue.push_back({cmd.llid, cmd.bytes});
+        queue.push_back({cmd.llid, cmd.bytes, cmd.transmissionId});
     else if (cmd.type == M::DISCONNECT && !timers[TERMINATE]->isScheduled()) {
         queue.push_front({3, {2, 0x13}});
         at(TERMINATE, simTime() + us(link.timeout * 10000) / clockRate);

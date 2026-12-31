@@ -44,7 +44,7 @@ void BleHost::creditSignal(const Bytes& pdu)
     else if (code == 0x15 && pdu.size() == 14) {
         for (auto& entry : creditChannels) {
             auto& channel = entry.second;
-            if (channel.requestId != id || channel.open) continue;
+            if (channel.enhanced || channel.requestId != id || channel.open) continue;
             channel.requestId = 0;
             if (read(pdu, 12, 2)) return;
             int remote = read(pdu, 4, 2), mps = read(pdu, 8, 2);
@@ -115,7 +115,7 @@ void BleHost::creditPump(CreditChannel& channel)
     if (channel.txOffset >= channel.tx.size()) return;
     Bytes frame;
     if (!channel.txOffset) append(frame, channel.tx.size(), 2);
-    size_t count = std::min({channel.tx.size() - channel.txOffset, size_t(channel.peerMps) - frame.size(), size_t(enhanced ? 1280 : 23) - frame.size()});
+    size_t count = std::min({channel.tx.size() - channel.txOffset, size_t(channel.peerMps) - frame.size(), size_t(channel.enhanced ? 1280 : 23) - frame.size()});
     frame.insert(frame.end(), channel.tx.begin() + channel.txOffset, channel.tx.begin() + channel.txOffset + count);
     channel.txOffset += count;
     --channel.txCredits;
@@ -129,16 +129,16 @@ void BleHost::creditData(int cid, const Bytes& pdu)
     if (it == creditChannels.end()) return;
     auto& channel = it->second;
     if (!channel.open || channel.disconnecting) return;
-    if (!channel.rxCredits || pdu.empty() || pdu.size() > size_t(channel.receiveMps)) {
+    // Only the first K-frame carries the SDU length. Those two octets
+    // are outside the information payload (Core 5.4 Vol 3 Part A §3.4.3).
+    size_t offset = channel.expectedSdu < 0 ? 2 : 0;
+    if (!channel.rxCredits || pdu.empty() || pdu.size() < offset || pdu.size() - offset > size_t(channel.receiveMps)) {
         disconnectCredit(channel);
         return;
     }
     --channel.rxCredits;
-    size_t offset = 0;
-    if (channel.expectedSdu < 0) {
-        if (pdu.size() < 2) { disconnectCredit(channel); return; }
+    if (offset) {
         channel.expectedSdu = read(pdu, 0, 2);
-        offset = 2;
         if (channel.expectedSdu < 1 || channel.expectedSdu > (networkProfile ? 1281 : 1280)) { disconnectCredit(channel); return; }
     }
     channel.rx.insert(channel.rx.end(), pdu.begin() + offset, pdu.end());

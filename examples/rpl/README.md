@@ -127,6 +127,32 @@ root 3 through node 2 at about 16.07 s and deliver 15 packets before
 OF0 may install a parent from a DIO alone, so the two policies give
 different assurances about initial reachability.
 
+### When the same relay advertises a different root
+
+The [recovery check](../../tests/check-rpl-asymmetric.py) also runs a pair
+of `RootCrash` variations. Child 2 initially reaches root 0 through relay 1.
+The child loses its link to the relay from 6.9 to 11.15 s, so it misses
+the withdrawal following root 0's crash at 7 s. When the relay selects
+root 3 at 11.071 s, the child's 16 s parent
+lifetime has yet to expire. Waiting for that entry to age out would waste the next six
+seconds of application traffic.
+
+At 11.197 s the child receives the relay's first post-crash DIO and
+drops it as a parent in the old graph. With automatic selection it
+chooses the new graph through the same relay at 12.114 s. Root 3 then
+receives readings 0 through 23 in order. With `dodagId` pinned to root
+0, the child still drops the old parent and root 3 receives none.
+
+[RFC 6550 §8.2.2.1](https://www.rfc-editor.org/rfc/rfc6550.html#section-8.2.2.1)
+requires the parent set to share a graph version, including the graph
+identifier. [Section 8.2.2.7](https://www.rfc-editor.org/rfc/rfc6550.html#section-8.2.2.7)
+recommends staying with the original graph through another parent if
+possible and permits following a departing parent. This topology has no
+surviving parent in the original graph. The 6 s maintenance interval
+and the pinning policy are local settings.
+
+### Concurrent instances
+
 `ConcurrentInstances` uses the same topology with two instances on each
 node. Instance 0 leads to node 0 and instance 1 to node 3. Data uses the
 instance associated with its root destination; incoming RPL Packet

@@ -324,10 +324,13 @@ connection request. The scanner asks for five channels using identifiers
 64 through 68. The advertiser returns identifiers 80 through 84 in the
 corresponding positions. Keeping the two ranges separate makes direction
 visible in the log. The scanner then requests a change in its receive
-maximum PDU payload size (MPS) from 64 to 96 octets. The advertiser still
-accepts 64 octets per frame, so the 80-byte SDU sent to it takes two
-frames. The first carries a two-byte SDU length and 62 payload bytes.
-The second carries the remaining 18 bytes.
+maximum PDU payload size (MPS) from 64 to 96 octets. The request names
+the scanner's local channel identifiers 64 through 68. The advertiser
+maps these to the corresponding channels at its end. Its own receive
+MPS remains 64. The sender in this example puts 62 bytes of the 80-byte
+SDU in the first frame and 18 in the second. This conservative split
+leaves room for the two-byte SDU length within 64 octets. The receiver
+excludes that field when checking the information payload against MPS.
 
 | Configuration | Observation in debug and release run 0 |
 | --- | --- |
@@ -363,11 +366,34 @@ To isolate the reconfiguration timer, run
 repository root. A scripted advertiser accepts setup for five channels.
 When the scanner requests a new maximum PDU size with identifier 2,
 silence and a response for identifier 3 both leave the request pending.
-The scanner logs expiry at 1.04388 s, one second after setup reception.
-A matching reply at 0.07372 s increments the reconfiguration counter
-and no timeout appears through 5 s. These times describe this local
-scenario. The trace cannot establish when the host started its timer
-or whether later traffic used the new size.
+The scanner accepts setup at 0.043880 s and starts transmitting the
+request at 0.073154 s. The response timer (RTX) then expires at
+1.073154 s. A matching reply at 0.073720 s cancels the timer. With a
+longer interval between connection events the reply at 2.263544 s
+still arrives in time, even though setup completed at 0.763880 s.
+The check infers each transmission start from the peer's reception
+time and LE 1M airtime for colocated radios.
+
+Two controls separate the controller queue from the response wait.
+When capacity is one, the scanner ignores a premature setup success
+and first transmits the request at 2.263154 s. The timeout occurs at
+3.263154 s. In the other control, a second copy of the request arrives
+before expiry and the original deadline remains in effect.
+
+To see which channels change, compare the three targeted runs. One listed
+channel uses scanner identifier `0x0050`. Another channel, `0x0051`,
+opens after the request. When RTX expires, only the later channel
+delivers its one-byte probe. After a successful reply, both deliver
+64 bytes, and only the listed channel delivers 65. The
+[Bluetooth Core 5.4 L2CAP specification](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-54/out/en/host/logical-link-control-and-adaptation-protocol-specification.html)
+describes the information payload in §3.4.3, the requester's identifiers
+in §4.27 and the scope of the change in §7.11. The probes check local
+delivery, leaving the peer's disconnection exchange unverified.
+
+An ordinary LE credit channel can share this link. In the mixed run
+the scanner opens it at `0x0045` while the five enhanced channels are
+pending. The reconfiguration lists only `0x0040` through `0x0044`, so
+its timeout leaves the ordinary channel able to deliver byte `c2`.
 
 `MeshRadio` carries the same modeled Mesh advertisements over the INET scalar
 radio medium. The source and receiver use channel 37 and the receiver logs

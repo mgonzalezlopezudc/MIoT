@@ -38,20 +38,26 @@ class BleHost : public omnetpp::cSimpleModule
     bool enhanced = false;
     bool awaitingAdmission = false, queueFull = false;
     int admissionDeferrals = 0;
-    std::deque<std::pair<int, Bytes>> outgoingFragments;
-    void submitFragment(int llid, const Bytes& part);
+    struct OutgoingFragment {
+        int llid;
+        Bytes bytes;
+        int transmissionId;
+    };
+    std::deque<OutgoingFragment> outgoingFragments;
+    void submitFragment(int llid, const Bytes& part, int transmissionId = 0);
     void pumpFragments();
     struct CreditChannel {
         int localCid = 0, peerCid = 0, peerMps = 0, peerMtu = 0, receiveMps = 23;
         int txCredits = 0, rxCredits = 0, expectedSdu = -1;
         int requestId = 0;
         bool open = false, disconnecting = false;
+        bool enhanced = false, reconfiguring = false;
         size_t txOffset = 0;
         Bytes tx, rx;
         std::deque<Bytes> queued;
     };
     std::map<int, CreditChannel> creditChannels;
-    void sendL2cap(int cid, const Bytes& pdu);
+    void sendL2cap(int cid, const Bytes& pdu, int transmissionId = 0);
     void enhancedSignal(const Bytes& pdu, bool deferred = false);
     void disconnectCredit(CreditChannel& channel);
     void creditSignal(const Bytes& pdu);

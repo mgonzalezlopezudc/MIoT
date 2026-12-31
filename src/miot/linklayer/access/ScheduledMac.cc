@@ -10,6 +10,7 @@
 #include "inet/linklayer/acking/AckingMacHeader_m.h"
 #include "inet/linklayer/common/MacAddressTag_m.h"
 #include "inet/physicallayer/wireless/apsk/packetlevel/ApskRadio.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
 namespace inet {
 using namespace physicallayer;
@@ -42,6 +43,7 @@ class ScheduledMac : public AckingMac
     bool sleeping = false;
     int aid = 0, cell = 0, cycle = 0, retries = 0, sequence = 0, pendingAction = 0;
     simtime_t interval, slot, sleepStart, asleep, slotEnd, activeUntil, grantFree, uplinkEnd;
+    simtime_t rawRoundTripDelay;
     struct WakeAgreement { int first, period; };
     std::map<MacAddress, WakeAgreement> agreements;
     int wakePeriod = 1;
@@ -204,7 +206,8 @@ class ScheduledMac : public AckingMac
             finishPacket(false);
             return;
         }
-        if (s1g && (simTime() + air + ack > slotEnd || radio->getReceptionState() != IRadio::RECEPTION_STATE_IDLE)) {
+        if (s1g && (simTime() + air + ack + rawRoundTripDelay > slotEnd ||
+                radio->getReceptionState() != IRadio::RECEPTION_STATE_IDLE)) {
             ++deferrals;
             return;
         }
@@ -249,7 +252,7 @@ class ScheduledMac : public AckingMac
         scheduleAfter(interval, clock);
     }
 
-    void onBeacon(MacAddress sender, int info, int group)
+    void onBeacon(MacAddress sender, int info, int group, const Packet& packet)
     {
         if (ap || !s1g || (associated && base != sender)) return;
         base = sender;
@@ -263,6 +266,9 @@ class ScheduledMac : public AckingMac
             int last = page | (group >> 13);
             bool inGroup = group == 0 || (first <= aid && aid <= last);
             if (inGroup) {
+                // The AP creates and transmits this beacon at the same simulation time.
+                // On the fixed link, the observed one-way delay applies to both DATA and ACK.
+                rawRoundTripDelay = 2 * (packet.getTag<SignalTimeInd>()->getStartTime() - packet.getCreationTime());
                 int offset = (info & (1 << 26)) ? (info >> 20) & 63 : cycle;
                 int index = (aid + offset) % par("rawSlots").intValue();
                 auto start = us(20000) + slot * index - elapsed;
@@ -379,7 +385,7 @@ class ScheduledMac : public AckingMac
                 if (packet->getDataLength() == h->getChunkLength() + B(3)) {
                     const auto group = packet->peekAtBack<BytesChunk>(B(3));
                     const auto& bytes = group->getBytes();
-                    onBeacon(peer, serial, bytes[0] | (bytes[1] << 8) | (bytes[2] << 16));
+                    onBeacon(peer, serial, bytes[0] | (bytes[1] << 8) | (bytes[2] << 16), *packet);
                 }
             }
             else if (h->getNetworkProtocol() == -GRANT) {

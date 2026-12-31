@@ -11,6 +11,10 @@ At 2 s, a sensor offers one 16-byte reading that must reach its application peer
 
 The 6 s totals include setup costs that differ between the fixtures. The 2–6 s totals show the same interval starting at the offer, after Thread attachment, BLE subscription and initial synchronization. The paired difference subtracts the matching empty run from the 6 s total. It measures the change from adding work to that specific scenario, including any resulting changes in radio activity. Payloads have the same size, while protocol headers, control traffic, physical range and device boundaries differ. The measurements therefore support comparisons between these configurations and an exploration of which costs dominate each one.
 
+For a longer comparison, the [empty Thread poll study](thread-poll.md)
+integrates 60 complete cycles per seed and compares the radio charge
+above sleep with Nordic's published measurement on the nRF52840 DK.
+
 ## Current sources and state mapping
 
 The model holds the input voltage fixed. It converts a measured current to input power by multiplying the two quantities. For example, 69 mA at 3.3 V gives 227.7 mW, so a 66.816 ms LoRaWAN transmission costs 15.214 mJ. The configured +16 dBm is the radiated power setting and plays a different role.

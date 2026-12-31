@@ -7,6 +7,7 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [60 · Delivery deadlines and radio recovery](black-box/60/README.md) | [Ten independent reviews](black-box/60/reviews.csv) covering [32 claims](black-box/60/claims.csv) | All [808 native fixtures](black-box/60/native.csv) passed both modes before and after the changes. The [scenario checks](black-box/60/checks.csv) cover delivery deadlines, radio recovery and CoAP replies. |
 | [59 · Radio recovery and reconfiguration](black-box/59/README.md) | [Three independent reviews](black-box/59/reviews.csv) covering two scripts and the register | Both objective functions recovered 15 deliveries via the relay. The BLE scanner distinguished a matching response from silence and a mismatched response. |
 | [58 · Observe and protocol boundaries](black-box/58/README.md) | [Six independent reviews](black-box/58/reviews.csv) and [583 direct examples](black-box/58/requirements.csv) | [14 native fixtures and two scripts](black-box/58/checks.csv) passed in release and debug. |
 | [57 · Protocol evidence and recovery](black-box/57/README.md) | [68 remaining findings](black-box/57/resolution.csv) from qualification 55 and [29 coverage gaps](black-box/57/gaps.csv) | [805 native fixtures](black-box/57/native.csv) passed both builds. [324 additional checks](black-box/57/checks.csv) include external inputs and fault controls. |
