@@ -4,6 +4,9 @@
 #define __INET_IEEE802154PENDINGTRANSACTIONS_H
 
 #include <list>
+#include <map>
+#include <set>
+#include <unordered_map>
 #include <limits>
 #include <optional>
 #include <vector>
@@ -27,6 +30,20 @@ class INET_API Ieee802154PendingTransactions
   private:
     size_t capacity;
     std::list<Entry> entries;
+    // Large tables use ordered sequence numbers to preserve insertion order in every index.
+    using Device = std::pair<uint16_t, Ieee802154Address>;
+    struct Index {
+        std::map<uint64_t, Entry> indexedEntries;
+        std::unordered_map<uint64_t, uint64_t> tokens;
+        std::map<Device, std::set<uint64_t>> destinations;
+        std::set<std::pair<simtime_t, uint64_t>> expirations;
+        uint64_t nextSequence = 0;
+    };
+    std::optional<Index> index;
+
+    // The indexed path pays off only for larger queues; the 256-entry control tied.
+    bool indexed() const { return capacity >= 512; }
+    Entry eraseIndexed(uint64_t sequence);
 
   public:
     explicit Ieee802154PendingTransactions(size_t capacity);
@@ -39,7 +56,7 @@ class INET_API Ieee802154PendingTransactions
     std::vector<Entry> clear();
     std::vector<Entry> removeFor(uint16_t panId, const Ieee802154Address& destination);
     std::optional<simtime_t> nextExpiry() const;
-    size_t size() const { return entries.size(); }
+    size_t size() const { return index ? index->indexedEntries.size() : entries.size(); }
 };
 
 } // namespace inet

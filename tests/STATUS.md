@@ -352,16 +352,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **818**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
+Files with a [per-file review](quality/reviews.csv) · **820**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 286 | 648 |
-| Regression | 592 | 861 |
+| Regression | 594 | 864 |
 | Mixed | 90 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **968** | **1509** |
+| **Total** | **970** | **1512** |
 
 ## Open claims
 
@@ -398,7 +398,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 33 | 0 | 31 | 2 | 0 | 0 |
+| [`tests`](#tests) | 34 | 0 | 32 | 2 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
 | [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -421,7 +421,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer/tools`](#testsserializertools) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 86 | 49 | 30 | 7 | 0 | 0 |
+| [`tests/unit`](#testsunit) | 87 | 49 | 31 | 7 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 | [`tests/validation/lorawan`](#testsvalidationlorawan) | 1 | 1 | 0 | 0 | 0 | 0 |
 
@@ -615,6 +615,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-thread-routing.py](check-thread-routing.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | In RouterLine the third router reports a cost-three path through router 2. Two probes reach the child of router 1 with IPv6 Hop Limit 31. |
 | [check-thread-services.py](check-thread-services.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | Both sleepy children begin their second polls at the same instant with a frame waiting for each. Each receives its own addressed echo. |
 | [check-thread-sleepy.py](check-thread-sleepy.py) | gpt-6.2-sol | Regression | 0 | 10 | 0 | A frame queued 100 ms after an empty poll reaches the sleepy child after the following poll at persistence 128 and expires before the parent sees that poll at 32. |
+| [check-tsch-slots.py](check-tsch-slots.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In Pair run 0 with a 101-slot frame and modeled frames, turning on empty-slot skipping reduces the final event number and preserves recorded TSCH counters and sink delivery times for sends just before, on and just after 1.02 s. |
 | [check-uplink-grants.py](check-uplink-grants.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | In four run-zero scenarios six sends and six grants produce six acknowledgments and sink receptions with the exact grant and zero with one fewer subframe. The shorter grants record six deferrals and drops. |
 | [integration-tests.txt](integration-tests.txt) | gpt-6.1-terra | Regression | 0 | 1 | 0 | The integration list selects 36 native fixture paths including seven protocol subdirectories. |
 | [run-test](run-test) | gpt-6.2-sol | Regression | 0 | 6 | 0 | Each fixture is generated and run in a separate temporary directory. |
@@ -1581,6 +1582,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154InformationElements_1.test](unit/Ieee802154InformationElements_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | For the tested version 2 frames, the parser reports bounded regions and the codec preserves the secured frame bytes on re-encode. |
 | [Ieee802154MacPib_1.test](unit/Ieee802154MacPib_1.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The MAC PIB rejects a minimum backoff exponent of 9 with the maximum set to 8 and preserves the 56 sampled values. Retaining reset preserves the sampled values, and default reset restores them to the values of a fresh PIB with matching identity, sequence input and CCA duration. |
 | [Ieee802154NestedElements_1.test](unit/Ieee802154NestedElements_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The selected short and long Nested IE encodings use the specified descriptor fields and lengths within an MLME IE. |
+| [Ieee802154PendingScale.test](unit/Ieee802154PendingScale.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | A full 1024-entry store refuses another transaction, distinguishes short and extended address 1 and excludes the expired head at time 5. The expiration batch follows insertion order. |
 | [Ieee802154PendingTransactions_1.test](unit/Ieee802154PendingTransactions_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Repeated store lookups select the same FIFO entry per PAN and address and exclude it at its expiry time. |
 | [Ieee802154SuperframeTiming_1.test](unit/Ieee802154SuperframeTiming_1.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the tested conventional orders, geometry returns the specified beacon, active and slot durations in symbols; BO 15 ignores SO and SO 15 has no active duration. A selected 24-bit timestamp conversion wraps at 2^24 16-microsecond periods. |
 | [Ieee802154UnsecuredData.test](unit/Ieee802154UnsecuredData.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | An unsecured short-address data header encodes a clear Security Enabled bit with no auxiliary header. Frame Pending occupies bit four. |

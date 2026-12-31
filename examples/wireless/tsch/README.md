@@ -68,6 +68,14 @@ DATA. Every enhanced ACK carries the signed Time Correction IE. These
 examples start with prealigned clocks and omit link security. The selected
 four-channel sequence and five-slot schedule are local experiment choices.
 
+For long runs with one static link per node, set
+`*.node[*].wlan[0].mac.tschSkipEmptySlots = true` to skip unconfigured
+slots while the radio is off. The MAC wakes one slot before the next
+configured cell. It still visits each receive opportunity, even with no
+queued traffic. A configured clock module, time source, beacon interval
+or 6P scheduling function keeps the periodic timer. The default is
+`false` so event numbers and event logs remain reproducible.
+
 The controller can select among overlapping slotframes. Ready transmissions
 take priority, then the lower slotframe handle, then configuration order.
 A shared backoff leaves a dedicated opportunity usable. The managed bridge

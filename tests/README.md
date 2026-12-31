@@ -28,7 +28,7 @@ Follow the [Linux build instructions](../README.md#build-on-linux). Source
 | `make check MODE=release` | Validate reviews, build MIoT and check the receiver scalars in 20 example simulations. |
 | `make check MODE=debug` | Run those same checks with debug libraries. |
 | `make check-iot-smoke MODE=release` | Build MIoT and check device shutdown and recharge, fragmented SCHC uplinks, Thread recovery and sleepy children. |
-| `make check-iot MODE=debug` | Run 25 scripts including smoke, protocol boundaries, BLE timers, RPL failover, [large SCHC echoes](../examples/schc/README.md#return-a-1280-byte-ipv6-packet) and [Matter over Thread](../examples/matter/continuity.md). Requires TShark with CoAP Request-Tag support. Both targets accept either mode. |
+| `make check-iot MODE=debug` | Run 26 scripts including smoke, protocol boundaries, TSCH cell timing, BLE timers, RPL failover, [large SCHC echoes](../examples/schc/README.md#return-a-1280-byte-ipv6-packet) and [Matter over Thread](../examples/matter/continuity.md). Requires TShark with CoAP Request-Tag support. Both targets accept either mode. |
 | `python3 tests/check-coap-aiocoap.py --mode release` | [Replay six PUTs](../examples/coap/roundtrip.md) with aiocoap 0.4.18 and decode its replies with MIoT. Requires TShark and a matching build. |
 | `python3 tests/check-coap-peer.py --mode release` | Replay captured PUTs against a loopback libcoap server. This optional [peer check](../examples/coap/) requires TShark and the libcoap tools. |
 | `make check-integration` | Validate reviews, build debug MIoT and run the [selected fixtures](integration-tests.txt). |

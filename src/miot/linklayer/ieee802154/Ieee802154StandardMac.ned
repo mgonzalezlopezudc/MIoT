@@ -19,6 +19,7 @@ simple Ieee802154StandardMac extends SimpleModule like IIeee802154MacServiceProv
         bool tschRequireJoin = default(false); // Pledge waits for a verified enrollment response
         string tschJoinPeer = default(""); // Proxy permits one pre-enrollment address
         bool enableTsch = default(false);
+        bool tschSkipEmptySlots = default(false); // Skip unconfigured slots on static single-link schedules. Changes event numbers.
         string clockModule = default("");
         int tschBeaconInterval = default(0); // In slotframes. Zero disables enhanced beacons.
         int tschProxyPriority = default(-1); // -1 omits the RFC 9032 IE. 127 declines enrollment.

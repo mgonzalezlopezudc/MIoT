@@ -248,6 +248,7 @@ void parseMethodsAttribute(const char *methodsAttr, CoapResourceEntry& entry, co
 
 void CoapServer::loadXmlResources(cXMLElement *root)
 {
+    cachedDiscovery.reset();
     resources.clear();
     if (root == nullptr)
         return;
@@ -546,6 +547,7 @@ void CoapServer::removeObserverAndEmit(std::map<CoapObserverKey, CoapServerObser
 
 void CoapServer::notifyObserversResourceMutated(const std::string& pathKey, const CoapResourceEntry& resource)
 {
+    cachedDiscovery.reset();
     for (auto& kv : observers) {
         auto& obs = kv.second;
         if (obs.resourcePath != pathKey)
@@ -580,6 +582,7 @@ void CoapServer::notifyObserversResourceMutated(const std::string& pathKey, cons
 
 void CoapServer::notifyObserversResourceDeleted(const std::string& pathKey)
 {
+    cachedDiscovery.reset();
     for (auto& kv : observers) {
         auto& obs = kv.second;
         if (obs.resourcePath != pathKey)
@@ -1120,8 +1123,17 @@ void CoapServer::handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsM
             return;
         }
 
-        std::string linkText = buildCoreLinkFormatPayload(uriQueries);
-        std::vector<uint8_t> linkBytes(linkText.begin(), linkText.end());
+        // Keep only one small representation. Each response still gets its own
+        // token, message ID, block selection and lifetime.
+        std::vector<uint8_t> linkBytes;
+        if (cachedDiscovery && cachedDiscovery->queries == uriQueries)
+            linkBytes = cachedDiscovery->payload;
+        else {
+            std::string linkText = buildCoreLinkFormatPayload(uriQueries);
+            linkBytes.assign(linkText.begin(), linkText.end());
+            if (linkBytes.size() <= size_t(preferredBlockSize) && header->getChunkLength() <= B(1024))
+                cachedDiscovery = DiscoveryResult{std::move(uriQueries), linkBytes};
+        }
         auto respHeader = makeShared<CoapHeader>();
         addCoapOptionUint(respHeader, COAP_OPT_CONTENT_FORMAT, 40U);
         if (defaultMaxAgeSeconds != 60U)

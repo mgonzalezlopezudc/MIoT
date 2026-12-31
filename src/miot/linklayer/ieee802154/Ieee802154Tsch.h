@@ -73,6 +73,7 @@ class INET_API Ieee802154Tsch
     int remaining = 0, exponent = 1;
     std::map<Ieee802154Address,std::pair<int,simtime_t>> lastDsn;
     bool useCca = false;
+    bool skipEmptySlots = false;
     simtime_t epoch;
     uint8_t beaconKey = 0, dataKey = 0;
     std::optional<uint64_t> lastTransmission, beaconAsn;

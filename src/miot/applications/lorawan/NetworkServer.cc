@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "Backhaul.h"
-#include <list>
 #include <deque>
+#include <set>
+#include <tuple>
 
 namespace inet::lorawan {
 
@@ -62,13 +63,20 @@ struct Collection {
     simtime_t end, cutoff;
     std::vector<Report> copies;
     cMessage *timer = nullptr;
+    uint64_t id = 0;
 };
 
 class LoRaNetworkServer : public Backhaul {
     // One provisioned OTAA identity and a configured range of ABP addresses.
     std::map<uint32_t, Session> sessions;
     std::optional<Session> pending;
-    std::list<Collection> groups;
+    using GroupKey = std::tuple<int, int, Bytes>;
+    static GroupKey groupKey(const Report &report) { return {report.dr, report.hz, report.wire}; }
+    // IDs preserve insertion order when several groups match within the skew.
+    std::map<uint64_t, Collection> groups;
+    std::map<GroupKey, std::set<uint64_t>> groupIndex;
+    std::multimap<simtime_t, uint64_t> completedGroups;
+    uint64_t groupSequence = 0;
     struct Queued {
         int port;
         Bytes bytes;
@@ -148,10 +156,25 @@ class LoRaNetworkServer : public Backhaul {
             ++lateCopies;
             return;
         }
-        groups.remove_if([&](auto &c) { return !c.timer && simTime() - c.end >= age; });
-        for (auto &c : groups) {
-            auto &first = c.copies.front();
-            if (first.dr == r.dr && first.hz == r.hz && first.wire == r.wire && fabs(c.end - end) <= simtime_t(par("skew"))) {
+        // Expire only completed groups, at the same point as the original scan.
+        while (!completedGroups.empty() && simTime() - completedGroups.begin()->first >= age) {
+            auto completed = completedGroups.begin();
+            auto group = groups.find(completed->second);
+            auto key = groupIndex.find(groupKey(group->second.copies.front()));
+            key->second.erase(group->first);
+            if (key->second.empty())
+                groupIndex.erase(key);
+            groups.erase(group);
+            completedGroups.erase(completed);
+        }
+        auto key = groupKey(r);
+        auto matching = groupIndex.find(key);
+        if (matching != groupIndex.end()) {
+            auto skew = simtime_t(par("skew"));
+            for (auto id : matching->second) {
+                auto &c = groups.at(id);
+                if (fabs(c.end - end) > skew)
+                    continue;
                 if (!c.timer || simTime() >= c.cutoff)
                     ++lateCopies;
                 else if (std::none_of(c.copies.begin(), c.copies.end(), [&](auto &copy) { return copy.gateway == r.gateway; }))
@@ -164,9 +187,11 @@ class LoRaNetworkServer : public Backhaul {
             return;
         }
         auto timer = new cMessage("select gateway");
-        groups.push_back({end, simTime() + simtime_t(par("collection")), {r}, timer});
-        timer->setContextPointer(&groups.back());
-        scheduleAt(groups.back().cutoff + simtime_t(par("decision")), timer);
+        auto id = ++groupSequence;
+        auto &group = groups.emplace(id, Collection{end, simTime() + simtime_t(par("collection")), {r}, timer, id}).first->second;
+        groupIndex[std::move(key)].insert(id);
+        timer->setContextPointer(&group);
+        scheduleAt(group.cutoff + simtime_t(par("decision")), timer);
     }
 
     bool reserve(Collection &c, const Settings &settings, const Bytes &wire, bool join)
@@ -415,6 +440,7 @@ class LoRaNetworkServer : public Backhaul {
         else if (msg->isSelfMessage()) {
             auto &c = *static_cast<Collection *>(msg->getContextPointer());
             c.timer = nullptr;
+            completedGroups.emplace(c.end, c.id);
             delete msg;
             decide(c);
         } else
@@ -452,8 +478,8 @@ class LoRaNetworkServer : public Backhaul {
     ~LoRaNetworkServer() override
     {
         cancelAndDelete(expiryTimer);
-        for (auto &c : groups)
-            cancelAndDelete(c.timer);
+        for (auto &entry : groups)
+            cancelAndDelete(entry.second.timer);
     }
 };
 

@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <deque>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -70,6 +71,13 @@ class INET_API CoapServer : public CoapEndpointBase
     uint64_t nextEtagRevision = 1;
     bool etagExhausted = false;
     std::map<std::string, CoapResourceEntry> resources;
+    // Subclasses changing discovery metadata must also notify the observers
+    // or clear this entry before serving another /.well-known/core request.
+    struct DiscoveryResult {
+        std::vector<std::string> queries;
+        std::vector<uint8_t> payload;
+    };
+    std::optional<DiscoveryResult> cachedDiscovery;
     std::deque<CoapPendingSeparateResponse> pendingSeparateResponses;
     std::map<CoapObserverKey, CoapServerObserverRelation> observers;
     std::map<blockwise::CoapBlockRequestKey, blockwise::CoapServerBlock1Context> incomingBlock1;

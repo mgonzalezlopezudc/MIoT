@@ -1,0 +1,63 @@
+%description:
+Large indirect transaction queue with interleaved destinations, expired
+heads, out-of-order deadlines, independent copies and token reuse.
+
+%includes:
+#include "miot/linklayer/ieee802154/Ieee802154PendingTransactions.h"
+
+%activity:
+using namespace inet;
+using Store = Ieee802154PendingTransactions;
+using Address = Ieee802154Address;
+auto frame = makeShared<Ieee802154Frame>();
+frame->markImmutable();
+auto a = Address::fromShort(1);
+auto b = Address::fromExtended(1);
+Store queue(1024);
+auto add = [&](uint64_t token, uint16_t pan, Address address, int deadline) {
+    if (!queue.insert({token, pan, address, frame, SimTime(deadline)}))
+        throw cRuntimeError("Unexpected refusal");
+};
+auto tokens = [](const std::vector<Store::Entry>& entries) {
+    std::vector<uint64_t> result;
+    for (const auto& entry : entries)
+        result.push_back(entry.token);
+    return result;
+};
+add(8, 1, a, 5);
+add(7, 1, b, 4);
+add(9, 2, a, 5);
+add(5, 1, a, 7);
+for (int i = 4; i < 1024; ++i)
+    add(1000 + i, 1, Address::fromShort(i), 10);
+if (queue.size() != 1024 || queue.insert({42, 1, a, frame, SimTime(1)}) || queue.nextExpiry() != SimTime(4))
+    throw cRuntimeError("Unexpected capacity or deadline");
+Store saved = queue;
+auto extended = queue.first(1, b, SimTime(0));
+if (!extended || extended->token != 7 || queue.count(1, a, SimTime(0)) != 2)
+    throw cRuntimeError("Short and extended addresses share a queue");
+auto head = queue.first(1, a, SimTime(5));
+if (!head || head->token != 5 || queue.count(1, a, SimTime(5)) != 1)
+    throw cRuntimeError("Unexpected selection at expiry");
+if (tokens(queue.expire(SimTime(5))) != std::vector<uint64_t>{8, 7, 9} || queue.nextExpiry() != SimTime(7))
+    throw cRuntimeError("Unexpected expiration order");
+add(8, 1, a, 6);
+if (tokens(queue.removeFor(1, a)) != std::vector<uint64_t>{5, 8} || queue.nextExpiry() != SimTime(10))
+    throw cRuntimeError("Unexpected per-device removal");
+auto removed = saved.remove(7);
+if (!removed || removed->destination != b || saved.size() != 1023 || saved.nextExpiry() != SimTime(5) ||
+        tokens(saved.removeFor(1, a)) != std::vector<uint64_t>{8, 5} || saved.count(2, a, SimTime(0)) != 1)
+    throw cRuntimeError("Copied queue lost address or PAN identity");
+auto remaining = queue.clear();
+if (remaining.size() != 1020 || queue.nextExpiry() || queue.size() != 0)
+    throw cRuntimeError("Unexpected queue contents after clear");
+for (size_t i = 0; i < remaining.size(); ++i)
+    if (remaining[i].token != 1004 + i)
+        throw cRuntimeError("Unexpected clear order");
+add(1004, 1, a, 9);
+if (tokens(queue.expire(SimTime(9))) != std::vector<uint64_t>{1004})
+    throw cRuntimeError("Token reuse failed");
+EV << "Large indirect queue PASS\n";
+
+%contains: stdout
+Large indirect queue PASS

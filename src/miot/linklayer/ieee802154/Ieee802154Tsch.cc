@@ -176,6 +176,10 @@ Ieee802154Tsch::Ieee802154Tsch(Mac& owner) : mac(owner)
     syncTimeout = mac.par("tschSyncTimeout");
     if (*mac.par("tschTimeSource").stringValue())
         timeSource = Ieee802154Address(mac.par("tschTimeSource"));
+    // A clock adjustment, beacon or synchronization timeout may need a slot
+    // with no scheduled link. Negotiated schedules are excluded at run time.
+    skipEmptySlots = mac.par("tschSkipEmptySlots").boolValue() && schedule.getLinks().size() == 1 &&
+            !beaconInterval && timeSource.isNone() && !*mac.par("clockModule").stringValue();
     if (beaconInterval < 0 || syncTimeout <= SIMTIME_ZERO || (!timeSource.isNone() && (!timeSource.isExtended() || timeSource.isExtendedGroup())))
         throw cRuntimeError("Invalid TSCH time source or beacon parameters");
     if (beaconInterval || !timeSource.isNone()) {
@@ -394,6 +398,22 @@ void Ieee802154Tsch::boundary()
     }
     if (!active) {
         turnOff();
+        if (skipEmptySlots && !sixTop && mac.phyState == State::OFF && !mac.phyOperation) {
+            const auto& link = schedule.getLinks().front();
+            const int length = schedule.getSlotframes().at(link.handle);
+            // asn and origin already point to the next tick. Wake one tick
+            // before the cell so it is scheduled at the usual time relative
+            // to simultaneous arrivals and delivery deadlines.
+            int distance = (link.offset + length - int(asn % length)) % length;
+            if (distance > 1) {
+                auto advance = microseconds(10000) * (distance - 1);
+                if (advance <= SIMTIME_MAX - CLOCKTIME_AS_SIMTIME(origin)) {
+                    asn += distance - 1;
+                    origin += SIMTIME_AS_CLOCKTIME(advance);
+                    mac.rescheduleClockEventAt(origin,slot);
+                }
+            }
+        }
         return;
     }
     EV_INFO << "TSCH ASN=" << current << " slotframe=" << active->link.handle << " channel=" << active->channel

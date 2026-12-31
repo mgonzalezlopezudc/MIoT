@@ -3,7 +3,11 @@
 """Summarize comparison.ini runs. Each input directory holds one log, .sca and .vec."""
 
 import csv
+from bisect import bisect_left
+from collections import defaultdict
+from itertools import accumulate
 import io
+from heapq import merge
 import re
 import statistics
 import subprocess
@@ -24,23 +28,52 @@ def read_results(directory):
     data = subprocess.check_output(["opp_scavetool", "export", "-F", "CSV-R", "-f", FILTER,
                                     "-o", "-", scalar, vector], text=True)
     records = {}
-    for row in csv.DictReader(io.StringIO(data)):
-        key = row["module"], row["name"]
-        if row["type"] == "scalar":
-            records[key] = int(row["value"])
-        elif row["type"] == "vector":
-            records[key] = (list(map(float, row["vectime"].split())),
-                            list(map(float, row["vecvalue"].split())))
-        elif row["type"] == "runattr":
-            records[row["attrname"]] = row["attrvalue"]
+    # CSV-R puts entire vectors in fields that can exceed the default limit.
+    previous_limit = csv.field_size_limit()
+    try:
+        csv.field_size_limit(sys.maxsize)
+        for row in csv.DictReader(io.StringIO(data)):
+            key = row["module"], row["name"]
+            if row["type"] == "scalar":
+                records[key] = int(row["value"])
+            elif row["type"] == "vector":
+                records[key] = (list(map(float, row["vectime"].split())),
+                                list(map(float, row["vecvalue"].split())))
+            elif row["type"] == "runattr":
+                records[row["attrname"]] = row["attrvalue"]
+    finally:
+        csv.field_size_limit(previous_limit)
     return records
+
+
+def relevant_lines(log):
+    # Preserve splitlines() semantics for logs with other line separators.
+    if any(char in log for char in "\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"):
+        yield from log.splitlines()
+        return
+    # Find candidate lines without allocating every unrelated line in a long log.
+    def positions(marker):
+        start = 0
+        while (match := log.find(marker, start)) >= 0:
+            yield match
+            start = match + len(marker)
+
+    previous_end = -1
+    for match in merge(positions(SINK + RADIO + " Reception started:"), positions(SINK + ".at ")):
+        if match <= previous_end:
+            continue
+        end = log.find("\n", match)
+        if end < 0:
+            end = len(log)
+        yield log[log.rfind("\n", 0, match) + 1:end]
+        previous_end = end
 
 
 def observations(log):
     # Use the actual signal intervals and center frequencies at the middle radio.
     # These two lengths distinguish the reading and multicast frames in this workload.
     readings, interference, sequences = [], [], []
-    for line in log.splitlines():
+    for line in relevant_lines(log):
         if SINK + RADIO + " Reception started:" in line and "IEEE802154-DATA" in line:
             match = re.search(r"IEEE802154-DATA (54|83) B: .*startTime = ([\d.]+), "
                               r"endTime = ([\d.]+), .*centerFrequency = ([\d.]+) GHz", line)
@@ -51,8 +84,20 @@ def observations(log):
             # ApplicationPacketSerializer writes the length, then a big-endian sequence.
             payload = bytes(map(int, line.split("bytes = {")[1].split("}")[0].split(",")))
             sequences.append(int.from_bytes(payload[4:8], "big"))
-    overlaps = sum(any(f == g and start < stop and end > begin for begin, stop, g in interference)
-                   for start, end, f in readings)
+    by_frequency = defaultdict(list)
+    for begin, end, frequency in interference:
+        by_frequency[frequency].append((begin, end))
+    # For each start, retain the furthest end among all earlier interferers.
+    indices = {}
+    for frequency, intervals in by_frequency.items():
+        starts, ends = zip(*sorted(intervals))
+        indices[frequency] = starts, list(accumulate(ends, max))
+    overlaps = 0
+    for start, end, frequency in readings:
+        if frequency in indices:
+            starts, latest_ends = indices[frequency]
+            count = bisect_left(starts, end)
+            overlaps += count > 0 and latest_ends[count - 1] > start
     return sequences, len(readings), len(interference), overlaps
 
 

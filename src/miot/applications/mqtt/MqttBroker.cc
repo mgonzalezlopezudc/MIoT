@@ -312,7 +312,13 @@ template<typename Visitor>
 static void visitCandidates(const MqttSession& session, const std::string& topic, bool indexableTopic, Visitor visit)
 {
     const auto& table = session.subscriptions;
-    if (session.level != 5 && table.size() >= 32 && indexableTopic) {
+    // Shared filters are stored under the group name, outside the topic's ranges.
+    auto hasSharedFilters = [&]() {
+        if (session.level != 5) return false;
+        auto it = table.lower_bound("$share/");
+        return it != table.end() && it->first.compare(0, 7, "$share/") == 0;
+    };
+    if (table.size() >= 32 && indexableTopic && !hasSharedFilters()) {
         using Iter = decltype(MqttSession::subscriptions)::const_iterator;
         std::vector<Iter> hits;
         // Broad wildcard ranges are cheaper to scan than to collect and sort.
@@ -321,17 +327,34 @@ static void visitCandidates(const MqttSession& session, const std::string& topic
             auto it = table.find(key);
             if (it != table.end()) hits.push_back(it);
         };
+        auto range = [&](const std::string& prefix) {
+            for (auto it = table.lower_bound(prefix); hits.size() < limit && it != table.end() &&
+                    it->first.compare(0, prefix.size(), prefix) == 0; ++it)
+                hits.push_back(it);
+        };
         exact(topic);
         exact(topic + "/#"); // The parent also matches this filter.
         for (size_t pos = 0; hits.size() < limit;) {
             auto prefix = topic.substr(0, pos);
             exact(prefix + "#");
-            auto plus = prefix + "+";
-            for (auto it = table.lower_bound(plus); hits.size() < limit && it != table.end() &&
-                    it->first.compare(0, plus.size(), plus) == 0; ++it)
-                hits.push_back(it);
             auto sep = topic.find('/', pos);
-            if (sep == std::string::npos) break;
+            auto plus = prefix + "+";
+            if (sep == std::string::npos) {
+                exact(plus);
+                exact(plus + "/#");
+                break;
+            }
+            // After '+' the next level can only be '#', '+' or this literal.
+            // A second slash immediately after the first denotes an empty level.
+            auto first = table.lower_bound(plus);
+            if (first != table.end() && first->first.compare(0, plus.size(), plus) == 0) {
+                exact(plus + "/#");
+                range(plus + "/+");
+                auto end = topic.find('/', sep + 1);
+                auto literal = plus + topic.substr(sep, end - sep);
+                if (end == std::string::npos) exact(literal);
+                range(literal + "/");
+            }
             pos = sep + 1;
         }
         if (hits.size() < limit) {
