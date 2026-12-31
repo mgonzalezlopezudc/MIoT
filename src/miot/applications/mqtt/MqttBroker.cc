@@ -306,59 +306,59 @@ void MqttBroker::receiveControl(TcpSocket *socket, const Ptr<MqttPacket>& packet
     else throw cRuntimeError("Unexpected MQTT packet in active broker connection");
 }
 
-// Each matching filter is either literal or has its first wildcard at a level
-// boundary. Keep the table's iteration order for overlapping subscriptions.
+// Each level can match a literal or '+', and '#' consumes the remaining levels.
+// Prune absent prefixes before descending, including after consecutive '+'s.
 template<typename Visitor>
 static void visitCandidates(const MqttSession& session, const std::string& topic, bool indexableTopic, Visitor visit)
 {
     const auto& table = session.subscriptions;
-    // Shared filters are stored under the group name, outside the topic's ranges.
-    auto hasSharedFilters = [&]() {
-        if (session.level != 5) return false;
-        auto it = table.lower_bound("$share/");
-        return it != table.end() && it->first.compare(0, 7, "$share/") == 0;
-    };
-    if (table.size() >= 32 && indexableTopic && !hasSharedFilters()) {
+    if (table.size() >= 32 && indexableTopic) {
         using Iter = decltype(MqttSession::subscriptions)::const_iterator;
         std::vector<Iter> hits;
-        // Broad wildcard ranges are cheaper to scan than to collect and sort.
-        const size_t limit = table.size() / 4;
+        // Dense wildcard trees and many share groups can cost more to search
+        // than to scan. Fall back before visiting any partial results.
+        constexpr size_t maxBranches = 64;
+        const size_t limit = std::min<size_t>(128, table.size() / 4);
+        size_t branches = 0;
         auto exact = [&](const std::string& key) {
             auto it = table.find(key);
             if (it != table.end()) hits.push_back(it);
         };
-        auto range = [&](const std::string& prefix) {
-            for (auto it = table.lower_bound(prefix); hits.size() < limit && it != table.end() &&
-                    it->first.compare(0, prefix.size(), prefix) == 0; ++it)
-                hits.push_back(it);
-        };
-        exact(topic);
-        exact(topic + "/#"); // The parent also matches this filter.
-        for (size_t pos = 0; hits.size() < limit;) {
-            auto prefix = topic.substr(0, pos);
+        auto search = [&](auto&& self, const std::string& prefix, size_t pos) -> bool {
+            if (++branches > maxBranches || hits.size() >= limit) return false;
             exact(prefix + "#");
-            auto sep = topic.find('/', pos);
-            auto plus = prefix + "+";
-            if (sep == std::string::npos) {
-                exact(plus);
-                exact(plus + "/#");
-                break;
+            auto end = topic.find('/', pos);
+            auto follow = [&](std::string key) {
+                if (end == std::string::npos) {
+                    exact(key);
+                    exact(key + "/#"); // A trailing '/#' also matches the parent.
+                    return true;
+                }
+                key += '/';
+                auto it = table.lower_bound(key);
+                if (it == table.end() || it->first.compare(0, key.size(), key) != 0) return true;
+                return self(self, key, end + 1);
+            };
+            return follow(prefix + topic.substr(pos, end - pos)) && follow(prefix + "+");
+        };
+        bool complete = search(search, "", 0);
+        if (complete && session.level == 5) {
+            auto it = table.lower_bound("$share/");
+            while (it != table.end() && it->first.compare(0, 7, "$share/") == 0) {
+                auto slash = it->first.find('/', 7);
+                if (slash == std::string::npos || slash > 512) { complete = false; break; }
+                auto group = it->first.substr(0, slash + 1);
+                if (!search(search, group, 0)) { complete = false; break; }
+                // The byte after '/' gives the exclusive end of the group's range.
+                ++group.back();
+                it = table.lower_bound(group);
             }
-            // After '+' the next level can only be '#', '+' or this literal.
-            // A second slash immediately after the first denotes an empty level.
-            auto first = table.lower_bound(plus);
-            if (first != table.end() && first->first.compare(0, plus.size(), plus) == 0) {
-                exact(plus + "/#");
-                range(plus + "/+");
-                auto end = topic.find('/', sep + 1);
-                auto literal = plus + topic.substr(sep, end - sep);
-                if (end == std::string::npos) exact(literal);
-                range(literal + "/");
-            }
-            pos = sep + 1;
         }
-        if (hits.size() < limit) {
+        if (complete && hits.size() < limit) {
+            // Overlapping subscriptions contribute identifiers in table order.
             std::sort(hits.begin(), hits.end(), [](auto a, auto b) { return a->first < b->first; });
+            // A topic starting with $share/ could have been found by both searches.
+            hits.erase(std::unique(hits.begin(), hits.end()), hits.end());
             for (auto it : hits) visit(*it);
             return;
         }
@@ -375,9 +375,19 @@ void MqttBroker::route(const Ptr<const MqttPacket>& packet)
     if (publication->getProtocolLevel() == 5)
         EV_INFO << "MQTT ingress publisher=" << publication->getPublisherId() << " topic=" << publication->getTopic()
                 << " bytes=" << publication->getPayloadArraySize() << " expires=" << publication->getExpiresAt() << endl;
+    const std::string topic = packet->getTopic();
     if (packet->getRetain()) {
-        if (!packet->getPayloadArraySize()) retained.erase(packet->getTopic());
-        else retained[packet->getTopic()] = publication;
+        auto old = retained.find(topic);
+        if (old != retained.end() && old->second->getExpiresAt() >= SIMTIME_ZERO)
+            retainedExpiry.erase({old->second->getExpiresAt(), topic});
+        if (!packet->getPayloadArraySize()) {
+            if (old != retained.end()) retained.erase(old);
+        }
+        else {
+            retained[topic] = publication;
+            if (publication->getExpiresAt() >= SIMTIME_ZERO)
+                retainedExpiry.emplace(publication->getExpiresAt(), topic);
+        }
     }
     std::map<std::string, TcpSocket *> active;
     for (auto& [key, conn] : connections)
@@ -402,7 +412,6 @@ void MqttBroker::route(const Ptr<const MqttPacket>& packet)
         }
     };
     std::map<std::string, std::vector<std::string>> workers;
-    const std::string topic = packet->getTopic();
     // Many levels would require many tree lookups even for a selective table.
     const bool indexableTopic = topic.size() <= 512 && std::count(topic.begin(), topic.end(), '/') <= 16;
     for (auto& sessionEntry : sessions) {
@@ -493,10 +502,9 @@ void MqttBroker::expireSessions()
         else ++it;
     }
     for (auto& will : wills) route(will);
-    for (auto it = retained.begin(); it != retained.end();) {
-        auto expiry = it->second->getExpiresAt();
-        if (expiry >= SIMTIME_ZERO && expiry <= simTime()) it = retained.erase(it);
-        else ++it;
+    while (!retainedExpiry.empty() && retainedExpiry.begin()->first <= simTime()) {
+        retained.erase(retainedExpiry.begin()->second);
+        retainedExpiry.erase(retainedExpiry.begin());
     }
 }
 void MqttBroker::closeConnection(TcpSocket *socket)
@@ -569,8 +577,7 @@ void MqttBroker::scheduleTimeout()
         for (auto& pending : state.pendingPublications)
             if (pending->getExpiresAt() >= SIMTIME_ZERO) next = std::min(next, pending->getExpiresAt());
     }
-    for (auto& [topic, value] : retained)
-        if (value->getExpiresAt() >= SIMTIME_ZERO) next = std::min(next, value->getExpiresAt());
+    if (!retainedExpiry.empty()) next = std::min(next, retainedExpiry.begin()->first);
     if (next != SimTime::getMaxTime()) scheduleAt(std::max(simTime(), next), timeoutTimer);
 }
 void MqttBroker::handleMessageWhenUp(cMessage *message)
@@ -609,7 +616,12 @@ void MqttBroker::handleCrashOperation(LifecycleOperation *)
     cancelEvent(timeoutTimer);
     for (auto& pair : socketMap.getMap()) pair.second->destroy();
     listener.destroy();
-    socketMap.deleteSockets(); connections.clear(); sessions.clear(); retained.clear(); nextWorker.clear();
+    socketMap.deleteSockets();
+    connections.clear();
+    sessions.clear();
+    retained.clear();
+    retainedExpiry.clear();
+    nextWorker.clear();
 }
 void MqttBroker::reapClosed()
 {

@@ -299,7 +299,7 @@ bool Rpl::receiveData(Packet *packet, const NetworkInterface *&out, Ipv6Address&
             auto via = link->resolveNeighbor(child->second.next);
             if (via && *via == source->getSrcAddress()) {
                 setRoute(destination, {});
-                paths.erase(child);
+                erasePath(child);
                 inconsistent();
             }
         }

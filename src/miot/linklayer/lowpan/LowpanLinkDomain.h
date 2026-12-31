@@ -18,6 +18,7 @@ class INET_API LowpanLinkDomain : public SimpleModule
         physicallayer::IRadio *radio = nullptr;
         LowpanAddress address;
         MacAddress alias;
+        simtime_t maximumPropagationDelay = SIMTIME_ZERO;
     };
 
   protected:
@@ -25,6 +26,7 @@ class INET_API LowpanLinkDomain : public SimpleModule
     const physicallayer::IRadioMedium *medium = nullptr;
     LowpanLinkAddressMap addressMap;
     std::map<int, Peer> peers;
+    bool fixedPropagationReady = false;
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
     virtual void initialize(int stage) override;
     virtual void handleMessage(cMessage *message) override;

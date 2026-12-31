@@ -9,6 +9,8 @@ class INET_API LowpanRadioProfile
   public:
     static simtime_t maximumPropagation(const physicallayer::IRadio *sender,
             const std::vector<const physicallayer::IRadio *>& peers);
+    // Only the exact built-in models guarantee that the validated geometry stays fixed.
+    static bool hasFixedPropagation(const std::vector<const physicallayer::IRadio *>& peers);
     static simtime_t transmissionTail(const physicallayer::IRadio *radio, simtime_t turnaround, simtime_t propagation);
     static void validateInputPath(const physicallayer::IRadio *radio);
 };

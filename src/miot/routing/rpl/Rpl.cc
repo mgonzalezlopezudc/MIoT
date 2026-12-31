@@ -353,23 +353,39 @@ void Rpl::maintain()
     scheduleAfter(par("probeInterval"), maintenance);
 }
 
+void Rpl::setPath(const Ipv6Address& target, Path path)
+{
+    auto [it, inserted] = paths.try_emplace(target, std::move(path));
+    if (!inserted) {
+        if (it->second.expires != SimTime::getMaxTime())
+            pathDeadlines.erase({it->second.expires, target});
+        it->second = std::move(path);
+    }
+    if (it->second.expires != SimTime::getMaxTime())
+        pathDeadlines.emplace(it->second.expires, target);
+}
+
+void Rpl::erasePath(std::map<Ipv6Address, Path>::iterator it)
+{
+    if (it->second.expires != SimTime::getMaxTime())
+        pathDeadlines.erase({it->second.expires, it->first});
+    paths.erase(it);
+}
+
 void Rpl::expirePaths()
 {
-    simtime_t earliest = SimTime::getMaxTime();
-    for (auto it = paths.begin(); it != paths.end();) {
-        if (it->second.expires <= simTime()) {
-            if (mode == 2 || mode == 3)
-                setRoute(it->first, {});
-            it = paths.erase(it);
-        }
-        else {
-            earliest = std::min(earliest, it->second.expires);
-            ++it;
-        }
+    while (!pathDeadlines.empty() && pathDeadlines.begin()->first <= simTime()) {
+        const auto& target = pathDeadlines.begin()->second;
+        if (mode == 2 || mode == 3)
+            setRoute(target, {});
+        paths.erase(target);
+        pathDeadlines.erase(pathDeadlines.begin());
     }
+    // Reinsert even an unchanged deadline to preserve the original event
+    // ordering among timers scheduled for the same simulation time.
     cancelEvent(expiry);
-    if (earliest != SimTime::getMaxTime())
-        scheduleAt(earliest, expiry);
+    if (!pathDeadlines.empty())
+        scheduleAt(pathDeadlines.begin()->first, expiry);
 }
 
 void Rpl::changeVersion(uint8_t newVersion)
@@ -393,6 +409,7 @@ void Rpl::clearRoutes()
     }
     cancelEvent(expiry);
     paths.clear();
+    pathDeadlines.clear();
     multicastBranches.clear();
     multicastAdvertised = false;
     pending.clear();
@@ -973,7 +990,7 @@ bool Rpl::processDao(const RplMessage& dao, const Ipv6Address& source)
             return finishDao(0xc0 | (status & 63));
     }
     if (dao.lifetime == 0) {
-        paths.erase(it);
+        erasePath(it);
         if (storing)
             setRoute(dao.target, {});
     }
@@ -992,7 +1009,7 @@ bool Rpl::processDao(const RplMessage& dao, const Ipv6Address& source)
         auto expires = dao.lifetime == 255 ? SimTime::getMaxTime() : simTime() + dao.lifetime * lifetimeUnit;
         if (it != paths.end() && it->second.sequence == dao.pathSequence)
             expires = std::min(expires, it->second.expires);
-        paths[dao.target] = {via, dao.pathSequence, expires, dao.rovr};
+        setPath(dao.target, {via, dao.pathSequence, expires, dao.rovr});
         if (storing)
             setRoute(dao.target, via);
     }

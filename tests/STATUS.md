@@ -359,16 +359,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **822**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
+Files with a [per-file review](quality/reviews.csv) · **825**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 287 | 658 |
-| Regression | 594 | 866 |
+| Regression | 597 | 873 |
 | Mixed | 91 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **972** | **1524** |
+| **Total** | **975** | **1531** |
 
 ## Open claims
 
@@ -405,9 +405,9 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 34 | 0 | 32 | 2 | 0 | 0 |
+| [`tests`](#tests) | 36 | 0 | 34 | 2 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
-| [`tests/module`](#testsmodule) | 135 | 26 | 100 | 9 | 0 | 0 |
+| [`tests/module`](#testsmodule) | 136 | 26 | 101 | 9 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/networks/lowpan`](#testsnetworkslowpan) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/networks/mqtt`](#testsnetworksmqtt) | 2 | 0 | 2 | 0 | 0 | 0 |
@@ -608,12 +608,14 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-iot-extensions.py](check-iot-extensions.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | Ten seed-0 cases reproduce per-radio energy for Class A windows, BLE scanning and notifications, and TSCH schedules. |
 | [check-iot-profiles.py](check-iot-profiles.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | In seed 0 Hopping and Adaptive both deliver 40 readings. One and 40 respectively meet the 250 ms deadline under the illustrative two-radio profile. |
 | [check-matter.py](check-matter.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | Light records four ordered OnOff reports and completes seven interactions for each radio representation. |
+| [check-mqtt-routing.py](check-mqtt-routing.py) | gpt-6.2-sol | Regression | 0 | 3 | 0 | With 66 initial filters per worker, each worker receives 01 and 04 once in that order for the overlap and empty-level inputs. Neither worker records 05 from the $SYS input. |
 | [check-packet-profiles.py](check-packet-profiles.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | In run zero S1gRetry and NbHarq each record one retry, six acknowledgements, one duplicate and six sink receptions. NbHarq records seven grants. LteRadio records six grants, one PSM entry and six receptions. |
 | [check-profile-boundaries.py](check-profile-boundaries.py) | gpt-6.2-sol | Mixed | 1 | 4 | 0 | For two three-block PUTs to the same origin resource configured to start at the same time, the proxy preserves each inbound Request-Tag 01 and appends a different stable tag for each client UDP endpoint, producing ordered tag lists 01,01 and 01,02. |
 | [check-protocol-recovery.py](check-protocol-recovery.py) | gpt-6.2-sol | Regression | 0 | 9 | 0 | In both Thread packet modes node 0 logs allocation then release of ID 3 and two role changes in DynamicRouterId. DynamicRouterIdExhausted records zero changes and neither event. |
 | [check-protocols.py](check-protocols.py) | gpt-6.2-sol | Regression | 0 | 5 | 0 | The storing and non-storing chains complete four root requests with different relay target totals. |
 | [check-radio-standards.py](check-radio-standards.py) | gpt-6.2-sol | Mixed | 5 | 1 | 0 | In the selected OF0 topology the unpinned child stays in its original DODAG by switching to the reachable alternate when the preferred parent advertises the other root. |
 | [check-rpl-asymmetric.py](check-rpl-asymmetric.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | For OF0 and MRHOF node 1 hears a DIO from node 4 after four missing ACKs. It later selects the DODAG of node 3 via node 2 and node 3 receives UDP data from node 1. |
+| [check-rpl-report.py](check-rpl-report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | For RankedRootFailover run 0 at seed 0 with a 2 s parent lifetime, the fast summary reports 43 receipts and the logged run ID without leaving samples.csv. The default call returns the same mapping and leaves a nonempty samples.csv. |
 | [check-schc-downlinks.py](check-schc-downlinks.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | At seed zero LiveEcho delivers one verified 12-byte echo in RX1 and LiveEchoRx2 delivers one in RX2 with a configured 1 s processing delay. The network server and device MAC each advance their downlink counter once. |
 | [check-schc-fragmented-downlinks.py](check-schc-fragmented-downlinks.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | LiveDownlink returns a 49-byte UDP echo in two RX1 fragments on port 21. LiveDownlinkReuse repeats the exchange twice in total. |
 | [check-schc-ipv6.py](check-schc-ipv6.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | One 1280-byte uplink leaves a queued echo after completion. With the optional empty uplink and 600 s queue lifetime the echo returns once. Without polling or with a 30 s lifetime the queue entry expires. |
@@ -764,6 +766,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanUncompressedExchange.test](module/LowpanUncompressedExchange.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the configured two-node ICMPv6 exchange, the uncompressed dispatch is observed for the small echo and fragmentation dispatch prefixes for the large echo. |
 | [LowpanUncompressedLifecycle.test](module/LowpanUncompressedLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Uncompressed echo recovers after orderly shutdown and crash. |
 | [LowpanUncompressedUdp.test](module/LowpanUncompressedUdp.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | With compression disabled, the modeled dispatch identifies uncompressed IPv6 in the unicast and multicast cases. |
+| [RplPathExpiry.test](module/RplPathExpiry.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | At a mode 1 root, extending the earliest path moves the next expiry from 1 to 2 s. After withdrawal and three more updates the remaining destinations are 1, 2, 3 and 5 with the timer set for 3 s. |
 | [mqtt5_framing.test](module/mqtt5_framing.test) | gpt-6.1-terra | Mixed | 3 | 3 | 0 | The level 5 CONNECT codec preserves User Name and Password field presence independently. |
 | [mqtt_framing.test](module/mqtt_framing.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the six tested PUBLISH Remaining Length boundaries, encoding uses the specified length digits. |
 | [mqtt_lifecycle.test](module/mqtt_lifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The publisher connects at startup and after both publisher restarts and the broker restart. Neither stopped application transmits during its monitored downtime. |

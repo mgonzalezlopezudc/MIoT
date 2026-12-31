@@ -14,6 +14,7 @@ class INET_API LowpanNativeLinkDomain : public SimpleModule
         NetworkInterface *networkInterface = nullptr;
         physicallayer::IRadio *radio = nullptr;
         LowpanAddress address;
+        simtime_t maximumPropagationDelay = SIMTIME_ZERO;
     };
     struct DynamicNeighbor {
         LowpanAddress address;
@@ -24,6 +25,7 @@ class INET_API LowpanNativeLinkDomain : public SimpleModule
     uint16_t panId = 0xffff;
     const physicallayer::IRadioMedium *medium = nullptr;
     std::map<int, Peer> peers;
+    bool fixedPropagationReady = false;
     std::map<std::pair<int, Ipv6Address>, LowpanAddress> neighbors;
     std::map<std::pair<int, Ipv6Address>, DynamicNeighbor> dynamicNeighbors;
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }

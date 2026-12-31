@@ -67,13 +67,21 @@ void LowpanLinkDomain::initialize(int stage)
             LowpanRadioProfile::validateInputPath(peer.radio);
         }
         validateParticipants(getSimulation()->getSystemModule());
+        // A MAC can ask about its deadline before this initialization stage.
+        // Enable reuse only after validating every sender against the full domain.
+        std::vector<const physicallayer::IRadio *> radios;
         for (const auto& entry : peers)
-            getMaximumPropagationDelay(entry.second.networkInterface);
+            radios.push_back(entry.second.radio);
+        for (auto& entry : peers)
+            entry.second.maximumPropagationDelay = LowpanRadioProfile::maximumPropagation(entry.second.radio, radios);
+        fixedPropagationReady = LowpanRadioProfile::hasFixedPropagation(radios);
     }
 }
 
 simtime_t LowpanLinkDomain::getMaximumPropagationDelay(const NetworkInterface *sender) const
 {
+    if (fixedPropagationReady)
+        return getPeer(sender).maximumPropagationDelay;
     std::vector<const physicallayer::IRadio *> radios;
     for (const auto& entry : peers)
         radios.push_back(entry.second.radio);

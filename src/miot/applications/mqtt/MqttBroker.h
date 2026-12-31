@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #ifndef __INET_MQTTBROKER_H
 #define __INET_MQTTBROKER_H
+#include <set>
 #include "inet/applications/base/ApplicationBase.h"
 #include "miot/applications/mqtt/MqttConnection.h"
 #include "miot/applications/mqtt/MqttSession.h"
@@ -15,6 +16,7 @@ class INET_API MqttBroker : public ApplicationBase, public TcpSocket::ICallback
     std::map<int, MqttConnection> connections;
     std::map<std::string, MqttSession> sessions;
     std::map<std::string, Ptr<const MqttPacket>> retained;
+    std::set<std::pair<simtime_t, std::string>> retainedExpiry;
     uint64_t nextClientId = 0;
     std::map<std::string, size_t> nextWorker;
     void expireSessions();

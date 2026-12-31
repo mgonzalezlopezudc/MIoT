@@ -3,6 +3,7 @@
 #define __MIOT_RPL_H
 
 #include <deque>
+#include <set>
 #include "inet/common/lifecycle/OperationalBase.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/networklayer/common/IpProtocolId_m.h"
@@ -53,6 +54,8 @@ class INET_API Rpl : public OperationalBase, public cListener
     struct Alternative { RplMessage dio; simtime_t seen; };
     std::map<Ipv6Address, Alternative> alternatives;
     std::map<Ipv6Address, Path> paths;
+    // One entry per finite path. Ties follow the target order in paths.
+    std::set<std::pair<simtime_t, Ipv6Address>> pathDeadlines;
     std::map<Ipv6Address, Leaf> leaves;
     struct MulticastBranch { uint8_t sequence; simtime_t expires; bool active; };
     std::map<Ipv6Address, MulticastBranch> multicastBranches;
@@ -102,6 +105,8 @@ class INET_API Rpl : public OperationalBase, public cListener
     void advertise(const Ipv6Address& destination);
     void announce(const Ipv6Address& target, uint8_t pathSeq, int lifetime);
     void scheduleRetry();
+    void setPath(const Ipv6Address& target, Path path);
+    void erasePath(std::map<Ipv6Address, Path>::iterator it);
     void expirePaths();
     void maintainMulticast();
     bool processMulticastDao(const RplMessage& dao, const Ipv6Address& source);

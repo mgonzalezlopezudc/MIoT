@@ -6,6 +6,7 @@
 
 #include "miot/applications/coap/CoapServer.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
@@ -248,7 +249,7 @@ void parseMethodsAttribute(const char *methodsAttr, CoapResourceEntry& entry, co
 
 void CoapServer::loadXmlResources(cXMLElement *root)
 {
-    cachedDiscovery.reset();
+    discoveryCache.clear();
     resources.clear();
     if (root == nullptr)
         return;
@@ -547,7 +548,7 @@ void CoapServer::removeObserverAndEmit(std::map<CoapObserverKey, CoapServerObser
 
 void CoapServer::notifyObserversResourceMutated(const std::string& pathKey, const CoapResourceEntry& resource)
 {
-    cachedDiscovery.reset();
+    discoveryCache.clear();
     for (auto& kv : observers) {
         auto& obs = kv.second;
         if (obs.resourcePath != pathKey)
@@ -582,7 +583,7 @@ void CoapServer::notifyObserversResourceMutated(const std::string& pathKey, cons
 
 void CoapServer::notifyObserversResourceDeleted(const std::string& pathKey)
 {
-    cachedDiscovery.reset();
+    discoveryCache.clear();
     for (auto& kv : observers) {
         auto& obs = kv.second;
         if (obs.resourcePath != pathKey)
@@ -1123,16 +1124,22 @@ void CoapServer::handleInboundRequest(const CoapPeerEndpoint& peer, bool destIsM
             return;
         }
 
-        // Keep only one small representation. Each response still gets its own
-        // token, message ID, block selection and lifetime.
+        // Alternating discovery queries can share the catalog. Bound both the
+        // number of representations and each stored query and payload.
+        constexpr size_t maxCachedQueries = 4;
         std::vector<uint8_t> linkBytes;
-        if (cachedDiscovery && cachedDiscovery->queries == uriQueries)
-            linkBytes = cachedDiscovery->payload;
+        auto match = std::find_if(discoveryCache.begin(), discoveryCache.end(),
+                [&](const auto& result) { return result.queries == uriQueries; });
+        if (match != discoveryCache.end())
+            linkBytes = match->payload;
         else {
             std::string linkText = buildCoreLinkFormatPayload(uriQueries);
             linkBytes.assign(linkText.begin(), linkText.end());
-            if (linkBytes.size() <= size_t(preferredBlockSize) && header->getChunkLength() <= B(1024))
-                cachedDiscovery = DiscoveryResult{std::move(uriQueries), linkBytes};
+            if (linkBytes.size() <= size_t(preferredBlockSize) && header->getChunkLength() <= B(1024)) {
+                if (discoveryCache.size() == maxCachedQueries)
+                    discoveryCache.erase(discoveryCache.begin());
+                discoveryCache.push_back({std::move(uriQueries), linkBytes});
+            }
         }
         auto respHeader = makeShared<CoapHeader>();
         addCoapOptionUint(respHeader, COAP_OPT_CONTENT_FORMAT, 40U);

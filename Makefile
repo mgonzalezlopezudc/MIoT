@@ -35,6 +35,7 @@ check-iot-smoke: all
 
 check-iot: check-iot-smoke
 	python3 tests/check-access.py --mode $(MODE)
+	python3 tests/check-mqtt-routing.py --mode $(MODE)
 	python3 tests/check-tsch-slots.py --mode $(MODE)
 	python3 tests/check-packet-profiles.py --mode $(MODE)
 	python3 tests/check-field-delivery.py --mode $(MODE)
@@ -52,6 +53,7 @@ check-iot: check-iot-smoke
 	python3 tests/check-protocols.py --mode $(MODE)
 	python3 tests/check-profile-boundaries.py --mode $(MODE)
 	python3 tests/check-rpl-asymmetric.py --mode $(MODE)
+	python3 tests/check-rpl-report.py --mode $(MODE)
 	python3 tests/check-ble-reconfiguration.py --mode $(MODE)
 	python3 tests/check-schc-ipv6.py --mode $(MODE)
 	python3 tests/check-thread-continuity.py --mode $(MODE)

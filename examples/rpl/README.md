@@ -455,7 +455,10 @@ exercise a change of registrar.
 ## How long does the replacement root wait for data?
 
 Run `python3 examples/rpl/recovery_study.py` from the MIoT root after
-sourcing `setenv` and building release mode. The script runs
+sourcing `setenv` and building release mode. Add `--fast` to read supported
+indexed vector files directly when intermediate `samples.csv` files are not
+needed. Unsupported files fall back to Scavetool and retain the CSV export.
+The script runs
 `RankedRootFailover` twice per seed for seeds 0 through 11. The only
 parameter changed within a pair is node 1’s parent lifetime, either 2 s
 or the default 4 s. The [saved measurements](recovery-pairs.csv) identify

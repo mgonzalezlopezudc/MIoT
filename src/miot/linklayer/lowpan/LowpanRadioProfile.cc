@@ -31,6 +31,16 @@ simtime_t LowpanRadioProfile::maximumPropagation(const physicallayer::IRadio *se
     return maximum;
 }
 
+bool LowpanRadioProfile::hasFixedPropagation(const std::vector<const physicallayer::IRadio *>& peers)
+{
+    if (peers.empty() || typeid(*peers.front()->getMedium()->getPropagation()) != typeid(physicallayer::ConstantSpeedPropagation))
+        return false;
+    for (auto peer : peers)
+        if (typeid(*peer->getAntenna()->getMobility()) != typeid(StationaryMobility))
+            return false;
+    return true;
+}
+
 simtime_t LowpanRadioProfile::transmissionTail(const physicallayer::IRadio *radio, simtime_t turnaround, simtime_t propagation)
 {
     if (dynamic_cast<const physicallayer::FlatRadioBase *>(radio) == nullptr)
