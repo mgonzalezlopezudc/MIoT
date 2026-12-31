@@ -5,7 +5,8 @@ assessment to revisit, MQTT 3.1.1 has a complete list of printed rule
 identifiers, and MQTT 5.0 has a large gap between field checks and peer
 behavior. The [targets](depth.csv) apply separately to the live profiles
 below. See the [first campaign](campaigns/2026-12-31/README.md) for the
-observed decisions and remaining gaps. No single depth describes the
+initial decisions. The [profile assessment](campaigns/assessment-61/README.md)
+records the later checks and unresolved evidence gaps. No single depth describes the
 whole simulator.
 
 Each profile starts from the named groups in the [register](../../../../tests/quality/requirements.csv).

@@ -1,0 +1,45 @@
+topic,locator,statements,scope,sample
+MQTT5-CREDENTIALS,3.1.2.8–9,MQTT-3.1.2-16 MQTT-3.1.2-17 MQTT-3.1.2-18 MQTT-3.1.2-19,statement example,User Name and Password fields follow the CONNECT flags
+MQTT5-RECEIVE-MAX,3.2.2.3.3,,field or table only,Receive Maximum in CONNACK cannot be zero or duplicated
+MQTT5-TOPIC-ALIAS,3.3.2.3.4,MQTT-3.3.2-8,statement example,Topic Alias validity in PUBLISH
+MQTT5-VBI,"1.5.5, 2.1.4",MQTT-1.5.5-1,statement example,Minimum encoding length of Remaining Length
+MQTT5-CONNECTION-PROPERTIES,3.1.2.11.3–7,,field or table only,CONNECT connection limit and information property wire fields
+MQTT5-CONNECT-EXPIRY,3.1.2.11.2,,field or table only,CONNECT Session Expiry Interval wire field
+MQTT5-CONNECT-USER-PROPERTY,3.1.2.11.8,,field or table only,Repeated CONNECT User Property
+MQTT5-CONNECT-AUTH-FIELDS,3.1.2.11.9–10,,field or table only,CONNECT Authentication Method and Authentication Data wire fields
+MQTT5-WILL-PROPERTIES,3.1.3.2.1–8,MQTT-3.1.2-9 MQTT-3.1.3-1 MQTT-3.1.3-3 MQTT-3.1.3-11,statement example,CONNECT Will Properties wire fields
+MQTT5-CONNACK-SESSION-EXPIRY,3.2.2.3.2,,field or table only,CONNACK Session Expiry Interval wire field
+MQTT5-CONNACK-MAX-QOS,3.2.2.3.4,,field or table only,CONNACK Maximum QoS range and multiplicity
+MQTT5-CONNACK-RETAIN,3.2.2.3.5,,field or table only,CONNACK Retain Available wire field and multiplicity
+MQTT5-CONNACK-MAX-PACKET,3.2.2.3.6,,field or table only,CONNACK Maximum Packet Size wire field and zero exclusion
+MQTT5-CONNACK-SERVER-FIELDS,"3.2.2.3.7–9, 3.2.2.3.11–15",,field or table only,CONNACK server-assigned identifiers and capabilities
+MQTT5-PROPERTY-SCOPE,2.2.2.2,,field or table only,Property identifier validity by packet type
+MQTT5-PROPERTY-LENGTH,"1.5.5, 2.2.2.1",MQTT-1.5.5-1,statement example,Property Length encoding and bounds
+MQTT5-PUBLISH-PAYLOAD-FORMAT,3.3.2.3.2,,field or table only,PUBLISH Payload Format Indicator wire field
+MQTT5-PUBLISH-METADATA,"3.3.2.3.3, 3.3.2.3.7, 3.3.2.3.9",MQTT-3.3.2-19,statement example,"PUBLISH expiry, User Property and Content Type wire fields"
+MQTT5-RESPONSE-TOPIC,3.3.2.3.5,MQTT-3.3.2-13 MQTT-3.3.2-14,statement example,PUBLISH Response Topic wire field and wildcard prohibition
+MQTT5-CORRELATION-DATA,3.3.2.3.6,,field or table only,PUBLISH Correlation Data wire field and multiplicity
+MQTT5-ALIAS-ONLY,3.3.2.1,MQTT-3.3.2-1,statement example,Topic Name omission with Topic Alias
+MQTT5-PUBLISH-SUB-ID,"1.5.5, 3.3.2.3.8",MQTT-1.5.5-1,statement example,PUBLISH Subscription Identifier range and repetition
+MQTT5-SUBSCRIBE-SUB-ID,3.8.2.1.2,,field or table only,SUBSCRIBE Subscription Identifier range and multiplicity
+MQTT5-SUBSCRIBE-OPTIONS,3.8.3.1,MQTT-3.8.3-5,statement example,SUBSCRIBE option octets and invalid combinations
+MQTT5-UNSUBSCRIBE,"3.10.2.1.2, 3.10.3",,field or table only,UNSUBSCRIBE filter list and User Property wire fields
+MQTT5-SUBACK-REASONS,"2.4, 3.9.3",MQTT-2.2.2-1 MQTT-3.9.3-2,statement example,SUBACK reason list wire fields
+MQTT5-UNSUBACK-REASONS,"2.4, 3.11.3",MQTT-2.2.2-1 MQTT-3.11.3-2,statement example,UNSUBACK reason list wire fields
+MQTT5-ACK-DEFAULTS,"3.4.2.1, 3.5.2.1, 3.6.2.1, 3.7.2.1",MQTT-3.4.2-1 MQTT-3.5.2-1 MQTT-3.6.2-1 MQTT-3.7.2-1,statement example,Implicit Success in compact acknowledgment packets
+MQTT5-PUBREC-REASON,"2.4, 3.5.2.1, 3.5.2.2.1",MQTT-3.5.2-1,statement example,PUBREC nondefault reason with no property block
+MQTT5-PUBREL-REASON,"2.4, 3.6.2.1, 3.6.2.2.2",MQTT-3.6.2-1,statement example,PUBREL nondefault reason and Reason String
+MQTT5-DISCONNECT-EXPIRY,"3.14.2.1, 3.14.2.2.2, 3.14.2.2.4",MQTT-3.14.2-1,statement example,DISCONNECT reason and session properties wire fields
+MQTT5-AUTH,"3.15.2.1, 3.15.2.2.2–3",MQTT-3.15.2-1,statement example,"AUTH reason, method and binary data wire fields"
+MQTT5-DISCONNECT-FLAGS,"3.14.1, 3.14.2.1, 3.14.2.2.1, 3.14.4 and 4.13.1",MQTT-3.14.1-1 MQTT-3.14.4-2 MQTT-4.13.1-1,statement example,Reserved DISCONNECT flags on an active connection
+MQTT5-1.5.4-1,1.5.4,MQTT-1.5.4-1,statement example,UTF-8 structure and surrogate exclusions
+MQTT5-1.5.4-2,1.5.4,MQTT-1.5.4-2,statement example,U+0000 exclusion
+MQTT5-1.5.4-3,1.5.4,MQTT-1.5.4-3,statement example,Preservation of U+FEFF
+MQTT5-1.5.7-1,1.5.7,MQTT-1.5.7-1,statement example,Validity of both strings in a UTF-8 String Pair
+MQTT5-2.1.3-1,2.1.3,MQTT-2.1.3-1,statement example,Reserved bits of fixed headers
+MQTT5-SEND-QUOTA,§§3.3.4 and 4.9,MQTT-3.3.4-7 MQTT-3.3.4-9 MQTT-4.9.0-1 MQTT-4.9.0-2,statement example,Limit outstanding QoS 1 and 2 publications in each direction
+MQTT5-CONTROL-PROGRESS,§§3.3.4 and 4.9,MQTT-3.3.4-8 MQTT-3.3.4-10 MQTT-4.9.0-3,statement example,Process other control traffic at zero publication quota
+MQTT5-RESUME-QUOTA,"§§3.3.1.1, 4.4 and 4.9",MQTT-3.3.1-1 MQTT-4.4.0-1,statement example,Resend outstanding QoS 1 publications under the new connection limit
+MQTT5-MAX-PACKET-SEND,§§3.1.2.11.4 and 3.2.2.3.6,MQTT-3.1.2-24 MQTT-3.1.2-25 MQTT-3.2.2-15,statement example,Respect the negotiated maximum when sending PUBLISH
+MQTT5-ALIAS-LIFETIME,"§§3.1.2.11.5, 3.2.2.3.8, 3.3.2.3.4 and 3.3.4",MQTT-3.1.2-26 MQTT-3.2.2-17 MQTT-3.3.2-7 MQTT-3.3.2-8 MQTT-3.3.2-9 MQTT-3.3.2-10 MQTT-3.3.2-11 MQTT-3.3.2-12,statement example,"Bound aliases, resolve mappings and discard them on reconnect"
+MQTT5-QUEUED-EXPIRY,§3.3.2.3.3,MQTT-3.3.2-5 MQTT-3.3.2-6,statement example,Omit expired queued messages and reduce the remaining lifetime of a live message

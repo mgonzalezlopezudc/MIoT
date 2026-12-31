@@ -89,9 +89,13 @@ The running total uses the last available row for each requirement through that 
 | [58](reports/black-box/58/requirements.csv) | 583 | 610 |
 | [59](reports/black-box/59/requirements.csv) | 583 | 610 |
 | [60](reports/black-box/60/requirements.csv) | 583 | 610 |
+| [61](reports/black-box/61/requirements.csv) | 583 | 610 |
+| [62](reports/black-box/62/requirements.csv) | 593 | 620 |
+| [63](reports/black-box/63/requirements.csv) | 593 | 620 |
+| [64](reports/black-box/64/requirements.csv) | 593 | 620 |
 | Current | 593 | 620 |
 
-**Gained since the last snapshot** — BLE54-DISCONNECT, MQTT5-ALIAS-LIFETIME, MQTT5-CONTROL-PROGRESS, MQTT5-MAX-PACKET-SEND, MQTT5-QUEUED-EXPIRY, MQTT5-RESUME-QUOTA, MQTT5-SEND-QUOTA, SIXTISCH-6P-CLEAR-PEERS, SIXTISCH-6P-LATE-CONFIRMATION, SIXTISCH-6P-THREE-STEP.
+**Gained since the last snapshot** — none.
 
 **Lost since the last snapshot** — none.
 

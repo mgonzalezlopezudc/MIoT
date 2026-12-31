@@ -1,0 +1,56 @@
+edition,disposition,scope,decision
+rfc8724,add,SCHC,"Generic compression rules, fragmentation modes and sender/receiver state need separate checks. Start with the live repair and abort traces."
+rfc8824,conditional,SCHC,Map CoAP option matching and context direction only for provisioned CoAP rules. A UDP payload alone does not establish CoAP compression.
+rfc9011,add,SCHC,"Bind FPort to RuleID and split uplink and downlink fragmentation, padding, receive opportunities and aborts by Class A direction. Compare UplinkFragment and DownlinkFragment with §§5–6."
+rfc9146,add,DTLS 1.2,"Cover CID offer, direction, empty identifiers and negotiated record header selection under §§3–6. Keep these records separate from DTLS 1.3."
+rfc9846,update,DTLS 1.3,"Retain RFC 8446 references for the original tests. Apply the §1.2 delta to key update ordering, certificate requests, alerts and ticket handling in the current handshake."
+rfc9853,excluded,DTLS,Return Routability Check is a distinct extension. Heartbeat path validation and negotiated CIDs do not establish its negotiation or messages.
+rfc7390,conditional,CoAP,Separate unsecured group requests and response suppression from unicast exchanges. Multicast rejection over DTLS is insufficient.
+rfc9176,add,CoAP,"Review CoapResourceDirectory registration, lifetime, update, removal and lookup separately from discovery of local resources."
+rfc8949,dependency,LwM2M,"Apply CBOR major types, lengths and item boundaries to the SenML payload. Keep SenML labels under RFC 8428."
+rfc8610,dependency,LwM2M,Use CDDL only as a schema language. It adds no peer exchange to a UDP Read.
+rfc6206,add,RPL,"Separate Trickle interval doubling, consistency counting and resets after inconsistency from parent choice."
+rfc6551,conditional,RPL,Scope metric container object encoding to enabled metrics. A local rank calculation is insufficient.
+rfc6552,add,RPL,Check OF0 rank and parent selection with an eligible backup. Record tie breaking separately.
+rfc6553,conditional,RPL,"Require a captured RPL option and direction, rank and error handling before crediting forwarding. Do not infer this option from a DAO."
+rfc6554,add,RPL,"Under non-storing operation compare source route order, compression and Segments Left at intermediate hops in RplData."
+rfc6719,add,RPL,For MRHOF measure path costs and the switch threshold around the incumbent parent. Separate hysteresis from OF0 behavior.
+rfc8180,conditional,6TiSCH,"Check the minimal cell, slot timing and hopping only in the minimal configuration. Scripted SFID 128 schedules are outside that configuration."
+rfc9031,add,6TiSCH,"Treat CojpEndpoint admission, response and join context as a separate pledge and registrar profile. No authentication assurance follows from success."
+rfc7668,add,IPv6 over BLE,Trace IPSP setup and IPv6 adaptation between BleIpv6 and BleNetworkAdapter. Credit channel delivery alone is insufficient.
+rfc6762,conditional,Discovery,"Require actual multicast DNS queries, responses, conflict and cache handling before promoting provisioned service records."
+rfc6763,conditional,Discovery,Distinguish browse records and service resolution from configured Thread or Matter destinations.
+rfc4443,dependency,IPv6,"Check ICMPv6 error type, code and quotation at RplData and adaptation boundaries. Separate INET generation from MIoT handling."
+rfc4861,dependency,IPv6,Keep base neighbor and router discovery as the reference for unmodified fields. Apply RFC 6775 and 8505 registration changes first.
+rfc4862,dependency,IPv6,Separate address lifetime and configuration from the LowpanHostRegistration duplicate address procedure.
+rfc8201,conditional,IPv6,Check Packet Too Big processing only on paths using IPv6 PMTU discovery. DTLS datagram probes are a separate mechanism.
+rfc8415,excluded,IPv6,No DHCPv6 client or server role in the selected adaptation and registration exchanges.
+rfc7731,conditional,IPv6,Track multicast forwarding in LowpanIpv6 separately. Require seed and duplicate state observations for an MPL claim.
+rfc4279,conditional,DTLS 1.2,Use only for selected legacy PSK handshake fields. TLS 1.3 PSK offers follow separate rules.
+rfc5077,conditional,DTLS 1.2,Check legacy session ticket negotiation and renewal separately from TLS 1.3 NewSessionTicket.
+rfc5288,dependency,DTLS 1.2,Identify the negotiated legacy GCM suites and record overhead only where enabled. No cipher validation.
+rfc5487,conditional,DTLS 1.2,Bind legacy PSK suite identifiers to enabled profiles. Do not infer suite coverage from a shared key label.
+rfc5705,conditional,DTLS 1.2,Only an explicitly exposed legacy exporter interface would add an observation here. No exporter result is claimed.
+rfc5746,conditional,DTLS 1.2,Separate initial signaling from actual renegotiation. A replacement association is a different case.
+rfc6066,conditional,DTLS,Check extension context and lengths only for implemented names or fragment limits. Apply version-specific negotiation rules.
+rfc7250,conditional,DTLS,Require explicit negotiation of raw public keys. Configured certificate labels alone are insufficient.
+rfc7301,conditional,DTLS,Only ALPN offers and selection on the wire qualify. An application port does not select an ALPN value.
+rfc7366,excluded,DTLS,Encrypt-then-MAC for block ciphers is outside the selected AEAD records.
+rfc7627,conditional,DTLS 1.2,Review extended master secret negotiation and resumption state where enabled. No derivation claim.
+rfc7685,conditional,DTLS,Only consider ClientHello padding when the extension is present. Record padding is distinct.
+rfc7905,conditional,DTLS 1.2,Limit any future assessment to negotiation and frame shape of enabled suites.
+rfc7925,dependency,DTLS 1.2,Use the constrained-device profile as an option selection guide. It does not certify the modeled deployment.
+rfc8422,dependency,DTLS 1.2,Limit the legacy elliptic-curve dependency to selected group signaling and handshake fields.
+rfc8449,conditional,DTLS,Distinguish a negotiated Record Size Limit from the local path MTU and application admission caps.
+rfc9325,dependency,DTLS,Deployment recommendations are background for version policy. Simulated protection cannot establish deployment compliance.
+rfc8323,excluded,CoAP,Reliable transports and WebSockets are outside the UDP and DTLS messaging profile.
+rfc8613,conditional,CoJP,Separate JoinContext object protection framing from CoAP over DTLS. No protection or general OSCORE interoperability verdict.
+rfc8040,excluded,Application,RESTCONF operations are outside the selected CoAP and LwM2M roles.
+rfc1191,excluded,IP,IPv4 PMTU discovery falls outside the IPv6 adaptation assessment.
+rfc6083,excluded,DTLS,The selected carrier is UDP. No SCTP binding is assessed.
+rfc7413,excluded,MQTT,TCP Fast Open is outside the ordinary stream exchanges.
+rfc768,dependency,UDP,"Check addresses, ports and datagram boundaries at INET handoff. Preserve UDP checksum treatment under the adaptation profile."
+rfc8085,dependency,UDP,Use datagram sizing and congestion guidance to interpret scenarios separately from CoAP exchange requirements.
+rfc9000,excluded,Transport,No QUIC transport role is selected for the thirteen live profiles.
+rfc9293,dependency,TCP,INET provides the byte stream. Check MQTT packet splitting and coalescing independently of transport segmentation.
+rp002-1.0.4,add,LoRaWAN,"Pair EU863–870 §2.4 with TS001-1.0.4. Compare channel, RX1 offset table, RX2 defaults and rate changes on the observed exchanges."

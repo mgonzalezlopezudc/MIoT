@@ -1,0 +1,73 @@
+edition,clause,must_occurrences,disposition,assessment
+RFC 6690,2.2,1,check,Validate resolution of the target URI against the link context.
+RFC 6690,3,2,check,"Vary occurrences and forms of resource type, interface and maximum-size attributes."
+RFC 6690,3.1,1,check,"Vary occurrences and forms of resource type, interface and maximum-size attributes."
+RFC 6690,3.2,1,check,"Vary occurrences and forms of resource type, interface and maximum-size attributes."
+RFC 6690,3.3,2,check,"Vary occurrences and forms of resource type, interface and maximum-size attributes."
+RFC 6690,7.4,3,registry,Separate registration procedure from runtime link processing.
+RFC 7252,3.2,1,check,Distinguish compact integer generation from accepting leading zeroes on reception.
+RFC 7252,4.4,3,check,Exercise Message ID reuse within and after the applicable lifetime at the same endpoint.
+RFC 7252,4.8.1,3,configuration,Check changed retransmission parameters against congestion control constraints.
+RFC 7252,5.1,2,check,Observe resource state before and after repeated safe reads.
+RFC 7252,5.4,2,check,"Exercise option context, lengths, defaults and repetition at both roles."
+RFC 7252,5.4.3,1,check,"Exercise option context, lengths, defaults and repetition at both roles."
+RFC 7252,5.4.4,1,check,"Exercise option context, lengths, defaults and repetition at both roles."
+RFC 7252,5.4.5,2,check,"Exercise option context, lengths, defaults and repetition at both roles."
+RFC 7252,5.5,2,check,Separate representation metadata from diagnostic payloads and check diagnostic UTF-8.
+RFC 7252,5.5.2,1,check,Separate representation metadata from diagnostic payloads and check diagnostic UTF-8.
+RFC 7252,5.6,2,conditional,"For a caching endpoint, vary freshness, cache keys, invalidation and security context."
+RFC 7252,5.6.1,1,conditional,"For a caching endpoint, vary freshness, cache keys, invalidation and security context."
+RFC 7252,5.7.1,8,conditional,"Separate proxy roles, request options and upstream failure handling."
+RFC 7252,5.7.2,3,conditional,"Separate proxy roles, request options and upstream failure handling."
+RFC 7252,5.9.1.1,1,conditional,"For a caching endpoint, vary freshness, cache keys, invalidation and security context."
+RFC 7252,5.9.1.2,1,conditional,"For a caching endpoint, vary freshness, cache keys, invalidation and security context."
+RFC 7252,5.9.1.3,4,check,Require an ETag and absence of a payload for a Valid response. Observe cache revalidation separately.
+RFC 7252,5.9.1.4,1,conditional,"For a caching endpoint, vary freshness, cache keys, invalidation and security context."
+RFC 7252,5.10.4,1,check,Request an unavailable representation with Accept. Check the conditions for 4.06.
+RFC 7252,5.10.6,1,check,Exercise opaque ETag comparisons and the response cardinality limit.
+RFC 7252,5.10.6.1,1,check,Exercise opaque ETag comparisons and the response cardinality limit.
+RFC 7252,6.1,2,check,"Vary URI authority, encoded delimiters and percent escapes."
+RFC 7252,6.5,1,check,"Vary URI authority, encoded delimiters and percent escapes."
+RFC 7252,7.1,1,check,Check discovery at the specified port and content-format attributes.
+RFC 7252,7.2.1,1,check,Check discovery at the specified port and content-format attributes.
+RFC 7252,8,1,conditional,"Separate group requests, unicast responses and multicast cache rules."
+RFC 7252,8.1,3,conditional,"Separate group requests, unicast responses and multicast cache rules."
+RFC 7252,8.2,1,conditional,"Separate group requests, unicast responses and multicast cache rules."
+RFC 7252,8.2.1,1,conditional,"Separate group requests, unicast responses and multicast cache rules."
+RFC 7252,9.1.3.1,1,dependency,Map the negotiated security mode and identity to the transport profile. Exclude real key and certificate validation.
+RFC 7252,9.1.3.2,5,dependency,Map the negotiated security mode and identity to the transport profile. Exclude real key and certificate validation.
+RFC 7252,9.1.3.2.1,1,dependency,Map the negotiated security mode and identity to the transport profile. Exclude real key and certificate validation.
+RFC 7252,9.1.3.3,10,dependency,Map the negotiated security mode and identity to the transport profile. Exclude real key and certificate validation.
+RFC 7252,10,1,outside,HTTP translation is outside the UDP and DTLS profile.
+RFC 7252,10.1.1,3,outside,HTTP translation is outside the UDP and DTLS profile.
+RFC 7252,10.1.2,2,outside,HTTP translation is outside the UDP and DTLS profile.
+RFC 7252,10.1.3,1,outside,HTTP translation is outside the UDP and DTLS profile.
+RFC 7252,10.1.4,2,outside,HTTP translation is outside the UDP and DTLS profile.
+RFC 7252,10.2.1,1,outside,HTTP translation is outside the UDP and DTLS profile.
+RFC 7252,10.2.2,3,outside,HTTP translation is outside the UDP and DTLS profile.
+RFC 7252,10.2.3,1,outside,HTTP translation is outside the UDP and DTLS profile.
+RFC 7252,10.2.4,2,outside,HTTP translation is outside the UDP and DTLS profile.
+RFC 7252,11.2,2,conditional,"For a caching endpoint, vary freshness, cache keys, invalidation and security context."
+RFC 7252,11.6,1,outside,Simulation seeds provide no evidence for production entropy.
+RFC 7252,12.2,1,registry,Separate registry policy from endpoint behavior.
+RFC 7252,12.3,1,registry,Separate registry policy from endpoint behavior.
+RFC 7641,2,1,check,Distinguish successful Observe responses from responses without Observe.
+RFC 7641,3.5,2,revisited,Trace Reset on an unwanted notification. The revised cancellation locator includes this clause.
+RFC 7641,4.4,5,check,Check how the server advances sequence numbers. Client-side ordering covers a different role.
+RFC 7641,4.5.1,1,check,"Measure notification pacing, outstanding messages and replacement during loss."
+RFC 7641,5,4,conditional,"Test aggregation, upstream cancellation and downstream token mapping if Observe proxying is selected."
+RFC 7641,7,3,conditional,Establish applicable safeguards for unauthenticated observations before measuring amplification.
+RFC 7959,2.1,2,check,Distinguish support for the option from the processing required when present.
+RFC 7959,2.10,1,check,Exercise Size metadata independently of the actual body length and block offsets.
+RFC 7959,7,2,dependency,Track security context across blocks and reject mixing of incompatible transfers.
+RFC 7959,8.2,1,registry,Review registration text separately from runtime requirements.
+RFC 9175,2.2.1,3,conditional,"Decide whether Echo is enabled and separate client response, server verification and proxy behavior."
+RFC 9175,2.3,9,conditional,"Decide whether Echo is enabled and separate client response, server verification and proxy behavior."
+RFC 9175,2.4,3,conditional,"Decide whether Echo is enabled and separate client response, server verification and proxy behavior."
+RFC 9175,3.3,1,check,Exercise opaque Request-Tag values and the permitted reuse boundary.
+RFC 9175,3.4,2,check,Exercise opaque Request-Tag values and the permitted reuse boundary.
+RFC 9175,3.5.1,4,conditional,Separate optional end-to-end integrity from ordinary block assembly.
+RFC 9175,3.8,2,check,Track Block2 response validators apart from Block1 tags.
+RFC 9175,4.2,1,check,Replay delayed responses across token reuse and association changes.
+RFC 9175,5,3,dependency,Check role and security preconditions independently of matching a Request-Tag.
+RFC 9175,6,1,dependency,Check role and security preconditions independently of matching a Request-Tag.

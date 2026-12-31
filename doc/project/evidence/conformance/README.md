@@ -9,6 +9,8 @@ See the [conformance summary](status.md) for a breakdown of the live
 register by profile, evidence and run links. The [depth plan](depth.md)
 sets priorities for the live port. The [CoAP and MQTT campaign](campaigns/2026-12-31/README.md)
 records its first assessments and the files executed in both modes.
+The [profile assessment](campaigns/assessment-61/README.md) follows all
+620 topics through the independent qualification and subsequent repairs.
 
 ## Start with the edition
 

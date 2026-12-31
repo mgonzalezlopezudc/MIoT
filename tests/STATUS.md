@@ -1,5 +1,14 @@
 # MIoT test status
 
+[Review 64](reports/black-box/64/README.md) revisits 6P concurrency,
+MQTT-SN retries, MQTT disconnect roles and DTLS ordering.
+[Review 63](reports/black-box/63/README.md) covers MQTT subscription order,
+beacon and scan timing, and 6LoWPAN reception. [Review 62](reports/black-box/62/README.md)
+records the BLE disconnect fix and CoAP follow-up. The last [full
+qualification](reports/black-box/61/README.md) challenged 53 claims across
+963 files. See the [assessment](../doc/project/evidence/conformance/campaigns/assessment-61/README.md)
+for current decisions and remaining limits.
+
 [Review 60](reports/black-box/60/README.md) follows large SCHC echoes,
 Matter retries during a Thread parent change and six aiocoap replies.
 The [reviewed claims](reports/black-box/60/claims.csv) also cover BLE

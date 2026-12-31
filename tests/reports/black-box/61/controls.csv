@@ -1,0 +1,22 @@
+mode,source,fault,result
+release,tests/runner/check_controls.py,alarm outside the sensor set,detected
+release,tests/runner/check_controls.py,spike received during disconnection,detected
+release,tests/runner/check_controls.py,repeated drone data,detected
+release,tests/runner/check_controls.py,repeated firmware data,detected
+release,tests/runner/check_controls.py,repeated greenhouse data,detected
+release,tests/runner/check_controls.py,Reconnect callbacks on one endpoint,detected
+release,tests/runner/check_controls.py,Migration callbacks on one endpoint,detected
+release,tests/runner/check_mutations.py,duplicate UDP delivery,detected
+release,tests/runner/check_mutations.py,wrong quoted identifier,detected
+release,tests/runner/check_mutations.py,timeout one tick late,detected
+release,tests/runner/check_mutations.py,malformed ICMP pointer,detected
+release,tests/runner/check_mutations.py,missing reassembly callback,detected
+release,tests/runner/check_mutations.py,unacknowledged cell allocation,detected
+release,tests/runner/check_mutations.py,missing relocation commit,detected
+release,tests/runner/check_model_mutations.py,late IPv6 expiry,detected
+release,tests/runner/check_model_mutations.py,accept zero UDP checksum,detected
+release,tests/runner/check_model_mutations.py,duplicate local UDP delivery,detected
+release,tests/runner/check_model_mutations.py,wrong ICMPv6 pointer,detected
+release,tests/runner/check_model_mutations.py,wrong 6P conflict response,detected
+release,tests/runner/check_model_mutations.py,wrong MQTT 5 reason,detected
+release,tests/runner/check_model_mutations.py,omit immediate ACK,detected

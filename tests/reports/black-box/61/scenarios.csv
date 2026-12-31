@@ -1,0 +1,131 @@
+mode,source,case,result
+debug,tests/check-energy-lifecycle.py,script,PASS
+debug,tests/check-thread-recovery.py,script,PASS
+debug,tests/check-schc-uplink.py,script,PASS
+debug,tests/check-matter.py,script,PASS
+debug,tests/check-thread-sleepy.py,script,PASS
+debug,tests/check-access.py,script,PASS
+debug,tests/check-packet-profiles.py,script,PASS
+debug,tests/check-credit-and-paging.py,script,PASS
+debug,tests/check-field-delivery.py,script,PASS
+debug,tests/check-uplink-grants.py,script,PASS
+debug,tests/check-iot-profiles.py,script,PASS
+debug,tests/check-protocol-recovery.py,script,PASS
+debug,tests/check-device-energy.py,script,PASS
+debug,tests/check-energy-calibration.py,script,PASS
+debug,tests/check-iot-extensions.py,script,PASS
+debug,tests/check-schc-fragmented-downlinks.py,script,PASS
+debug,tests/check-schc-downlinks.py,script,PASS
+debug,tests/check-thread-routing.py,script,PASS
+debug,tests/check-thread-services.py,script,PASS
+debug,tests/check-protocols.py,script,PASS
+debug,tests/check-rpl-asymmetric.py,script,PASS
+debug,tests/check-profile-boundaries.py,script,PASS
+debug,tests/check-ble-reconfiguration.py,script,PASS
+debug,tests/check-schc-ipv6.py,script,PASS
+debug,tests/validation/lorawan/check_uplinks.py,confirmed,PASS
+debug,tests/validation/lorawan/check_uplinks.py,ordinary,PASS
+debug,tests/validation/lorawan/check_uplinks.py,adr,PASS
+debug,tests/validation/lorawan/check_uplinks.py,unanswered,PASS
+debug,tests/check-thread-continuity.py,script,PASS
+debug,tests/check-examples.py,mqtt/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,mqttsn/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,coap/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,dtls/omnetpp.ini Basic #0,PASS
+debug,tests/check-examples.py,coapdtls/omnetpp.ini PskBasic #0,PASS
+debug,tests/check-examples.py,lowpan/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,lowpan/route.ini General #0,PASS
+debug,tests/check-examples.py,lowpan/telemetry.ini Gateway #0,PASS
+debug,tests/check-examples.py,lowpan/telemetry.ini AssociatedGateway #1,PASS
+debug,tests/check-examples.py,lowpan/secure.ini AssociatedGateway #1,PASS
+debug,tests/check-examples.py,lowpan/omnetpp.ini Managed #1,PASS
+debug,tests/check-examples.py,lowpan/omnetpp.ini Expired #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini General #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini Associated #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini Associated #1,PASS
+debug,tests/check-examples.py,lowpan/secure.ini Legacy #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #0,PASS
+debug,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #1,PASS
+debug,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #0,PASS
+debug,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #1,PASS
+debug,examples/dtls/verify.py,Basic,PASS
+debug,examples/dtls/verify.py,Certificate,PASS
+debug,examples/dtls/verify.py,Fragmentation,PASS
+debug,examples/dtls/verify.py,LossyHandshake,PASS
+debug,examples/dtls/verify.py,ProcessingCost,PASS
+debug,examples/dtls/verify.py,Ipv6,PASS
+debug,examples/dtls/verify.py,Reconnect,PASS
+debug,examples/dtls/verify.py,EarlyData,PASS
+debug,examples/dtls/verify.py,Migration,PASS
+debug,examples/dtls/verify.py,DeferredAuthentication,PASS
+debug,examples/dtls/verify.py,AlgorithmCost,PASS
+debug,examples/dtls/verify.py,PathMtu,PASS
+debug,examples/dtls/verify.py,Legacy,PASS
+debug,examples/dtls/verify.py,MixedVersions,PASS
+debug,examples/dtls/verify.py,LegacyReconnect,PASS
+debug,examples/dtls/verify.py,LegacyMigration,PASS
+release,tests/check-energy-lifecycle.py,script,PASS
+release,tests/check-schc-uplink.py,script,PASS
+release,tests/check-thread-recovery.py,script,PASS
+release,tests/check-thread-sleepy.py,script,PASS
+release,tests/check-matter.py,script,PASS
+release,tests/check-access.py,script,PASS
+release,tests/check-packet-profiles.py,script,PASS
+release,tests/check-field-delivery.py,script,PASS
+release,tests/check-credit-and-paging.py,script,PASS
+release,tests/check-protocol-recovery.py,script,PASS
+release,tests/check-uplink-grants.py,script,PASS
+release,tests/check-iot-profiles.py,script,PASS
+release,tests/check-iot-extensions.py,script,PASS
+release,tests/check-device-energy.py,script,PASS
+release,tests/check-energy-calibration.py,script,PASS
+release,tests/check-schc-downlinks.py,script,PASS
+release,tests/check-schc-fragmented-downlinks.py,script,PASS
+release,tests/check-thread-routing.py,script,PASS
+release,tests/check-thread-services.py,script,PASS
+release,tests/check-protocols.py,script,PASS
+release,tests/check-profile-boundaries.py,script,PASS
+release,tests/check-rpl-asymmetric.py,script,PASS
+release,tests/check-ble-reconfiguration.py,script,PASS
+release,tests/check-schc-ipv6.py,script,PASS
+release,tests/check-thread-continuity.py,script,PASS
+release,tests/check-examples.py,mqtt/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,mqttsn/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,coap/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,dtls/omnetpp.ini Basic #0,PASS
+release,tests/check-examples.py,coapdtls/omnetpp.ini PskBasic #0,PASS
+release,tests/check-examples.py,lowpan/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,lowpan/route.ini General #0,PASS
+release,tests/check-examples.py,lowpan/telemetry.ini Gateway #0,PASS
+release,tests/check-examples.py,lowpan/telemetry.ini AssociatedGateway #1,PASS
+release,tests/check-examples.py,lowpan/secure.ini AssociatedGateway #1,PASS
+release,tests/check-examples.py,lowpan/omnetpp.ini Managed #1,PASS
+release,tests/check-examples.py,lowpan/omnetpp.ini Expired #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini General #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini Associated #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini Associated #1,PASS
+release,tests/check-examples.py,lowpan/secure.ini Legacy #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #0,PASS
+release,tests/check-examples.py,lowpan/secure.ini AssociatedLegacy #1,PASS
+release,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #0,PASS
+release,tests/check-examples.py,wireless/ieee802154managed/omnetpp.ini General #1,PASS
+release,tests/validation/lorawan/check_uplinks.py,confirmed,PASS
+release,tests/validation/lorawan/check_uplinks.py,ordinary,PASS
+release,tests/validation/lorawan/check_uplinks.py,adr,PASS
+release,tests/validation/lorawan/check_uplinks.py,unanswered,PASS
+release,examples/dtls/verify.py,Basic,PASS
+release,examples/dtls/verify.py,Certificate,PASS
+release,examples/dtls/verify.py,Fragmentation,PASS
+release,examples/dtls/verify.py,LossyHandshake,PASS
+release,examples/dtls/verify.py,ProcessingCost,PASS
+release,examples/dtls/verify.py,Ipv6,PASS
+release,examples/dtls/verify.py,Reconnect,PASS
+release,examples/dtls/verify.py,EarlyData,PASS
+release,examples/dtls/verify.py,Migration,PASS
+release,examples/dtls/verify.py,DeferredAuthentication,PASS
+release,examples/dtls/verify.py,AlgorithmCost,PASS
+release,examples/dtls/verify.py,PathMtu,PASS
+release,examples/dtls/verify.py,Legacy,PASS
+release,examples/dtls/verify.py,MixedVersions,PASS
+release,examples/dtls/verify.py,LegacyReconnect,PASS
+release,examples/dtls/verify.py,LegacyMigration,PASS

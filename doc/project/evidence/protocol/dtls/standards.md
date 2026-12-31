@@ -13,7 +13,7 @@ The selected profile is DTLS 1.3 over UDP, with TLS_AES_128_GCM_SHA256, external
 | RFC 9147 | DTLS record and handshake transport | Sections 4–8 and 10 |
 | RFC 8446 | Original TLS handshake/body definitions | Sections 4, 5.2, 5.5, 6 and appendix B |
 | RFC 9846 | Current TLS 1.3 clarification | Sections 1.2, 4.1, 4.7.3, 5.5 and 6 |
-| RFC 9853 | Updates RFC 9147 for CID path validation | Excluded because the profile does not negotiate CID |
+| RFC 9853 | Updates RFC 9147 for CID path validation | Excluded. The [current profile](../../model/dtls/scope.md) uses heartbeat path validation with negotiated CIDs and omits the separate Return Routability Check extension. |
 
 DTLS-specific framing, epochs, acknowledgements, and delayed sending-key transitions override the corresponding TLS record-delivery rules. In particular, a DTLS KeyUpdate does not enable sending under the next epoch until its ACK has arrived.
 

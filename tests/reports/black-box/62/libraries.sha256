@@ -1,0 +1,6 @@
+c09094a4cb88b8c497311e3ff1e8faf8ed4bf1a69993d4353258e4c0bc52c76f  src/libMIoT.so
+16b224701ee7dc8f92fe745d2c4ee0c2288e3775ca171ee8fce7270e30254a25  src/libMIoT_dbg.so
+76cbf367743add7235d478be1ed9100823f858a4a85767fa0ca7defb03ca420b  ../inet-4.8.0-osg/src/libINET.so
+6661c26fa84b4c234c9d05fd2220ac7faf971e6059681c93076fc6f9b830bb2e  ../inet-4.8.0-osg/src/libINET_dbg.so
+5ddd2eb4e2a03ba860116d9e6219e243c4ab2d6c772affbfe39596adfcde6f4c  out/test-support/debug/libprotocoltest_dbg.so
+edbfbb699a0443ff1250490af836d5a2a850af2fa459c56a35318759b250cc72  out/test-support/release/libprotocoltest.so
