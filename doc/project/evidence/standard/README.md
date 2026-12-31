@@ -18,6 +18,31 @@ A sentence with a modal verb may contain several obligations, while a
 table may specify a packet layout without any such verb. The number of
 locations therefore cannot measure conformance.
 
+## Check edition scope
+
+The [scope table](scope.md) pairs every pinned edition with its register
+groups or an explicit decision. For example, RFC 8824 applies only when
+CoAP compression rules are provisioned. The archive alone cannot tell
+you whether a scenario uses those rules.
+
+When adding a source without registered topics, record its disposition,
+profile and rationale in [scope.csv](scope.csv) unless the [original
+assessment](../conformance/campaigns/assessment-61/editions.csv) already
+covers it. Keep that assessment unchanged. The generator rejects missing,
+duplicate and unknown decisions. Additions and updates need a catalog,
+and dependencies need statements paired with inspections. Run the
+archive check below to detect documents missing from the public source
+records.
+
+For conditional and excluded RFCs, [profiles.csv](profiles.csv) records
+the current assessment alongside the original decision. Each row points
+to an implementation file and a text fragment in it. For example, the
+Thread border scenario sends multicast DNS queries, while provisioning a
+service name alone would leave that question open. An active profile
+needs a statement catalog and a matching inspection for each statement.
+When changing the selected scenarios, revisit the reasons even if the
+text fragments still match.
+
 ## Read a source statement
 
 A catalog can contain selected statements before an edition has any

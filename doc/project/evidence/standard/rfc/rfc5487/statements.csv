@@ -1,0 +1,2 @@
+statement,clause,force,condition,rule
+rfc5487-psk-aes128-gcm-code,§§2 and 5,Format,A legacy Hello names the plain PSK AES-128-GCM suite with SHA-256.,The suite TLS_PSK_WITH_AES_128_GCM_SHA256 has code 0x00a8.

@@ -1,0 +1,10 @@
+edition,disposition,scope,decision
+802-2024,dependency,IEEE 802.15.4,Use the [address definitions](ieee/802.15.4-2024/addresses.md) for group and broadcast addresses.
+802.15.4-2003,historical,IEEE 802.15.4,Earlier base edition in the revision history.
+802.15.4-2006,historical,IEEE 802.15.4,Earlier base edition amended by 802.15.4a-2007.
+802.15.4-2011,historical,IEEE 802.15.4,Earlier base edition in the revision history.
+802.15.4-2015,historical,IEEE 802.15.4,Earlier base edition in the revision history.
+802.15.4-2020,historical,IEEE 802.15.4,Previous base edition superseded by the selected 2024 edition.
+802.15.4a-2007,historical,IEEE 802.15.4,Alternate PHYs provide historical context for the 2006 base.
+802.15.4ac-2026,excluded,IEEE 802.15.4,The selected 2024 base excludes the later privacy amendment.
+802.15.4ae-2026,excluded,IEEE 802.15.4,The selected 2024 base excludes the later Ascon amendment.

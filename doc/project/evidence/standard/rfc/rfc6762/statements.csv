@@ -1,0 +1,3 @@
+statement,clause,force,condition,rule
+rfc6762-query,18.2–18.4,Required,Transmitting a multicast DNS query,"Clear QR, OPCODE and AA."
+rfc6762-id,18.1,Required,Handling a multicast DNS response,Send a zero identifier and ignore the identifier on receipt.

@@ -109,14 +109,25 @@ void DtlsAssociation::prepareServerSession12(const Ptr<const DtlsClientHello>& h
     legacyHandshake->pendingSession = std::move(entry);
 }
 
+static bool signalsRenegotiationInfo(const tls::TlsHandshakeParameters::Offer& offer)
+{
+    // RFC 5746 §3.6 permits this response even if the client sent only the SCSV.
+    const auto& suites = offer.cipherSuites;
+    return offer.hasRenegotiationInfo || std::find(suites.begin(), suites.end(), 0x00ff) != suites.end();
+}
+
 void DtlsAssociation::fillServerSessionHello12(const Ptr<tls::TlsServerHello>& hello)
 {
     hello->setSessionIdArraySize(legacyHandshake->sessionId.size());
     for (size_t i = 0; i < legacyHandshake->sessionId.size(); ++i)
         hello->setSessionId(i, legacyHandshake->sessionId[i]);
     std::vector<uint8_t> extensions;
+    if (signalsRenegotiationInfo(offer))
+        extensions.insert(extensions.end(), {0xff, 0x01, 0, 1, 0});
+    if (selection.cipherSuite == ECDHE_ECDSA_AES_128_GCM_SHA256 && offer.hasPointFormats)
+        extensions.insert(extensions.end(), {0, 11, 0, 2, 1, 0});
     if (legacyHandshake->ticketExpected)
-        extensions = {0, 35, 0, 0};
+        extensions.insert(extensions.end(), {0, 35, 0, 0});
     if (heartbeatNegotiated)
         extensions.insert(extensions.end(), {0, 15, 0, 1, uint8_t(engine.par("heartbeatAcceptRequests").boolValue() ? 1 : 2)});
     if (cidNegotiated) {
@@ -134,6 +145,30 @@ bool DtlsAssociation::processSessionHello12(const Ptr<const tls::TlsServerHello>
 {
     auto extensions = extensions12(hello);
     for (const auto& extension : extensions) {
+        if (extension.first == 0xff01 && signalsRenegotiationInfo(offer)) {
+            const auto& info = extension.second;
+            if (info.empty() || info[0] != info.size() - 1) {
+                engine.failAssociation(id, "Malformed DTLS 1.2 renegotiation info", 50);
+                return false;
+            }
+            if (info[0] != 0) {
+                engine.failAssociation(id, "Nonempty DTLS 1.2 renegotiation info", 40);
+                return false;
+            }
+            continue;
+        }
+        if (extension.first == 11 && offer.hasPointFormats && selection.cipherSuite == ECDHE_ECDSA_AES_128_GCM_SHA256) {
+            const auto& formats = extension.second;
+            if (formats.empty() || formats[0] == 0 || formats[0] != formats.size() - 1) {
+                engine.failAssociation(id, "Invalid DTLS 1.2 server point formats", 50);
+                return false;
+            }
+            if (std::find(formats.begin() + 1, formats.end(), uint8_t(0)) == formats.end()) {
+                engine.failAssociation(id, "DTLS 1.2 server does not offer uncompressed points", 47);
+                return false;
+            }
+            continue;
+        }
         if (extension.first == 15 && engine.par("heartbeatEnabled").boolValue()) {
             if (extension.second.size() != 1 || (extension.second[0] != 1 && extension.second[0] != 2))
                 throw cRuntimeError("Invalid DTLS 1.2 server heartbeat extension");

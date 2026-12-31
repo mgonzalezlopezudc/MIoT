@@ -1,0 +1,4 @@
+statement,clause,force,condition,rule
+rfc4279-psk-identity-vector,§2,Format,A full handshake selects plain PSK key exchange.,ClientKeyExchange carries the PSK identity as an octet vector with a two-octet length.
+rfc4279-no-hint-flight,§2,Required,A plain PSK server sends its full handshake flight without an identity hint.,The server omits ServerKeyExchange as well as Certificate and CertificateRequest.
+rfc4279-default-hint-policy,§5.2,Required,The client is not using an application profile that defines identity hints.,The client ignores the server's PSK identity hint.

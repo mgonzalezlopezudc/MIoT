@@ -18,8 +18,10 @@ levels and execution results remain in the model ledger; the wider survey scope 
 ## Family
 
 IEEE SA register metadata retrieved 2026-09-18; the 2024 PDF was downloaded on that date.
-Only the 2024 text is locally available for this survey. Other entries below were inspected
-as metadata, not downloaded as full texts.
+The original survey used the 2024 text and register metadata for the other entries.
+The [edition index](../../standard/index.md) now lists local copies of the 2003, 2006,
+2011, 2015, 2020 and 2024 editions, plus amendments 4a, 4ae and 4ac.
+The survey scope remains the 2024 base edition.
 
 | Document | Relationship and date | Scope decision and source |
 | --- | --- | --- |
@@ -48,7 +50,7 @@ requirements, clause 12 PHY services, clause 13 O-QPSK, and clause 16 HRP UWB. O
 and optional mechanisms remain part of the base document, not automatically part of any
 implementation claim.
 
-No clause-equivalence assertion between 2006/2007 and 2024 is made without the older texts.
+The survey did not establish clause equivalence between the 2006/2007 texts and the 2024 edition.
 The model-side survey is [conformance.md](../../model/ieee802154/conformance.md).
 
 ## Imported addressing reference

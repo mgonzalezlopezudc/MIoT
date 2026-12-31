@@ -162,6 +162,14 @@ std::string TlsHandshakeParameters::decodeOffer(const Ptr<const TlsClientHello>&
             if (!readList16(pos, end, type == 10 ? result.groups : result.signatures))
                 return "invalid algorithm list";
         }
+        else if (type == 11) { // Interpreted only after DTLS 1.2 is selected.
+            result.hasPointFormats = true;
+            result.pointFormatsEncoded.assign(bytes.begin() + pos, bytes.begin() + end);
+        }
+        else if (type == 0xff01) { // Interpreted only after DTLS 1.2 is selected.
+            result.hasRenegotiationInfo = true;
+            result.renegotiationInfoEncoded.assign(bytes.begin() + pos, bytes.begin() + end);
+        }
         else if (type == 51) { // client_shares
             result.hasKeyShare = true;
             uint16_t listLength;

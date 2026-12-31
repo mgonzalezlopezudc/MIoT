@@ -108,6 +108,7 @@ void DtlsAssociation::sendClientHello12(const std::vector<uint8_t>& cookie)
     hello->setCompressionMethods(0, 0);
     std::vector<uint8_t> extensions;
     appendClientSession12(hello, extensions);
+    extension12(extensions, 0xff01, {0});
     if (owner.par("heartbeatEnabled").boolValue())
         extension12(extensions, 15, {uint8_t(owner.par("heartbeatAcceptRequests").boolValue() ? 1 : 2)});
     if (cidOffered) {

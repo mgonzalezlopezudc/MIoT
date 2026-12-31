@@ -48,6 +48,8 @@ def statement_views():
         folder = path.parent
         name = folder.name
         title = "RFC " + name[3:] if name.startswith("rfc") else name.upper()
+        if folder.parent.name == "ieee":
+            title = "IEEE Std " + name
         if not (folder / "sources.csv").is_file():
             raise ValueError(f"{path}: missing source manifest")
         lines = [f"# {title} · selected statements", "",

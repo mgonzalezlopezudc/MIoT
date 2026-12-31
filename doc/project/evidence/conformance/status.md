@@ -1,14 +1,14 @@
 # MIoT conformance by profile
 
-The [register](../../../../tests/quality/requirements.csv) contains **630 requirements**. Each appears once, including entries that cite several [editions](../standard/index.md). Counts describe the selected register. Different projects use different units, so these totals cannot measure relative compliance.
+The [register](../../../../tests/quality/requirements.csv) contains **634 requirements**. Each appears once, including entries that cite several [editions](../standard/index.md). Counts describe the selected register. Different projects use different units, so these totals cannot measure relative compliance.
 
 | Dimension | Register counts |
 | --- | --- |
-| Applicability | outside 12 · selected 618 |
-| Sources | pinned 630 |
-| Evidence | example 606 · none 23 · related 1 |
-| Execution | recorded 606 · unlinked 24 |
-| Verdict | missing 10 · unassessed 620 |
+| Applicability | outside 12 · selected 622 |
+| Sources | pinned 634 |
+| Evidence | example 610 · none 23 · related 1 |
+| Execution | recorded 610 · unlinked 24 |
+| Verdict | missing 10 · unassessed 624 |
 
 An example records a reviewed observation for selected inputs. Partial scope can refer to a profile limit. Neither establishes a requirement verdict. Recorded means each direct example file matches a [reviewed run](../../../../tests/reports/README.md) by SHA-256. The reader uses review 57 and paired debug and release results from review 60 onward. The [offline capture checks](../../../../tests/reports/black-box/61/sender.csv) match both the checker and the originating fixture. Some means only a subset matches. Inspect the exported run records for outcomes. A file match establishes neither a common build nor execution of every branch.
 
@@ -62,10 +62,12 @@ The group follows the local register. Run links count rows with at least one mat
 | mqtt5 | 44 | 44 | 44 | example 44 |
 | rfc4944 | 20 | 20 | 19 | example 19 · unsupported 1 |
 | rfc5246 | 1 | 1 | 1 | example 1 |
+| rfc5746 | 2 | 2 | 2 | example 2 |
 | rfc6282 | 26 | 26 | 25 | example 25 · unsupported 1 |
 | rfc6347 | 3 | 3 | 3 | example 3 |
 | rfc6520 | 1 | 1 | 1 | example 1 |
 | rfc6690 | 3 | 3 | 3 | example 3 |
+| rfc6762 | 1 | 1 | 1 | example 1 |
 | rfc6775 | 22 | 21 | 21 | example 21 · outside 1 |
 | rfc7252 | 26 | 26 | 26 | example 26 |
 | rfc7641 | 7 | 7 | 7 | example 7 |
@@ -73,6 +75,7 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc8025 | 7 | 7 | 7 | example 7 |
 | rfc8066 | 7 | 5 | 4 | example 4 · outside 2 · unsupported 1 |
 | rfc8200 | 33 | 33 | 32 | example 32 · unsupported 1 |
+| rfc8422 | 1 | 1 | 1 | example 1 |
 | rfc8446 | 11 | 11 | 11 | example 11 |
 | rfc8505 | 19 | 19 | 17 | example 17 · implemented 1 · unsupported 1 |
 | rfc8899 | 2 | 2 | 2 | example 2 |

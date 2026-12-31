@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**606 of 630 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**610 of 634 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -26,10 +26,12 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [mqtt5](#mqtt5) | 44 | 0 | 0 | 0 | 0 | 0 | 44 |
 | [rfc4944](#rfc4944) | 19 | 0 | 0 | 1 | 0 | 0 | 20 |
 | [rfc5246](#rfc5246) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| [rfc5746](#rfc5746) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [rfc6282](#rfc6282) | 25 | 0 | 0 | 1 | 0 | 0 | 26 |
 | [rfc6347](#rfc6347) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | [rfc6520](#rfc6520) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc6690](#rfc6690) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| [rfc6762](#rfc6762) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc6775](#rfc6775) | 21 | 0 | 0 | 0 | 1 | 0 | 22 |
 | [rfc7252](#rfc7252) | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | [rfc7641](#rfc7641) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
@@ -37,6 +39,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc8025](#rfc8025) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc8066](#rfc8066) | 4 | 0 | 0 | 1 | 2 | 0 | 7 |
 | [rfc8200](#rfc8200) | 32 | 0 | 0 | 1 | 0 | 0 | 33 |
+| [rfc8422](#rfc8422) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc8446](#rfc8446) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
 | [rfc8505](#rfc8505) | 17 | 1 | 0 | 1 | 0 | 0 | 19 |
 | [rfc8899](#rfc8899) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
@@ -48,7 +51,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rpl](#rpl) | 23 | 0 | 0 | 0 | 0 | 0 | 23 |
 | [sixtisch](#sixtisch) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 606 | 2 | 0 | 10 | 12 | 0 | 630 |
+| All | 610 | 2 | 0 | 10 | 12 | 0 | 634 |
 
 ## Change since each review
 
@@ -97,7 +100,9 @@ The running total uses the last available row for each requirement through that 
 | [66](reports/black-box/66/requirements.csv) | 596 | 620 |
 | [67](reports/black-box/67/requirements.csv) | 600 | 624 |
 | [68](reports/black-box/68/requirements.csv) | 606 | 630 |
-| Current | 606 | 630 |
+| [69](reports/black-box/69/requirements.csv) | 607 | 631 |
+| [71](reports/black-box/71/requirements.csv) | 610 | 634 |
+| Current | 610 | 634 |
 
 **Gained since the last snapshot** — none.
 
@@ -516,6 +521,13 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | --- | --- | --- | --- |
 | RFC5246-ABBREVIATED | 7.3 | Session ID echo and abbreviated cipher change sequence | [dtls-060](../tests/protocol/dtls/Rfc6347ResumptionSessionId.test) |
 
+### rfc5746
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| RFC5746-INITIAL-SIGNAL | §§3.2–3.4 and 3.6 | Signal support on the initial DTLS 1.2 handshake | [dtls12-renegotiation-client-signal](../tests/protocol/dtls/Rfc5746Initial.test), [dtls12-renegotiation-server-signal](../tests/protocol/dtls/Rfc5746Initial.test) |
+| RFC5746-INITIAL-ALERT | §§3.2, 3.4 and 3.6 | Send fatal handshake_failure for a nonempty initial renegotiated_connection | [dtls12-renegotiation-nonempty](../tests/protocol/dtls/Rfc5746Initial.test) |
+
 ### rfc6282
 
 | ID | Clause | Topic | Direct examples or gap |
@@ -568,6 +580,12 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC6690-CORE-1 | 1.2, 4 | Discovery response and link format | [gk-G-core](../tests/protocol/coap/Rfc6690ObservableLinks.test) |
 | RFC6690-CORE-2 | 4.1 | Filtering the discovery resource | [gk-G-filter](../tests/protocol/coap/Rfc6690ObservableLinks.test) |
 | RFC6690-CORE-3 | 2 and RFC 7641 §6 | Advertising observable resources | [gk-G-obs](../tests/protocol/coap/Rfc6690ObservableLinks.test) |
+
+### rfc6762
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| RFC6762-MULTICAST-ID | §18.1 | Send a zero multicast response ID and ignore the received ID | [thread-mdns-response-id-send](../tests/protocol/thread/Rfc6762MulticastResponseId.test), [thread-mdns-response-id-receive](../tests/protocol/thread/Rfc6762MulticastResponseId.test) |
 
 ### rfc6775
 
@@ -712,6 +730,12 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8200-REASM-7 | 4.5 | A first fragment without the upper-layer header should be discarded with Parameter Problem code 3 | [lr-ipv6-rfc8200-reasm-7](../tests/module/LowpanIpv6Errors.test) |
 | RFC8200-REASM-8 | 4.5 | A fragment that would push the reassembled length past 65,535 is discarded, with Parameter Problem code 0 | [gk-J-bad-fragments](../tests/module/LowpanHeaderInput.test), [lr-ipv6-rfc8200-reasm-8](../tests/module/LowpanIpv6Errors.test) |
 | RFC8200-ATOMIC-ISOLATION | §4.5 | An atomic fragment with a matching key leaves an unfinished datagram independently deliverable. | [lr-ipv6-rfc8200-atomic-isolation](../tests/module/LowpanIpv6Errors.test) |
+
+### rfc8422
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| RFC8422-POINT-FORMAT-ALERT | §§5.1.1–5.1.2 and RFC 5246 §7.2.2 | Reject a group 23 offer with only compressed format 1 | [dtls12-point-format-alert](../tests/protocol/dtls/Rfc8422PointFormats.test) |
 
 ### rfc8446
 
@@ -862,7 +886,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RPL-RH3-COUNT | RFC 6554 §4.2 and RFC 4443 §§2.4 and 3.4 | Reject an excessive count and point to Segments Left | [rpl-rh3-count](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
 | RPL-RH3-LOOP | RFC 6554 §4.2 and RFC 4443 §3.4 | Reject separated local aliases in the routing header | [rpl-rh3-loop](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
 | RPL-RH3-BROADCAST | RFC 4443 §2.4(e.5) | Reject an excessive count tagged as a link-layer broadcast without an observed error | [rpl-rh3-broadcast](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
-| RPL-RH3-HOP | RFC 6554 §4.2 and RFC 4443 §§2.4 and 3.3 | Report expired Hop Limit on a source-routed transit packet | [rpl-rh3-hop](../tests/protocol/rpl/RplRankAndSourceRoute.test) |
+| RPL-RH3-HOP | RFC 6554 §4.2 and RFC 4443 §§2.4 and 3.3 | Report expired Hop Limit on a source-routed transit packet | [rpl-rh3-hop](../tests/protocol/rpl/RplRankAndSourceRoute.test), [rpl-hop-exhaustion](../tests/protocol/rpl/RplHopLimit.test) |
 
 ### sixtisch
 

@@ -1,0 +1,63 @@
+%description:
+DTLS 1.2 point format vector errors at both receivers.
+%includes:
+#include "DtlsHelloChecks.h"
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+using namespace inet::protocoltest::dtls;
+Define_ProtocolTestProgram()
+{
+    const int run = getEnvir()->getConfigEx()->getActiveRunNumber();
+    const bool clientOffer = run == 0;
+    auto changed = std::make_shared<bool>(false);
+    auto edit = [changed, run](auto& hello) {
+        require(DtlsHelloChecks::extension(hello, 11) == std::vector<uint8_t>({1,0}), "expected uncompressed format");
+        // Preserve the outer extension length. Only the inner length or the format changes.
+        editHelloExtension(hello, 11, run == 2 ? std::vector<uint8_t>{1,1} : std::vector<uint8_t>{2,0});
+        *changed = true;
+    };
+    return ProtocolTest("point_format_errors")
+        .intercept(tap("tap").from(clientOffer ? "host1" : "host2").filterPacket([clientOffer](const Packet *p) {
+            return packetHandshake(p, clientOffer ? 1 : 2);
+        }).nth(1).mutate([clientOffer, edit](Packet *p) {
+            if (clientOffer)
+                editClientHello(p, edit);
+            else
+                editServerHello(p, edit);
+        }))
+        .once(on(clientOffer ? "host2.app[0].dtls" : "host1.app[0].dtls").signal("packetSentToLower")
+            .filterEvent([](const MatchContext& c) { return findChunk<inet::dtls::DtlsAlert>(c.event.packet) != nullptr; })
+            .assertEvent([changed, run](const MatchContext& c) {
+                auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+                return *changed && alert->getLevel() == 2 && alert->getDescription() == (run == 2 ? 47 : 50);
+            }).within(2));
+}
+%activity:
+EV << "point format error cases compiled\n";
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.TapPairNetwork
+ned-package-exclusions = inet.protocoltest.dtls.work
+sim-time-limit = 6s
+seed-set = 0
+**.checksumMode = "declared"
+**.fcsMode = "declared"
+**.ipv4.arp.typename = "GlobalArp"
+*.linkDelay = 1ms
+*.host*.numApps = 1
+*.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
+*.host*.app[*].dtls.versions = "1.2"
+*.host*.app[*].dtls.profile = "certificate"
+*.host*.app[*].dtls.handshakeOutDelay = 10ms
+*.host*.app[*].dtls.handshakeInDelay = 10ms
+*.host2.app[*].dtls.cookieRequired = false
+*.host2.app[*].dtls.clientAuthentication = false
+*.host1.app[*].server = false
+*.host2.app[*].server = true
+*.host1.app[*].driver.startTime = 0.2s
+*.host2.app[*].driver.startTime = 0.1s
+*.host1.app[*].dtls.maxReassemblyBytes = ${65535B,65535B,65535B}
+%extraargs: -r 0..2
+%contains: stdout
+PROTOCOLTEST point_format_errors: PASS

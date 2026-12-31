@@ -9,6 +9,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from scope import scope_view
 from statements import statement_views
 
 HERE = Path(__file__).resolve().parent
@@ -145,6 +146,10 @@ def main():
             # An edition may gain reviewed topics after its source selection.
             topics = outputs[target] + "\n## Reviewed topics\n" + topics.split("\n", 1)[1]
         outputs[target] = topics
+    try:
+        outputs[HERE / "scope.md"] = scope_view(groups, outputs)
+    except ValueError as error:
+        parser.error(str(error))
     for path, content in outputs.items():
         if args.write:
             path.write_text(content, encoding="utf-8")

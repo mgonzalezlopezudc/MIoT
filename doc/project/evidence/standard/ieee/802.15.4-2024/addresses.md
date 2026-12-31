@@ -21,5 +21,7 @@ remaining group addresses.
 The [original INET source record](https://github.com/mgonzalezlopezudc/inet/blob/28aa65083a01a7b2ebee8fe82077166333dc2f75/doc/project/evidence/standard/ieee802/source.md)
 identifies a 99-page IEEE 802-2024 PDF with SHA-256
 `411315b0c409747f5e9653023d6b0b6b4c589972862efd4cbe7bbe5081f7df61`.
-The MIoT archive does not contain that companion edition. The
-[local manifest](sources.csv) covers IEEE 802.15.4-2024 only.
+
+The [MIoT copy](../802-2024/sources.csv) has the same page count and
+a different SHA-256 digest. In that copy, see PDF page 41 for §8.2.2
+and page 43 for Figure 10.

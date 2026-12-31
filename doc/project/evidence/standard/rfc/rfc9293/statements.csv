@@ -1,0 +1,4 @@
+statement,clause,force,condition,rule
+rfc9293-stream,"2.2, 3.9.1.3",Required,TCP delivers bytes from one connection in receive buffers,"Provide a reliable, in-order byte stream and associate each receive buffer with the specified connection."
+rfc9293-split,"3.7, 3.9.1.3",Permitted,TCP delivers part of an application write in a receive buffer,"Allow a receive buffer to contain only part of an application message because TCP provides no correspondence between segment, write and read boundaries."
+rfc9293-coalescing,"3.7, 3.9.1.2 (MAY-16)",Permitted,TCP serves consecutive SEND calls without the PUSH flag,Allow aggregation of bytes from multiple sends and preserve their order without application record boundaries.

@@ -1,2 +1,3 @@
 catalog,requirement,catalog_locator,topic
 rfc5246,RFC5246-ABBREVIATED,7.3,Session ID echo and abbreviated cipher change sequence
+rfc8422,RFC8422-POINT-FORMAT-ALERT,§§5.1.1–5.1.2 and RFC 5246 §7.2.2,Reject a group 23 offer with only compressed format 1

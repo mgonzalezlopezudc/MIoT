@@ -1,0 +1,3 @@
+statement,clause,force,condition,rule
+rfc6763-browse,4.1,Format,Enumerating instances of a service in a domain,A PTR question for the service and domain yields zero or more service instance names.
+rfc6763-resolve,5,Format,Resolving a discovered service instance,Use SRV for target host and port and TXT for service information under the instance name.

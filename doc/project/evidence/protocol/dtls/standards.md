@@ -17,6 +17,38 @@ The selected profile is DTLS 1.3 over UDP, with TLS_AES_128_GCM_SHA256, external
 
 DTLS-specific framing, epochs, acknowledgements, and delayed sending-key transitions override the corresponding TLS record-delivery rules. In particular, a DTLS KeyUpdate does not enable sending under the next epoch until its ACK has arrived.
 
+## DTLS 1.2 initial signaling
+
+A server that refuses renegotiation still responds to the initial signal
+under [RFC 5746 §§3.6 and 4.3](../../standard/rfc/rfc5746/catalog.md).
+The client includes `renegotiation_info` whenever it offers DTLS 1.2.
+The payload is one zero byte, the length of the empty connection field.
+A client can also signal support by including `0x00ff` in the cipher
+suite list. The server recognizes that value as a signal and returns the
+empty extension when it selects DTLS 1.2. With neither signal it continues
+without the extension.
+
+In an initial exchange, a correctly encoded nonempty field leads to
+`handshake_failure` at either receiver. A length that exceeds the available
+bytes leads to `decode_error`. [Review 71](../../../../../tests/reports/black-box/71/README.md)
+distinguishes these cases in the certificate profile.
+
+## DTLS 1.2 point formats
+
+In the separate DTLS 1.2 certificate profile, the client offers
+secp256r1 and uncompressed points. When a client lists a curve defined
+by [RFC 8422](../../standard/rfc/rfc8422/catalog.md) and supplies a point
+format list without format zero, §5.1.2 requires the server to abort with
+`illegal_parameter`. Omitting the extension has a different meaning.
+Uncompressed points are implicit, so the server can select the same
+suite without sending a point format extension. When the client includes
+the list and the server selects the elliptic-curve suite, MIoT returns
+a list containing only zero.
+
+The [inspection](../../conformance/inspection.md#rfc8422) separates list
+negotiation from the point representation in the key exchange. These
+observations concern modeled handshake fields and state transitions.
+
 ## Reconciliation with current TLS
 
 RFC 9846 section 1.2 lists the changes from RFC 8446. Applicable clarifications are fresh key shares per association, mandatory update before usage exhaustion, a warning-level close_notify, ignoring NewSessionTicket when resumption is unsupported, and permitting zero bytes of CertificateRequest extensions. Cryptographic hash/key derivation changes do not establish a cryptographic claim in an abstraction that does not compute those values.

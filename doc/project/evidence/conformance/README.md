@@ -7,7 +7,9 @@ single modal verb. One sentence can impose several duties on different peers.
 
 Use the [feature map](features.md) to trace a decision to a peer, a clause
 and the relevant part of MIoT. The [implementation review](inspection.md) covers
-selected statements from eleven additional editions and the TLS update.
+selected statements from eleven additional editions, the TLS update,
+[thirteen dependencies](features.md#dependencies) and [twelve conditional
+RFCs](features.md#conditional-editions) used by the selected profiles.
 
 See the [conformance summary](status.md) for a breakdown of the live
 register by profile, evidence and run links. The [depth plan](depth.md)
@@ -24,12 +26,20 @@ for the current scope and next check for each of the 27 former gaps.
 ## Static inspection
 
 The [edition decisions](campaigns/assessment-61/editions.csv) identified
-eleven additions and an update. The [matrix](inspection.md) pairs each
-selected statement with one inspection of MIoT at `d775d3ab`, including
-the [review 67 changes](../../../../tests/reports/black-box/67/README.md)
+eleven additions, an update and twelve RFC dependencies. The
+[scope table](../standard/scope.md) also identifies IEEE 802-2024 as the
+source of address definitions used by IEEE 802.15.4.
+
+The [matrix](inspection.md) pairs each selected statement with one
+inspection. The original inspections use `d775d3ab` with the
+[review 67 changes](../../../../tests/reports/black-box/67/README.md)
 for the CoAP directory. The [RPL follow-up](../../../../tests/reports/black-box/68/README.md)
 identifies the sources used to reassess rank, source routing and ICMPv6
-diagnostics.
+diagnostics. [Review 69](../../../../tests/reports/black-box/69/README.md)
+checks [point formats](inspection.md#rfc8422) and the [ICMPv6 suppression
+cases](inspection.md#rfc4443) against the updated working copy. Its
+[input hashes](../../../../tests/reports/black-box/69/inputs.sha256)
+identify the files used for those checks.
 
 The [inspection table](inspection.csv) records a source path, a text fragment
 to find in that file, the observation and a proposed check. A fragment
@@ -44,7 +54,20 @@ the code still behaves the same way.
 | Gap | The inspected path appears to lack behavior described by the clause. Confirm applicability, other paths and observable consequences before assigning a verdict. |
 | Outside | This role or operation falls outside the inspected simulation profile. |
 
-### Which gaps to investigate first
+### Follow-up checks
+
+[Review 71](../../../../tests/reports/black-box/71/README.md) examines two
+[conditional editions](features.md#conditional-editions). The
+[DTLS 1.2 handshake](inspection.md#rfc5746) signals support at the initial
+exchange even though the server refuses later renegotiation. To check a
+failed exchange beyond alert emission, trace pending data and association
+teardown at each peer.
+
+For [multicast DNS](inspection.md#rfc6762), the registrar sends ID zero and
+the browser accepts the same answer with ID zero or `0x1234`. Using a fresh
+browser for each ID rules out rediscovery from a previous response. The
+next check is to vary the ID in a unicast reply, where the original query
+determines which ID the browser should accept.
 
 The [resource directory](inspection.md#rfc9176) now resolves relative
 targets against the current base and stores endpoint attributes.

@@ -54,6 +54,10 @@ class INET_API TlsHandshakeParameters
         std::vector<uint16_t> signatures;
         std::vector<uint8_t> pskModes;
         bool hasSupportedGroups = false;
+        bool hasPointFormats = false;
+        bool hasRenegotiationInfo = false;
+        std::vector<uint8_t> renegotiationInfoEncoded;
+        std::vector<uint8_t> pointFormatsEncoded;
         bool hasKeyShare = false;
         bool hasSignatureAlgorithms = false;
         bool hasPskModes = false;

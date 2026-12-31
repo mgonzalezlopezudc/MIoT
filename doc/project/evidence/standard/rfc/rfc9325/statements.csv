@@ -1,0 +1,4 @@
+statement,clause,force,condition,rule
+rfc9325-exclude-1-0,3.1.2,Required,An implementation negotiates a DTLS association under the BCP,Exclude DTLS 1.0 from negotiation.
+rfc9325-support-1-2,3.1.2,Required,An implementation follows the general DTLS deployment guidance,Support DTLS 1.2.
+rfc9325-prefer-1-3,3.1.2,Required,DTLS 1.3 is implemented and both peers can negotiate it,Prefer DTLS 1.3 to earlier versions.

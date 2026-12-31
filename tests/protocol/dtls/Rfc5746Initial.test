@@ -1,0 +1,130 @@
+%description:
+DTLS 1.2 initial renegotiation signaling, including the signaling cipher suite value and invalid extension contents.
+%includes:
+#include "DtlsHelloChecks.h"
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+using namespace inet::protocoltest::dtls;
+Define_ProtocolTestProgram()
+{
+    enum Case { Normal, ScsvOnly, NoSignal, NonemptyOffer, MalformedOffer, NonemptyReply, MalformedReply };
+    const auto testCase = getEnvir()->getConfigEx()->getActiveRunNumber();
+    const int renegotiationInfo = 0xff01;
+    const int scsv = 0x00ff;
+    const std::vector<uint8_t> emptyConnection{0};
+    const bool badOffer = testCase == NonemptyOffer || testCase == MalformedOffer;
+    const bool badReply = testCase == NonemptyReply || testCase == MalformedReply;
+    const bool malformed = testCase == MalformedOffer || testCase == MalformedReply;
+    const std::vector<uint8_t> invalidConnection = malformed ? std::vector<uint8_t>{1} : std::vector<uint8_t>{1, 23};
+    const char *client = "host1.app[0].dtls";
+    const char *server = "host2.app[0].dtls";
+    const char *clientDriver = "host1.app[0].driver";
+    const char *serverDriver = "host2.app[0].driver";
+    auto hasScsv = [scsv](const inet::dtls::DtlsClientHello& hello) {
+        for (size_t i = 0; i < hello.getCipherSuitesArraySize(); ++i)
+            if (hello.getCipherSuites(i) == scsv)
+                return true;
+        return false;
+    };
+    auto clientHello = [](const MatchContext& c) {
+        return findChunk<inet::dtls::DtlsClientHello>(c.event.packet) != nullptr;
+    };
+
+    auto test = ProtocolTest("rfc5746_initial")
+        .once(on(client).signal("packetSentToLower").filterEvent(clientHello)
+            .assertEvent([=](const MatchContext& c) {
+                auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+                return DtlsHelloChecks::extension(*hello, renegotiationInfo) == emptyConnection && !hasScsv(*hello);
+            }).within(1));
+    if (testCase == ScsvOnly || testCase == NoSignal || badOffer)
+        test.intercept(tap("tap").from("host1").filterPacket([](const Packet *packet) {
+            return packetHandshake(packet, 1);
+        }).nth(1).mutate([=](Packet *packet) {
+            editClientHello(packet, [=](auto& hello) {
+                editHelloExtension(hello, renegotiationInfo, invalidConnection, !badOffer);
+                if (testCase == ScsvOnly) {
+                    size_t original = hello.getCipherSuitesArraySize();
+                    hello.setCipherSuitesArraySize(original + 1);
+                    hello.setCipherSuites(original, scsv);
+                }
+            });
+        }));
+    if (badReply)
+        test.intercept(tap("tap").from("host2").filterPacket([](const Packet *packet) {
+            return packetHandshake(packet, 2);
+        }).nth(1).mutate([=](Packet *packet) {
+            editServerHello(packet, [=](auto& hello) {
+                editHelloExtension(hello, renegotiationInfo, invalidConnection);
+            });
+        }));
+
+    test.once(on(server).signal("packetReceivedFromLower").filterEvent(clientHello)
+        .assertEvent([=](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            auto info = DtlsHelloChecks::extension(*hello, renegotiationInfo);
+            if (hasScsv(*hello) != (testCase == ScsvOnly))
+                return false;
+            if (testCase == ScsvOnly || testCase == NoSignal)
+                return !info;
+            return info == (badOffer ? invalidConnection : emptyConnection);
+        }).within(1));
+    if (!badOffer)
+        test.once(on(server).signal("packetSentToLower").assertEvent([=](const MatchContext& c) {
+            auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+            if (!hello || hello->getCipherSuite() == scsv)
+                return false;
+            auto info = DtlsHelloChecks::extension(*hello, renegotiationInfo);
+            return testCase == NoSignal ? !info : info == emptyConnection;
+        }).within(1));
+    if (badReply)
+        test.once(on(client).signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) {
+            return findChunk<inet::tls::TlsServerHello>(c.event.packet) != nullptr;
+        }).assertEvent([=](const MatchContext& c) {
+            auto hello = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+            return DtlsHelloChecks::extension(*hello, renegotiationInfo) == invalidConnection;
+        }).within(1));
+    if (badOffer || badReply)
+        test.once(on(badOffer ? server : client).signal("packetSentToLower").assertEvent([=](const MatchContext& c) {
+            auto alert = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+            return alert && alert->getLevel() == 2 && alert->getDescription() == (malformed ? 50 : 40);
+        }).within(1)).act(action().run<DtlsTestDriver>(badOffer ? serverDriver : clientDriver, [=](DtlsTestDriver& driver) {
+            require(driver.establishedCount == 0, "the receiver has not established at alert emission");
+            if (badOffer)
+                require(driver.acceptedEndpoints.empty(), "the server has not accepted an invalid offer");
+        }));
+    if (testCase == Normal)
+        test.unordered({
+            on(clientDriver).signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),
+            on(serverDriver).signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)
+        });
+    return test;
+}
+%activity:
+EV << "RFC 5746 initial signaling compiled\n";
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.TapPairNetwork
+ned-package-exclusions = inet.protocoltest.dtls.work
+sim-time-limit = 6s
+seed-set = 0
+repeat = 7
+**.checksumMode = "declared"
+**.fcsMode = "declared"
+**.ipv4.arp.typename = "GlobalArp"
+*.linkDelay = 1ms
+*.host*.numApps = 1
+*.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
+*.host*.app[*].dtls.versions = "1.2"
+*.host*.app[*].dtls.profile = "certificate"
+*.host*.app[*].dtls.handshakeOutDelay = 10ms
+*.host*.app[*].dtls.handshakeInDelay = 10ms
+*.host2.app[*].dtls.cookieRequired = false
+*.host2.app[*].dtls.clientAuthentication = false
+*.host1.app[*].server = false
+*.host2.app[*].server = true
+*.host1.app[*].driver.startTime = 0.2s
+*.host2.app[*].driver.startTime = 0.1s
+%extraargs: -r 0..6
+%contains: stdout
+PROTOCOLTEST rfc5746_initial: PASS

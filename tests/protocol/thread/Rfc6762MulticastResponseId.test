@@ -1,0 +1,193 @@
+%description:
+A Thread service registrar transmits a multicast DNS response with ID zero.
+A Thread service browser discovers the same endpoint with a zero or nonzero
+response ID. The peer exchanges datagrams at the application socket gates.
+
+%file: MdnsSocketPeer.cc
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/common/socket/SocketTag_m.h"
+#include "inet/linklayer/common/InterfaceTag_m.h"
+#include "inet/networklayer/common/HopLimitTag_m.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
+#include "inet/networklayer/common/NetworkInterface.h"
+#include "inet/transportlayer/common/L4PortTag_m.h"
+#include "inet/transportlayer/contract/udp/UdpSocket.h"
+
+namespace inet::mdnstest {
+using Bytes = std::vector<uint8_t>;
+
+class MdnsSocketPeer : public cSimpleModule, public cListener
+{
+    enum App { REGISTRAR, BROWSER };
+    static constexpr int port = 5353;
+    static constexpr int interfaceId = 100;
+    const Ipv6Address registrar{"fe80::1"}, browser{"fe80::2"}, provider{"2001:db8::3"}, group{"ff02::fb"};
+    int socketIds[2] = {-1, -1};
+    cMessage *step = nullptr;
+    Bytes answer;
+    bool acknowledged = false;
+    using Discovery = std::pair<simtime_t, std::string>;
+    std::vector<Discovery> discoveries;
+
+    void initialize() override {
+        check_and_cast<NetworkInterface *>(getModuleByPath("^.nic"))->setInterfaceId(interfaceId);
+        getModuleByPath("^.browser")->subscribe("matterServiceAddress", this);
+        step = new cMessage("inject DNS datagram");
+        scheduleAt(1, step);
+    }
+
+    void inject(App app, const Ipv6Address& src, const Ipv6Address& dst, const Bytes& bytes) {
+        if (socketIds[app] < 0)
+            throw cRuntimeError("Missing DNS socket bind");
+        auto packet = new Packet("DNS stimulus", makeShared<BytesChunk>(bytes));
+        packet->setKind(UDP_I_DATA);
+        packet->addTag<SocketInd>()->setSocketId(socketIds[app]);
+        auto addresses = packet->addTag<L3AddressInd>();
+        addresses->setSrcAddress(src);
+        addresses->setDestAddress(dst);
+        auto ports = packet->addTag<L4PortInd>();
+        ports->setSrcPort(port);
+        ports->setDestPort(port);
+        packet->addTag<InterfaceInd>()->setInterfaceId(interfaceId);
+        packet->addTag<HopLimitInd>()->setHopLimit(255);
+        send(packet, "toApp", app);
+    }
+
+    void handleMessage(cMessage *msg) override {
+        if (msg == step) {
+            if (simTime() == SimTime(1)) {
+                // Register light.default.service.arpa with the provider's 60 s AAAA record.
+                inject(REGISTRAR, provider, registrar, {
+                    0,1, 0x28,0, 0,1, 0,0, 0,1, 0,0,
+                    7,'d','e','f','a','u','l','t', 7,'s','e','r','v','i','c','e', 4,'a','r','p','a', 0,
+                    0,6, 0,1,
+                    5,'l','i','g','h','t', 7,'d','e','f','a','u','l','t',
+                    7,'s','e','r','v','i','c','e', 4,'a','r','p','a', 0,
+                    0,28, 0,1, 0,0,0,60, 0,16,
+                    0x20,0x01,0x0d,0xb8, 0,0,0,0, 0,0,0,0, 0,0,0,3,
+                });
+                return;
+            }
+            Bytes response = answer;
+            if (getEnvir()->getConfigEx()->getActiveRunNumber() == 1) {
+                response[0] = 0x12;
+                response[1] = 0x34;
+            }
+            inject(BROWSER, registrar, group, response);
+            return;
+        }
+
+        std::unique_ptr<cMessage> owner(msg);
+        int app = msg->getArrivalGate()->getIndex();
+        if (msg->getKind() == UDP_C_BIND) {
+            auto bind = check_and_cast<const UdpBindCommand *>(msg->getControlInfo());
+            if (bind->getLocalPort() != port || socketIds[app] >= 0)
+                throw cRuntimeError("Unexpected DNS socket bind");
+            socketIds[app] = check_and_cast<Request *>(msg)->getTag<SocketReq>()->getSocketId();
+            return;
+        }
+        if (msg->getKind() == UDP_C_SETOPTION)
+            return;
+        if (msg->getKind() != UDP_C_DATA || app != REGISTRAR)
+            throw cRuntimeError("Unexpected DNS socket output");
+        auto packet = check_and_cast<Packet *>(msg);
+        auto addresses = packet->getTag<L3AddressReq>();
+        if (addresses->getSrcAddress() != registrar || packet->getTag<L4PortReq>()->getDestPort() != port)
+            throw cRuntimeError("Unexpected DNS response source or destination port");
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        if (addresses->getDestAddress() == provider) {
+            if (acknowledged || bytes != Bytes{0,1, 0xa8,0, 0,0, 0,0, 0,0, 0,0})
+                throw cRuntimeError("Unexpected registration acknowledgment");
+            acknowledged = true;
+            // Browse for PTR records at _matter._tcp.local.
+            inject(REGISTRAR, browser, group, {
+                0,0, 0,0, 0,1, 0,0, 0,0, 0,0,
+                7,'_','m','a','t','t','e','r', 4,'_','t','c','p', 5,'l','o','c','a','l', 0, 0,12, 0,1,
+            });
+            return;
+        }
+        if (!acknowledged || !answer.empty() || addresses->getDestAddress() != group ||
+                bytes.size() <= 12 || bytes[0] != 0 || bytes[1] != 0 || !(bytes[2] & 0x80))
+            throw cRuntimeError("Expected one multicast DNS response with ID zero");
+        answer = std::move(bytes);
+        scheduleAt(2, step);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, const char *endpoint, cObject *) override {
+        discoveries.emplace_back(simTime(), endpoint);
+    }
+
+    using cListener::finish;
+    void finish() override {
+        if (answer.empty() || discoveries != std::vector<Discovery>{{SimTime(2), provider.str()}})
+            throw cRuntimeError("Expected one discovery at response delivery");
+        std::cout << "Multicast DNS response ID checks complete\n";
+    }
+
+  public:
+    ~MdnsSocketPeer() override { cancelAndDelete(step); }
+};
+Define_Module(MdnsSocketPeer);
+}
+
+%file: test.ned
+import inet.networklayer.common.NetworkInterface;
+import miot.routing.thread.ThreadService;
+
+simple MdnsSocketPeer
+{
+    parameters:
+        @class(::inet::mdnstest::MdnsSocketPeer);
+    gates:
+        input fromApp[2];
+        output toApp[2];
+}
+
+module MdnsTestInterface extends NetworkInterface
+{
+    parameters:
+        string interfaceTableModule = "";
+    gates:
+        input upperLayerIn;
+        output upperLayerOut;
+}
+
+network MdnsResponseIdNetwork
+{
+    parameters:
+        @networkNode;
+    submodules:
+        nic: MdnsTestInterface;
+        registrar: ThreadService;
+        browser: ThreadService;
+        peer: MdnsSocketPeer;
+    connections allowunconnected:
+        registrar.socketOut --> peer.fromApp[0];
+        peer.toApp[0] --> registrar.socketIn;
+        browser.socketOut --> peer.fromApp[1];
+        peer.toApp[1] --> browser.socketIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = MdnsResponseIdNetwork
+sim-time-limit = 4s
+seed-set = 0
+repeat = 2
+*.registrar.role = "registrar"
+*.registrar.localAddress = "fe80::1"
+*.browser.role = "browser"
+*.browser.localAddress = "fe80::2"
+*.browser.startTime = 10s
+*.*.registrarAddress = "fe80::1"
+*.*.interfaceModule = "^.nic"
+*.*.multicastBrowse = true
+
+%extraargs: -r 0..1
+%contains: stdout
+Multicast DNS response ID checks complete

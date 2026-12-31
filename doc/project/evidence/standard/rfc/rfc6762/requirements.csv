@@ -1,0 +1,2 @@
+catalog,requirement,catalog_locator,topic
+rfc6762,RFC6762-MULTICAST-ID,§18.1,Send a zero multicast response ID and ignore the received ID

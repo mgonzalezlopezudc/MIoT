@@ -929,8 +929,10 @@ void DtlsAssociation::sendClientHello(const std::vector<uint8_t>& cookie)
     hello->setCompressionMethodsArraySize(1);
     hello->setCompressionMethods(0, 0);
     std::vector<uint8_t> extensions;
-    if (owner.allowDtls12)
+    if (owner.allowDtls12) {
         appendClientSession12(hello, extensions);
+        appendExtension(extensions, 0xff01, {0});
+    }
     appendExtension(extensions, 43, owner.allowDtls12 ? std::vector<uint8_t>{4,0xfe,0xfc,0xfe,0xfd} : std::vector<uint8_t>{2,0xfe,0xfc});
     auto list = [](const std::vector<uint16_t>& values) {
         std::vector<uint8_t> bytes;

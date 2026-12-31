@@ -1,0 +1,2 @@
+statement,clause,force,condition,rule
+rfc7685-padding-no-echo,§3,Required,A server receives a ClientHello with a padding extension.,The server does not echo the padding extension.

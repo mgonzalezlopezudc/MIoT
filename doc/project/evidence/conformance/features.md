@@ -62,3 +62,39 @@ a profile decision before a test can establish a verdict.
 | [RFC 9031 §§8.1 and 8.4](../standard/rfc/rfc9031/catalog.md) · 6TiSCH enrollment | Trace the request, response and installed context at the [joining device and registrar](../../../../src/miot/applications/cojp/CojpEndpoint.cc). Separate successful admission from receipt of join information in a beacon. |
 | [RFC 7668 §§3.1–3.2.4](../standard/rfc/rfc7668/catalog.md) · IPv6 over Bluetooth LE | Establish the channel first. Then compare address formation, neighbor discovery and the [adapter's header compression](../../../../src/miot/linklayer/ble/BleNetworkAdapter.cc) using distinct peer addresses. |
 | [RP002-1.0.4](../standard/lora-alliance/rp002-1.0.4/catalog.md) · EU863–870 | Use §§2.4.2–3 and 2.4.7, Table 14. Vary uplink rate and RX1 offset independently and record frequency and data rate at both peers. Check RX2 defaults separately from negotiated settings. |
+
+## Dependencies
+
+The [scope table](../standard/scope.md) identifies which parts of each
+dependency matter to MIoT. Each catalog links to the corresponding code
+inspection and a proposed observation. When another component provides
+a service, check what MIoT passes to it and what MIoT assumes on return.
+
+| Boundary | What to distinguish |
+| --- | --- |
+| LwM2M payload | [CBOR](../standard/rfc/rfc8949/catalog.md) defines how to read an item. [CDDL](../standard/rfc/rfc8610/catalog.md) describes the shape of the data. A well-formed empty array still falls outside the informative SenML pack schema in [RFC 8428](../standard/rfc/rfc8428/sources.csv) §11. |
+| Application transport | Compare [UDP datagram boundaries](../standard/rfc/rfc768/catalog.md) with [sizing and congestion guidance](../standard/rfc/rfc8085/catalog.md). For MQTT, vary [TCP stream segmentation](../standard/rfc/rfc9293/catalog.md) while keeping the application bytes identical. |
+| IPv6 adaptation | Separate [ICMPv6 error handling](../standard/rfc/rfc4443/catalog.md), [neighbor discovery](../standard/rfc/rfc4861/catalog.md) and [address configuration](../standard/rfc/rfc4862/catalog.md). Apply the 6LoWPAN registration rules where they change the base procedure. |
+| DTLS | Compare the modeled [suite identifiers](../standard/rfc/rfc5288/catalog.md) and [group signaling](../standard/rfc/rfc8422/catalog.md) with the [constrained device profile](../standard/rfc/rfc7925/catalog.md). The [deployment guidance](../standard/rfc/rfc9325/catalog.md) gives context for version policy. Simulated exchanges cannot establish deployment security. |
+| IEEE 802.15.4 | Use the [IEEE 802 group bit](../standard/ieee/802-2024/catalog.md) to classify a destination before checking the MAC receive policy. An all-ones destination alone cannot distinguish group reception from broadcast reception. |
+
+## Conditional editions
+
+Of the 22 [conditional RFCs](../standard/scope.md), 12 have an applicable
+path in an example or a test. The other ten remain inactive for the
+profiles inspected. For instance, the SCHC rules in Rule30 end at the
+UDP checksum. Carrying a CoAP payload in that datagram does not require
+the CoAP header compression rules of RFC 8824.
+
+| Configuration or input | Applicable behavior and limits |
+| --- | --- |
+| [GroupGet](../../../../examples/coap/omnetpp.ini) | [Group CoAP](inspection.md#rfc7390) uses Non-confirmable requests. Observe suppression and randomized response delay at each server. |
+| [BorderMdns](../../../../examples/thread/border.ini) | [Multicast DNS](inspection.md#rfc6762) carries [service discovery](inspection.md#rfc6763). A PTR answer identifies an instance. Its SRV record gives the target and port. The selected browser expects one bundled answer. |
+| [NonStoring and MulticastFlood](../../../../examples/rpl/omnetpp.ini) | Inspect the [RPL option](inspection.md#rfc6553) on the unicast path. The [multicast path](inspection.md#rfc7731) identifies the seed by source address and remembers sequence numbers for a limited time. |
+| [Bootstrap](../../../../examples/sixtisch/omnetpp.ini) and [Join](../../../../examples/sixtisch/join.ini) | The [single shared cell](inspection.md#rfc8180) precedes adaptive scheduling. Inspect the [OSCORE option](inspection.md#rfc8613) in the join request separately from admission. |
+| [Legacy and LegacyReconnect](../../../../examples/dtls/omnetpp.ini) | Separate the [PSK identity](inspection.md#rfc4279), [suite identifier](inspection.md#rfc5487), [ticket exchange](inspection.md#rfc5077) and [initial renegotiation signal](inspection.md#rfc5746). |
+| [Padded ClientHello](../../../../tests/protocol/dtls/Rfc9147HalfOpenLimit.test) | A test tap supplies [padding](inspection.md#rfc7685). This selects the server's handling of the extension without demonstrating that the client generates it. |
+
+The nine RFC exclusions remain in effect. The [IEEE family survey](../protocol/ieee802154/standards.md#family)
+selects the 2024 base, leaving the two 2026 amendments outside the profile.
+Five earlier base editions and the 2007 amendment supply historical context.

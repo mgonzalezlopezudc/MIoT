@@ -1,8 +1,15 @@
 # MIoT test status
 
+[Review 71](reports/black-box/71/README.md) checks DTLS 1.2 initial signaling
+and multicast DNS response IDs. At publication, 610 of 634
+[registered topics](STANDARDS.md) had direct examples.
+
+[Review 69](reports/black-box/69/README.md) checks DTLS 1.2 point formats
+and RPL Hop Limit handling in both builds. At that review, 607 of 631
+topics had direct examples.
+
 [Review 68](reports/black-box/68/README.md) checks OF0 rank and compact
-source routes at a relay in both builds. The [live register](STANDARDS.md)
-has 606 topics with examples out of 630.
+source routes at a relay in both builds.
 
 [Review 67](reports/black-box/67/README.md) adds four RFC 9176 examples
 from one resource directory fixture. Both builds passed.
@@ -359,16 +366,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **825**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
+Files with a [per-file review](quality/reviews.csv) · **830**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 287 | 658 |
-| Regression | 597 | 873 |
-| Mixed | 91 | — |
+| Supported | 288 | 665 |
+| Regression | 598 | 879 |
+| Mixed | 94 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **975** | **1531** |
+| **Total** | **980** | **1544** |
 
 ## Open claims
 
@@ -417,12 +424,13 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/protocol/coap`](#testsprotocolcoap) | 37 | 18 | 11 | 8 | 0 | 0 |
 | [`tests/protocol/coap/ned`](#testsprotocolcoapned) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 12 | 2 | 7 | 3 | 0 | 0 |
-| [`tests/protocol/dtls`](#testsprotocoldtls) | 377 | 103 | 244 | 30 | 0 | 0 |
+| [`tests/protocol/dtls`](#testsprotocoldtls) | 380 | 103 | 245 | 32 | 0 | 0 |
 | [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 19 | 19 | 6 | 0 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/protocol/mqtt`](#testsprotocolmqtt) | 39 | 22 | 15 | 2 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
-| [`tests/protocol/rpl`](#testsprotocolrpl) | 1 | 1 | 0 | 0 | 0 | 0 |
+| [`tests/protocol/rpl`](#testsprotocolrpl) | 2 | 1 | 0 | 1 | 0 | 0 |
+| [`tests/protocol/thread`](#testsprotocolthread) | 1 | 1 | 0 | 0 | 0 | 0 |
 | [`tests/quality`](#testsquality) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/runner`](#testsrunner) | 13 | 0 | 13 | 0 | 0 | 0 |
 | [`tests/serializer`](#testsserializer) | 2 | 0 | 2 | 0 | 0 | 0 |
@@ -957,6 +965,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [DtlsTestUtils.h](protocol/dtls/DtlsTestUtils.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The protocol helpers distinguish setup milestones and inspect nested records. |
 | [DtlsTicketChecks.h](protocol/dtls/DtlsTicketChecks.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The ticket helper compares a 16-byte identity and checks the requested hello extension shapes in the four resumption fixtures. |
 | [DtlsUpdateFragment.h](protocol/dtls/DtlsUpdateFragment.h) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The tap substitutes the first two KeyUpdate fragments and leaves the next retry intact. The guard checks server ACKs before and after the valid arrival. |
+| [Rfc5746Initial.test](protocol/dtls/Rfc5746Initial.test) | gpt-6.2-sol | Mixed | 3 | 2 | 0 | The DTLS 1.2 certificate client sends an initial ClientHello with a single renegotiation_info extension carrying the one-byte payload 00 and no SCSV. |
 | [Rfc6347ApiBounds.test](protocol/dtls/Rfc6347ApiBounds.test) | Baseline | Regression | 0 | 1 | 0 | Legacy API refuses modern operations and stops at the record limit. |
 | [Rfc6347AssociationLimit.test](protocol/dtls/Rfc6347AssociationLimit.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The DTLS 1.2 server with a one-association limit keeps the first connection usable after the second client reports an error. |
 | [Rfc6347CallbackClose.test](protocol/dtls/Rfc6347CallbackClose.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With close on the first receive callback, only the first of two sends reaches the application. |
@@ -1022,6 +1031,8 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6347ResumptionUnknownTicket.test](protocol/dtls/Rfc6347ResumptionUnknownTicket.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The original ticket resumes the DTLS 1.2 session. Changing the first byte’s high bit leads to a full handshake instead. |
 | [Rfc6347ResumptionUnsupportedExtension.test](protocol/dtls/Rfc6347ResumptionUnsupportedExtension.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The DTLS 1.2 PSK client reports alert description 110 and an error without establishing after extension 0x1234 is appended to the first ServerHello. |
 | [Rfc6347SharedVersions.test](protocol/dtls/Rfc6347SharedVersions.test) | Baseline | Regression | 0 | 1 | 0 | Closing the legacy client leaves its neighbor usable. |
+| [Rfc8422PointFormatErrors.test](protocol/dtls/Rfc8422PointFormatErrors.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | In the DTLS 1.2 certificate fixture both receivers emit a typed fatal decode_error when the peer's point-format vector declares two entries but carries one. |
+| [Rfc8422PointFormats.test](protocol/dtls/Rfc8422PointFormats.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | With group 23 and only point format 1 in the edited ClientHello, the DTLS 1.2 server emits fatal illegal_parameter and has no observed acceptance or establishment at the check. |
 | [Rfc9146ConnectionId.test](protocol/dtls/Rfc9146ConnectionId.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | In the PSK with connection IDs profile, observed epoch-one application sends carry outer type 25, an eight-byte CID and inner type 23. |
 | [Rfc9146ConnectionIdApiBounds.test](protocol/dtls/Rfc9146ConnectionIdApiBounds.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The legacy API refuses the selected modern operations and reports an error at the record limit. |
 | [Rfc9146ConnectionIdCertificate.test](protocol/dtls/Rfc9146ConnectionIdCertificate.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | In the server certificate with connection IDs profile, observed epoch-one application sends carry outer type 25, an eight-byte CID and inner type 23. |
@@ -1504,7 +1515,14 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [RplHopLimit.test](protocol/rpl/RplHopLimit.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | For active RH3 unicast UDP at the relay, Hop Limits 0 and 1 cause rejection and submission of Time Exceeded code 0. Hop Limit 2 selects the expected outgoing interface and next hop. |
 | [RplRankAndSourceRoute.test](protocol/rpl/RplRankAndSourceRoute.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The relay supports the recommended OF0 rank factor setting. The observed ranks follow the unit-step example for each factor from 1 to 4. |
+
+### `tests/protocol/thread`
+
+| Test | Review | Classification | Supported | Regression | Open | Example claim |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [Rfc6762MulticastResponseId.test](protocol/thread/Rfc6762MulticastResponseId.test) | gpt-6.2-sol | Supported | 2 | 0 | 0 | The registrar sends a multicast browse response with DNS ID zero. |
 
 ### `tests/quality`
 
@@ -1512,7 +1530,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 624 previous topics retain their scope and evidence links. Six new RPL topics each link one supported claim. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 631 prior entries retain their direct links. Two new DTLS topics and one multicast DNS topic add five direct links. |
 
 ### `tests/runner`
 

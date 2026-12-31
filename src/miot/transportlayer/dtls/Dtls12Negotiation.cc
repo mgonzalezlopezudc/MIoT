@@ -95,6 +95,25 @@ bool Dtls::handleClientHello12(PrevalidationAttempt *attempt, const Ptr<const Dt
     if (allowDtls13 && contains(offer.versions,tls::TlsHandshakeParameters::DTLS_13))
         return false;
     if ((!offer.versions.empty() && !contains(offer.versions,Association::DTLS_12)) || hello->getLegacyVersion()!=Association::DTLS_12) { fail(70); return true; }
+    // RFC 5746 requires an empty renegotiated_connection on an initial handshake.
+    if (offer.hasRenegotiationInfo) {
+        const auto& info = offer.renegotiationInfoEncoded;
+        if (info.empty() || info[0] != info.size() - 1) { fail(50); return true; }
+        if (info[0] != 0) { fail(40); return true; }
+    }
+    if (offer.hasPointFormats) {
+        const auto& formats = offer.pointFormatsEncoded;
+        if (formats.empty() || formats[0] == 0 || formats[0] != formats.size() - 1) { fail(50); return true; }
+        // RFC 8422 §§5.1.1–5.1.2 scope the alert to the five named
+        // curves here. Other group identifiers can denote finite fields.
+        const bool definedCurve = std::any_of(offer.groups.begin(), offer.groups.end(), [](uint16_t group) {
+            return (group >= 23 && group <= 25) || group == 29 || group == 30;
+        });
+        if (definedCurve && std::find(formats.begin() + 1, formats.end(), uint8_t(0)) == formats.end()) {
+            fail(47);
+            return true;
+        }
+    }
     bool certificate = par("profile").stdstringValue()=="certificate";
     auto suite = certificate ? Association::ECDHE_ECDSA_AES_128_GCM_SHA256 : Association::PSK_AES_128_GCM_SHA256;
     if (!contains(offer.cipherSuites,suite) || (certificate &&

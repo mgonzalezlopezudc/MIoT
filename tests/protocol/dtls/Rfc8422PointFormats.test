@@ -1,0 +1,73 @@
+%description:
+Exercise DTLS 1.2 point format negotiation with an unsupported, mixed, or omitted offer.
+%includes:
+#include "DtlsTestUtils.h"
+#include "DtlsHelloChecks.h"
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+using namespace inet::protocoltest::dtls;
+Define_ProtocolTestProgram()
+{
+    const int mode = getEnvir()->getConfigEx()->getActiveRunNumber();
+    auto edited = std::make_shared<bool>(false);
+    auto test = ProtocolTest("rfc8422_point_formats")
+        .intercept(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetHandshake(p, 1); }).nth(1).mutate([mode, edited](Packet *p) {
+            editClientHello(p, [mode, edited](auto& h) {
+                auto groups = DtlsHelloChecks::extension(h, 10);
+                require(groups && *groups == std::vector<uint8_t>({0,2,0,23}), "offer includes secp256r1");
+                require(DtlsHelloChecks::extension(h, 11) == std::vector<uint8_t>({1,0}), "production offer includes uncompressed");
+                if (mode == 0) editHelloExtension(h, 11, {1,1});
+                if (mode == 1) editHelloExtension(h, 11, {2,1,0});
+                if (mode == 2) editHelloExtension(h, 11, {}, true);
+                *edited = true;
+            });
+        }));
+    if (mode == 0)
+        return test.once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+            auto a = findChunk<inet::dtls::DtlsAlert>(c.event.packet);
+            return a && a->getLevel() == 2 && a->getDescription() == 47;
+        }).within(2)).act(action().run<DtlsTestDriver>("host2.app[0].driver", [edited](DtlsTestDriver& app) {
+            require(*edited && app.establishedCount == 0 && app.acceptedEndpoints.empty(), "invalid offer is rejected before association");
+        }));
+    return test.once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
+        return findChunk<inet::tls::TlsServerHello>(c.event.packet) != nullptr;
+    }).assertEvent([mode](const MatchContext& c) {
+        auto h = findChunk<inet::tls::TlsServerHello>(c.event.packet);
+        auto formats = DtlsHelloChecks::extension(*h, 11);
+        return mode == 1 ? formats && *formats == std::vector<uint8_t>({1,0}) : !formats;
+    }).within(2)).unordered({
+        on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2),
+        on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(2)
+    }).act(action().run<DtlsTestDriver>("host1.app[0].driver", [edited](DtlsTestDriver& app) {
+        require(*edited && app.establishedCount == 1 && app.errorCount == 0, "valid or omitted offer completes the handshake");
+    }));
+}
+%activity:
+EV << "rfc8422 point formats compiled\n";
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.TapPairNetwork
+ned-package-exclusions = inet.protocoltest.dtls.work
+sim-time-limit = 6s
+seed-set = 0
+**.checksumMode = "declared"
+**.fcsMode = "declared"
+**.ipv4.arp.typename = "GlobalArp"
+*.linkDelay = 1ms
+*.host*.numApps = 1
+*.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
+*.host*.app[*].dtls.versions = "1.2"
+*.host*.app[*].dtls.profile = "certificate"
+*.host*.app[*].dtls.handshakeOutDelay = 10ms
+*.host*.app[*].dtls.handshakeInDelay = 10ms
+*.host2.app[*].dtls.cookieRequired = false
+*.host2.app[*].dtls.clientAuthentication = false
+*.host1.app[*].server = false
+*.host2.app[*].server = true
+*.host1.app[*].driver.startTime = 0.2s
+*.host2.app[*].driver.startTime = 0.1s
+*.host1.app[*].dtls.maxReassemblyBytes = ${65535B,65535B,65535B}
+%extraargs: -r 0..2
+%contains: stdout
+PROTOCOLTEST rfc8422_point_formats: PASS

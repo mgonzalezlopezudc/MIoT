@@ -161,7 +161,8 @@ class ThreadService : public ApplicationBase, public UdpSocket::ICallback
             if (role == "provider" && source == registrar && id == 1 && flags == 0xa800 &&
                     !qd && !an && !ns && !ar && p == b.size()) return;
             bool multicastAnswer = group && flags == 0x8400;
-            if (id != (group ? 0u : 1u) || qd != (multicastAnswer ? 0u : 1u))
+            // RFC 6762 §18.1 requires receivers to ignore the ID in multicast responses.
+            if ((!multicastAnswer && id != (group ? 0u : 1u)) || qd != (multicastAnswer ? 0u : 1u))
                 throw cRuntimeError("Unexpected DNS header");
             auto qname = multicastAnswer ? service : readName(b, p);
             auto qtype = multicastAnswer ? 12u : get(b, p, 2);

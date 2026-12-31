@@ -1,0 +1,5 @@
+statement,clause,force,condition,rule
+rfc5746-initial-client-signal,§§3.2–3.4,Required,A legacy client implementing the extension starts a full or resumed initial handshake.,ClientHello carries an empty renegotiation_info extension or the renegotiation signaling value 0x00ff.
+rfc5746-initial-server-signal,"§§3.2, 3.6 and 4.3",Required,A legacy server receives a valid initial ClientHello with an empty renegotiation_info field or the signaling value 0x00ff.,The server sends renegotiation_info with a zero-length renegotiated_connection field even when the server refuses renegotiation.
+rfc5746-initial-server-length,§§3.2 and 3.6,Required,A legacy server receives an initial ClientHello whose renegotiation_info contains a nonempty renegotiated_connection field.,The server aborts the handshake with a fatal handshake_failure alert.
+rfc5746-initial-client-length,§§3.2 and 3.4,Required,An initial ServerHello contains a nonempty renegotiated_connection field.,The client aborts the handshake with a fatal handshake_failure alert.

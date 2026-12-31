@@ -1,0 +1,3 @@
+statement,clause,force,condition,rule
+rfc8180-cell,4.1–4.2,Format,Operating the minimal schedule,"Advertise one cell in one slotframe with transmit, receive, shared and timekeeping options. The slot and channel offsets are selectable."
+rfc8180-timing,"4.4, 4.5.2",Recommended,Advertising the timeslot and hopping information in enhanced beacons,Include timeslot and hopping information elements and prefer the default template and hopping sequence.

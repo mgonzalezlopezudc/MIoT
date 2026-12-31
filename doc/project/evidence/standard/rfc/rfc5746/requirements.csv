@@ -1,0 +1,3 @@
+catalog,requirement,catalog_locator,topic
+rfc5746,RFC5746-INITIAL-SIGNAL,§§3.2–3.4 and 3.6,Signal support on the initial DTLS 1.2 handshake
+rfc5746,RFC5746-INITIAL-ALERT,"§§3.2, 3.4 and 3.6",Send fatal handshake_failure for a nonempty initial renegotiated_connection
