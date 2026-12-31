@@ -27,8 +27,12 @@ Define_ProtocolTestProgram()
                 auto h = dynamicPtrCast<const inet::dtls::DtlsHandshakeHeader>(chunk);
                 if (h && h->getMessageType() == 11)
                     *certificateSeen = true;
-                return *certificateSeen && h && h->getMessageType() == 15;
+                return h && h->getMessageType() == 15;
             });
+        }).assertEvent([certificateSeen](const MatchContext&) {
+            // A selector would skip an early CertificateVerify and allow
+            // a later retransmission to satisfy the check.
+            return *certificateSeen;
         }).within(3))
         .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1))
         .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.establishedCount == 1 && app.errorCount == 0, "initial certificate client authentication completes once"); }));

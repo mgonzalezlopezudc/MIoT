@@ -7,7 +7,7 @@ The [register](../../../../tests/quality/requirements.csv) contains **620 requir
 | Applicability | outside 12 · selected 608 |
 | Sources | pinned 620 |
 | Evidence | example 593 · none 23 · related 4 |
-| Execution | recorded 507 · some 7 · unlinked 106 |
+| Execution | recorded 502 · some 10 · unlinked 108 |
 | Verdict | missing 10 · unassessed 610 |
 
 An example records a reviewed observation for selected inputs. Partial scope can refer to a profile limit. Neither establishes a requirement verdict. Recorded means each direct example file has a matching hash and a run in [review 60](../../../../tests/reports/black-box/60/README.md) or [review 57](../../../../tests/reports/black-box/57/checks.csv). Some means only a subset matches. A file match establishes neither a common build nor execution of every branch.
@@ -57,7 +57,7 @@ The group follows the local register. Run links count rows with at least one mat
 | ieee802154 | 97 | 97 | 92 | example 96 · unsupported 1 |
 | lorawan104 | 11 | 11 | 11 | example 11 |
 | lwm2m122 | 7 | 7 | 7 | example 7 |
-| mqtt-sn-v1.2 | 21 | 21 | 21 | example 21 |
+| mqtt-sn-v1.2 | 21 | 21 | 20 | example 21 |
 | mqtt311 | 141 | 134 | 106 | example 131 · outside 7 · unsupported 3 |
 | mqtt5 | 44 | 44 | 38 | example 44 |
 | rfc4944 | 20 | 20 | 14 | example 19 · unsupported 1 |
@@ -81,7 +81,7 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc9147 | 17 | 17 | 17 | example 17 |
 | rfc9175 | 3 | 3 | 3 | example 3 |
 | rpl | 17 | 17 | 16 | example 16 · partial 1 |
-| sixtisch | 16 | 16 | 13 | example 16 |
+| sixtisch | 16 | 16 | 12 | example 16 |
 | tsch | 7 | 7 | 7 | example 7 |
 
 ## Reproduce

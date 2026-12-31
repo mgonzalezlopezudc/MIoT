@@ -1477,7 +1477,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 620 topics from 21d65cf5 retain their direct evidence IDs. Revised digests cover 37 topics in six catalogs. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 620 topics from eb90d901 retain their direct evidence IDs. Revised evidence digests cover nine topics. |
 
 ### `tests/runner`
 
@@ -1607,7 +1607,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147InnerContent.test](unit/Rfc9147InnerContent.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The modeled DTLS receiver removes trailing zero padding and returns application type 23 while preserving zero-valued content bytes. |
 | [RplControlProfile.test](unit/RplControlProfile.test) | gpt-6.2-sol | Supported | 16 | 0 | 0 | An unsecured DIO carries its instance, version, rank, mode, DTSN and DODAGID in the base format. |
 | [SchcDatagrams.test](unit/SchcDatagrams.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | The parsed uplink rule and default downlink rule map two fixed 60-byte IPv6/UDP datagrams to port 30 with exact 14- and 15-byte residues and reconstruct the original bytes. |
-| [SixTischConcurrentRequest.test](unit/SixTischConcurrentRequest.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A second same-direction Request before the first Response receives RC_RESET and has no scheduling effect. |
+| [SixTischConcurrentRequest.test](unit/SixTischConcurrentRequest.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The responder queues RC_RESET for a second same-direction Request received before the first Response is sent. Its schedule links match the original at the checked points. |
 | [SixTischJoinReserved.test](unit/SixTischJoinReserved.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The receiver ignores reserved bits in Join Information. The encoder follows the recommendation to clear those bits. The optional proxy IID occupies eight octets and network ID at most sixteen. |
 | [SixTischPeerSchedules.test](unit/SixTischPeerSchedules.test) | gpt-6.2-sol | Supported | 3 | 0 | 0 | A three-step ADD completes with the same cell in complementary directions at the two peers. A concurrent same-direction COUNT elicits RC_RESET before the initiator processes the ADD response. |
 | [SixTischProfile.test](unit/SixTischProfile.test) | gpt-6.2-sol | Mixed | 12 | 1 | 0 | A 6P responder returns a version-zero error Response to an unsupported version Request. |

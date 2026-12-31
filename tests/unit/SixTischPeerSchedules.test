@@ -64,13 +64,15 @@ for (bool drop : {false, true}) {
     REQUIRE_6P(request == Bytes({1, 0, 1, 128, 0, 0, 0, 1, 1}));
     sender.sent(true);
     receiver.receive(child, request, true);
-    receiver.receive(child, {1, 0, 4, 128, 0, 0, 0, 1}, true);
+    // A distinct SeqNum avoids the duplicate Request rule in RFC 8480 §3.4.6.1.
+    receiver.receive(child, {1, 0, 4, 128, 1, 0, 0, 1}, true);
     compare();
     auto response = dequeue6p(receiver, child);
     REQUIRE_6P(response.size() >= 9 && (response.size() - 5) % 4 == 0);
     REQUIRE_6P(Bytes(response.begin(), response.begin() + 5) == Bytes({1, 16, 0, 128, 0}));
     receiver.sent(true);
-    REQUIRE_6P(dequeue6p(receiver, child) == Bytes({1, 16, 3, 128, 0}));
+    REQUIRE_6P(dequeue6p(receiver, child) == Bytes({1, 16, 3, 128, 1}));
+    compare();
     receiver.sent(true);
     sender.receive(parent, response, true);
     auto confirmation = dequeue6p(sender, parent);

@@ -1,7 +1,7 @@
 %description:
 An idle sensor sends PINGREQ one second after accepted CONNACK. Delay
 CONNACK in run 1 to separate acceptance from CONNECT. Withhold the first
-PINGRESP, then answer the retry and the next regular ping.
+PINGRESP, then answer the retry. Withhold two replies on the next cycle.
 
 %includes:
 #include "MqttSnPacketChecks.h"
@@ -22,7 +22,7 @@ Define_ProtocolTestProgram() {
         }).within(1.1);
     };
     ProtocolTest test("MqttSnKeepAlive");
-    test.meanwhile(exactlyTimes(4, on(sensor).signal("packetSentToLower").within(2.6)));
+    test.meanwhile(exactlyTimes(6, on(sensor).signal("packetSentToLower").within(2.6)));
     test.meanwhile(exactlyTimes(3, on(sensor).signal("packetReceivedFromLower").within(2.6)));
     test.once(sentBy(sensor, {12, 4, 4, 1, 0, 1, 's', 'e', 'n', 's', 'o', 'r'}).within(0.2));
     test.once(receivedBy(sensor, {3, 5, 0}).assertEvent([=](const MatchContext& c) {
@@ -35,6 +35,9 @@ Define_ProtocolTestProgram() {
     test.once(receivedBy(sensor, {2, 23}).within(0.05));
     // A reply cancels the 100 ms retry. The next interval starts at the last send.
     test.once(pingAt(2100));
+    // With no reply to the first retry, the second retry must follow.
+    test.once(pingAt(2200));
+    test.once(pingAt(2300));
     test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(0.05));
     test.once(receivedBy(sensor, {2, 23}).within(0.05));
     return test;
@@ -50,7 +53,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnScriptedPeer"
-*.gateway.app[0].script = xml("<script><expect type='4'/><send after='${0ms,50ms}' type='5'/><expect type='22' timeout='1500ms'/><expect type='22'/><send type='23'/><expect type='22' timeout='1200ms'/><send type='23'/></script>")
+*.gateway.app[0].script = xml("<script><expect type='4'/><send after='${0ms,50ms}' type='5'/><expect type='22' timeout='1500ms'/><expect type='22'/><send type='23'/><expect type='22' timeout='1200ms'/><expect type='22'/><expect type='22'/><send type='23'/></script>")
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].clientIdentifier = "sensor"

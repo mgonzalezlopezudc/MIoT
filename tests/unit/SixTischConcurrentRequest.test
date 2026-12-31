@@ -40,8 +40,8 @@ auto checkLinks = [&]() {
 receiver.receive(peer, {1, 0, 4, 0, 0, 0, 0, 1}, true);
 CHECK_6P(receiver.nextDestination() == peer);
 // A same-direction ADD offers five candidates for one TX cell.
-// Both requests use the initial sequence so a mismatch cannot explain RC_RESET.
-receiver.receive(peer, {1, 0, 1, 0, 0, 0, 0, 1, 1,
+// Distinct SeqNums distinguish this conflict from a duplicate Request (§3.4.6.1).
+receiver.receive(peer, {1, 0, 1, 0, 1, 0, 0, 1, 1,
                         0x02, 0x01, 2, 0, 0x03, 0x01, 3, 0,
                         0x04, 0x01, 1, 0, 0x05, 0x01, 2, 0,
                         0x06, 0x01, 3, 0}, true);
@@ -59,12 +59,13 @@ for (int response = 0; response < 2; ++response) {
         completedFirst = true;
     }
     else {
-        if (reply != Bytes({1, 0x10, 3, 0, 0}))
+        if (reply != Bytes({1, 0x10, 3, 0, 1}))
             throw cRuntimeError("RFC 8480 3.4.3 expected RC_RESET (3), got return code %u, SeqNum %u",
                     unsigned(reply.at(2)), unsigned(reply.at(4)));
         CHECK_6P(!rejectedSecond);
         rejectedSecond = true;
     }
+    checkLinks();
     receiver.sent(true);
     checkLinks();
 }

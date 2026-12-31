@@ -2,7 +2,7 @@
 A production client answers a gateway-originated ping, with autonomous keepalive disabled.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -12,6 +12,12 @@ using namespace inet;
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
     ProtocolTest test("MqttSnGatewayPing");
+    using namespace inet::mqttsntest;
+    const char *sensor = "sensor.app[0]";
+    test.meanwhile(exactlyTimes(2, on(sensor).signal("packetSentToLower").within(1.7)));
+    test.once(receivedBy(sensor, {3, 5, 0}).within(0.25));
+    test.once(receivedBy(sensor, {2, 22}).within(0.3));
+    test.once(sentBy(sensor, {2, 23}).within(0.1));
     test.once(on("gateway.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
     return test;
 }
@@ -26,7 +32,7 @@ seed-set = 0
 sim-time-limit = 3s
 *.gateway.numApps = 1
 *.gateway.app[0].typename = "MqttSnScriptedPeer"
-*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><send type='22'/><expect type='23'/><wait timeout='1200ms' forbidType='22'/></script>")
+*.gateway.app[0].script = xml("<script><expect type='4'/><send type='5'/><wait timeout='200ms' forbidType='23'/><send type='22'/><expect type='23'/><wait timeout='1200ms' forbidType='22'/></script>")
 *.sensor.numApps = 1
 *.sensor.app[0].typename = "MqttSnClient"
 *.sensor.app[0].gatewayAddress = "gateway"
