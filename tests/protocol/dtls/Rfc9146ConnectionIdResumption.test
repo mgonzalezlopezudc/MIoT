@@ -53,6 +53,8 @@ auto check = [](const MatchContext& c, auto& observed, const auto& expected) {
         matched &= !bytes.empty() && bytes == expected;
         if (handshake(c, 20)) observed.insert(bytes);
     }
+    else
+        matched &= !handshake(c, 20);
 };
 auto clientWire = [=](const MatchContext& c) {
     if (auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet)) clientId = identifier(*hello);

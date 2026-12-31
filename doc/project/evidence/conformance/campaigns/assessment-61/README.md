@@ -14,6 +14,10 @@ links. The [620 decisions](topics.csv) include 593 topics with a reviewed
 sample, 12 outside the selected scope, ten unsupported, three partial and
 two supported by inspection only.
 
+[Review 66](../../../../../../tests/reports/black-box/66/README.md) subsequently
+rechecked the remaining 35 findings and added direct examples for three
+topics. The counts and verdicts below describe the earlier assessment.
+
 ## Reading the results
 
 Start with the [620 topic decisions](topics.csv). Use the direct claim IDs

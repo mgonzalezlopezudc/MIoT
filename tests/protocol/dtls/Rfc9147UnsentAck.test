@@ -26,9 +26,19 @@ return ProtocolTest("rfc9147_unsent_ack")
         return true;
     }).nth(1).drop())
     .meanwhile(never(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) {
-        auto p = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
-        auto h = findChunk<inet::dtls::DtlsCiphertextHeader>(c.event.packet);
-        return (p && p->getSequenceNumber() == 65535) || (h && h->getSequenceNumber() == 65535);
+        auto named = [](const auto& self, const Ptr<const Chunk>& chunk) -> bool {
+            if (auto p = dynamicPtrCast<const inet::dtls::DtlsPlaintextHeader>(chunk))
+                return p->getSequenceNumber() == 65535;
+            if (auto h = dynamicPtrCast<const inet::dtls::DtlsCiphertextHeader>(chunk))
+                return h->getSequenceNumber() == 65535;
+            if (auto encrypted = dynamicPtrCast<const EncryptedChunk>(chunk))
+                return self(self, encrypted->getChunk());
+            if (auto sequence = dynamicPtrCast<const SequenceChunk>(chunk))
+                for (const auto& child : sequence->getChunks())
+                    if (self(self, child)) return true;
+            return false;
+        };
+        return named(named, c.event.packet->peekData());
     }).within(3)))
     .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); })
         .assertEvent([](const MatchContext& c) {

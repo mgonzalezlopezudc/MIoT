@@ -2,7 +2,7 @@
 Malformed datagrams before and after acceptance do not allocate topics or prevent the next valid request.
 
 %includes:
-#include "ProtocolTest.h"
+#include "MqttSnPacketChecks.h"
 
 %file: peer.cc
 #include "../../../../networks/mqttsn/MqttSnScriptedPeer.cc"
@@ -10,7 +10,13 @@ Malformed datagrams before and after acceptance do not allocate topics or preven
 %global:
 using namespace inet::protocoltest;
 Define_ProtocolTestProgram() {
+    using namespace inet::mqttsntest;
+    const char *udp = "gateway.udp";
     return ProtocolTest("MqttSnMalformedDatagrams")
+        .once(on(udp).signal("packetSentToUpper").assertEvent(datagram({1, 0, 4, 4})).within(0.5))
+        .once(on(udp).signal("packetSentToUpper").assertEvent(datagram({7, 12, 3, 0, 1, 0, 0})).within(0.1))
+        .once(on("sensor.udp").signal("packetSentToUpper").assertEvent(datagram({3, 5, 0})).within(1))
+        .once(on(udp).signal("packetSentToUpper").assertEvent(datagram({8, 12, 0, 0, 1, 0, 0})).within(0.5))
         .once(on("sensor.app[0]").signal("scenarioComplete").filterValue(1).within(2.9));
 }
 

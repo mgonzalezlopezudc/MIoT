@@ -41,11 +41,14 @@ class Fixture : public cSimpleModule
         check(bytes.size() == content.size() + (format == CURRENT ? 17 : format == LEGACY ? 24 : 25));
         auto decode = [format](Packet& packet, bool serialize) {
             uint8_t type = 0;
-            if (format == CURRENT)
-                return DtlsRecordProtection::unprotect(&packet, type, serialize) && type == 23;
             if (format == LEGACY)
                 return Dtls12RecordProtection::unprotect(&packet, 1, 9, serialize);
-            return Dtls12RecordProtection::unprotectCid(&packet, 1, 9, type, serialize) && type == 23;
+            bool decoded = format == CURRENT
+                ? DtlsRecordProtection::unprotect(&packet, type, serialize)
+                : Dtls12RecordProtection::unprotectCid(&packet, 1, 9, type, serialize);
+            if (decoded)
+                check(type == 23);
+            return decoded;
         };
 
         // A fresh byte vector removes all sender-side chunks, tags and offsets.

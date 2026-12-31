@@ -50,8 +50,7 @@ return ProtocolTest("pmtu_late_ack")
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { authentication = true; app.requestAuthentication(); }))
     .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").filterEvent([](const MatchContext& c) { return handshake(c, 11); }).within(1))
     .act(action().run<NetworkInterface>("router.eth[2]", [](NetworkInterface& nic) { nic.setMtu(620); }).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.provideCids(1, true); app.sendMarker(251, 800); app.sendMarker(252, 400); }))
-    .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(482).within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver&) { resized = true; }))
+    .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(482).assertEvent([](const MatchContext&) { resized = true; return true; }).within(1))
     .unordered({on("host2.app[0].driver").signal("authenticationResult").filterValue(1).within(7), on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(562).within(7), on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(7), on("host2.app[0].driver").signal("packetSentToUpper").within(7)})
     .act(action().after(0.3).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.errorCount == 0 && app.cidResults == std::vector<bool>{true} && finished, "resized authentication and retained CID exchange complete");

@@ -13,10 +13,11 @@ static int probesDuring = 0;
 return ProtocolTest("pmtu_pha_pause")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetHeartbeat(p, 2); }).nth(1).drop())
     .meanwhile(anyNumberOfTimes(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { if (requested && heartbeat(c, 1)) ++probesDuring; return false; }).within(8)))
+    .meanwhile(never(on("host2.app[0].dtls").signal("probeResult").filterEvent([](const MatchContext&) { return requested; }).within(8)))
     .once(on("host1.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { return heartbeat(c, 2); }).within(5))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { requested = true; app.requestAuthentication(); }))
     .once(on("host2.app[0].driver").signal("authenticationResult").filterValue(1).within(6))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(probesDuring == 0 && app.errorCount == 0, "no heartbeat output or deadline while authentication is active"); requested = false; }))
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(simTime() < SimTime(8) && probesDuring == 0 && app.errorCount == 0, "no heartbeat output or deadline while authentication is active"); requested = false; }))
     .once(on("host2.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(490).within(1.2))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.maximumDatagramSize() == 490 && app.errorCount == 0, "size discovery resumes after authentication without a false base failure"); }));
 }

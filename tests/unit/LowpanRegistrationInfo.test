@@ -27,9 +27,17 @@ for(int width:{8,16,24,32}) {
     option->setPaddingBytes(2,5);ASSERT(Info::parse(*option,true,decoded)==Info::UNSUPPORTED); // I=1
     option->setPaddingBytes(2,0xfe);option->setPaddingBytes(3,0xa5);
     ASSERT(Info::parse(*option,true,decoded)==(width==8?Info::VALID:Info::UNSUPPORTED));
-    if(width==8){ASSERT(!decoded.tidKnown && decoded.tid==0 && decoded.reachability && decoded.opaque==0);ASSERT(!decoded.sameTransaction(original));std::unique_ptr<Ipv6NdOption> reply(decoded.makeOption(3,0,true));ASSERT(reply->getPaddingBytes(2)==3 && reply->getPaddingBytes(3)==0);}
+    if(width==8){ASSERT(!decoded.tidKnown && decoded.tid==0 && decoded.reachability && decoded.opaque==0);ASSERT(!decoded.sameTransaction(original));
+        Info knownZero = decoded;
+        knownZero.tidKnown = true;
+        ASSERT(!decoded.sameTransaction(knownZero) && !knownZero.sameTransaction(decoded));
+        std::unique_ptr<Ipv6NdOption> reply(decoded.makeOption(3,0,true));ASSERT(reply->getPaddingBytes(2)==3 && reply->getPaddingBytes(3)==0);}
 }
-Info full;full.rovr.assign(32,0);full.rovr.back()=1;Info prefix;prefix.rovr.assign(8,0);ASSERT(!full.sameOwner(prefix));
+Info full;full.rovr.assign(32,0);Info prefix;prefix.rovr.assign(8,0);
+ASSERT(!full.sameOwner(prefix) && !prefix.sameOwner(full));
+Info changed = full;
+changed.rovr.back() = 1;
+ASSERT(!full.sameOwner(changed) && !changed.sameOwner(full));
 std::unique_ptr<Ipv6NdOption> legacy(prefix.makeOption(0,1,false));legacy->setPaddingBytes(2,3);legacy->setPaddingBytes(3,char(240));
 Info decoded;ASSERT(Info::parse(*legacy,false,decoded)==Info::VALID && !decoded.tidKnown && decoded.reachability);
 legacy->setPaddingBytesArraySize(13);ASSERT(Info::parse(*legacy,true,decoded)==Info::MALFORMED);

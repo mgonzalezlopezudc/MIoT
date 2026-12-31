@@ -29,6 +29,14 @@ LATE_RETRY = ('--*.node[3].app[2].actions="toggle read"', '--*.node[3].app[2].in
               '--*.node[3].app[2].retryTimeout=40s', '--*.node[3].app[1].cacheLifetime=25s')
 SUPPRESS_REPLY = ('--*.node[0].app[2].dropFirstResponse=true',)
 
+# Inspect controller sends before UDP encapsulation. The recorder logs the
+# packet before applying its filter, so these checks need no capture file.
+CAPTURE = ('--*.node[3].numPcapRecorders=1', '--*.node[3].pcapRecorder[*].cmdenv-log-level=info',
+           '--*.node[3].pcapRecorder[*].moduleNamePatterns="app[2]"',
+           '--*.node[3].pcapRecorder[*].sendingSignalNames="packetSent"',
+           '--*.node[3].pcapRecorder[*].receivingSignalNames=""',
+           '--*.node[3].pcapRecorder[*].packetFilter="NoPacketsShouldMatchThisName"')
+
 EVENT = re.compile(r'^\*\* Event #(\d+) +t=([\d.]+) +on (.+?) in (\S+) \(')
 LOG = re.compile(r'^\[\w+\] event=(\d+) time=([\d.]+) module=(\S+): (.*)$')
 
@@ -106,6 +114,23 @@ class Evidence:
             require(timer < send and timer.time == send.time, 'request timer and UDP send do not match')
         return sends
 
+    def toggle_attempts(self, sends, count):
+        # The local request has a 14-byte header and a 16-byte simulated trailer.
+        # InvokeRequest on exchange 2, endpoint 1, On/Off cluster 6, command 2.
+        toggle = bytes.fromhex("00010000 02000000 0508 0200 0100 "
+                               "1528002801360215370024000124010624020218350118181824ff0118") + bytes(16)
+        recorded = self.find('ThreadLine.node[3].pcapRecorder[0]',
+                             f'Recording packet, source = {CONTROLLER}, direction = 1, packet = (Packet)MatterRequest ')
+        require(len(recorded) == len(sends), 'missing controller request bytes')
+        timers = self.find(CONTROLLER, 'MatterRequest (omnetpp::cMessage)')
+        for i in range(1, count + 1):
+            body, event = recorded[i]
+            require(event == timers[i][1] and event < sends[i] and event.time == sends[i].time,
+                    f'uncorrelated request at attempt {i}')
+            match = re.search(r'MatterRequest \(59 B\) BytesChunk, bytes = \{([0-9, ]+)\}\.$', body)
+            require(match and bytes(map(int, match[1].split(','))) == toggle,
+                    f'expected exchange 2 Toggle at attempt {i}, got {body}')
+
     def responses(self, light, count):
         responses = self.packet_events(light.rsplit('.', 1)[0] + '.udp', 'MatterResponse')
         require(len(responses) == count, f'{light} expected {count} outgoing replies, got {responses}')
@@ -179,6 +204,7 @@ def check_routed(evidence, profile):
         print(f'Toggle at {toggle.time}s, final Read at {final.time}s')
         return
 
+    evidence.toggle_attempts(sends, 3 if interrupted else 2 if stale else 1)
     first = evidence.one(CONTROLLER, 'Matter report on=0 version=0')
     interval = 4 if interrupted or profile == 'unbroken-short' else 40
     require(initial < first < sends[1] and first.time < LINK_CUT < sends[1].time
@@ -275,7 +301,7 @@ def main():
             directory = output / f'{profile}-{run_number}'
             print(f'{profile} run {run_number}', end=' ', flush=True)
             check_routed(run(directory, args.mode, 'matter', 'omnetpp.ini', 'RoutedReparent',
-                             run_number, 100, overrides), profile)
+                             run_number, 100, CAPTURE + overrides), profile)
         for config in ('BorderMatter', 'BorderMatterExpired'):
             directory = output / f'{config}-{run_number}'
             print(f'{config} run {run_number}', end=' ', flush=True)

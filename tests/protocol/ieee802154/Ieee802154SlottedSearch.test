@@ -53,7 +53,7 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
     simtime_t anchor, syncLossAt;
     cComponent *slotted = nullptr, *unslotted = nullptr;
     cComponent *childRadio = nullptr, *coordinatorRadio = nullptr;
-    std::vector<uint8_t> dataDsns;
+    std::vector<uint8_t> dataDsns, firstData;
     void set(IIeee802154MacServiceProvider *provider, const char *name, const Ieee802154MacPibValue& value) {
         ASSERT(provider->submitSet(++nextId,{name,value}) == Admission::ACCEPTED);
     }
@@ -282,6 +282,12 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
             ASSERT(frame->getAckRequest() && frame->getDestinationAddress() == Ieee802154Address::fromShort(3));
             ASSERT(frame->getPayloadArraySize() == 8);
             for (size_t i = 0; i < 8; ++i) ASSERT(frame->getPayload(i) == 0x5a);
+        }
+        if (scenario == 5) {
+            ASSERT(frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFrameType() == 1);
+            auto bytes = tx->getPacket()->peekDataAsBytes()->getBytes();
+            if (transmissions == 1) firstData = bytes;
+            else ASSERT(bytes == firstData);
         }
         dataDsns.push_back(frame->getDsn());
     }

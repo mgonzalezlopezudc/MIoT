@@ -51,6 +51,8 @@ class OwnedBindingCheck : public cSimpleModule
         ASSERT(!domain->resolveNeighbor(interfaceId,learned));
         ASSERT(domain->installDynamicNeighbor(interfaceId,learned,first,SimTime(7,SIMTIME_MS),&secondOwner));
         ASSERT(!domain->removeDynamicNeighbor(interfaceId,learned,&firstOwner));
+        auto retained = domain->resolveNeighbor(interfaceId,learned);
+        ASSERT(retained && *retained == first);
         ASSERT(domain->removeDynamicNeighbor(interfaceId,learned,&secondOwner));
         ASSERT(!domain->resolveNeighbor(interfaceId,learned) && *domain->resolveNeighbor(interfaceId,fixed)==second);checked=true;
     }

@@ -92,7 +92,7 @@ class LifeDtlsServer : public CoapServer
 Define_Module(LifeDtlsServer);
 
 static int app1TxCoap = 0;
-static int app0CloseNotifySent = 0;
+static int app0CloseNotifySent = 0, beforeStop = 0;
 static int srvCloseNotifySent = 0;
 static uint64_t beforeCrash = 0;
 static uint64_t preStopSessionId = 0;
@@ -185,6 +185,7 @@ Define_ProtocolTestProgram()
         .act(action().after(0.55).run<LifeDtlsServer>("host2.app[0].coap", [](LifeDtlsServer& srv) {
             if (srv.getObserverCount() != 1 || !srv.hasFirstUploadBlock())
                 throw cRuntimeError("Expected one observer and the first 32 Q bytes at /upload before stop");
+            beforeStop = app0CloseNotifySent;
         }).run<ProtocolTester>("protocolTester", [](ProtocolTester& lc) {
             auto *host1 = lc.getSystemModule()->getSubmodule("host1");
             LifecycleOperation::StringMap params;
@@ -198,7 +199,7 @@ Define_ProtocolTestProgram()
                         cli.abortedIds.size(), cli.getFailedCount());
             if (cli.terminatedRelIds.size() != 1)
                 throw cRuntimeError("Expected 1 onObserveTerminated, got %zu", cli.terminatedRelIds.size());
-            if (app0CloseNotifySent == 0)
+            if (app0CloseNotifySent <= beforeStop)
                 throw cRuntimeError("Expected DTLS close_notify from stopping CoapDtlsClient despite protectOutDelay");
         }).run<LifeDtlsServer>("host2.app[0].coap", [](LifeDtlsServer& srv) {
             if (srv.getObserverCount() != 0 || srv.getIncomingBlock1Count() != 0)

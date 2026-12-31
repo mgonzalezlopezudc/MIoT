@@ -10,12 +10,13 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
 static bool blackhole = false;
+static size_t baseline = 0;
 return ProtocolTest("pmtu_isolation")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { auto u = findChunk<UdpHeader>(p); return blackhole && packetHeartbeat(p, 1) && u && u->getDestinationPort() == 4433; }).drop())
     .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1170).within(2))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.openPeer("host2", 4435); }))
     .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(1170).within(2))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.handles.size() == 2 && app.handles.front() != app.handles.back(), "separate handles share the same engine"); blackhole = true; }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.handles.size() == 2 && app.handles.front() != app.handles.back(), "separate handles share the same engine"); baseline = app.maximumDatagramSizes.size(); blackhole = true; }))
     .once(on("host1.app[0].driver").signal("maximumDatagramSizeChanged").filterValue(0).within(18))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
         require(app.maximumDatagramHandles.back() == app.handles.front() && app.engine->getMaximumDatagramSize(app.handles.front()) == 0 && app.maximumDatagramSize() == 1170, "only the blackholed handle loses send availability");
@@ -24,7 +25,9 @@ return ProtocolTest("pmtu_isolation")
     .once(on("host2.app[1].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[1].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{161}, "unrelated flow delivers while its sibling is suspended"); app.sendMarker(162, 1100); }))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{162} && app.errorCount == 0 && app.establishedCount == 2, "unrelated reverse data delivers on the established engine"); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { for (size_t i = baseline; i < app.maximumDatagramSizes.size(); ++i)
+            require(app.maximumDatagramHandles.at(i) != app.handles.back() || app.maximumDatagramSizes[i] == 1170, "no reported budget change on sibling");
+        require(app.receivedHandles.size() == 1 && app.receivedHandles.front() == app.handles.back() && app.receivedMarkers == std::vector<int>{162} && app.errorCount == 0 && app.establishedCount == 2, "unrelated reverse data delivers on the established engine"); }))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers.empty(), "suspended sibling's application remains queued"); }));
 }
 %activity:

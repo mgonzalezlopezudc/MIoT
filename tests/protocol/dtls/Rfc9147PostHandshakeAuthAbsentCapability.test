@@ -1,5 +1,5 @@
 %description:
-A client without extension 49 cannot receive a server PHA request.
+With client post-handshake authentication disabled, the server request is refused and ordinary data arrives.
 %includes:
 #include "DtlsTestUtils.h"
 

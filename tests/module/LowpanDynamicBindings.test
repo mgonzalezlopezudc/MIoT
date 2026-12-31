@@ -42,12 +42,13 @@ class BindingCheck : public cSimpleModule, public cListener
         ASSERT(domain->installDynamicNeighbor(nic->getId(),fixed,second,SimTime(5,SIMTIME_MS),&owner));
         ASSERT(domain->removeDynamicNeighbor(nic->getId(),fixed,&owner));
         ASSERT(*domain->resolveNeighbor(nic->getId(),fixed)==second);
-        for (int ms : {1,2,5}) scheduleAt(SimTime(ms,SIMTIME_MS),new cMessage("binding-step",ms));
+        for (int ms : {1,2,4,5}) scheduleAt(SimTime(ms,SIMTIME_MS),new cMessage("binding-step",ms));
     }
     void receiveSignal(cComponent *,simsignal_t,cObject *,cObject *) override {dropped++;}
     void handleMessage(cMessage *message) override {
         if (message->isSelfMessage()) {
             int step=message->getKind();delete message;
+            if (step==4) {checkLearned(second);return;}
             if (step==5) {
                 ASSERT(!domain->resolveNeighbor(nic->getId(),learned));
                 ASSERT(*domain->resolveNeighbor(nic->getId(),fixed)==second);

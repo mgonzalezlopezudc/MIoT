@@ -1,0 +1,23 @@
+mode,config,run,alteration,result
+debug,stale,0,replace request 2 with recorded warm-up Read,detected
+debug,stale,0,replace request 3 with recorded warm-up Read,detected
+debug,interrupted,0,replace request 2 with recorded warm-up Read,detected
+debug,interrupted,0,replace request 3 with recorded warm-up Read,detected
+debug,interrupted,0,replace request 4 with recorded warm-up Read,detected
+debug,stale,1,replace request 2 with recorded warm-up Read,detected
+debug,stale,1,replace request 3 with recorded warm-up Read,detected
+debug,interrupted,1,replace request 2 with recorded warm-up Read,detected
+debug,interrupted,1,replace request 3 with recorded warm-up Read,detected
+debug,interrupted,1,replace request 4 with recorded warm-up Read,detected
+debug,MissingFirst,0,remove event 0 drop from parsed observations,detected
+release,stale,0,replace request 2 with recorded warm-up Read,detected
+release,stale,0,replace request 3 with recorded warm-up Read,detected
+release,interrupted,0,replace request 2 with recorded warm-up Read,detected
+release,interrupted,0,replace request 3 with recorded warm-up Read,detected
+release,interrupted,0,replace request 4 with recorded warm-up Read,detected
+release,stale,1,replace request 2 with recorded warm-up Read,detected
+release,stale,1,replace request 3 with recorded warm-up Read,detected
+release,interrupted,1,replace request 2 with recorded warm-up Read,detected
+release,interrupted,1,replace request 3 with recorded warm-up Read,detected
+release,interrupted,1,replace request 4 with recorded warm-up Read,detected
+release,MissingFirst,0,remove event 0 drop from parsed observations,detected

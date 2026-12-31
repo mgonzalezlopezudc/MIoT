@@ -1,7 +1,7 @@
 %description:
 
-Two peers retain incomplete ClientHellos concurrently. The engine's observable
-retained bytes must include both owners and release each owner's reservation.
+Two incomplete ClientHellos raise the reported reassembly byte count in two
+steps. The aggregate returns to zero in two steps without establishment.
 
 %includes:
 #include "DtlsFragmentTestUtils.h"
@@ -23,7 +23,7 @@ return ProtocolTest("rfc9147_aggregate_reassembly")
     .once(on("host2.app[0].dtls").signal("reassemblyBytes").filterEvent([](const MatchContext& c) { return c.event.value == 2 * oneReservation; }).within(0.2))
     .once(on("host2.app[0].dtls").signal("reassemblyBytes").filterEvent([](const MatchContext& c) { return c.event.value == oneReservation; }).notBefore(0.3).within(0.5))
     .once(on("host2.app[0].dtls").signal("reassemblyBytes").filterValue(0).within(0.2))
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(fragmentsReceived == 2 && app.establishedCount == 0, "both real fragments were retained then individually expired"); }));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(fragmentsReceived == 2 && app.establishedCount == 0, "two fragment arrivals and no completed association"); }));
 }
 %activity:
 EV << "rfc9147_aggregate_reassembly compiled\n";

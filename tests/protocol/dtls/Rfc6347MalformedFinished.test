@@ -12,7 +12,7 @@ Define_ProtocolTestProgram()
 static bool hit=false;
 return ProtocolTest("malformed12_finished")
     .meanwhile(tap("tap").from("host1").filterPacket([](const Packet *p) { return packetHandshake(p,20); }).nth(1).mutate([](Packet *p) { mutateNestedHeader<inet::dtls::DtlsHandshakeHeader>(p,[](auto& h) { h.setMessageLength(11); }); hit=true; }))
-    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a=findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getDescription()==50; }).within(2))
+    .once(on("host2.app[0].dtls").signal("packetSentToLower").filterEvent([](const MatchContext& c) { auto a=findChunk<inet::dtls::DtlsAlert>(c.event.packet); return a && a->getLevel()==2 && a->getDescription()==50; }).within(2))
     .once(on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(hit && app.establishedCount==0 && app.errorCount==1, "wire mutation reaches production rejection before establishment"); }));
 }

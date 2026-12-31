@@ -6,7 +6,7 @@ The [register](../../../../tests/quality/requirements.csv) contains **620 requir
 | --- | --- |
 | Applicability | outside 12 · selected 608 |
 | Sources | pinned 620 |
-| Evidence | example 593 · none 23 · related 4 |
+| Evidence | example 596 · none 23 · related 1 |
 | Execution | recorded 502 · some 10 · unlinked 108 |
 | Verdict | missing 10 · unassessed 610 |
 
@@ -52,8 +52,8 @@ The group follows the local register. Run links count rows with at least one mat
 
 | Group | Rows | Selected | Run links | Local status |
 | --- | ---: | ---: | ---: | --- |
-| ble54 | 16 | 16 | 14 | example 15 · partial 1 |
-| ieee80211-2024 | 1 | 1 | 0 | partial 1 |
+| ble54 | 16 | 16 | 14 | example 16 |
+| ieee80211-2024 | 1 | 1 | 0 | example 1 |
 | ieee802154 | 97 | 97 | 92 | example 96 · unsupported 1 |
 | lorawan104 | 11 | 11 | 11 | example 11 |
 | lwm2m122 | 7 | 7 | 7 | example 7 |
@@ -80,7 +80,7 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc8931 | 18 | 18 | 17 | example 17 · unsupported 1 |
 | rfc9147 | 17 | 17 | 17 | example 17 |
 | rfc9175 | 3 | 3 | 3 | example 3 |
-| rpl | 17 | 17 | 16 | example 16 · partial 1 |
+| rpl | 17 | 17 | 16 | example 17 |
 | sixtisch | 16 | 16 | 12 | example 16 |
 | tsch | 7 | 7 | 7 | example 7 |
 

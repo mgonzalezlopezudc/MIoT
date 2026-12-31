@@ -18,7 +18,10 @@ return ProtocolTest("pmtu_unsupported")
         app.sendMarker(240, 600); app.sendMarker(241, 100);
     }))
     .unordered({on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::SEND_ERROR).within(1), on("host2.app[0].driver").signal("packetSentToUpper").within(1)})
-    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{241}, "base-sized traffic delivers without discovery"); }));
+    .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{241}, "base-sized traffic delivers without discovery"); }))
+    .act(action().after(0.1).run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) {
+        require(requests == 0 && app.maximumDatagramSizes.empty() && app.maximumDatagramSize() == 482, "fixed budget persists after both sends");
+    }));
 }
 %activity:
 EV << "unsupported discovery compiled\n";

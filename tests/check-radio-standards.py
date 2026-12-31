@@ -163,7 +163,7 @@ def check_invalid_disconnect(mode, output):
             f"expected Invalid CID rejection for identifier 17 and a valid response for identifier 19: {replies}")
     require(requests[0] < replies[0][0] and requests[2] < replies[1][0], (requests, replies))
     expect(BLE_SCANNER + ".host", connections=1, enhancedOpened=5)
-    print("BLE: unknown DCID rejected, wrong SCID ignored, valid pair acknowledged")
+    print("BLE: unknown DCID rejected, no rejection or disconnect response observed for wrong SCID, valid pair acknowledged")
 
 
 def check_rpl(mode, output):

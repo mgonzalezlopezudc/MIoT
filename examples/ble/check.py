@@ -173,6 +173,10 @@ def connections(folder):
         else:
             expect(central[1][0] - central[0][0] < 30000, True)
             expect(len(r.select(A, "reset .*")), len(central))
+        if name == "MissingFirst":
+            expect(r.select(A, "drop event=0"), [(13234,)])
+            # The earlier CONNECT_IND also logs event 0, before the first data anchor.
+            expect([t for t, in r.select(A, "rx event=0 .*") if t >= 13154], [])
         if name == "Sparse":
             expect(r.select(A, "drop event=1"), [(43234,)])
         if name in ("CorruptFirst", "FirstData"):

@@ -21,8 +21,11 @@ DTLS_TEST_CHECK(reassembly.insert(11, 1, 5, 2, {30, 40, 50}) == Result::INCOMPLE
 DTLS_TEST_CHECK(reassembly.insert(11, 2, 4, 0, {1}) == Result::LIMIT);
 DTLS_TEST_CHECK(reassembly.getEntryCount() == 1 && reassembly.getReservedBytes() == 5);
 DTLS_TEST_CHECK(reassembly.insert(11, 1, 5, 0, {99, 88}) == Result::CONFLICT);
+DTLS_TEST_CHECK(reassembly.getEntryCount() == 1 && reassembly.getReservedBytes() == 5 && reassembly.getContiguousPrefix(1).empty());
 DTLS_TEST_CHECK(reassembly.insert(12, 1, 5, 0, {10}) == Result::CONFLICT);
+DTLS_TEST_CHECK(reassembly.getEntryCount() == 1 && reassembly.getReservedBytes() == 5 && reassembly.getContiguousPrefix(1).empty());
 DTLS_TEST_CHECK(reassembly.insert(11, 1, 6, 0, {10}) == Result::CONFLICT);
+DTLS_TEST_CHECK(reassembly.getEntryCount() == 1 && reassembly.getReservedBytes() == 5 && reassembly.getContiguousPrefix(1).empty());
 DTLS_TEST_CHECK(reassembly.insert(11, 1, 5, 6, {}) == Result::OUT_OF_RANGE);
 // If conflict handling had installed the new byte 99 before checking overlap,
 // filling the missing prefix with 10 would fail instead of completing.
@@ -61,6 +64,7 @@ DTLS_TEST_CHECK(emptyMessages.insert(14,0,0,0,{}) == Result::EMPTY);
 DTLS_TEST_CHECK(emptyMessages.insertEmptyMessage(14,0) == Result::COMPLETE);
 DTLS_TEST_CHECK(emptyMessages.insertEmptyMessage(14,0) == Result::COMPLETE);
 DTLS_TEST_CHECK(emptyMessages.insertEmptyMessage(11,0) == Result::CONFLICT);
+DTLS_TEST_CHECK(emptyMessages.getEntryCount() == 1 && emptyMessages.getReservedBytes() == 1 && emptyMessages.isComplete(0));
 DTLS_TEST_CHECK(emptyMessages.insertEmptyMessage(14,1) == Result::LIMIT);
 DTLS_TEST_CHECK(emptyMessages.getReservedBytes() == 1 && emptyMessages.isComplete(0));
 DTLS_TEST_CHECK(emptyMessages.take(0).body.empty() && emptyMessages.getReservedBytes() == 0);

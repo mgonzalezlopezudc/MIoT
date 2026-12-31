@@ -24,7 +24,7 @@ return ProtocolTest("legacy_pmtu_isolation")
     .once(on("host2.app[1].driver").signal("packetSentToUpper").within(1))
     .act(action().run<DtlsTestDriver>("host2.app[1].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{161}, "unrelated flow delivers while its sibling is suspended"); app.sendMarker(162, 1100); }))
     .once(on("host1.app[0].driver").signal("packetSentToUpper").within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{162} && app.errorCount == 0 && app.establishedCount == 2, "unrelated reverse data delivers on the established engine"); }))
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers == std::vector<int>{162} && app.receivedHandles.size() == 1 && app.receivedHandles.front() == app.handles.back() && app.errorCount == 0 && app.establishedCount == 2, "unrelated reverse data delivers on the established engine"); }))
     .act(action().run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers.empty(), "suspended sibling's application remains queued"); }));
 }
 %activity:

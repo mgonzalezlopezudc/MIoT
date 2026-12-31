@@ -52,6 +52,7 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
     int scenario = 0, starts = 0, syncs = 0, confirms = 0, transmissions = 0, ackStarts = 0;
     simtime_t dataEnd, peerRxEnd, ackTarget, deadline, ackReceptionEnd;
     clocktime_t peerAnchor;
+    bool observedBeacon = false;
     uint8_t dsn = 0;
     cComponent *coordinatorRadio = nullptr, *childRadio = nullptr, *scriptRadio = nullptr;
     void set(IIeee802154MacServiceProvider *provider, const char *name, const Ieee802154MacPibValue& value) {
@@ -111,8 +112,13 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
     virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *) override {
         if (source == scriptRadio && signal == receptionStartedSignal) {
             auto reception = check_and_cast<const physicallayer::IReception *>(object);
-            if (reception->getTransmission()->getTransmitterRadio() == check_and_cast<physicallayer::IRadio *>(coordinatorRadio))
-                peerAnchor = scriptClock->getClockTime();
+            if (reception->getTransmission()->getTransmitterRadio() == check_and_cast<physicallayer::IRadio *>(coordinatorRadio)) {
+                auto frame = Ieee802154FrameCodec::decode(reception->getTransmission()->getPacket()->peekDataAsBytes()->getBytes());
+                if (frame->getDecodeStatus() == Ieee802154FrameCodec::OK && frame->getFrameType() == 0) {
+                    peerAnchor = scriptClock->getClockTime();
+                    observedBeacon = true;
+                }
+            }
             return;
         }
         if (source == childRadio && signal == receptionStartedSignal) {
@@ -170,6 +176,7 @@ class SlottedSearchExercise : public cSimpleModule, public cListener, public IIe
         ASSERT(frame->getAckRequest() && transmissions == 1);
         dsn = frame->getDsn(); peerRxEnd = quality.timing.ppduEnd;
         auto latest = peerRxEnd + SimTime(512,SIMTIME_US);
+        if (scenario == 0) ASSERT(observedBeacon && peerAnchor < scriptClock->getClockTime());
         auto localLatest = scriptClock->computeClockTimeFromSimTime(latest);
         auto period = SIMTIME_AS_CLOCKTIME(SimTime(320,SIMTIME_US));
         auto count = CLOCKTIME_AS_SIMTIME(localLatest - peerAnchor).raw() / CLOCKTIME_AS_SIMTIME(period).raw();

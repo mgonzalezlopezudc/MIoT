@@ -17,7 +17,10 @@ return ProtocolTest("cid_api_bounds12")
     .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) { require(app.receivedMarkers==std::vector<int>({132,133}), "records below bound deliver"); }))
     .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { app.sendMarker(134); }))
     .once(on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ERROR).within(1))
-    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.maximumDatagramSize()==0 && app.errorCount==1 && app.sendErrorCount==2, "configured record bound ends handle without KeyUpdate"); }));
+    .act(action().run<DtlsTestDriver>("host1.app[0].driver", [](DtlsTestDriver& app) { require(app.maximumDatagramSize()==0 && app.errorCount==1 && app.sendErrorCount==2, "configured record bound ends handle without KeyUpdate"); }))
+    .act(action().after(0.1).run<DtlsTestDriver>("host2.app[0].driver", [](DtlsTestDriver& app) {
+        require(app.receivedMarkers==std::vector<int>({132,133}), "no third delivery within 100 ms of the error");
+    }));
 }
 %activity:
 EV << "api bounds compiled\n";

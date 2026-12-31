@@ -12,6 +12,11 @@ records its first assessments and the files executed in both modes.
 The [profile assessment](campaigns/assessment-61/README.md) follows all
 620 topics through the independent qualification and subsequent repairs.
 
+[Review 66](../../../../tests/reports/black-box/66/README.md) records the
+subsequent rechecks and the first direct examples for three more topics.
+See the [remaining work](../../../../tests/reports/black-box/66/topics.csv)
+for the current scope and next check for each of the 27 former gaps.
+
 ## Start with the edition
 
 [Source fingerprints](sources.csv) identify 74 reference inputs in the local archive. The [standards inventory](../standard/README.md) provides edition navigation. Keep edition

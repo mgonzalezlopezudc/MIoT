@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**593 of 620 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**596 of 620 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -16,8 +16,8 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 
 | Catalog | Example | Implemented | Partial | Unsupported | Outside | Unverified | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [ble54](#ble54) | 15 | 0 | 1 | 0 | 0 | 0 | 16 |
-| [ieee80211-2024](#ieee80211-2024) | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| [ble54](#ble54) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
+| [ieee80211-2024](#ieee80211-2024) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [ieee802154](#ieee802154) | 96 | 0 | 0 | 1 | 0 | 0 | 97 |
 | [lorawan104](#lorawan104) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
 | [lwm2m122](#lwm2m122) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
@@ -44,10 +44,10 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc8931](#rfc8931) | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | [rfc9147](#rfc9147) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
 | [rfc9175](#rfc9175) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| [rpl](#rpl) | 16 | 0 | 1 | 0 | 0 | 0 | 17 |
+| [rpl](#rpl) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
 | [sixtisch](#sixtisch) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 593 | 2 | 3 | 10 | 12 | 0 | 620 |
+| All | 596 | 2 | 0 | 10 | 12 | 0 | 620 |
 
 ## Change since each review
 
@@ -93,7 +93,8 @@ The running total uses the last available row for each requirement through that 
 | [62](reports/black-box/62/requirements.csv) | 593 | 620 |
 | [63](reports/black-box/63/requirements.csv) | 593 | 620 |
 | [64](reports/black-box/64/requirements.csv) | 593 | 620 |
-| Current | 593 | 620 |
+| [66](reports/black-box/66/requirements.csv) | 596 | 620 |
+| Current | 596 | 620 |
 
 **Gained since the last snapshot** — none.
 
@@ -121,14 +122,14 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | BLE54-CONN-MAP-MINIMUM | Vol 6 Part B §§2.3.3.1 and 4.5.8.1 | Minimum used channels in the ACL map | [lr-radio-ble-conn-map-minimum](../tests/unit/BlePeerPackets.test) |
 | BLE54-PACKET-CRC | Vol 6 Part B §3.1.1 | 24-bit BLE CRC initialization and validation | [lr-radio-ble-packet-crc](../tests/unit/BlePeerPackets.test) |
 | BLE54-ACL-DATA-HEADER | Vol 6 Part B §§2.4 and 2.4.1 | ACL empty and continuation PDU header | [lr-radio-ble-acl-data-header](../tests/unit/BlePeerPackets.test) |
-| BLE54-ENHANCED-RTX | Vol 3 Part A §§3.4.3, 4.25–4.28, 6.2 and 7.11 | Response timers for enhanced credit setup and reconfiguration | **partial** — The local timers use one second for RTX and 60 seconds from the first Pending for ERTX. A second Pending leaves that deadline unchanged. Explicit link termination prevents an observed expiry through both candidate deadlines. Other timer values and supervision loss remain open. |
+| BLE54-ENHANCED-RTX | Vol 3 Part A §§3.4.3, 4.25–4.28, 6.2 and 7.11 | Response timers for enhanced credit setup and reconfiguration | [campaign-ble-pending-link-loss](../tests/check-radio-standards.py) |
 | BLE54-DISCONNECT | Vol 3 Part A §§4.1, 4.6 and 4.7 | Respond to recognized and unknown channel identifiers in disconnect requests | [campaign-ble-disconnect-pairs](../tests/check-radio-standards.py), [campaign-ble-invalid-disconnect](../tests/check-radio-standards.py) |
 
 ### ieee80211-2024
 
 | ID | Clause | Topic | Direct examples or gap |
 | --- | --- | --- | --- |
-| S1G-RAW-GROUP | §9.4.2.190 Figure 9-775 and §10.23.5.1 | Restricted access group membership by page and inclusive AID range | **partial** — Private beacons select AIDs 65 and 66 while excluding 64 and 67. Page one excludes all four page-zero stations. Full RPS encoding and the standard slot offset calculation remain outside this check. |
+| S1G-RAW-GROUP | §9.4.2.190 Figure 9-775 and §10.23.5.1 | Restricted access group membership by page and inclusive AID range | [campaign-halow-adjacent-raw](../tests/check-radio-standards.py) |
 
 ### ieee802154
 
@@ -843,7 +844,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RPL-COUNTER-WINDOW | RFC 6550 (March 2012) §7.2 rule 3 | RPL counter ordering changes at the 16-step boundary across regions. | [lr-mesh-rpl-counter-window](../tests/unit/RplControlProfile.test) |
 | RPL-SRH-6LORH | RFC 8138 (April 2017) §§3.2.2, 5.1 | The 6LoRH parser locates both ordered compressed hops in a two-entry type-0 source route. | [lr-mesh-rpl-srh-6lorh](../tests/unit/RplControlProfile.test) |
 | RPL-RPI-6LORH | RFC 8138 (April 2017) §§6.1–6.3 | The RPI-6LoRH parser reads explicit instance and rank and reconstructs the zero components when elided. | [lr-mesh-rpl-rpi-6lorh](../tests/unit/RplControlProfile.test) |
-| RPL-DODAG-CHOICE | RFC 6550 §§8.2.2.7 and 8.4 | DODAG choice after parent loss | **partial** — The unpinned OF0 child keeps its original root via a reachable alternate after the original relay migrates. The first successful relay DIO reception after the outage coincides with the logged alternate DODAG and next-hop change. Full parent sets and version tuples are unobserved. |
+| RPL-DODAG-CHOICE | RFC 6550 §§8.2.2.7 and 8.4 | DODAG choice after parent loss | [campaign-rpl-migrating-parent](../tests/check-radio-standards.py) |
 
 ### sixtisch
 

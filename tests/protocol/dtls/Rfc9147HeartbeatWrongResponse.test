@@ -38,6 +38,7 @@ return establish("rfc9147_heartbeat_wrong_response")
         }
         return false;
     }).within(3)))
+    .meanwhile(never(on("host1.app[0].dtls").signal("probeResult").filterEvent([](const MatchContext&) { return received != 2; }).within(3)))
     .act(action().after(0.1).run<ProbeDtls>("host1.app[0].dtls", [](ProbeDtls& dtls) { dtls.probePeer(); }))
     .never(on("host1.app[0].dtls").signal("probeResult").within(0.5))
     .once(on("host1.app[0].dtls").signal("probeResult").filterValue(inet::dtls::IDtls::PROBE_SUCCEEDED).assertEvent([](const MatchContext&) { return received == 2; }).within(1))
