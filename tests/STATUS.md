@@ -341,11 +341,11 @@ Files with a [per-file review](quality/reviews.csv) · **796**. Files matching t
 | Classification | Files | Claims |
 | --- | ---: | ---: |
 | Supported | 284 | 628 |
-| Regression | 591 | 855 |
+| Regression | 591 | 856 |
 | Mixed | 88 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **963** | **1483** |
+| **Total** | **963** | **1484** |
 
 ## Open claims
 
@@ -413,7 +413,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| [verification.yml](../.github/workflows/verification.yml) | gpt-6.2-sol | Regression | 0 | 2 | 0 | After the review checks pass both modes request the native selection unless the push or PR comparison establishes a manual-only change. Scheduled and full manual jobs request all fixtures. |
+| [verification.yml](../.github/workflows/verification.yml) | gpt-6.2-sol | Regression | 0 | 3 | 0 | After the review checks pass both modes request the native selection unless the push or PR comparison establishes a manual-only change. Scheduled and full manual jobs request all fixtures. |
 
 ### `examples/ble`
 
