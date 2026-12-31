@@ -46,6 +46,7 @@ class INET_API LowpanLayer : public OperationalMixin<queueing::PacketProcessorBa
     std::array<bool, 16> configuredContexts{};
     simtime_t reassemblyTimeout;
     bool useIphc = false;
+    bool useHc1 = false;
     cMessage *expiryTimer = nullptr;
     bool meshUnder = false;
     bool threadMesh = false;

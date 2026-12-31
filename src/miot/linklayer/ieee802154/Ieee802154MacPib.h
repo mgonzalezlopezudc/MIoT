@@ -106,7 +106,8 @@ class INET_API Ieee802154MacPib
      * never draws randomness. The selected O-QPSK profile uses 16 us per
      * symbol, 12 turnaround symbols, and a default CCA duration of 128 us.
      * Startup overrides use exact Table 8-36/8-37 names and the same value
-     * rules as SET; the final BE pair is checked after all overrides so their
+     * rules as whole-value SET; indexed startup overrides are not supported.
+     * The final BE pair is checked after all overrides so their
      * order is immaterial. Duplicate or invalid overrides throw before the
      * object is constructed.
      */
@@ -124,6 +125,9 @@ class INET_API Ieee802154MacPib
      * INVALID_PARAMETER without changing any stored value.
      */
     Ieee802154MacStatus set(const std::string& attribute, const Ieee802154MacPibValue& value);
+
+    /** Set the content of an existing enhanced-beacon Header IE by zero-based list index. */
+    Ieee802154MacStatus setHeaderIeContent(const std::string& attribute, size_t index, const Ieee802154MacPibValue& value);
 
     /**
      * Applies only the PIB portion of MLME-RESET (8.2.6.2): false retains all

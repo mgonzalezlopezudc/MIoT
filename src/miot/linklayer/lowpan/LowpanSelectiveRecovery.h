@@ -104,6 +104,7 @@ class INET_API LowpanSelectiveRecovery : public cListener
     std::optional<uint8_t> allocateTag(int ownerId, int64_t token, const LowpanAddressReq& peer);
     void removeReverse(int layerId, uint8_t tag, int64_t token);
     void queueAck(const Key& key, uint32_t bitmap, bool marked = false);
+    bool canQueueControl(int bytes, bool newRecord) const;
     void queueControl(const LowpanAddressReq& peer, const Ptr<const Chunk>& bytes);
     void sendControls();
     void processAck(Packet *packet);

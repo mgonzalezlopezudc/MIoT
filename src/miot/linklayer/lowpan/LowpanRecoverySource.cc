@@ -38,11 +38,13 @@ LowpanRecoverySource::LowpanRecoverySource(LowpanSelectiveRecovery& recovery) : 
     auto& owner = recovery.owner;
     window = owner.par("recoveryWindow"); minimum = owner.par("recoveryMinFragmentSize");
     optimum = owner.par("recoveryOptFragmentSize"); maximum = owner.par("recoveryMaxFragmentSize");
+    retrySize = owner.par("recoveryRetryFragmentSize");
     operationLifetime = recovery.quantizeDuration(owner.par("recoveryOperationLifetime"));
     initialRto = recovery.quantizeDuration(owner.par("recoveryInitialRto"));
     minimumRto = recovery.quantizeDuration(owner.par("recoveryMinRto"));
     maximumRto = recovery.quantizeDuration(owner.par("recoveryMaxRto"));
-    if (window < 1 || window > 32 || minimum < 1 || minimum > optimum || optimum > maximum || maximum >= 512 ||
+    if ((retrySize != 0 && (retrySize < minimum || retrySize >= optimum)) ||
+            window < 1 || window > 32 || minimum < 1 || minimum > optimum || optimum > maximum || maximum >= 512 ||
             operationLifetime > recovery.quantizeDuration(45) || minimumRto < recovery.quantizeDuration(.85) ||
             initialRto < minimumRto || initialRto > maximumRto || maximumRto > recovery.quantizeDuration(9.6) ||
             recovery.historyLifetime < operationLifetime)
@@ -83,24 +85,35 @@ void LowpanRecoverySource::admit(Packet *packet, const LowpanAddressReq& peer, i
     auto token = recovery.nextToken++;
     auto tag = recovery.allocateTag(owner.getId(), token, peer);
     if (!tag) { owner.dropLowpanPacket(packet, LOWPAN_TAG_EXHAUSTED); return; }
-    LowpanSelectiveRecovery::Key key{peer.getSrcAddress(), peer.getDestAddress(), peer.getSrcPanId(), *tag};
-    LowpanSelectiveRecovery::Record record;
-    record.phase = LowpanSelectiveRecovery::SOURCE; record.token = token;
-    record.activeEnd = recovery.addTime(simTime(), operationLifetime);
-    record.historyEnd = recovery.addTime(simTime(), recovery.historyLifetime);
-    record.outgoingTag = *tag; record.path.layerId = owner.getId(); record.path.peer = peer;
-    recovery.records.emplace(key, std::move(record));
     Operation operation;
     operation.original.reset(packet); operation.header = header; operation.peer = peer;
     operation.ranges = std::move(ranges); operation.tag = *tag; operation.size = size;
-    operation.batchEnd = std::min(window, int(operation.ranges.size()));
-    operation.deadline = recovery.addTime(simTime(), operationLifetime); operation.nextSend = simTime();
-    operations.emplace(token, std::move(operation));
+    // When a smaller retry is enabled, request an acknowledgement for
+    // sequence zero before sending the rest of the configured window.
+    operation.batchEnd = retrySize ? 1 : std::min(window, int(operation.ranges.size()));
+    operation.deadline = recovery.addTime(simTime(), operationLifetime);
+    operation.nextSend = simTime();
+    startAttempt(token, std::move(operation));
     // Observation owns its snapshot independently of a reentrant STOP deleting the operation.
     auto observation = std::unique_ptr<Packet>(packet->dup());
     owner.emit(owner.datagramAcceptedSignal, observation.get());
     if (operations.count(token)) sendNext(token);
     recovery.schedule();
+}
+void LowpanRecoverySource::startAttempt(int64_t token, Operation&& operation)
+{
+    const auto& peer = operation.peer;
+    LowpanSelectiveRecovery::Key key{peer.getSrcAddress(), peer.getDestAddress(), peer.getSrcPanId(), operation.tag};
+    LowpanSelectiveRecovery::Record record;
+    record.phase = LowpanSelectiveRecovery::SOURCE;
+    record.token = token;
+    record.activeEnd = operation.deadline;
+    record.historyEnd = recovery.addTime(simTime(), recovery.historyLifetime);
+    record.outgoingTag = operation.tag;
+    record.path.layerId = recovery.owner.getId();
+    record.path.peer = peer;
+    recovery.records.emplace(key, std::move(record));
+    operations.emplace(token, std::move(operation));
 }
 void LowpanRecoverySource::retire(int64_t token, bool successful)
 {
@@ -120,6 +133,46 @@ void LowpanRecoverySource::retire(int64_t token, bool successful)
     }
     if (successful) recovery.owner.handlePacketProcessed(original.get());
     else recovery.owner.dropLowpanPacket(original.release(), LOWPAN_RECOVERY_ABORTED);
+}
+bool LowpanRecoverySource::retrySmaller(int64_t token)
+{
+    auto found = operations.find(token);
+    if (found == operations.end() || retrySize == 0) return false;
+    auto& old = found->second;
+    // Only restart a first-fragment failure; a later loss is not evidence of an oversized first fragment.
+    if (old.batchEnd != 1 || old.credit != 0 || old.ranges[0].size <= retrySize || !isOperationValid(old))
+        return false;
+    // Keep the original deadline and budget for both the reset and the new
+    // record before reserving another tag. Otherwise retire the old attempt.
+    int headerLength = old.header->getChunkLength().get<B>();
+    if (!recovery.canQueueControl(6 + headerLength, true)) return false;
+    auto ranges = partition(old.size, headerLength, retrySize, minimum, retrySize, retrySize);
+    if (ranges.empty()) return false;
+    auto newToken = recovery.nextToken++;
+    auto tag = recovery.allocateTag(recovery.owner.getId(), newToken, old.peer);
+    if (!tag) return false;
+    auto peer = old.peer;
+    auto oldTag = old.tag;
+    auto routing = old.header;
+    Operation next;
+    next.original = std::move(old.original);
+    next.header = routing;
+    next.peer = peer;
+    next.tag = *tag;
+    next.size = old.size;
+    next.ranges = std::move(ranges);
+    next.batchEnd = std::min(window, int(next.ranges.size()));
+    next.deadline = old.deadline;
+    next.nextSend = recovery.addTime(simTime(), recovery.gap);
+    operations.erase(found);
+    recovery.finishSource(token, false);
+    startAttempt(newToken, std::move(next));
+    // A sequence-zero reset includes the routing header, so it can also follow a missing path.
+    auto reset = makeShared<LowpanRfragHeader>(); reset->setDatagramTag(oldTag);
+    Packet cleanup("recovery-source-reset", routing); cleanup.insertAtFront(reset);
+    recovery.queueControl(peer, cleanup.peekData());
+    recovery.schedule();
+    return true;
 }
 bool LowpanRecoverySource::isOperationValid(const Operation& operation) const
 {
@@ -242,7 +295,10 @@ void LowpanRecoverySource::handleTimer()
             // If all data is credited, probe the batch's X sequence until FULL or the cumulative cap.
             if (operation.waitFull || operation.initialPass) {
                 int sequence = operation.batchEnd - 1;
-                if (operation.attempts[sequence] >= 4) { retire(token, false); continue; }
+                if (operation.attempts[sequence] >= 4) {
+                    if (!retrySmaller(token)) retire(token, false);
+                    continue;
+                }
                 operation.probe = true; operation.cursor = sequence;
             }
             else operation.cursor = operation.batchBegin;

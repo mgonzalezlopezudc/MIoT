@@ -1,5 +1,5 @@
 %description:
-Compare a cookie challenge at 57 bytes with a complete initial offer at 82 bytes.
+Compare a cookie challenge at 57 bytes with a complete initial offer at 83 bytes.
 %includes:
 #include "DtlsFragmentedOffer.h"
 %global:
@@ -7,7 +7,7 @@ using namespace inet::protocoltest::dtls;
 Define_ProtocolTestProgram()
 {
     bool challenge = getEnvir()->getConfigEx()->getActiveRunNumber() == 0;
-    return fragmentedOffer("version_large_hello12", std::string(400, 'x'), challenge, challenge ? 57 : 82);
+    return fragmentedOffer("version_large_hello12", std::string(400, 'x'), challenge, challenge ? 57 : 83);
 }
 %activity:
 EV << "version negotiation compiled\n";
@@ -27,7 +27,7 @@ seed-set = 0
 *.host2.app[*].dtls.versions = "1.2"
 *.host*.app[*].dtls.profile = "psk"
 *.host*.app[*].dtls.identity = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-*.host*.app[*].dtls.udpPayloadLimit = ${cap=57B,82B}
+*.host*.app[*].dtls.udpPayloadLimit = ${cap=57B,83B}
 *.host2.app[*].dtls.cookieRequired = ${true,false ! cap}
 *.host*.app[*].dtls.handshakeOutDelay = 10ms
 *.host*.app[*].dtls.handshakeInDelay = 10ms

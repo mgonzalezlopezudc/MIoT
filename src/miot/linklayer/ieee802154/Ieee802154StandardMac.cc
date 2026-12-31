@@ -728,7 +728,11 @@ Ieee802154MacServiceAdmission Ieee802154StandardMac::submitSet(uint64_t id, cons
         return Ieee802154MacServiceAdmission::UNSUPPORTED_OPERATION;
     auto admission = admit(id);
     if (admission == Ieee802154MacServiceAdmission::ACCEPTED) {
-        if (periodicBeaconing && request.attribute == "phyCurrentChannelInfo") {
+        if (request.headerIeContentIndex) {
+            auto status = pib->setHeaderIeContent(request.attribute, *request.headerIeContentIndex, request.value);
+            client->handleSetConfirm(id,{request.attribute,status});
+        }
+        else if (periodicBeaconing && request.attribute == "phyCurrentChannelInfo") {
             client->handleSetConfirm(id,{request.attribute,Ieee802154MacStatus::INVALID_PARAMETER});
         }
         else if (phy && request.attribute.rfind("phy",0) == 0) {

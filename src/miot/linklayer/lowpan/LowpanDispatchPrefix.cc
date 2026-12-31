@@ -31,6 +31,7 @@ LowpanDispatchPrefix::Result LowpanDispatchPrefix::parse(const Packet& packet, i
     else if ((dispatch & 0xfe) == 0xea) result.kind = RFRAG_ACK;
     else if (dispatch == 0x50) result.kind = BROADCAST;
     else if (dispatch == 0x41) result.kind = IPV6;
+    else if (dispatch == 0x42) result.kind = HC1;
     else if (dispatch == 0x40) result.kind = cursor + 1 < bytes.size() ? ESC : MALFORMED;
     else result.kind = UNKNOWN;
     // RFC 8025 section 3: neither switching back nor BC0 erases the first-page-one boundary.

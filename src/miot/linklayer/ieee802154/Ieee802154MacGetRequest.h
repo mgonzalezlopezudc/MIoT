@@ -26,7 +26,7 @@ using Ieee802154MacPibValue = std::variant<bool, int64_t, uint64_t, Ieee802154Ad
 
 /**
  * String identifiers are preserved verbatim, including unknown names. The
- * bounded API intentionally has no implicit hierarchical/index syntax.
+ * bounded API has no implicit hierarchical/index syntax.
  */
 struct Ieee802154MacGetRequest
 {
@@ -47,6 +47,9 @@ struct Ieee802154MacSetRequest
 {
     std::string attribute;
     Ieee802154MacPibValue value;
+    // Selects the content field of an existing macEbHeaderIeList entry.
+    // Absence selects the entire attribute, preserving the original API.
+    std::optional<size_t> headerIeContentIndex = std::nullopt;
 };
 
 struct Ieee802154MacSetConfirm

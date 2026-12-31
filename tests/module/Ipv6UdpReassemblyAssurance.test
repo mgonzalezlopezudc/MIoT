@@ -1,0 +1,123 @@
+%description:
+Exercise a conservative UDP sender at the IPv6 reassembly-size boundary.
+Observe IPv6 datagrams at the source adaptation boundary and delivery at the
+sink. Link-layer fragmentation is separate and is not the measured event.
+
+%extraargs: -r 0..2
+
+%file: AssuranceCheck.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/packet/Packet.h"
+#include "miot/linklayer/lowpan/LowpanIpv6.h"
+
+using namespace inet;
+using namespace inet::lowpan;
+namespace Ipv6UdpReassemblyAssurance {
+using Octets = std::vector<uint8_t>;
+static void require(bool condition, const char *reason) {
+    if (!condition) throw cRuntimeError("Assurance check: %s", reason);
+}
+static int word(const Octets& bytes, size_t i) { return (bytes.at(i) << 8) | bytes.at(i+1); }
+
+class AssuranceCheck : public cSimpleModule, public cListener {
+    std::vector<Octets> sent, received;
+    int appSent = 0, suppressed = 0;
+    long suppressedSize = 0;
+    int scenario = 0;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage != INITSTAGE_LAST) return;
+        scenario = par("scenario");
+        auto tx = getParentModule()->getSubmodule("node", 0);
+        auto rx = getParentModule()->getSubmodule("node", 1);
+        auto nic = check_and_cast<NetworkInterface *>(tx->getSubmodule("wlan", 0));
+        require(nic->getMtu() == 1280, "expected IPv6 MTU");
+        nic->getSubmodule("lowpan")->subscribe("datagramAccepted", this);
+        tx->getSubmodule("app", 0)->subscribe("packetSent", this);
+        tx->getSubmodule("app", 0)->subscribe("packetSuppressed", this);
+        rx->getSubmodule("app", 0)->subscribe("packetReceived", this);
+    }
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override {
+        if (signal == registerSignal("packetSent")) appSent++;
+        else if (signal == registerSignal("packetReceived"))
+            received.push_back(check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes());
+        else if (signal == registerSignal("datagramAccepted"))
+            sent.push_back(check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes());
+    }
+    void receiveSignal(cComponent *, simsignal_t signal, long value, cObject *) override {
+        if (signal == registerSignal("packetSuppressed")) { suppressed++; suppressedSize = value; }
+    }
+    void handleMessage(cMessage *msg) override { delete msg; throw cRuntimeError("Unexpected message"); }
+    void finish() override {
+        if (scenario == 1) {
+            require(appSent == 0 && suppressed == 1 && suppressedSize == 1501, "unassured send must be suppressed");
+            require(sent.empty() && received.empty(), "suppressed send reached IPv6 or sink");
+        }
+        else {
+            const int size = scenario == 0 ? 1500 : 1501;
+            require(appSent == 1 && suppressed == 0 && sent.size() == 2 && received.size() == 1, "expected send, fragments and delivery");
+            const auto& first = sent.at(0); const auto& last = sent.at(1);
+            require(first.size() == 1280 && last.size() == size - 1224, "IPv6 fragment lengths");
+            require(first.at(6) == 44 && last.at(6) == 44 && first.at(40) == 17 && last.at(40) == 17, "IPv6 Fragment headers");
+            require(word(first, 42) == 1 && word(last, 42) == 1232, "IPv6 fragment offsets and M flag");
+            require(std::equal(first.begin()+44, first.begin()+48, last.begin()+44), "fragment identification");
+            require(word(first, 48) == 61616 && word(first, 50) == 61631 && word(first, 52) == size - 40, "UDP header");
+            require(received.at(0).size() == size - 48, "delivered UDP payload size");
+            require(std::equal(first.begin()+56, first.end(), received.at(0).begin()), "first fragment payload");
+            require(std::equal(last.begin()+48, last.end(), received.at(0).begin()+1224), "last fragment payload");
+        }
+        std::cout << "IPv6 UDP assurance boundary checked\n";
+    }
+};
+Define_Module(AssuranceCheck);
+}
+
+%file: test.ned
+import inet.node.inet.StandardHost;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple AssuranceCheck { parameters: int scenario; }
+network AssuranceNetwork {
+    submodules:
+        radioMedium: Ieee802154NarrowbandScalarRadioMedium;
+        domain: LowpanNativeLinkDomain;
+        node[2]: StandardHost;
+        check: AssuranceCheck;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AssuranceNetwork
+sim-time-limit = 2s
+*.check.scenario = ${scenario=0,1,2}
+*.node[*].hasIpv4 = false
+*.node[*].hasIpv6 = true
+*.node[*].ipv6.typename = "LowpanIpv6NetworkLayer"
+*.node[*].numWlanInterfaces = 1
+*.node[*].wlan[0].typename = "Ieee802154NativeLowpanInterface"
+*.node[*].wlan[0].linkDomainModule = "^.^.domain"
+*.node[*].numApps = 1
+*.node[0].app[0].typename = "AssuredIpv6UdpApp"
+*.node[0].app[0].destAddresses = "fe80::a323:4567:89ab:cdef"
+*.node[0].app[0].destPort = 61631
+*.node[0].app[0].localPort = 61616
+*.node[0].app[0].startTime = 10ms
+*.node[0].app[0].stopTime = 1500ms
+*.node[0].app[0].sendInterval = 2s
+*.node[0].app[0].messageLength = ${size=1452B,1453B,1453B ! scenario}
+*.node[0].app[0].assuredReassemblySize = ${capacity=1500B,1500B,1501B ! scenario}
+*.node[1].app[0].typename = "UdpSink"
+*.node[1].app[0].localPort = 61631
+*.node[*].udp.checksumMode = "computed"
+*.domain.panId = 4660
+*.domain.config = xml("<domain><peer interface='node[0].wlan[0]' native='0123456789abcdef'/><peer interface='node[1].wlan[0]' native='a123456789abcdef'/><neighbor interface='node[0].wlan[0]' ipv6='fe80::a323:4567:89ab:cdef' native='a123456789abcdef'/><neighbor interface='node[1].wlan[0]' ipv6='fe80::323:4567:89ab:cdef' native='0123456789abcdef'/></domain>")
+**.lowpan.headerCompression = "iphc"
+**.radio.antenna.mobilityModule = "^.^.^.mobility"
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+**.mobility.updateFromDisplayString = false
+
+%contains: stdout
+IPv6 UDP assurance boundary checked

@@ -121,6 +121,24 @@ static bool isReadOnlyAttribute(const std::string& attribute)
             attribute == "macTschCapable";
 }
 
+Ieee802154MacStatus Ieee802154MacPib::setHeaderIeContent(const std::string& attribute, size_t index, const Ieee802154MacPibValue& value)
+{
+    Ieee802154MacPibValue current;
+    if (getValue(state, attribute, current) != Ieee802154MacStatus::SUCCESS)
+        return Ieee802154MacStatus::UNSUPPORTED_ATTRIBUTE;
+    if (isReadOnlyAttribute(attribute))
+        return Ieee802154MacStatus::READ_ONLY;
+    if (attribute != "macEbHeaderIeList")
+        return Ieee802154MacStatus::INVALID_PARAMETER;
+    if (index >= state.macEbHeaderIeList.size())
+        return Ieee802154MacStatus::INVALID_INDEX;
+    auto content = std::get_if<std::vector<uint8_t>>(&value);
+    if (!content || content->size() > 127)
+        return Ieee802154MacStatus::INVALID_PARAMETER;
+    state.macEbHeaderIeList[index].content = *content;
+    return Ieee802154MacStatus::SUCCESS;
+}
+
 static bool getNonnegativeInteger(const Ieee802154MacPibValue& value, uint64_t& result)
 {
     if (const auto *unsignedValue = std::get_if<uint64_t>(&value)) {
@@ -331,6 +349,8 @@ Ieee802154MacPib::Ieee802154MacPib(Ieee802154Address deviceExtendedAddress, uint
 
     std::set<std::string> names;
     for (const auto& overrideValue : startupOverrides) {
+        if (overrideValue.headerIeContentIndex)
+            throw cRuntimeError("Indexed IEEE 802.15.4 MAC PIB startup overrides are not supported");
         if (!names.insert(overrideValue.attribute).second)
             throw cRuntimeError("Duplicate IEEE 802.15.4 MAC PIB startup override '%s'", overrideValue.attribute.c_str());
         const auto status = setValue(state, overrideValue.attribute, overrideValue.value, false);

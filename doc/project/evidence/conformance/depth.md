@@ -1,5 +1,9 @@
 # MIoT verification depth
 
+The [individual decisions](decisions.md) apply to the roles and conditions
+in their linked reviews. Assign a profile level only after checking all
+the obligations needed for that level.
+
 Start with CoAP and the two MQTT versions. CoAP has a historical Edge
 assessment to revisit, MQTT 3.1.1 has a complete list of printed rule
 identifiers, and MQTT 5.0 has a large gap between field checks and peer

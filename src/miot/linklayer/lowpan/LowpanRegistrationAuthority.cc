@@ -31,6 +31,14 @@ LowpanRegistrationAuthority::~LowpanRegistrationAuthority()
     owner.cancelAndDelete(expiryTimer);
 }
 
+const Ipv6Address& LowpanRegistrationAuthority::lookupKey(const Ipv6Address& address) const
+{
+    static auto signal = cComponent::registerSignal("duplicateAddressLookupKey");
+    if (owner.hasListeners(signal))
+        owner.emit(signal, address.str().c_str());
+    return address;
+}
+
 void LowpanRegistrationAuthority::clear(bool notify)
 {
     owner.cancelEvent(expiryTimer);
@@ -104,7 +112,7 @@ int LowpanRegistrationAuthority::checkRegistration(const Ipv6Address& address,
         if (registration.first.second == address && registration.second.validUntil > simTime() &&
                 registration.second.owner != nativeOwner)
             return 1;
-    auto existing = entries.find(address);
+    auto existing = entries.find(lookupKey(address));
     bool live = existing != entries.end() && existing->second.validUntil > simTime();
     if (live && existing->second.owner != requestedOwner)
         return 1;
@@ -124,9 +132,9 @@ bool LowpanRegistrationAuthority::commitRegistration(const Ipv6Address& address,
     auto oldSize = entries.size();
     expireEntries(false);
     if (validUntil <= simTime())
-        entries.erase(address);
+        entries.erase(lookupKey(address));
     else
-        entries[address] = {requestedOwner, validUntil};
+        entries[lookupKey(address)] = {requestedOwner, validUntil};
     scheduleExpiry();
     return entries.size() != oldSize;
 }
@@ -239,7 +247,7 @@ bool LowpanRegistrationAuthority::processPacket(Packet *packet, const Icmpv6Head
 int LowpanRegistrationAuthority::checkExtended(const Ipv6Address& address, const LowpanRegistrationInfo& info,
         const LocationKey& location, bool remove) const
 {
-    auto existing = entries.find(address);
+    auto existing = entries.find(lookupKey(address));
     bool live = existing != entries.end() && existing->second.validUntil > simTime();
     auto local = owner.registrationTransactions.find({-1, address});
     const auto *current = live ? &existing->second.info :
@@ -284,7 +292,7 @@ LowpanRegistrationAuthority::Notifications LowpanRegistrationAuthority::commitEx
 {
     expireEntries(false);
     Notifications superseded;
-    auto& entry = entries[address];
+    auto& entry = entries[lookupKey(address)];
     if (requested.lifetimeMinutes != 0) {
         for (auto old = entry.locations.begin(); old != entry.locations.end();)
             if (!old->second.info.sameTransaction(info)) {

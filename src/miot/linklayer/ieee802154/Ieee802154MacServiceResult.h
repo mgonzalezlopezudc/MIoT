@@ -56,9 +56,8 @@ enum class Ieee802154MacServiceAbortReason : uint8_t {
 /**
  * Bounded IEEE status vocabulary used by the selected service surface. The
  * security entries are representable clause 8.2.2 outcomes, not a claim that
- * cryptographic processing is implemented. INVALID_INDEX is retained only as
- * standard status vocabulary; this bounded string-attribute API has no index
- * field. Values are local enum ordinals, never IEEE wire codes.
+ * cryptographic processing is implemented. Values are local enum ordinals,
+ * never IEEE wire codes.
  */
 enum class Ieee802154MacStatus : uint8_t {
     SUCCESS,

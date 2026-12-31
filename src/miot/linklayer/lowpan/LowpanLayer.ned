@@ -9,7 +9,7 @@ simple LowpanLayer extends SimpleModule like ILowpanLayer
 {
     parameters:
         @class(LowpanLayer);
-        string headerCompression @enum("none", "iphc") = default("iphc");
+        string headerCompression @enum("none", "iphc", "hc1") = default("iphc");
         xml compressionContexts = default(xml("<contexts/>")); // At most 16 context elements: id, canonical prefix, prefixLength, compress (default true), absolute validUntil (default unlimited).
         int maxReassemblyDatagrams = default(64);
         int maxReassemblyBytes @unit(B) = default(131008B);
@@ -31,6 +31,7 @@ simple LowpanLayer extends SimpleModule like ILowpanLayer
         int recoveryMinFragmentSize @unit(B) = default(48B);
         int recoveryOptFragmentSize @unit(B) = default(80B);
         int recoveryMaxFragmentSize @unit(B) = default(80B); // Source-only tuning, includes final fragment.
+        int recoveryRetryFragmentSize @unit(B) = default(0B); // Nonzero requests an ACK for the first fragment and allows one smaller retry after exhaustion.
         double recoveryResidence @unit(s) = default(50ms); // Ingress-to-delivery budget, including queue/MAC; <=50ms.
         double recoveryGap @unit(s) = default(150ms); // After matched lower terminal result; controls bypass data gap.
         double recoveryOperationLifetime @unit(s) = default(45s); // Fixed source horizon, independent of terminal callbacks.

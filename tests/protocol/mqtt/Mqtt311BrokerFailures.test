@@ -1,0 +1,144 @@
+%description:
+Exercise level 4 refusal, authorization and transient failure choices on separate TCP streams.
+
+%includes:
+#include "ProtocolTest.h"
+#include "TcpTestApp.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+using Bytes = std::vector<uint8_t>;
+
+class FailurePeer : public TcpTestApp {
+    Bytes response;
+  protected:
+    void socketDataArrived(TcpSocket *, Packet *packet, bool) override {
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        response.insert(response.end(), bytes.begin(), bytes.end());
+        delete packet;
+    }
+  public:
+    void open() {
+        Enter_Method("open");
+        socketMap.removeSocket(&mainSocket);
+        mainSocket.renewSocket();
+        socketMap.addSocket(&mainSocket);
+        mainSocket.connect(addressOf("broker"), 1883);
+    }
+    void sendWire(const Bytes& bytes) {
+        Enter_Method("sendWire");
+        mainSocket.send(new Packet("control", makeShared<BytesChunk>(bytes)));
+    }
+    void verify(const char *label, const Bytes& expected) {
+        if (response != expected)
+            throw cRuntimeError("%s: received %zu bytes, expected %zu", label, response.size(), expected.size());
+        response.clear();
+    }
+};
+Define_Module(FailurePeer);
+
+static Bytes connect(const std::string& id) {
+    Bytes bytes{0x10,uint8_t(12+id.size()),0,4,'M','Q','T','T',4,2,0,0,0,uint8_t(id.size())};
+    bytes.insert(bytes.end(), id.begin(), id.end());
+    return bytes;
+}
+static Bytes publish(const std::string& topic, int qos) {
+    Bytes bytes{uint8_t(0x30+2*qos),uint8_t(3+topic.size()+(qos ? 2 : 0)),0,uint8_t(topic.size())};
+    bytes.insert(bytes.end(), topic.begin(), topic.end());
+    if (qos) bytes.insert(bytes.end(), {0,7});
+    bytes.push_back('x');
+    return bytes;
+}
+
+Define_ProtocolTestProgram() {
+    ProtocolTest test("mqtt311_broker_failures");
+    const char *source = "publisher.app[0]", *sink = "subscriber.app[0]";
+    auto send = [&](const char *path, Bytes bytes) {
+        test.act(action().run<FailurePeer>(path, [bytes](auto& p) { p.sendWire(bytes); }));
+    };
+    auto verify = [&](const char *path, const char *label, Bytes bytes) {
+        test.act(action().after(0.6).run<FailurePeer>(path, [label, bytes](auto& p) { p.verify(label, bytes); }));
+    };
+    auto open = [&](const char *path, std::string id) {
+        test.act(action().run<FailurePeer>(path, [](auto& p) { p.open(); }))
+            .once(on(path).signal("socketEstablished").within(1));
+        send(path, connect(id));
+    };
+    auto closed = [&](const char *label, Bytes bytes) {
+        test.once(on(source).signal("socketPeerClosed").within(1))
+            .act(action().run<FailurePeer>(source, [label, bytes](auto& p) {
+                p.verify(label, bytes); p.socket().close();
+            })).once(on(source).signal("socketClosed").within(1));
+    };
+    test.act(action().at(0.1).run<FailurePeer>(source, [](auto&) {}));
+    open(source, "bad-id");
+    closed("coded refusal", {0x20,2,0,2});
+    open(source, "refused");
+    closed("uncoded refusal", {});
+
+    open(sink, "sink");
+    verify(sink, "subscriber connected", {0x20,2,0,0});
+    send(sink, {0x82,6,0,1,0,1,'#',0});
+    verify(sink, "subscription", {0x90,3,0,1,0});
+    for (int qos = 0; qos <= 2; ++qos) {
+        // Each success proves ingress, QoS acknowledgement and forwarding while
+        // the same subscription watches the unauthorized publication.
+        open(source, "source");
+        verify(source, "publisher connected", {0x20,2,0,0});
+        send(source, publish("ok", qos));
+        if (qos == 1) verify(source, "PUBACK", {0x40,2,0,7});
+        if (qos == 2) {
+            verify(source, "PUBREC", {0x50,2,0,7});
+            send(source, {0x62,2,0,7});
+            verify(source, "PUBCOMP", {0x70,2,0,7});
+        }
+        verify(sink, "allowed delivery", {0x30,5,0,2,'o','k','x'});
+        send(source, publish("denied", qos));
+        closed("unauthorized publication", {});
+        send(sink, {0xc0,0});
+        verify(sink, "denied publication and live subscriber", {0xd0,0});
+
+    }
+    open(source, "source");
+    verify(source, "publisher reconnected", {0x20,2,0,0});
+    send(source, publish("transient", 1));
+    closed("transient processing failure", {});
+    send(sink, {0xc0,0});
+    verify(sink, "transient failure and live subscriber", {0xd0,0});
+    open(source, "source");
+    verify(source, "publisher retry connection", {0x20,2,0,0});
+    send(source, publish("transient", 1));
+    verify(source, "retry PUBACK", {0x40,2,0,7});
+    verify(sink, "retry delivery", {0x30,12,0,9,'t','r','a','n','s','i','e','n','t','x'});
+    return test;
+}
+
+%activity:
+EV << "MQTT broker failures fixture compiled\n";
+
+%file: test.ned
+import inet.protocoltest.TcpTestApp;
+simple FailurePeer extends TcpTestApp {
+    parameters:
+        @class(::Mqtt311BrokerFailures::FailurePeer);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = miot.tests.mqtt.MqttTestNetwork
+seed-set = 0
+sim-time-limit = 60s
+*.broker.numApps = 1
+*.broker.app[0].typename = "MqttBroker"
+*.broker.app[0].silentRefusalClient311 = "refused"
+*.broker.app[0].deniedPublishTopic311 = "denied"
+*.broker.app[0].transientFailureTopic311 = "transient"
+*.publisher.numApps = 1
+*.publisher.app[0].typename = "FailurePeer"
+*.subscriber.numApps = 1
+*.subscriber.app[0].typename = "FailurePeer"
+
+%contains: stdout
+PROTOCOLTEST mqtt311_broker_failures: PASS

@@ -16,6 +16,9 @@ simple MqttBroker extends SimpleModule like IApp
         string responseInformation = default("");
         int maximumSubscriptionQos = default(2);
         string deniedFilter = default(""); // Exact level 5 filter to refuse
+        string silentRefusalClient311 = default(""); // Exact ClientId refused without an applicable CONNACK code
+        string transientFailureTopic311 = default(""); // Fail the first level 4 inbound PUBLISH on this exact topic, once per broker instance
+        string deniedPublishTopic311 = default(""); // Close a publisher not authorized for this exact topic
         bool acceptLevel5 = default(false);
         int serverKeepAlive @unit(s) = default(-1s); // -1 keeps the client's value
         string localAddress = default(""); // Empty listens on all local addresses.

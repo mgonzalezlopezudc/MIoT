@@ -11,8 +11,15 @@ selected statements from eleven additional editions, the TLS update,
 [thirteen dependencies](features.md#dependencies) and [twelve conditional
 RFCs](features.md#conditional-editions) used by the selected profiles.
 
-See the [conformance summary](status.md) for a breakdown of the live
-register by profile, evidence and run links. The [depth plan](depth.md)
+Use the [individual decisions](decisions.md) to see which questions a
+specific build answered. For example, the same verifier can appear in
+two IPv6 registrations. A trace of the authority's lookup keys shows
+how it distinguishes the addresses on that path. Other paths might
+still correlate them, so the decision remains partial.
+
+The [shared summary](status.md) counts the live register by profile,
+evidence and run links. Its generic verdict column leaves MIoT examples
+unassessed. The [depth plan](depth.md)
 sets priorities for the live port. The [CoAP and MQTT campaign](campaigns/2026-12-31/README.md)
 records its first assessments and the files executed in both modes.
 The [profile assessment](campaigns/assessment-61/README.md) follows all
@@ -20,8 +27,28 @@ The [profile assessment](campaigns/assessment-61/README.md) follows all
 
 [Review 66](../../../../tests/reports/black-box/66/README.md) records the
 subsequent rechecks and the first direct examples for three more topics.
-See the [remaining work](../../../../tests/reports/black-box/66/topics.csv)
-for the current scope and next check for each of the 27 former gaps.
+The [27 former gaps](../../../../tests/reports/black-box/66/topics.csv)
+record the decisions at that review. [Review 73](../../../../tests/reports/black-box/73/README.md)
+adds seven direct examples for MQTT, IPv6 and 6LoWPAN.
+[Review 74](../../../../tests/reports/black-box/74/README.md) follows
+the DTLS client through a cookie retry and checks indexed MAC attribute
+writes and legacy HC1 header compression.
+
+## Assessing a requirement
+
+Choose the exact role and condition from the original edition. Compare
+the permitted outcomes with the [reviewed observations](../../../../tests/reports/README.md)
+and record a verdict and its limit in [decisions.csv](decisions.csv).
+Use `verified` when the observations settle the question within those
+conditions and `partial` when part of that question remains open.
+Keep earlier campaign reports with their original inputs.
+
+Run `python3 doc/project/evidence/standard/requirements.py --write`
+from the repository root. Each decision cites a review that includes
+the topic, direct claims and one whole-fixture result per build mode in
+`checks.csv`. The generator checks both modes against the same source
+digest. When evidence changes, review the new observation before
+updating the decision. Passing an example alone never changes a verdict.
 
 ## Static inspection
 

@@ -18,6 +18,7 @@ class INET_API MqttBroker : public ApplicationBase, public TcpSocket::ICallback
     std::map<std::string, Ptr<const MqttPacket>> retained;
     std::set<std::pair<simtime_t, std::string>> retainedExpiry;
     uint64_t nextClientId = 0;
+    bool transientFailureInjected311 = false;
     std::map<std::string, size_t> nextWorker;
     void expireSessions();
     void reassignShared(const MqttSession& expired);

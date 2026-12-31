@@ -42,5 +42,6 @@ simple LowpanIpv6NeighbourDiscovery extends Ipv6NeighbourDiscovery
         @signal[nativeHostRegistrationHistoryFull](type=inet::Ipv6AddressInfo);
         @statistic[nativeHostRegistrationHistoryFull](record=count); // Actual refusal attempts, not unique addresses; no refused-address cache is retained.
         @signal[duplicateAddressEntryCountChanged](type=long);
+        @signal[duplicateAddressLookupKey](type=string); // Key passed to an authority entry lookup, in IPv6 text form.
         @statistic[duplicateAddressEntryCount](source=duplicateAddressEntryCountChanged;record=last,max);
 }

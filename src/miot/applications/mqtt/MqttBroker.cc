@@ -123,6 +123,11 @@ void MqttBroker::receiveControl(TcpSocket *socket, const Ptr<MqttPacket>& packet
         }
         if (!refusal && !packet->getCleanSession() && sessions.count(id) && sessions.at(id).level != connection.level)
             refusal = v5 ? 0x85 : 2;
+        if (!refusal && !v5 && !par("silentRefusalClient311").stdstringValue().empty() &&
+                id == par("silentRefusalClient311").stdstringValue()) {
+            closeConnection(socket);
+            return;
+        }
         auto response = makeShared<MqttPacket>(); response->setType(CONNACK); response->setReturnCode(refusal);
         if (refusal == 0x9d) addText(*response, SERVER_REFERENCE, par("serverReference"));
         if (refusal) { sendControl(socket, response); closeConnection(socket); return; }
@@ -269,6 +274,17 @@ void MqttBroker::receiveControl(TcpSocket *socket, const Ptr<MqttPacket>& packet
     else if (packet->getType() == PUBLISH) {
         if (!MqttTopicFilter::isValidTopic(packet->getTopic())) throw cRuntimeError("Invalid MQTT topic");
         if (property(*packet, SUBSCRIPTION_ID)) throw cRuntimeError("Client sent a Subscription Identifier on PUBLISH");
+        if (!v5 && !transientFailureInjected311 && !par("transientFailureTopic311").stdstringValue().empty() &&
+                packet->getTopic() == par("transientFailureTopic311").stdstringValue()) {
+            transientFailureInjected311 = true;
+            closeConnection(socket);
+            return;
+        }
+        if (!v5 && !par("deniedPublishTopic311").stdstringValue().empty() &&
+                packet->getTopic() == par("deniedPublishTopic311").stdstringValue()) {
+            closeConnection(socket);
+            return;
+        }
         auto publication = staticPtrCast<MqttPacket>(packet->dupShared());
         publication->setPublisherId(connection.clientIdentifier.c_str());
         if (session.acceptPublication(packet)) route(publication);

@@ -1,0 +1,250 @@
+%description:
+The first relay cannot accept a sequence-zero payload larger than 48 bytes.
+Compare the no-retry control with smaller retries at two window sizes and a memory limit.
+
+%extraargs: -r 0..3
+
+%file: RetryCheck.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
+#include "miot/linklayer/lowpan/LowpanNativeMac.h"
+#include <sstream>
+namespace inet::protocoltest {
+using namespace lowpan;
+class RetryLossMac : public LowpanNativeMac {
+    void handleLowerPacket(Packet *p) override {
+        auto b=p->peekDataAsBytes()->getBytes();
+        if (getParentModule()->getParentModule()->getIndex()==1 && getParentModule()->getIndex()==0 &&
+            b.size()>=29 && (b[0]&7)==1 && (b[21]&0xfe)==0xe8 && (b[23]&0x7c)==0 && (b[25] || b[26])) {
+            // The paired native links use a 21-byte MAC header.
+            int size = ((b[23] & 3) << 8) | b[24];
+            if (size > 48) {
+                emit(registerSignal("testLoss"), long(b[22]));
+                delete p;
+                return;
+            }
+        }
+        LowpanNativeMac::handleLowerPacket(p);
+    }
+};
+Define_Module(RetryLossMac);
+class RetryCheck : public cSimpleModule, public cListener {
+    cModule *layer[16]{}; NetworkInterface *nic[16]{};
+    bool expectRetry=false;
+    int datagramSize=0, oldTag=-1, newTag=-1, oldCount=0, oldSize=0, resets=0, staleReceived=0, losses=0, delivered=0, app=0, aborted=0;
+    std::vector<uint8_t> expected; std::vector<std::pair<int,int>> ranges;
+    void require(bool v,const char *s) { if(!v) throw cRuntimeError("retry check: %s",s); }
+    std::string address(int n) { std::ostringstream o; o<<"2001:db8:"<<n+1<<"::211:2233:4455:"<<std::hex<<0x6601+n; return o.str(); }
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if(stage!=INITSTAGE_LAST) return;
+        expectRetry=par("expectRetry").boolValue(); auto root=getParentModule();
+        for(int hop=0;hop<8;hop++) for(int side=0;side<2;side++) {
+            int i=2*hop+side,node=hop+side,port=side?0:(node==0?0:1);
+            nic[i]=check_and_cast<NetworkInterface*>(root->getSubmodule("node",node)->getSubmodule("wlan",port));
+            layer[i]=nic[i]->getSubmodule("lowpan");
+            nic[i]->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(Ipv6Address(address(i).c_str()),false,SIMTIME_ZERO,SIMTIME_ZERO);
+        }
+        layer[0]->subscribe("fragmentSent",this); layer[0]->subscribe("fragmentReceived",this); layer[0]->subscribe("datagramAccepted",this); layer[0]->subscribe("packetDropped",this);
+        layer[15]->subscribe("datagramCompleted",this); nic[1]->getSubmodule("mac")->subscribe("testLoss",this);
+        root->getSubmodule("node",8)->getSubmodule("app",0)->subscribe("packetReceived",this);
+        auto src=Ipv6Address(address(0).c_str()),dst=Ipv6Address(address(15).c_str());
+        for(int node=0;node<9;node++) {
+            auto table=check_and_cast<Ipv6RoutingTable*>(root->getSubmodule("node",node)->getSubmodule("ipv6")->getSubmodule("routingTable"));
+            if(node<8) table->addStaticRoute(dst,128,nic[2*node]->getInterfaceId(),nic[2*node+1]->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress());
+            if(node>0) table->addStaticRoute(src,128,nic[2*(node-1)+1]->getInterfaceId(),nic[2*(node-1)]->getProtocolData<Ipv6InterfaceData>()->getLinkLocalAddress());
+        }
+    }
+    void handleMessage(cMessage *m) override {
+        delete m;
+        auto p=new Packet("stale-full",makeShared<BytesChunk>(std::vector<uint8_t>{0xea,uint8_t(oldTag),255,255,255,255}));
+        auto ind=p->addTag<LowpanAddressInd>(); ind->setSrcAddress(LowpanAddress("0011223344556602"));
+        ind->setDestAddress(LowpanAddress("0011223344556601")); ind->setSrcPanId(4660); ind->setDestPanId(4660);
+        sendDirect(p,layer[0]->gate("lowerLayerIn")->getPathStartGate());
+    }
+    void receiveSignal(cComponent*, simsignal_t, long tag, cObject*) override {
+        require(tag == oldTag && !resets, "loss outside original attempt");
+        ++losses;
+    }
+    void receiveSignal(cComponent*,simsignal_t sig,cObject *obj,cObject*) override {
+        Enter_Method_Silent(); auto p=check_and_cast<Packet*>(obj); auto b=p->peekDataAsBytes()->getBytes();
+        if(sig==registerSignal("datagramAccepted")) { require(expected.empty() && b.size()==1280,"expected one 1280-byte input"); expected=b; expected[7]=57; return; }
+        if(sig==registerSignal("datagramCompleted")) { require(b==expected,"delivered bytes"); delivered++; return; }
+        if(sig==registerSignal("packetReceived")) { require(b.size()==1232,"application payload length"); app++; return; }
+        if(sig==registerSignal("packetDropped")) { aborted++; return; }
+        if(sig==registerSignal("fragmentReceived")) {
+            if (b == std::vector<uint8_t>({0xea,uint8_t(oldTag),255,255,255,255})) {
+                require(ranges.size() == 1 && !delivered && !app, "late FULL outside first retry interval");
+                ++staleReceived;
+            }
+            return;
+        }
+        if(b.size()<6 || (b[0]&0xfe)!=0xe8) return;
+        int tag=b[1], seq=(b[2]>>2)&31, size=((b[2]&3)<<8)|b[3], offset=(b[4]<<8)|b[5];
+        if (offset == 0) {
+            require(tag == oldTag && seq == 0 && size == 0 && newTag < 0 && !resets &&
+                    oldCount == 4 && losses >= 4, "old reset must follow four failed sends");
+            ++resets;
+            return;
+        }
+        require(size > 0 && b.size() == size_t(6 + size), "fragment length");
+        if (oldTag < 0) {
+            oldTag = tag;
+            oldSize = size;
+            datagramSize = offset;
+        }
+        if (tag == oldTag) {
+            require(!resets && seq == 0 && size > 48 && size == oldSize && offset == datagramSize,
+                    "old first fragment shape");
+            ++oldCount;
+            return;
+        }
+        require(expectRetry && resets == 1, "retry before reset or while disabled");
+        if (newTag < 0) {
+            newTag = tag;
+            require(offset == datagramSize, "changed datagram size on restart");
+            scheduleAt(simTime() + SimTime(1, SIMTIME_MS), new cMessage("stale"));
+        }
+        require(tag == newTag && seq == int(ranges.size()) && size <= 48, "retry sequence and size");
+        ranges.push_back({seq ? offset : 0, size});
+    }
+    void finish() override {
+        require(!expected.empty() && oldCount==4 && losses>=4 && resets==1,"first loss and reset");
+        if(expectRetry) {
+            require(newTag>=0 && staleReceived==1 && delivered==1 && app==1 && aborted==0,"retry completion after stale FULL");
+            int end=0; for(auto r:ranges) { require(r.first==end,"contiguous retry"); end+=r.second; }
+            require(end==datagramSize && datagramSize>1200,"complete smaller partition");
+        } else require(newTag<0 && delivered==0 && app==0 && aborted==1,"no-retry control");
+        std::cout<<"Smaller retry wire and control verified\n";
+    }
+};
+Define_Module(RetryCheck);
+}
+
+%file: test.ned
+@namespace(inet::protocoltest);
+import inet.node.inet.StandardHost;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import miot.linklayer.lowpan.LowpanNativeMac;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple RetryCheck {parameters:bool expectRetry;}
+simple RetryLossMac extends LowpanNativeMac {@signal[testLoss](type=long);@class(RetryLossMac);}
+network RecoveryNetwork { submodules: medium[8]:Ieee802154NarrowbandScalarRadioMedium; domain[8]:LowpanNativeLinkDomain; node[9]:StandardHost; check:RetryCheck; }
+
+%inifile: omnetpp.ini
+[General]
+network=RecoveryNetwork
+sim-time-limit=48s
+seed-set=0
+*.check.expectRetry=${case=0,1,2,3}==1 || ${case}==2
+**.vector-recording=false
+**.scalar-recording=false
+*.node[*].hasIpv4=false
+*.node[*].hasIpv6=true
+*.node[*].ipv6.typename="LowpanIpv6NetworkLayer"
+*.node[0].ipv6.neighbourDiscovery.nativeNdRole="static"
+*.node[1].ipv6.neighbourDiscovery.nativeNdRole="static"
+*.node[*].forwarding=true
+*.node[0].hasUdp=true
+*.node[8].hasUdp=true
+*.node[*].hasUdp=false
+*.node[0].numWlanInterfaces=1
+*.node[8].numWlanInterfaces=1
+*.node[*].numWlanInterfaces=2
+*.node[*].wlan[*].typename="Ieee802154NativeLowpanInterface"
+**.lowpan.nativeSelectiveRecovery=true
+**.lowpan.routingTableModule="^.^.ipv6.routingTable"
+**.lowpan.icmpv6Module="^.^.ipv6.icmpv6"
+**.lowpan.ipv6Module="^.^.ipv6.ipv6"
+**.lowpan.recoveryWindow=${case}==2 ? 4 : 1
+*.node[0].wlan[0].lowpan.recoveryMinFragmentSize=32B
+# Case 3 fits the retained packet and compressed header but not the reset as well.
+*.node[0].wlan[0].lowpan.maxRecoveryBytes=${case}==3 ? 1320B : 32768B
+*.node[0].wlan[0].lowpan.recoveryRetryFragmentSize=${case}==0 ? 0B : 48B
+**.mac.typename="RetryLossMac"
+**.mac.macMinBE=0
+**.mac.macMaxBE=0
+**.mac.macMaxFrameRetries=1
+*.node[0].numApps=1
+*.node[0].app[0].typename="UdpBasicApp"
+*.node[0].app[0].destAddresses="2001:db8:16::211:2233:4455:6610"
+*.node[0].app[0].destPort=61631
+*.node[0].app[0].localPort=61616
+*.node[0].app[0].timeToLive=64
+*.node[0].app[0].startTime=100ms
+*.node[0].app[0].stopTime=110ms
+*.node[0].app[0].sendInterval=1s
+*.node[0].app[0].messageLength=1232B
+*.node[8].numApps=1
+*.node[8].app[0].typename="UdpSink"
+*.node[8].app[0].localPort=61631
+*.node[*].udp.checksumMode="computed"
+*.node[*].ipv6.icmpv6.checksumMode="computed"
+**.radio.antenna.mobilityModule="^.^.^.mobility"
+**.mobility.initialX=0m
+**.mobility.initialY=0m
+**.mobility.initialZ=0m
+**.mobility.initFromDisplayString=false
+**.mobility.updateFromDisplayString=false
+*.node[0].wlan[0].linkDomainModule="^.^.domain[0]"
+*.node[1].wlan[0].linkDomainModule="^.^.domain[0]"
+*.node[0].wlan[0].radio.radioMediumModule="medium[0]"
+*.node[1].wlan[0].radio.radioMediumModule="medium[0]"
+*.domain[0].radioMediumModule="medium[0]"
+*.domain[0].panId=4660
+*.domain[0].config=xml("<domain><peer interface='node[0].wlan[0]' native='0011223344556601'/><peer interface='node[1].wlan[0]' native='0011223344556602'/><neighbor interface='node[0].wlan[0]' ipv6='fe80::211:2233:4455:6602' native='0011223344556602'/><neighbor interface='node[1].wlan[0]' ipv6='fe80::211:2233:4455:6601' native='0011223344556601'/></domain>")
+*.node[1].wlan[1].linkDomainModule="^.^.domain[1]"
+*.node[2].wlan[0].linkDomainModule="^.^.domain[1]"
+*.node[1].wlan[1].radio.radioMediumModule="medium[1]"
+*.node[2].wlan[0].radio.radioMediumModule="medium[1]"
+*.domain[1].radioMediumModule="medium[1]"
+*.domain[1].panId=4661
+*.domain[1].config=xml("<domain><peer interface='node[1].wlan[1]' native='0011223344556603'/><peer interface='node[2].wlan[0]' native='0011223344556604'/><neighbor interface='node[1].wlan[1]' ipv6='fe80::211:2233:4455:6604' native='0011223344556604'/><neighbor interface='node[2].wlan[0]' ipv6='fe80::211:2233:4455:6603' native='0011223344556603'/></domain>")
+*.node[2].wlan[1].linkDomainModule="^.^.domain[2]"
+*.node[3].wlan[0].linkDomainModule="^.^.domain[2]"
+*.node[2].wlan[1].radio.radioMediumModule="medium[2]"
+*.node[3].wlan[0].radio.radioMediumModule="medium[2]"
+*.domain[2].radioMediumModule="medium[2]"
+*.domain[2].panId=4662
+*.domain[2].config=xml("<domain><peer interface='node[2].wlan[1]' native='0011223344556605'/><peer interface='node[3].wlan[0]' native='0011223344556606'/><neighbor interface='node[2].wlan[1]' ipv6='fe80::211:2233:4455:6606' native='0011223344556606'/><neighbor interface='node[3].wlan[0]' ipv6='fe80::211:2233:4455:6605' native='0011223344556605'/></domain>")
+*.node[3].wlan[1].linkDomainModule="^.^.domain[3]"
+*.node[4].wlan[0].linkDomainModule="^.^.domain[3]"
+*.node[3].wlan[1].radio.radioMediumModule="medium[3]"
+*.node[4].wlan[0].radio.radioMediumModule="medium[3]"
+*.domain[3].radioMediumModule="medium[3]"
+*.domain[3].panId=4663
+*.domain[3].config=xml("<domain><peer interface='node[3].wlan[1]' native='0011223344556607'/><peer interface='node[4].wlan[0]' native='0011223344556608'/><neighbor interface='node[3].wlan[1]' ipv6='fe80::211:2233:4455:6608' native='0011223344556608'/><neighbor interface='node[4].wlan[0]' ipv6='fe80::211:2233:4455:6607' native='0011223344556607'/></domain>")
+*.node[4].wlan[1].linkDomainModule="^.^.domain[4]"
+*.node[5].wlan[0].linkDomainModule="^.^.domain[4]"
+*.node[4].wlan[1].radio.radioMediumModule="medium[4]"
+*.node[5].wlan[0].radio.radioMediumModule="medium[4]"
+*.domain[4].radioMediumModule="medium[4]"
+*.domain[4].panId=4664
+*.domain[4].config=xml("<domain><peer interface='node[4].wlan[1]' native='0011223344556609'/><peer interface='node[5].wlan[0]' native='001122334455660a'/><neighbor interface='node[4].wlan[1]' ipv6='fe80::211:2233:4455:660a' native='001122334455660a'/><neighbor interface='node[5].wlan[0]' ipv6='fe80::211:2233:4455:6609' native='0011223344556609'/></domain>")
+*.node[5].wlan[1].linkDomainModule="^.^.domain[5]"
+*.node[6].wlan[0].linkDomainModule="^.^.domain[5]"
+*.node[5].wlan[1].radio.radioMediumModule="medium[5]"
+*.node[6].wlan[0].radio.radioMediumModule="medium[5]"
+*.domain[5].radioMediumModule="medium[5]"
+*.domain[5].panId=4665
+*.domain[5].config=xml("<domain><peer interface='node[5].wlan[1]' native='001122334455660b'/><peer interface='node[6].wlan[0]' native='001122334455660c'/><neighbor interface='node[5].wlan[1]' ipv6='fe80::211:2233:4455:660c' native='001122334455660c'/><neighbor interface='node[6].wlan[0]' ipv6='fe80::211:2233:4455:660b' native='001122334455660b'/></domain>")
+*.node[6].wlan[1].linkDomainModule="^.^.domain[6]"
+*.node[7].wlan[0].linkDomainModule="^.^.domain[6]"
+*.node[6].wlan[1].radio.radioMediumModule="medium[6]"
+*.node[7].wlan[0].radio.radioMediumModule="medium[6]"
+*.domain[6].radioMediumModule="medium[6]"
+*.domain[6].panId=4666
+*.domain[6].config=xml("<domain><peer interface='node[6].wlan[1]' native='001122334455660d'/><peer interface='node[7].wlan[0]' native='001122334455660e'/><neighbor interface='node[6].wlan[1]' ipv6='fe80::211:2233:4455:660e' native='001122334455660e'/><neighbor interface='node[7].wlan[0]' ipv6='fe80::211:2233:4455:660d' native='001122334455660d'/></domain>")
+*.node[7].wlan[1].linkDomainModule="^.^.domain[7]"
+*.node[8].wlan[0].linkDomainModule="^.^.domain[7]"
+*.node[7].wlan[1].radio.radioMediumModule="medium[7]"
+*.node[8].wlan[0].radio.radioMediumModule="medium[7]"
+*.domain[7].radioMediumModule="medium[7]"
+*.domain[7].panId=4667
+*.domain[7].config=xml("<domain><peer interface='node[7].wlan[1]' native='001122334455660f'/><peer interface='node[8].wlan[0]' native='0011223344556610'/><neighbor interface='node[7].wlan[1]' ipv6='fe80::211:2233:4455:6610' native='0011223344556610'/><neighbor interface='node[8].wlan[0]' ipv6='fe80::211:2233:4455:660f' native='001122334455660f'/></domain>")
+
+
+%contains: stdout
+Smaller retry wire and control verified

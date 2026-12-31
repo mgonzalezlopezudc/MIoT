@@ -17,6 +17,7 @@ REGISTER = HERE.parents[3] / "tests/quality/requirements.csv"
 CONFORMANCE = HERE.parent / "conformance"
 sys.path.insert(0, str(CONFORMANCE))
 from leads import check_leads
+from decisions import decision_view
 
 CATALOGS = {
     "ble54": "bluetooth/core-5.4",
@@ -124,6 +125,7 @@ def main():
             groups[folder / "requirements.csv"].append([row[field] for field in fields])
     try:
         outputs = statement_views()
+        outputs[CONFORMANCE / "decisions.md"] = decision_view(register)
     except ValueError as error:
         parser.error(str(error))
     obsolete = set(HERE.glob("*/*/requirements.csv")) - groups.keys()

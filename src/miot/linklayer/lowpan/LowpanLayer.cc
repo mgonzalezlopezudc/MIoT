@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include <algorithm>
+
 #include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
 #include "miot/linklayer/lowpan/LowpanLayer.h"
 #include "miot/linklayer/ieee802154/TschJoinTag_m.h"
@@ -32,6 +34,74 @@
 
 namespace inet { namespace lowpan {
 namespace {
+// RFC 4944 HC1 subset: unfragmented UDP, zero traffic class and flow label,
+// no HC2. Prefix and IID are independently inline or derived from the link.
+using Hc1Address = std::array<uint8_t, 16>;
+std::optional<Hc1Address> hc1Derived(const LowpanAddress& link)
+{
+    // RFC 4944 short IIDs depend on the PAN ID, which this codec does not receive.
+    if (link.isUnspecified() || link.isBroadcast() || link.getMode() != LowpanAddress::EXTENDED)
+        return std::nullopt;
+    Hc1Address address{};
+    address[0] = 0xfe; address[1] = 0x80;
+    uint64_t iid = link.getInt() ^ UINT64_C(0x0200000000000000);
+    for (int i = 0; i < 8; ++i) address[8 + i] = iid >> (56 - 8 * i);
+    return address;
+}
+
+Ptr<const Chunk> encodeHc1(const Packet& packet, const LowpanAddress& source, const LowpanAddress& destination)
+{
+    auto bytes = packet.peekDataAsBytes()->getBytes();
+    if (bytes.size() < 48 || bytes[0] != 0x60 || bytes[1] || bytes[2] || bytes[3] || bytes[6] != 17 ||
+            ((bytes[44] << 8) | bytes[45]) != int(bytes.size() - 40)) return nullptr;
+    std::vector<uint8_t> header{0x42, 0x0a, bytes[7]};
+    for (int n = 0; n < 2; ++n) {
+        int offset = 8 + n * 16, shift = n ? 4 : 6;
+        auto derived = hc1Derived(n ? destination : source);
+        bool prefix = bytes[offset] == 0xfe && bytes[offset + 1] == 0x80 &&
+            std::all_of(bytes.begin() + offset + 2, bytes.begin() + offset + 8, [](uint8_t b) { return b == 0; });
+        bool iid = derived && std::equal(bytes.begin() + offset + 8, bytes.begin() + offset + 16, derived->begin() + 8);
+        if (prefix) header[1] |= 2 << shift;
+        else header.insert(header.end(), bytes.begin() + offset, bytes.begin() + offset + 8);
+        if (iid) header[1] |= 1 << shift;
+        else header.insert(header.end(), bytes.begin() + offset + 8, bytes.begin() + offset + 16);
+    }
+    return makeShared<BytesChunk>(header);
+}
+
+bool decodeHc1(Packet *packet, const LowpanAddress& source, const LowpanAddress& destination)
+{
+    auto bytes = packet->peekDataAsBytes()->getBytes();
+    if (bytes.size() < 3 || bytes[0] != 0x42 || (bytes[1] & 0x0f) != 0x0a) return false;
+    size_t cursor = 3;
+    std::vector<uint8_t> ipv6(40, 0);
+    ipv6[0] = 0x60; ipv6[6] = 17; ipv6[7] = bytes[2];
+    for (int n = 0; n < 2; ++n) {
+        int offset = 8 + n * 16, shift = n ? 4 : 6;
+        int mode = (bytes[1] >> shift) & 3;
+        auto derived = hc1Derived(n ? destination : source);
+        if (mode & 2) { ipv6[offset] = 0xfe; ipv6[offset + 1] = 0x80; }
+        else {
+            if (cursor + 8 > bytes.size()) return false;
+            std::copy_n(bytes.begin() + cursor, 8, ipv6.begin() + offset); cursor += 8;
+        }
+        if (mode & 1) {
+            if (!derived) return false;
+            std::copy_n(derived->begin() + 8, 8, ipv6.begin() + offset + 8);
+        }
+        else {
+            if (cursor + 8 > bytes.size()) return false;
+            std::copy_n(bytes.begin() + cursor, 8, ipv6.begin() + offset + 8); cursor += 8;
+        }
+    }
+    size_t length = bytes.size() - cursor;
+    if (length < 8 || length > 65535 || ((bytes[cursor + 4] << 8) | bytes[cursor + 5]) != int(length)) return false;
+    ipv6[4] = length >> 8; ipv6[5] = length;
+    packet->popAtFront(B(cursor)); packet->trimFront();
+    packet->insertAtFront(makeShared<BytesChunk>(ipv6));
+    return true;
+}
+
 simtime_t meshClockDuration(double seconds)
 {
     return seconds >= SIMTIME_MAX.dbl() ? SIMTIME_MAX : SimTime(seconds);
@@ -154,9 +224,10 @@ void LowpanLayer::initialize(int stage)
         networkInterface = getContainingNicModule(this);
         reassemblyTimeout = par("reassemblyTimeout");
         std::string compression = par("headerCompression").stdstringValue();
-        if (compression != "none" && compression != "iphc")
+        if (compression != "none" && compression != "iphc" && compression != "hc1")
             throw cRuntimeError("Unsupported LoWPAN headerCompression profile");
         useIphc = compression == "iphc";
+        useHc1 = compression == "hc1";
         meshUnder = par("meshUnder");
         threadMesh = par("threadMesh");
         threadDropOffset = par("threadDropOffset");
@@ -627,6 +698,14 @@ void LowpanLayer::processUpperPacket(Packet *packet)
     int originalHeaderLength = 0;
     // Discovery establishes context knowledge; both encoding passes must bootstrap without it.
     const LowpanContextTable *contexts = useIphc && isRouterDiscovery(packet) ? nullptr : &compressionContexts;
+    if (useHc1) {
+        auto hc1 = encodeHc1(*packet, request.getSrcAddress(), finalDestination);
+        // This profile deliberately leaves fragmentation to the uncompressed path.
+        if (hc1 && size - 40 + hc1->getChunkLength().get<B>() <= frameBudget) {
+            encodedHeader = hc1;
+            originalHeaderLength = 40;
+        }
+    }
     if (useIphc) {
         auto iphc = LowpanIphcCodec::encode(*packet->peekAtFront<Ipv6Header>(), request.getSrcAddress(), finalDestination, false, contexts, simTime());
         if (iphc != nullptr) {
@@ -967,6 +1046,12 @@ void LowpanLayer::processInnerPacket(Packet *packet, const LowpanAddress& source
     }
     if (prefix.kind == Prefix::FRAG1 || prefix.kind == Prefix::FRAGN) {
         processFragment(packet, prefix.kind == Prefix::FRAG1, source, destination, prefix.state);
+        return;
+    }
+    if (prefix.kind == Prefix::HC1) {
+        if (!useHc1) dropLowpanPacket(packet, LOWPAN_UNSUPPORTED_DISPATCH);
+        else if (!decodeHc1(packet, source, destination)) dropLowpanPacket(packet, LOWPAN_MALFORMED);
+        else deliverIpv6(packet);
         return;
     }
     if (prefix.kind == Prefix::IPHC || prefix.kind == Prefix::LORH) {

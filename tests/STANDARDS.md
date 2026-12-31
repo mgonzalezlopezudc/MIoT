@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**614 of 638 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**624 of 639 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -18,17 +18,17 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [ble54](#ble54) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [ieee80211-2024](#ieee80211-2024) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| [ieee802154](#ieee802154) | 96 | 0 | 0 | 1 | 0 | 0 | 97 |
+| [ieee802154](#ieee802154) | 97 | 0 | 0 | 0 | 0 | 0 | 97 |
 | [lorawan104](#lorawan104) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
 | [lwm2m122](#lwm2m122) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [mqtt-sn-v1.2](#mqtt-sn-v12) | 21 | 0 | 0 | 0 | 0 | 0 | 21 |
-| [mqtt311](#mqtt311) | 131 | 0 | 0 | 3 | 7 | 0 | 141 |
+| [mqtt311](#mqtt311) | 134 | 0 | 0 | 0 | 7 | 0 | 141 |
 | [mqtt5](#mqtt5) | 44 | 0 | 0 | 0 | 0 | 0 | 44 |
-| [rfc4944](#rfc4944) | 19 | 0 | 0 | 1 | 0 | 0 | 20 |
+| [rfc4944](#rfc4944) | 20 | 0 | 0 | 0 | 0 | 0 | 20 |
 | [rfc5246](#rfc5246) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc5746](#rfc5746) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [rfc6282](#rfc6282) | 25 | 0 | 0 | 1 | 0 | 0 | 26 |
-| [rfc6347](#rfc6347) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| [rfc6347](#rfc6347) | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
 | [rfc6520](#rfc6520) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc6690](#rfc6690) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | [rfc6762](#rfc6762) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
@@ -38,14 +38,14 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc7959](#rfc7959) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc8025](#rfc8025) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
 | [rfc8066](#rfc8066) | 4 | 0 | 0 | 1 | 2 | 0 | 7 |
-| [rfc8200](#rfc8200) | 32 | 0 | 0 | 1 | 0 | 0 | 33 |
+| [rfc8200](#rfc8200) | 33 | 0 | 0 | 0 | 0 | 0 | 33 |
 | [rfc8422](#rfc8422) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc8446](#rfc8446) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
-| [rfc8505](#rfc8505) | 17 | 1 | 0 | 1 | 0 | 0 | 19 |
+| [rfc8505](#rfc8505) | 18 | 0 | 0 | 1 | 0 | 0 | 19 |
 | [rfc8724](#rfc8724) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [rfc8899](#rfc8899) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
-| [rfc8930](#rfc8930) | 6 | 1 | 0 | 0 | 2 | 0 | 9 |
-| [rfc8931](#rfc8931) | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
+| [rfc8930](#rfc8930) | 7 | 0 | 0 | 0 | 2 | 0 | 9 |
+| [rfc8931](#rfc8931) | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
 | [rfc9011](#rfc9011) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [rfc9147](#rfc9147) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
 | [rfc9175](#rfc9175) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
@@ -53,7 +53,7 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rpl](#rpl) | 23 | 0 | 0 | 0 | 0 | 0 | 23 |
 | [sixtisch](#sixtisch) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 614 | 2 | 0 | 10 | 12 | 0 | 638 |
+| All | 624 | 0 | 0 | 3 | 12 | 0 | 639 |
 
 ## Change since each review
 
@@ -106,7 +106,9 @@ The running total uses the last available row for each requirement through that 
 | [70](reports/black-box/70/requirements.csv) | 608 | 632 |
 | [71](reports/black-box/71/requirements.csv) | 611 | 635 |
 | [72](reports/black-box/72/requirements.csv) | 614 | 638 |
-| Current | 614 | 638 |
+| [73](reports/black-box/73/requirements.csv) | 621 | 638 |
+| [74](reports/black-box/74/requirements.csv) | 624 | 639 |
+| Current | 624 | 639 |
 
 **Gained since the last snapshot** — none.
 
@@ -184,7 +186,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | IEEE802154-PIB-5 | table 8-11 | Read-only writes report READ_ONLY | [gk-I-readonly](../tests/protocol/ieee802154/Ieee802154PhyPib.test) |
 | IEEE802154-PIB-6 | table 8-11 | Unknown writes report UNSUPPORTED_ATTRIBUTE | [gk-I-unknown](../tests/protocol/ieee802154/Ieee802154PhyPib.test) |
 | IEEE802154-PIB-7 | table 8-11 | Out-of-range writes report INVALID_PARAMETER | [radio-112](../tests/unit/Ieee802154MacPib_1.test) |
-| IEEE802154-PIB-8 | table 8-11 | Invalid hierarchical indices have a distinct status | **unsupported** — The MLME-SET binding in src/miot/linklayer/ieee802154/Ieee802154MacGetRequest.h has a name and a whole value. It exposes no hierarchical index to take out of range for Table 8-11. A misspelled attribute tests a different error. |
+| IEEE802154-PIB-8 | table 8-11 | Invalid hierarchical indices have a distinct status | [ieee802154-pib-indexed-set](../tests/protocol/ieee802154/Ieee802154PibIndexedSet.test) |
 | IEEE802154-PIB-9 | table 8-13 | Reset success is reported on completion | [gk-I-reset](../tests/protocol/ieee802154/Ieee802154PhyPib.test) |
 | IEEE802154-RECEIVE-1 | 6.6.2 | An incorrect FCS causes discard | [lowpan-filter](../tests/module/LowpanNativeReceive.test) |
 | IEEE802154-RECEIVE-10 | 6.6.2 | PAN coordinators accept matching source-only data | [gk-I-source-only](../tests/protocol/ieee802154/Ieee802154ReceiveSecurity.test) |
@@ -376,7 +378,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTT-3.2.2-3 | 3.2.2 | No prior session flag when state absent | [mqtt-session-present](../tests/protocol/mqtt/MqttBrokerRecovery.test) |
 | MQTT-3.2.2-4 | 3.2.2 | Session Present on refusal | [gk-H-refusal](../tests/protocol/mqtt/Mqtt311Admission.test) |
 | MQTT-3.2.2-5 | 3.2.2 | Close after refusal response | [gk-H-refusal](../tests/protocol/mqtt/Mqtt311Admission.test) |
-| MQTT-3.2.2-6 | 3.2.2 | Failure without a matching return code | **unsupported** — For a decoded CONNECT the level 4 refusal paths in MqttBroker.cc use Table 3.1 codes 1, 2 or 4. There is no separate failure input for a refusal without a matching code. Malformed CONNECT in Mqtt311Admission.test exercises a different condition. |
+| MQTT-3.2.2-6 | 3.2.2 | Failure without a matching return code | [mqtt311-broker-refusal](../tests/protocol/mqtt/Mqtt311BrokerFailures.test) |
 | MQTT-3.3.1-1 | 3.3.1 | DUP flag when retrying PUBLISH | [mqtt-019](../tests/protocol/mqtt/MqttBrokerRecovery.test), [mqtt-025](../tests/protocol/mqtt/MqttIdentifierExhaustion.test), [mqtt-033](../tests/protocol/mqtt/MqttQos2PublishRetry.test) |
 | MQTT-3.3.1-10 | 3.3.1 | Deleting retained state with empty payload | [mqtt-035](../tests/protocol/mqtt/MqttRetained.test) |
 | MQTT-3.3.1-11 | 3.3.1 | No storage for empty retained publication | [gk-H-retained-clear](../tests/protocol/mqtt/Mqtt311Delivery.test) |
@@ -394,7 +396,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTT-3.3.2-3 | 3.3.2 | Delivered topic matches the subscription | [gk-H-forward](../tests/protocol/mqtt/Mqtt311Delivery.test) |
 | MQTT-3.3.4-1 | 3.3.4 | Acknowledgement according to publication QoS | [gk-H-client-acks](../tests/protocol/mqtt/Mqtt311ClientStream.test) |
 | MQTT-3.3.5-1 | 3.3.5 | Delivery QoS for overlapping subscriptions | [gk-H-overlap](../tests/protocol/mqtt/Mqtt311Delivery.test) |
-| MQTT-3.3.5-2 | 3.3.5 | Unauthorized publication handling | **unsupported** — MqttBroker.ned exposes connection credentials but no MQTT 3.1.1 publication authorization policy. Refusing CONNECT does not exercise unauthorized PUBLISH handling. |
+| MQTT-3.3.5-2 | 3.3.5 | Unauthorized publication handling | [mqtt311-broker-authorization](../tests/protocol/mqtt/Mqtt311BrokerFailures.test) |
 | MQTT-3.6.1-1 | 3.6.1 | PUBREL fixed flags | [gk-H-bad-flags](../tests/protocol/mqtt/Mqtt311Admission.test) |
 | MQTT-3.8.1-1 | 3.8.1 | SUBSCRIBE fixed flags | [gk-H-bad-flags](../tests/protocol/mqtt/Mqtt311Admission.test) |
 | MQTT-3.8.3-1 | 3.8.3 | Filter UTF-8 validity | [gk-H-filters](../tests/unit/Mqtt311Fields.test) |
@@ -433,7 +435,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | MQTT-4.7.3-3 | 4.7.3 | UTF-8 byte limit on topics and filters | [gk-H-length](../tests/unit/Mqtt311Fields.test) |
 | MQTT-4.7.3-4 | 4.7.3 | No normalization during matching | [gk-H-normalization](../tests/protocol/mqtt/Mqtt311Delivery.test) |
 | MQTT-4.8.0-1 | 4.8.0 | Handling protocol violations | [gk-H-violations](../tests/protocol/mqtt/Mqtt311Admission.test) |
-| MQTT-4.8.0-2 | 4.8.0 | Handling transient failures | **unsupported** — The MQTT profile in doc/project/evidence/model/mqtt/conformance.md excludes broker capacity modeling. MqttIdentifierExhaustion.test fills an outbound identifier window without causing a transient inbound processing failure. |
+| MQTT-4.8.0-2 | 4.8.0 | Handling transient failures | [mqtt311-broker-transient](../tests/protocol/mqtt/Mqtt311BrokerFailures.test) |
 | MQTT-6.0.0-1 | 6.0.0 | WebSocket binary frame type | **outside** — The TCP-only profile in doc/project/evidence/model/mqtt/conformance.md excludes WebSockets, so this profile cannot exercise binary frame enforcement. |
 | MQTT-6.0.0-2 | 6.0.0 | Packet boundaries across WebSocket frames | **outside** — The TCP-only profile in doc/project/evidence/model/mqtt/conformance.md excludes WebSockets, so this profile cannot exercise packet boundaries across frames. |
 | MQTT-6.0.0-3 | 6.0.0 | WebSocket client subprotocol offer | **outside** — The TCP-only profile in doc/project/evidence/model/mqtt/conformance.md excludes WebSockets, so this profile cannot exercise the client subprotocol offer. |
@@ -506,7 +508,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC4944-FRAG-3 | 5.3 | The fragment datagram size describes the uncompressed IP packet | [lowpan-017](../tests/protocol/6lowpan/LowpanNativeFragmentBoundaries.test) |
 | RFC4944-FRAG-4 | 5.3 | All fragments share a tag, incremented for successive datagrams with wrap at 65535 | [gk-J-tags](../tests/module/LowpanNativeUdpFragments.test) |
 | RFC4944-FRAG-5 | 5.3 | Subsequent-fragment offsets count eight-octet units from the start of the datagram | [lowpan-017](../tests/protocol/6lowpan/LowpanNativeFragmentBoundaries.test) |
-| RFC4944-LEGACY-1 | 10.3.1 | Legacy HC1 carries Hop Limit after the encoding fields | **unsupported** — LowpanLayer.ned selects IPHC or no compression. There is no HC1 encoder to place Hop Limit after the encoding fields. |
+| RFC4944-LEGACY-1 | 10.3.1 | Legacy HC1 carries Hop Limit after the encoding fields | [lowpan-hc1-hop](../tests/protocol/6lowpan/Rfc4944LegacyHc1.test) |
 | RFC4944-LINK-1 | 2 | IPv6 packets use IEEE 802.15.4 data frames | [gk-J-data](../tests/module/LowpanNativeUdpFragments.test) |
 | RFC4944-LINK-2 | 3 | Multicast broadcast frames carry the destination PAN identifier | [lowpan-017](../tests/protocol/6lowpan/LowpanNativeFragmentBoundaries.test), [lowpan-099](../tests/module/LowpanNativeUdp.test) |
 | RFC4944-LINK-3 | 3 | Multicast broadcast frames use short destination address 0xffff | [lowpan-017](../tests/protocol/6lowpan/LowpanNativeFragmentBoundaries.test), [lowpan-099](../tests/module/LowpanNativeUdp.test) |
@@ -567,6 +569,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 
 | ID | Clause | Topic | Direct examples or gap |
 | --- | --- | --- | --- |
+| RFC6347-RETRY-PARAMETERS | 4.2.1 | Echo the cookie and preserve ClientHello parameters after HelloVerifyRequest | [dtls12-retry-parameters](../tests/protocol/dtls/Rfc6347RetryParameters.test), [dtls12-retry-cookie](../tests/protocol/dtls/Rfc6347RetryParameters.test) |
 | RFC6347-RETRY-SEQUENCE | 4.2.2 | Same message sequence in a fresh record on retransmission | [dtls-057](../tests/protocol/dtls/Rfc6347ResumptionLoss.test) |
 | RFC6347-INITIAL-RECORD | RFC 6347 §4.1 | A first OpenSSL handshake record yields the expected content type, wire version, zero epoch and sequence, and 119-byte length. | [lr-wire-record](../tests/unit/PeerHeaders.test) |
 | RFC6347-HANDSHAKE-RANGE | RFC 6347 §4.2.2 | A first unfragmented ClientHello header carries message sequence zero and a full range. | [lr-wire-handshake](../tests/unit/PeerHeaders.test) |
@@ -724,7 +727,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8200-MTU-2 | 5 | A node accepts packets as large as the MTU of each attached link | [gk-J-mtu](../tests/module/LowpanNativeUdpFragments.test) |
 | RFC8200-MTU-3 | 5 | A node should discover the path MTU, or send no more than 1280 octets | [gk-J-mtu](../tests/module/LowpanNativeUdpFragments.test) |
 | RFC8200-MTU-4 | 5 | A node accepts a fragmented packet that reassembles to 1500 octets | [gk-J-mtu](../tests/module/LowpanNativeUdpFragments.test) |
-| RFC8200-MTU-5 | 5 | Fragmented packets above 1500 octets should not be sent without assurance | **unsupported** — The recommendation applies to an upper layer relying on IPv6 fragmentation. INET 4.8 UdpBasicApp exposes messageLength and dontFragment but has no check for destination reassembly capacity. LowpanNativeUdpFragments.test stops at 1452 UDP payload octets, or 1500 with headers. It does not exercise a larger send. |
+| RFC8200-MTU-5 | 5 | Fragmented packets above 1500 octets should not be sent without assurance | [ipv6-udp-reassembly-assurance](../tests/module/Ipv6UdpReassemblyAssurance.test) |
 | RFC8200-REASM-1 | 4.5 | A packet is reassembled only from fragments with the same source, destination, and identification | [gk-J-keys](../tests/module/LowpanNativeFragmentInput.test) |
 | RFC8200-REASM-2 | 4.5 | Reassembly order, Fragment header removal and final payload length | [gk-J-ip-frag](../tests/module/LowpanNativeUdpFragments.test) |
 | RFC8200-REASM-3 | 4.5 | Reassembly is abandoned after 60 seconds. Time Exceeded code 1 if the first fragment arrived | [lr-ipv6-rfc8200-reasm-3](../tests/module/LowpanIpv6Errors.test) |
@@ -776,7 +779,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8505-EARO-3 | 5.1 | EARO is backward compatible with ARO only when option Length is two | [gk-J-base-router](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
 | RFC8505-ROVR-1 | 5.3 | ROVR is scoped to one IPv6 address and cannot correlate different addresses | [gk-J-rovr](../tests/protocol/6lowpan/LowpanNdOptionInput.test) |
 | RFC8505-ROVR-2 | 5.3 | Recognized different ROVR namespaces remain distinct even when values match | **unsupported** — LowpanRegistrationInfo.h sameOwner compares only verifier bytes. The profile recognizes no separate ROVR namespaces. |
-| RFC8505-ROVR-3 | 5.3 | ROVR cannot be the registering-node key or registration index | **implemented** — LowpanIpv6NeighbourDiscovery.cc registrationScope and LowpanRegistrationAuthority.cc use address keys. Two global addresses sharing a verifier survive independent registration and withdrawal. That output cannot establish the choice of internal index. |
+| RFC8505-ROVR-3 | 5.3 | ROVR cannot be the registering-node key or registration index | [rovr-authority-address-lookup](../tests/protocol/6lowpan/Rfc8505RegistrationIndex.test) |
 | RFC8505-STATE-1 | 5.7 | Renewal is reported by the router to the border router | [gk-J-tid](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
 | RFC8505-TID-1 | 5.2 | Each re-registration increments the transaction identifier | [gk-J-tid](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
 | RFC8505-TID-2 | 5.2 | Parallel registrations of the same transaction use the same TID | [gk-J-tid](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
@@ -806,7 +809,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8930-GAP-1 | 5 | Consecutive fragments are separated to allow progress beyond the next hop and interference domain | [gk-J-path](../tests/protocol/6lowpan/LowpanRecoveryExchange.test) |
 | RFC8930-SEC-1 | 7 | A firewall should reassemble and inspect uncompressed IP packets before forwarding fragments | **outside** — LowpanIpv6NetworkLayer.ned supplies an IPv6 router. The native forwarding profile includes no firewall performing reassembly and inspection. |
 | RFC8930-SEC-2 | 7 | A firewall drops a datagram whose overlapping fragments disagree | **outside** — LowpanIpv6NetworkLayer.ned includes no firewall. A destination reassembly test cannot establish firewall handling of disagreeing overlaps. |
-| RFC8930-TAG-1 | 7 | Tags should be assigned pseudorandomly to reduce prediction attacks | **implemented** — LowpanLayer.cc allocateDatagramTag uses intrand(65536) for forwarding. LowpanSelectiveRecovery.cc allocateTag uses intrand(256). One changed relay tag cannot establish pseudorandom allocation. |
+| RFC8930-TAG-1 | 7 | Tags should be assigned pseudorandomly to reduce prediction attacks | [lowpan-rfc8930-tag-draw](../tests/protocol/6lowpan/Rfc8930ForwardTags.test) |
 | RFC8930-VRB-1 | 7 | VRB allocation is capacity-bounded and old VRBs expire on a timer | [gk-J-capacity](../tests/protocol/6lowpan/LowpanTransitFragments.test) |
 
 ### rfc8931
@@ -828,7 +831,7 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8931-FWD-1 | 4.4 | Changing first-fragment size adjusts the encoded datagram size | [gk-J-coordinates](../tests/protocol/6lowpan/LowpanRecoveryExchange.test) |
 | RFC8931-FWD-2 | 4.4 | The first-fragment size delta is stored and applied to subsequent offsets | [gk-J-coordinates](../tests/protocol/6lowpan/LowpanRecoveryExchange.test) |
 | RFC8931-FWD-3 | 6.1 | The first fragment contains the entire IPv6 header for routing | [gk-J-coordinates](../tests/protocol/6lowpan/LowpanRecoveryExchange.test) |
-| RFC8931-FWD-4 | 6.1 | Retrying a datagram with smaller fragments aborts the original attempt and uses a new tag | **unsupported** — LowpanRecoverySource.cc admit partitions once. Timer retries retain the original ranges and no option restarts the datagram with smaller fragments. |
+| RFC8931-FWD-4 | 6.1 | Retrying a datagram with smaller fragments aborts the original attempt and uses a new tag | [lowpan-first-smaller-retry](../tests/protocol/6lowpan/Rfc8931SmallerRetry.test) |
 | RFC8931-PARAM-1 | 7.1 | Window size is between 1 and 32 inclusive | [gk-J-windows](../tests/protocol/6lowpan/LowpanRecoveryExchange.test) |
 | RFC8931-PARAM-2 | 7.1 | Configured protocol parameter bounds are respected | [gk-J-coordinates](../tests/protocol/6lowpan/LowpanRecoveryExchange.test) |
 

@@ -37,6 +37,7 @@ class INET_API LowpanRegistrationAuthority
     };
     LowpanIpv6NeighbourDiscovery& owner;
     std::map<Ipv6Address, Entry> entries;
+    const Ipv6Address& lookupKey(const Ipv6Address& address) const;
     size_t capacity = 0;
     cMessage *expiryTimer = nullptr;
     bool isLocalAuthorityAddress(const Ipv6Address& address) const;

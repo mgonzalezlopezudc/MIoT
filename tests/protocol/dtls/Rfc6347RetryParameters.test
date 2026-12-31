@@ -1,0 +1,109 @@
+%description:
+Compare an initial ClientHello with the retry after HelloVerifyRequest in
+dual-version and DTLS 1.2-only clients talking to a DTLS 1.2-only server.
+%includes:
+#include "DtlsHelloChecks.h"
+#include "miot/transportlayer/dtls/Dtls12HelloVerifyRequest_m.h"
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+using namespace inet::protocoltest::dtls;
+
+Define_ProtocolTestProgram()
+{
+    struct Exchange {
+        Ptr<const inet::dtls::DtlsClientHello> initial;
+        Ptr<const inet::dtls::Dtls12HelloVerifyRequest> challenge;
+    };
+    auto exchange = std::make_shared<Exchange>();
+    bool dual = getEnvir()->getConfigEx()->getActiveRunNumber() == 0;
+    auto completeHandshake = [](const MatchContext& c, int type, const Ptr<const Chunk>& body) {
+        auto record = findChunk<inet::dtls::DtlsPlaintextHeader>(c.event.packet);
+        auto header = findChunk<inet::dtls::DtlsHandshakeHeader>(c.event.packet);
+        require(record && record->getEpoch() == 0 && record->getContentType() == 22,
+                "expected an epoch-zero handshake record");
+        require(body && header && header->getMessageType() == type &&
+                header->getFragmentOffset() == 0 && header->getFragmentLength() == header->getMessageLength() &&
+                header->getMessageLength() == B(body->getChunkLength()).get(),
+                "expected a complete unfragmented handshake body");
+    };
+    return ProtocolTest("rfc6347_retry_parameters")
+        .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            auto hello = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            completeHandshake(c, 1, hello);
+            require(hello->getLegacyVersion() == 0xfefd && hello->getLegacyCookieArraySize() == 0,
+                    "the initial offer uses the DTLS 1.2 legacy version and an empty cookie");
+            auto versions = DtlsHelloChecks::extension(*hello, 43);
+            require(dual ? versions == DtlsHelloChecks::Bytes{4, 0xfe, 0xfc, 0xfe, 0xfd} : !versions,
+                    "the initial offer reflects the configured version profile");
+            require(hello->getCipherSuitesArraySize() == (dual ? 3 : 1) &&
+                    hello->getCipherSuites(dual ? 2 : 0) == 0x00a8 &&
+                    (!dual || (hello->getCipherSuites(0) == 0x1301 && hello->getCipherSuites(1) == 0x1303)),
+                    "the initial offer contains the configured suites");
+            exchange->initial = hello;
+            return true;
+        }).within(1))
+        .once(on("host1.app[0].dtls").signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            auto challenge = findChunk<inet::dtls::Dtls12HelloVerifyRequest>(c.event.packet);
+            completeHandshake(c, 3, challenge);
+            require(challenge->getCookieArraySize() != 0, "the received HelloVerifyRequest carries a cookie");
+            exchange->challenge = challenge;
+            return true;
+        }).within(1))
+        .once(on("host2.app[0].dtls").signal("packetReceivedFromLower").assertEvent([=](const MatchContext& c) {
+            auto retry = findChunk<inet::dtls::DtlsClientHello>(c.event.packet);
+            completeHandshake(c, 1, retry);
+            auto& initial = *exchange->initial;
+            auto& challenge = *exchange->challenge;
+            auto sameVector = [&](auto size, auto value) {
+                if ((initial.*size)() != ((*retry).*size)())
+                    return false;
+                for (size_t i = 0; i < (initial.*size)(); ++i)
+                    if ((initial.*value)(i) != ((*retry).*value)(i))
+                        return false;
+                return true;
+            };
+            using Hello = inet::tls::TlsClientHello;
+            require(retry->getLegacyVersion() == initial.getLegacyVersion(), "retry preserves the client version");
+            require(sameVector(&Hello::getRandomArraySize, &Hello::getRandom), "retry preserves the client random");
+            require(sameVector(&Hello::getSessionIdArraySize, &Hello::getSessionId), "retry preserves the session ID");
+            require(sameVector(&Hello::getCipherSuitesArraySize, &Hello::getCipherSuites), "retry preserves all cipher suites in order");
+            require(sameVector(&Hello::getCompressionMethodsArraySize, &Hello::getCompressionMethods),
+                    "retry preserves the compression methods");
+            require(retry->getLegacyCookieArraySize() == challenge.getCookieArraySize(), "retry preserves the cookie length");
+            for (size_t i = 0; i < challenge.getCookieArraySize(); ++i)
+                require(retry->getLegacyCookie(i) == challenge.getCookie(i), "retry echoes the received cookie bytes");
+            return true;
+        }).within(1))
+        .unordered({
+            on("host1.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1),
+            on("host2.app[0].driver").signal("controlStateChanged").filterValue(DtlsTestDriver::ESTABLISHED).within(1)
+        });
+}
+%activity:
+EV << "DTLS 1.2 retry parameters compiled\n";
+%inifile: omnetpp.ini
+[General]
+network = inet.protocoltest.TapPairNetwork
+ned-package-exclusions = inet.protocoltest.dtls.work
+sim-time-limit = 5s
+seed-set = 0
+**.checksumMode = "declared"
+**.fcsMode = "declared"
+**.ipv4.arp.typename = "GlobalArp"
+*.linkDelay = 1ms
+*.host*.numApps = 1
+*.host*.app[*].typename = "inet.protocoltest.dtls.DtlsTestApp"
+*.host1.app[0].dtls.versions = ${"1.3 1.2","1.2"}
+*.host1.app[0].dtls.cipherSuites = "TLS_AES_128_GCM_SHA256 TLS_CHACHA20_POLY1305_SHA256"
+*.host2.app[0].dtls.versions = "1.2"
+*.host2.app[0].dtls.cookieRequired = true
+*.host*.app[0].dtls.udpPayloadLimit = 1200B
+*.host*.app[0].dtls.profile = "psk"
+*.host1.app[0].server = false
+*.host2.app[0].server = true
+*.host1.app[0].driver.startTime = 0.2s
+*.host2.app[0].driver.startTime = 0.1s
+%extraargs: -r 0..1
+%contains: stdout
+PROTOCOLTEST rfc6347_retry_parameters: PASS

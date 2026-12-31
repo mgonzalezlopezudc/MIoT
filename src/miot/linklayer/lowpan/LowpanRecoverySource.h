@@ -34,10 +34,12 @@ class INET_API LowpanRecoverySource
     };
     LowpanSelectiveRecovery& recovery;
     std::map<int64_t, Operation> operations;
-    int window, minimum, optimum, maximum;
+    int window, minimum, optimum, maximum, retrySize;
     simtime_t operationLifetime, initialRto, minimumRto, maximumRto;
     void sendNext(int64_t token);
     void retire(int64_t token, bool successful);
+    void startAttempt(int64_t token, Operation&& operation);
+    bool retrySmaller(int64_t token);
     void advanceBatch(Operation& operation);
     bool isOperationValid(const Operation& operation) const;
     simtime_t computeResponseInterval(int attempts) const;

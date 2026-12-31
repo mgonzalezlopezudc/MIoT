@@ -1,8 +1,20 @@
 # MIoT test status
 
+[Review 74](reports/black-box/74/README.md) checks DTLS cookie retries,
+fragmented negotiation, indexed MAC attribute writes and legacy HC1.
+It records direct examples for 624 of 639 [registered topics](STANDARDS.md).
+The [individual decisions](../doc/project/evidence/conformance/decisions.md)
+describe the conditions under which each assessed result holds.
+
+[Review 73](reports/black-box/73/README.md) checks MQTT 3.1.1 broker
+failures, IPv6 fragmentation and 6LoWPAN registration and forwarding.
+At that review, 621 of 638 [registered topics](STANDARDS.md) had direct
+examples. The [individual decisions](../doc/project/evidence/conformance/decisions.md)
+record the scope and limits of selected results.
+
 [Review 72](reports/black-box/72/README.md) checks SCHC multicast
 reception without feedback and a change of device address after
-LoRaWAN activation. At this review, 614 of 638
+LoRaWAN activation. At that review, 614 of 638
 [registered topics](STANDARDS.md) had direct examples.
 
 [Review 71](reports/black-box/71/README.md) checks DTLS 1.2 initial signaling
@@ -375,16 +387,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **833**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
+Files with a [per-file review](quality/reviews.csv) · **841**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 288 | 670 |
-| Regression | 599 | 887 |
-| Mixed | 96 | — |
+| Supported | 290 | 681 |
+| Regression | 599 | 894 |
+| Mixed | 102 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **983** | **1557** |
+| **Total** | **991** | **1575** |
 
 ## Open claims
 
@@ -423,20 +435,20 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests`](#tests) | 37 | 0 | 35 | 2 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
-| [`tests/module`](#testsmodule) | 137 | 26 | 101 | 10 | 0 | 0 |
+| [`tests/module`](#testsmodule) | 138 | 27 | 101 | 10 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/networks/lowpan`](#testsnetworkslowpan) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/networks/mqtt`](#testsnetworksmqtt) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/networks/mqttsn`](#testsnetworksmqttsn) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol`](#testsprotocol) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 37 | 18 | 18 | 1 | 0 | 0 |
+| [`tests/protocol/6lowpan`](#testsprotocol6lowpan) | 41 | 18 | 18 | 5 | 0 | 0 |
 | [`tests/protocol/coap`](#testsprotocolcoap) | 37 | 18 | 11 | 8 | 0 | 0 |
 | [`tests/protocol/coap/ned`](#testsprotocolcoapned) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/protocol/coapdtls`](#testsprotocolcoapdtls) | 12 | 2 | 7 | 3 | 0 | 0 |
-| [`tests/protocol/dtls`](#testsprotocoldtls) | 380 | 103 | 245 | 32 | 0 | 0 |
-| [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 44 | 19 | 19 | 6 | 0 | 0 |
+| [`tests/protocol/dtls`](#testsprotocoldtls) | 381 | 103 | 245 | 33 | 0 | 0 |
+| [`tests/protocol/ieee802154`](#testsprotocolieee802154) | 45 | 19 | 19 | 7 | 0 | 0 |
 | [`tests/protocol/ieee802154/fixtures`](#testsprotocolieee802154fixtures) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 39 | 22 | 15 | 2 | 0 | 0 |
+| [`tests/protocol/mqtt`](#testsprotocolmqtt) | 40 | 23 | 15 | 2 | 0 | 0 |
 | [`tests/protocol/mqttsn`](#testsprotocolmqttsn) | 85 | 26 | 36 | 23 | 0 | 0 |
 | [`tests/protocol/rpl`](#testsprotocolrpl) | 2 | 1 | 0 | 1 | 0 | 0 |
 | [`tests/protocol/thread`](#testsprotocolthread) | 1 | 1 | 0 | 0 | 0 | 0 |
@@ -718,6 +730,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154Start_1.test](module/Ieee802154Start_1.test) | Baseline | Regression | 0 | 1 | 0 | Starting and resetting the coordinator separates retained MAC policy from PHY configuration. |
 | [Ieee802154SuperframeController_1.test](module/Ieee802154SuperframeController_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Two PHY receptions map to single-use local clock anchors. |
 | [Ieee802154UnslottedAccess_1.test](module/Ieee802154UnslottedAccess_1.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Busy assessments increment the backoff count through the configured limit and stale results produce no extra CCA request or confirmation in the checked interval. |
+| [Ipv6UdpReassemblyAssurance.test](module/Ipv6UdpReassemblyAssurance.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For one plain IPv6 UDP unicast destination, a 1501-byte datagram is suppressed with a configured 1500-byte assurance and sent when configured assurance is 1501 bytes; a 1500-byte datagram is sent with 1500-byte assurance. Sent datagrams fragment at IPv6 MTU 1280 and reach the UDP sink. |
 | [LowpanBoundaryExternalBuffer.test](module/LowpanBoundaryExternalBuffer.test) | Baseline | Regression | 0 | 1 | 0 | The compatibility boundary refuses an external queue buffer. |
 | [LowpanBoundaryWrongDomain.test](module/LowpanBoundaryWrongDomain.test) | Baseline | Regression | 0 | 1 | 0 | The compatibility boundary rejects another domain’s interface. |
 | [LowpanCompatibilityBoundary.test](module/LowpanCompatibilityBoundary.test) | gpt-6.1-terra | Regression | 0 | 1 | 0 | A compatibility queue accepts or refuses two maximum payloads according to capacity. |
@@ -879,6 +892,10 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanSelectiveRecoveryNoUdp.test](protocol/6lowpan/LowpanSelectiveRecoveryNoUdp.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Raw IPv6 recovery separates loss, invalid transit and tag reuse. |
 | [LowpanStatefulContexts.test](protocol/6lowpan/LowpanStatefulContexts.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Context snapshots survive expiry but replacement invalidates pending reception. |
 | [LowpanTransitFragments.test](protocol/6lowpan/LowpanTransitFragments.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The mesh-under source submits a Mesh header, BC0 header and then FRAG1 or FRAGN on every fragment of this broadcast. |
+| [Rfc4944LegacyHc1.test](protocol/6lowpan/Rfc4944LegacyHc1.test) | gpt-6.2-sol | Mixed | 1 | 2 | 0 | For the two successfully decoded unfragmented HC1 UDP encodings without HC2, the Hop Limit follows the HC1 encoding and precedes any inline address fields. |
+| [Rfc8505RegistrationIndex.test](protocol/6lowpan/Rfc8505RegistrationIndex.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The authority reports the registered IPv6 address as its lookup key for two addresses sharing the same verifier. Both registrations succeed and B rejects a different owner before and after the withdrawal request for A. |
+| [Rfc8930ForwardTags.test](protocol/6lowpan/Rfc8930ForwardTags.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | For each of two seeds, both outgoing fragments of each of four datagrams carry the corresponding pseudorandom value from a reference initialized like the relay egress stream. |
+| [Rfc8931SmallerRetry.test](protocol/6lowpan/Rfc8931SmallerRetry.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | After repeated first-fragment loss at a 48-byte payload limit, the source with smaller retries enabled and a 32768-byte recovery budget resets the old attempt and retries the same datagram using a new tag and smaller fragments. |
 
 ### `tests/protocol/coap`
 
@@ -1041,6 +1058,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc6347ResumptionSharedVersions.test](protocol/dtls/Rfc6347ResumptionSharedVersions.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Resuming the legacy peer preserves a second association. |
 | [Rfc6347ResumptionUnknownTicket.test](protocol/dtls/Rfc6347ResumptionUnknownTicket.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The original ticket resumes the DTLS 1.2 session. Changing the first byte’s high bit leads to a full handshake instead. |
 | [Rfc6347ResumptionUnsupportedExtension.test](protocol/dtls/Rfc6347ResumptionUnsupportedExtension.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The DTLS 1.2 PSK client reports alert description 110 and an error without establishing after extension 0x1234 is appended to the first ServerHello. |
+| [Rfc6347RetryParameters.test](protocol/dtls/Rfc6347RetryParameters.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | After receiving HelloVerifyRequest from the DTLS 1.2-only server, both the dual-version PSK client and the DTLS 1.2-only PSK client retain the initial ClientHello version, random, session ID, ordered cipher suites and compression methods. |
 | [Rfc6347SharedVersions.test](protocol/dtls/Rfc6347SharedVersions.test) | Baseline | Regression | 0 | 1 | 0 | Closing the legacy client leaves its neighbor usable. |
 | [Rfc8422PointFormatErrors.test](protocol/dtls/Rfc8422PointFormatErrors.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | In the DTLS 1.2 certificate fixture both receivers emit a typed fatal decode_error when the peer's point-format vector declares two entries but carries one. |
 | [Rfc8422PointFormats.test](protocol/dtls/Rfc8422PointFormats.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | With group 23 and only point format 1 in the edited ClientHello, the DTLS 1.2 server emits fatal illegal_parameter and has no observed acceptance or establishment at the check. |
@@ -1322,7 +1340,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147VersionNegotiationDowngrade.test](protocol/dtls/Rfc9147VersionNegotiationDowngrade.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With both peers configured for DTLS 1.3 and 1.2, stripping supported_versions from the first ClientHello is followed by a server downgrade sentinel and client rejection. |
 | [Rfc9147VersionNegotiationFallback.test](protocol/dtls/Rfc9147VersionNegotiationFallback.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A client configured for DTLS 1.3 and 1.2 establishes with a DTLS 1.2-only server, then both drivers signal application delivery. |
 | [Rfc9147VersionNegotiationFragmented.test](protocol/dtls/Rfc9147VersionNegotiationFragmented.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | The 57-byte profile sends the initial ClientHello in contiguous, nonoverlapping fragments with a common message sequence and total length. |
-| [Rfc9147VersionNegotiationLargeHello.test](protocol/dtls/Rfc9147VersionNegotiationLargeHello.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | Run 1 at 82 bytes sends the initial ClientHello in contiguous, nonoverlapping fragments with a common message sequence and total length. |
+| [Rfc9147VersionNegotiationLargeHello.test](protocol/dtls/Rfc9147VersionNegotiationLargeHello.test) | gpt-6.2-sol | Mixed | 2 | 1 | 0 | Run 1 at 83 bytes sends the initial ClientHello in contiguous, nonoverlapping fragments with a common message sequence and total length. |
 | [Rfc9147VersionNegotiationLegacyClient.test](protocol/dtls/Rfc9147VersionNegotiationLegacyClient.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | A DTLS 1.3-capable server negotiating DTLS 1.2 with a DTLS 1.2-only client sends the DTLS 1.2 downgrade sentinel in ServerHello.random. |
 | [Rfc9147VersionNegotiationNoCookie.test](protocol/dtls/Rfc9147VersionNegotiationNoCookie.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | With cookies disabled, the observed legacy negotiation proceeds without a detected HelloVerifyRequest. |
 | [Rfc9147VersionNegotiationOnly13.test](protocol/dtls/Rfc9147VersionNegotiationOnly13.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the DTLS 1.3-only client case, the initial ClientHello carries supported_versions and the observed handshake includes a unified record header and no plaintext ChangeCipherSpec. |
@@ -1363,6 +1381,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Ieee802154PanConflict.test](protocol/ieee802154/Ieee802154PanConflict.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | After association, the foreign same-PAN coordinator beacon triggers one conflict command requesting acknowledgment and one conflict indication per role in the baseline. With matching ACK delivery suppressed, the device sends two retries with the original DSN and issues no conflict indication. |
 | [Ieee802154PhyLifecycle.test](protocol/ieee802154/Ieee802154PhyLifecycle.test) | Baseline | Regression | 0 | 1 | 0 | Stopping the PHY interrupts active work while preserving ownership on refused calls and allowing a replacement. |
 | [Ieee802154PhyPib.test](protocol/ieee802154/Ieee802154PhyPib.test) | gpt-6.2-sol | Mixed | 6 | 1 | 0 | MLME-SET rejects writes to macExtendedAddress and phyMaxTxPower with READ_ONLY and preserves the values. |
+| [Ieee802154PibIndexedSet.test](protocol/ieee802154/Ieee802154PibIndexedSet.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | An out-of-range hierarchical index in an MLME-SET request produces INVALID_INDEX. |
 | [Ieee802154Reassociation.test](protocol/ieee802154/Ieee802154Reassociation.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A second join retains its replacement address despite stale response input. |
 | [Ieee802154ReceiveSecurity.test](protocol/ieee802154/Ieee802154ReceiveSecurity.test) | gpt-6.2-sol | Mixed | 10 | 1 | 0 | The MAC rejects frame type 4 and DATA version 3 while delivering and acknowledging the unmodified local DATA control. |
 | [Ieee802154ReceiverEnable.test](protocol/ieee802154/Ieee802154ReceiverEnable.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | For the selected non-superframe cases, a finite absolute RX enable permits probe delivery, a start just beyond half the timestamp counter period without deferral returns PAST_TIME, and requesting ranging from the non-ranging fixture returns RANGING_NOT_SUPPORTED. |
@@ -1393,6 +1412,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | Test | Review | Classification | Supported | Regression | Open | Example claim |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [Mqtt311Admission.test](protocol/mqtt/Mqtt311Admission.test) | gpt-6.2-sol | Supported | 14 | 0 | 0 | For one alphanumeric ClientId at each length 1 through 23, the broker starts the TCP response with a successful CONNACK. |
+| [Mqtt311BrokerFailures.test](protocol/mqtt/Mqtt311BrokerFailures.test) | gpt-6.2-sol | Supported | 3 | 0 | 0 | A level 4 broker closes without CONNACK for a configured refusal without an applicable return code. |
 | [Mqtt311ClientStream.test](protocol/mqtt/Mqtt311ClientStream.test) | gpt-6.2-sol | Supported | 6 | 0 | 0 | The client opens a single TCP connection and sends CONNECT first, setting CleanSession for a configured empty ClientId. |
 | [Mqtt311Delivery.test](protocol/mqtt/Mqtt311Delivery.test) | gpt-6.2-sol | Supported | 12 | 0 | 0 | For SUBSCRIBE 41 with a/#, a/+ and b, the broker returns one SUBACK with identifier 41 and the ordered grants 1, 2 and 0, and applies all three filters. |
 | [Mqtt311FirstPing.test](protocol/mqtt/Mqtt311FirstPing.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In this idle exchange the first post-CONNACK PINGREQ must be sent within the one-second Keep Alive interval measured from CONNECT, including the time spent waiting for CONNACK. |
@@ -1541,7 +1561,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 635 prior topics and all existing direct links are preserved. Three new No-ACK topics add four direct links. Two live regressions are related to the earlier IID example. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 638 earlier topics and their direct links remain. Two formerly unsupported topics gain examples and one DTLS retry requirement joins the register. |
 
 ### `tests/runner`
 

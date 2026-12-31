@@ -1,0 +1,293 @@
+%description:
+A native two-PAN relay forwards four scripted RFC 4944 datagrams. Observe
+Datagram_Tag on its outgoing radio and compare it with a separate simulation
+RNG initialized from the relay's configured stream. Repeat the workload with
+a second stream seed.
+
+%extraargs: -r 0..1
+
+%file: ForwardTagsProbe.cc
+#include <array>
+#include <omnetpp/cmersennetwister.h>
+
+#include "inet/common/InitStages.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/ipv6/Ipv6Header_m.h"
+#include "inet/networklayer/ipv6/Ipv6InterfaceData.h"
+#include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "miot/linklayer/lowpan/LowpanNativeBoundary.h"
+#include "miot/linklayer/lowpan/LowpanTransmissionReq_m.h"
+
+namespace inet::protocoltest {
+
+using namespace lowpan;
+
+class ForwardTagsProbe : public cSimpleModule, public cListener
+{
+    static constexpr int datagramCount = 4;
+    static constexpr int firstLength = 80;
+    static constexpr int relayRngIndex = 1;
+    static constexpr int firstDatagramSize = 128;
+    static constexpr int datagramSizeStep = 8;
+
+    const Ipv6Address sourceAddress{"2001:db8:1::211:2233:4455:6601"};
+    const Ipv6Address destinationAddress{"2001:db8:2::211:2233:4455:6604"};
+    const LowpanAddress relayAddress{"0011223344556602"};
+
+    struct Datagram {
+        std::vector<uint8_t> bytes;
+        uint16_t incomingTag = 0;
+        uint16_t expectedTag = 0;
+        bool firstSent = false;
+        bool tailSent = false;
+        bool firstObserved = false;
+        bool tailObserved = false;
+        bool completed = false;
+    };
+
+    std::array<Datagram, datagramCount> datagrams;
+    LowpanNativeBoundary *sourceBoundary = nullptr;
+    cModule *relayRadio = nullptr;
+    cModule *destinationLayer = nullptr;
+    cRNG *relayRng = nullptr;
+    simsignal_t transmissionStarted;
+    simsignal_t datagramCompleted;
+
+    static int datagramSize(int index) { return firstDatagramSize + datagramSizeStep * index; }
+
+    Datagram& findDatagram(int size)
+    {
+        for (auto& datagram : datagrams)
+            if (int(datagram.bytes.size()) == size)
+                return datagram;
+        throw cRuntimeError("Unexpected forwarded datagram size %d", size);
+    }
+
+  protected:
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+
+        auto root = getParentModule();
+        auto source = root->getSubmodule("node", 0);
+        auto relay = root->getSubmodule("node", 1);
+        auto destination = root->getSubmodule("node", 2);
+        auto sourceInterface = check_and_cast<NetworkInterface *>(source->getSubmodule("wlan", 0));
+        auto relayEgress = check_and_cast<NetworkInterface *>(relay->getSubmodule("wlan", 1));
+        auto destinationInterface = check_and_cast<NetworkInterface *>(destination->getSubmodule("wlan", 0));
+        sourceInterface->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(sourceAddress, false, SIMTIME_ZERO, SIMTIME_ZERO);
+        destinationInterface->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(destinationAddress, false, SIMTIME_ZERO, SIMTIME_ZERO);
+        auto routes = check_and_cast<Ipv6RoutingTable *>(relay->getSubmodule("ipv6")->getSubmodule("routingTable"));
+        routes->addStaticRoute(destinationAddress, 128, relayEgress->getInterfaceId(), Ipv6Address("fe80::211:2233:4455:6604"));
+
+        sourceBoundary = check_and_cast<LowpanNativeBoundary *>(sourceInterface->getSubmodule("boundary"));
+        relayRadio = relayEgress->getSubmodule("radio");
+        destinationLayer = destinationInterface->getSubmodule("lowpan");
+        transmissionStarted = registerSignal("transmissionStarted");
+        datagramCompleted = registerSignal("datagramCompleted");
+        relayRadio->subscribe(transmissionStarted, this);
+        destinationLayer->subscribe(datagramCompleted, this);
+
+        auto environment = getEnvir();
+        relayRng = relayEgress->getSubmodule("lowpan")->getRNG(0);
+        if (relayRng != environment->getRNG(relayRngIndex) || relayRng->getNumbersDrawn() != 0)
+            throw cRuntimeError("The relay egress requires the unused dedicated RNG stream");
+
+        cMersenneTwister reference;
+        reference.initialize(0, relayRngIndex, environment->getNumRNGs(), 0, 1, environment->getConfig());
+        for (int index = 0; index < datagramCount; ++index) {
+            auto& datagram = datagrams[index];
+            auto header = makeShared<Ipv6Header>();
+            header->setSrcAddress(sourceAddress);
+            header->setDestAddress(destinationAddress);
+            header->setHopLimit(64);
+            header->setProtocolId(IP_PROT_NONE);
+            header->setPayloadLength(B(datagramSize(index) - 40));
+            Packet packet("scripted-datagram", header);
+            datagram.bytes = packet.peekDataAsBytes()->getBytes();
+            datagram.bytes.resize(datagramSize(index), uint8_t(0x30 + index));
+            datagram.incomingTag = 0x1234 + index;
+            datagram.expectedTag = reference.intRand(65536);
+            if (datagram.expectedTag == datagram.incomingTag)
+                throw cRuntimeError("Scripted input tag equals the RNG reference for datagram %d", index);
+            for (int earlier = 0; earlier < index; ++earlier)
+                if (datagram.expectedTag == datagrams[earlier].expectedTag)
+                    throw cRuntimeError("The seed must produce distinct candidates for this workload");
+
+            scheduleAt(SimTime(250 + 1000 * index, SIMTIME_MS), new cMessage("scripted-first", 2 * index));
+            scheduleAt(SimTime(750 + 1000 * index, SIMTIME_MS), new cMessage("scripted-tail", 2 * index + 1));
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        int step = message->getKind();
+        delete message;
+        auto& datagram = datagrams.at(step / 2);
+        bool first = step % 2 == 0;
+        int size = datagram.bytes.size();
+        std::vector<uint8_t> bytes = {
+            uint8_t((first ? 0xc0 : 0xe0) | (size >> 8)), uint8_t(size),
+            uint8_t(datagram.incomingTag >> 8), uint8_t(datagram.incomingTag)
+        };
+        // RFC 4944 offsets count eight-byte units in the original IPv6 datagram.
+        // The first fragment carries an uncompressed IPv6 dispatch before its bytes.
+        bytes.push_back(first ? 0x41 : firstLength / 8);
+        if (first) {
+            datagram.firstSent = true;
+            bytes.insert(bytes.end(), datagram.bytes.begin(), datagram.bytes.begin() + firstLength);
+        }
+        else {
+            if (!datagram.firstObserved)
+                throw cRuntimeError("No relay first fragment before the scripted tail for size %d", size);
+            datagram.tailSent = true;
+            bytes.insert(bytes.end(), datagram.bytes.begin() + firstLength, datagram.bytes.end());
+        }
+
+        LowpanAddressReq request;
+        request.setSrcAddress(sourceBoundary->getLinkAddress());
+        request.setDestAddress(relayAddress);
+        request.setSrcPanId(sourceBoundary->getPanId());
+        request.setDestPanId(sourceBoundary->getPanId());
+        auto packet = new Packet(first ? "scripted-first" : "scripted-tail", makeShared<BytesChunk>(bytes));
+        *packet->addTag<LowpanTransmissionReq>() = *sourceBoundary->prepareTransmission(request);
+        sourceBoundary->pushPacket(packet, sourceBoundary->gate("in"));
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *) override
+    {
+        Enter_Method_Silent();
+        if (source == relayRadio && signal == transmissionStarted) {
+            auto packet = check_and_cast<physicallayer::ITransmission *>(object)->getPacket();
+            auto bytes = packet->peekDataAsBytes()->getBytes();
+            // The configured native data frame has compressed PAN IDs and
+            // extended source and destination addresses. Its MAC header is 21 bytes.
+            constexpr int adaptationStart = 21;
+            if (bytes.size() < adaptationStart + 6 || bytes[0] != 0x61 || bytes[1] != 0xdc)
+                return;
+            uint8_t dispatch = bytes[adaptationStart] & 0xf8;
+            if (dispatch != 0xc0 && dispatch != 0xe0)
+                return;
+            int size = ((bytes[adaptationStart] & 7) << 8) | bytes[adaptationStart + 1];
+            auto& datagram = findDatagram(size);
+            auto tag = (bytes[adaptationStart + 2] << 8) | bytes[adaptationStart + 3];
+            if (tag != datagram.expectedTag)
+                throw cRuntimeError("Relayed datagram size %d has tag %d, expected RNG draw %u",
+                    size, tag, unsigned(datagram.expectedTag));
+
+            if (dispatch == 0xc0) {
+                if (!datagram.firstSent || datagram.tailSent || datagram.firstObserved)
+                    throw cRuntimeError("Unexpected relay first fragment for size %d", size);
+                auto expectedDraws = uint64_t((size - firstDatagramSize) / datagramSizeStep + 1);
+                if (relayRng->getNumbersDrawn() != expectedDraws)
+                    throw cRuntimeError("Expected one relay RNG draw per datagram");
+                datagram.firstObserved = true;
+            }
+            else {
+                if (!datagram.firstObserved || !datagram.tailSent || datagram.tailObserved ||
+                        bytes[adaptationStart + 4] != firstLength / 8)
+                    throw cRuntimeError("Unexpected relay tail for size %d", size);
+                datagram.tailObserved = true;
+            }
+        }
+        if (source == destinationLayer && signal == datagramCompleted) {
+            auto packet = check_and_cast<Packet *>(object);
+            auto bytes = packet->peekDataAsBytes()->getBytes();
+            auto& datagram = findDatagram(bytes.size());
+            auto expected = datagram.bytes;
+            expected[7] = 63;
+            if (!datagram.tailObserved || datagram.completed || bytes != expected)
+                throw cRuntimeError("Unexpected destination reassembly for size %zu", bytes.size());
+            datagram.completed = true;
+        }
+    }
+
+    void finish() override
+    {
+        for (const auto& datagram : datagrams)
+            if (!datagram.firstObserved || !datagram.tailObserved || !datagram.completed)
+                throw cRuntimeError("Missing forwarding or reassembly for size %zu", datagram.bytes.size());
+        if (relayRng->getNumbersDrawn() != datagramCount)
+            throw cRuntimeError("The relay RNG has unexpected additional draws");
+        std::cout << "Four relay datagrams matched their independent RNG draws\n";
+    }
+};
+
+Define_Module(ForwardTagsProbe);
+
+} // namespace inet::protocoltest
+
+%file: test.ned
+@namespace(inet::protocoltest);
+import inet.node.inet.StandardHost;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+
+simple ForwardTagsProbe {}
+
+network ForwardTagsNetwork {
+    submodules:
+        mediumLeft: Ieee802154NarrowbandScalarRadioMedium;
+        mediumRight: Ieee802154NarrowbandScalarRadioMedium;
+        domainLeft: LowpanNativeLinkDomain;
+        domainRight: LowpanNativeLinkDomain;
+        node[3]: StandardHost;
+        probe: ForwardTagsProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ForwardTagsNetwork
+sim-time-limit = 5s
+num-rngs = 2
+rng-class = "cMersenneTwister"
+seed-set = 0
+seed-1-mt = ${12345,67890}
+*.node[1].wlan[1].lowpan.rng-0 = 1
+**.vector-recording = false
+**.scalar-recording = false
+*.node[*].hasIpv4 = false
+*.node[*].hasIpv6 = true
+*.node[*].hasUdp = false
+*.node[*].hasTcp = false
+*.node[*].ipv6.typename = "LowpanIpv6NetworkLayer"
+*.node[1].forwarding = true
+*.node[1].numWlanInterfaces = 2
+*.node[*].numWlanInterfaces = 1
+*.node[*].wlan[*].typename = "Ieee802154NativeLowpanInterface"
+*.node[0].wlan[0].linkDomainModule = "^.^.domainLeft"
+*.node[1].wlan[0].linkDomainModule = "^.^.domainLeft"
+*.node[1].wlan[1].linkDomainModule = "^.^.domainRight"
+*.node[2].wlan[0].linkDomainModule = "^.^.domainRight"
+*.node[0].wlan[0].radio.radioMediumModule = "mediumLeft"
+*.node[1].wlan[0].radio.radioMediumModule = "mediumLeft"
+*.node[1].wlan[1].radio.radioMediumModule = "mediumRight"
+*.node[2].wlan[0].radio.radioMediumModule = "mediumRight"
+**.lowpan.nativeFragmentPacing = true
+*.node[1].wlan[*].lowpan.nativeFragmentForwarding = true
+*.node[1].wlan[1].lowpan.headerCompression = "none"
+**.lowpan.routingTableModule = "^.^.ipv6.routingTable"
+**.lowpan.icmpv6Module = "^.^.ipv6.icmpv6"
+**.lowpan.ipv6Module = "^.^.ipv6.ipv6"
+*.node[1].wlan[0].lowpan.fragmentForwardingPeers = xml("<peers><peer native='0011223344556601'/></peers>")
+**.mac.macMinBE = 0
+**.mac.macMaxBE = 0
+*.domainLeft.panId = 4660
+*.domainRight.panId = 9029
+*.domainLeft.radioMediumModule = "mediumLeft"
+*.domainRight.radioMediumModule = "mediumRight"
+*.domainLeft.config = xml("<domain><peer interface='node[0].wlan[0]' native='0011223344556601'/><peer interface='node[1].wlan[0]' native='0011223344556602'/><neighbor interface='node[0].wlan[0]' ipv6='fe80::211:2233:4455:6602' native='0011223344556602'/><neighbor interface='node[1].wlan[0]' ipv6='fe80::211:2233:4455:6601' native='0011223344556601'/></domain>")
+*.domainRight.config = xml("<domain><peer interface='node[1].wlan[1]' native='0011223344556603'/><peer interface='node[2].wlan[0]' native='0011223344556604'/><neighbor interface='node[1].wlan[1]' ipv6='fe80::211:2233:4455:6604' native='0011223344556604'/><neighbor interface='node[2].wlan[0]' ipv6='fe80::211:2233:4455:6603' native='0011223344556603'/></domain>")
+**.radio.antenna.mobilityModule = "^.^.^.mobility"
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+**.mobility.updateFromDisplayString = false
+
+%contains: stdout
+Four relay datagrams matched their independent RNG draws

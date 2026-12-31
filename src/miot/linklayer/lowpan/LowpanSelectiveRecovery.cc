@@ -230,11 +230,15 @@ void LowpanSelectiveRecovery::removeReverse(int layerId, uint8_t tag, int64_t to
     auto found = index.find(tag);
     if (found != index.end() && found->second.ownerId == owner.getId() && found->second.token == token) index.erase(found);
 }
+bool LowpanSelectiveRecovery::canQueueControl(int bytes, bool newRecord) const
+{
+    return controls.size() + controlFrames.size() < size_t(maxControls) && hasCapacity(bytes, newRecord);
+}
 void LowpanSelectiveRecovery::queueControl(const LowpanAddressReq& peer, const Ptr<const Chunk>& bytes)
 {
     cMethodCallContextSwitcher context(&owner); context.methodCallSilent();
     if (!owner.isNativeTransmissionOperational()) return;
-    if (controls.size() + controlFrames.size() >= size_t(maxControls) || !hasCapacity(bytes->getChunkLength().get<B>(), false)) {
+    if (!canQueueControl(bytes->getChunkLength().get<B>(), false)) {
         owner.dropLowpanPacket(new Packet("recovery-control-capacity", bytes), LOWPAN_RESOURCE_LIMIT); return;
     }
     controls.push_back({peer, bytes, addTime(simTime(), residence)});

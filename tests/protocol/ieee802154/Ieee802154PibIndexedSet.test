@@ -1,0 +1,157 @@
+%description:
+MLME-SET addresses an existing enhanced-beacon header IE's content by list index.
+
+%includes:
+#include "ProtocolTest.h"
+
+%global:
+using namespace inet;
+using namespace inet::protocoltest;
+Define_ProtocolTestProgram()
+{
+    return ProtocolTest("pib_indexed_set")
+        .once(on("exercise").signal("verified").filterValue(1).within(0.005));
+}
+
+%activity:
+EV << "pib_indexed_set compiled\n";
+
+%file: PibIndexedSet.cc
+#include "inet/common/ModuleRefByPar.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceClient.h"
+#include "miot/linklayer/ieee802154/contract/IIeee802154MacServiceProvider.h"
+
+namespace inet {
+class PibIndexedSetExercise : public cSimpleModule, public IIeee802154MacServiceClient
+{
+    using Status = Ieee802154MacStatus;
+    using Header = Ieee802154InformationElements::Header;
+    ModuleRefByPar<IIeee802154MacServiceProvider> service;
+    uint64_t id = 0;
+    int confirms = 0, gets = 0;
+    Status expected = Status::SUCCESS;
+    std::string expectedAttribute;
+    std::vector<Header> expectedHeaders;
+    void set(Ieee802154MacSetRequest request, Status status) {
+        expected = status; expectedAttribute = request.attribute;
+        auto admission = service->submitSet(++id, request);
+        if (admission != Ieee802154MacServiceAdmission::ACCEPTED || confirms != int(id - gets))
+            throw cRuntimeError("SET admission or confirmation missing");
+    }
+    void check(const std::vector<Header>& headers) {
+        expectedHeaders = headers;
+        auto admission = service->submitGet(++id, {"macEbHeaderIeList"});
+        if (admission != Ieee802154MacServiceAdmission::ACCEPTED || gets != int(id - confirms))
+            throw cRuntimeError("GET admission or confirmation missing");
+    }
+  protected:
+    void initialize() override {
+        service.reference(this, "serviceModule", true);
+        scheduleAt(SimTime(1,SIMTIME_MS),new cMessage("run"));
+    }
+    void handleMessage(cMessage *msg) override {
+        delete msg;
+        // Table 7-7 permits Vendor Specific and Global Time in enhanced beacons.
+        // The vendor bytes after the IANA OUI (RFC 9542 §1.3) are synthetic.
+        std::vector<uint8_t> vendor{0,0,0x5e,1};
+        std::vector<Header> initial{{0x00,vendor},{0x29,{1,2,3,4}}};
+        auto changed = initial;
+        set({"macEbHeaderIeList",initial},Status::SUCCESS);
+        check(initial);
+        changed[1].content = {5,6,7,8};
+        set({"macEbHeaderIeList",changed[1].content,size_t(1)},Status::SUCCESS);
+        check(changed);
+        set({"macEbHeaderIeList",changed[1].content,size_t(2)},Status::INVALID_INDEX);
+        check(changed);
+        set({"macEbHeaderIeList",bool(true),size_t(2)},Status::INVALID_INDEX);
+        check(changed);
+        vendor.resize(127,0xab);
+        changed[0].content = vendor;
+        set({"macEbHeaderIeList",vendor,size_t(0)},Status::SUCCESS);
+        check(changed);
+        set({"macEbHeaderIeList",bool(true),size_t(0)},Status::INVALID_PARAMETER);
+        check(changed);
+        vendor.push_back(0xab);
+        set({"macEbHeaderIeList",vendor,size_t(0)},Status::INVALID_PARAMETER);
+        check(changed);
+        set({"macUnknown",bool(true),size_t(99)},Status::UNSUPPORTED_ATTRIBUTE);
+        check(changed);
+        set({"macExtendedAddress",bool(true),size_t(99)},Status::READ_ONLY);
+        check(changed);
+        set({"macEbHeaderIeList",initial},Status::SUCCESS);
+        check(initial);
+        if (confirms != 10 || gets != 10) throw cRuntimeError("unexpected callback count");
+        emit(registerSignal("verified"),1L);
+    }
+    void finish() override { if (confirms != 10 || gets != 10) throw cRuntimeError("exercise incomplete"); }
+  public:
+    void handleSetConfirm(uint64_t requestId,const Ieee802154MacSetConfirm& c) override {
+        Enter_Method("handleSetConfirm");
+        if (requestId != id || c.attribute != expectedAttribute || c.result != Ieee802154MacServiceResult(expected))
+            throw cRuntimeError("unexpected SET confirmation");
+        ++confirms;
+    }
+    void handleGetConfirm(uint64_t requestId,const Ieee802154MacGetConfirm& c) override {
+        Enter_Method("handleGetConfirm");
+        if (requestId != id || c.attribute != "macEbHeaderIeList" || c.result != Ieee802154MacServiceResult(Status::SUCCESS) ||
+            !c.value || !std::holds_alternative<std::vector<Header>>(*c.value) || std::get<std::vector<Header>>(*c.value) != expectedHeaders)
+            throw cRuntimeError("unexpected GET confirmation or list");
+        ++gets;
+    }
+    void handleResetConfirm(uint64_t,const Ieee802154MacResetConfirm&) override { throw cRuntimeError("unexpected reset"); }
+    void handleDataConfirm(uint64_t,const Ieee802154MacDataConfirm&) override { throw cRuntimeError("unexpected data confirm"); }
+    void handleDataIndication(Packet *,const Ieee802154MacDataIndication&) override { throw cRuntimeError("unexpected data"); }
+    void handlePromiscuousIndication(Packet *,const Ieee802154MacPromiscuousIndication&) override { throw cRuntimeError("unexpected data"); }
+    void handleCommStatusIndication(Packet *,const Ieee802154MacCommStatusIndication&) override { throw cRuntimeError("unexpected status"); }
+};
+Define_Module(PibIndexedSetExercise);
+}
+
+%file: fixture.ned
+import inet.common.SimpleModule;
+import inet.mobility.static.StationaryMobility;
+import inet.physicallayer.wireless.common.medium.RadioMedium;
+import miot.linklayer.ieee802154.Ieee802154StandardInterface;
+import miot.linklayer.ieee802154.contract.IIeee802154MacServiceClient;
+simple PibIndexedSetExercise extends SimpleModule like IIeee802154MacServiceClient {
+    parameters: string serviceModule; @class(::inet::PibIndexedSetExercise); @signal[verified](type=long);
+}
+module PibIndexedSetHost {
+    parameters: @networkNode;
+    submodules:
+        mobility: StationaryMobility;
+        nic: Ieee802154StandardInterface { mac.clientModule = "^.^.^.exercise"; enableEnhancedFrames = true; }
+    connections allowunconnected:
+}
+network PibIndexedSetTest {
+    submodules:
+        radioMedium: RadioMedium;
+        host: PibIndexedSetHost;
+        exercise: PibIndexedSetExercise { serviceModule = "^.host.nic.mac"; }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = PibIndexedSetTest
+sim-time-limit = 10ms
+cmdenv-express-mode = true
+*.host.nic.extendedAddress = "extended:02-01-12-34-56-78-9A-BC"
+*.host.nic.radio.antenna.mobilityModule = "^.^.^.mobility"
+*.radioMedium.signalAnalogRepresentation = "scalar"
+*.radioMedium.backgroundNoise.power = -110dBm
+*.host.mobility.initFromDisplayString = false
+*.host.mobility.initialX = 0m
+*.host.mobility.initialY = 0m
+*.host.mobility.initialZ = 0m
+*.host.mobility.constraintAreaMinX = 0m
+*.host.mobility.constraintAreaMinY = 0m
+*.host.mobility.constraintAreaMinZ = 0m
+*.host.mobility.constraintAreaMaxX = 100m
+*.host.mobility.constraintAreaMaxY = 100m
+*.host.mobility.constraintAreaMaxZ = 100m
+
+%contains: stdout
+PROTOCOLTEST pib_indexed_set: PASS
+
+%not-contains: stdout
+PROTOCOLTEST pib_indexed_set: FAIL

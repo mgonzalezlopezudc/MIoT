@@ -1,0 +1,194 @@
+%description:
+Extended DARs use a shared ROVR across two addresses. Observe the actual
+authority lookup keys and correlated DAC statuses for registration, update, conflict and withdrawal.
+
+%file: AuthorityCheck.cc
+#include "miot/linklayer/lowpan/wire/Ipv6DuplicateAddressHeader_m.h"
+#include "inet/common/InitStages.h"
+#include "inet/common/MemoryOutputStream.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/checksum/Checksum.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/linklayer/common/InterfaceTag_m.h"
+#include "inet/linklayer/common/MacAddressTag_m.h"
+#include "inet/networklayer/common/HopLimitTag_m.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
+#include "inet/networklayer/contract/IInterfaceTable.h"
+#include "inet/networklayer/icmpv6/Icmpv6.h"
+#include "inet/networklayer/icmpv6/Ipv6NdMessage_m.h"
+#include "inet/networklayer/ipv6/Ipv6Header_m.h"
+#include "inet/networklayer/ipv6/Ipv6RoutingTable.h"
+
+namespace inet::protocoltest {
+#define verifyAuthority(condition) do { if (!(condition)) \
+    throw omnetpp::cRuntimeError("Registration index check failed at line %d: %s", __LINE__, #condition); } while (false)
+
+class AuthorityCheck : public cSimpleModule, public cListener
+{
+    struct Input {
+        Ipv6Address registered;
+        int owner, lifetime, expectedStatus;
+        int code=0, reserved=0;
+    };
+    std::vector<Input> inputs;
+    cModule *authorityIp=nullptr,*authorityNd=nullptr;
+    NetworkInterface *requesterInterface=nullptr,*transitInterface=nullptr;
+    Ipv6RoutingTable *authorityRoutes=nullptr;
+    int injected=0;
+    int active=-1, replies=0;
+    std::vector<std::string> keys;
+    Ipv6Address requesterAddress{"2001:db8:1::10"},authorityAddress{"2001:db8:2::20"};
+    Ipv6Address a{"2001:db8:99::a"},b{"2001:db8:99::b"};
+
+    std::vector<uint8_t> body(const Input& input,bool confirmation=false) const {
+        std::vector<uint8_t> bytes{uint8_t(confirmation?158:157),uint8_t(confirmation?1:input.code),0,0,
+            uint8_t(confirmation?input.expectedStatus:0),uint8_t(input.reserved),
+            uint8_t(input.lifetime>>8),uint8_t(input.lifetime)};
+        for (int i=0;i<8;i++) bytes.push_back(uint8_t(1+16*(input.owner-1)+i));
+        MemoryOutputStream address;address.writeIpv6Address(input.registered);
+        bytes.insert(bytes.end(),address.getData().begin(),address.getData().end());
+        return bytes;
+    }
+    std::vector<uint8_t> checksum(std::vector<uint8_t> bytes,const Ipv6Address& source,const Ipv6Address& destination) const {
+        MemoryOutputStream stream;stream.writeIpv6Address(source);stream.writeIpv6Address(destination);
+        stream.writeUint32Be(bytes.size());stream.writeUint32Be(58);stream.writeBytes(bytes);
+        auto value=internetChecksum(stream.getData());bytes[2]=value>>8;bytes[3]=value;return bytes;
+    }
+    void add(simtime_t time,Input input) {
+        inputs.push_back(input);auto event=new cMessage("authority-input",inputs.size()-1);
+        scheduleAt(time,event);
+    }
+    void assertNoDataRoutes() const {
+        for (int i=0;i<authorityRoutes->getNumRoutes();i++) {
+            auto route=authorityRoutes->getRoute(i);
+            if (route->getSource()==authorityNd)
+                verifyAuthority(route->getPrefixLength()!=128 || (route->getDestPrefix()!=a && route->getDestPrefix()!=b));
+        }
+        verifyAuthority(getModuleByPath("^.authority")->par("numWlanInterfaces").intValue()==0);
+    }
+    void inject(const Input& input,int index) {
+        auto bytes=checksum(body(input),requesterAddress,authorityAddress);
+        std::vector<uint8_t> datagram{0x60,0,0,0,uint8_t(bytes.size()>>8),uint8_t(bytes.size()),58,64};
+        MemoryOutputStream addresses;addresses.writeIpv6Address(requesterAddress);addresses.writeIpv6Address(authorityAddress);
+        datagram.insert(datagram.end(),addresses.getData().begin(),addresses.getData().end());datagram.insert(datagram.end(),bytes.begin(),bytes.end());
+        auto packet=new Packet((std::string("authority-dar-")+std::to_string(index)).c_str(),makeShared<BytesChunk>(datagram));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);
+        auto mac=packet->addTag<MacAddressReq>();
+        mac->setSrcAddress(requesterInterface->getMacAddress());
+        mac->setDestAddress(transitInterface->getMacAddress());
+        packet->addTag<InterfaceReq>()->setInterfaceId(requesterInterface->getInterfaceId());
+        sendDirect(packet,getModuleByPath("^.requester.ethernet")->gate("upperLayerIn")->getPathStartGate());
+        injected++;
+    }
+
+  protected:
+    int numInitStages() const override {return NUM_INIT_STAGES;}
+    void initialize(int stage) override {
+        if (stage!=INITSTAGE_LAST) return;
+        authorityIp=getModuleByPath("^.authority.ipv6.ipv6");authorityNd=getModuleByPath("^.authority.ipv6.neighbourDiscovery");
+        requesterInterface=check_and_cast<NetworkInterface *>(getModuleByPath("^.requester.eth[0]"));
+        transitInterface=check_and_cast<NetworkInterface *>(getModuleByPath("^.transit.eth[0]"));
+        authorityRoutes=check_and_cast<Ipv6RoutingTable *>(getModuleByPath("^.authority.ipv6.routingTable"));
+        authorityIp->subscribe("packetReceivedFromUpper",this);
+        authorityNd->subscribe("duplicateAddressLookupKey",this);
+        Input input{a,1,1,0}; input.code=1; input.reserved=1; add(SimTime(1),input);
+        input.registered=b; add(SimTime(2),input);
+        input.registered=a; input.lifetime=2; input.reserved=2; add(SimTime(3),input);
+        input.registered=b; input.owner=2; input.expectedStatus=1; add(SimTime(4),input);
+        input.registered=a; input.owner=1; input.expectedStatus=0; input.lifetime=0; input.reserved=3; add(SimTime(5),input);
+        input.registered=b; input.owner=2; input.expectedStatus=1; input.lifetime=1; add(SimTime(6),input);
+        input.owner=1; input.expectedStatus=0; input.reserved=4; add(SimTime(7),input);
+        assertNoDataRoutes();
+    }
+    void receiveSignal(cComponent *, simsignal_t signal, const char *value, cObject *) override {
+        Enter_Method_Silent();
+        if (signal == registerSignal("duplicateAddressLookupKey")) {
+            verifyAuthority(active >= 0);
+            keys.emplace_back(value);
+        }
+    }
+    void receiveSignal(cComponent *component,simsignal_t signal,cObject *object,cObject *) override {
+        Enter_Method_Silent();
+        if (component != authorityIp || signal != registerSignal("packetReceivedFromUpper")) return;
+        auto packet=check_and_cast<Packet *>(object);
+        auto protocol=packet->findTag<PacketProtocolTag>();
+        if (!protocol || protocol->getProtocol()!=&Protocol::icmpv6) return;
+        auto header=packet->peekAtFront<Icmpv6Header>();
+        if (header->getType()!=158) return;
+        verifyAuthority(active>=0 && active==replies);
+        const auto& wanted=inputs.at(active);
+        auto bytes=packet->peekDataAsBytes()->getBytes();
+        // IPv6 fills the checksum after this upper-layer observation.
+        auto expectedBytes=body(wanted,true);
+        if (bytes != expectedBytes) {
+            for (size_t i=0; i<std::min(bytes.size(), expectedBytes.size()); i++)
+                if (bytes[i] != expectedBytes[i])
+                    throw cRuntimeError("DAC %d byte %zu: got %u expected %u", active, i, bytes[i], expectedBytes[i]);
+            throw cRuntimeError("DAC %d length %zu expected %zu", active, bytes.size(), expectedBytes.size());
+        }
+        auto address=packet->getTag<L3AddressReq>();
+        verifyAuthority(address->getSrcAddress()==L3Address(authorityAddress) && address->getDestAddress()==L3Address(requesterAddress));
+        size_t count = wanted.expectedStatus==0 ? 2 : 1;
+        verifyAuthority(keys.size()==count);
+        for (const auto& key : keys) verifyAuthority(key==wanted.registered.str());
+        keys.clear(); replies++; active=-1;
+    }
+    void handleMessage(cMessage *event) override {
+        int index=event->getKind(); delete event;
+        verifyAuthority(active==-1 && index==replies && keys.empty());
+        active=index; inject(inputs.at(index),index);
+    }
+    void finish() override {
+        verifyAuthority(injected==7 && replies==7 && active==-1 && keys.empty());
+        std::cout << "Address-specific authority lookups and responses verified\n";
+    }
+};
+Define_Module(AuthorityCheck);
+}
+
+%file: test.ned
+@namespace(inet::protocoltest);
+import inet.common.scenario.ScenarioManager;
+import inet.networklayer.configurator.ipv6.Ipv6NetworkConfigurator;
+import inet.node.ethernet.Eth100M;
+import inet.node.inet.Router;
+import inet.node.inet.StandardHost;
+simple AuthorityCheck {}
+network AuthorityNetwork {
+    submodules:
+        configurator: Ipv6NetworkConfigurator;
+        scenarioManager: ScenarioManager;
+        requester: StandardHost;
+        transit: Router;
+        authority: StandardHost;
+        check: AuthorityCheck;
+    connections:
+        requester.ethg++ <--> Eth100M <--> transit.ethg++;
+        transit.ethg++ <--> Eth100M <--> authority.ethg++;
+}
+
+%inifile: omnetpp.ini
+[General]
+network=AuthorityNetwork
+sim-time-limit=8s
+seed-set=0
+**.hasIpv4=false
+**.hasIpv6=true
+*.authority.hasStatus=true
+*.authority.forwarding=true
+*.authority.numWlanInterfaces=0
+*.requester.ipv6.typename="LowpanIpv6NetworkLayer"
+*.authority.ipv6.typename="LowpanIpv6NetworkLayer"
+*.authority.ipv6.neighbourDiscovery.nativeNdRole="borderRouter"
+*.authority.ipv6.neighbourDiscovery.maxDuplicateAddressEntries=4
+*.authority.ipv6.neighbourDiscovery.extendedRegistration=true
+**.ipv6.configurator.networkConfiguratorModule="configurator"
+**.ipv6.neighbourDiscovery.hostBootupTime=0s
+**.ipv6.neighbourDiscovery.routerBootupTime=0s
+**.ipv6.neighbourDiscovery.dupAddrDetectTransmits=0
+**.ipv6.icmpv6.checksumMode="computed"
+*.configurator.config=xml("<config><interface hosts='requester' names='eth0' address='2001:db8:1::10'/><interface hosts='transit' names='eth0' address='2001:db8:1::1'/><interface hosts='transit' names='eth1' address='2001:db8:2::1'/><interface hosts='authority' names='eth0' dupAddrDetectTransmits='0' address='2001:db8:2::20'/></config>")
+
+%contains: stdout
+Address-specific authority lookups and responses verified

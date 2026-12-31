@@ -102,8 +102,17 @@ void DtlsAssociation::sendClientHello12(const std::vector<uint8_t>& cookie)
     hello->setLegacyCookieArraySize(cookie.size());
     for (size_t i = 0; i < cookie.size(); ++i)
         hello->setLegacyCookie(i, cookie[i]);
-    hello->setCipherSuitesArraySize(1);
-    hello->setCipherSuites(0, selection.cipherSuite);
+    // RFC 6347 §4.2.1 preserves the entire initial suite vector on a cookie
+    // retry, including the DTLS 1.3 suites of a dual-version client.
+    if (cookie.empty()) {
+        hello->setCipherSuitesArraySize(1);
+        hello->setCipherSuites(0, selection.cipherSuite);
+    }
+    else {
+        hello->setCipherSuitesArraySize(offer.cipherSuites.size());
+        for (size_t i = 0; i < offer.cipherSuites.size(); ++i)
+            hello->setCipherSuites(i, offer.cipherSuites[i]);
+    }
     hello->setCompressionMethodsArraySize(1);
     hello->setCompressionMethods(0, 0);
     std::vector<uint8_t> extensions;
@@ -124,7 +133,7 @@ void DtlsAssociation::sendClientHello12(const std::vector<uint8_t>& cookie)
     hello->setExtensionsArraySize(extensions.size());
     for (size_t i = 0; i < extensions.size(); ++i)
         hello->setExtensions(i, extensions[i]);
-    hello->setChunkLength(B(44 + cookie.size() + hello->getSessionIdArraySize() + extensions.size()));
+    hello->setChunkLength(B(42 + 2 * hello->getCipherSuitesArraySize() + cookie.size() + hello->getSessionIdArraySize() + extensions.size()));
     auto error = tls::TlsHandshakeParameters::decodeOffer(hello, offer);
     if (!error.empty())
         throw cRuntimeError("Invalid DTLS 1.2 ClientHello: %s", error.c_str());

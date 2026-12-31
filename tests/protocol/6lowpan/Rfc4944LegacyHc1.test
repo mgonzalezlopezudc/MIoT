@@ -1,0 +1,142 @@
+%description:
+Literal RFC 4944 HC1 frames and a native transmission check hop limit placement,
+address reconstruction, unsupported HC2 and malformed input.
+
+%file: Hc1Check.cc
+#include "inet/common/InitStages.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/checksum/Checksum.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/common/NextHopAddressTag_m.h"
+namespace inet::protocoltest {
+class Hc1Check : public cSimpleModule, public cListener
+{
+    std::vector<std::vector<uint8_t>> frames, expected;
+    int delivered=0, injected=0, dropped=0, transmitted=0, fallback=0;
+    void check(bool condition, const char *what) { if (!condition) throw cRuntimeError("HC1 check failed: %s", what); }
+    std::vector<uint8_t> original(bool reverse=false) {
+        return {0x60,0,0,0,0,12,17,37,
+            0xfe,0x80,0,0,0,0,0,0,2,0x11,0x22,0x33,0x44,0x55,0x66,uint8_t(reverse?2:1),
+            0xfe,0x80,0,0,0,0,0,0,2,0x11,0x22,0x33,0x44,0x55,0x66,uint8_t(reverse?1:2),
+            0x12,0x34,0x56,0x78,0,12,0xab,0xcd,9,8,7,6};
+    }
+    void input(int ms,const std::vector<uint8_t>& payload) {
+        std::vector<uint8_t> frame{0x41,0xdc,uint8_t(frames.size()),0x34,0x12,
+            2,0x66,0x55,0x44,0x33,0x22,0x11,0,1,0x66,0x55,0x44,0x33,0x22,0x11,0};
+        frame.insert(frame.end(),payload.begin(),payload.end()); auto crc=crc16_ccitt(frame);
+        frame.push_back(crc); frame.push_back(crc>>8); frames.push_back(frame);
+        scheduleAt(SimTime(ms,SIMTIME_MS),new cMessage("literal",frames.size()-1));
+    }
+  protected:
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+    void initialize(int stage) override {
+        if (stage!=INITSTAGE_LAST) return;
+        getModuleByPath("^.node[0].nic.lowpan")->subscribe("packetDropped",this);
+        getModuleByPath("^.node[0].nic.mac")->subscribe("packetSentToLower",this);
+        std::vector<uint8_t> udp{0x12,0x34,0x56,0x78,0,12,0xab,0xcd,9,8,7,6};
+        std::vector<uint8_t> wire{0x42,0xfa,37}; wire.insert(wire.end(),udp.begin(),udp.end()); input(1,wire);
+        auto full=original(); full[8]=0x20; full[9]=1; full[23]=9;
+        std::vector<uint8_t> inlineSource{0x42,0x3a,37};
+        inlineSource.insert(inlineSource.end(),full.begin()+8,full.begin()+24);
+        inlineSource.insert(inlineSource.end(),udp.begin(),udp.end()); input(2,inlineSource);
+        input(3,{0x42,0xfa});
+        std::vector<uint8_t> hc2{0x42,0xfb,0,37};
+        hc2.insert(hc2.end(),udp.begin(),udp.end()); input(4,hc2);
+        input(5,{0x42,0xfa,37,0,0,0,0,0,7,0,0});
+        auto nonzero=original(true); nonzero[0]=0x61;
+        expected={original(),full,original(true),nonzero};
+        scheduleAt(SimTime(15,SIMTIME_MS),new cMessage("transmit",-1));
+        scheduleAt(SimTime(25,SIMTIME_MS),new cMessage("fallback",-2));
+    }
+    void receiveSignal(cComponent *,simsignal_t signal,cObject *object,cObject *) override {
+        if (signal==registerSignal("packetDropped")) {
+            check(simTime()==SimTime(3+dropped,SIMTIME_MS),"drop time");
+            dropped++; return;
+        }
+        auto bytes=check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
+        std::vector<uint8_t> wire{0x42,0xfa,37,0x12,0x34,0x56,0x78,0,12,0xab,0xcd,9,8,7,6};
+        if (bytes.size()>21 && bytes[21]==0x41) {
+            auto full=original(true); full[0]=0x61; full.insert(full.begin(),0x41);
+            check(bytes.size()==23+full.size() && std::equal(full.begin(),full.end(),bytes.begin()+21),"fallback bytes"); fallback++; return;
+        }
+        check(bytes.size()==23+wire.size() && std::equal(wire.begin(),wire.end(),bytes.begin()+21),"transmit bytes"); transmitted++;
+    }
+    void handleMessage(cMessage *message) override {
+        if (message->isSelfMessage()) {
+            if (message->getKind()>=0) {
+                auto packet=new Packet("literal",makeShared<BytesChunk>(frames.at(message->getKind())));
+                sendDirect(packet,getModuleByPath("^.node[0].nic.mac")->gate("lowerLayerIn")->getPathStartGate()); injected++;
+            }
+            else {
+                auto data=original(true); if (message->getKind()==-2) data[0]=0x61;
+                auto packet=new Packet("production",makeShared<BytesChunk>(data));
+                packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ipv6);
+                packet->addTag<NextHopAddressReq>()->setNextHopAddress(Ipv6Address("fe80::211:2233:4455:6601")); send(packet,"out");
+            }
+            delete message; return;
+        }
+        auto packet=check_and_cast<Packet *>(message);
+        check(delivered<int(expected.size()),"unexpected delivery");
+        check(message->getArrivalGate()->getIndex()==(delivered>=2 ? 1 : 0),"delivery destination");
+        check(packet->peekDataAsBytes()->getBytes()==expected[delivered],"IPv6 bytes"); delivered++; delete packet;
+    }
+    void finish() override {
+        check(delivered==4 && injected==5 && dropped==3 && transmitted==1 && fallback==1,"event counts");
+        std::cout << "HC1 wire and malformed input verified\n";
+    }
+};
+Define_Module(Hc1Check);
+}
+
+%file: test.ned
+@namespace(inet::protocoltest);
+import inet.networklayer.common.InterfaceTable;
+import inet.mobility.static.StationaryMobility;
+import miot.linklayer.lowpan.Ieee802154NativeLowpanInterface;
+import miot.linklayer.lowpan.LowpanNativeLinkDomain;
+import inet.physicallayer.wireless.ieee802154.packetlevel.Ieee802154NarrowbandScalarRadioMedium;
+simple Hc1Check { gates: output out; input in[2]; }
+module Hc1Node {
+    parameters: @networkNode;
+    gates: input in; output out;
+    submodules:
+        interfaceTable: InterfaceTable;
+        mobility: StationaryMobility;
+        nic: Ieee802154NativeLowpanInterface {
+            interfaceTableModule="^.interfaceTable";
+            linkDomainModule="^.^.domain";
+        }
+    connections allowunconnected:
+        in --> nic.upperLayerIn;
+        nic.upperLayerOut --> out;
+}
+network Hc1Network {
+    submodules:
+        radioMedium: Ieee802154NarrowbandScalarRadioMedium;
+        domain: LowpanNativeLinkDomain;
+        node[2]: Hc1Node;
+        check: Hc1Check;
+    connections allowunconnected:
+        check.out --> node[0].in;
+        node[0].out --> check.in[0];
+        node[1].out --> check.in[1];
+}
+
+%inifile: omnetpp.ini
+[General]
+network=Hc1Network
+sim-time-limit=80ms
+seed-set=0
+**.nic.lowpan.headerCompression="hc1"
+*.domain.panId=4660
+*.domain.config=xml("<domain><peer interface='node[0].nic' native='0011223344556602'/><peer interface='node[1].nic' native='0011223344556601'/><neighbor interface='node[0].nic' ipv6='fe80::211:2233:4455:6601' native='0011223344556601'/></domain>")
+**.radio.antenna.mobilityModule="^.^.^.mobility"
+**.mobility.initialX=0m
+**.mobility.initialY=0m
+**.mobility.initialZ=0m
+**.mobility.initFromDisplayString=false
+**.mobility.updateFromDisplayString=false
+
+%contains: stdout
+HC1 wire and malformed input verified

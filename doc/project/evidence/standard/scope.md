@@ -43,7 +43,7 @@ The [profile checks](profiles.csv) revisit conditional and excluded RFCs. Active
 | [rfc/rfc6083](rfc/rfc6083/sources.csv) | — | — | DTLS | **Excluded** · Basic and Legacy in examples/dtls/omnetpp.ini send over UDP. The model has no SCTP association for the one-record mapping, stream and payload protocol identifier rules in §4. [DtlsPathMtu.cc](../../../../src/miot/transportlayer/dtls/DtlsPathMtu.cc) |
 | [rfc/rfc6206](rfc/rfc6206/sources.csv) | — | [Catalog](rfc/rfc6206/catalog.md) · [Inspect](../conformance/inspection.md#rfc6206) | RPL | **Add** · Separate Trickle interval doubling, consistency counting and resets after inconsistency from parent choice. |
 | [rfc/rfc6282](rfc/rfc6282/sources.csv) | [26](rfc/rfc6282/catalog.md) | — | rfc6282 | Registered topics |
-| [rfc/rfc6347](rfc/rfc6347/sources.csv) | [3](rfc/rfc6347/catalog.md) | — | rfc6347 | Registered topics |
+| [rfc/rfc6347](rfc/rfc6347/sources.csv) | [4](rfc/rfc6347/catalog.md) | — | rfc6347 | Registered topics |
 | [rfc/rfc6520](rfc/rfc6520/sources.csv) | [1](rfc/rfc6520/catalog.md) | — | rfc6520 | Registered topics |
 | [rfc/rfc6550](rfc/rfc6550/sources.csv) | [9](rfc/rfc6550/catalog.md) | — | rpl | Registered topics |
 | [rfc/rfc6551](rfc/rfc6551/sources.csv) | — | — | RPL | **Inactive** · The DIO encoder carries a configuration option. The local OF0 and MRHOF cost calculations do not supply a DAG Metric Container under §2. [RplMessage.cc](../../../../src/miot/routing/rpl/RplMessage.cc) |
