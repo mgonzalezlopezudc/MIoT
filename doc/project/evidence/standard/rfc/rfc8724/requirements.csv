@@ -1,0 +1,4 @@
+catalog,requirement,catalog_locator,topic
+rfc9011,RFC9011-MULTICAST-1,5.6.3 and RFC 8724 §8.4.1,Receive multicast fragments in No-ACK mode on the device
+rfc8724,RFC8724-NOACK-RCS,8.2.3 and 8.4.1.2,Discard a No-ACK packet after an integrity check failure
+rfc8724,RFC8724-NOACK-INACTIVITY,8.4.1.2,Refresh No-ACK inactivity on regular tiles and discard incomplete data on expiry

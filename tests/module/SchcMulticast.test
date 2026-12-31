@@ -1,0 +1,228 @@
+%description:
+A LiveSensor receives literal No-ACK downlinks on two provisioned multicast
+group gates. Check IPv6 delivery, malformed completions, inactivity, aborts,
+group separation and silence on the LoRaWAN output. A unicast transfer
+exercises the same output observer.
+
+%file: SchcMulticastProbe.cc
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/linklayer/ppp/PppFrame_m.h"
+#include "miot/linklayer/lorawan/PortData.h"
+#include <iterator>
+#include <memory>
+#include <stdexcept>
+#include <string>
+
+using namespace omnetpp;
+using namespace inet;
+using inet::lorawan::Bytes;
+using inet::lorawan::PortData;
+
+namespace SchcMulticast {
+namespace {
+
+Bytes hexBytes(const std::string& hex)
+{
+    if (hex.size() % 2 != 0)
+        throw std::invalid_argument("SCHC byte literal has an odd number of hex digits");
+    Bytes result;
+    for (size_t offset = 0; offset < hex.size(); offset += 2)
+        result.push_back(std::stoul(hex.substr(offset, 2), nullptr, 16));
+    return result;
+}
+
+// The RFC 9011 FPort is carried separately from these FRMPayload bytes.
+constexpr int downlinkPort = 21;
+const Bytes ipv6 = hexBytes(
+    "600000000014112020010db8000100000000000000000002ff020000000000000000000000001234"
+    "f0b1f0b00014c14c000102030405060708090a0b");
+const Bytes regular = hexBytes("0b30000000000a0890100086dc0000800000000000000000017f810000000000");
+const Bytes all1 = hexBytes("e5c12b6b80000000000000048d3c2c7c2c0005305300004080c1014181c2024282c0");
+const Bytes regularShort{0x0b, 0x30};
+const Bytes regularMiddle = hexBytes("000000000504480800436e000040000000000000000000bfc080000000000000");
+const Bytes all1AfterMiddle = hexBytes("e5c12b6b800000000002469e163e1600029829800020406080a0c0e101214160");
+const Bytes all1Alone = hexBytes(
+    "e5c12b6b8b30000000000a0890100086dc0000800000000000000000017f8100"
+    "0000000000000000000000091a7858f858000a60a600008101820283038404850580");
+
+// The RCS-only variant flips its low bit. The padding variant carries
+// an RCS calculated over the changed padding, so CRC alone cannot catch it.
+const Bytes badRcs = hexBytes("e5c12b6b00000000000000048d3c2c7c2c0005305300004080c1014181c2024282c0");
+const Bytes badPadding = hexBytes("e677c96700000000000000048d3c2c7c2c0005305300004080c1014181c2024282c1");
+const Bytes senderAbort{0x80};
+const Bytes unicastRegular{0x00, 0x00};
+
+enum InputGate { Group0, Group1, Unicast };
+
+struct Input {
+    int timeMilliseconds;
+    InputGate gate;
+    const Bytes& payload;
+};
+
+const Input inputs[] = {
+    {100, Unicast, unicastRegular},
+
+    // A final tile one millisecond before the one-second inactivity deadline.
+    {2000, Group0, regular},
+    {2999, Group0, all1},
+
+    // The total interval exceeds one second, but each gap is 750 ms.
+    {3200, Group0, regularShort},
+    {3950, Group0, regularMiddle},
+    {4700, Group0, all1AfterMiddle},
+
+    // Start another transfer before the discarded transfer's old deadline.
+    {5000, Group0, regular},
+    {5100, Group0, badRcs},
+    {5200, Group0, regular},
+    {5300, Group0, all1},
+
+    {5500, Group0, regular},
+    {5600, Group0, badPadding},
+    {5700, Group0, regular},
+    {5800, Group0, all1},
+
+    // A final tile one millisecond after the inactivity deadline.
+    {6000, Group0, regular},
+    {7001, Group0, all1},
+    {7100, Group0, regular},
+    {7200, Group0, all1},
+
+    // Send the final tile before the old deadline, after Sender-Abort.
+    {7400, Group0, regular},
+    {7500, Group0, senderAbort},
+    {7600, Group0, all1},
+    {7700, Group0, regular},
+    {7800, Group0, all1},
+
+    // A final tile on the wrong group cannot complete group 0's
+    // transfer. Complete it on group 0 before starting on group 1.
+    {8000, Group0, regular},
+    {8100, Group1, all1},
+    {8300, Group0, all1},
+    {8350, Group1, regularShort},
+    {8400, Group1, regularMiddle},
+    {8500, Group1, all1AfterMiddle},
+    {8700, Group1, all1Alone},
+};
+
+constexpr int deliveryTimes[] = {2999, 4700, 5300, 5800, 7200, 7800, 8300, 8500, 8700};
+constexpr int endMilliseconds = 10000;
+const Bytes unicastReplies[] = {{0x20}, {0xff, 0xff}};
+constexpr int unicastReplyTimes[] = {100, 1100};
+
+} // namespace
+
+class SchcMulticastProbe : public cSimpleModule
+{
+    size_t injected = 0;
+    size_t delivered = 0;
+    size_t replies = 0;
+    bool observedEnd = false;
+
+    void initialize() override {
+        for (size_t index = 0; index < std::size(inputs); ++index)
+            scheduleAt(SimTime(inputs[index].timeMilliseconds, SIMTIME_MS), new cMessage("inject", index));
+        scheduleAt(SimTime(endMilliseconds, SIMTIME_MS), new cMessage("end observation", std::size(inputs)));
+    }
+
+    void inject(size_t index) {
+        if (index == std::size(inputs)) {
+            observedEnd = true;
+            return;
+        }
+        const auto& input = inputs[index];
+        auto message = new PortData(downlinkPort, input.payload);
+        if (input.gate == Unicast)
+            send(message, "unicastOut");
+        else
+            send(message, "multicastOut", input.gate);
+        ++injected;
+    }
+
+    void checkIpv6(cMessage *message) {
+        auto packet = check_and_cast<Packet *>(message);
+        if (delivered == std::size(deliveryTimes) ||
+            simTime() != SimTime(deliveryTimes[delivered], SIMTIME_MS))
+            throw cRuntimeError("Unexpected IPv6 delivery at %s", simTime().str().c_str());
+        packet->popAtFront<PppHeader>();
+        packet->popAtBack<PppTrailer>(PPP_TRAILER_LENGTH);
+        if (packet->peekDataAsBytes()->getBytes() != ipv6)
+            throw cRuntimeError("Reconstructed IPv6 bytes differ at %s", simTime().str().c_str());
+        ++delivered;
+    }
+
+    void checkReply(cMessage *message) {
+        if (replies == std::size(unicastReplies) ||
+            simTime() != SimTime(unicastReplyTimes[replies], SIMTIME_MS))
+            throw cRuntimeError("Unexpected LoRaWAN output at %s", simTime().str().c_str());
+        auto reply = check_and_cast<PortData *>(message);
+        if (reply->port != downlinkPort || reply->bytes != unicastReplies[replies])
+            throw cRuntimeError("Wrong unicast control reply at %s", simTime().str().c_str());
+        ++replies;
+    }
+
+    void handleMessage(cMessage *message) override {
+        std::unique_ptr<cMessage> owned(message);
+        if (message->isSelfMessage())
+            inject(message->getKind());
+        else if (message->arrivedOn("ipv6In"))
+            checkIpv6(message);
+        else if (message->arrivedOn("replyIn"))
+            checkReply(message);
+        else
+            throw cRuntimeError("Unexpected input gate");
+    }
+
+    void finish() override {
+        if (!observedEnd || injected != std::size(inputs) || delivered != std::size(deliveryTimes)
+            || replies != std::size(unicastReplies))
+            throw cRuntimeError("Incomplete observation: %zu inputs, %zu IPv6 deliveries, %zu LoRaWAN replies",
+                                injected, delivered, replies);
+        EV << "SCHC multicast receive PASS\n";
+    }
+};
+Define_Module(SchcMulticastProbe);
+} // namespace SchcMulticast
+
+%file: test.ned
+import miot.examples.schc.LiveSensor;
+
+simple SchcMulticastProbe
+{
+    gates:
+        output unicastOut;
+        output multicastOut[2];
+        input ipv6In;
+        input replyIn;
+}
+
+network SchcMulticastNetwork
+{
+    submodules:
+        probe: SchcMulticastProbe;
+        device: LiveSensor {
+            gates:
+                multicastIn[2];
+        }
+    connections allowunconnected:
+        probe.unicastOut --> device.in;
+        probe.multicastOut[0] --> device.multicastIn[0];
+        probe.multicastOut[1] --> device.multicastIn[1];
+        device.ipOut --> probe.ipv6In;
+        device.out --> probe.replyIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = SchcMulticastNetwork
+sim-time-limit = 11s
+seed-set = 0
+*.device.downlink = true
+*.device.fragmentDownlink = true
+*.device.receiverInactivity = 1s
+
+%contains: stdout
+SCHC multicast receive PASS

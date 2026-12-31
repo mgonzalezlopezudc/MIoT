@@ -57,6 +57,8 @@ struct Session {
     int attempts = 0, replies = 0;
     bool awaitingAck = false, commandsSent = false;
     uint64_t generation = 0;
+    uint64_t deviceEui = 0;
+    uint32_t joinNonce = 0;
 };
 
 struct Collection {
@@ -243,6 +245,8 @@ class LoRaNetworkServer : public Backhaul {
             pending->keys = accept->session(root, j.nonce);
             pending->settings = accept->settings(c.copies.front().dr);
             pending->replies = par("replyCount");
+            pending->deviceEui = j.deviceEui;
+            pending->joinNonce = accept->nonce;
         }
     }
 
@@ -264,17 +268,21 @@ class LoRaNetworkServer : public Backhaul {
         if (address == base && pending) {
             f = Frame::decode(wire, pending->keys, copy.dr, false, 0);
             if (f) {
-                sessions[base] = *pending;
-                sessions[base].generation = ++generation;
+                auto &installed = sessions[base];
+                installed = *pending;
+                installed.generation = ++generation;
                 if (par("applicationDownlink").boolValue()) {
                     opportunities.erase(base);
-                    EV_INFO << "Session replacement address=" << base << " generation=" << sessions[base].generation
+                    EV_INFO << "Session replacement address=" << base << " generation=" << installed.generation
                             << " discarded=" << applicationQueues[base].size() << endl;
                     applicationDropped += applicationQueues[base].size();
                     applicationQueues.erase(base);
                 }
                 pending.reset();
                 ++confirmedSessions;
+                if (par("sessionNotifications").boolValue())
+                    send(new PortSessionEstablished(base, installed.deviceEui, installed.joinNonce, installed.generation),
+                         "applicationOut");
             }
         }
         auto it = sessions.find(address);

@@ -266,13 +266,22 @@ when each radio's power accounting has been verified.
 
 ## Scope and release checks
 
-This is a bounded simulation profile. Use preconfigured identifiers in
-the first example. [RFC 9011 §5.3](https://www.rfc-editor.org/rfc/rfc9011.html#section-5.3)
-requires support for its interface identifier algorithm and recommends
-its use. Static identifiers alone leave that requirement open. Multicast
-No-ACK reception is required for the device in §5.6.3 and is also outside
-this initial unicast profile. Defer context distribution, multiple
-SCHC gateways, roaming and device provisioning.
+[RFC 9011 §5.3](https://www.rfc-editor.org/rfc/rfc9011.html#section-5.3)
+requires support for computing the device interface identifier and
+recommends using that computation. [LiveEchoSessionIid](../../../examples/schc/README.md#derive-the-device-address-for-one-session)
+uses the Figure 6 inputs for one session. Earlier examples keep their
+preconfigured identifiers so their datagrams remain reproducible.
+[LiveEchoRenewal](../../../examples/schc/README.md#change-the-address-after-activation)
+updates the device on JoinAccept and the server on the first authenticated
+uplink. It uses one provisioned replacement key. General key distribution,
+multiple gateways for SCHC, roaming and device provisioning remain outside
+this profile.
+
+Section 5.6.3 requires the device to receive multicast in No-ACK mode.
+The [device check](../../../tests/module/SchcMulticast.test) starts
+with accepted LoRaWAN payloads, observes IPv6 bytes and watches for
+feedback. The next integration step is a link service that schedules
+group reception. Gateway multicast transmission is optional.
 
 The [large-packet study](../../../examples/schc/README.md#return-a-1280-byte-ipv6-packet)
 now exercises 1280-byte IPv6 in both directions, including overlapping

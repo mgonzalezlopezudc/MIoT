@@ -26,12 +26,21 @@ simple LiveSensor
         bool fragmentDownlink = default(false);
         double gatewayInactivity @unit(s) = default(36h);
         string rules = default("");
+        // Optional RFC 9011 §5.3 pair for rule 30. Use synthetic values only.
+        string iidDevEui = default("");
+        string iidAppSKey = default("");
+        // One provisioned replacement for the specified over-the-air activation.
+        string iidNextAppSKey = default("");
+        int iidNextJoinNonce = default(0);
+        @signal[schcDeviceAddressChanged](type=string);
         @display("i=block/source");
     gates:
         input in;
         output out;
         input ipIn;
         output ipOut;
+        // One accepted LoRaWAN multicast group per gate, carrying PortData.
+        input multicastIn[];
 }
 simple LiveSink
 {
@@ -50,6 +59,13 @@ simple LiveSink
         bool fragmentDownlink = default(false);
         double gatewayInactivity @unit(s) = default(36h);
         string rules = default("");
+        // Optional RFC 9011 §5.3 pair for rule 30. Use synthetic values only.
+        string iidDevEui = default("");
+        string iidAppSKey = default("");
+        // One provisioned replacement for the specified over-the-air activation.
+        string iidNextAppSKey = default("");
+        int iidNextJoinNonce = default(0);
+        @signal[schcDeviceAddressChanged](type=string);
         @display("i=block/sink");
     gates:
         input in;
@@ -68,6 +84,7 @@ simple LiveUdp like IApp {
         string localAddress;
         string peerAddress;
         string secondPeerAddress = default("");
+        string iidSourceModule = default(""); // Path to the local SCHC session event source
         int localPort;
         int peerPort;
         string payload = default("000102030405060708090a0b");
@@ -79,7 +96,7 @@ module LiveDevice {
     parameters:
         @networkNode;
         @display("i=miot/temperature;bgb=445,330,#F8FBFC");
-    gates: input ipIn; output ipOut;
+    gates: input ipIn; output ipOut; input multicastIn[];
     submodules:
         mobility: StationaryMobility { @display("p=95,85"); }
         sensor: LiveSensor { @display("p=295,55"); }
@@ -90,6 +107,9 @@ module LiveDevice {
             @display("p=295,255;i=miot/radio");
         }
     connections allowunconnected:
+        for i=0..sizeof(multicastIn)-1 {
+            multicastIn[i] --> sensor.multicastIn++;
+        }
         ipIn --> sensor.ipIn;
         sensor.ipOut --> ipOut;
         sensor.out --> mac.appIn;

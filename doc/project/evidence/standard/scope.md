@@ -89,7 +89,7 @@ The [profile checks](profiles.csv) revisit conditional and excluded RFCs. Active
 | [rfc/rfc8505](rfc/rfc8505/sources.csv) | [19](rfc/rfc8505/catalog.md) | — | rfc8505 | Registered topics |
 | [rfc/rfc8610](rfc/rfc8610/sources.csv) | — | [Catalog](rfc/rfc8610/catalog.md) · [Inspect](../conformance/inspection.md#rfc8610) | LwM2M | **Dependency** · Use CDDL only as a schema language. It adds no peer exchange to a UDP Read. |
 | [rfc/rfc8613](rfc/rfc8613/sources.csv) | — | [Catalog](rfc/rfc8613/catalog.md) · [Inspect](../conformance/inspection.md#rfc8613) | CoJP | **Active** · Join in examples/sixtisch/join.ini uses CojpEndpoint. Only the OSCORE option layout in JoinContext is compared. [JoinContext.cc](../../../../src/miot/applications/cojp/JoinContext.cc) |
-| [rfc/rfc8724](rfc/rfc8724/sources.csv) | — | [Catalog](rfc/rfc8724/catalog.md) · [Inspect](../conformance/inspection.md#rfc8724) | SCHC | **Add** · Generic compression rules, fragmentation modes and sender/receiver state need separate checks. Start with the live repair and abort traces. |
+| [rfc/rfc8724](rfc/rfc8724/sources.csv) | [3](rfc/rfc8724/catalog.md) | [Catalog](rfc/rfc8724/catalog.md) · [Inspect](../conformance/inspection.md#rfc8724) | SCHC | **Add** · Generic compression rules, fragmentation modes and sender/receiver state need separate checks. Start with the live repair and abort traces. |
 | [rfc/rfc8824](rfc/rfc8824/sources.csv) | — | — | SCHC | **Inactive** · Rule30 covers the IPv6 and UDP headers. Its field list ends at the UDP checksum. No CoAP fields or options are provisioned under §§2–5. [Rule30.cc](../../../../src/miot/linklayer/schc/Rule30.cc) |
 | [rfc/rfc8899](rfc/rfc8899/sources.csv) | [2](rfc/rfc8899/catalog.md) | — | rfc8899 | Registered topics |
 | [rfc/rfc8930](rfc/rfc8930/sources.csv) | [9](rfc/rfc8930/catalog.md) | — | rfc8930 | Registered topics |
@@ -99,7 +99,7 @@ The [profile checks](profiles.csv) revisit conditional and excluded RFCs. Active
 | [rfc/rfc9008](rfc/rfc9008/sources.csv) | [1](rfc/rfc9008/catalog.md) | — | rpl | Registered topics |
 | [rfc/rfc9009](rfc/rfc9009/sources.csv) | [2](rfc/rfc9009/catalog.md) | — | rpl | Registered topics |
 | [rfc/rfc9010](rfc/rfc9010/sources.csv) | [2](rfc/rfc9010/catalog.md) | — | rpl | Registered topics |
-| [rfc/rfc9011](rfc/rfc9011/sources.csv) | — | [Catalog](rfc/rfc9011/catalog.md) · [Inspect](../conformance/inspection.md#rfc9011) | SCHC | **Add** · Bind FPort to RuleID and split uplink and downlink fragmentation, padding, receive opportunities and aborts by Class A direction. Compare UplinkFragment and DownlinkFragment with §§5–6. |
+| [rfc/rfc9011](rfc/rfc9011/sources.csv) | [2](rfc/rfc9011/catalog.md) | [Catalog](rfc/rfc9011/catalog.md) · [Inspect](../conformance/inspection.md#rfc9011) | SCHC | **Add** · Bind FPort to RuleID and split uplink and downlink fragmentation, padding, receive opportunities and aborts by Class A direction. Compare UplinkFragment and DownlinkFragment with §§5–6. |
 | [rfc/rfc9031](rfc/rfc9031/sources.csv) | — | [Catalog](rfc/rfc9031/catalog.md) · [Inspect](../conformance/inspection.md#rfc9031) | 6TiSCH | **Add** · Treat CojpEndpoint admission, response and join context as a separate pledge and registrar profile. No authentication assurance follows from success. |
 | [rfc/rfc9032](rfc/rfc9032/sources.csv) | [1](rfc/rfc9032/catalog.md) | — | sixtisch | Registered topics |
 | [rfc/rfc9033](rfc/rfc9033/sources.csv) | [3](rfc/rfc9033/catalog.md) | — | sixtisch | Registered topics |

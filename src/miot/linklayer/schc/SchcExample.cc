@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "miot/linklayer/schc/Rule30.h"
+#include "miot/linklayer/schc/SchcContext.h"
 #include "miot/linklayer/lorawan/PortData.h"
 #include <memory>
 
@@ -16,8 +16,7 @@ class SchcSensor : public cSimpleModule {
     uint64_t nextRequestId = 0;
     void initialize() override
     {
-        auto rules = par("rules").stdstringValue();
-        context = std::make_unique<Context>(rules.empty() ? defaultContext() : Context::parse(rules));
+        context = std::make_unique<Context>(configuredContext(*this));
         sample = new cMessage("datagram");
         scheduleAt(par("startTime"), sample);
     }
@@ -54,8 +53,7 @@ class SchcSink : public cSimpleModule {
     int delivered = 0;
     std::unique_ptr<Context> context;
     void initialize() override {
-        auto rules = par("rules").stdstringValue();
-        context = std::make_unique<Context>(rules.empty() ? defaultContext() : Context::parse(rules));
+        context = std::make_unique<Context>(configuredContext(*this));
     }
     void handleMessage(cMessage *msg) override
     {

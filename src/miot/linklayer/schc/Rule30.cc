@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "Rule30.h"
+#include <openssl/evp.h>
 #include <algorithm>
 #include <array>
 #include <stdexcept>
@@ -189,7 +190,7 @@ std::optional<Bytes> Context::decompress(int port, const Bytes& bytes, Direction
     }
     return p;
 }
-Rule defaultRule()
+static Rule rule30(const Bytes& deviceIid)
 {
     using F = Field; using M = Match; using A = Action; using D = Direction;
     Rule r{30, {}};
@@ -203,7 +204,7 @@ Rule defaultRule()
     add(F::NextHeader, {17}, M::Equal, A::NotSent);
     add(F::HopLimit, {64}, M::Equal, A::NotSent);
     add(F::DevicePrefix, {0x20,1,0x0d,0xb8,0,1,0,0}, M::Equal, A::NotSent);
-    add(F::DeviceIid, {0,0,0,0,0,0,0,1}, M::Equal, A::NotSent);
+    add(F::DeviceIid, deviceIid, M::Equal, A::NotSent);
     add(F::ApplicationPrefix, {0x20,1,0x0d,0xb8,0,1,0,0}, M::Equal, A::NotSent);
     add(F::ApplicationIid, {0,0,0,0,0,0,0,2}, M::Equal, A::NotSent);
     add(F::DevicePort, {0xf0,0xb0}, M::Equal, A::NotSent);
@@ -223,6 +224,20 @@ Rule defaultRule()
     r.fields.insert(r.fields.end(), downlink.begin(), downlink.end());
     return r;
 }
+Rule defaultRule() { return rule30({0,0,0,0,0,0,0,1}); }
+
+Rule sessionRule(const Bytes& devEui, const Bytes& appSKey)
+{
+    if (devEui.size() != 8 || appSKey.size() != 16)
+        throw std::invalid_argument("SCHC requires an 8-byte DevEUI and a 16-byte AppSKey");
+    std::array<uint8_t, 16> mac{};
+    size_t length = 0;
+    if (!EVP_Q_mac(nullptr, "CMAC", nullptr, "AES-128-CBC", nullptr, appSKey.data(), appSKey.size(),
+                   devEui.data(), devEui.size(), mac.data(), mac.size(), &length) || length != mac.size())
+        throw std::runtime_error("SCHC device IID computation failed");
+    return rule30(Bytes(mac.begin(), mac.begin() + 8));
+}
+
 Context defaultContext() { return Context({defaultRule()}); }
 std::optional<Encoded> compress(const Bytes& p) { static const auto c = defaultContext(); return c.compress(p, Direction::Uplink); }
 std::optional<Bytes> decompress(int port, const Bytes& p) { static const auto c = defaultContext(); return c.decompress(port, p, Direction::Uplink); }

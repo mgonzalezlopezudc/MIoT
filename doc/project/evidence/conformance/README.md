@@ -87,11 +87,17 @@ an identifiable process at the root.
 
 The [Bluetooth LE adapter](inspection.md#rfc7668) relies on a configured
 address pair. Look for non-link-local address registration in the connected
-IPv6 stack before deciding which component should provide it. For
-[SCHC over LoRaWAN](inspection.md#rfc9011), distinguish the required
-identifier computation capability from the recommended choice to use it.
-A device also needs multicast No-ACK reception even if its gateway only
-offers unicast transmission.
+IPv6 stack before deciding which component should provide it.
+
+For [SCHC over LoRaWAN](inspection.md#rfc9011), the
+[Figure 6 example](../../../../tests/unit/SchcSessionIid.test) checks the
+required identifier computation. The [live echo](../../../../examples/schc/README.md#derive-the-device-address-for-one-session)
+uses it across a [session change](../../../../examples/schc/README.md#change-the-address-after-activation).
+[Review 72](../../../../tests/reports/black-box/72/README.md) records
+the address change at each peer and the separate
+[No-ACK check](../../../../tests/module/SchcMulticast.test). That check
+starts after the link service accepts multicast fragments. The next
+step is to deliver group traffic to that input over a radio link.
 
 ### Edition boundaries
 

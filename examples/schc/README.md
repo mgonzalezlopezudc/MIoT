@@ -102,7 +102,7 @@ Run the live cases from the repository root after building debug.
 source setenv
 out=$(mktemp -d "$MIOT_ROOT/out/live-schc-XXXXXXXX")
 cd examples/schc
-for cfg in LiveUdp LiveNoMatch LiveComparableCompressed LiveUncompressed; do
+for cfg in LiveUdp LiveNoMatch LiveComparableCompressed LiveUncompressed LiveEchoSessionIid; do
     mkdir "$out/$cfg"
     miot --debug -u Cmdenv -f omnetpp.ini -c "$cfg" -r 0 \
         --result-dir="$out/$cfg" > "$out/$cfg/log" 2>&1 || exit 1
@@ -118,6 +118,61 @@ receive windows. Check the destination socket separately for delivery.
 In `LiveNoMatch` the UDP payload arrives by 6 s, but the second window
 would close after the run ends. A stalled join or exhausted frame
 counter may also leave a request unresolved.
+
+## Derive the device address for one session
+
+`LiveEchoSessionIid` uses the public inputs in
+[RFC 9011 §5.3, Figure 6](https://www.rfc-editor.org/rfc/rfc9011.html#section-5.3).
+The sensor and the server sink each compute an AES-128 CMAC over the
+eight bytes of the device identifier (DevEUI) with the 16-byte application
+session key (AppSKey). The first eight bytes of the result form the IPv6
+interface identifier (IID). Both endpoints can therefore omit those
+bytes on the radio link and reconstruct the device address
+`2001:db8:1:0:4e82:2d97:75b2:6499` on reception. Check the source
+address in the uplink and the destination address in the echo.
+
+Set `iidDevEui` and `iidAppSKey` together in the hex order shown in
+Figure 6. Use **synthetic values only** because the simulation can record
+parameters. Configure the IPv6 endpoints with the corresponding address.
+The inputs apply to built-in rule 30. They are separate from the
+LoRaWAN model's 32-bit key markers. The rule stays fixed unless the live
+endpoints opt into session notifications.
+
+With both inputs empty, the built-in rule keeps IID 1. Alternatively,
+supply a complete `rules` table with matching targets at both ends.
+Combining a table with session inputs is a configuration error.
+
+### Change the address after activation
+
+`LiveEchoRenewal` sends readings at 1 s and 21 s. Between them, the
+same device replaces its preconfigured session. The device starts an
+over-the-air activation at 7 s and updates its interface address, socket
+and compression rule when it accepts the JoinAccept. It then sends an
+empty uplink. Once the network server authenticates this uplink, the
+sink updates its rule and the echo host replaces its route to the device.
+The first echo uses the Figure 6 address. The second uses
+`2001:db8:1:0:7190:b84f:818e:5a72`.
+
+The two SCHC endpoints have the same synthetic `iidNextAppSKey` and
+`iidNextJoinNonce`. A different device identifier, an unexpected join
+nonce or reuse of the previous key stops the run. The example provisions
+one replacement for a single device. It does not derive application
+keys from the LoRaWAN model.
+
+Start with `otaa = false` and enable `sessionNotifications` on both
+the MAC and the network server. Set each UDP application's
+`iidSourceModule` to its local SCHC endpoint, as in
+[`LiveEchoRenewal`](omnetpp.ini). Schedule `rejoinAt` while the MAC is idle.
+Requests arriving during activation are discarded, and the echo host
+cancels replies still waiting for the old address when its peer changes.
+
+Run the paired check from the repository root. It also repeats both
+readings with activation disabled and checks that the original address
+remains in use.
+
+```bash
+python3 tests/check-schc-renewal.py --mode debug
+```
 
 ## Return a UDP sample through Class A
 
@@ -287,8 +342,8 @@ ordinary application queue and reservation deadlines still apply.
 The device schedules opportunities from successful All-1 reception.
 Configure the same `gatewayInactivity` at both ends. The separate
 12-hour device inactivity timer covers incomplete reassembly.
-The optional daily uplink while idle and multicast reception are
-outside these scenarios.
+The optional daily uplink while idle is outside these scenarios.
+[Multicast reception](#receive-a-multicast-downlink) uses a separate link input.
 
 Run all six fixed-seed cases from the repository root after building.
 
@@ -347,3 +402,29 @@ the upload succeeds, but the gateway reports a busy or oversized reply
 and submits no fragment. At 2518 bytes the sender rejects the upload
 before radio access. These are boundaries for this rule and these
 endpoints. A different residue changes the largest reading that fits.
+
+## Receive a multicast downlink
+
+The [device fixture](../../tests/module/SchcMulticast.test) supplies
+LoRaWAN payloads directly to `LiveSensor.multicastIn[]`. Each gate
+represents a group accepted by the link service. A group input selects
+No-ACK on port 21, while the ordinary MAC input uses ACK-Always on the
+same port. The device keeps one pending transfer on that port. A final
+fragment arriving on a different group cannot complete it.
+
+In No-ACK mode the first payload bit is the fragment counter. There
+is no window bit. A two-byte regular fragment therefore contributes
+15 bits to the original packet. Append the next tile at bit 15, with
+no intervening padding. The final fragment carries a 32-bit reassembly
+check sequence followed by the last tile and any zero padding. After
+checking integrity the device removes the padding and uses the first
+reassembled byte as the inner RuleID.
+
+```bash
+MODE=debug tests/run-test tests/module/SchcMulticast.test
+```
+
+The check observes the complete IPv6 datagram at the local adapter
+and listens for unwanted feedback. It bypasses group setup, radio
+scheduling and multicast transmission by the gateway. The unicast
+Class A network does not create multicast reception windows.

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include "miot/linklayer/schc/SchcContext.h"
+#include "miot/linklayer/schc/MulticastReceiver.h"
 #include "miot/linklayer/schc/DownlinkFragment.h"
 #include "miot/linklayer/schc/UplinkFragment.h"
 #include "miot/linklayer/lorawan/PortData.h"
@@ -22,6 +24,36 @@
 namespace inet::schc {
 using namespace omnetpp;
 using lorawan::PortData;
+using lorawan::PortSessionEstablished;
+
+static uint64_t bigEndian64(const Bytes& bytes)
+{
+    uint64_t result = 0;
+    for (auto byte : bytes) result = (result << 8) | byte;
+    return result;
+}
+
+// One live rule per endpoint. The MAC and server announce their own
+// installation events independently. Neither supplies the synthetic key.
+static void renewContext(cSimpleModule& owner, Context& context, const PortSessionEstablished& session)
+{
+    auto dev = lorawan::fromHex(owner.par("iidDevEui").stdstringValue());
+    auto key = lorawan::fromHex(owner.par("iidNextAppSKey").stdstringValue());
+    if (dev.size() != 8 || bigEndian64(dev) != session.deviceEui ||
+        owner.par("iidNextJoinNonce").intValue() != session.joinNonce || key.size() != 16 ||
+        key == lorawan::fromHex(owner.par("iidAppSKey").stdstringValue()))
+        throw cRuntimeError("SCHC session requires a matching DevEUI, JoinNonce and new application key");
+    Rule rule = sessionRule(dev, key);
+    uint64_t prefix = 0, iid = 0;
+    for (const auto& field : rule.fields) {
+        if (field.direction != Direction::Uplink) continue;
+        if (field.field == Field::DevicePrefix) prefix = bigEndian64(field.target);
+        if (field.field == Field::DeviceIid) iid = bigEndian64(field.target);
+    }
+    context = Context({rule});
+    auto address = Ipv6Address(prefix, iid).str();
+    owner.emit(cComponent::registerSignal("schcDeviceAddressChanged"), address.c_str());
+}
 
 // PPP is a local adapter to the INET host, never part of the radio payload.
 class LiveSensor : public cSimpleModule {
@@ -44,6 +76,31 @@ class LiveSensor : public cSimpleModule {
     std::optional<uint64_t> ackRequest;
     cMessage *opportunity = nullptr, *receiverExpiry = nullptr;
     simtime_t opportunityInterval;
+    MulticastReceiver multicast;
+    int multicastGroup = -1;
+    cMessage *multicastExpiry = nullptr;
+
+    void receiveMulticast(const PortData& data) {
+        // RFC 9011 §5.6.1 permits only one transfer on this FPort. Bind
+        // it to the link service's group until completion or expiry.
+        if (data.port != 21) {
+            if (data.port != 20) deliverDownlink(data.port, data.bytes);
+            return;
+        }
+        int group = data.getArrivalGate()->getIndex();
+        if (!received.empty() || (multicastGroup >= 0 && multicastGroup != group)) return;
+        auto before = multicast.bufferedBits();
+        auto packet = multicast.receive(data.bytes);
+        if (!multicast.bufferedBits()) {
+            cancelEvent(multicastExpiry);
+            multicastGroup = -1;
+        } else if (multicast.bufferedBits() > before) {
+            multicastGroup = group;
+            rescheduleAt(simTime() + simtime_t(par("receiverInactivity")), multicastExpiry);
+        }
+        if (packet)
+            deliverDownlink(packet->front(), Bytes(packet->begin() + 1, packet->end()));
+    }
 
     void deliverDownlink(int port, const Bytes& residue) {
         auto bytes = context->decompress(port, residue, Direction::Downlink);
@@ -82,6 +139,7 @@ class LiveSensor : public cSimpleModule {
         send(ack, "out");
     }
     void receiveFragment(const Bytes& wire) {
+        if (multicastGroup >= 0) return;
         auto f = DownlinkFragment::decode(wire);
         if (!f) return;
         EV_INFO << "SCHC device received port=21 bytes=" << lorawan::hex(wire) << endl;
@@ -128,10 +186,13 @@ class LiveSensor : public cSimpleModule {
         acknowledge();
     }
     void initialize() override {
-        auto rules = par("rules").stdstringValue();
-        context = std::make_unique<Context>(rules.empty() ? defaultContext() : Context::parse(rules));
+        context = std::make_unique<Context>(configuredContext(*this));
         if (par("retransmissionTime").doubleValue() <= 0)
             throw cRuntimeError("SCHC retransmission timer must be positive");
+        if (gateSize("multicastIn")) {
+            multicastExpiry = new cMessage("SCHC multicast inactivity");
+            multicastExpiry->setSchedulingPriority(-1);
+        }
         opportunity = new cMessage("SCHC opportunity");
         receiverExpiry = new cMessage("SCHC receiver inactivity");
         int factor = par("opportunityFactor");
@@ -229,8 +290,27 @@ class LiveSensor : public cSimpleModule {
             else retry();
             return;
         }
+        if (msg == multicastExpiry) {
+            multicast.reset();
+            multicastGroup = -1;
+            return;
+        }
+        if (msg->arrivedOn("multicastIn")) {
+            receiveMulticast(*check_and_cast<PortData *>(msg));
+            delete msg;
+            return;
+        }
         if (!msg->arrivedOn("ipIn")) {
-            if (auto started = dynamic_cast<lorawan::PortDataStarted *>(msg)) {
+            if (auto session = dynamic_cast<PortSessionEstablished *>(msg)) {
+                cancelEvent(timeout);
+                resetReceiver();
+                if (multicastExpiry) cancelEvent(multicastExpiry);
+                multicast.reset();
+                multicastGroup = -1;
+                pending.clear();
+                active = inFlight = probing = awaiting = retryDue = false;
+                renewContext(*this, *context, *session);
+            } else if (auto started = dynamic_cast<lorawan::PortDataStarted *>(msg)) {
                 if (active && !probing && (current.kind == UplinkFragment::All1 || current.kind == UplinkFragment::AckReq ||
                     (par("ackEachWindow").boolValue() && current.kind == UplinkFragment::Regular &&
                      current.fcn - int(current.payload.size()/10) + 1 == 0))) {
@@ -302,7 +382,12 @@ class LiveSensor : public cSimpleModule {
         request(encoded->port, encoded->bytes);
     }
   public:
-    ~LiveSensor() override { cancelAndDelete(timeout); cancelAndDelete(opportunity); cancelAndDelete(receiverExpiry); }
+    ~LiveSensor() override {
+        cancelAndDelete(multicastExpiry);
+        cancelAndDelete(timeout);
+        cancelAndDelete(opportunity);
+        cancelAndDelete(receiverExpiry);
+    }
 };
 Define_Module(LiveSensor);
 
@@ -415,8 +500,7 @@ class LiveSink : public cSimpleModule {
     int regularCount = 0;
     bool expiredOnce = false;
     void initialize() override {
-        auto rules = par("rules").stdstringValue();
-        context = std::make_unique<Context>(rules.empty() ? defaultContext() : Context::parse(rules));
+        context = std::make_unique<Context>(configuredContext(*this));
         if (par("inactivityTime").doubleValue() <= 0 || par("inactivityAfterExpiry").doubleValue() < 0)
             throw cRuntimeError("Invalid SCHC inactivity timer");
         gatewayInactivity = par("gatewayInactivity");
@@ -526,6 +610,21 @@ class LiveSink : public cSimpleModule {
         } else if (f->kind == UplinkFragment::AckReq) feedback(key, a);
     }
     void handleMessage(cMessage *msg) override {
+        if (auto session = dynamic_cast<PortSessionEstablished *>(msg)) {
+            // Retire old mappings and timers before processing the first
+            // application packet authenticated under the new session.
+            for (auto it = devices.begin(); it != devices.end(); )
+                if (it->second.address == session->address) it = devices.erase(it); else ++it;
+            for (auto it = assemblies.begin(); it != assemblies.end(); )
+                if (it->first.first == session->address) it = assemblies.erase(it); else ++it;
+            for (auto it = downlinks.begin(); it != downlinks.end(); )
+                if (it->first.first == session->address) it = downlinks.erase(it); else ++it;
+            scheduleExpiry();
+            scheduleDownlinks();
+            renewContext(*this, *context, *session);
+            delete session;
+            return;
+        }
         if (msg == downTimer) { downlinkTimeout(); return; }
         if (msg == expiry) {
             for (auto it = assemblies.begin(); it != assemblies.end();) {
@@ -575,8 +674,60 @@ class LiveSink : public cSimpleModule {
 };
 Define_Module(LiveSink);
 
-class LiveUdp : public cSimpleModule, public UdpSocket::ICallback {
+class LiveUdp : public cSimpleModule, public cListener, public UdpSocket::ICallback {
     UdpSocket socket;
+    NetworkInterface *iface = nullptr;
+    Ipv6RoutingTable *routing = nullptr;
+    Ipv6Route *peerRoute = nullptr;
+    Ipv6Address local, peer;
+    bool sessionAddressEnabled = false;
+    using cListener::finish;
+
+    Ipv6Route *addPeerRoute(const Ipv6Address& address) {
+        auto route = new Ipv6Route(address, 128, IRoute::MANUAL);
+        route->setInterface(iface);
+        route->setNextHop(Ipv6Address::UNSPECIFIED_ADDRESS);
+        route->setMetric(10);
+        route->setAdminDist(Ipv6Route::dStatic);
+        route->setSource(this);
+        routing->addRoutingProtocolRoute(route);
+        return route;
+    }
+    void removePeerRoute() {
+        // Delete only the route installed by this application. The table may
+        // also contain other routes for the same destination.
+        for (int i = 0; i < routing->getNumRoutes(); ++i)
+            if (routing->getRoute(i) == peerRoute) {
+                routing->deleteRoute(peerRoute);
+                break;
+            }
+        peerRoute = nullptr;
+    }
+    void receiveSignal(cComponent *, simsignal_t, const char *address, cObject *) override {
+        Enter_Method_Silent();
+        Ipv6Address updated(address);
+        if (updated.isUnspecified() || updated.isMulticast())
+            throw cRuntimeError("Invalid SCHC session IPv6 address");
+        if (par("sender").boolValue()) {
+            if (updated == local) return;
+            auto data = iface->getProtocolDataForUpdate<Ipv6InterfaceData>();
+            data->removeAddress(local);
+            data->assignAddress(updated, false, SIMTIME_ZERO, SIMTIME_ZERO);
+            local = updated;
+            // Udp::bind rejects rebinding a bound socket; destroy removes the
+            // old descriptor without generating a delayed closed indication.
+            socket.destroy();
+            socket.bind(L3Address(local), par("localPort"));
+        } else {
+            if (updated == peer) return;
+            removePeerRoute();
+            peer = updated;
+            peerRoute = addPeerRoute(peer);
+            // Echoes queued for the old session must not leak into the new one.
+            for (auto event : echoes) cancelAndDelete(event);
+            echoes.clear();
+        }
+    }
     cMessage *timer = nullptr;
     struct EchoEvent : cMessage {
         Packet *packet;
@@ -593,16 +744,27 @@ class LiveUdp : public cSimpleModule, public UdpSocket::ICallback {
                 throw cRuntimeError("Invalid live UDP timing");
             auto host = getParentModule();
             auto table = check_and_cast<IInterfaceTable *>(host->getSubmodule("interfaceTable"));
-            auto iface = table->findInterfaceByName("ppp0");
+            iface = table->findInterfaceByName("ppp0");
             if (!iface) throw cRuntimeError("Live SCHC requires ppp0");
-            Ipv6Address local(par("localAddress").stringValue()), peer(par("peerAddress").stringValue());
+            local = Ipv6Address(par("localAddress").stringValue());
+            peer = Ipv6Address(par("peerAddress").stringValue());
             iface->getProtocolDataForUpdate<Ipv6InterfaceData>()->assignAddress(local, false, SIMTIME_ZERO, SIMTIME_ZERO);
-            auto routing = check_and_cast<Ipv6RoutingTable *>(host->getSubmodule("ipv6")->getSubmodule("routingTable"));
-            routing->addStaticRoute(peer, 128, iface->getInterfaceId(), Ipv6Address::UNSPECIFIED_ADDRESS);
+            routing = check_and_cast<Ipv6RoutingTable *>(host->getSubmodule("ipv6")->getSubmodule("routingTable"));
+            const char *sourcePath = par("iidSourceModule").stringValue();
+            if (*sourcePath && !par("sender").boolValue())
+                peerRoute = addPeerRoute(peer);
+            else
+                routing->addStaticRoute(peer, 128, iface->getInterfaceId(), Ipv6Address::UNSPECIFIED_ADDRESS);
             if (*par("secondPeerAddress").stringValue())
                 routing->addStaticRoute(Ipv6Address(par("secondPeerAddress").stringValue()), 128, iface->getInterfaceId(), Ipv6Address::UNSPECIFIED_ADDRESS);
             socket.setOutputGate(gate("socketOut")); socket.setCallback(this);
             socket.bind(L3Address(local), par("localPort"));
+            if (*sourcePath) {
+                auto source = getModuleByPath(sourcePath);
+                if (!source) throw cRuntimeError("Cannot find iidSourceModule '%s'", sourcePath);
+                sessionAddressEnabled = true;
+                source->subscribe(cComponent::registerSignal("schcDeviceAddressChanged"), this);
+            }
             if (par("sender").boolValue()) { timer = new cMessage("send"); scheduleAt(par("startTime"), timer); }
         }
     }
@@ -610,7 +772,7 @@ class LiveUdp : public cSimpleModule, public UdpSocket::ICallback {
         if (msg == timer) {
             auto packet = new Packet("reading");
             packet->insertAtBack(makeShared<BytesChunk>(lorawan::fromHex(par("payload").stdstringValue())));
-            socket.sendTo(packet, L3Address(Ipv6Address(par("peerAddress").stringValue())), par("peerPort"));
+            socket.sendTo(packet, L3Address(peer), par("peerPort"));
             if (++sent < par("sendCount").intValue()) scheduleAt(simTime() + simtime_t(par("sendInterval")), timer);
         } else if (msg->isSelfMessage()) {
             auto event = check_and_cast<EchoEvent *>(msg);
@@ -621,6 +783,15 @@ class LiveUdp : public cSimpleModule, public UdpSocket::ICallback {
         } else socket.processMessage(msg);
     }
     void socketDataArrived(UdpSocket *, Packet *packet) override {
+        if (sessionAddressEnabled) {
+            auto addresses = packet->getTag<L3AddressInd>();
+            // Discard packets queued for a retired sender or local address.
+            if ((par("sender").boolValue() && addresses->getDestAddress() != L3Address(local)) ||
+                (!par("sender").boolValue() && addresses->getSrcAddress() != L3Address(peer))) {
+                delete packet;
+                return;
+            }
+        }
         auto bytes = packet->peekDataAsBytes()->getBytes();
         if (bytes != lorawan::fromHex(par("payload").stdstringValue())) throw cRuntimeError("Incorrect live UDP payload");
         ++delivered; EV_INFO << "Verified live UDP delivery=" << lorawan::hex(bytes) << endl;

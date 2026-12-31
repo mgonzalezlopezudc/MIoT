@@ -10,7 +10,7 @@ using physicallayer::IRadio;
 
 class ClassAMac : public cSimpleModule, public cListener {
     LoRaRadio *radio = nullptr;
-    cMessage *sendTimer = nullptr, *wake = nullptr, *close = nullptr, *restart = nullptr;
+    cMessage *sendTimer = nullptr, *wake = nullptr, *close = nullptr, *restart = nullptr, *rejoin = nullptr;
 
     struct Request {
         int port;
@@ -27,7 +27,7 @@ class ClassAMac : public cSimpleModule, public cListener {
     uint32_t address = 0;
     uint64_t nextUp = 0, nextDown = 0, unanswered = 0;
     int devNonce = 0, lastJoin = -1;
-    bool joined = false, ackPending = false, adr = false;
+    bool joined = false, rejoining = false, ackPending = false, adr = false;
     Bytes persistent, answers, wire;
     Frame current;
     int attempt = 0, limit = 1, channel = -1, window = 0, txRate = 0, rxDelay = 0, currentBudget = 0;
@@ -43,6 +43,14 @@ class ClassAMac : public cSimpleModule, public cListener {
         radio = check_and_cast<LoRaRadio *>(getParentModule()->getSubmodule("radio"));
         radio->subscribe(transmissionEndedSignal, this);
         joined = !par("otaa").boolValue();
+        // Initial OTAA queues the triggering payload before JoinAccept. A
+        // session-aware compressor would have encoded it for the old IID.
+        if (!joined && par("sessionNotifications").boolValue())
+            throw cRuntimeError("Session notifications require a preconfigured initial session");
+        // The installation event also releases applications waiting for
+        // status on requests discarded while activation is in progress.
+        if (par("rejoinAt").doubleValue() >= 0 && !par("sessionNotifications").boolValue())
+            throw cRuntimeError("Scheduled rejoin requires sessionNotifications");
         settings.rate = par("dataRate");
         LoRaMode::at(settings.rate);
         settings.nbTrans = par("nbTrans");
@@ -67,6 +75,10 @@ class ClassAMac : public cSimpleModule, public cListener {
         restart = new cMessage("restart");
         if (par("restartAt").doubleValue() >= 0)
             scheduleAt(par("restartAt"), restart);
+        if (par("rejoinAt").doubleValue() >= 0) {
+            rejoin = new cMessage("rejoin");
+            scheduleAt(par("rejoinAt"), rejoin);
+        }
     }
 
     void requestSend()
@@ -272,6 +284,9 @@ class ClassAMac : public cSimpleModule, public cListener {
                 answers.clear();
                 ackPending = false;
                 joined = valid = true;
+                rejoining = false;
+                if (par("sessionNotifications").boolValue())
+                    send(new PortSessionEstablished(address, uint64_t(par("deviceEui").intValue()), a->nonce, 0), "appOut");
                 EV_INFO << "Session installed joinNonce=" << lastJoin << " time=" << simTime() << endl;
             }
         } else if (!packet->hasBitError()) {
@@ -317,8 +332,25 @@ class ClassAMac : public cSimpleModule, public cListener {
             channel = -1;
             EV_INFO << "Restart nextUp=" << nextUp << " nextDown=" << nextDown << " devNonce=" << devNonce << endl;
             requestSend();
+        } else if (msg == rejoin) {
+            if (!joined || window || !queue.empty())
+                throw cRuntimeError("Rejoin requires an idle device with an active session");
+            if (devNonce >= 65536)
+                throw cRuntimeError("Rejoin requires an available DevNonce");
+            settings = Settings{};
+            settings.rate = par("dataRate");
+            joined = false;
+            rejoining = true;
+            // An empty uplink drives activation and confirms the new session at the server.
+            queue.push_back({-1, {}, false, false, false, 0});
+            requestSend();
         } else if (msg->arrivedOn("appIn")) {
             auto request = check_and_cast<PortData *>(msg);
+            if (rejoining) {
+                EV_WARN << "Discarded uplink request during rejoin" << endl;
+                delete request;
+                return;
+            }
             bool opportunity = dynamic_cast<OpportunityUplink *>(request) != nullptr;
             if ((opportunity ? request->port != -1 || !request->bytes.empty() || request->confirmed
                              : request->port < 1 || request->port > 223 || request->bytes.empty()) ||
@@ -366,6 +398,7 @@ class ClassAMac : public cSimpleModule, public cListener {
         cancelAndDelete(wake);
         cancelAndDelete(close);
         cancelAndDelete(restart);
+        cancelAndDelete(rejoin);
     }
 };
 

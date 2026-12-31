@@ -3,6 +3,9 @@ rfc8724-match,7.2,Required,Compressor selects a rule,"Discard rules with unmatch
 rfc8724-fallback,7.2,Required,Valid input has no matching compression rule,Send the uncompressed packet with the dedicated rule identifier.
 rfc8724-residue,7.2,Format,Compressor emits the compression residue,Concatenate nonempty field residues in descriptor order before the payload.
 rfc8724-padding,8.2.3,Required,Fragment sender computes a reassembly check sequence,Include the entire SCHC packet and padding from the last tile’s fragment. Zero extension to a byte boundary is recommended.
+rfc8724-noack-feedback,8.4.1,Required,Receiver operates in No-ACK mode,Send neither an acknowledgment nor a Receiver-Abort.
+rfc8724-noack-rcs,8.4.1.2,Required,No-ACK receiver receives All-1,Include its payload and padding in the integrity check and discard the packet on failure.
+rfc8724-noack-timer,8.4.1.2,Required,No-ACK receiver is assembling a packet,Restart the inactivity timer on every regular fragment and discard the incomplete packet when it expires.
 rfc8724-tiles,8.4.3.1,Required,ACK-on-Error sender groups tiles in a regular fragment,Preserve contiguous packet order and encode the first tile’s window and fragment counter.
 rfc8724-retry,8.4.3.1,Required,ACK-on-Error sender times out after the final window,Below the request limit send All-1 or request the last window’s acknowledgment. At the limit send Sender-Abort.
 rfc8724-repair,8.4.3.1,Required,ACK-on-Error sender receives an incomplete final-window acknowledgment reporting missing tiles,Resend the missing tiles and follow the rule for soliciting feedback appropriate to the profile’s final-tile placement.

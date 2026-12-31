@@ -12,6 +12,9 @@ simple SchcSensor like ILoRaSensor
         string nextDatagram = default("");
         double interval @unit(s) = default(8s);
         string rules = default("");
+        // Optional RFC 9011 §5.3 pair for rule 30. Use synthetic values only.
+        string iidDevEui = default("");
+        string iidAppSKey = default("");
         @display("i=block/source");
     gates:
         input in;
@@ -23,6 +26,9 @@ simple SchcSink like ILoRaSink
         @class(schc::SchcSink);
         string expected;
         string rules = default("");
+        // Optional RFC 9011 §5.3 pair for rule 30. Use synthetic values only.
+        string iidDevEui = default("");
+        string iidAppSKey = default("");
         @display("i=block/sink");
     gates:
         input in;

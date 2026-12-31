@@ -18,7 +18,9 @@ For live CoAP servers, open the standalone [Qt CoAP Browser](tools/coap-browser/
 
 ## Build on Linux
 
-Start with Bash and a built OMNeT++ 6.5.0 installation. Use the same
+Install the OpenSSL 3 development files (`libssl-dev` on Ubuntu) for
+SCHC interface identifier computation. Start with Bash and a built
+OMNeT++ 6.5.0 installation. Use the same
 toolchain to build INET from the
 [v4.8.0 release](https://github.com/inet-framework/inet/tree/v4.8.0)
 with the usual protocol and wireless features. MIoT loads alongside

@@ -37,7 +37,10 @@ class INET_API Ieee802154PendingTransactions
         std::unordered_map<uint64_t, uint64_t> tokens;
         std::map<Device, std::set<uint64_t>> destinations;
         std::set<std::pair<simtime_t, uint64_t>> expirations;
-        uint64_t nextSequence = 0;
+        uint64_t nextSequence;
+
+        // Clang 18 checks optional's constructor traits before the enclosing class is complete.
+        Index() : nextSequence(0) {}
     };
     std::optional<Index> index;
 

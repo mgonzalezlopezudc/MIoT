@@ -36,6 +36,8 @@ class Context {
     std::optional<Bytes> decompress(int port, const Bytes& bytes, Direction direction) const;
 };
 Rule defaultRule();
+// RFC 9011 §5.3, both inputs in Figure 6 octet order.
+Rule sessionRule(const Bytes& devEui, const Bytes& appSKey);
 Context defaultContext();
 std::optional<Encoded> compress(const Bytes& packet);
 std::optional<Bytes> decompress(int port, const Bytes& bytes);

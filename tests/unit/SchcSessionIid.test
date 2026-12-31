@@ -1,0 +1,83 @@
+%description:
+Rule 30 device identifiers with the public RFC 9011 Figure 6 inputs
+and two local one-bit variations.
+
+%includes:
+#include "miot/linklayer/schc/Rule30.h"
+#include <stdexcept>
+
+%activity:
+using namespace inet::schc;
+auto require = [](bool condition, const char *check) {
+    if (!condition)
+        throw omnetpp::cRuntimeError("SCHC session IID mismatch in %s", check);
+};
+auto bytes = [](const std::string& hex) {
+    Bytes result;
+    for (size_t i = 0; i < hex.size(); i += 2)
+        result.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
+    return result;
+};
+const auto dev = bytes("1122334455667788");
+const auto key = bytes("00aabbccddeeff00aabbccddeeffaabb");
+auto checkRule = [&](const Rule& rule, const Bytes& iid) {
+    for (auto direction : {Direction::Uplink, Direction::Downlink}) {
+        int count = 0;
+        for (const auto& field : rule.fields) {
+            if (field.field == Field::DeviceIid && field.direction == direction) {
+                ++count;
+                require(field.length == 64 && field.target == iid && field.match == Match::Equal &&
+                        field.action == Action::NotSent, "device target");
+            }
+        }
+        require(count == 1, "one device target per direction");
+    }
+};
+auto rule = sessionRule(dev, key);
+checkRule(rule, bytes("4e822d9775b26499"));
+auto otherDev = dev;
+otherDev.back() ^= 1;
+auto otherKey = key;
+otherKey.back() ^= 1;
+// Local comparison values computed with the OpenSSL CMAC command.
+checkRule(sessionRule(otherDev, key), bytes("196ab53607fd9082"));
+auto changed = sessionRule(dev, otherKey);
+checkRule(changed, bytes("7190b84f818e5a72"));
+checkRule(defaultRule(), bytes("0000000000000001"));
+
+const Context session({rule});
+const Context peer({changed});
+auto checkPacket = [&](Direction direction, const Bytes& packet, const Bytes& residue) {
+    auto encoded = session.compress(packet, direction);
+    require(encoded && encoded->port == 30 && encoded->bytes == residue, "encoded bytes");
+    require(session.decompress(30, residue, direction) == packet, "decoded bytes");
+    auto fallback = peer.compress(packet, direction);
+    require(fallback && fallback->port == 22 && fallback->bytes == packet, "uncompressed fallback");
+    require(!peer.decompress(30, residue, direction), "different peer");
+};
+checkPacket(Direction::Uplink,
+            bytes("600000000014114020010db8000100004e822d9775b2649920010db8000100000000000000000002"
+                  "f0b0f0b100144e64000102030405060708090a0b"),
+            bytes("4e64000102030405060708090a0b"));
+checkPacket(Direction::Downlink,
+            bytes("600000000014112020010db800010000000000000000000220010db8000100004e822d9775b26499"
+                  "f0b1f0b000144e64000102030405060708090a0b"),
+            bytes("204e64000102030405060708090a0b"));
+
+auto reject = [&](const Bytes& device, const Bytes& appKey) {
+    try {
+        sessionRule(device, appKey);
+    }
+    catch (const std::invalid_argument&) {
+        return;
+    }
+    throw omnetpp::cRuntimeError("Accepted invalid SCHC session input length");
+};
+reject(Bytes(7), key);
+reject(Bytes(9), key);
+reject(dev, Bytes(15));
+reject(dev, Bytes(17));
+std::cout << "SCHC session IID vectors passed" << std::endl;
+
+%contains: stdout
+SCHC session IID vectors passed

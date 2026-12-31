@@ -1,6 +1,6 @@
 # Standards examples and outstanding work
 
-**610 of 634 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
+**614 of 638 catalog entries have a directly reviewed example.** One entry can cover several behaviors. An example checks a specific input or decision. It does not establish implementation completeness or a passing simulation.
 
 The [requirement register](quality/requirements.csv) gives every locator, related claim and scope decision. The [claim register](quality/claims.csv) records observations and limits. See [qualification reports](reports/README.md) for run results.
 
@@ -42,16 +42,18 @@ Related claims are leads only. The MQTT 5, Bluetooth LE and LoRaWAN lists are se
 | [rfc8422](#rfc8422) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [rfc8446](#rfc8446) | 11 | 0 | 0 | 0 | 0 | 0 | 11 |
 | [rfc8505](#rfc8505) | 17 | 1 | 0 | 1 | 0 | 0 | 19 |
+| [rfc8724](#rfc8724) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [rfc8899](#rfc8899) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [rfc8930](#rfc8930) | 6 | 1 | 0 | 0 | 2 | 0 | 9 |
 | [rfc8931](#rfc8931) | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
+| [rfc9011](#rfc9011) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [rfc9147](#rfc9147) | 17 | 0 | 0 | 0 | 0 | 0 | 17 |
 | [rfc9175](#rfc9175) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | [rfc9176](#rfc9176) | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
 | [rpl](#rpl) | 23 | 0 | 0 | 0 | 0 | 0 | 23 |
 | [sixtisch](#sixtisch) | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
 | [tsch](#tsch) | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| All | 610 | 2 | 0 | 10 | 12 | 0 | 634 |
+| All | 614 | 2 | 0 | 10 | 12 | 0 | 638 |
 
 ## Change since each review
 
@@ -101,8 +103,10 @@ The running total uses the last available row for each requirement through that 
 | [67](reports/black-box/67/requirements.csv) | 600 | 624 |
 | [68](reports/black-box/68/requirements.csv) | 606 | 630 |
 | [69](reports/black-box/69/requirements.csv) | 607 | 631 |
-| [71](reports/black-box/71/requirements.csv) | 610 | 634 |
-| Current | 610 | 634 |
+| [70](reports/black-box/70/requirements.csv) | 608 | 632 |
+| [71](reports/black-box/71/requirements.csv) | 611 | 635 |
+| [72](reports/black-box/72/requirements.csv) | 614 | 638 |
+| Current | 614 | 638 |
 
 **Gained since the last snapshot** — none.
 
@@ -777,6 +781,13 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8505-TID-1 | 5.2 | Each re-registration increments the transaction identifier | [gk-J-tid](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
 | RFC8505-TID-2 | 5.2 | Parallel registrations of the same transaction use the same TID | [gk-J-tid](../tests/protocol/6lowpan/LowpanRegistrationExchange.test) |
 
+### rfc8724
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| RFC8724-NOACK-RCS | 8.2.3 and 8.4.1.2 | Discard a No-ACK packet after an integrity check failure | [schc-multicast-crc](../tests/module/SchcMulticast.test) |
+| RFC8724-NOACK-INACTIVITY | 8.4.1.2 | Refresh No-ACK inactivity on regular tiles and discard incomplete data on expiry | [schc-multicast-inactivity](../tests/module/SchcMulticast.test) |
+
 ### rfc8899
 
 | ID | Clause | Topic | Direct examples or gap |
@@ -820,6 +831,13 @@ Each link opens the test. Search its claim ID in the register for the exact chec
 | RFC8931-FWD-4 | 6.1 | Retrying a datagram with smaller fragments aborts the original attempt and uses a new tag | **unsupported** — LowpanRecoverySource.cc admit partitions once. Timer retries retain the original ranges and no option restarts the datagram with smaller fragments. |
 | RFC8931-PARAM-1 | 7.1 | Window size is between 1 and 32 inclusive | [gk-J-windows](../tests/protocol/6lowpan/LowpanRecoveryExchange.test) |
 | RFC8931-PARAM-2 | 7.1 | Configured protocol parameter bounds are respected | [gk-J-coordinates](../tests/protocol/6lowpan/LowpanRecoveryExchange.test) |
+
+### rfc9011
+
+| ID | Clause | Topic | Direct examples or gap |
+| --- | --- | --- | --- |
+| RFC9011-IID-1 | 5.3 | Compute the SCHC device interface identifier from DevEUI and AppSKey | [schc-iid-figure6](../tests/unit/SchcSessionIid.test) |
+| RFC9011-MULTICAST-1 | 5.6.3 and RFC 8724 §8.4.1 | Receive multicast fragments in No-ACK mode on the device | [schc-multicast-delivery](../tests/module/SchcMulticast.test), [schc-multicast-silence](../tests/module/SchcMulticast.test) |
 
 ### rfc9147
 

@@ -2,7 +2,7 @@ MODE ?= release
 INET_ROOT ?= $(abspath ../inet-4.8.0)
 INET_LIBRARY = $(INET_ROOT)/src/libINET$(if $(filter debug,$(MODE)),_dbg).so
 OPTIONS = --deep --make-so -o MIoT -O out -pMIoT -DINET_IMPORT \
-          -I. -I"$(INET_ROOT)/src" -L"$(INET_ROOT)/src" '-lINET$$(D)'
+          -I. -I"$(INET_ROOT)/src" -L"$(INET_ROOT)/src" '-lINET$$(D)' -lcrypto
 
 .PHONY: all makefiles clean check check-python check-integration
 all: makefiles
@@ -47,6 +47,7 @@ check-iot: check-iot-smoke
 	python3 tests/check-device-energy.py --mode $(MODE)
 	python3 tests/check-energy-calibration.py --mode $(MODE)
 	python3 tests/check-schc-downlinks.py --mode $(MODE)
+	python3 tests/check-schc-renewal.py --mode $(MODE)
 	python3 tests/check-schc-fragmented-downlinks.py --mode $(MODE)
 	python3 tests/check-thread-routing.py --mode $(MODE)
 	python3 tests/check-thread-services.py --mode $(MODE)

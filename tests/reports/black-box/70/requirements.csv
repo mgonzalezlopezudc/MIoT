@@ -1,0 +1,2 @@
+catalog,requirement,catalog_locator,topic,examples,related,scope,basis,evidence_sha256
+rfc9011,RFC9011-IID-1,5.3,Compute the SCHC device interface identifier from DevEUI and AppSKey,schc-iid-figure6,schc-iid-targets schc-iid-packets schc-iid-widths,example,Figure 6 fixes the expected 64-bit identifier for one pair. Support for the computation is required and its use is recommended. The local rule checks do not exercise a join or key renewal.,63a32a7e1b733d01997b5b13bfa5040a283a54f0818d1bd226bdf31b9f2c94ce

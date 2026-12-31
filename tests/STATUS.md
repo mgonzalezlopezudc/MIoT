@@ -1,8 +1,17 @@
 # MIoT test status
 
+[Review 72](reports/black-box/72/README.md) checks SCHC multicast
+reception without feedback and a change of device address after
+LoRaWAN activation. At this review, 614 of 638
+[registered topics](STANDARDS.md) had direct examples.
+
 [Review 71](reports/black-box/71/README.md) checks DTLS 1.2 initial signaling
 and multicast DNS response IDs. At publication, 610 of 634
 [registered topics](STANDARDS.md) had direct examples.
+
+[Review 70](reports/black-box/70/README.md) checks the RFC 9011 device
+identifier and a live UDP echo in both builds. At that review,
+608 of 632 [registered topics](STANDARDS.md) had direct examples.
 
 [Review 69](reports/black-box/69/README.md) checks DTLS 1.2 point formats
 and RPL Hop Limit handling in both builds. At that review, 607 of 631
@@ -366,16 +375,16 @@ test can still miss a duplicate delivery or a skipped run.
 
 ## Quality by test file
 
-Files with a [per-file review](quality/reviews.csv) · **830**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
+Files with a [per-file review](quality/reviews.csv) · **833**. Files matching the [initial batch audit](quality/baseline.sha256) · **150**.
 
 | Classification | Files | Claims |
 | --- | ---: | ---: |
-| Supported | 288 | 665 |
-| Regression | 598 | 879 |
-| Mixed | 94 | — |
+| Supported | 288 | 670 |
+| Regression | 599 | 887 |
+| Mixed | 96 | — |
 | Weak | 0 | 0 |
 | Unresolved | 0 | 0 |
-| **Total** | **980** | **1544** |
+| **Total** | **983** | **1557** |
 
 ## Open claims
 
@@ -412,9 +421,9 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`showcases/applications/river`](#showcasesapplicationsriver) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`showcases/applications/stadium`](#showcasesapplicationsstadium) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`showcases/lorawan`](#showcaseslorawan) | 1 | 0 | 1 | 0 | 0 | 0 |
-| [`tests`](#tests) | 36 | 0 | 34 | 2 | 0 | 0 |
+| [`tests`](#tests) | 37 | 0 | 35 | 2 | 0 | 0 |
 | [`tests/interop`](#testsinterop) | 7 | 0 | 7 | 0 | 0 | 0 |
-| [`tests/module`](#testsmodule) | 136 | 26 | 101 | 9 | 0 | 0 |
+| [`tests/module`](#testsmodule) | 137 | 26 | 101 | 10 | 0 | 0 |
 | [`tests/networks`](#testsnetworks) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`tests/networks/lowpan`](#testsnetworkslowpan) | 3 | 0 | 3 | 0 | 0 | 0 |
 | [`tests/networks/mqtt`](#testsnetworksmqtt) | 2 | 0 | 2 | 0 | 0 | 0 |
@@ -437,7 +446,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [`tests/serializer/lib/fillers`](#testsserializerlibfillers) | 2 | 0 | 2 | 0 | 0 | 0 |
 | [`tests/serializer/pcap/generated`](#testsserializerpcapgenerated) | 4 | 0 | 4 | 0 | 0 | 0 |
 | [`tests/serializer/tools`](#testsserializertools) | 2 | 0 | 2 | 0 | 0 | 0 |
-| [`tests/unit`](#testsunit) | 87 | 49 | 31 | 7 | 0 | 0 |
+| [`tests/unit`](#testsunit) | 88 | 49 | 31 | 8 | 0 | 0 |
 | [`tests/validation/ieee802154`](#testsvalidationieee802154) | 3 | 2 | 1 | 0 | 0 | 0 |
 | [`tests/validation/lorawan`](#testsvalidationlorawan) | 1 | 1 | 0 | 0 | 0 | 0 |
 
@@ -627,6 +636,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [check-schc-downlinks.py](check-schc-downlinks.py) | gpt-6.2-sol | Regression | 0 | 6 | 0 | At seed zero LiveEcho delivers one verified 12-byte echo in RX1 and LiveEchoRx2 delivers one in RX2 with a configured 1 s processing delay. The network server and device MAC each advance their downlink counter once. |
 | [check-schc-fragmented-downlinks.py](check-schc-fragmented-downlinks.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | LiveDownlink returns a 49-byte UDP echo in two RX1 fragments on port 21. LiveDownlinkReuse repeats the exchange twice in total. |
 | [check-schc-ipv6.py](check-schc-ipv6.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | One 1280-byte uplink leaves a queued echo after completion. With the optional empty uplink and 600 s queue lifetime the echo returns once. Without polling or with a 30 s lifetime the queue entry expires. |
+| [check-schc-renewal.py](check-schc-renewal.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | At seed zero LiveEchoRenewal completes one UDP exchange with the Figure 6 IID and one with the renewed IID after over-the-air session replacement. With the rejoin disabled both exchanges use the Figure 6 IID. |
 | [check-schc-uplink.py](check-schc-uplink.py) | gpt-6.2-sol | Regression | 0 | 7 | 0 | LiveFragment carries a 50-byte reading in two port-20 frames and reports one verified UDP delivery. |
 | [check-thread-continuity.py](check-thread-continuity.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | With the scheduled link cut, the warm-up Read succeeds, the old child registration expires before the first Toggle attempt, and a quoted no-route error is followed by resolution through the replacement parent on the retry. The unchanged script with the cut deferred completes without invalidation or retries. |
 | [check-thread-recovery.py](check-thread-recovery.py) | gpt-6.2-sol | Regression | 0 | 4 | 0 | In Reparent, the child retries Child Update and reattaches from locator 0x0401 at router 1 to 0x0801 at router 2. Router 1 later expires the original registration. Unbroken stays with router 1. |
@@ -775,6 +785,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanUncompressedLifecycle.test](module/LowpanUncompressedLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Uncompressed echo recovers after orderly shutdown and crash. |
 | [LowpanUncompressedUdp.test](module/LowpanUncompressedUdp.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | With compression disabled, the modeled dispatch identifies uncompressed IPv6 in the unicast and multicast cases. |
 | [RplPathExpiry.test](module/RplPathExpiry.test) | gpt-6.2-sol | Regression | 0 | 2 | 0 | At a mode 1 root, extending the earliest path moves the next expiry from 1 to 2 s. After withdrawal and three more updates the remaining destinations are 1, 2, 3 and 5 with the timer set for 3 s. |
+| [SchcMulticast.test](module/SchcMulticast.test) | gpt-6.2-sol | Mixed | 4 | 3 | 0 | The device completes the supplied fragmented multicast No-ACK packets and delivers the original IPv6 datagram. |
 | [mqtt5_framing.test](module/mqtt5_framing.test) | gpt-6.1-terra | Mixed | 3 | 3 | 0 | The level 5 CONNECT codec preserves User Name and Password field presence independently. |
 | [mqtt_framing.test](module/mqtt_framing.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | For the six tested PUBLISH Remaining Length boundaries, encoding uses the specified length digits. |
 | [mqtt_lifecycle.test](module/mqtt_lifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The publisher connects at startup and after both publisher restarts and the broker restart. Neither stopped application transmits during its monitored downtime. |
@@ -1530,7 +1541,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 631 prior entries retain their direct links. Two new DTLS topics and one multicast DNS topic add five direct links. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 635 prior topics and all existing direct links are preserved. Three new No-ACK topics add four direct links. Two live regressions are related to the earlier IID example. |
 
 ### `tests/runner`
 
@@ -1661,6 +1672,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [Rfc9147InnerContent.test](unit/Rfc9147InnerContent.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The modeled DTLS receiver removes trailing zero padding and returns application type 23 while preserving zero-valued content bytes. |
 | [RplControlProfile.test](unit/RplControlProfile.test) | gpt-6.2-sol | Supported | 16 | 0 | 0 | An unsecured DIO carries its instance, version, rank, mode, DTSN and DODAGID in the base format. |
 | [SchcDatagrams.test](unit/SchcDatagrams.test) | gpt-6.1-terra | Regression | 0 | 3 | 0 | The parsed uplink rule and default downlink rule map two fixed 60-byte IPv6/UDP datagrams to port 30 with exact 14- and 15-byte residues and reconstruct the original bytes. |
+| [SchcSessionIid.test](unit/SchcSessionIid.test) | gpt-6.1-terra | Mixed | 1 | 3 | 0 | For the Figure 6 DevEUI and AppSKey, rule 30 selects the first eight octets of the specified CMAC as the device IID in both directions. |
 | [SixTischConcurrentRequest.test](unit/SixTischConcurrentRequest.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | The responder queues RC_RESET for a second same-direction Request received before the first Response is sent. Its schedule links match the original at the checked points. |
 | [SixTischJoinReserved.test](unit/SixTischJoinReserved.test) | gpt-6.1-terra | Supported | 1 | 0 | 0 | The receiver ignores reserved bits in Join Information. The encoder follows the recommendation to clear those bits. The optional proxy IID occupies eight octets and network ID at most sixteen. |
 | [SixTischPeerSchedules.test](unit/SixTischPeerSchedules.test) | gpt-6.2-sol | Supported | 3 | 0 | 0 | A three-step ADD completes with the same cell in complementary directions at the two peers. A concurrent same-direction COUNT elicits RC_RESET before the initiator processes the ADD response. |

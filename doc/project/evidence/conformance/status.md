@@ -1,14 +1,14 @@
 # MIoT conformance by profile
 
-The [register](../../../../tests/quality/requirements.csv) contains **634 requirements**. Each appears once, including entries that cite several [editions](../standard/index.md). Counts describe the selected register. Different projects use different units, so these totals cannot measure relative compliance.
+The [register](../../../../tests/quality/requirements.csv) contains **638 requirements**. Each appears once, including entries that cite several [editions](../standard/index.md). Counts describe the selected register. Different projects use different units, so these totals cannot measure relative compliance.
 
 | Dimension | Register counts |
 | --- | --- |
-| Applicability | outside 12 · selected 622 |
-| Sources | pinned 634 |
-| Evidence | example 610 · none 23 · related 1 |
-| Execution | recorded 610 · unlinked 24 |
-| Verdict | missing 10 · unassessed 624 |
+| Applicability | outside 12 · selected 626 |
+| Sources | pinned 638 |
+| Evidence | example 614 · none 23 · related 1 |
+| Execution | recorded 614 · unlinked 24 |
+| Verdict | missing 10 · unassessed 628 |
 
 An example records a reviewed observation for selected inputs. Partial scope can refer to a profile limit. Neither establishes a requirement verdict. Recorded means each direct example file matches a [reviewed run](../../../../tests/reports/README.md) by SHA-256. The reader uses review 57 and paired debug and release results from review 60 onward. The [offline capture checks](../../../../tests/reports/black-box/61/sender.csv) match both the checker and the originating fixture. Some means only a subset matches. Inspect the exported run records for outcomes. A file match establishes neither a common build nor execution of every branch.
 
@@ -78,9 +78,11 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc8422 | 1 | 1 | 1 | example 1 |
 | rfc8446 | 11 | 11 | 11 | example 11 |
 | rfc8505 | 19 | 19 | 17 | example 17 · implemented 1 · unsupported 1 |
+| rfc8724 | 2 | 2 | 2 | example 2 |
 | rfc8899 | 2 | 2 | 2 | example 2 |
 | rfc8930 | 9 | 7 | 6 | example 6 · implemented 1 · outside 2 |
 | rfc8931 | 18 | 18 | 17 | example 17 · unsupported 1 |
+| rfc9011 | 2 | 2 | 2 | example 2 |
 | rfc9147 | 17 | 17 | 17 | example 17 |
 | rfc9175 | 3 | 3 | 3 | example 3 |
 | rfc9176 | 4 | 4 | 4 | example 4 |

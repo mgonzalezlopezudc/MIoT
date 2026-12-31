@@ -19,3 +19,14 @@ Read these summaries with the [pinned edition](sources.csv). The [statement tabl
 | <a name="rfc9011-regular"></a>rfc9011-regular | 5.6.3.5.1 | Required | Class A device receives All-0 | Send an acknowledgment and retry up to the request limit of eight before aborting if progress stops. |
 | <a name="rfc9011-final"></a>rfc9011-final | 5.6.3.5.1 | Required | Class A gateway times out waiting for final feedback | Request retransmission of the acknowledgment. |
 | <a name="rfc9011-opportunity"></a>rfc9011-opportunity | 5.6.3.5.1 | Required | Class A device creates opportunities after All-1 | Send uplinks at the retransmission interval divided by eight and by the opportunity factor, which must exceed one. |
+
+## Reviewed topics
+
+Use the [source manifest](sources.csv) to identify the edition. The [edition table](requirements.csv) lists the same entries. Follow a register group to see the reviewed examples and exclusions.
+
+These topics may cover several rules or cite another edition. Check the original clause for conditions, roles and exceptions.
+
+| Identifier | Locator | Topic | Register group |
+| --- | --- | --- | --- |
+| <a name="rfc9011-iid-1"></a>RFC9011-IID-1 | 5.3 | Compute the SCHC device interface identifier from DevEUI and AppSKey | [rfc9011](../../../../../../tests/STANDARDS.md#rfc9011) |
+| <a name="rfc9011-multicast-1"></a>RFC9011-MULTICAST-1 | 5.6.3 and RFC 8724 §8.4.1 | Receive multicast fragments in No-ACK mode on the device | [rfc9011](../../../../../../tests/STANDARDS.md#rfc9011) |

@@ -28,6 +28,8 @@ simple ClassAMac
         int searchSymbols = default(8);
         int detectionSymbols = default(5);
         double restartAt @unit(s) = default(-1s); // Warm restart between attempts
+        double rejoinAt @unit(s) = default(-1s); // Start a new activation while idle
+        bool sessionNotifications = default(false);
         int queueCapacity = default(32);
         @display("i=block/mac");
     gates:

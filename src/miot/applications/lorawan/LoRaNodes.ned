@@ -176,6 +176,7 @@ simple LoRaNetworkServer
         double retention @unit(s) = default(10s);
         int groupLimit = default(256);
         bool applicationDownlink = default(false);
+        bool sessionNotifications = default(false);
         double applicationQueueLifetime @unit(s) = default(30s);
         int applicationQueueLimit = default(16);
         double preparation @unit(s) = default(10ms);

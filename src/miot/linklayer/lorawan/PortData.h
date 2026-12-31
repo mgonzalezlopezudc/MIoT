@@ -30,6 +30,19 @@ class OpportunityUplink : public PortData {
     OpportunityUplink() : PortData(-1, {}) {}
     OpportunityUplink *dup() const override { return new OpportunityUplink(*this); }
 };
+// Sent only to applications that opt into session notifications. The server
+// assigns its generation after accepting the first uplink with the new keys.
+class PortSessionEstablished : public omnetpp::cMessage {
+  public:
+    uint32_t address;
+    uint64_t deviceEui;
+    uint32_t joinNonce;
+    uint64_t generation;
+    PortSessionEstablished(uint32_t address, uint64_t deviceEui, uint32_t joinNonce, uint64_t generation)
+        : cMessage("LoRaWAN session established"), address(address), deviceEui(deviceEui),
+          joinNonce(joinNonce), generation(generation) {}
+    PortSessionEstablished *dup() const override { return new PortSessionEstablished(*this); }
+};
 // Optional notification when the first actual attempt begins.
 class PortDataStarted : public omnetpp::cMessage {
   public:

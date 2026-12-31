@@ -7,7 +7,9 @@ reviewers saw, what they checked and where the evidence stopped.
 
 | Review | Scope | Findings |
 | --- | --- | --- |
+| [72 · SCHC multicast and session renewal](black-box/72/README.md) | [Three reviews](black-box/72/reviews.csv) covering the device fixture, live exchange and [register](black-box/72/requirements.csv) | [Both builds](black-box/72/checks.csv) delivered nine multicast packets without feedback and completed a UDP echo before and after renewal. |
 | [71 · DTLS signaling and multicast DNS](black-box/71/README.md) | [Three reviews](black-box/71/reviews.csv) covering two fixtures and [three register additions](black-box/71/requirements.csv) | [Nine cases](black-box/71/checks.csv) distinguish initial signals, alert types and multicast response IDs. |
+| [70 · SCHC device identifiers](black-box/70/README.md) | [Three reviews](black-box/70/reviews.csv) covering the fixture, the register and the workflow | [Both builds](black-box/70/checks.csv) matched RFC 9011 Figure 6. The [live echo](black-box/70/echo.csv) reached both sockets only with matching session inputs. |
 | [69 · DTLS point formats and RPL Hop Limit](black-box/69/README.md) | [Four reviews](black-box/69/reviews.csv) covering three fixtures and [two register changes](black-box/69/requirements.csv) | [Both builds](black-box/69/checks.csv) passed the point-format, relay and suppression checks. |
 | [68 · RPL rank and source routing](black-box/68/README.md) | [Two reviews](black-box/68/reviews.csv) covering [six RPL additions](black-box/68/requirements.csv) | [Both builds](black-box/68/checks.csv) passed the four rank settings, compact routing checks and ICMPv6 diagnostics. |
 | [67 · CoAP directory](black-box/67/README.md) | [Registration, lookup and replacement](black-box/67/requirements.csv) | [Both builds](black-box/67/checks.csv) passed the new fixture and [nine examples](black-box/67/examples.csv). |

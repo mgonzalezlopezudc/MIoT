@@ -118,6 +118,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/frameworks.tar
           key: ${{ steps.framework-key.outputs.key }}
+      - name: Install OpenSSL development files for MIoT
+        run: sudo apt-get install -y --no-install-recommends libssl-dev
       - name: Build MIoT and check examples
         working-directory: miot
         run: |
