@@ -304,6 +304,14 @@ class OptionInput : public cSimpleModule, public cListener
             }
             return;
         }
+        if (scenario == 0 && (step == 0 || step == 1)) {
+            // RFC 6775 §6.5 requires silence for these two solicitations.
+            // A unicast ICMP error would also be a reply to the peer.
+            MemoryOutputStream destination;
+            destination.writeIpv6Address(peer);
+            const auto& address = destination.getData();
+            ASSERT(ip.size() >= 40 && !std::equal(address.begin(), address.end(), ip.begin() + 24));
+        }
         if (scenario == 5 && ip.at(40) == 135)
             checkRegistration(ip);
         if (ip.at(40) == 136) {

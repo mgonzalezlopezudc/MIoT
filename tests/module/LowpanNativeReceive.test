@@ -30,23 +30,28 @@ class ExchangeCheck : public cSimpleModule, public cListener
         receiver->subscribe("packetSentToUpper", this);
         receiver->subscribe("packetDropped", this);
         const std::vector<uint8_t> valid{0x41,0xdc,0x01,0x34,0x12,0xef,0xcd,0xab,0x89,0x67,0x45,0x23,0x01,0xef,0xcd,0xab,0x89,0x67,0x45,0x23,0xa1,0x42};
-        auto frame = [&](std::vector<uint8_t> bytes, int reason = -1) {
+        // Independent little-endian FCS values from Scapy 2.8.0
+        // Dot15d4FCS.compute_fcs over the literal octets before the FCS.
+        auto appendFrame = [&](std::vector<uint8_t> bytes, uint16_t fcs, int reason = -1) {
             expected.push_back(reason);
-            auto checksum = crc16_ccitt(bytes);
-            bytes.push_back(checksum); bytes.push_back(checksum >> 8);
+            bytes.push_back(fcs & 0xff);
+            bytes.push_back(fcs >> 8);
             frames.push_back(bytes);
         };
-        frame(valid); // No sender-side tags are supplied.
+        auto frame = [&](const std::vector<uint8_t>& bytes, int reason = -1) {
+            appendFrame(bytes, crc16_ccitt(bytes), reason);
+        };
+        appendFrame(valid, 0x433c); // No sender-side tags are supplied.
         auto bytes = valid; bytes[2] = 200; frame(bytes);
         bytes[2] = 201; frame(bytes); frame(bytes); // A repeated DSN is not proof of duplicate identity.
-        bytes = valid; bytes[3] ^= 1; frame(bytes, NOT_ADDRESSED_TO_US); // PAN mismatch.
-        bytes = valid; bytes[5] ^= 1; frame(bytes, NOT_ADDRESSED_TO_US); // Native destination mismatch.
+        bytes = valid; bytes[3] ^= 1; appendFrame(bytes, 0xd075, NOT_ADDRESSED_TO_US); // PAN mismatch.
+        bytes = valid; bytes[5] ^= 1; appendFrame(bytes, 0x5333, NOT_ADDRESSED_TO_US); // Native destination mismatch.
         bytes = valid; bytes[13] ^= 1; frame(bytes, NOT_ADDRESSED_TO_US); // Unknown source in static profile.
         bytes = valid; bytes[0] |= 8; frame(bytes, INCORRECTLY_RECEIVED); // Unsupported security.
         frame({0x41,0xdc,0}, INCORRECTLY_RECEIVED); // Truncated native header.
-        frame(valid, INCORRECTLY_RECEIVED); frames.back().back() ^= 1; // Bad FCS.
+        appendFrame(valid, 0x433c ^ 0x0100, INCORRECTLY_RECEIVED); // One bad FCS bit.
         bytes = {0x41,0xd8,0x7f,0x34,0x12,0xff,0xff,0xef,0xcd,0xab,0x89,0x67,0x45,0x23,0xa1,0x42};
-        frame(bytes);
+        appendFrame(bytes, 0xc86b);
         for (int sequence = 250; sequence < 260; sequence++) {
             bytes = valid; bytes[2] = sequence; frame(bytes);
         }

@@ -44,18 +44,29 @@ class BeaconClockExercise : public cSimpleModule, public cListener,
     ModuleRefByPar<IClock> clock;
     uint64_t nextId = 0;
     int scenario = 0, starts = 0, notices = 0, monitors = 0, resets = 0, beaconConfirms = 0;
-    uint32_t expectedTransmitTimestamp = 0;
+    std::optional<uint64_t> pendingBeacon, pendingGet;
+    std::optional<uint32_t> expectedTransmitTimestamp;
     std::vector<uint32_t> expectedTimestamps;
     std::optional<Ieee802154MacPibValue> value;
     void until(simtime_t t) { ASSERT(t >= simTime()); if (t > simTime()) wait(t - simTime()); }
     void set(IIeee802154MacServiceProvider *target, const char *name, const Ieee802154MacPibValue& v) {
         ASSERT(target->submitSet(++nextId,{name,v}) == Admission::ACCEPTED);
     }
+    uint64_t readAttribute(IIeee802154MacServiceProvider *target, const char *name) {
+        ASSERT(!pendingGet);
+        value.reset();
+        pendingGet = ++nextId;
+        ASSERT(target->submitGet(*pendingGet,{name}) == Admission::ACCEPTED);
+        ASSERT(!pendingGet && value);
+        return std::get<uint64_t>(*value);
+    }
     void beacon() {
+        ASSERT(!pendingBeacon && !expectedTransmitTimestamp);
+        pendingBeacon = ++nextId;
         Ieee802154MacBeaconRequest request;
         request.channel = {physicallayer::Ieee802154PhyChannel::Phy::O_QPSK,
                 physicallayer::Ieee802154PhyChannel::Band::MHZ_2450,20};
-        ASSERT(senderManagement->submitBeacon(++nextId,request) == Admission::ACCEPTED);
+        ASSERT(senderManagement->submitBeacon(*pendingBeacon,request) == Admission::ACCEPTED);
     }
   protected:
     virtual void initialize() override {
@@ -73,11 +84,11 @@ class BeaconClockExercise : public cSimpleModule, public cListener,
         set(sender.get(),"macMaxCsmaBackoffs",uint64_t(0));
         set(receiver.get(),"macAutoRequest",false);
         if (scenario != 0) set(receiver.get(),"macPromiscuousMode",true);
-        ASSERT(receiver->submitGet(++nextId,{"macSyncSymbolOffset"}) == Admission::ACCEPTED);
-        ASSERT(value && std::get<uint64_t>(*value) == (scenario == 3 ? 0 : 10));
+        ASSERT(readAttribute(receiver.get(),"macSyncSymbolOffset") == (scenario == 3 ? 0 : 10));
         until(SimTime(1,SIMTIME_MS)); beacon();
         if (scenario == 1 || scenario == 3) { until(SimTime(5,SIMTIME_MS)); beacon(); }
         until(SimTime(9,SIMTIME_MS));
+        ASSERT(!pendingBeacon && !expectedTransmitTimestamp);
         ASSERT(beaconConfirms == (scenario == 1 || scenario == 3 ? 2 : 1));
         ASSERT(starts == (scenario == 1 || scenario == 3 ? 2 : 1));
         ASSERT(notices == 1 && resets == (scenario == 1 || scenario == 3 ? 1 : 0));
@@ -87,6 +98,7 @@ class BeaconClockExercise : public cSimpleModule, public cListener,
     virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override {
         Enter_Method("receiveSignal");
         if (signal == transmissionStartedSignal) {
+            ASSERT(pendingBeacon && !expectedTransmitTimestamp);
             auto transmission = check_and_cast<const physicallayer::ITransmission *>(object);
             ASSERT(transmission->getStartTime() == simTime());
             expectedTransmitTimestamp = uint32_t((simTime() + SimTime(160,SIMTIME_US)).inUnit(SIMTIME_US) / 16) & 0xffffff;
@@ -102,8 +114,12 @@ class BeaconClockExercise : public cSimpleModule, public cListener,
   public:
     BeaconClockExercise() : cSimpleModule(65536) {}
     virtual void handleDataConfirm(uint64_t, const Ieee802154MacDataConfirm&) override { ASSERT(false); }
-    virtual void handleGetConfirm(uint64_t, const Ieee802154MacGetConfirm& confirm) override {
-        Enter_Method("handleGetConfirm"); ASSERT(confirm.result == Ieee802154MacServiceResult(Status::SUCCESS)); value = confirm.value;
+    virtual void handleGetConfirm(uint64_t id, const Ieee802154MacGetConfirm& confirm) override {
+        Enter_Method("handleGetConfirm");
+        ASSERT(pendingGet && *pendingGet == id);
+        ASSERT(confirm.result == Ieee802154MacServiceResult(Status::SUCCESS));
+        pendingGet.reset();
+        value = confirm.value;
     }
     virtual void handleSetConfirm(uint64_t, const Ieee802154MacSetConfirm& confirm) override {
         Enter_Method("handleSetConfirm"); ASSERT(confirm.result == Ieee802154MacServiceResult(Status::SUCCESS));
@@ -133,10 +149,14 @@ class BeaconClockExercise : public cSimpleModule, public cListener,
         ASSERT(descriptor.coordinatorPanId == 0x1234 && descriptor.timestamp == expectedTimestamps.back());
         ++notices;
     }
-    virtual void handleBeaconConfirm(uint64_t, const Ieee802154MacBeaconConfirm& confirm) override {
-        Enter_Method("handleBeaconConfirm"); ASSERT(confirm.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++beaconConfirms;
-        ASSERT(sender->submitGet(++nextId,{"macBeaconTxTime"}) == Admission::ACCEPTED);
-        ASSERT(value && std::get<uint64_t>(*value) == expectedTransmitTimestamp && expectedTransmitTimestamp != 0);
+    virtual void handleBeaconConfirm(uint64_t id, const Ieee802154MacBeaconConfirm& confirm) override {
+        Enter_Method("handleBeaconConfirm");
+        ASSERT(pendingBeacon && *pendingBeacon == id && expectedTransmitTimestamp);
+        ASSERT(confirm.result == Ieee802154MacServiceResult(Status::SUCCESS));
+        pendingBeacon.reset();
+        ASSERT(readAttribute(sender.get(),"macBeaconTxTime") == *expectedTransmitTimestamp);
+        expectedTransmitTimestamp.reset();
+        ++beaconConfirms;
     }
     virtual void handleBeaconRequestIndication(const Ieee802154MacBeaconRequestIndication&) override { ASSERT(false); }
     virtual void handleAssociateResponseStatus(uint64_t, const Ieee802154MacAssociateResponseStatus&) override { ASSERT(false); }

@@ -89,7 +89,7 @@ class FragmentCheck : public cSimpleModule, public cListener
     void checkLink(size_t n) {
         const auto& group = frames.at(n);
         const auto& original = sent.at(n);
-        ASSERT(group.size() >= 2);
+        ASSERT(group.size() >= 2 && original.size() >= 48);
         int tag = word(group.front(), 2);
         if (n)
             ASSERT(tag == ((word(frames[n - 1].front(), 2) + 1) & 0xffff));
@@ -102,7 +102,10 @@ class FragmentCheck : public cSimpleModule, public cListener
                 // with an inline Next Header adds one encoding byte.
                 if (size == 1280) {
                     ASSERT(word(fragment, 6) == 0xf30f && word(fragment, 8) == word(original, 46));
-                    ASSERT(fragment.size() >= 10);
+                    // The first payload byte follows the inline checksum.
+                    // Check the bytes themselves as well as later offsets.
+                    ASSERT(fragment.size() > 10 && fragment.size() - 10 <= original.size() - 48);
+                    ASSERT(std::equal(fragment.begin() + 10, fragment.end(), original.begin() + 48));
                     offset = 48 + fragment.size() - 10;
                 }
                 else {

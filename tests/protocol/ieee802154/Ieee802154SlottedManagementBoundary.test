@@ -72,6 +72,7 @@ class ManagedBoundaryExercise : public cSimpleModule, public cListener, public I
     int scenario = 0, starts = 0, syncs = 0, scans = 0, losses = 0, rxConfirms = 0, rxIndications = 0, dataConfirms = 0, associations = 0, leafConflicts = 0, polls = 0, received = 0, rootDraws = 0, resets = 0, orphans = 0, departures = 0;
     Status expectedRx = Status::SUCCESS;
     bool cancelScan = false;
+    std::optional<uint64_t> passiveScanId;
     std::optional<Ieee802154MacServiceAbortReason> scanAbort;
     std::vector<simtime_t> beacons;
     std::vector<simtime_t> broadcastFrames;
@@ -468,12 +469,15 @@ class ManagedBoundaryExercise : public cSimpleModule, public cListener, public I
             until(anchor + SimTime(110,SIMTIME_MS));
             Ieee802154MacScanRequest scan; scan.type = Ieee802154ScanType::PASSIVE;
             scan.channels = {channel(11)}; scan.duration = 2500;
-            auto from = simTime();
-            ASSERT(rootManagement->submitScan(++nextId,scan) == Admission::ACCEPTED);
-            wait(SimTime(50,SIMTIME_MS));
+            passiveScanId = ++nextId;
+            ASSERT(rootManagement->submitScan(*passiveScanId,scan) == Admission::ACCEPTED);
+            // The first scheduled opportunity must fall inside the pending scan.
+            until(anchor + SimTime(122880,SIMTIME_US) + SimTime::fromRaw(1));
+            ASSERT(scans == 0 && beacons.size() == 1);
+            until(anchor + SimTime(160,SIMTIME_MS));
             ASSERT(scans == 1 && beacons.size() == 1);
             until(anchor + SimTime(250,SIMTIME_MS));
-            ASSERT(beacons.size() >= 2 && beacons[1] == anchor + SimTime(245760,SIMTIME_US) && beacons[1] > from + SimTime(40,SIMTIME_MS));
+            ASSERT(scans == 1 && beacons.size() == 2 && beacons[1] == anchor + SimTime(245760,SIMTIME_US));
         }
         else if (scenario == 1) {
             set(child.get(),"macPanId",uint64_t(0x1234));
@@ -734,7 +738,18 @@ class ManagedBoundaryExercise : public cSimpleModule, public cListener, public I
     virtual void handleStartConfirm(uint64_t,const Ieee802154MacStartConfirm&) override { ASSERT(false); }
     virtual void handleStartSuperframeConfirm(uint64_t id,const Ieee802154MacStartSuperframeConfirm& c) override { Enter_Method("handleStartSuperframeConfirm"); auto expected = expectingDepartureAbort ? Ieee802154MacServiceResult(Ieee802154MacServiceAbortReason::DISASSOCIATED) : Ieee802154MacServiceResult((scenario == 6 && starts == 2) || scenario == 21 ? Status::INVALID_PARAMETER : Status::SUCCESS); ASSERT(c.result == expected); ++starts; if (expectingDepartureAbort) { ASSERT(child->cancel(id) == Ieee802154MacServiceCancelResult::NOT_PENDING); resetWasBusy = child->submitReset(++nextId,{false}) == Admission::BUSY; expectingDepartureAbort = false; } }
     virtual void handleSyncConfirm(uint64_t,const Ieee802154MacSyncConfirm& c) override { Enter_Method("handleSyncConfirm"); ASSERT(c.result == Ieee802154MacServiceResult(Status::SUCCESS)); ++syncs; }
-    virtual void handleScanConfirm(uint64_t,const Ieee802154MacScanConfirm& c) override { Enter_Method("handleScanConfirm"); ASSERT(c.result == (cancelScan ? Ieee802154MacServiceResult(Ieee802154MacServiceAbortReason::CANCELLED) : scanAbort ? Ieee802154MacServiceResult(*scanAbort) : Ieee802154MacServiceResult(Status::SUCCESS))); if ((scenario == 19 || scenario == 20) && scans == 0) ASSERT(c.panDescriptors.size() == 1 && scanReceptionTimestamp && c.panDescriptors[0].timestamp == *scanReceptionTimestamp); if (scenario == 23) scannedPans = c.panDescriptors; ++scans; }
+    virtual void handleScanConfirm(uint64_t id,const Ieee802154MacScanConfirm& c) override {
+        Enter_Method("handleScanConfirm");
+        ASSERT(c.result == (cancelScan ? Ieee802154MacServiceResult(Ieee802154MacServiceAbortReason::CANCELLED) :
+                scanAbort ? Ieee802154MacServiceResult(*scanAbort) : Ieee802154MacServiceResult(Status::SUCCESS)));
+        if (scenario == 0)
+            ASSERT(passiveScanId && *passiveScanId == id && scans == 0);
+        if ((scenario == 19 || scenario == 20) && scans == 0)
+            ASSERT(c.panDescriptors.size() == 1 && scanReceptionTimestamp && c.panDescriptors[0].timestamp == *scanReceptionTimestamp);
+        if (scenario == 23)
+            scannedPans = c.panDescriptors;
+        ++scans;
+    }
     virtual void handleBeaconNotifyIndication(const Ieee802154PanDescriptor& d) override { auto caller = getSimulation()->getContextModule(); Enter_Method("handleBeaconNotifyIndication"); if (scenario == 19 || scenario == 20) { ASSERT(scanReceptionTimestamp && d.timestamp == *scanReceptionTimestamp); ++scanNotices; } if ((scenario == 29 || scenario == 34) && stopOnPendingBeacon && caller == getModuleByPath(par("serviceModule")) && !d.beacon.pendingAddresses.empty()) { stopOnPendingBeacon = false; stoppedOnPendingBeacon = true; auto stop = new ModuleStopOperation; LifecycleOperation::StringMap parameters; stop->initialize(getModuleByPath(scenario == 29 ? "^.host[1].nic.phy" : "^.host[1].nic.mac"),parameters); ASSERT(initiateOperation(stop)); } }
     virtual void handleBeaconConfirm(uint64_t,const Ieee802154MacBeaconConfirm&) override { ASSERT(false); }
     virtual void handleBeaconRequestIndication(const Ieee802154MacBeaconRequestIndication&) override { ASSERT(false); }

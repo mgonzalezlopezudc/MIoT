@@ -713,7 +713,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanNativeIpv6Fragment.test](module/LowpanNativeIpv6Fragment.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the directly connected two-host echo case, a 1281-byte IPv6 packet crosses the 1280-byte MTU link using IPv6 source fragmentation and 6LoWPAN link fragmentation. |
 | [LowpanNativeLifecycle.test](module/LowpanNativeLifecycle.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The source uses distinct first-fragment tags before crash and after restart. |
 | [LowpanNativeLifetime.test](module/LowpanNativeLifetime.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The native MAC drops the prepared broadcast after submission and by its six-millisecond deadline. |
-| [LowpanNativeReceive.test](module/LowpanNativeReceive.test) | gpt-6.1-terra | Mixed | 1 | 1 | 0 | The native receiver discards an otherwise valid DATA frame with a damaged FCS and filters a mismatched destination PAN or extended destination address. |
+| [LowpanNativeReceive.test](module/LowpanNativeReceive.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The native receiver discards an otherwise valid DATA frame with a damaged FCS and filters a mismatched destination PAN or extended destination address. |
 | [LowpanNativeRetry.test](module/LowpanNativeRetry.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | On a direct ACK-requested DATA transfer a wrong-DSN ACK leaves the attempt unsuccessful. The retry retains the DSN and a matching ACK completes it. |
 | [LowpanNativeRetryEnvelope.test](module/LowpanNativeRetryEnvelope.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | A changed retained envelope blocks retransmission after ACK loss. |
 | [LowpanNativeRetryExhaustion.test](module/LowpanNativeRetryExhaustion.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | With three retries allowed, substituting a wrong-DSN ACK on every direct ACK-requested attempt yields four sends with one DSN and retry exhaustion. |
@@ -816,7 +816,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | [LowpanNativeReassembly.test](protocol/6lowpan/LowpanNativeReassembly.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Native reassembly handles conflicting inputs and fixed deadlines. |
 | [LowpanNativeReceiveRestart.test](protocol/6lowpan/LowpanNativeReceiveRestart.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Pre-restart first fragments do not complete a datagram after restart, and pre-restart deadlines emit no expiry. |
 | [LowpanNativeTagGuards.test](protocol/6lowpan/LowpanNativeTagGuards.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Sender tag guards survive restart and reopen exactly on time. |
-| [LowpanNdOptionInput.test](protocol/6lowpan/LowpanNdOptionInput.test) | gpt-6.2-sol | Supported | 9 | 0 | 0 | No reply to the Length 1 ARO or the Length 2 ARO with Status 1 is observed during their stimulus windows. |
+| [LowpanNdOptionInput.test](protocol/6lowpan/LowpanNdOptionInput.test) | gpt-6.2-sol | Supported | 9 | 0 | 0 | No unicast reply to the peer or Neighbor Advertisement is observed for either the Length 1 ARO or the Length 2 ARO with Status 1 during its stimulus window. |
 | [LowpanNdWireValidation.test](protocol/6lowpan/LowpanNdWireValidation.test) | gpt-6.2-sol | Mixed | 1 | 1 | 0 | The receiver discards the 31-octet Code 0 DAR, the one-octet DAC input and the Neighbor Solicitation containing a zero-length option. |
 | [LowpanNeighborRegistration.test](protocol/6lowpan/LowpanNeighborRegistration.test) | gpt-6.2-sol | Supported | 1 | 0 | 0 | In the one-slot native router fixture, the tested ownership conflicts and full-table request return statuses 1 and 2, respectively, to the EUI-64-derived IPv6 link-local and native destinations. A zero-lifetime request for the registered address receives a success reply and removes its binding. The other one-minute binding stops resolving at expiry. |
 | [LowpanPacedFragmentation.test](protocol/6lowpan/LowpanPacedFragmentation.test) | gpt-6.2-sol | Regression | 0 | 1 | 0 | Source pacing delays continuation after reported completion and bounds retained datagram admission. |
@@ -1477,7 +1477,7 @@ The example column highlights one claim. The counts cover all claims in the [reg
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [check_standards.py](quality/check_standards.py) | gpt-6.2-sol | Regression | 0 | 1 | 0 | The standards checker cross-checks the live register against review records, current verdicts and historical requirements. |
 | [report.py](quality/report.py) | gpt-6.2-sol | Regression | 0 | 2 | 0 | The review inventory includes the classifier, the live requirement register, the gallery replay runner, five application INIs and the firmware XML when selected by Git. |
-| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 620 topics from dfc26285 retain their direct evidence IDs. The 25 changed digests belong to MQTT 3.1.1. |
+| [requirements.csv](quality/requirements.csv) | gpt-6.2-sol | Regression | 0 | 2 | 0 | All 620 topics from 21d65cf5 retain their direct evidence IDs. Revised digests cover 37 topics in six catalogs. |
 
 ### `tests/runner`
 

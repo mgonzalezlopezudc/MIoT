@@ -19,6 +19,7 @@ class FragmentInput : public cSimpleModule, public cListener
 {
     cModule *link = nullptr;
     std::vector<Bytes> inputs, expectedIp, completed, delivered;
+    std::vector<int> completionSteps;
     std::vector<int> deliverySteps;
     int position = -1;
     // 40 payload octets. Each datagram has a distinct sequence of bytes
@@ -105,6 +106,23 @@ class FragmentInput : public cSimpleModule, public cListener
         range(current, 2, 56, 88);
         range(current, 2, 0, 56);
         expectedIp.push_back(current);
+        // A missing middle range can complete reassembly even though
+        // its end is short of the datagram length.
+        current = datagram(10);
+        range(current, 3, 0, 56);
+        range(current, 3, 64, 88);
+        range(current, 3, 56, 64);
+        expectedIp.push_back(current);
+
+        // A changed first range must evict the earlier middle range.
+        // Receiving the final range alone cannot fill that gap.
+        current = datagram(11);
+        range(old, 4, 0, 48);
+        range(old, 4, 56, 64);
+        range(current, 4, 0, 56);
+        range(current, 4, 64, 88);
+        range(current, 4, 56, 64);
+        expectedIp.push_back(current);
         scheduleAt(SimTime(.02), new cMessage("inject"));
     }
 
@@ -124,8 +142,10 @@ class FragmentInput : public cSimpleModule, public cListener
 
     void receiveSignal(cComponent *source, simsignal_t, cObject *object, cObject *) override {
         auto bytes = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
-        if (source == link)
+        if (source == link) {
             completed.push_back(bytes);
+            completionSteps.push_back(position);
+        }
         else {
             delivered.push_back(bytes);
             deliverySteps.push_back(position);
@@ -133,10 +153,11 @@ class FragmentInput : public cSimpleModule, public cListener
     }
 
     void finish() override {
-        ASSERT(position == 18 && completed == expectedIp);
-        ASSERT(deliverySteps == std::vector<int>({0,1,6,7,8,9,14,18}));
+        ASSERT(position == 26 && completed == expectedIp);
+        ASSERT(completionSteps == std::vector<int>({0,1,2,3,4,5,6,7,8,9,14,18,21,26}));
+        ASSERT(deliverySteps == std::vector<int>({0,1,6,7,8,9,14,18,21,26}));
         size_t i = 0;
-        for (int mark : {1,2,3,6,5,4,8,9}) {
+        for (int mark : {1,2,3,6,5,4,8,9,10,11}) {
             Bytes expected;
             for (int j = 0; j < 40; j++)
                 expected.push_back(mark + j);
