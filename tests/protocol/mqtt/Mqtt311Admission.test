@@ -3,6 +3,7 @@ A fresh TCP stream for each MQTT 3.1.1 admission or protocol error.
 Compare all response bytes through closure, including silent rejections.
 
 %includes:
+#include <algorithm>
 #include "ProtocolTest.h"
 #include "TcpTestApp.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -32,11 +33,28 @@ class AdmissionPeer : public TcpTestApp {
         Enter_Method("sendWire");
         mainSocket.send(new Packet("control", makeShared<BytesChunk>(data)));
     }
-    void verifyReplay() {
-        const Bytes ackFirst{0x90,3,0,7,0, 0x31,4,0,1,'v','z'};
-        const Bytes valueFirst{0x31,4,0,1,'v','z', 0x90,3,0,7,0};
-        if (response != ackFirst && response != valueFirst)
-            throw cRuntimeError("Expected SUBACK and the retained value after session end (got %zu bytes)", response.size());
+    void verifySubscription(std::vector<Bytes> expected, const Bytes& repeatable = {}) {
+        // MQTT 3.1.1 §3.8.4 permits a matching PUBLISH before SUBACK.
+        // Each expected packet here has a distinct first byte.
+        auto next = response.cbegin();
+        while (next != response.cend()) {
+            auto matches = [&](const Bytes& packet) {
+                return response.cend() - next >= static_cast<Bytes::difference_type>(packet.size())
+                    && std::equal(packet.begin(), packet.end(), next);
+            };
+            auto match = std::find_if(expected.begin(), expected.end(), matches);
+            // §3.8.4 also permits duplicate copies on a QoS 1 to 0 downgrade.
+            if (match == expected.end() && !repeatable.empty() && matches(repeatable)) {
+                next += repeatable.size();
+                continue;
+            }
+            if (match == expected.end())
+                throw cRuntimeError("Unexpected subscription bytes at offset %td", next - response.cbegin());
+            next += match->size();
+            expected.erase(match);
+        }
+        if (!expected.empty())
+            throw cRuntimeError("Missing subscription packet starting with 0x%02x", int(expected.front().front()));
         response.clear();
     }
     void verify(const std::string& scenario, const Bytes& expected) {
@@ -119,7 +137,7 @@ Define_ProtocolTestProgram()
     accepted("probe");
     send({0x82,6,0,1,0,1,'r',0, 0x30,4,0,1,'r','y', 0xc0,0});
     test.act(action().after(0.25).run<AdmissionPeer>(path, [](auto& app) {
-        app.verify("post-refusal subscription", {0x90,3,0,1,0, 0x30,4,0,1,'r','y', 0xd0,0});
+        app.verifySubscription({{0x90,3,0,1,0}, {0x30,4,0,1,'r','y'}, {0xd0,0}});
     }));
     disconnect();
 
@@ -159,7 +177,8 @@ Define_ProtocolTestProgram()
     send({0x82,6,0,7,0,1,'v',0});
     test.act(action().after(0.6).run<AdmissionPeer>(path, [](auto& app) {
         // MQTT 3.1.1 permits delivery before SUBACK.
-        app.verifyReplay();
+        const Bytes retained{0x31,4,0,1,'v','z'};
+        app.verifySubscription({{0x90,3,0,7,0}, retained}, retained);
     }));
     disconnect();
 
